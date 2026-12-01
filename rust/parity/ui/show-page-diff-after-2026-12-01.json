@@ -1,0 +1,1256 @@
+{
+  "counts": {
+    "reference": 50,
+    "port": 133,
+    "matched": 12,
+    "mismatched": 17,
+    "referenceOnly": 21,
+    "portOnly": 104
+  },
+  "referenceRoot": {
+    "x": 1040,
+    "y": 0,
+    "w": 400,
+    "h": 900
+  },
+  "portRoot": {
+    "x": 1040,
+    "y": 0,
+    "w": 400,
+    "h": 900
+  },
+  "rows": [
+    {
+      "kind": "match",
+      "chain": "p",
+      "ref": "aside.s1kdkk32 \"\"",
+      "port": "aside.record-side-panel[Record details] \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.0",
+      "ref": "div.s1d81ouv \"\"",
+      "port": "div.side-panel-resizer[Resize side panel] \"\"",
+      "rect": "dx0 dy0 dw-391 dh0",
+      "styles": "zIndex: ref 1 / port 2"
+    },
+    {
+      "kind": "match",
+      "chain": "p.1",
+      "ref": "div.s1ur235h \"\"",
+      "port": "div.side-panel-column \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0",
+      "ref": "div \"\"",
+      "port": "div.side-panel-header-shell \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.1",
+      "ref": "div.siq0mvx \"\"",
+      "port": "div.record-side-panel-content \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "display: ref block / port flex; backgroundColor: ref rgba(0, 0, 0, 0) / port color(display-p3 1 1 1); overflow: ref auto / port hidden; justifyContent: ref normal / port flow-start"
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0",
+      "ref": "div.sg7cuz1 \"\"",
+      "port": "header.record-side-panel-header \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.1.0",
+      "ref": "div.s72opd7 \"\"",
+      "port": "div.side-panel-page-surface \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.0",
+      "ref": "div.spyay0b \"\"",
+      "port": "div.side-panel-title \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.1",
+      "ref": "div.svmes4p \"\"",
+      "port": "div.side-panel-actions \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.1.0.0",
+      "ref": "div.s11skfdf \"\"",
+      "port": "div.side-panel-show-body \"\"",
+      "rect": "dx0 dy0 dw0 dh852",
+      "styles": "display: ref block / port flex; height: ref 0px / port 852px; backgroundColor: ref rgba(0, 0, 0, 0) / port color(display-p3 1 1 1); overflow: ref visible / port hidden"
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1",
+      "ref": "div.s1tjxzq8",
+      "port": "",
+      "rect": "x1041 y48 399x852",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.0.0",
+      "ref": "div.s1mnhjg5 \"\"",
+      "port": "div.side-panel-title-container \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.0",
+      "ref": "",
+      "port": "span.side-panel-page-info",
+      "rect": "x1376 y11.5 0x24",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.1",
+      "ref": "button._button_1tycy_1[Expand record] \"\"",
+      "port": "a.side-panel-icon-button[Expand record] \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.1.2",
+      "ref": "button._button_1tycy_1[Close side panel] \"\"",
+      "port": "button.side-panel-icon-button[Close side panel] \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0",
+      "ref": "",
+      "port": "div.side-panel-scroll",
+      "rect": "x1041 y48 399x811",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1",
+      "ref": "",
+      "port": "footer.side-panel-footer",
+      "rect": "x1041 y859 399x41",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0",
+      "ref": "div.sg8pz2n",
+      "port": "",
+      "rect": "x1041 y48 399x852",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.0.0.0",
+      "ref": "div.szbp24p \"\"",
+      "port": "div.side-panel-title-portal \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.1.0",
+      "ref": "span._content_1tycy_208 \"\"",
+      "port": "span.side-panel-icon-slot \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "gap: ref 4px / port normal"
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.2.0",
+      "ref": "span._content_1tycy_208 \"\"",
+      "port": "span.side-panel-icon-slot \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "gap: ref 4px / port normal"
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0",
+      "ref": "",
+      "port": "div.side-panel-field-list",
+      "rect": "x1041 y48 399x304",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0",
+      "ref": "",
+      "port": "div.side-panel-footer-actions",
+      "rect": "x1053 y868 375x24",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.0",
+      "ref": "div.s1n20cjt",
+      "port": "",
+      "rect": "x1041 y48 399x811",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1",
+      "ref": "div.slo7uxn",
+      "port": "",
+      "rect": "x1041 y859 399x41",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.0.0.0.0",
+      "ref": "div.spkh7og \"\"",
+      "port": "div.side-panel-identifier \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "overflow: ref hidden / port visible"
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.1.0.0",
+      "ref": "span._icon_1tycy_223 \"\"",
+      "port": "svg.tabler-icon \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "display: ref flex / port block; overflow: ref visible / port hidden; alignItems: ref center / port normal"
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.2.0.0",
+      "ref": "span._icon_1tycy_223 \"\"",
+      "port": "svg.tabler-icon \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "display: ref flex / port block; overflow: ref visible / port hidden; alignItems: ref center / port normal"
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y60 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y92 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y124 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y156 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y188 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y220 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y252 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y284 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8",
+      "ref": "",
+      "port": "div.side-panel-field-row",
+      "rect": "x1057 y316 367x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0.1",
+      "ref": "",
+      "port": "button.side-panel-icon-button[Options]",
+      "rect": "x1396 y868 24x24",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0",
+      "ref": "div.sj6fkcv",
+      "port": "",
+      "rect": "x1053 y868 375x24",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.0.0.0.0.0",
+      "ref": "div.s1eqqk87 \"\"",
+      "port": "div.side-panel-identity-group \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "overflow: ref visible / port hidden"
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.1.0.0.0",
+      "ref": "span._icon_1qwl0_33 \"\"",
+      "port": "path \"\"",
+      "rect": "dx2.7 dy2.7 dw-13.3 dh-13.3",
+      "styles": "display: ref flex / port inline; height: ref 16px / port auto; justifyContent: ref center / port normal; alignItems: ref center / port normal"
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.1.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1386.7 y26.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.1.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1394.7 y18.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.1.0.0.3",
+      "ref": "",
+      "port": "path",
+      "rect": "x1394.7 y26.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.1.2.0.0.0",
+      "ref": "span._icon_1qwl0_33 \"\"",
+      "port": "path \"\"",
+      "rect": "dx4 dy4 dw-8 dh-8",
+      "styles": "display: ref flex / port inline; height: ref 16px / port auto; justifyContent: ref center / port normal; alignItems: ref center / port normal"
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.0.0.1.2.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1416 y19.5 8x8",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y60 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y64 253x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y92 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y104 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y124 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y136 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y156 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y168 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y188 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y200 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y220 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y232 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y252 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y264 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y284 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y288 253x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0",
+      "ref": "",
+      "port": "div.side-panel-field-heading",
+      "rect": "x1057 y316 110x24",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.1",
+      "ref": "",
+      "port": "div.side-panel-field-value",
+      "rect": "x1171 y328 253x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0.1.0",
+      "ref": "",
+      "port": "span.side-panel-icon-slot",
+      "rect": "x1400 y872 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0",
+      "ref": "button._button_1tycy_1[Options]",
+      "port": "",
+      "rect": "x1396 y868 24x24",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.0.0.0.0.0.0",
+      "ref": "div.s1dpib2r \"\"",
+      "port": "div.side-panel-avatar-slot \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.0.0.0.0.0.1",
+      "ref": "div.srwdme1 \"\"",
+      "port": "div.side-panel-title-text-container \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.1.0.0.0.0",
+      "ref": "svg.tabler-icon",
+      "port": "",
+      "rect": "x1384 y15.5 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.2.0.0.0.0",
+      "ref": "svg.tabler-icon",
+      "port": "",
+      "rect": "x1412 y15.5 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y64 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y64.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.1.0",
+      "ref": "",
+      "port": "span.side-panel-field-value-text",
+      "rect": "x1171 y64 54.9x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y96 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y96.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y128 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y128.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y160 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y160.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y192 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y192.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y224 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y224.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y256 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y256.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y288 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y288.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.1.0",
+      "ref": "",
+      "port": "span.side-panel-field-value-text",
+      "rect": "x1171 y288 67.7x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0.0",
+      "ref": "",
+      "port": "span.side-panel-field-icon",
+      "rect": "x1057 y320 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0.1",
+      "ref": "",
+      "port": "span.side-panel-field-label",
+      "rect": "x1077 y320.5 90x15",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0.1.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1400 y872 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0",
+      "ref": "span._content_1tycy_208",
+      "port": "",
+      "rect": "x1400 y872 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.0.0.0.0.0.0.0",
+      "ref": "button._root_1bbob_1[Bob Diaz] \"\"",
+      "port": "span.t-avatar-root \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "color: ref color(display-p3 0.108 0.232 0.277) / port color(display-p3 0.36 0.115 0.143); backgroundColor: ref color(display-p3 0.821 0.941 0.959) / port color(display-p3 0.999 0.866 0.866)"
+    },
+    {
+      "kind": "match",
+      "chain": "p.1.0.0.0.0.0.0.0.1.0",
+      "ref": "h3.shap17u \"\"",
+      "port": "h3.side-panel-title-text \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.1.0.0.0.0.0",
+      "ref": "path",
+      "port": "",
+      "rect": "x1386.7 y18.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.1.0.0.0.0.1",
+      "ref": "path",
+      "port": "",
+      "rect": "x1386.7 y26.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.1.0.0.0.0.2",
+      "ref": "path",
+      "port": "",
+      "rect": "x1394.7 y18.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.1.0.0.0.0.3",
+      "ref": "path",
+      "port": "",
+      "rect": "x1394.7 y26.2 2.7x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.2.0.0.0.0.0",
+      "ref": "path",
+      "port": "",
+      "rect": "x1416 y19.5 8x8",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.0.0.1.2.0.0.0.0.1",
+      "ref": "path",
+      "port": "",
+      "rect": "x1416 y19.5 8x8",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y64 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y96 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y128 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y160 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y192 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y224 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y256 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y288 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0.0.0",
+      "ref": "",
+      "port": "svg.tabler-icon",
+      "rect": "x1057 y320 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0.1.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1407.3 y879.3 1.3x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0.1.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1407.3 y884 1.3x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.1.0.1.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1407.3 y874.7 1.3x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0.0",
+      "ref": "span._icon_1tycy_223",
+      "port": "",
+      "rect": "x1400 y872 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.0.0.0.0.0.0.0.0",
+      "ref": "span._fallback_1bbob_107 \"B\"",
+      "port": "span.t-avatar-fallback \"B\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "color: ref color(display-p3 0.108 0.232 0.277) / port color(display-p3 0.36 0.115 0.143)"
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.0.0.0.0.0.1.0.0",
+      "ref": "div.s1gcxrdc \"\"",
+      "port": "div.side-panel-title-label \"\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": "overflow: ref hidden / port visible; justifyContent: ref center / port normal"
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1062.3 y66 5.3x5.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.0.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1061 y74 8x4",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y110 12x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1060.3 y98 5.3x12",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1065.7 y100.7 4x9.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.3",
+      "ref": "",
+      "port": "path",
+      "rect": "x1063 y102 0x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.4",
+      "ref": "",
+      "port": "path",
+      "rect": "x1063 y104 0x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.5",
+      "ref": "",
+      "port": "path",
+      "rect": "x1063 y106 0x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.1.0.0.0.6",
+      "ref": "",
+      "port": "path",
+      "rect": "x1063 y108 0x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y130 12x12",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1062.3 y133.3 5.3x5.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.2.0.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1061 y136 2.7x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y163.3 12x9.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.3.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y164.7 12x4",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y196.7 12x8.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1062.3 y194 5.3x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1065 y200 0x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.4.0.0.0.3",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y200.7 12x1.4",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1062.3 y231.3 0x3.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1062.3 y229.3 0x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1065 y231.3 0x3.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0.0.3",
+      "ref": "",
+      "port": "path",
+      "rect": "x1065 y231.3 2.7x3.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.5.0.0.0.4",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y226 12x12",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.6.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y258.7 11.3x11.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059.7 y291.3 10.7x10.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1067.7 y290 0x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1062.3 y290 0x2.7",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0.3",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059.7 y295.3 6.7x0",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0.4",
+      "ref": "",
+      "port": "path",
+      "rect": "x1066.3 y297.3 5.3x5.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.7.0.0.0.5",
+      "ref": "",
+      "port": "path",
+      "rect": "x1069 y299 0.3x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0.0.0.0",
+      "ref": "",
+      "port": "path",
+      "rect": "x1059 y322 12x12",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0.0.0.1",
+      "ref": "",
+      "port": "path",
+      "rect": "x1063 y324.7 4x4",
+      "styles": ""
+    },
+    {
+      "kind": "port-only",
+      "chain": "p.1.1.0.0.0.0.8.0.0.0.2",
+      "ref": "",
+      "port": "path",
+      "rect": "x1061.1 y330.7 7.8x1.9",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0.0.0",
+      "ref": "span._icon_1qwl0_33",
+      "port": "",
+      "rect": "x1400 y872 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "diff",
+      "chain": "p.1.0.0.0.0.0.0.0.1.0.0.0",
+      "ref": "div._typography_qms7s_1 \"Bob Diaz\"",
+      "port": "span.side-panel-title-value \"Bob Diaz\"",
+      "rect": "dx0 dy0 dw0 dh0",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0.0.0.0",
+      "ref": "svg.tabler-icon",
+      "port": "",
+      "rect": "x1400 y872 16x16",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0.0.0.0.0",
+      "ref": "path",
+      "port": "",
+      "rect": "x1407.3 y879.3 1.3x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0.0.0.0.1",
+      "ref": "path",
+      "port": "",
+      "rect": "x1407.3 y884 1.3x1.3",
+      "styles": ""
+    },
+    {
+      "kind": "ref-only",
+      "chain": "p.1.1.0.1.0.1.0.0.0.0.0.0.2",
+      "ref": "path",
+      "port": "",
+      "rect": "x1407.3 y874.7 1.3x1.3",
+      "styles": ""
+    }
+  ]
+}

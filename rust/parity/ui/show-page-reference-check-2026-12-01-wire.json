@@ -1,0 +1,844 @@
+[
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadataStoreState-CGi0t9Mb.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-LOQsFiPQ.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadata-label-placeholder-dcD4vkE1.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-get-typename.util-2UIvsriZ.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-DfayLY72.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-CuxFRfdk.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n        id\\n        name\\n        type\\n        status\\n        issuer\\n        __typename\\n      }\\n      google\\n      magicLink\\n      password\\n      microsoft\\n      __typename\\n    }\\n    authBypassProviders {\\n      google\\n      password\\n      microsoft\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getPublicWorkspaceDataByDomain"
+        ],
+        "preview": "{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Sign in or Create an account\",\"properties\":{\"pathname\":\"/welcome\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"91549e4e-05b3-4cb1-aa76-0ac5f3e0d3d2\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "trackAnalytics"
+        ],
+        "preview": "{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"CheckUserExists\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\"},\"query\":\"query CheckUserExists($email: String!, $captchaToken: String) {\\n  checkUserExists(email: $email, captchaToken: $captchaToken) {\\n    exists\\n    availableWorkspacesCount\\n    isEmailVerified\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "checkUserExists"
+        ],
+        "preview": "{\"checkUserExists\":{\"exists\":true,\"availableWorkspacesCount\":1,\"isEmailVerified\":false,\"__typename\":\"CheckUserExist\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"Parity-7dbb68da9b28\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $password\\n    captchaToken: $captchaToken\\n    origin: $origin\\n  ) {\\n    loginToken {\\n      ...AuthTokenFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getLoginTokenFromCredentials"
+        ],
+        "preview": "{\"getLoginTokenFromCredentials\":{\"loginToken\":{\"token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiIxZDg2ODY5ZS0yYWYwLTQ0MTMtYTZiNi0yZDA1ZDRjOGM2NzAiLCJpYXQ"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"Parity-7dbb68da9b28\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $password\\n    captchaToken: $captchaToken\\n    origin: $origin\\n  ) {\\n    loginToken {\\n      ...AuthTokenFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getLoginTokenFromCredentials"
+        ],
+        "preview": "{\"getLoginTokenFromCredentials\":{\"loginToken\":{\"token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI4Y2UyM2E1MC1lMWI4LTRkNTEtOTUyMy1hM2JiNjg1MjA3MGMiLCJpYXQ"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"getAuthTokensFromLoginToken\",\"variables\":{\"loginToken\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiI4Y2UyM2E1MC1lMWI4LTRkNTEtOTUyMy1hM2JiNjg1MjA3MGMiLCJpYXQiOjE3OTYxMDY0NjYsImV4cCI6MTc5NjEwNzM2Nn0.IW6N0lmZI86nM02hlLTPO81zNWj5kql2H5fufgC00On1vfuAKHSg97GBcujRnoz_OEkZGQegvtYOMHy3VOjNFA\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\\n    tokens {\\n      ...AuthTokenPairFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\\n\\nfragment AuthTokenPairFragment on AuthTokenPair {\\n  accessOrWorkspaceAgnosticToken {\\n    ...AuthTokenFragment\\n    __typename\\n  }\\n  refreshToken {\\n    ...AuthTokenFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getAuthTokensFromLoginToken"
+        ],
+        "preview": "{\"getAuthTokensFromLoginToken\":{\"tokens\":{\"accessOrWorkspaceAgnosticToken\":{\"token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJzdWIiOiJhZjBhYTk0OS1hMjUzLTQyODAtYmU3My0yMGI5YjY1NTE2MWMiLCJ1c2VySWQiOiJhZjBhYTk0OS1hMjUzLTQyODAtYmU3My0yMGI5YjY1NTE2MWMiLCJ3b3Jrc3BhY2VJZCI6IjE0NmUyNWZlLWI3Y2EtNGUwZC04ZTU5LTJjNTFlNjNkMjdlMiIsIndvcmtzcGFjZU1lbWJlck"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"getAuthTokensFromLoginToken\",\"variables\":{\"loginToken\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiIxZDg2ODY5ZS0yYWYwLTQ0MTMtYTZiNi0yZDA1ZDRjOGM2NzAiLCJpYXQiOjE3OTYxMDY0NjYsImV4cCI6MTc5NjEwNzM2Nn0.X1-EHt_SAPzgPMEdc9TzTWumg64dZCw4mGPC62teKqWE8ou6xVQv1NIipVTgHQL8zjo-Suq9QJS6yxQgS-JKIw\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\\n    tokens {\\n      ...AuthTokenPairFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\\n\\nfragment AuthTokenPairFragment on AuthTokenPair {\\n  accessOrWorkspaceAgnosticToken {\\n    ...AuthTokenFragment\\n    __typename\\n  }\\n  refreshToken {\\n    ...AuthTokenFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getAuthTokensFromLoginToken"
+        ],
+        "preview": "{\"getAuthTokensFromLoginToken\":{\"tokens\":{\"accessOrWorkspaceAgnosticToken\":{\"token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjMyYWRlZDI2LTRmYjctNDZkNS1iZjQ3LWNhMjM3MzY1NjIyYSJ9.eyJzdWIiOiJhZjBhYTk0OS1hMjUzLTQyODAtYmU3My0yMGI5YjY1NTE2MWMiLCJ1c2VySWQiOiJhZjBhYTk0OS1hMjUzLTQyODAtYmU3My0yMGI5YjY1NTE2MWMiLCJ3b3Jrc3BhY2VJZCI6IjE0NmUyNWZlLWI3Y2EtNGUwZC04ZTU5LTJjNTFlNjNkMjdlMiIsIndvcmtzcGFjZU1lbWJlck"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  dateFormat\\n  timeFormat\\n  calendarStartDay\\n  numberFormat\\n  __typename\\n}\\n\\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  __typename\\n}\\n\\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\\n  id\\n  fieldMetadataId\\n  relationFieldMetadataId\\n  objectMetadataId\\n  operand\\n  subFieldName\\n  workspaceMemberFieldMetadataId\\n  workspaceMemberSubFieldName\\n  rowLevelPermissionPredicateGroupId\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  roleId\\n  value\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\\n  id\\n  parentRowLevelPermissionPredicateGroupId\\n  logicalOperator\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  canReadRecords\\n  canUpdateRecords\\n  canSoftDeleteRecords\\n  canDestroyRecords\\n  roleId\\n  objectMetadataId\\n  __typename\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\\n  price\\n  quantity\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\\n  start_date\\n  end_date\\n  items {\\n    ...BillingSubscriptionSchedulePhaseItemFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  interval\\n  metadata\\n  currentPeriodEnd\\n  cancelAt\\n  collectionMethod\\n  hasUserCredits\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  billingSubscriptionItems {\\n    id\\n    hasReachedCurrentPeriodCap\\n    quantity\\n    stripePriceId\\n    unitAmount\\n    creditAmount\\n    billingProduct {\\n      name\\n      description\\n      images\\n      metadata {\\n        productKey\\n        planKey\\n        isLegacy\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment BillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  metadata\\n  cancelAt\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment RoleFragment on Role {\\n  id\\n  label\\n  description\\n  icon\\n  canUpda",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "currentUser"
+        ],
+        "preview": "{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"nam"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameters {\\n      IMAP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      SMTP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      CALDAV {\\n        host\\n        username\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    updatedAt\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "myConnectedAccounts"
+        ],
+        "preview": "{\"myConnectedAccounts\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\n    }\\n    collectionHashes {\\n      collectionName\\n      hash\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "minimalMetadata"
+        ],
+        "preview": "{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"name"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "findManyApplications"
+        ],
+        "preview": "{\"findManyApplications\":[{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"des"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindTableWidgetViews\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggregateOperation\\n  viewFieldGroupId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFieldGroupFragment on ViewFieldGroup {\\n  id\\n  name\\n  position\\n  isVisible\\n  viewId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment ViewFilterFragment on ViewFilter {\\n  id\\n  fieldMetadataId\\n  operand\\n  value\\n  viewFilterGroupId\\n  positionInViewFilterGroup\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFilterGroupFragment on ViewFilterGroup {\\n  id\\n  parentViewFilterGroupId\\n  logicalOperator\\n  positionInViewFilterGroup\\n  viewId\\n  __typename\\n}\\n\\nfragment ViewSortFragment on ViewSort {\\n  id\\n  fieldMetadataId\\n  direction\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  deletedAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment ViewGroupFragment on ViewGroup {\\n  id\\n  isVisible\\n  fieldValue\\n  position\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFragment on View {\\n  id\\n  name\\n  objectMetadataId\\n  type\\n  key\\n  icon\\n  position\\n  isCompact\\n  kanbanAggregateOperation\\n  kanbanAggregateOperationFieldMetadataId\\n  mainGroupByFieldMetadataId\\n  shouldHideEmptyGroups\\n  shouldDisplayGroupsAsTabs\\n  kanbanColumnWidth\\n  groupLoadLimit\\n  anyFieldFilterValue\\n  calendarFieldMetadataId\\n  calendarEndFieldMetadataId\\n  calendarLayout\\n  visibility\\n  createdByUserWorkspaceId\\n  applicationId\\n  universalIdentifier\\n  isActive\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  viewFieldGroups {\\n    ...ViewFieldGroupFragment\\n    __typename\\n  }\\n  viewFilters {\\n    ...ViewFilterFragment\\n    __typename\\n  }\\n  viewFilterGroups {\\n    ...ViewFilterGroupFragment\\n    __typename\\n  }\\n  viewSorts {\\n    ...ViewSortFragment\\n    __typename\\n  }\\n  viewGroups {\\n    ...ViewGroupFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getViews"
+        ],
+        "preview": "{\"getViews\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindFieldsWidgetViews\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggregateOperation\\n  viewFieldGroupId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFieldGroupFragment on ViewFieldGroup {\\n  id\\n  name\\n  position\\n  isVisible\\n  viewId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment ViewFilterFragment on ViewFilter {\\n  id\\n  fieldMetadataId\\n  operand\\n  value\\n  viewFilterGroupId\\n  positionInViewFilterGroup\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFilterGroupFragment on ViewFilterGroup {\\n  id\\n  parentViewFilterGroupId\\n  logicalOperator\\n  positionInViewFilterGroup\\n  viewId\\n  __typename\\n}\\n\\nfragment ViewSortFragment on ViewSort {\\n  id\\n  fieldMetadataId\\n  direction\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  deletedAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment ViewGroupFragment on ViewGroup {\\n  id\\n  isVisible\\n  fieldValue\\n  position\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFragment on View {\\n  id\\n  name\\n  objectMetadataId\\n  type\\n  key\\n  icon\\n  position\\n  isCompact\\n  kanbanAggregateOperation\\n  kanbanAggregateOperationFieldMetadataId\\n  mainGroupByFieldMetadataId\\n  shouldHideEmptyGroups\\n  shouldDisplayGroupsAsTabs\\n  kanbanColumnWidth\\n  groupLoadLimit\\n  anyFieldFilterValue\\n  calendarFieldMetadataId\\n  calendarEndFieldMetadataId\\n  calendarLayout\\n  visibility\\n  createdByUserWorkspaceId\\n  applicationId\\n  universalIdentifier\\n  isActive\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  viewFieldGroups {\\n    ...ViewFieldGroupFragment\\n    __typename\\n  }\\n  viewFilters {\\n    ...ViewFilterFragment\\n    __typename\\n  }\\n  viewFilterGroups {\\n    ...ViewFilterGroupFragment\\n    __typename\\n  }\\n  viewSorts {\\n    ...ViewSortFragment\\n    __typename\\n  }\\n  viewGroups {\\n    ...ViewGroupFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getViews"
+        ],
+        "preview": "{\"getViews\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"ObjectMetadataItems\",\"variables\":{},\"query\":\"fragment ObjectMetadataFields on Object {\\n  id\\n  universalIdentifier\\n  nameSingular\\n  namePlural\\n  labelSingular\\n  labelPlural\\n  color\\n  description\\n  icon\\n  isRemote\\n  isActive\\n  isSystem\\n  isAuditLogged\\n  isUIEditable\\n  isUICreatable\\n  createdAt\\n  updatedAt\\n  labelIdentifierFieldMetadataId\\n  imageIdentifierFieldMetadataId\\n  applicationId\\n  shortcut\\n  isLabelSyncedWithName\\n  isSearchable\\n  openRecordIn\\n  duplicateCriteria\\n  disabledObjectPermissionActions\\n  searchFieldMetadataList {\\n    id\\n    fieldMetadataId\\n    tsVectorFieldMetadataId\\n    position\\n    createdAt\\n    updatedAt\\n    __typename\\n  }\\n  indexMetadataList {\\n    id\\n    createdAt\\n    updatedAt\\n    name\\n    indexWhereClause\\n    indexType\\n    isUnique\\n    applicationId\\n    isSystemSideEffect\\n    indexFieldMetadataList {\\n      id\\n      fieldMetadataId\\n      subFieldName\\n      createdAt\\n      updatedAt\\n      order\\n      __typename\\n    }\\n    __typename\\n  }\\n  fieldsList {\\n    id\\n    universalIdentifier\\n    type\\n    name\\n    label\\n    description\\n    icon\\n    isActive\\n    isSystem\\n    isUIEditable\\n    isSystemSideEffect\\n    isNullable\\n    isUnique\\n    isSearchable\\n    createdAt\\n    updatedAt\\n    defaultValue\\n    options\\n    settings\\n    isLabelSyncedWithName\\n    morphId\\n    applicationId\\n    relation {\\n      type\\n      sourceObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      targetObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      sourceFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      targetFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      __typename\\n    }\\n    morphRelations {\\n      type\\n      sourceObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      targetObjectMetadata {\\n        id\\n        nameSingular\\n        namePlural\\n        __typename\\n      }\\n      sourceFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      targetFieldMetadata {\\n        id\\n        name\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\\n\\nquery ObjectMetadataItems {\\n  objects(paging: {first: 1000}) {\\n    edges {\\n      node {\\n        ...ObjectMetadataFields\\n        __typename\\n      }\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      hasPreviousPage\\n      startCursor\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "objects"
+        ],
+        "preview": "{\"objects\":{\"edges\":[{\"node\":{\"id\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"universalIdentifier\":\"20202020-6736-4337-b5c4-8b39fae325a5\",\"nameSingular\":\"timelineActivity\",\"namePlural\":\"timelineActivities\",\"labelSingular\":\"Timeline Activity\",\"labelPlural\":\"Timeline Activities\",\"color\":\"\",\"description\":\"Aggregated / filtered event to be displayed on the timeline\",\"icon\":\"IconTimelineEvent\",\"isRemote\":"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindAllRecordPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n  isActive\\n  deletedAt\\n  conditionalDisplay\\n  conditionalAvailabilityExpression\\n  gridPosition {\\n    column\\n    columnSpan\\n    row\\n    rowSpan\\n    __typename\\n  }\\n  position {\\n    ... on PageLayoutWidgetGridPosition {\\n      layoutMode\\n      row\\n      column\\n      rowSpan\\n      columnSpan\\n      __typename\\n    }\\n    ... on PageLayoutWidgetVerticalListPosition {\\n      layoutMode\\n      index\\n      heightBehavior\\n      __typename\\n    }\\n    ... on PageLayoutWidgetCanvasPosition {\\n      layoutMode\\n      __typename\\n    }\\n    __typename\\n  }\\n  configuration {\\n    ... on BarChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      groupMode\\n      layout\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on LineChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      isStacked\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on PieChartConfiguration {\\n      configurationType\\n      groupByFieldMetadataId\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      groupBySubFieldName\\n      dateGranularity\\n      orderBy\\n      manualSortOrder\\n      displayDataLabel\\n      showCenterMetric\\n      displayLegend\\n      numberFormat\\n      hideEmptyCategory\\n      splitMultiValueFields\\n      color\\n      de",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getPageLayouts"
+        ],
+        "preview": "{\"getPageLayouts\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindAllRecordFormPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordFormPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_FORM) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n  isActive\\n  deletedAt\\n  conditionalDisplay\\n  conditionalAvailabilityExpression\\n  gridPosition {\\n    column\\n    columnSpan\\n    row\\n    rowSpan\\n    __typename\\n  }\\n  position {\\n    ... on PageLayoutWidgetGridPosition {\\n      layoutMode\\n      row\\n      column\\n      rowSpan\\n      columnSpan\\n      __typename\\n    }\\n    ... on PageLayoutWidgetVerticalListPosition {\\n      layoutMode\\n      index\\n      heightBehavior\\n      __typename\\n    }\\n    ... on PageLayoutWidgetCanvasPosition {\\n      layoutMode\\n      __typename\\n    }\\n    __typename\\n  }\\n  configuration {\\n    ... on BarChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      groupMode\\n      layout\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on LineChartConfiguration {\\n      configurationType\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      primaryAxisGroupByFieldMetadataId\\n      primaryAxisGroupBySubFieldName\\n      primaryAxisDateGranularity\\n      primaryAxisOrderBy\\n      primaryAxisManualSortOrder\\n      secondaryAxisGroupByFieldMetadataId\\n      secondaryAxisGroupBySubFieldName\\n      secondaryAxisGroupByDateGranularity\\n      secondaryAxisOrderBy\\n      secondaryAxisManualSortOrder\\n      omitNullValues\\n      axisNameDisplay\\n      displayDataLabel\\n      displayLegend\\n      numberFormat\\n      rangeMin\\n      rangeMax\\n      color\\n      description\\n      filter\\n      isStacked\\n      isCumulative\\n      splitMultiValueFields\\n      timezone\\n      firstDayOfTheWeek\\n      __typename\\n    }\\n    ... on PieChartConfiguration {\\n      configurationType\\n      groupByFieldMetadataId\\n      aggregateFieldMetadataId\\n      aggregateOperation\\n      groupBySubFieldName\\n      dateGranularity\\n      orderBy\\n      manualSortOrder\\n      displayDataLabel\\n      showCenterMetric\\n      displayLegend\\n      numberFormat\\n      hideEmptyCategory\\n      splitMultiValueFields\\n      color\\n",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getPageLayouts"
+        ],
+        "preview": "{\"getPageLayouts\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindAllViews\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"query\":\"query FindAllViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggregateOperation\\n  viewFieldGroupId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFieldGroupFragment on ViewFieldGroup {\\n  id\\n  name\\n  position\\n  isVisible\\n  viewId\\n  isActive\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment ViewFilterFragment on ViewFilter {\\n  id\\n  fieldMetadataId\\n  operand\\n  value\\n  viewFilterGroupId\\n  positionInViewFilterGroup\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFilterGroupFragment on ViewFilterGroup {\\n  id\\n  parentViewFilterGroupId\\n  logicalOperator\\n  positionInViewFilterGroup\\n  viewId\\n  __typename\\n}\\n\\nfragment ViewSortFragment on ViewSort {\\n  id\\n  fieldMetadataId\\n  direction\\n  subFieldName\\n  relationTargetFieldMetadataId\\n  viewId\\n  createdAt\\n  deletedAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment ViewGroupFragment on ViewGroup {\\n  id\\n  isVisible\\n  fieldValue\\n  position\\n  viewId\\n  createdAt\\n  updatedAt\\n  deletedAt\\n  __typename\\n}\\n\\nfragment ViewFragment on View {\\n  id\\n  name\\n  objectMetadataId\\n  type\\n  key\\n  icon\\n  position\\n  isCompact\\n  kanbanAggregateOperation\\n  kanbanAggregateOperationFieldMetadataId\\n  mainGroupByFieldMetadataId\\n  shouldHideEmptyGroups\\n  shouldDisplayGroupsAsTabs\\n  kanbanColumnWidth\\n  groupLoadLimit\\n  anyFieldFilterValue\\n  calendarFieldMetadataId\\n  calendarEndFieldMetadataId\\n  calendarLayout\\n  visibility\\n  createdByUserWorkspaceId\\n  applicationId\\n  universalIdentifier\\n  isActive\\n  viewFields {\\n    ...ViewFieldFragment\\n    __typename\\n  }\\n  viewFieldGroups {\\n    ...ViewFieldGroupFragment\\n    __typename\\n  }\\n  viewFilters {\\n    ...ViewFilterFragment\\n    __typename\\n  }\\n  viewFilterGroups {\\n    ...ViewFilterGroupFragment\\n    __typename\\n  }\\n  viewSorts {\\n    ...ViewSortFragment\\n    __typename\\n  }\\n  viewGroups {\\n    ...ViewGroupFragment\\n    __typename\\n  }\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getViews"
+        ],
+        "preview": "{\"getViews\":[{\"id\":\"148d2140-bd38-58e1-8796-da4dc40bf457\",\"name\":\"All Blocklists\",\"objectMetadataId\":\"0f3b9cef-ce48-4432-841f-eb50f95252b1\",\"type\":\"TABLE\",\"key\":\"INDEX\",\"icon\":\"IconTable\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kan"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyLogicFunctions\",\"variables\":{},\"query\":\"query FindManyLogicFunctions {\\n  findManyLogicFunctions {\\n    ...LogicFunctionFields\\n    __typename\\n  }\\n}\\n\\nfragment LogicFunctionFields on LogicFunction {\\n  id\\n  name\\n  description\\n  runtime\\n  timeoutSeconds\\n  executionMode\\n  sourceHandlerPath\\n  handlerName\\n  cronTriggerSettings\\n  databaseEventTriggerSettings\\n  httpRouteTriggerSettings\\n  toolTriggerSettings\\n  workflowActionTriggerSettings\\n  applicationId\\n  universalIdentifier\\n  createdAt\\n  updatedAt\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "findManyLogicFunctions"
+        ],
+        "preview": "{\"findManyLogicFunctions\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyNavigationMenuItems\",\"variables\":{},\"query\":\"query FindManyNavigationMenuItems {\\n  navigationMenuItems {\\n    ...NavigationMenuItemQueryFields\\n    __typename\\n  }\\n}\\n\\nfragment NavigationMenuItemFields on NavigationMenuItem {\\n  id\\n  type\\n  userWorkspaceId\\n  targetRecordId\\n  targetObjectMetadataId\\n  viewId\\n  parentId\\n  name\\n  link\\n  nativePageKey\\n  builtInSectionKey\\n  icon\\n  color\\n  pageLayoutId\\n  agentChatChannelId\\n  workflowId\\n  agentId\\n  position\\n  applicationId\\n  isActive\\n  createdAt\\n  updatedAt\\n  __typename\\n}\\n\\nfragment NavigationMenuItemQueryFields on NavigationMenuItem {\\n  ...NavigationMenuItemFields\\n  targetRecordIdentifier {\\n    id\\n    labelIdentifier\\n    imageIdentifier\\n    __typename\\n  }\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "navigationMenuItems"
+        ],
+        "preview": "{\"navigationMenuItems\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyFrontComponents\",\"variables\":{},\"query\":\"query FindManyFrontComponents {\\n  frontComponents {\\n    id\\n    name\\n    applicationId\\n    builtComponentChecksum\\n    builtComponentPath\\n    componentName\\n    createdAt\\n    description\\n    isHeadless\\n    widgetAvailability {\\n      pageLayoutType\\n      objectMetadataId\\n      __typename\\n    }\\n    sourceComponentPath\\n    universalIdentifier\\n    updatedAt\\n    usesSdkClient\\n    frontComponentSharedDependenciesChecksum\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "frontComponents"
+        ],
+        "preview": "{\"frontComponents\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyCommandMenuItems\",\"variables\":{},\"query\":\"query FindManyCommandMenuItems {\\n  commandMenuItems {\\n    ...CommandMenuItemFields\\n    __typename\\n  }\\n}\\n\\nfragment CommandMenuItemFields on CommandMenuItem {\\n  id\\n  universalIdentifier\\n  applicationId\\n  coreWorkflowVersionId\\n  workflowVersionId\\n  frontComponentId\\n  frontComponent {\\n    id\\n    name\\n    isHeadless\\n    __typename\\n  }\\n  engineComponentKey\\n  label\\n  icon\\n  shortLabel\\n  position\\n  isPinned\\n  payload {\\n    ... on PathCommandMenuItemPayload {\\n      path\\n      __typename\\n    }\\n    __typename\\n  }\\n  hotKeys\\n  conditionalAvailabilityExpression\\n  conditionalPinnedExpression\\n  availabilityType\\n  availabilityObjectMetadataId\\n  availabilityCoreObjectName\\n  navigationTargetObjectMetadataId\\n  pageLayoutId\\n  isActive\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "commandMenuItems"
+        ],
+        "preview": "{\"commandMenuItems\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"56bb1e44-81ae-43bb-9154-a4135a824739\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"56bb1e44-81ae-43bb-9154-a4135a824739\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"56bb1e44-81ae-43bb-9154-a4135a824739\",\"queryId\":\"record-table-empty-company\",\"operationSignature\":{\"objectNameSingular\":\"company\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregateCompanies\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateCompanies($filter: CompanyFilterInput) {\\n  companies(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"totalCount\":2,\"__typename\":\"CompanyConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyCompanies\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyCompanies($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  companies(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      node {\\n        __typename\\n        accountOwner {\\n          __typename\\n          avatarUrl\\n          id\\n          name {\\n            firstName\\n            lastName\\n            __typename\\n          }\\n        }\\n        accountOwnerId\\n        address {\\n          addressStreet1\\n          addressStreet2\\n          addressCity\\n          addressState\\n          addressCountry\\n          addressPostcode\\n          addressLat\\n          addressLng\\n          __typename\\n        }\\n        createdAt\\n        createdBy {\\n          source\\n          workspaceMemberId\\n          name\\n          context {\\n            provider\\n            applicationId\\n            __typename\\n          }\\n          __typename\\n        }\\n        deletedAt\\n        domainName {\\n          primaryLinkUrl\\n          primaryLinkLabel\\n          secondaryLinks {\\n            label\\n            url\\n            __typename\\n          }\\n          __typename\\n        }\\n        id\\n        linkedinLink {\\n          primaryLinkUrl\\n          primaryLinkLabel\\n          secondaryLinks {\\n            label\\n            url\\n            __typename\\n          }\\n          __typename\\n        }\\n        name\\n        position\\n        updatedAt\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      hasPreviousPage\\n      startCursor\\n      endCursor\\n      __typename\\n    }\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"edges\":[{\"node\":{\"__typename\":\"Company\",\"accountOwner\":null,\"accountOwnerId\":null,\"address\":{\"addressStreet1\":\"\",\"addressStreet2\":\"\",\"addressCity\":\"\",\"addressState\":\"\",\"addressCountry\":\"\",\"addressPostcode\":\"\",\"addressLat\":null,\"addressLng\":null,\"__typename\":\"Address\"},\"createdAt\":\"2026-11-28T16:44:12.611Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregateCompanies\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateCompanies($filter: CompanyFilterInput) {\\n  companies(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"totalCount\":2,\"__typename\":\"CompanyConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregateCompanies\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateCompanies($filter: CompanyFilterInput) {\\n  companies(filter: $filter) {\\n    percentageEmptyLinkedinLink\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"percentageEmptyLinkedinLink\":1,\"__typename\":\"CompanyConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregateCompanies\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateCompanies($filter: CompanyFilterInput) {\\n  companies(filter: $filter) {\\n    countNotEmptyAddress\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"countNotEmptyAddress\":0,\"__typename\":\"CompanyConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            primaryLinkLabel\\n            secondaryLinks {\\n              label\\n              url\\n              __typename\\n            }\\n            __typename\\n          }\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    agentChatThreadParticipants {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    agentMessageReactions {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    agentMessages {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    assignedTasks {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          title\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    avatarUrl\\n    blocklist {\\n      edges {\\n        node {\\n          __typename\\n          handle\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    calendarStartDay\\n    colorScheme\\n    createdAt\\n    createdBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __typename\\n    }\\n    dateFormat\\n    deletedAt\\n    id\\n    jobTitle\\n    locale\\n    name {\\n      firstName\\n      lastName\\n      __typename\\n    }\\n    numberFormat\\n    openRecordIn\\n    ownedOpportunities {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    position\\n    timeFormat\\n    timelineActivities {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          linkedRecordCachedName\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    timeZone\\n    uiScale\\n    updatedAt\\n    updatedBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __typename\\n    }\\n    userEmail\\n    userId\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "workspaceMember"
+        ],
+        "preview": "{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"56bb1e44-81ae-43bb-9154-a4135a824739\",\"queryId\":\"record-table-virtualized-company\",\"operationSignature\":{\"objectNameSingular\":\"company\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregateCompanies\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateCompanies($filter: CompanyFilterInput) {\\n  companies(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"totalCount\":2,\"__typename\":\"CompanyConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregateCompanies\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateCompanies($filter: CompanyFilterInput) {\\n  companies(filter: $filter) {\\n    percentageEmptyLinkedinLink\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "companies"
+        ],
+        "preview": "{\"companies\":{\"percentageEmptyLinkedinLink\":1,\"__typename\":\"CompanyConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/companies\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/companies\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"91549e4e-05b3-4cb1-aa76-0ac5f3e0d3d2\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "trackAnalytics"
+        ],
+        "preview": "{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadataStoreState-CGi0t9Mb.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-LOQsFiPQ.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/metadata-label-placeholder-dcD4vkE1.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-get-typename.util-2UIvsriZ.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-DfayLY72.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/graphql-CuxFRfdk.js",
+    "method": "GET",
+    "query": "",
+    "summary": []
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\n    }\\n    collectionHashes {\\n      collectionName\\n      hash\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "minimalMetadata"
+        ],
+        "preview": "{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"name"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n        id\\n        name\\n        type\\n        status\\n        issuer\\n        __typename\\n      }\\n      google\\n      magicLink\\n      password\\n      microsoft\\n      __typename\\n    }\\n    authBypassProviders {\\n      google\\n      password\\n      microsoft\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "getPublicWorkspaceDataByDomain"
+        ],
+        "preview": "{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "findManyApplications"
+        ],
+        "preview": "{\"findManyApplications\":[{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"des"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameters {\\n      IMAP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      SMTP {\\n        host\\n        port\\n        connectionSecurity\\n        username\\n        __typename\\n      }\\n      CALDAV {\\n        host\\n        username\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    updatedAt\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "myConnectedAccounts"
+        ],
+        "preview": "{\"myConnectedAccounts\":[]}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"78e01db9-a152-467d-9c5c-7168ac18d58c\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  dateFormat\\n  timeFormat\\n  calendarStartDay\\n  numberFormat\\n  __typename\\n}\\n\\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  __typename\\n}\\n\\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  avatarUrl\\n  userEmail\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\\n  id\\n  fieldMetadataId\\n  relationFieldMetadataId\\n  objectMetadataId\\n  operand\\n  subFieldName\\n  workspaceMemberFieldMetadataId\\n  workspaceMemberSubFieldName\\n  rowLevelPermissionPredicateGroupId\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  roleId\\n  value\\n  __typename\\n}\\n\\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\\n  id\\n  parentRowLevelPermissionPredicateGroupId\\n  logicalOperator\\n  positionInRowLevelPermissionPredicateGroup\\n  rowLevelPermissionRuleId\\n  canReadRecords\\n  canUpdateRecords\\n  canSoftDeleteRecords\\n  canDestroyRecords\\n  roleId\\n  objectMetadataId\\n  __typename\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\\n  price\\n  quantity\\n  __typename\\n}\\n\\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\\n  start_date\\n  end_date\\n  items {\\n    ...BillingSubscriptionSchedulePhaseItemFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  interval\\n  metadata\\n  currentPeriodEnd\\n  cancelAt\\n  collectionMethod\\n  hasUserCredits\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  billingSubscriptionItems {\\n    id\\n    hasReachedCurrentPeriodCap\\n    quantity\\n    stripePriceId\\n    unitAmount\\n    creditAmount\\n    billingProduct {\\n      name\\n      description\\n      images\\n      metadata {\\n        productKey\\n        planKey\\n        isLegacy\\n        __typename\\n      }\\n      __typename\\n    }\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment BillingSubscriptionFragment on BillingSubscription {\\n  id\\n  status\\n  metadata\\n  cancelAt\\n  phases {\\n    ...BillingSubscriptionSchedulePhaseFragment\\n    __typename\\n  }\\n  __typename\\n}\\n\\nfragment RoleFragment on Role {\\n  id\\n  label\\n  description\\n  icon\\n  canUpda",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "currentUser"
+        ],
+        "preview": "{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"nam"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"78e01db9-a152-467d-9c5c-7168ac18d58c\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/people\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"91549e4e-05b3-4cb1-aa76-0ac5f3e0d3d2\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "trackAnalytics"
+        ],
+        "preview": "{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindManyPeople\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  people(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      node {\\n        __typename\\n        avatarFile {\\n          fileId\\n          label\\n          extension\\n          url\\n          __typename\\n        }\\n        company {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            primaryLinkLabel\\n            secondaryLinks {\\n              label\\n              url\\n              __typename\\n            }\\n            __typename\\n          }\\n          id\\n          name\\n        }\\n        companyId\\n        createdAt\\n        createdBy {\\n          source\\n          workspaceMemberId\\n          name\\n          context {\\n            provider\\n            applicationId\\n            __typename\\n          }\\n          __typename\\n        }\\n        deletedAt\\n        emails {\\n          primaryEmail\\n          additionalEmails\\n          __typename\\n        }\\n        id\\n        jobTitle\\n        linkedinLink {\\n          primaryLinkUrl\\n          primaryLinkLabel\\n          secondaryLinks {\\n            label\\n            url\\n            __typename\\n          }\\n          __typename\\n        }\\n        name {\\n          firstName\\n          lastName\\n          __typename\\n        }\\n        phones {\\n          primaryPhoneNumber\\n          primaryPhoneCountryCode\\n          primaryPhoneCallingCode\\n          additionalPhones {\\n            number\\n            callingCode\\n            countryCode\\n            __typename\\n          }\\n          __typename\\n        }\\n        position\\n        updatedAt\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      hasPreviousPage\\n      startCursor\\n      endCursor\\n      __typename\\n    }\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"edges\":[{\"node\":{\"__typename\":\"Person\",\"avatarFile\":null,\"company\":null,\"companyId\":null,\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"},\"deletedAt\":null,\"emails\":{\"primaryEmail\":\"\",\"additionalEmai"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"78e01db9-a152-467d-9c5c-7168ac18d58c\",\"queryId\":\"record-table-empty-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            primaryLinkLabel\\n            secondaryLinks {\\n              label\\n              url\\n              __typename\\n            }\\n            __typename\\n          }\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    agentChatThreadParticipants {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    agentMessageReactions {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    agentMessages {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    assignedTasks {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          title\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    avatarUrl\\n    blocklist {\\n      edges {\\n        node {\\n          __typename\\n          handle\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    calendarStartDay\\n    colorScheme\\n    createdAt\\n    createdBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __typename\\n    }\\n    dateFormat\\n    deletedAt\\n    id\\n    jobTitle\\n    locale\\n    name {\\n      firstName\\n      lastName\\n      __typename\\n    }\\n    numberFormat\\n    openRecordIn\\n    ownedOpportunities {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    position\\n    timeFormat\\n    timelineActivities {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          linkedRecordCachedName\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    timeZone\\n    uiScale\\n    updatedAt\\n    updatedBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __typename\\n    }\\n    userEmail\\n    userId\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "workspaceMember"
+        ],
+        "preview": "{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"78e01db9-a152-467d-9c5c-7168ac18d58c\",\"queryId\":\"record-table-virtualized-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "people"
+        ],
+        "preview": "{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+    "method": "POST",
+    "query": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"78e01db9-a152-467d-9c5c-7168ac18d58c\",\"queryId\":\"record-show-person-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed-a88b0b06-2771-4e7f-b163-beab534de9c2\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{\"id\":{\"eq\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\"}},\"limit\":1}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "addQueryToEventStream"
+        ],
+        "preview": "{\"addQueryToEventStream\":true}"
+      }
+    ]
+  },
+  {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+    "method": "POST",
+    "query": "{\"operationName\":\"FindOnePerson\",\"variables\":{\"objectRecordId\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\"},\"query\":\"query FindOnePerson($objectRecordId: UUID!) {\\n  person(\\n    filter: {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}], id: {eq: $objectRecordId}}\\n  ) {\\n    __typename\\n    agentChatThreadTargets {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    attachments {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    avatarFile {\\n      fileId\\n      label\\n      extension\\n      url\\n      __typename\\n    }\\n    avatarUrl\\n    company {\\n      __typename\\n      domainName {\\n        primaryLinkUrl\\n        primaryLinkLabel\\n        secondaryLinks {\\n          label\\n          url\\n          __typename\\n        }\\n        __typename\\n      }\\n      id\\n      name\\n    }\\n    companyId\\n    createdAt\\n    createdBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __typename\\n    }\\n    deletedAt\\n    emails {\\n      primaryEmail\\n      additionalEmails\\n      __typename\\n    }\\n    id\\n    jobTitle\\n    linkedinLink {\\n      primaryLinkUrl\\n      primaryLinkLabel\\n      secondaryLinks {\\n        label\\n        url\\n        __typename\\n      }\\n      __typename\\n    }\\n    name {\\n      firstName\\n      lastName\\n      __typename\\n    }\\n    phones {\\n      primaryPhoneNumber\\n      primaryPhoneCountryCode\\n      primaryPhoneCallingCode\\n      additionalPhones {\\n        number\\n        callingCode\\n        countryCode\\n        __typename\\n      }\\n      __typename\\n    }\\n    pointOfContactForOpportunities {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    position\\n    timelineActivities {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          linkedRecordCachedName\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    updatedAt\\n    updatedBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __typename\\n    }\\n  }\\n}\"}",
+    "summary": [
+      {
+        "ops": null,
+        "dataKeys": [
+          "person"
+        ],
+        "preview": "{\"person\":{\"__typename\":\"Person\",\"agentChatThreadTargets\":{\"edges\":[],\"__typename\":\"AgentChatThreadTargetConnection\"},\"attachments\":{\"edges\":[],\"__typename\":\"AttachmentConnection\"},\"avatarFile\":null,\"avatarUrl\":\"\",\"company\":null,\"companyId\":null,\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{\"pr"
+      }
+    ]
+  }
+]
