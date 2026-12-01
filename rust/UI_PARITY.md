@@ -621,3 +621,20 @@ upstream counterpart by name.
   view chip; the reference renders it once, inside the view chip `All People · 1`), `-` and `→`
   (Nudge's empty-value placeholder and multi-value separator), `Showing 2 of 2` and `Load more`
   (Nudge's footer stays visible when every row is loaded).
+
+### Pixel comparison of the objects plane (2026-12-01)
+
+`rust/tools/compare-objects-plane-pixels.py` decodes two PNG captures without third-party
+dependencies and reports the differing pixels. The reference and Nudge captures are both 756x356,
+and 268922 of 269136 pixels differ - but that is a fixture difference, not a rendering verdict:
+the reference workspace holds one person (`Bob Diaz`, created 2026-11-28T16:44:12.635Z, every other
+field empty, position 0) while the Nudge parity workspace holds two rows without names.
+
+The reference row, read only through the reference GraphQL API, is the fixture to copy into the
+Nudge parity workspace for a meaningful pixel comparison: `name` Bob Diaz, `emails` empty,
+`phones` empty, `companyId` null, `jobTitle` empty, `linkedinLink` empty, `createdAt` and
+`updatedAt` 2026-11-28T16:44:12.635Z, `position` 0, `createdBy`/`updatedBy` source MANUAL.
+
+Open task: seed the Nudge parity workspace with exactly that record (one row, same values, same
+timestamps), re-capture both sides and re-run the pixel diff; until then the objects plane has no
+pixel-level verdict, only the structural one recorded above.
