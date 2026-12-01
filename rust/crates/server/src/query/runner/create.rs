@@ -1832,7 +1832,8 @@ mod db_tests {
         .expect("layout uuid");
 
         let layout_row = sqlx::query(
-            "SELECT name, type, \"objectMetadataId\", \"isFirstTabPinned\", \"applicationId\", \
+            "SELECT name, type::text AS type, \"objectMetadataId\", \"isFirstTabPinned\", \
+             \"applicationId\", \
              \"universalIdentifier\", \"workspaceId\" \
              FROM core.\"pageLayout\" WHERE id = $1",
         )
@@ -1879,7 +1880,8 @@ mod db_tests {
         );
 
         let tab_rows = sqlx::query(
-            "SELECT title, position, \"layoutMode\", \"isActive\", \"applicationId\" \
+            "SELECT title, position, \"layoutMode\"::text AS \"layoutMode\", \"isActive\", \
+             \"applicationId\" \
              FROM core.\"pageLayoutTab\" WHERE \"pageLayoutId\" = $1",
         )
         .bind(layout_id)

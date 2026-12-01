@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (target/debug/deps/nudge_server-a9b3e67cdec4ca70)
+
+running 3 tests
+test metadata::api::collections::reference_root_tests::page_layout_create_operations_return_the_reference_nodes ... ok
+test metadata::api::collections::reference_root_tests::page_layout_destroy_operations_hard_delete_and_answer_true ... ok
+test metadata::api::collections::reference_root_tests::page_layout_create_operations_answer_the_reference_error_codes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1517 filtered out; finished in 0.74s
+
