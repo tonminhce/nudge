@@ -1022,6 +1022,57 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["expiresAt", "id", "name", "revokedAt"],
         &[],
     ),
+    (
+        "BarChartData",
+        &[
+            "data",
+            "formattedToRawLookup",
+            "groupMode",
+            "hasTooManyGroups",
+            "indexBy",
+            "keys",
+            "layout",
+            "series",
+            "showDataLabels",
+            "showLegend",
+            "xAxisLabel",
+            "yAxisLabel",
+        ],
+        &[("series", "BarChartSeries")],
+    ),
+    ("BarChartSeries", &["key", "label"], &[]),
+    (
+        "PieChartData",
+        &[
+            "data",
+            "formattedToRawLookup",
+            "hasTooManyGroups",
+            "showCenterMetric",
+            "showDataLabels",
+            "showLegend",
+        ],
+        &[("data", "PieChartDataItem")],
+    ),
+    ("PieChartDataItem", &["key", "value"], &[]),
+    (
+        "LineChartData",
+        &[
+            "formattedToRawLookup",
+            "hasTooManyGroups",
+            "series",
+            "showDataLabels",
+            "showLegend",
+            "xAxisLabel",
+            "yAxisLabel",
+        ],
+        &[("series", "LineChartSeries")],
+    ),
+    (
+        "LineChartSeries",
+        &["data", "key", "label"],
+        &[("data", "LineChartDataPoint")],
+    ),
+    ("LineChartDataPoint", &["x", "y"], &[]),
 ];
 
 const ROOT_FIELDS: &[(&str, &str)] = &[
@@ -1081,6 +1132,9 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("updateViewField", "ViewField"),
     ("updateViewFilter", "ViewFilter"),
     ("updateViewSort", "ViewSort"),
+    ("barChartData", "BarChartData"),
+    ("pieChartData", "PieChartData"),
+    ("lineChartData", "LineChartData"),
 ];
 
 const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
@@ -1153,6 +1207,9 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("minimalMetadata", "MinimalMetadata!"),
     ("myConnectedAccounts", "[ConnectedAccountPublicDTO!]!"),
     ("navigationMenuItems", "[NavigationMenuItem!]!"),
+    ("barChartData", "BarChartData!"),
+    ("pieChartData", "PieChartData!"),
+    ("lineChartData", "LineChartData!"),
 ];
 
 const ARG_SPECS: &[ArgSet] = &[
@@ -1520,6 +1577,18 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "updateWebhook",
         &[("input", "UpdateWebhookInput!", true, "I:UpdateWebhookInput")],
+    ),
+    (
+        "barChartData",
+        &[("input", "BarChartDataInput!", true, "I:BarChartDataInput")],
+    ),
+    (
+        "pieChartData",
+        &[("input", "PieChartDataInput!", true, "I:PieChartDataInput")],
+    ),
+    (
+        "lineChartData",
+        &[("input", "LineChartDataInput!", true, "I:LineChartDataInput")],
     ),
 ];
 
@@ -2400,6 +2469,27 @@ const INPUT_TYPES: &[InputEntry] = &[
             ("description", "String", false, ""),
             ("secret", "String", false, ""),
             ("roleId", "UUID", false, ""),
+        ],
+    ),
+    (
+        "BarChartDataInput",
+        &[
+            ("objectMetadataId", "UUID!", true, ""),
+            ("configuration", "JSON!", true, ""),
+        ],
+    ),
+    (
+        "PieChartDataInput",
+        &[
+            ("objectMetadataId", "UUID!", true, ""),
+            ("configuration", "JSON!", true, ""),
+        ],
+    ),
+    (
+        "LineChartDataInput",
+        &[
+            ("objectMetadataId", "UUID!", true, ""),
+            ("configuration", "JSON!", true, ""),
         ],
     ),
 ];
@@ -4642,6 +4732,30 @@ mod tests {
         assert_eq!(
             introspection_codes("{ __schema { queryType { name } } }"),
             vec![GRAPHQL_VALIDATION_FAILED, GRAPHQL_VALIDATION_FAILED]
+
+    #[test]
+    fn chart_data_input_matches_the_reference_shape() {
+        let valid = messages(
+            "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } hasTooManyGroups formattedToRawLookup } }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{"configurationType":"PIE_CHART"}
+            }}),
+        );
+        assert!(valid.is_empty(), "{valid:?}");
+    }
+
+    #[test]
+    fn chart_data_missing_configuration_is_the_reference_message() {
+        let document = "query C($input: PieChartDataInput!){ pieChartData(input:$input){ data{ key value } } }";
+        let variables =
+            json!({"input": {"objectMetadataId": "00000000-0000-4000-8000-000000000001"}});
+        let (codes, coerce) = codes_and_coercion(document, variables.clone());
+        assert_eq!(codes, vec![BAD_USER_INPUT]);
+        assert!(coerce);
+        assert_eq!(
+            messages(document, variables),
+            vec!["Field \"configuration\" of required type \"JSON!\" was not provided."]
         );
     }
 
@@ -4654,6 +4768,13 @@ mod tests {
         assert_eq!(
             introspection_codes("{ __type(name:\"Query\") { name } }"),
             vec![GRAPHQL_VALIDATION_FAILED]
+
+    fn chart_data_missing_input_argument_is_required() {
+        assert_eq!(
+            messages("query{ barChartData{ data } }", json!({})),
+            vec![
+                "Field \"barChartData\" argument \"input\" of type \"BarChartDataInput!\" is required, but it was not provided."
+            ]
         );
     }
 
@@ -4802,5 +4923,31 @@ mod tests {
         assert!(introspection_errors(&typed, OperationKind::Query).is_empty());
         let (kind_field, _) = selected_operation("{ __TypeKind }");
         assert!(introspection_errors(&kind_field, OperationKind::Query).is_empty());
+
+    fn chart_data_requires_a_selection_and_rejects_unknown_output_fields() {
+        let missing = messages(
+            "query C($input: BarChartDataInput!){ barChartData(input:$input) }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{}
+            }}),
+        );
+        assert!(
+            missing[0].starts_with(
+                "Field \"barChartData\" of type \"BarChartData!\" must have a selection"
+            ),
+            "{missing:?}"
+        );
+        let unknown = hidden_messages(
+            "query C($input: BarChartDataInput!){ barChartData(input:$input){ bogusZzz } }",
+            json!({"input":{
+                "objectMetadataId":"00000000-0000-4000-8000-000000000001",
+                "configuration":{}
+            }}),
+        );
+        assert!(unknown
+            .iter()
+            .any(|message| message
+                .contains("Cannot query field \"bogusZzz\" on type \"BarChartData\"")));
     }
 }
