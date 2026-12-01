@@ -1281,7 +1281,6 @@ Measured per section (reference leaf nodes versus Nudge leaf nodes):
 | `/settings/developers` | 16 | 17 | 1 | API-key table rows |
 | `/settings/community` | 24 | 14 | 4 | lab switches |
 | `/settings/profile` | 300 | 30 | 3 | Devices rows, mutations |
-| `/settings/experience` | 49 | 49 | 48 | Calendar start-day value (see "Experience leaf port") |
 | `/settings/experience` | 49 | 49 | 48 | Calendar start-day value; every style delta is shell or UA (see "Experience leaf residuals") |
 
 The remaining reference routes were probed for the smallest content target:
@@ -1327,18 +1326,18 @@ Open items, each with the constraint that blocks it:
 4. Name fields render empty because of the fixture, not the binding: the live local `currentUser`
    returns `firstName: ""`, `lastName: ""` while the reference probe is "Parity Probe". A named
    local user means writing a row, which this lane did not do.
-5. Experience leaf — ported in the `feature/settings-experience` lane (see "Experience leaf
-   port"): 49 of 49 reference leaf nodes captured, container delta `{}`. Remaining open
-   constraints are wiring-only — `updateWorkspaceMemberSettings` persists `locale`,
-   `defaultAvatarUrl` and `inboxNotificationLevel`, so Scale, Navigation (`openRecordIn`) and the
-   five Formats fields render reference copy but have no server mutation behind them; the live
-   Calendar start-day value is the one measured content delta.
-   port"): 49 of 49 reference leaf nodes captured, container delta `{}`. Remaining open constraints
-   are wiring-only — `updateWorkspaceMemberSettings` persists `locale`, `defaultAvatarUrl` and
-   `inboxNotificationLevel`, so Scale and the five Formats fields render reference copy with no
-   server mutation behind them; the Navigation card's `openRecordIn` radios are now reactive
-   client-side (see "Experience leaf residuals"); the live Calendar start-day value is the one
-   measured content delta.
+5. Experience leaf — ported in the `feature/settings-experience` lane and closed out on
+   `feature/settings-experience-2` (see "Experience leaf port" and "Experience leaf residuals"):
+   49 of 49 reference leaf nodes captured, container delta `{}`, and every remaining style delta
+   traced to the shell or to a UA default. Remaining open constraints are wiring-only —
+   `updateWorkspaceMemberSettings` persists `locale`, `defaultAvatarUrl`, `inboxNotificationLevel` and
+   `isInboxNotificationPreviewEnabled` (`crates/server/src/metadata/api/roles.rs:1503`, `:1509`), so
+   Scale and the five Formats fields render reference copy with no server mutation behind them.
+   Upstream additionally writes `openRecordIn` through that same mutation
+   (`useOpenRecordInPreference.ts:22-27`); the column is not in this repo's whitelist, so the
+   Navigation card's radios are reactive client-side only and reset on reload — persisting them is a
+   server-side task, not a leaf one. The live Calendar start-day value is the one measured content
+   delta.
 6. Community lab switches — `Inbox` and `New REST Metadata API Format` (4 nodes) need a
    lab-metadata API; `:610`.
 7. Nav gating deviations — `crates/front-core/src/access_context.rs:312` gates AI on
@@ -1372,30 +1371,11 @@ Open items, each with the constraint that blocks it:
 
 Commits `82474f7` (port) and `b7d1ffb` (final capture) merged into main as `19de5dc`/`56244b3`;
 branch tip `feature/settings-experience` = `b7d1ffb`. `ExperienceSettings`
-(`crates/front-app/src/settings.rs:1272`) renders the four reference sections. The capture reused
 (`crates/front-app/src/settings.rs:1282`) renders the four reference sections. The capture reused
 the settings-leaf harness against a second read-only server (fresh `trunk` bundle, `NUDGE_FRONTEND_DIST`,
 own DB from `/tmp/nudge-server.env`, no writes); the committed `rust/parity/settings/leaf/leaf-diff.md`
 reads reference 49 / nudge 49, container delta `{}`.
 
-- Appearance (`:1288`) — `APPEARANCE_MODES` light / dark / system tiles plus the disabled
-  enterprise card `EnterpriseChoice` (`:1135`): radio value `Salesfarce`, badge "Enterprise only"
-  (`:531-532`). Theme switching is local and real — a selection writes `nudge.theme` and flips the
-  `RwSignal<Scheme>`; "System settings" clears the key and defers to `prefers-color-scheme`. CSS in
-  `crates/front-app/assets/settings-leaf.css:553-578`.
-- Interface (`:1305`), Navigation (`:1311`) and Formats (`:1317`) render reference copy with values
-  derived from the live `currentUser` plus Intl detection (`detect_calendar_start_day` `:1040`,
-  `calendar_start_day_text` `:789`); none of these fields has a server mutation, so they stay
-  display-only.
-- `salesfarce_is_only_the_enterprise_card` (`:1905`) locks the enterprise card as non-selectable
-  copy; at merge `nudge-front-app` was 221/221 host tests with `cargo check` and
-  `cargo clippy -- -D warnings` warning-free.
-
-Measured residual: the Calendar start-day row renders `Monday` where the reference renders
-`System settings · Sunday` — the single missing/extra pair in `leaf-diff.md`, a client-side
-`weekInfo.firstDay` detection and system-prefix difference rather than a layout defect. The uniform
-+48 px vertical band (open item 11) and the 16 → 32 px `Aa` corner radius (open item 12, squircle)
-recur on this leaf and are explained there.
 - Appearance (`:1298`) — `APPEARANCE_MODES` light / dark / system tiles plus the disabled
   enterprise card `EnterpriseChoice` (`:1135`): radio value `Salesfarce`, badge "Enterprise only"
   (`:532`). Theme switching is local and real — a selection writes `nudge.theme` and flips the
@@ -1452,9 +1432,49 @@ click (`:658-700`).
 Wiring: `NavigationFields` (`settings.rs:1229-1258`) keeps the selection in a local
 `RwSignal<Option<String>>` that falls back to the `currentUser.openRecordIn` wire value, and
 `RecordOpenRow` (`:1159`) renders a real `<input type="radio" name="open-record-in-preference">`
-wired through `on_select`, with the row overlay label bound to it — so choosing a row moves the check
-and the dot without navigating or writing to the server, matching the reference's behaviour while the
-wire field stays read-only (open item 5). The appearance tiles were already wired the same way.
+wired through `on_select`, with the row overlay label bound to it. The appearance tiles were already
+wired the same way. The one behavioural gap is persistence: upstream writes `openRecordIn` through
+`updateWorkspaceMemberSettings` (`useOpenRecordInPreference.ts:22-27`), while this repo's handler
+whitelists only `locale`, `defaultAvatarUrl`, `inboxNotificationLevel` and
+`isInboxNotificationPreviewEnabled` (`crates/server/src/metadata/api/roles.rs:1503`, `:1509`), so a
+click here is reactive in the page and resets on reload until the server accepts the column — a
+server-side task outside this leaf.
+
+### Experience leaf interaction check (browser, 2026-12-01)
+
+Driven over CDP against the lane bundle (Chrome for Testing at 1440 × 900, real
+`Input.dispatchMouseEvent` clicks, no `el.click()` shortcuts), evidence
+`rust/parity/settings/leaf/experience-after-clicks.png` and `experience-dark.png`:
+
+- Theme switching is real and local. Dark: `<html class>` flips `light` → `dark`, `nudge.theme`
+  becomes `"dark"`, the `html` background moves `p3 1 1 1` → `p3 0.09 0.09 0.09`, the Dark tile's
+  `.appearance-check` goes opacity 0/hidden → 1/visible and the previously checked tile's check
+  hides. Light writes `"light"`; System removes the `nudge.theme` key and defers to
+  `prefers-color-scheme`. The check indicator always tracks the actually-checked input, including
+  after a reload. Zero network requests in all three clicks.
+- The tile swatches are static previews, as upstream: clicking Dark leaves `.appearance-segment-light`
+  at `p3 0.945` and `.appearance-segment-dark` at `p3 0.114` untouched.
+- The Salesfarce card no-ops: `disabled = true`, `checked = false`, `cursor: not-allowed` on the
+  label/tile/caption, and `elementFromPoint` at the tile centre resolves to `.appearance-content`, so
+  the click does reach the control. Selection pattern stays `[false, false, true, false]` and no
+  request fires. Like the reference, this tile ships no `.appearance-check` node.
+- Record-open: clicking the second row moves `checked`, flips `data-checked`, fills the radio
+  (`rgba(0, 0, 0, 0)` → `p3 0.276 0.384 0.837`, `scale(0.95)` → `scale(1.05)`, 1 px border → none) and
+  reveals the 6 px dot. The URL, the DOM and the page state are unchanged and the netlog around the
+  click is empty. The row itself has no selected styling — the tint measured right after the click is
+  the hover background (reproducible by hovering the unselected row), matching the ported card
+  semantics.
+- Geometry: `.appearance-content` 56 px → 61 px and 20 px → 22 px under
+  `@media (hover: hover)` with the ported transition; `.appearance-tile` radius 16 px;
+  `.appearance-check` 20 × 20 px, radius 100 %, `p3 0.276 0.384 0.837`; `.appearance-badge` radius
+  3 px, `rgb(227, 147, 33)` on `rgb(255, 255, 255)`, Arial 700 / 11 px, `0 6px` padding, 20 px tall.
+
+Two observations outside this leaf's files: `<body>` keeps `rgb(252, 252, 252)` in dark mode and is
+only covered by `.workspace-shell` (theming lives in `crates/front-ui/src/components/theme.rs`, not
+`settings.rs`), and the badge pins `font-family: Arial` (`settings-leaf.css:600`) instead of the
+`--t-font` stack the rest of the page inherits — the extractor does not compare `fontFamily`, so
+neither is covered by the current diff and both need a reference-side computed-style capture before
+they can be called parity or defect.
 
 ### Kanban-hardening replay verdicts (replay-kanban-hardening lane, 2026-12-01)
 
