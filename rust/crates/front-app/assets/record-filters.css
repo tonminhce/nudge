@@ -1,0 +1,15 @@
+.record-index-toolbar-button {
+  box-sizing: border-box;
+  padding: 0 var(--t-spacing-2);
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+
+.record-index-toolbar-button[data-active] {
+  color: var(--t-font-color-secondary);
+  background: color(display-p3 0 0 0 / 0.078);
+}
+
+.record-index-toolbar-button[data-active]:hover:not(:disabled) {
+  background: color(display-p3 0 0 0 / 0.078);
+}
