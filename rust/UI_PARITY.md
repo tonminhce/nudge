@@ -204,7 +204,28 @@ Files: `crates/front-core/src/{projection,metadata_store,access_context,client_c
 - Runtime workspace metadata uses a single-flight cache with revision-based
   invalidation; current-user permissions and public client config feed command and
   settings context. Conditional availability uses a bounded safe expression parser.
-- Remaining: authenticated cache refresh and metadata-event E2E.
+- Metadata-event E2E (2026-12-02): the invalidation decision is a pure
+  `metadata_event_action` in `crates/front-core/src/metadata_store.rs`, wired at
+  `crates/front-app/src/record_index.rs:1262`. A live CDP capture against an
+  authenticated port server serving this branch's wasm bundle
+  (`parity/metadata-cache-e2e-evidence.json`) measured: initial load = one
+  `onEventSubscription` POST plus a bounded cache batch (1 `objects` + 3 `getViews`)
+  regardless of consuming components; an idle 6s window = 0 cache refetches; each real
+  metadata mutation (`createView` visibility `UNLISTED`, which rotates
+  `flatViewMaps:{ws}:hash` on the server) produced exactly one cache-refresh cycle over
+  the open subscription. The single-flight guard and one-clear-then-refetch behaviour are
+  in `crates/front-app/src/records.rs:162-214`. The repeated-hash→skip branch is covered
+  by the native decision tests in `crates/front-core/src/metadata_store.rs` (a distinct
+  hash refreshes once, a repeated hash does not, replaying one stream refreshes only on
+  first-seen hashes); a live same-hash SSE frame cannot be forced in the browser because
+  every metadata write rotates to a new UUID, and server-side hash rotation plus the
+  `metadataEvents` payload are covered by the existing tokio tests in
+  `crates/server/src/events/{gate,registry}.rs`. A read-only reference cadence capture
+  (`parity/reference-cache-cadence-evidence.json`) logged into the Twenty app, fired the
+  people query, and recorded 0 requests across an idle 6s window — the reference does not
+  poll either.
+- Remaining: groups, aggregates, drag/drop and the reference-side invalidate-on-change is
+  not directly measurable read-only (a mutation would be required).
 
 ### U4: record index/show
 
