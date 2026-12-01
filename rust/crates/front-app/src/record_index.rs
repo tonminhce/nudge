@@ -523,7 +523,460 @@ fn field_description_tooltip(label: String, description: String) -> AnyView {
     .into_any()
 }
 
-fn record_table_header_cell(field: FieldMetadata) -> AnyView {
+const COLUMN_DRAG_ACTIVATION_DISTANCE: f64 = 8.0;
+const COLUMN_DRAG_BODY_CLASS: &str = "record-column-dragging";
+const COLUMN_DRAG_DESCRIPTION: &str = "To pick up a draggable item, press the space bar. \
+    While dragging, use the arrow keys to move the item in a given direction. \
+    Press space again to drop the item in its new position, or press escape to cancel.";
+
+#[derive(Clone, Copy, PartialEq)]
+struct ColumnDrag {
+    index: usize,
+    seam: Option<usize>,
+    keyboard: bool,
+    left: f64,
+    top: f64,
+    width: f64,
+    height: f64,
+    translate_x: f64,
+    cell_translate: f64,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct PendingColumnDrag {
+    index: usize,
+    pointer_x: f64,
+    pointer_y: f64,
+}
+
+#[derive(Clone, Copy)]
+struct ColumnDragState {
+    head: NodeRef<leptos::html::Div>,
+    columns: RwSignal<Vec<FieldMetadata>>,
+    pending: RwSignal<Option<PendingColumnDrag>>,
+    drag: RwSignal<Option<ColumnDrag>>,
+    announcement: RwSignal<Option<String>>,
+    can_reorder: Signal<bool>,
+    on_commit: Callback<(usize, usize)>,
+}
+
+impl ColumnDragState {
+    fn nodes(&self, selector: &str) -> Vec<web_sys::Element> {
+        let Some(head) = self.head.get() else {
+            return Vec::new();
+        };
+        let Ok(nodes) = head.query_selector_all(selector) else {
+            return Vec::new();
+        };
+        (0..nodes.length())
+            .filter_map(|index| nodes.item(index))
+            .collect()
+    }
+
+    fn sortable_cells(&self) -> Vec<web_sys::Element> {
+        self.nodes(".record-header-cell").into_iter().skip(1).collect()
+    }
+
+    fn rect(node: &web_sys::Element) -> Option<(f64, f64, f64, f64)> {
+        let rect = node.getBoundingClientRect().ok()?;
+        Some((rect.left(), rect.top(), rect.width(), rect.height()))
+    }
+
+    fn cell_left(&self, slice_index: usize) -> Option<f64> {
+        let cells = self.sortable_cells();
+        if let Some(cell) = cells.get(slice_index).and_then(|cell| Self::rect(cell)) {
+            return Some(cell.0);
+        }
+        let last = Self::rect(cells.last()?)?;
+        Some(last.0 + last.2)
+    }
+
+    fn layout_seams(&self) {
+        let cells = self.sortable_cells();
+        let seams = self.nodes(".record-column-drop-seam");
+        if cells.is_empty() || seams.len() != cells.len() + 1 {
+            return;
+        }
+        let trailing = self.cell_left(cells.len()).unwrap_or_default();
+        for (index, seam) in seams.iter().enumerate() {
+            let left = self.cell_left(index).unwrap_or(trailing);
+            let _ = seam
+                .style()
+                .set_property("left", &format!("{}px", (left - 1.0).round()));
+        }
+    }
+
+    fn drop_slot_at(&self, x: f64) -> Option<(usize, usize)> {
+        let mut best: Option<(f64, usize, f64)> = None;
+        for (index, cell) in self.sortable_cells().iter().enumerate() {
+            let (left, _, width, _) = Self::rect(cell)?;
+            let right = left + width;
+            let distance = if x < left {
+                left - x
+            } else if x > right {
+                x - right
+            } else {
+                0.0
+            };
+            if best
+                .as_ref()
+                .is_none_or(|(best_distance, _, _)| distance < *best_distance)
+            {
+                best = Some((distance, index, left + width / 2.0));
+            }
+        }
+        let (_, index, midpoint) = best?;
+        Some((if x < midpoint { index } else { index + 1 }, index))
+    }
+
+    fn field_id(&self, index: usize) -> String {
+        self.columns
+            .get_untracked()
+            .get(index)
+            .map(|field| field.id.clone())
+            .unwrap_or_default()
+    }
+
+    fn announce(&self, text: String) {
+        self.announcement.set(Some(text));
+    }
+
+    fn announce_pickup(&self, index: usize) {
+        self.announce(format!(
+            "Picked up draggable item {}.",
+            self.field_id(index)
+        ));
+    }
+
+    fn announce_over(&self, index: usize, hovered: usize, dropped: bool) {
+        self.announce(format!(
+            "Draggable item {} was {} over droppable target {}{}",
+            self.field_id(index),
+            if dropped { "dropped" } else { "moved" },
+            self.field_id(hovered + 1),
+            if dropped { "." } else { "" }
+        ));
+    }
+
+    fn announce_cancelled(&self, index: usize) {
+        self.announce(format!("Draggable item {} was dropped.", self.field_id(index)));
+    }
+
+    fn set_body_dragging(&self, active: bool) {
+        let Some(body) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.body())
+        else {
+            return;
+        };
+        let classes = body.class_list();
+        if active {
+            let _ = classes.add_1(COLUMN_DRAG_BODY_CLASS);
+        } else {
+            let _ = classes.remove_1(COLUMN_DRAG_BODY_CLASS);
+        }
+    }
+
+    fn reset(&self) {
+        self.drag.set(None);
+        self.pending.set(None);
+        self.set_body_dragging(false);
+    }
+
+    fn begin_pointer(&self, index: usize, pointer_x: f64, pointer_y: f64, target: &web_sys::Element) {
+        if index == 0 || !self.can_reorder.get_untracked() || self.drag.get_untracked().is_some() {
+            return;
+        }
+        let Ok(cell) = target.closest(".record-header-cell") else {
+            return;
+        };
+        if cell.is_none() {
+            return;
+        }
+        self.pending.set(Some(PendingColumnDrag {
+            index,
+            pointer_x,
+            pointer_y,
+        }));
+    }
+
+    fn activate(&self, pending: PendingColumnDrag, pointer_x: f64) {
+        let Some((left, top, width, height)) = self
+            .sortable_cells()
+            .get(pending.index - 1)
+            .and_then(|cell| Self::rect(cell))
+        else {
+            return;
+        };
+        let slot = self.drop_slot_at(pointer_x);
+        self.drag.set(Some(ColumnDrag {
+            index: pending.index,
+            seam: slot.map(|(seam, _)| seam),
+            keyboard: false,
+            left,
+            top,
+            width,
+            height,
+            translate_x: pointer_x - pending.pointer_x,
+            cell_translate: 0.0,
+        }));
+        self.set_body_dragging(true);
+        self.layout_seams();
+        if let Some((_, hovered)) = slot {
+            self.announce_over(pending.index, hovered, false);
+        }
+    }
+
+    fn move_pointer(&self, pointer_x: f64, pointer_y: f64) {
+        if self.drag.get_untracked().is_some_and(|state| state.keyboard) {
+            return;
+        }
+        let Some(pending) = self.pending.get_untracked() else {
+            return;
+        };
+        let Some(active) = self.drag.get_untracked() else {
+            let delta_x = pointer_x - pending.pointer_x;
+            let delta_y = pointer_y - pending.pointer_y;
+            if delta_x.hypot(delta_y) < COLUMN_DRAG_ACTIVATION_DISTANCE {
+                return;
+            }
+            self.activate(pending, pointer_x);
+            return;
+        };
+        let slot = self.drop_slot_at(pointer_x);
+        let previous = active.seam;
+        self.drag.set(Some(ColumnDrag {
+            seam: slot.map(|(seam, _)| seam).or(previous),
+            translate_x: pointer_x - pending.pointer_x,
+            ..active
+        }));
+        if let Some((_, hovered)) = slot {
+            if previous != slot.map(|(seam, _)| seam) {
+                self.announce_over(active.index, hovered, false);
+            }
+        }
+    }
+
+    fn end_pointer(&self) {
+        let Some(active) = self.drag.get_untracked() else {
+            self.pending.set(None);
+            return;
+        };
+        if active.keyboard {
+            return;
+        }
+        match (active.seam, self.drop_slot_at(self.pending.get_untracked().map_or(0.0, |pending| pending.pointer_x))) {
+            (Some(seam), Some((_, hovered))) => {
+                self.announce_over(active.index, hovered, true);
+                self.on_commit.call((active.index, seam));
+            }
+            _ => self.announce_cancelled(active.index),
+        }
+        self.reset();
+    }
+
+    fn pick_up(&self, index: usize) {
+        if index == 0 || !self.can_reorder.get_untracked() {
+            return;
+        }
+        let Some((left, top, width, height)) =
+            self.sortable_cells().get(index - 1).and_then(|cell| Self::rect(cell))
+        else {
+            return;
+        };
+        self.pending.set(Some(PendingColumnDrag {
+            index,
+            pointer_x: left,
+            pointer_y: top,
+        }));
+        self.drag.set(Some(ColumnDrag {
+            index,
+            seam: Some(index - 1),
+            keyboard: true,
+            left,
+            top,
+            width,
+            height,
+            translate_x: 0.0,
+            cell_translate: 0.0,
+        }));
+        self.set_body_dragging(true);
+        self.layout_seams();
+        self.announce_pickup(index);
+    }
+
+    fn step(&self, direction: i32) {
+        let Some(active) = self.drag.get_untracked().filter(|state| state.keyboard) else {
+            return;
+        };
+        let seam_count = self.sortable_cells().len();
+        let current = active.seam.unwrap_or(active.index - 1);
+        let next = if direction > 0 {
+            current + 1
+        } else {
+            current.saturating_sub(1)
+        };
+        let next = next.min(seam_count);
+        if next == current {
+            return;
+        }
+        let translate = self.cell_left(next).unwrap_or_default()
+            - self.cell_left(current).unwrap_or_default();
+        self.drag.set(Some(ColumnDrag {
+            seam: Some(next),
+            cell_translate: active.cell_translate + translate,
+            ..active
+        }));
+        self.announce_over(active.index, next.min(seam_count - 1), false);
+    }
+
+    fn drop_keyboard(&self) {
+        let Some(active) = self.drag.get_untracked().filter(|state| state.keyboard) else {
+            return;
+        };
+        if let Some(seam) = active.seam {
+            self.announce_over(active.index, seam.min(self.sortable_cells().len() - 1), true);
+            self.on_commit.call((active.index, seam));
+        }
+        self.reset();
+    }
+
+    fn cancel_keyboard(&self, index: usize) {
+        self.announce_cancelled(index);
+        self.reset();
+    }
+
+    fn handle_key_down(&self, index: usize, event: &ev::KeyboardEvent) {
+        if index == 0 || !self.can_reorder.get_untracked() {
+            return;
+        }
+        let active = self.drag.get_untracked();
+        if let Some(state) = active.filter(|state| state.keyboard && state.index == index) {
+            match event.key().as_str() {
+                " " | "Enter" => {
+                    event.prevent_default();
+                    let _ = state;
+                    self.drop_keyboard();
+                }
+                "Escape" => {
+                    event.prevent_default();
+                    self.cancel_keyboard(index);
+                }
+                "ArrowRight" => {
+                    event.prevent_default();
+                    self.step(1);
+                }
+                "ArrowLeft" => {
+                    event.prevent_default();
+                    self.step(-1);
+                }
+                _ => {}
+            }
+            return;
+        }
+        if active.is_some() {
+            return;
+        }
+        if event.key() == " " || event.key() == "Enter" {
+            event.prevent_default();
+            self.pick_up(index);
+        }
+    }
+
+    fn handle_window_key_down(&self, event: web_sys::KeyboardEvent) {
+        let Some(active) = self.drag.get_untracked() else {
+            return;
+        };
+        if active.keyboard || event.key() != "Escape" {
+            return;
+        }
+        self.announce_cancelled(active.index);
+        self.reset();
+    }
+}
+
+fn install_column_drag_listeners(state: ColumnDragState) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let move_state = state;
+    let on_move = Closure::wrap(Box::new(move |event: web_sys::PointerEvent| {
+        move_state.move_pointer(event.client_x() as f64, event.client_y() as f64);
+    }) as Box<dyn FnMut(_)>);
+    if window
+        .add_event_listener_with_callback("pointermove", on_move.as_ref().unchecked_ref())
+        .is_err()
+    {
+        return;
+    }
+    let end_state = state;
+    let on_end = Closure::wrap(Box::new(move |_event: web_sys::PointerEvent| {
+        end_state.end_pointer();
+    }) as Box<dyn FnMut(_)>);
+    if window
+        .add_event_listener_with_callback("pointerup", on_end.as_ref().unchecked_ref())
+        .is_err()
+    {
+        return;
+    }
+    let cancel_state = state;
+    let on_cancel = Closure::wrap(Box::new(move |_event: web_sys::PointerEvent| {
+        cancel_state.end_pointer();
+    }) as Box<dyn FnMut(_)>);
+    if window
+        .add_event_listener_with_callback("pointercancel", on_cancel.as_ref().unchecked_ref())
+        .is_err()
+    {
+        return;
+    }
+    let key_state = state;
+    let on_key = Closure::wrap(Box::new(move |event: web_sys::KeyboardEvent| {
+        key_state.handle_window_key_down(event);
+    }) as Box<dyn FnMut(_)>);
+    if window
+        .add_event_listener_with_callback("keydown", on_key.as_ref().unchecked_ref())
+        .is_err()
+    {
+        return;
+    }
+    on_cleanup(move || {
+        let _ = window.remove_event_listener_with_callback(
+            "pointermove",
+            on_move.as_ref().unchecked_ref(),
+        );
+        let _ = window.remove_event_listener_with_callback("pointerup", on_end.as_ref().unchecked_ref());
+        let _ = window.remove_event_listener_with_callback(
+            "pointercancel",
+            on_cancel.as_ref().unchecked_ref(),
+        );
+        let _ = window.remove_event_listener_with_callback("keydown", on_key.as_ref().unchecked_ref());
+    });
+}
+
+fn record_table_drag_clone(drag: ColumnDragState, index: usize, field: FieldMetadata) -> AnyView {
+    view! {
+        <div
+            class="record-column-drag-clone"
+            attr:data-dnd-dragging=move || {
+                drag.drag
+                    .get()
+                    .filter(|state| state.index == index)
+                    .map(|_| "true")
+            }
+            style:position=move || {
+                drag.drag
+                    .get()
+                    .filter(|state| state.index == index)
+                    .map(|state| format!("left: {}px; top: {}px; width: {}px; height: {}px; transform: translate({}px, 0px)",
+                        state.left.round(), state.top.round(), state.width.round(), state.height.round(), state.translate_x.round()))
+            }
+        >
+            {record_table_header_cell(field, index, drag)}
+        </div>
+    }
+    .into_any()
+}
+
     let label = field_label(&field).to_string();
     let description = field
         .description
