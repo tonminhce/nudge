@@ -1,0 +1,349 @@
+{
+  "popup": {
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 700
+    },
+    "style": {
+      "position": "fixed",
+      "width": "1440px",
+      "maxHeight": "none",
+      "padding": "0px",
+      "borderRadius": "0px",
+      "boxShadow": "none",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "border": "0px none color(display-p3 0.2 0.2 0.2)",
+      "zIndex": "20"
+    },
+    "html": "<div class=\"command-menu-backdrop\" data-state=\"open\"><aside class=\"command-menu-panel\" data-state=\"open\" data-testid=\"command-menu\" data-click-outside-id=\"command-menu\"><header class=\"command-menu-search\"><input class=\"command-menu-input\" type=\"text\" data-testid=\"side-panel-focus\" placeholder=\"Type anything...\" aria-label=\"Search\" aria-autocomplete=\"list\" aria-controls=\"command-menu-results\" aria-activedescendant=\"record:company:7115bb69-163b-48d3-a442-2c8ad82cf9c7\"><button class=\"command-menu-filter\" type=\"button\" aria-label=\"Filter by object type\" aria-expanded=\"true\"><svg class=\"tabler-icon tabler-icon-filter \" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227\"></path><!----></svg></button><button class=\"app-icon-button command-menu-close\" aria-label=\"Close side panel\"><svg class=\"tabler-icon tabler-icon-x \" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6l-12 12\"></path><path d=\"M6 6l12 12\"></path><!----></svg></button><div class=\"command-menu-filter-popup\" role=\"menu\" aria-label=\"Object\"><div class=\"",
+    "text": "Object All objects Companies Dashboards Notes Opportunities People Tasks Results B Bob Diaz Person I Initech Company A Acme Corp Company - Note"
+  },
+  "rows": [
+    {
+      "tag": "div",
+      "text": "Object",
+      "rect": {
+        "x": 1233,
+        "y": 49,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "8px",
+        "gap": "normal",
+        "alignItems": "normal",
+        "borderRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "All objects",
+      "rect": {
+        "x": 1233,
+        "y": 106,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "Companies",
+      "rect": {
+        "x": 1233,
+        "y": 138,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "Dashboards",
+      "rect": {
+        "x": 1233,
+        "y": 170,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "Notes",
+      "rect": {
+        "x": 1233,
+        "y": 202,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "Opportunities",
+      "rect": {
+        "x": 1233,
+        "y": 234,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "People",
+      "rect": {
+        "x": 1233,
+        "y": 266,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "Tasks",
+      "rect": {
+        "x": 1233,
+        "y": 298,
+        "w": 198,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "div",
+      "text": "Results",
+      "rect": {
+        "x": 1049,
+        "y": 56,
+        "w": 383,
+        "h": 26
+      },
+      "style": {
+        "height": "26px",
+        "padding": "8px 4px 4px",
+        "gap": "normal",
+        "alignItems": "normal",
+        "borderRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "11.05px",
+        "color": "color(display-p3 0.702 0.702 0.702)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "B Bob Diaz Person",
+      "rect": {
+        "x": 1049,
+        "y": 82,
+        "w": 383,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "I Initech Company",
+      "rect": {
+        "x": 1049,
+        "y": 116,
+        "w": 383,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "A Acme Corp Company",
+      "rect": {
+        "x": 1049,
+        "y": 150,
+        "w": 383,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "- Note",
+      "rect": {
+        "x": 1049,
+        "y": 184,
+        "w": 383,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": false,
+      "svg": null
+    }
+  ],
+  "headerText": [
+    {
+      "t": "Object",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.2 0.2 0"
+    },
+    {
+      "t": "All objects",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Companies",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Dashboards",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Notes",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Opportunities",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    }
+  ]
+}

@@ -10,6 +10,9 @@ use front_core::query_builder::SearchQueryArgs;
 use front_core::search::load_search_records;
 use front_core::search::SearchRecord;
 use front_core::search::MAX_SEARCH_RESULTS;
+use front_ui::components::avatar::Avatar;
+use front_ui::components::avatar::AvatarShape;
+use front_ui::components::avatar::AvatarSize;
 #[cfg(target_arch = "wasm32")]
 use front_ui::components::overlay_support::acquire_scroll_lock;
 #[cfg(target_arch = "wasm32")]
@@ -28,7 +31,7 @@ use front_ui::components::overlay_support::remove_overlay;
 use front_ui::components::overlay_support::restore_modal_background;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
-use front_ui::icons::IconSearch;
+use front_ui::icons::IconFilter;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconX;
 use gloo_timers::future::TimeoutFuture;
@@ -60,6 +63,14 @@ struct MenuItem {
     image_url: Option<String>,
     hotkey: Option<String>,
     section: &'static str,
+    record_object: String,
+    record_id: String,
+}
+
+impl MenuItem {
+    fn is_record(&self) -> bool {
+        !self.record_object.is_empty()
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -311,6 +322,8 @@ fn command_items(
             image_url: None,
             hotkey: item.hot_keys.first().cloned(),
             section: if item.is_pinned { "Pinned" } else { "Commands" },
+            record_object: String::new(),
+            record_id: String::new(),
         });
     }
 
@@ -334,6 +347,8 @@ fn command_items(
                 image_url: None,
                 hotkey: None,
                 section: "Create",
+                record_object: String::new(),
+                record_id: String::new(),
             });
         }
     }
@@ -356,6 +371,8 @@ fn command_items(
                 image_url: None,
                 hotkey: None,
                 section: "Objects",
+                record_object: String::new(),
+                record_id: String::new(),
             });
         }
     }
@@ -386,6 +403,8 @@ fn command_items(
                 image_url: None,
                 hotkey: None,
                 section: "Workspace",
+                record_object: String::new(),
+                record_id: String::new(),
             });
         }
     }
@@ -415,8 +434,29 @@ fn record_menu_item(record: SearchRecord) -> Option<MenuItem> {
         .to_string(),
         image_url,
         hotkey: None,
-        section: "Records",
+        section: "Results",
+        record_object: singular.to_string(),
+        record_id: record.record_id.clone(),
     })
+}
+
+fn searchable_objects(objects: &[ObjectMetadata]) -> Vec<ObjectMetadata> {
+    let mut searchable = objects
+        .iter()
+        .filter(|object| {
+            object.is_active && !object.is_remote && !object.is_system && object.is_searchable
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    searchable.sort_by(|left, right| left.label_plural.cmp(&right.label_plural));
+    searchable
+}
+
+fn avatar_shape_for_object(singular: &str) -> AvatarShape {
+    match singular {
+        "person" | "workspaceMember" | "workspace_member" => AvatarShape::Circle,
+        _ => AvatarShape::Square,
+    }
 }
 
 fn section_items(items: Vec<MenuItem>) -> Vec<MenuSection> {
@@ -583,6 +623,9 @@ pub fn CommandMenu() -> impl IntoView {
     let search_error = RwSignal::new(None::<String>);
     let search_revision = RwSignal::new(0_usize);
     let selected_index = RwSignal::new(0_usize);
+    let filter_object = RwSignal::new(None::<String>);
+    let filter_search = RwSignal::new(String::new());
+    let filter_open = RwSignal::new(false);
     let navigate_for_hotkeys = navigate;
     let access_for_hotkeys = access.clone();
     #[cfg(target_arch = "wasm32")]
@@ -608,7 +651,9 @@ pub fn CommandMenu() -> impl IntoView {
                 open.set(true);
             } else if key == "escape" && open.get_untracked() && command_menu_is_top(overlay_id) {
                 event.prevent_default();
-                if query.get_untracked().is_empty() {
+                if filter_open.get_untracked() {
+                    filter_open.set(false);
+                } else if query.get_untracked().is_empty() {
                     open.set(false);
                 } else {
                     query.set(String::new());
@@ -776,9 +821,11 @@ pub fn CommandMenu() -> impl IntoView {
     });
 
     let auth_for_search = auth.clone();
+    let objects_for_search = objects;
     Effect::new(move |_| {
         let is_open = open.get();
         let current_query = query.get();
+        let selected_filter = filter_object.get();
         search_revision.update(|revision| *revision += 1);
         let revision = search_revision.get_untracked();
         if !is_open {
@@ -788,13 +835,6 @@ pub fn CommandMenu() -> impl IntoView {
             return;
         }
         let current_query = current_query.trim().to_string();
-        if current_query.len() < 2 {
-            record_results.set(Vec::new());
-            searching.set(false);
-            search_error.set(None);
-            selected_index.set(0);
-            return;
-        }
         selected_index.set(0);
         let Some(token) = auth_for_search.token.get_untracked() else {
             record_results.set(Vec::new());
@@ -805,13 +845,22 @@ pub fn CommandMenu() -> impl IntoView {
         searching.set(true);
         search_error.set(None);
         crate::app::spawn_scoped(async move {
-            TimeoutFuture::new(200).await;
+            TimeoutFuture::new(300).await;
             if !open.get_untracked()
                 || query.get_untracked().trim() != current_query.as_str()
                 || search_revision.get_untracked() != revision
             {
                 return;
             }
+            let included = selected_filter
+                .clone()
+                .map(|singular| vec![singular])
+                .unwrap_or_else(|| {
+                    searchable_objects(&objects_for_search.get_untracked())
+                        .into_iter()
+                        .map(|object| object.name_singular)
+                        .collect()
+                });
             let result = load_search_records(
                 &base_url,
                 &token,
@@ -819,9 +868,9 @@ pub fn CommandMenu() -> impl IntoView {
                     search_input: current_query.clone(),
                     limit: MAX_SEARCH_RESULTS,
                     after: None,
-                    included_object_name_singulars: None,
+                    included_object_name_singulars: Some(included),
                     excluded_object_name_singulars: None,
-                    filter: None,
+                    filter: Some(Value::Object(Map::new())),
                 },
             )
             .await
@@ -856,17 +905,29 @@ pub fn CommandMenu() -> impl IntoView {
     let items = Memo::new(move |_| {
         let context = context_for_path(&location.pathname.get(), &objects.get());
         let evaluation_context = command_menu_evaluation_context(&context, &objects.get(), &access);
-        let mut items = command_items(
+        let mut items = record_results.get();
+        items.extend(command_items(
             &query.get().to_lowercase(),
             &objects.get(),
             &metadata_items.get(),
             &context,
             &evaluation_context,
-        );
-        items.extend(record_results.get());
+        ));
         items
     });
     let sections = Memo::new(move |_| section_items(items.get()));
+    let filter_options = Memo::new(move |_| {
+        let needle = filter_search.get().to_lowercase();
+        searchable_objects(&objects.get())
+            .into_iter()
+            .filter(|object| {
+                needle.is_empty()
+                    || object.label_plural.to_lowercase().contains(&needle)
+                    || object.name_singular.to_lowercase().contains(&needle)
+            })
+            .map(|object| (object.name_singular, object.label_plural))
+            .collect::<Vec<_>>()
+    });
     let indexed_items = Memo::new(move |_| {
         sections
             .get()
@@ -900,7 +961,6 @@ pub fn CommandMenu() -> impl IntoView {
                     }
                 }>
                     <header class="command-menu-search">
-                        <IconSearch size=18 />
                         <input
                             node_ref=input_ref
                             class="command-menu-input"
@@ -930,7 +990,9 @@ pub fn CommandMenu() -> impl IntoView {
                                 "Escape" => {
                                     event.prevent_default();
                                     event.stop_propagation();
-                                    if query.get_untracked().is_empty() {
+                                    if filter_open.get_untracked() {
+                                        filter_open.set(false);
+                                    } else if query.get_untracked().is_empty() {
                                         open.set(false);
                                     } else {
                                         query.set(String::new());
@@ -939,9 +1001,69 @@ pub fn CommandMenu() -> impl IntoView {
                                 _ => {}
                             }
                         />
-                        <button class="app-icon-button" aria-label="Close command menu" on:click=move |_| open.set(false)>
-                            <IconX size=18 />
+                        <button
+                            type="button"
+                            class="command-menu-filter"
+                            aria-label="Filter by object type"
+                            aria-expanded=move || if filter_open.get() { "true" } else { "false" }
+                            on:click=move |_| filter_open.update(|filter_open| *filter_open = !*filter_open)
+                        >
+                            <IconFilter size=16 />
                         </button>
+                        <button class="app-icon-button command-menu-close" aria-label="Close side panel" on:click=move |_| open.set(false)>
+                            <IconX size=16 />
+                        </button>
+                        {move || if filter_open.get() {
+                            view! {
+                                <div class="command-menu-filter-popup" role="menu" aria-label="Object">
+                                    <div class="command-menu-filter-header">"Object"</div>
+                                    <input
+                                        class="command-menu-filter-search"
+                                        type="search"
+                                        placeholder="Search"
+                                        aria-label="Search"
+                                        bind:value=filter_search
+                                    />
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        class=move || if filter_object.get().is_none() { "command-menu-filter-option selected" } else { "command-menu-filter-option" }
+                                        on:click=move |_| {
+                                            filter_object.set(None);
+                                            filter_open.set(false);
+                                        }
+                                    >
+                                        "All objects"
+                                    </button>
+                                    <For
+                                        each=move || filter_options.get()
+                                        key=|(singular, _)| singular.clone()
+                                        let((singular, label))
+                                    >
+                                        {
+                                            let class_value = singular.clone();
+                                            let click_value = singular;
+                                            view! {
+                                                <button
+                                                    type="button"
+                                                    role="menuitem"
+                                                    class=move || if filter_object.get().as_deref() == Some(class_value.as_str()) { "command-menu-filter-option selected" } else { "command-menu-filter-option" }
+                                                    on:click=move |_| {
+                                                        filter_object.set(Some(click_value.clone()));
+                                                        filter_open.set(false);
+                                                    }
+                                                >
+                                                    {label}
+                                                </button>
+                                            }
+                                        }
+                                    </For>
+                                </div>
+                            }
+                            .into_any()
+                        } else {
+                            view! { <span /> }.into_any()
+                        }}
                     </header>
                     <div class="command-menu-content">
                         {move || if searching.get() {
@@ -963,7 +1085,21 @@ pub fn CommandMenu() -> impl IntoView {
                                             let image_url = item.image_url.clone();
                                             let icon = item.icon.clone();
                                             let hotkey = item.hotkey.clone();
-                                            let visual = if let Some(url) = image_url.as_ref().filter(|url| !url.is_empty()) {
+                                            let record_object = item.record_object.clone();
+                                            let record_id = item.record_id.clone();
+                                            let avatar_name = item.title.clone();
+                                            let is_record = item.is_record();
+                                            let visual = if is_record {
+                                                view! {
+                                                    <Avatar
+                                                        name=avatar_name
+                                                        color_seed=record_id
+                                                        size=AvatarSize::Md
+                                                        shape=avatar_shape_for_object(&record_object)
+                                                    />
+                                                }
+                                                .into_any()
+                                            } else if let Some(url) = image_url.as_ref().filter(|url| !url.is_empty()) {
                                                 view! { <img class="command-menu-item-avatar" src=url.clone() alt="" /> }.into_any()
                                             } else {
                                                 let svg = icon_def(&icon)
@@ -1211,6 +1347,108 @@ mod tests {
         assert_eq!(item.subtitle, "Company");
         assert_eq!(item.href, "/object/company/company-1");
         assert_eq!(item.icon, "building-skyscraper");
-        assert_eq!(item.section, "Records");
+        assert_eq!(item.section, "Results");
+        assert_eq!(item.record_object, "company");
+        assert_eq!(item.record_id, "company-1");
+        assert!(item.is_record());
+    }
+
+    #[test]
+    fn command_items_are_not_records_and_render_no_avatar() {
+        let objects = vec![object("company", "companies", true)];
+        let context = context_for_path("/objects/companies", &objects);
+        let items = command_items("company", &objects, &[], &context, &json!({}));
+        assert!(!items.is_empty());
+        assert!(items.iter().all(|item| !item.is_record()));
+        assert!(items.iter().all(|item| item.record_object.is_empty()));
+        assert!(items.iter().all(|item| item.section != "Results"));
+    }
+
+    #[test]
+    fn results_section_leads_the_menu_sections() {
+        let record = record_menu_item(SearchRecord {
+            record_id: String::from("company-1"),
+            object_name_singular: String::from("company"),
+            object_label_singular: String::from("Company"),
+            label: String::from("Acme Corp"),
+            image_url: None,
+            ts_rank_cd: 0.1,
+            ts_rank: 0.06,
+        })
+        .expect("record menu item");
+        let objects = vec![object("company", "companies", true)];
+        let context = context_for_path("/objects/companies", &objects);
+        let mut items = vec![record];
+        items.extend(command_items("", &objects, &[], &context, &json!({})));
+
+        let sections = section_items(items);
+        assert_eq!(
+            sections.first().map(|section| section.label),
+            Some("Results")
+        );
+    }
+
+    #[test]
+    fn record_avatars_use_the_upstream_person_and_workspace_member_circles() {
+        assert!(matches!(
+            avatar_shape_for_object("person"),
+            AvatarShape::Circle
+        ));
+        assert!(matches!(
+            avatar_shape_for_object("workspaceMember"),
+            AvatarShape::Circle
+        ));
+        assert!(matches!(
+            avatar_shape_for_object("company"),
+            AvatarShape::Square
+        ));
+        assert!(matches!(
+            avatar_shape_for_object("note"),
+            AvatarShape::Square
+        ));
+    }
+
+    #[test]
+    fn searchable_objects_follow_metadata_and_sort_by_plural_label() {
+        let searchable = |name: &str, plural: &str, searchable: bool, system: bool| {
+            serde_json::from_value::<ObjectMetadata>(json!({
+                "id": format!("{name}-id"),
+                "nameSingular": name,
+                "namePlural": plural,
+                "labelSingular": name,
+                "labelPlural": plural,
+                "icon": "file",
+                "isActive": true,
+                "isSystem": system,
+                "isRemote": false,
+                "isSearchable": searchable,
+                "isUICreatable": false,
+                "fieldsList": []
+            }))
+            .unwrap()
+        };
+        let objects = vec![
+            searchable("task", "tasks", true, false),
+            searchable("person", "people", true, false),
+            searchable("company", "companies", true, false),
+            searchable("workflow", "workflows", false, false),
+            searchable("view", "views", true, true),
+        ];
+
+        let picked = searchable_objects(&objects);
+        assert_eq!(
+            picked
+                .iter()
+                .map(|object| object.label_plural.clone())
+                .collect::<Vec<_>>(),
+            vec!["companies", "people", "tasks"]
+        );
+        assert_eq!(
+            picked
+                .iter()
+                .map(|object| object.name_singular.clone())
+                .collect::<Vec<_>>(),
+            vec!["company", "person", "task"]
+        );
     }
 }
