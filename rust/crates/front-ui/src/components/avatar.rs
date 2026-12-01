@@ -90,7 +90,7 @@ pub const AVATAR_FALLBACK_CLASS: &str = "t-avatar-fallback";
 const ROOT_LAYOUT: &str =
     "display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;";
 
-const FALLBACK_LAYOUT: &str = "display: flex; font-weight: var(--t-font-weight-medium);";
+const FALLBACK_LAYOUT: &str = "display: flex; font-weight: var(--t-font-weight-medium)";
 
 pub fn get_avatar_initial(name: &str) -> String {
     name.trim()
