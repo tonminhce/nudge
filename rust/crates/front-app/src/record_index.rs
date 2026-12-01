@@ -354,7 +354,12 @@ fn virtual_rows(
         .collect()
 }
 
-fn load_signature(plural: &str, search: &str, sort: Option<RecordSort>, rules: &[FilterRule]) -> String {
+fn load_signature(
+    plural: &str,
+    search: &str,
+    sort: Option<RecordSort>,
+    rules: &[FilterRule],
+) -> String {
     let rules = rules
         .iter()
         .map(|rule| format!("{rule:?}"))
@@ -3362,7 +3367,9 @@ fn is_empty_value(value: &Value) -> bool {
 fn order_by(object: &ObjectMetadata, sort: Option<RecordSort>) -> Option<Value> {
     let mut entries = turn_sorts_into_order_by(
         object,
-        &sort.map(|sort| sort.sort_fields(object)).unwrap_or_default(),
+        &sort
+            .map(|sort| sort.sort_fields(object))
+            .unwrap_or_default(),
     );
     if entries.is_empty() {
         entries = get_order_by_field_for_object(object, None);
@@ -4328,7 +4335,10 @@ mod tests {
                 std::slice::from_ref(&rule)
             )
         );
-        assert_ne!(base, load_signature("people", "", Some(RecordSort::NameAsc), &[]));
+        assert_ne!(
+            base,
+            load_signature("people", "", Some(RecordSort::NameAsc), &[])
+        );
         assert_ne!(
             base,
             load_signature("people", "", Some(RecordSort::NameAsc), &[edited])
