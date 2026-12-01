@@ -1,6 +1,6 @@
 {
   "referenceVersion": "2.61.0",
-  "capturedAt": "2026-12-01T04:46:01.998Z",
+  "capturedAt": "2026-12-01T05:00:25.120Z",
   "source": "live reference front at http://127.0.0.1:3041",
   "browser": "Chrome for Testing",
   "action": "view label not found",
@@ -11,7 +11,7 @@
   },
   "requests": [
     {
-      "at": 1796100340147,
+      "at": 1796101203009,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -24,7 +24,7 @@
       "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
     },
     {
-      "at": 1796100341226,
+      "at": 1796101203947,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -35,18 +35,18 @@
       "selectionSet": "mutation signIn { signIn(email: \"probe@local.test\", password: \"Probe12345!\") { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }"
     },
     {
-      "at": 1796100341432,
+      "at": 1796101204143,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"query\":\"mutation ex { getAuthTokensFromLoginToken(loginToken: \\\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVmNmJmYjlmLTRkNWMtNGQ0NS04ZDE3LWI1YzY0ODAxMjUyZiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjYwOGI3NTU5LTMyOTYtNDY2Yi05N2NjLWI5Y2NhMTYwZTRhOCIsImlhdCI6MTc5NjEwMDM0MSwiZXhwIjoxNzk2MTAxMjQxfQ.jmPQmIGoru-5UAD0DQgSkSVV9USjnkjDzvKdSgarbhJ65VJEsEDvoT1FRBRbOcJf7eAYJAUQah3JnX4PMvx1QA\\\", origin: \\\"http://127.0.0.1:3041\\\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }\",\"variables\":{},\"operationName\":\"ex\"}",
+      "postData": "{\"query\":\"mutation ex { getAuthTokensFromLoginToken(loginToken: \\\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVmNmJmYjlmLTRkNWMtNGQ0NS04ZDE3LWI1YzY0ODAxMjUyZiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjEzMTI0YjQ5LTNmZmUtNDQwMC04N2Y3LWYzMWFkY2JlOGZkMSIsImlhdCI6MTc5NjEwMTIwNCwiZXhwIjoxNzk2MTAyMTA0fQ.4Laxv_YYZ5MAm6QsqzvVpxZRUou_q7HXK1-lGe7u96x1udXj6JQCcV4tfuLEZFHYrB9kFYDC_x-EIejrNYkP5A\\\", origin: \\\"http://127.0.0.1:3041\\\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }\",\"variables\":{},\"operationName\":\"ex\"}",
       "operationName": "ex",
       "operation": "ex",
       "variables": {},
-      "selectionSet": "mutation ex { getAuthTokensFromLoginToken(loginToken: \"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVmNmJmYjlmLTRkNWMtNGQ0NS04ZDE3LWI1YzY0ODAxMjUyZiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjYwOGI3NTU5LTMyOTYtNDY2Yi05N2NjLWI5Y2NhMTYwZTRhOCIsImlhdCI6MTc5NjEwMDM0MSwiZXhwIjoxNzk2MTAxMjQxfQ.jmPQmIGoru-5UAD0DQgSkSVV9USjnkjDzvKdSgarbhJ65VJEsEDvoT1FRBRbOcJf7eAYJAUQah3JnX4PMvx1QA\", origin: \"http://127.0.0.1:3041\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+      "selectionSet": "mutation ex { getAuthTokensFromLoginToken(loginToken: \"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVmNmJmYjlmLTRkNWMtNGQ0NS04ZDE3LWI1YzY0ODAxMjUyZiJ9.eyJzdWIiOiJwcm9iZUBsb2NhbC50ZXN0Iiwid29ya3NwYWNlSWQiOiJhYTc3ZWJlOS05M2I5LTQyMWYtOWIyNi05MGYxNmI5MDQzYWYiLCJhdXRoUHJvdmlkZXIiOiJwYXNzd29yZCIsInR5cGUiOiJMT0dJTiIsImp0aSI6IjEzMTI0YjQ5LTNmZmUtNDQwMC04N2Y3LWYzMWFkY2JlOGZkMSIsImlhdCI6MTc5NjEwMTIwNCwiZXhwIjoxNzk2MTAyMTA0fQ.4Laxv_YYZ5MAm6QsqzvVpxZRUou_q7HXK1-lGe7u96x1udXj6JQCcV4tfuLEZFHYrB9kFYDC_x-EIejrNYkP5A\", origin: \"http://127.0.0.1:3041\") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"
     },
     {
-      "at": 1796100341455,
+      "at": 1796101204167,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -57,7 +57,7 @@
       "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
     },
     {
-      "at": 1796100341456,
+      "at": 1796101204168,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -68,7 +68,7 @@
       "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
     },
     {
-      "at": 1796100341456,
+      "at": 1796101204168,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -79,31 +79,7 @@
       "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
     },
     {
-      "at": 1796100341541,
-      "method": "POST",
-      "url": "http://127.0.0.1:3041/metadata",
-      "resourceType": "Fetch",
-      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3041\"},\"operationName\":\"PublicWorkspaceData\"}",
-      "operationName": "PublicWorkspaceData",
-      "operation": "PublicWorkspaceData",
-      "variables": {
-        "origin": "http://127.0.0.1:3041"
-      },
-      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
-    },
-    {
-      "at": 1796100341541,
-      "method": "POST",
-      "url": "http://127.0.0.1:3041/metadata",
-      "resourceType": "Fetch",
-      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
-      "operationName": null,
-      "operation": null,
-      "variables": {},
-      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
-    },
-    {
-      "at": 1796100341926,
+      "at": 1796101204574,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -121,7 +97,31 @@
       "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
     },
     {
-      "at": 1796100341974,
+      "at": 1796101204613,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3041\"},\"operationName\":\"PublicWorkspaceData\"}",
+      "operationName": "PublicWorkspaceData",
+      "operation": "PublicWorkspaceData",
+      "variables": {
+        "origin": "http://127.0.0.1:3041"
+      },
+      "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
+    },
+    {
+      "at": 1796101204613,
+      "method": "POST",
+      "url": "http://127.0.0.1:3041/metadata",
+      "resourceType": "Fetch",
+      "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}",
+      "operationName": null,
+      "operation": null,
+      "variables": {},
+      "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+    },
+    {
+      "at": 1796101204617,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -136,7 +136,7 @@
       "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
     },
     {
-      "at": 1796100342026,
+      "at": 1796101204654,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -154,7 +154,7 @@
       "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
     },
     {
-      "at": 1796100342071,
+      "at": 1796101204675,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -165,7 +165,7 @@
       "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
     },
     {
-      "at": 1796100342078,
+      "at": 1796101204681,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -196,7 +196,7 @@
       "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
     },
     {
-      "at": 1796100342119,
+      "at": 1796101204721,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -209,30 +209,30 @@
       "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
     },
     {
-      "at": 1796100342169,
+      "at": 1796101204754,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796100342152-0.9017103500089224\"}}",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796101204748-0.7653505829148003\"}}",
       "operationName": null,
       "operation": null,
       "variables": {
-        "eventStreamId": "nudge-1796100342152-0.9017103500089224"
+        "eventStreamId": "nudge-1796101204748-0.7653505829148003"
       },
       "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
     },
     {
-      "at": 1796100342175,
+      "at": 1796101204760,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796100342152-0.9017103500089224\",\"queryId\":\"person-nudge-1796100342152-0.9017103500089224\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796101204748-0.7653505829148003\",\"queryId\":\"person-nudge-1796101204748-0.7653505829148003\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
       "operationName": "AddQueryToEventStream",
       "operation": "AddQueryToEventStream",
       "variables": {
         "input": {
-          "eventStreamId": "nudge-1796100342152-0.9017103500089224",
-          "queryId": "person-nudge-1796100342152-0.9017103500089224",
+          "eventStreamId": "nudge-1796101204748-0.7653505829148003",
+          "queryId": "person-nudge-1796101204748-0.7653505829148003",
           "operationSignature": {
             "objectNameSingular": "person",
             "variables": {
@@ -264,7 +264,7 @@
       "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
     },
     {
-      "at": 1796100342191,
+      "at": 1796101204771,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -295,7 +295,7 @@
       "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
     },
     {
-      "at": 1796100342220,
+      "at": 1796101204799,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -308,7 +308,7 @@
       "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
     },
     {
-      "at": 1796100350275,
+      "at": 1796101213093,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -319,7 +319,7 @@
       "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
     },
     {
-      "at": 1796100350275,
+      "at": 1796101213093,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -332,7 +332,7 @@
       "selectionSet": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }"
     },
     {
-      "at": 1796100350276,
+      "at": 1796101213093,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -343,7 +343,7 @@
       "selectionSet": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
     },
     {
-      "at": 1796100350276,
+      "at": 1796101213093,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -354,7 +354,7 @@
       "selectionSet": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
     },
     {
-      "at": 1796100350703,
+      "at": 1796101213494,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -372,7 +372,7 @@
       "selectionSet": "query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
     },
     {
-      "at": 1796100350744,
+      "at": 1796101213544,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -387,7 +387,7 @@
       "selectionSet": "query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
     },
     {
-      "at": 1796100350791,
+      "at": 1796101213593,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -405,7 +405,7 @@
       "selectionSet": "query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId calendarEndFieldMetadataId calendarLayout applicationId universalIdentifier isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } viewFieldGroups { id name position isVisible viewId isActive viewFields { id fieldMetadataId viewId isVisible position size isActive isCanonical aggregateOperation viewFieldGroupId relationTargetFieldMetadataId } } viewFilters { id fieldMetadataId operand value viewFilterGroupId positionInViewFilterGroup subFieldName viewId relationTargetFieldMetadataId } viewFilterGroups { id parentViewFilterGroupId logicalOperator positionInViewFilterGroup viewId } viewSorts { id fieldMetadataId direction viewId subFieldName relationTargetFieldMetadataId } viewGroups { id viewId fieldValue position isVisible } } }"
     },
     {
-      "at": 1796100350827,
+      "at": 1796101213611,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
@@ -416,7 +416,7 @@
       "selectionSet": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
     },
     {
-      "at": 1796100350832,
+      "at": 1796101213613,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -447,7 +447,7 @@
       "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
     },
     {
-      "at": 1796100350875,
+      "at": 1796101213661,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -460,30 +460,30 @@
       "selectionSet": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }"
     },
     {
-      "at": 1796100350910,
+      "at": 1796101213691,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796100350904-0.4802125639433369\"}}",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties { updatedFields before after diff }\\n    }\\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"nudge-1796101213689-0.5980134653175061\"}}",
       "operationName": null,
       "operation": null,
       "variables": {
-        "eventStreamId": "nudge-1796100350904-0.4802125639433369"
+        "eventStreamId": "nudge-1796101213689-0.5980134653175061"
       },
       "selectionSet": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
     },
     {
-      "at": 1796100350915,
+      "at": 1796101213696,
       "method": "POST",
       "url": "http://127.0.0.1:3041/metadata",
       "resourceType": "Fetch",
-      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796100350904-0.4802125639433369\",\"queryId\":\"person-nudge-1796100350904-0.4802125639433369\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
+      "postData": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796101213689-0.5980134653175061\",\"queryId\":\"person-nudge-1796101213689-0.5980134653175061\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"name\":{\"firstName\":\"AscNullsLast\"}},{\"name\":{\"lastName\":\"AscNullsLast\"}},{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"cursorFilter\":null},\"fields\":{\"id\":true}}}},\"operationName\":\"AddQueryToEventStream\"}",
       "operationName": "AddQueryToEventStream",
       "operation": "AddQueryToEventStream",
       "variables": {
         "input": {
-          "eventStreamId": "nudge-1796100350904-0.4802125639433369",
-          "queryId": "person-nudge-1796100350904-0.4802125639433369",
+          "eventStreamId": "nudge-1796101213689-0.5980134653175061",
+          "queryId": "person-nudge-1796101213689-0.5980134653175061",
           "operationSignature": {
             "objectNameSingular": "person",
             "variables": {
@@ -515,7 +515,7 @@
       "selectionSet": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n      addQueryToEventStream(input: $input)\n    }"
     },
     {
-      "at": 1796100350928,
+      "at": 1796101213707,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -546,7 +546,7 @@
       "selectionSet": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } position deletedAt searchVector avatarFile createdBy { source workspaceMemberId name context } company { createdBy { source workspaceMemberId name context } address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } searchVector position deletedAt createdAt id name updatedAt domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks } updatedBy { source workspaceMemberId name context } annualRevenue { amountMicros currencyCode } } emails { primaryEmail additionalEmails } createdAt avatarUrl jobTitle phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } updatedAt id name { firstName lastName } updatedBy { source workspaceMemberId name context } } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }"
     },
     {
-      "at": 1796100350957,
+      "at": 1796101213734,
       "method": "POST",
       "url": "http://127.0.0.1:3041/graphql",
       "resourceType": "Fetch",
@@ -1188,21 +1188,6 @@
         "pos": "static"
       },
       {
-        "tag": "div",
-        "cls": "record-table",
-        "text": "NameContact's nameEmailsCont",
-        "rect": {
-          "x": 0,
-          "y": 94.7,
-          "w": 1495.8,
-          "h": 105.5
-        },
-        "fs": "13px",
-        "zoom": "1",
-        "bg": "rgba(0, 0, 0, 0)",
-        "pos": "static"
-      },
-      {
         "tag": "span",
         "cls": "record-header-cell",
         "text": "NameContact's name",
@@ -1451,6 +1436,21 @@
           "y": 165.8,
           "w": 1495.8,
           "h": 34.5
+        },
+        "fs": "13px",
+        "zoom": "1",
+        "bg": "rgba(0, 0, 0, 0)",
+        "pos": "static"
+      },
+      {
+        "tag": "span",
+        "cls": "record-table-add-new-cell",
+        "text": "Add New",
+        "rect": {
+          "x": 0,
+          "y": 165.8,
+          "w": 292.9,
+          "h": 33.5
         },
         "fs": "13px",
         "zoom": "1",
@@ -3505,5 +3505,5 @@
       "Tasks"
     ]
   },
-  "screenshot": "/tmp/nudge-ab-base.png"
+  "screenshot": "/tmp/nudge-merged.png"
 }
