@@ -84,7 +84,7 @@ const EXTRACT = `(() => {
     if (outline.length >= 320 || depth > 14) return;
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
-    outline.push({ d: depth, tag: el.tagName.toLowerCase(), cls: cls(el), text: ownText(el).slice(0, 70) || null, rect: box(el), style: styleOf(el) });
+    outline.push({ d: depth, tag: el.tagName.toLowerCase(), cls: cls(el), text: ownText(el).slice(0, 70) || null, src: el.tagName === 'IMG' ? (el.currentSrc || el.src || el.getAttribute('src')) : null, alt: el.tagName === 'IMG' ? el.getAttribute('alt') : null, rect: box(el), style: styleOf(el) });
     for (const c of el.children) walk(c, depth + 1);
   };
   walk(container, 0);
