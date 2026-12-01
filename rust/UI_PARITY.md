@@ -744,3 +744,23 @@ frontComponents, findManyLogicFunctions, navigationMenuItems, minimalMetadata, o
 getPageLayouts, checkUserExists, aggregatePeople, findOneWorkspaceMember. The backend GraphQL
 surface gap from rust/parity/backend-surface-audit-2026-11-30.md is closed for the operations
 the reference front sends on this route.
+
+### Objects-plane shell batch (2026-12-01)
+
+Landed on main in `35066a4` (objects-plane-dom), `0d43f62` (welcome-badge) and `8eb7408`
+(backend probe refresh): a mobile nav bar under 768px (rust/crates/front-app/src/layout.rs:196,
+rust/crates/front-app/assets/record-table.css:13), the record-title command-menu kebab button,
+metadata-driven column widths and object icon rendering (rust/crates/front-app/src/record_index.rs:1876),
+the avatar fallback layout and the auth badge `text-align: start` (rust/crates/front-app/src/auth.rs:157).
+
+Open items this batch does not close:
+
+- The desktop grid still renders `32px repeat(count, minmax(160px, 1fr)) 32px`
+  (rust/crates/front-app/src/record_index.rs:1876); the metadata widths only feed the
+  mobile media query (rust/crates/front-app/assets/record-table.css:184), so the reference
+  desktop Name-column width (~294px measured) and the 10.43% pixel baseline stay unaddressed
+  until a desktop-width port plus a fresh capture exist.
+- The reference tab switcher (Home tab rendered active with the primary colour) still has no
+  counterpart in the port (icon-colours lane measurement, 2026-12-01).
+- `record_empty_state.rs` and `record_aggregates.rs` are still declared with
+  `#[allow(dead_code)]` (rust/crates/front-app/src/main.rs:18,20); wiring is in flight.
