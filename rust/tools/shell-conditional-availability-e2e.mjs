@@ -117,6 +117,32 @@ const HOOK = `(() => {
     });
     return sendOriginal.apply(this, arguments);
   };
+  window.__wsFrames = [];
+  const WebSocketOriginal = window.WebSocket;
+  const looksLikeItems = (data) => /commandMenu|conditionalAvailability|engineComponentKey/i.test(data);
+  window.WebSocket = function WrappedWebSocket(url, protocols) {
+    const socket = protocols === undefined ? new WebSocketOriginal(url) : new WebSocketOriginal(url, protocols);
+    try {
+      socket.addEventListener('message', (event) => {
+        const data = typeof event.data === 'string' ? event.data : '';
+        try {
+          window.__wsFrames.push({
+            url: String(url).slice(0, 90),
+            size: data.length,
+            commandMenuFrame: looksLikeItems(data),
+            sample: looksLikeItems(data) ? data.slice(0, 500) : null,
+          });
+          if (window.__wsFrames.length > 60) window.__wsFrames.shift();
+          if (looksLikeItems(data)) record('ws:' + String(url).slice(0, 90), data);
+        } catch {}
+      });
+    } catch {}
+    return socket;
+  };
+  window.WebSocket.prototype = WebSocketOriginal.prototype;
+  for (const key of ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED']) {
+    try { window.WebSocket[key] = WebSocketOriginal[key]; } catch {}
+  }
 })();`;
 
 const rowsExpr = (panelSel) => `(() => {
@@ -135,7 +161,7 @@ const rowsExpr = (panelSel) => `(() => {
 })();`;
 
 const biggestNodes = `(window.__cmdWire || []).reduce((acc, call) => ((call.nodes || []).length > acc.length ? call.nodes : acc), [])`;
-const wireExpr = `JSON.stringify({ hooked: Boolean(window.__cmdWireHooked), calls: (window.__cmdWire || []).map((call) => ({ url: call.url, root: call.root ?? 'commandMenuItems', count: call.count })), error: window.__cmdWireError ?? null, nodes: ${biggestNodes}, commandRequests: (window.__reqManifest || []).filter((call) => call.mentionsCommandMenu).slice(-20), recentRequests: (window.__reqManifest || []).slice(-45).map((call) => call.url + (call.operation ? '#' + call.operation : '')) })`;
+const wireExpr = `JSON.stringify({ hooked: Boolean(window.__cmdWireHooked), calls: (window.__cmdWire || []).map((call) => ({ url: call.url, root: call.root ?? 'commandMenuItems', count: call.count })), error: window.__cmdWireError ?? null, nodes: ${biggestNodes}, commandRequests: (window.__reqManifest || []).filter((call) => call.mentionsCommandMenu).slice(-20), recentRequests: (window.__reqManifest || []).slice(-45).map((call) => call.url + (call.operation ? '#' + call.operation : '')), wsFrames: (window.__wsFrames || []).slice(-14), wsCommandFrames: (window.__wsFrames || []).filter((frame) => frame.commandMenuFrame).length })`;
 
 async function openMenu(session, config) {
   const existing = await session.evaluate(rowsExpr(config.panel));
@@ -222,6 +248,7 @@ async function run(side, config) {
       parseError: wireAfterMenu.error,
       commandMenuRequests: wireAfterMenu.commandRequests,
       recentRequests: wireAfterMenu.recentRequests,
+      transport: { wsFrames: wireAfterMenu.wsFrames, wsCommandFrames: wireAfterMenu.wsCommandFrames, httpRequests: (wireAfterMenu.recentRequests || []).length },
       roots: [...new Set(nodes.map((n) => n.engineComponentKey))].sort(),
       totalNodes: nodes.length,
       nodesWithoutExpression: nodes.filter((n) => !n.conditionalAvailabilityExpression).length,
@@ -256,6 +283,8 @@ const summary = Object.fromEntries(
       menuRows: c.menu.rowCount,
       gatedVisible: c.verdict.filter((v) => v.inDefaultMenu).map((v) => v.label),
       commandMenuRequests: (c.wire.commandMenuRequests ?? []).map((call) => call.url),
+      wsFrames: c.wire.transport.wsFrames.length,
+      wsCommandFrames: c.wire.transport.wsCommandFrames,
       selectionChecked: `${c.selection.before?.checked ?? '?'}->${c.selection.afterClick?.checked ?? '?'}`,
       selectionToggled: c.selection.newLabels?.length ?? 0,
       selectionDropped: c.selection.droppedLabels?.length ?? 0,
