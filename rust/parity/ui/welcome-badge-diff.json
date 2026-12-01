@@ -1,0 +1,858 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.badge.attributes.class",
+    "selectors.badge.attributes.for",
+    "selectors.badge.attributes.id",
+    "selectors.badge.attributes.style",
+    "selectors.badge.svg.markup.innerHTML",
+    "selectors.badgeFallback.attributes.class",
+    "selectors.badgeFallback.attributes.for",
+    "selectors.badgeFallback.attributes.id",
+    "selectors.badgeFallback.attributes.style",
+    "selectors.badgeFallback.svg.markup.innerHTML",
+    "selectors.badgeFallback.text",
+    "selectors.badgeWrap.attributes.class",
+    "selectors.badgeWrap.attributes.for",
+    "selectors.badgeWrap.attributes.id",
+    "selectors.badgeWrap.attributes.style",
+    "selectors.badgeWrap.svg.markup.innerHTML",
+    "selectors.brand.attributes.class",
+    "selectors.brand.attributes.for",
+    "selectors.brand.attributes.id",
+    "selectors.brand.attributes.style",
+    "selectors.brand.svg.markup.innerHTML",
+    "selectors.btnWrap.attributes.class",
+    "selectors.btnWrap.attributes.for",
+    "selectors.btnWrap.attributes.id",
+    "selectors.btnWrap.attributes.style",
+    "selectors.btnWrap.svg.markup.innerHTML",
+    "selectors.field.attributes.class",
+    "selectors.field.attributes.for",
+    "selectors.field.attributes.id",
+    "selectors.field.attributes.style",
+    "selectors.field.svg.markup.innerHTML",
+    "selectors.footer.attributes.class",
+    "selectors.footer.attributes.for",
+    "selectors.footer.attributes.id",
+    "selectors.footer.attributes.style",
+    "selectors.footer.svg.markup.innerHTML",
+    "selectors.form.attributes.class",
+    "selectors.form.attributes.for",
+    "selectors.form.attributes.id",
+    "selectors.form.attributes.style",
+    "selectors.form.svg.markup.innerHTML",
+    "selectors.headingText.attributes.class",
+    "selectors.headingText.attributes.for",
+    "selectors.headingText.attributes.id",
+    "selectors.headingText.attributes.style",
+    "selectors.headingText.svg.markup.innerHTML",
+    "selectors.headingText.text",
+    "selectors.headingWrap.attributes.class",
+    "selectors.headingWrap.attributes.for",
+    "selectors.headingWrap.attributes.id",
+    "selectors.headingWrap.attributes.style",
+    "selectors.headingWrap.svg.markup.innerHTML",
+    "selectors.input.attributes.class",
+    "selectors.input.attributes.for",
+    "selectors.input.attributes.id",
+    "selectors.input.attributes.style",
+    "selectors.input.svg.markup.innerHTML",
+    "selectors.layout.attributes.class",
+    "selectors.layout.attributes.for",
+    "selectors.layout.attributes.id",
+    "selectors.layout.attributes.style",
+    "selectors.layout.svg.markup.innerHTML",
+    "selectors.logo.attributes.class",
+    "selectors.logo.attributes.for",
+    "selectors.logo.attributes.id",
+    "selectors.logo.attributes.style",
+    "selectors.logo.svg.markup.innerHTML",
+    "selectors.privacy.attributes.class",
+    "selectors.privacy.attributes.for",
+    "selectors.privacy.attributes.id",
+    "selectors.privacy.attributes.style",
+    "selectors.privacy.svg.markup.innerHTML",
+    "selectors.submit.attributes.class",
+    "selectors.submit.attributes.for",
+    "selectors.submit.attributes.id",
+    "selectors.submit.attributes.style",
+    "selectors.submit.svg.markup.innerHTML",
+    "selectors.terms.attributes.class",
+    "selectors.terms.attributes.for",
+    "selectors.terms.attributes.id",
+    "selectors.terms.attributes.style",
+    "selectors.terms.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "layout": ".swdi819",
+        "brand": ".f5jqen4",
+        "logo": "a[href=\"/welcome\"]",
+        "badgeWrap": "div:has(> span[class^=\"_root_\"])",
+        "badge": "span[class^=\"_root_\"]",
+        "badgeFallback": "span[class^=\"_fallback_\"]",
+        "headingWrap": ".sfyinng",
+        "headingText": ".sfyinng > div > div",
+        "form": "form",
+        "field": ".svbhmn0",
+        "input": "input[autocomplete=\"email\"]",
+        "btnWrap": ".su9hunl",
+        "submit": "button[type=\"submit\"]",
+        "footer": "div:has(> a[href*=\"privacy\"])",
+        "privacy": "a[href*=\"privacy\"]",
+        "terms": "a[href*=\"terms\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "layout": ".auth-card",
+        "brand": ".auth-brand",
+        "logo": ".auth-logo",
+        "badgeWrap": ".auth-workspace-badge-wrap",
+        "badge": ".auth-workspace-badge",
+        "badgeFallback": ".auth-workspace-badge > span",
+        "headingWrap": ".auth-heading",
+        "headingText": ".auth-heading-text",
+        "form": ".auth-form",
+        "field": ".auth-field",
+        "input": ".auth-input",
+        "btnWrap": ".auth-submit-row",
+        "submit": ".auth-submit",
+        "footer": ".auth-footer",
+        "privacy": "a[href*=\"privacy\"]",
+        "terms": "a[href*=\"terms\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 133,
+  "differences": [
+    {
+      "path": "selectors.badge.children[0].rect.bottom",
+      "reference": 561.515625,
+      "nudge": 561.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.badge.children[0].rect.right",
+      "reference": 692.0625,
+      "nudge": 693.078125,
+      "delta": 1.015625
+    },
+    {
+      "path": "selectors.badge.children[0].rect.width",
+      "reference": 11.875,
+      "nudge": 9.84375,
+      "delta": -2.03125
+    },
+    {
+      "path": "selectors.badge.children[0].rect.x",
+      "reference": 736.0625,
+      "nudge": 737.078125,
+      "delta": 1.015625
+    },
+    {
+      "path": "selectors.badge.children[0].rect.y",
+      "reference": 322.484375,
+      "nudge": 322.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.badge.children[0].text",
+      "reference": "M",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.badge.rect.bottom",
+      "reference": 557.515625,
+      "nudge": 557.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.badge.rect.y",
+      "reference": 318.484375,
+      "nudge": 318.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.badge.style.background",
+      "reference": "color(display-p3 0.277 0.087 0.182) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "color(display-p3 0.282 0.099 0.077) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.badge.style.backgroundColor",
+      "reference": "color(display-p3 0.277 0.087 0.182)",
+      "nudge": "color(display-p3 0.282 0.099 0.077)"
+    },
+    {
+      "path": "selectors.badge.style.border",
+      "reference": "0px none color(display-p3 0.966 0.834 0.906)",
+      "nudge": "0px none color(display-p3 0.959 0.833 0.802)"
+    },
+    {
+      "path": "selectors.badge.style.color",
+      "reference": "color(display-p3 0.966 0.834 0.906)",
+      "nudge": "color(display-p3 0.959 0.833 0.802)"
+    },
+    {
+      "path": "selectors.badge.style.outline",
+      "reference": "color(display-p3 0.966 0.834 0.906) none 3px",
+      "nudge": "color(display-p3 0.959 0.833 0.802) none 3px"
+    },
+    {
+      "path": "selectors.badge.text",
+      "reference": "M",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.badgeFallback.rect.bottom",
+      "reference": 561.515625,
+      "nudge": 561.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.badgeFallback.rect.right",
+      "reference": 692.0625,
+      "nudge": 693.078125,
+      "delta": 1.015625
+    },
+    {
+      "path": "selectors.badgeFallback.rect.width",
+      "reference": 11.875,
+      "nudge": 9.84375,
+      "delta": -2.03125
+    },
+    {
+      "path": "selectors.badgeFallback.rect.x",
+      "reference": 736.0625,
+      "nudge": 737.078125,
+      "delta": 1.015625
+    },
+    {
+      "path": "selectors.badgeFallback.rect.y",
+      "reference": 322.484375,
+      "nudge": 322.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.badgeFallback.style.border",
+      "reference": "0px none color(display-p3 0.966 0.834 0.906)",
+      "nudge": "0px none color(display-p3 0.959 0.833 0.802)"
+    },
+    {
+      "path": "selectors.badgeFallback.style.color",
+      "reference": "color(display-p3 0.966 0.834 0.906)",
+      "nudge": "color(display-p3 0.959 0.833 0.802)"
+    },
+    {
+      "path": "selectors.badgeFallback.style.outline",
+      "reference": "color(display-p3 0.966 0.834 0.906) none 3px",
+      "nudge": "color(display-p3 0.959 0.833 0.802) none 3px"
+    },
+    {
+      "path": "selectors.badgeFallback.style.width",
+      "reference": "11.875px",
+      "nudge": "9.84375px"
+    },
+    {
+      "path": "selectors.badgeWrap.children[0].rect.bottom",
+      "reference": 557.515625,
+      "nudge": 557.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.badgeWrap.children[0].rect.y",
+      "reference": 318.484375,
+      "nudge": 318.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.badgeWrap.children[0].text",
+      "reference": "M",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.badgeWrap.rect.bottom",
+      "reference": 555.515625,
+      "nudge": 555.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.badgeWrap.rect.y",
+      "reference": 316.484375,
+      "nudge": 316.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.badgeWrap.text",
+      "reference": "M",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.brand.children[0].rect.bottom",
+      "reference": 567.515625,
+      "nudge": 567.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.brand.children[0].rect.y",
+      "reference": 284.484375,
+      "nudge": 284.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.brand.children[0].tag",
+      "reference": "DIV",
+      "nudge": "A"
+    },
+    {
+      "path": "selectors.brand.children[0].text",
+      "reference": "M",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.brand.children[1].rect.bottom",
+      "nudge": 555.5
+    },
+    {
+      "path": "selectors.brand.children[1].rect.height",
+      "nudge": 28
+    },
+    {
+      "path": "selectors.brand.children[1].rect.right",
+      "nudge": 684
+    },
+    {
+      "path": "selectors.brand.children[1].rect.width",
+      "nudge": 28
+    },
+    {
+      "path": "selectors.brand.children[1].rect.x",
+      "nudge": 728
+    },
+    {
+      "path": "selectors.brand.children[1].rect.y",
+      "nudge": 316.5
+    },
+    {
+      "path": "selectors.brand.children[1].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.brand.children[1].text",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.brand.matchCount",
+      "reference": 2,
+      "nudge": 1,
+      "delta": -1
+    },
+    {
+      "path": "selectors.brand.rect.bottom",
+      "reference": 551.515625,
+      "nudge": 567.5,
+      "delta": 15.984375
+    },
+    {
+      "path": "selectors.brand.rect.height",
+      "reference": 80,
+      "nudge": 48,
+      "delta": -32
+    },
+    {
+      "path": "selectors.brand.rect.y",
+      "reference": 268.484375,
+      "nudge": 284.5,
+      "delta": 16.015625
+    },
+    {
+      "path": "selectors.brand.style.bottom",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.brand.style.height",
+      "reference": "80px",
+      "nudge": "48px"
+    },
+    {
+      "path": "selectors.brand.style.inset",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.brand.style.left",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.brand.style.position",
+      "reference": "static",
+      "nudge": "relative"
+    },
+    {
+      "path": "selectors.brand.style.right",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.brand.style.textAlign",
+      "reference": "start",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.brand.style.top",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.brand.text",
+      "reference": "M",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.btnWrap.style.bottom",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.btnWrap.style.inset",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.btnWrap.style.left",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.btnWrap.style.position",
+      "reference": "relative",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.btnWrap.style.right",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.btnWrap.style.top",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.field.children[0].tag",
+      "reference": "DIV",
+      "nudge": "INPUT"
+    },
+    {
+      "path": "selectors.footer.style.margin",
+      "reference": "0px",
+      "nudge": "56px 0px 0px"
+    },
+    {
+      "path": "selectors.form.style.margin",
+      "reference": "0px",
+      "nudge": "40px 0px 0px"
+    },
+    {
+      "path": "selectors.form.style.minHeight",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.form.style.minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.headingText.rect.right",
+      "reference": 593.5,
+      "nudge": 634.046875,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.headingText.rect.width",
+      "reference": 253.015625,
+      "nudge": 171.921875,
+      "delta": -81.09375
+    },
+    {
+      "path": "selectors.headingText.rect.x",
+      "reference": 593.484375,
+      "nudge": 634.03125,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.headingText.style.width",
+      "reference": "253.016px",
+      "nudge": "171.922px"
+    },
+    {
+      "path": "selectors.headingWrap.children[0].rect.right",
+      "reference": 593.5,
+      "nudge": 634.046875,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.headingWrap.children[0].rect.width",
+      "reference": 253.015625,
+      "nudge": 171.921875,
+      "delta": -81.09375
+    },
+    {
+      "path": "selectors.headingWrap.children[0].rect.x",
+      "reference": 593.484375,
+      "nudge": 634.03125,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.headingWrap.children[0].text",
+      "reference": "Welcome, My Workspace.",
+      "nudge": "Welcome, Nudge."
+    },
+    {
+      "path": "selectors.headingWrap.rect.height",
+      "reference": 56.015625,
+      "nudge": 56,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.headingWrap.rect.right",
+      "reference": 593.5,
+      "nudge": 634.046875,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.headingWrap.rect.width",
+      "reference": 253.015625,
+      "nudge": 171.921875,
+      "delta": -81.09375
+    },
+    {
+      "path": "selectors.headingWrap.rect.x",
+      "reference": 593.484375,
+      "nudge": 634.03125,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.headingWrap.rect.y",
+      "reference": 388.484375,
+      "nudge": 388.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.headingWrap.style.alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headingWrap.style.display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.headingWrap.style.height",
+      "reference": "56.0156px",
+      "nudge": "56px"
+    },
+    {
+      "path": "selectors.headingWrap.style.justifyContent",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headingWrap.style.lineHeight",
+      "reference": "15.6px",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.headingWrap.style.margin",
+      "reference": "40px 0px 0px",
+      "nudge": "56px 0px 0px"
+    },
+    {
+      "path": "selectors.headingWrap.style.minHeight",
+      "reference": "auto",
+      "nudge": "56px"
+    },
+    {
+      "path": "selectors.headingWrap.style.textAlign",
+      "reference": "start",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.headingWrap.style.width",
+      "reference": "253.016px",
+      "nudge": "171.922px"
+    },
+    {
+      "path": "selectors.headingWrap.text",
+      "reference": "Welcome, My Workspace.",
+      "nudge": "Welcome, Nudge."
+    },
+    {
+      "path": "selectors.input.attributes.autofocus",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.input.style.minHeight",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.input.style.minWidth",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.layout.attributes.aria-label",
+      "nudge": "Welcome to Nudge"
+    },
+    {
+      "path": "selectors.layout.children[0].rect.bottom",
+      "reference": 551.515625,
+      "nudge": 567.5,
+      "delta": 15.984375
+    },
+    {
+      "path": "selectors.layout.children[0].rect.height",
+      "reference": 80,
+      "nudge": 48,
+      "delta": -32
+    },
+    {
+      "path": "selectors.layout.children[0].rect.y",
+      "reference": 268.484375,
+      "nudge": 284.5,
+      "delta": 16.015625
+    },
+    {
+      "path": "selectors.layout.children[0].text",
+      "reference": "M",
+      "nudge": "N"
+    },
+    {
+      "path": "selectors.layout.children[1].rect.height",
+      "reference": 56.015625,
+      "nudge": 56,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.layout.children[1].rect.right",
+      "reference": 593.5,
+      "nudge": 634.046875,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.layout.children[1].rect.width",
+      "reference": 253.015625,
+      "nudge": 171.921875,
+      "delta": -81.09375
+    },
+    {
+      "path": "selectors.layout.children[1].rect.x",
+      "reference": 593.484375,
+      "nudge": 634.03125,
+      "delta": 40.546875
+    },
+    {
+      "path": "selectors.layout.children[1].rect.y",
+      "reference": 388.484375,
+      "nudge": 388.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.layout.children[1].text",
+      "reference": "Welcome, My Workspace.",
+      "nudge": "Welcome, Nudge."
+    },
+    {
+      "path": "selectors.layout.children[2].rect.bottom",
+      "reference": 307.5,
+      "nudge": 339.5,
+      "delta": 32
+    },
+    {
+      "path": "selectors.layout.children[2].rect.height",
+      "reference": 124,
+      "nudge": 76,
+      "delta": -48
+    },
+    {
+      "path": "selectors.layout.children[2].rect.right",
+      "reference": 40,
+      "nudge": 500,
+      "delta": 460
+    },
+    {
+      "path": "selectors.layout.children[2].rect.width",
+      "reference": 1360,
+      "nudge": 440,
+      "delta": -920
+    },
+    {
+      "path": "selectors.layout.children[2].rect.x",
+      "reference": 40,
+      "nudge": 500,
+      "delta": 460
+    },
+    {
+      "path": "selectors.layout.children[2].rect.y",
+      "reference": 468.5,
+      "nudge": 484.5,
+      "delta": 16
+    },
+    {
+      "path": "selectors.layout.children[2].tag",
+      "reference": "DIV",
+      "nudge": "FORM"
+    },
+    {
+      "path": "selectors.layout.rect.bottom",
+      "reference": 0,
+      "nudge": 268.5,
+      "delta": 268.5
+    },
+    {
+      "path": "selectors.layout.rect.height",
+      "reference": 900,
+      "nudge": 362,
+      "delta": -538
+    },
+    {
+      "path": "selectors.layout.rect.right",
+      "reference": 0,
+      "nudge": 500,
+      "delta": 500
+    },
+    {
+      "path": "selectors.layout.rect.width",
+      "reference": 1440,
+      "nudge": 440,
+      "delta": -1000
+    },
+    {
+      "path": "selectors.layout.rect.x",
+      "reference": 0,
+      "nudge": 500,
+      "delta": 500
+    },
+    {
+      "path": "selectors.layout.rect.y",
+      "reference": 0,
+      "nudge": 269.5,
+      "delta": 269.5
+    },
+    {
+      "path": "selectors.layout.style.height",
+      "reference": "900px",
+      "nudge": "362px"
+    },
+    {
+      "path": "selectors.layout.style.justifyContent",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.layout.style.margin",
+      "reference": "0px",
+      "nudge": "269px 500px"
+    },
+    {
+      "path": "selectors.layout.style.padding",
+      "reference": "40px",
+      "nudge": "15px 0px 0px"
+    },
+    {
+      "path": "selectors.layout.style.textAlign",
+      "reference": "start",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.layout.style.transform",
+      "reference": "none",
+      "nudge": "matrix(1, 0, 0, 1, 0, 0.5)"
+    },
+    {
+      "path": "selectors.layout.style.width",
+      "reference": "1440px",
+      "nudge": "440px"
+    },
+    {
+      "path": "selectors.layout.tag",
+      "reference": "DIV",
+      "nudge": "SECTION"
+    },
+    {
+      "path": "selectors.layout.text",
+      "reference": "MWelcome, My Workspace.ContinuePrivacy Policy•Terms of Service",
+      "nudge": "NWelcome, Nudge.ContinuePrivacy Policy•Terms of Service"
+    },
+    {
+      "path": "selectors.logo.children[0].rect.bottom",
+      "reference": 567.515625,
+      "nudge": 567.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.logo.children[0].rect.y",
+      "reference": 284.484375,
+      "nudge": 284.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.logo.rect.bottom",
+      "reference": 567.515625,
+      "nudge": 567.5,
+      "delta": -0.015625
+    },
+    {
+      "path": "selectors.logo.rect.y",
+      "reference": 284.484375,
+      "nudge": 284.5,
+      "delta": 0.015625
+    },
+    {
+      "path": "selectors.logo.style.border",
+      "reference": "0px none rgb(158, 158, 255)",
+      "nudge": "0px none rgb(0, 0, 238)"
+    },
+    {
+      "path": "selectors.logo.style.color",
+      "reference": "rgb(158, 158, 255)",
+      "nudge": "rgb(0, 0, 238)"
+    },
+    {
+      "path": "selectors.logo.style.outline",
+      "reference": "rgb(158, 158, 255) none 3px",
+      "nudge": "rgb(0, 0, 238) none 3px"
+    },
+    {
+      "path": "selectors.privacy.attributes.href",
+      "reference": "https://twenty.com/privacy-policy",
+      "nudge": "/privacy-policy"
+    },
+    {
+      "path": "selectors.terms.attributes.href",
+      "reference": "https://twenty.com/terms",
+      "nudge": "/terms"
+    }
+  ]
+}

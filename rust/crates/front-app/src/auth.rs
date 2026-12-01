@@ -153,7 +153,7 @@ pub fn AuthPage() -> impl IntoView {
                         <a href="/welcome" class="auth-logo" data-discover="true">
                             <div class="auth-logo-mark"></div>
                         </a>
-                        <div class="auth-workspace-badge-wrap">
+                        <div class="auth-workspace-badge-wrap" style="text-align: start">
                             <Avatar
                                 class="auth-workspace-badge"
                                 name="N"
