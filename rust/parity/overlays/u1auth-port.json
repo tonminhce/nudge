@@ -7,7 +7,7 @@
     "height": 900,
     "deviceScaleFactor": 2
   },
-  "capturedAt": "2026-12-01T17:32:17.837Z",
+  "capturedAt": "2026-12-01T17:56:10.562Z",
   "surfaces": {
     "menu-workspace": {
       "found": true,
@@ -15,6 +15,103 @@
       "counts": {
         "matched": 3,
         "visible": 1
+      },
+      "hostKind": "body-div.unnamed",
+      "leaf": {
+        "tag": "DIV",
+        "role": "dialog",
+        "cls": "t-popover-content workspace-switcher-popover",
+        "data": {
+          "data-state": "open",
+          "data-placement": "bottom-start",
+          "data-side": "bottom",
+          "data-align": "start"
+        },
+        "text": "MMy WorkspaceThemeSystemOpen inSide panelInvite user",
+        "rect": {
+          "x": 13,
+          "y": 6.5,
+          "w": 200,
+          "h": 143
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "2147483647",
+          "border-radius": "16px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0 0 0 / 0.5)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "padding": "0px",
+          "gap": "0px",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "143px",
+          "width": "200px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "auto",
+          "transform": "none",
+          "transition-property": "opacity",
+          "transition-duration": "0.15s",
+          "transition-timing-function": "ease-out"
+        }
+      },
+      "container": {
+        "tag": "DIV",
+        "role": "dialog",
+        "cls": "t-popover-content workspace-switcher-popover",
+        "data": {
+          "data-state": "open",
+          "data-placement": "bottom-start",
+          "data-side": "bottom",
+          "data-align": "start"
+        },
+        "text": "MMy WorkspaceThemeSystemOpen inSide panelInvite user",
+        "rect": {
+          "x": 13,
+          "y": 6.5,
+          "w": 200,
+          "h": 143
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "2147483647",
+          "border-radius": "16px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0 0 0 / 0.5)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "padding": "0px",
+          "gap": "0px",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "143px",
+          "width": "200px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "auto",
+          "transform": "none",
+          "transition-property": "opacity",
+          "transition-duration": "0.15s",
+          "transition-timing-function": "ease-out"
+        }
       },
       "chainDepth": 2,
       "surface": {
@@ -373,8 +470,10 @@
         "dpr": 2
       },
       "trigger": "MMy Workspace",
+      "triggerVia": "text",
       "afterDismiss": {
         "visible": 0,
+        "mounted": 2,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
@@ -386,6 +485,99 @@
       "counts": {
         "matched": 2,
         "visible": 1
+      },
+      "hostKind": "body-div.unnamed",
+      "leaf": {
+        "tag": "DIV",
+        "role": "menu",
+        "cls": "t-menu-root",
+        "data": {
+          "data-placement": "bottom-start",
+          "data-state": "open"
+        },
+        "text": "Create PersonPhonesEventsCompanyDeleted atNameAvatarCalendar",
+        "rect": {
+          "x": 1091.22,
+          "y": -292.5,
+          "w": 218.78,
+          "h": 720
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "16px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0 0 0 / 0.5)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "720px",
+          "height": "720px",
+          "width": "218.781px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "hidden",
+          "transform": "none",
+          "transition-property": "opacity",
+          "transition-duration": "0.15s",
+          "transition-timing-function": "ease-out"
+        }
+      },
+      "container": {
+        "tag": "DIV",
+        "role": "menu",
+        "cls": "t-menu-root",
+        "data": {
+          "data-placement": "bottom-start",
+          "data-state": "open"
+        },
+        "text": "Create PersonPhonesEventsCompanyDeleted atNameAvatarCalendar",
+        "rect": {
+          "x": 1091.22,
+          "y": -292.5,
+          "w": 218.78,
+          "h": 720
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "16px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0 0 0 / 0.5)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "auto",
+          "max-height": "720px",
+          "height": "720px",
+          "width": "218.781px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "hidden",
+          "transform": "none",
+          "transition-property": "opacity",
+          "transition-duration": "0.15s",
+          "transition-timing-function": "ease-out"
+        }
       },
       "chainDepth": 2,
       "surface": {
@@ -677,8 +869,10 @@
         "dpr": 2
       },
       "trigger": "Options",
+      "triggerVia": "text",
       "afterDismiss": {
         "visible": 0,
+        "mounted": 2,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
@@ -687,9 +881,10 @@
     "menu-column-header": {
       "found": false,
       "selector": ".t-menu-root, .t-popover-content",
-      "trigger": "NameContact's name",
+      "mounted": 2,
       "afterDismiss": {
         "visible": 0,
+        "mounted": 2,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
@@ -701,6 +896,93 @@
       "counts": {
         "matched": 1,
         "visible": 1
+      },
+      "hostKind": "body-div.unnamed",
+      "leaf": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "record-sort-bar",
+        "data": {},
+        "text": "Name A-ZName Z-ANewest firstOldest first",
+        "rect": {
+          "x": 99,
+          "y": 48,
+          "w": 1219,
+          "h": 57
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "12px 24px",
+          "gap": "4px",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "57px",
+          "width": "1219px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "container": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "record-sort-bar",
+        "data": {},
+        "text": "Name A-ZName Z-ANewest firstOldest first",
+        "rect": {
+          "x": 99,
+          "y": 48,
+          "w": 1219,
+          "h": 57
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "12px 24px",
+          "gap": "4px",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "57px",
+          "width": "1219px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
       },
       "chainDepth": 2,
       "surface": {
@@ -852,8 +1134,10 @@
         "dpr": 2
       },
       "trigger": "Sort",
+      "triggerVia": "text",
       "afterDismiss": {
         "visible": 1,
+        "mounted": 1,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
@@ -867,8 +1151,8 @@
         "matched": 1,
         "visible": 1
       },
-      "chainDepth": 2,
-      "surface": {
+      "hostKind": "body-div.unnamed",
+      "leaf": {
         "tag": "FORM",
         "role": null,
         "cls": "record-filter-bar",
@@ -911,17 +1195,17 @@
           "transition-timing-function": "ease"
         }
       },
-      "positioner": {
-        "tag": "DIV",
+      "container": {
+        "tag": "FORM",
         "role": null,
-        "cls": "record-index",
+        "cls": "record-filter-bar",
         "data": {},
-        "text": "PeopleName A-ZName Z-ANewest firstOldest firstAdd filterAppl",
+        "text": "Add filterApply",
         "rect": {
           "x": 99,
-          "y": 48,
+          "y": 105,
           "w": 1219,
-          "h": 837
+          "h": 137
         },
         "style": {
           "position": "static",
@@ -933,11 +1217,102 @@
           "background-color": "rgba(0, 0, 0, 0)",
           "box-shadow": "none",
           "backdrop-filter": "none",
-          "padding": "0px",
-          "gap": "normal",
-          "min-height": "100%",
+          "padding": "12px 24px",
+          "gap": "8px",
+          "min-height": "auto",
           "max-height": "none",
-          "height": "837px",
+          "height": "137px",
+          "width": "1219px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "chainDepth": 3,
+      "surface": {
+        "tag": "BUTTON",
+        "role": null,
+        "cls": "t-button",
+        "data": {
+          "data-variant": "outline",
+          "data-color": "neutral",
+          "data-size": "md"
+        },
+        "text": "Add filter",
+        "rect": {
+          "x": 123,
+          "y": 157,
+          "w": 1171,
+          "h": 32
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "4px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "1px",
+          "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px 12px",
+          "gap": "8px",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "32px",
+          "width": "1171px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "500",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "background",
+          "transition-duration": "0.1s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "positioner": {
+        "tag": "FORM",
+        "role": null,
+        "cls": "record-filter-bar",
+        "data": {},
+        "text": "Add filterApply",
+        "rect": {
+          "x": 99,
+          "y": 105,
+          "w": 1219,
+          "h": 137
+        },
+        "style": {
+          "position": "static",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "12px 24px",
+          "gap": "8px",
+          "min-height": "auto",
+          "max-height": "none",
+          "height": "137px",
           "width": "1219px",
           "font-family": "Inter, sans-serif",
           "font-size": "13px",
@@ -955,16 +1330,16 @@
         }
       },
       "outer": {
-        "tag": "DIV",
+        "tag": "FORM",
         "role": null,
-        "cls": "record-index",
+        "cls": "record-filter-bar",
         "data": {},
-        "text": "PeopleName A-ZName Z-ANewest firstOldest firstAdd filterAppl",
+        "text": "Add filterApply",
         "rect": {
           "x": 99,
-          "y": 48,
+          "y": 105,
           "w": 1219,
-          "h": 837
+          "h": 137
         },
         "style": {
           "position": "static",
@@ -976,11 +1351,11 @@
           "background-color": "rgba(0, 0, 0, 0)",
           "box-shadow": "none",
           "backdrop-filter": "none",
-          "padding": "0px",
-          "gap": "normal",
-          "min-height": "100%",
+          "padding": "12px 24px",
+          "gap": "8px",
+          "min-height": "auto",
           "max-height": "none",
-          "height": "837px",
+          "height": "137px",
           "width": "1219px",
           "font-family": "Inter, sans-serif",
           "font-size": "13px",
@@ -1017,20 +1392,37 @@
         "dpr": 2
       },
       "trigger": "Filter",
+      "triggerVia": "text",
       "afterDismiss": {
         "visible": 1,
+        "mounted": 1,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
       },
       "cleanup": "second-escape"
     },
-    "dialog-create": {
+    "dialog-add-column": {
       "found": false,
-      "selector": ".t-dialog-popup",
-      "trigger": "Add New",
+      "selector": ".t-dialog-popup, .t-popover-content, .t-menu-root",
+      "mounted": 2,
       "afterDismiss": {
         "visible": 0,
+        "mounted": 2,
+        "inert": 2,
+        "ariaHidden": 12,
+        "bodyOverflow": "visible"
+      }
+    },
+    "dialog-aggregate": {
+      "found": false,
+      "selector": ".t-dialog-popup, .t-popover-content, .t-menu-root",
+      "mounted": 2,
+      "trigger": "Calculate",
+      "triggerVia": "text",
+      "afterDismiss": {
+        "visible": 0,
+        "mounted": 2,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
@@ -1042,6 +1434,101 @@
       "counts": {
         "matched": 1,
         "visible": 1
+      },
+      "hostKind": "body-div.unnamed",
+      "leaf": {
+        "tag": "ASIDE",
+        "role": null,
+        "cls": "command-menu-panel",
+        "data": {
+          "data-state": "open",
+          "data-testid": "command-menu",
+          "data-click-outside-id": "command-menu"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "container": {
+        "tag": "ASIDE",
+        "role": null,
+        "cls": "command-menu-panel",
+        "data": {
+          "data-state": "open",
+          "data-testid": "command-menu",
+          "data-click-outside-id": "command-menu"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
       },
       "chainDepth": 2,
       "surface": {
@@ -1372,7 +1859,8 @@
         "h": 900,
         "dpr": 2
       },
-      "trigger": "Search⌘ K",
+      "trigger": "Command Menu",
+      "triggerVia": "selector",
       "query": [
         "BBob DiazPerson",
         "Go to SettingsSettingsG",
@@ -1407,6 +1895,448 @@
       ],
       "afterDismiss": {
         "visible": 0,
+        "mounted": 0,
+        "inert": 2,
+        "ariaHidden": 12,
+        "bodyOverflow": "visible"
+      }
+    },
+    "panel-record-search": {
+      "found": true,
+      "url": "/objects/people",
+      "counts": {
+        "matched": 1,
+        "visible": 1
+      },
+      "hostKind": "body-div.unnamed",
+      "leaf": {
+        "tag": "ASIDE",
+        "role": null,
+        "cls": "command-menu-panel",
+        "data": {
+          "data-state": "open",
+          "data-testid": "command-menu",
+          "data-click-outside-id": "command-menu"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "container": {
+        "tag": "ASIDE",
+        "role": null,
+        "cls": "command-menu-panel",
+        "data": {
+          "data-state": "open",
+          "data-testid": "command-menu",
+          "data-click-outside-id": "command-menu"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "chainDepth": 2,
+      "surface": {
+        "tag": "ASIDE",
+        "role": null,
+        "cls": "command-menu-panel",
+        "data": {
+          "data-state": "open",
+          "data-testid": "command-menu",
+          "data-click-outside-id": "command-menu"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "positioner": {
+        "tag": "ASIDE",
+        "role": null,
+        "cls": "command-menu-panel",
+        "data": {
+          "data-state": "open",
+          "data-testid": "command-menu",
+          "data-click-outside-id": "command-menu"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "visible",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "outer": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "command-menu-backdrop",
+        "data": {
+          "data-state": "open"
+        },
+        "text": "ResultsBBob DiazPersonCommandsGo to SettingsSettingsGGo to E",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "20",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "1440px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "visible",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "items": [
+        {
+          "tag": "BUTTON",
+          "role": "option",
+          "cls": "command-menu-item selected",
+          "data": {},
+          "text": "BBob DiazPerson",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "position": "static",
+            "z-index": "auto",
+            "border-radius": "12px",
+            "corner-shape": "superellipse(2.2)",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.702 0.702 0.702)",
+            "background-color": "color(display-p3 1 1 1 / 0.059)",
+            "box-shadow": "none",
+            "backdrop-filter": "none",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "min-height": "32px",
+            "max-height": "none",
+            "height": "32px",
+            "width": "368px",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "overflow-y": "visible",
+            "transform": "none",
+            "transition-property": "background",
+            "transition-duration": "0.075s",
+            "transition-timing-function": "ease"
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "role": "option",
+          "cls": "command-menu-item selected",
+          "data": {},
+          "text": "Go to SettingsSettingsG",
+          "rect": {
+            "x": 1049,
+            "y": 140,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "position": "static",
+            "z-index": "auto",
+            "border-radius": "12px",
+            "corner-shape": "superellipse(2.2)",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.702 0.702 0.702)",
+            "background-color": "color(display-p3 1 1 1 / 0.059)",
+            "box-shadow": "none",
+            "backdrop-filter": "none",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "min-height": "32px",
+            "max-height": "none",
+            "height": "32px",
+            "width": "368px",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "overflow-y": "visible",
+            "transform": "none",
+            "transition-property": "background",
+            "transition-duration": "0.075s",
+            "transition-timing-function": "ease"
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "role": "option",
+          "cls": "command-menu-item",
+          "data": {},
+          "text": "Go to Experience SettingsExperience",
+          "rect": {
+            "x": 1049,
+            "y": 174,
+            "w": 368,
+            "h": 32
+          },
+          "style": {
+            "position": "static",
+            "z-index": "auto",
+            "border-radius": "12px",
+            "corner-shape": "superellipse(2.2)",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.702 0.702 0.702)",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "box-shadow": "none",
+            "backdrop-filter": "none",
+            "padding": "0px 4px",
+            "gap": "8px",
+            "min-height": "32px",
+            "max-height": "none",
+            "height": "32px",
+            "width": "368px",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "overflow-y": "visible",
+            "transform": "none",
+            "transition-property": "background",
+            "transition-duration": "0.075s",
+            "transition-timing-function": "ease"
+          }
+        }
+      ],
+      "itemCount": 30,
+      "headings": [
+        {
+          "tag": "DIV",
+          "text": "ResultsBBob DiazPerson",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "DIV",
+          "text": "Results",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "11.05px",
+            "fontWeight": "600",
+            "color": "color(display-p3 0.4 0.4 0.4)",
+            "padding": "8px 4px 4px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        },
+        {
+          "tag": "SPAN",
+          "text": "Bob DiazPerson",
+          "style": {
+            "fontFamily": "Inter, sans-serif",
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "color": "color(display-p3 0.702 0.702 0.702)",
+            "padding": "0px",
+            "textTransform": "none",
+            "letterSpacing": "normal"
+          }
+        }
+      ],
+      "backdrop": [],
+      "hiddenBackground": {
+        "inert": 15,
+        "ariaHidden": 26,
+        "bodyOverflow": "hidden"
+      },
+      "focus": {
+        "tag": "INPUT",
+        "inside": true,
+        "cls": "command-menu-input"
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "dpr": 2
+      },
+      "trigger": "Search",
+      "triggerVia": "selector",
+      "afterDismiss": {
+        "visible": 0,
+        "mounted": 0,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"
@@ -1416,11 +2346,11 @@
       "found": true,
       "url": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
       "counts": {
-        "matched": 1,
-        "visible": 1
+        "matched": 2,
+        "visible": 2
       },
-      "chainDepth": 2,
-      "surface": {
+      "hostKind": "body-div.unnamed",
+      "leaf": {
         "tag": "DIV",
         "role": null,
         "cls": "record-side-panel-shell routed-record-side-panel-shell",
@@ -1465,6 +2395,100 @@
           "transform": "none",
           "transition-property": "width",
           "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "container": {
+        "tag": "DIV",
+        "role": null,
+        "cls": "record-side-panel-shell routed-record-side-panel-shell",
+        "data": {
+          "data-state": "open",
+          "data-side-panel": "",
+          "data-click-outside-id": "side-panel",
+          "data-shrink-from-full-width": "false"
+        },
+        "text": "BBob DiazCreation date4 days agoLinkedinLinkedinEmailsEmails",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "fixed",
+          "z-index": "21",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "box-shadow": "none",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "overflow-y": "hidden",
+          "transform": "none",
+          "transition-property": "width",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease"
+        }
+      },
+      "chainDepth": 2,
+      "surface": {
+        "tag": "ASIDE",
+        "role": "dialog",
+        "cls": "record-side-panel routed-record-side-panel",
+        "data": {
+          "data-state": "open"
+        },
+        "text": "BBob DiazCreation date4 days agoLinkedinLinkedinEmailsEmails",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "style": {
+          "position": "relative",
+          "z-index": "auto",
+          "border-radius": "0px",
+          "corner-shape": "superellipse(2.2)",
+          "border-top-width": "0px",
+          "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+          "background-color": "color(display-p3 0.09 0.09 0.09)",
+          "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+          "backdrop-filter": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "min-height": "0px",
+          "max-height": "none",
+          "height": "900px",
+          "width": "400px",
+          "font-family": "Inter, sans-serif",
+          "font-size": "13px",
+          "font-weight": "400",
+          "line-height": "normal",
+          "color": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "overflow-y": "hidden",
+          "transform": "none",
+          "transition-property": "all",
+          "transition-duration": "0s",
           "transition-timing-function": "ease"
         }
       },
@@ -1519,20 +2543,23 @@
       "outer": {
         "tag": "DIV",
         "role": null,
-        "cls": "side-panel-backdrop",
+        "cls": "record-side-panel-shell routed-record-side-panel-shell",
         "data": {
-          "data-state": "open"
+          "data-state": "open",
+          "data-side-panel": "",
+          "data-click-outside-id": "side-panel",
+          "data-shrink-from-full-width": "false"
         },
         "text": "BBob DiazCreation date4 days agoLinkedinLinkedinEmailsEmails",
         "rect": {
-          "x": 0,
+          "x": 1040,
           "y": 0,
-          "w": 1440,
+          "w": 400,
           "h": 900
         },
         "style": {
           "position": "fixed",
-          "z-index": "20",
+          "z-index": "21",
           "border-radius": "0px",
           "corner-shape": "superellipse(2.2)",
           "border-top-width": "0px",
@@ -1545,7 +2572,7 @@
           "min-height": "0px",
           "max-height": "none",
           "height": "900px",
-          "width": "1440px",
+          "width": "400px",
           "font-family": "Inter, sans-serif",
           "font-size": "13px",
           "font-weight": "400",
@@ -1554,10 +2581,10 @@
           "opacity": "1",
           "visibility": "visible",
           "display": "block",
-          "overflow-y": "visible",
+          "overflow-y": "hidden",
           "transform": "none",
-          "transition-property": "all",
-          "transition-duration": "0s",
+          "transition-property": "width",
+          "transition-duration": "0.3s",
           "transition-timing-function": "ease"
         }
       },
@@ -1620,9 +2647,11 @@
         "h": 900,
         "dpr": 2
       },
-      "trigger": "BBob DiazSSystem4 days ago",
+      "trigger": "Bob Diaz",
+      "triggerVia": "text",
       "afterDismiss": {
         "visible": 0,
+        "mounted": 0,
         "inert": 2,
         "ariaHidden": 12,
         "bodyOverflow": "visible"

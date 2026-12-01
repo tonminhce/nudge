@@ -180,25 +180,17 @@ const facetFn = `
   const mounted = (startSel) => startSel
     .split(',')
     .flatMap((sel) => [...document.querySelectorAll(sel.trim())]);
-  const floatInk = (el) => {
-    const s = getComputedStyle(el);
-    return parseFloat(s.borderRadius) > 0 || s.boxShadow !== 'none'
-      || (s.backdropFilter && s.backdropFilter !== 'none');
-  };
   const panelOf = (root) => {
-    if (floatInk(root)) return root;
-    let frontier = [root];
+    if (painted(root)) return root;
+    const rb = root.getBoundingClientRect();
+    let frontier = [...root.children];
     for (let depth = 0; depth < 4 && frontier.length; depth += 1) {
-      const next = [];
-      for (const el of frontier) {
-        for (const child of el.children) {
-          const r = child.getBoundingClientRect();
-          if (r.width < 20 || r.height < 16) continue;
-          if (floatInk(child)) return child;
-          next.push(child);
-        }
+      for (const child of frontier) {
+        const r = child.getBoundingClientRect();
+        if (r.width < rb.width * 0.5 || r.height < Math.min(rb.height, 60) * 0.5) continue;
+        if (painted(child)) return child;
       }
-      frontier = next;
+      frontier = frontier.flatMap((el) => [...el.children]);
     }
     return root;
   };
@@ -279,12 +271,13 @@ function findTrigger(matcher) {
     const nodes = [...document.querySelectorAll('button,[role="button"],th,[data-testid],a,div,span')]
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 6 && r.height > 6 && r.y < innerHeight; });
     const area = (el) => { const r = el.getBoundingClientRect(); return r.width * r.height; };
+    const tier = (el) => (el.matches('button,[role="button"],a[href],[aria-haspopup],input[type="button"],summary,th') ? 0 : 1);
     const node = nodes
       .filter((el) => {
         const label = (el.getAttribute('aria-label') || el.textContent || '').replace(/\\s+/g, ' ').trim();
         return label.length < 60 && rx.test(label);
       })
-      .sort((a, b) => area(a) - area(b))[0];
+      .sort((a, b) => tier(a) - tier(b) || area(a) - area(b))[0];
     if (!node) return null;
     node.scrollIntoView({ block: 'center', inline: 'center' });
     const r = node.getBoundingClientRect();
@@ -298,7 +291,8 @@ function findTriggerSel(sel) {
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 6 && r.height > 6; })
       .sort((a, b) => {
         const area = (el) => { const r = el.getBoundingClientRect(); return r.width * r.height; };
-        return area(a) - area(b);
+        const tier = (el) => (el.matches('button,[role="button"],a[href],[aria-haspopup],summary,th') ? 0 : 1);
+        return tier(a) - tier(b) || area(a) - area(b);
       });
     const node = nodes[0];
     if (!node) return null;
@@ -388,20 +382,35 @@ async function runSide(sideName, config) {
 
     for (const surface of SURFACES) {
       if (WANT.length && !WANT.includes(surface.name)) continue;
-      const sel = surface.triggerSel ? surface.triggerSel[config.mode] : null;
-      let opened = null;
-      if (sel) {
-        opened = await clickAt(findTriggerSel(sel));
-      } else if (surface.trigger === 'command') {
-        opened = (await clickAt(findTrigger(TRIGGERS.command))) ?? 'meta+k';
-        if (opened === 'meta+k') await pressKey('k', 'KeyK', 75, 4);
-      } else {
-        opened = await clickAt(findTrigger(TRIGGERS[surface.trigger] ?? surface.trigger));
+      const attempts = [];
+      if (surface.triggerSel) attempts.push(['selector', findTriggerSel(surface.triggerSel[config.mode])]);
+      if (surface.trigger === 'command') {
+        attempts.push(['text', findTrigger(TRIGGERS.command)]);
+        attempts.push(['hotkey', null]);
+      } else if (surface.trigger) {
+        attempts.push(['text', findTrigger(TRIGGERS[surface.trigger] ?? surface.trigger)]);
       }
-      await settle(900);
-      const measurement = await session.evaluate(measureExpr(surface.start[config.mode]));
-      measurement.trigger = opened;
-      measurement.triggerVia = sel ? 'selector' : 'text';
+      if (surface.fallback) attempts.push(['fallback', findTrigger(surface.fallback)]);
+      const nonPanel = new Set(['SELECT', 'OPTION', 'INPUT', 'TEXTAREA', 'BUTTON', 'SVG', 'PATH', 'SPAN', 'LI']);
+      let measurement = null;
+      for (const [via, expr] of attempts) {
+        let opened = null;
+        if (via === 'hotkey') {
+          await pressKey('k', 'KeyK', 75, 4);
+          opened = 'meta+k';
+        } else {
+          opened = await clickAt(expr);
+          if (!opened) continue;
+        }
+        await settle(900);
+        measurement = await session.evaluate(measureExpr(surface.start[config.mode]));
+        measurement.trigger = opened;
+        measurement.triggerVia = via;
+        const visible = measurement.counts?.visible ?? 0;
+        if (visible > 0 && !nonPanel.has(measurement.container?.tag)) break;
+        await dismiss();
+      }
+      measurement ??= await session.evaluate(measureExpr(surface.start[config.mode]));
       if (surface.name === 'panel-command-menu') {
         measurement.query = await session.evaluate(`(() => {
           const panel = document.querySelector(${JSON.stringify(config.mode === 'port' ? '.command-menu-panel' : 'body > div:last-child')}) || document.body;
