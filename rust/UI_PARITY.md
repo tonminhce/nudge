@@ -3440,15 +3440,17 @@ surface, so the mapping stays per-surface instead of moving into `auth/error.rs`
 | expired token | `Token has expired.` UNAUTHENTICATED/UNAUTHENTICATED + `z+7x/s` | same | 401 |
 
 Probe rows matching the reference moved 23/80 → 65/80 across the three commits with no row lost
-(`ref-auth.json` against `port-auth-core-fix.json`).
+(`rust/parity/backend/auth-reference-probe-2026-12-01.json` diffed against
+`auth-port-probe-2026-12-01-before.json` / `auth-port-probe-2026-12-01-after.json`, verdict table in
+`auth-probe-verdict-2026-12-01.json`).
 
-**Legacy metadata roots dropped (`694af8a`).** `views`, `viewFields`, `viewFilters`, `viewSorts`
-and the `create|update|deleteFieldMetadata` aliases are not reference roots — live probe:
+**Legacy metadata roots dropped (`694af8a`).** `views`, `viewFields`, `viewFilters`, `viewSorts` are
+not reference roots — live probe:
 `Cannot query field "views" on type "Query". Did you mean "field", "fields", or "getViews"?`
 GRAPHQL_VALIDATION_FAILED, and `Cannot query field "createFieldMetadata" on type "Mutation". Did
 you mean "createFileUpload"?`. The reference carries the same data on
 `getViews`/`getViewFields`/`getViewFilters`/`getViewSorts`, which the frontend already calls
-(`crates/front-app/src/records.rs:1415` asserts no document still sends the legacy roots, so there
+(`crates/front-app/src/records.rs:1416` asserts no document still sends the legacy roots, so there
 is no frontend impact). Removing the arms orphaned `list_views`, `list_view_fields`,
 `list_view_filters`, `list_view_sorts`, `include_view_groups`, `attach_view_groups`,
 `list_ordered_page` and the four `MAX_VIEW_*` caps; the caps moved into the tests module so
@@ -3465,18 +3467,20 @@ registered, 318 reference objects the registry never touches, and two entries
 `ROOT_FIELDS` (`selection.rs:1027`) validates 49 roots while `handlers.rs` plus `collections.rs`
 dispatch 154, so 64 reference roots are served without payload or argument validation.
 
-**Open tasks.**
-1. `metadata/api.rs:425`, `:427`, `:429` — the `createFieldMetadata`/`updateFieldMetadata`/
+**Open tasks.** Line numbers are against the branch tip `3e29bbf`; the metadata-api owner edits
+`api.rs` concurrently, so re-check before implementing.
+1. `metadata/api.rs:426`, `:428`, `:430` — the `createFieldMetadata`/`updateFieldMetadata`/
    `deleteFieldMetadata` aliases stay in `is_metadata_root_field`, so an alias now falls through to
    the handler default `metadata/api/handlers.rs:244` `Cannot query field "X" on type.` The
    reference names the type and adds suggestions; that gate belongs to the metadata-api owner, not
-   to the handlers commit.
-2. `metadata/api.rs:214` — the root gate hardcodes `on type "Query"` even for a mutation document,
-   where the reference prints `on type "Mutation"`.
-3. `metadata/api.rs:66` `from_auth_error` — `INVALID_JWT_TOKEN_TYPE` reaches the metadata surface
+   to the handlers commit. Closed in the metadata-api owner's uncommitted `api.rs` edit — see "Closes
+   two of the open tasks above" below, whose `api.rs` line numbers only hold once that edit lands.
+2. `metadata/api.rs:215` — the root gate hardcodes `on type "Query"` even for a mutation document,
+   where the reference prints `on type "Mutation"`. Also closed in that same uncommitted edit.
+3. `metadata/api.rs:67` `from_auth_error` — `INVALID_JWT_TOKEN_TYPE` reaches the metadata surface
    without `userFriendlyMessage`; the reference adds `{id: XyOToQ, message: "An error occurred."}`
    (4 probe rows). The core surface carries it since `164f5c3`.
-4. `metadata/api.rs:207` — the port answers a credential-less document with the auth error, while
+4. `metadata/api.rs:208` — the port answers a credential-less document with the auth error, while
    the reference validates the document first (`Cannot query field "bogusZzz" on type "User".`)
    (4 probe rows).
 5. `query/entry/graphql.rs:3334` — metadata-only roots on the core surface answer
