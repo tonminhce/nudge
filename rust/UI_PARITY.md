@@ -3576,6 +3576,26 @@ steady 8.04 ms p50, and the first 48-request wave lands at p50 17.31 ms with a
 41.88 ms peak (`rust/parity/performance/query-port-cold-first-wave.json`). That
 is one bounded wave per metadata change, so the guard was not added.
 
+Gate for this lane: `cargo fmt --all --check` clean, `cargo test -j 2 -p
+nudge-front-app` 257 passed, `cargo test -j 2 -p nudge-server --bins -- query::`
+352 passed / 0 failed on a database the harness provisioned itself
+(`nudge_perf_tests` on the 5444 harness, `TEST_REDIS_URL=redis://127.0.0.1:6397`).
+Two environment conditions decide that suite, and both look like code failures
+when they are missing:
+
+- `NUDGE_TEST_DATABASE_URL` has to point at a database the test support created.
+  `crates/server/src/query/runner/test_support.rs:24` hardcodes
+  `app_secret: "integration-test-secret"`, and `state.rs:45` derives the envelope
+  key from it, so a `core."signingKey"` row sealed by a running server cannot be
+  decrypted and `query::entry::graphql::tests::
+  the_app_tarball_upload_denies_a_scoped_calling_application` answers
+  `STORAGE_INCONSISTENT: no encryption key matches the envelope key id`.
+- `TEST_REDIS_URL` has to be set, otherwise the three
+  `query::record_export::tests::fixture_*` lifecycle tests hit their own
+  `expect("lifecycle tests require the isolated test redis")`
+  (`crates/server/src/query/record_export.rs:1327`, fed by
+  `crates/server/src/test_support.rs:1`) and fail rather than skip.
+
 Open tasks left by this lane (rounds 1-4):
 
 - Reference-scale latency comparison: the parity reference workspace carries one
