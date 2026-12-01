@@ -1,0 +1,496 @@
+{
+  "label": "drawer-tabs-nudge",
+  "origin": "http://127.0.0.1:3100",
+  "route": "/objects/people",
+  "theme": "light",
+  "collapsed": false,
+  "harnessOverride": null,
+  "switcherFound": true,
+  "href": "http://127.0.0.1:3100/objects/people",
+  "rootZoom": 1,
+  "group": {
+    "tag": "div",
+    "cls": "drawer-tab-switcher",
+    "rect": {
+      "x": 0,
+      "y": 60,
+      "w": 219,
+      "h": 40
+    },
+    "style": {
+      "display": "flex",
+      "flexDirection": "row",
+      "alignItems": "center",
+      "gap": "2px",
+      "height": "40px",
+      "borderBottomWidth": "1px",
+      "borderBottomStyle": "solid",
+      "borderBottomColor": "color(display-p3 0.945 0.945 0.945)",
+      "boxSizing": "border-box",
+      "minWidth": "0px",
+      "padding": "0px 8px",
+      "overflow": "visible",
+      "marginLeft": "-8px",
+      "marginRight": "-8px",
+      "width": "219px"
+    },
+    "parentTag": "aside",
+    "parentChain": "drawer-tab-switcher < navigation-drawer < workspace-shell < div"
+  },
+  "tabs": [
+    {
+      "tag": "button",
+      "parent": {
+        "tag": "div",
+        "cls": "drawer-tab-switcher",
+        "isGroup": true
+      },
+      "type": "button",
+      "ariaLabel": "Home",
+      "ariaCurrent": "true",
+      "ariaDisabled": null,
+      "text": "Home",
+      "rect": {
+        "x": 8,
+        "y": 65.5,
+        "w": 68.72,
+        "h": 28
+      },
+      "style": {
+        "display": "flex",
+        "flexDirection": "row",
+        "alignItems": "center",
+        "justifyContent": "flow-start",
+        "height": "28px",
+        "width": "68.7188px",
+        "padding": "0px 6px",
+        "gap": "4px",
+        "borderRadius": "4px",
+        "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "fontFamily": "Inter, sans-serif",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s",
+        "transitionProperty": "background, color, gap",
+        "transitionDuration": "0.15s, 0.15s, 0.3s",
+        "transitionTimingFunction": "ease, ease, ease",
+        "cursor": "pointer",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "flexShrink": "1",
+        "minWidth": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+        "outlineOffset": "0px",
+        "outlineStyle": "none",
+        "boxSizing": "border-box"
+      },
+      "iconBox": {
+        "tag": "span",
+        "rect": {
+          "x": 14,
+          "y": 71.5,
+          "w": 16,
+          "h": 16
+        },
+        "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "16px",
+          "height": "16px",
+          "position": "relative",
+          "flexShrink": "0",
+          "color": "color(display-p3 0.2 0.2 0.2)"
+        }
+      },
+      "svg": {
+        "rect": {
+          "x": 14,
+          "y": 71.5,
+          "w": 16,
+          "h": 16
+        },
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor",
+        "width": "16",
+        "class": "tabler-icon tabler-icon-home "
+      },
+      "label": {
+        "tag": "span",
+        "text": "Home",
+        "rect": {
+          "x": 34,
+          "y": 71.5,
+          "w": 36.72,
+          "h": 16
+        },
+        "style": {
+          "display": "block",
+          "minWidth": "0px",
+          "overflow": "hidden",
+          "overflowX": "hidden",
+          "textOverflow": "ellipsis",
+          "whiteSpace": "nowrap",
+          "width": "36.7188px",
+          "transition": "width 0.3s ease-in-out",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "color": "color(display-p3 0.2 0.2 0.2)"
+        }
+      }
+    },
+    {
+      "tag": "button",
+      "parent": {
+        "tag": "div",
+        "cls": "drawer-tab-switcher",
+        "isGroup": true
+      },
+      "type": "button",
+      "ariaLabel": "Settings",
+      "ariaCurrent": null,
+      "ariaDisabled": null,
+      "text": "Settings",
+      "rect": {
+        "x": 78.72,
+        "y": 65.5,
+        "w": 28,
+        "h": 28
+      },
+      "style": {
+        "display": "flex",
+        "flexDirection": "row",
+        "alignItems": "center",
+        "justifyContent": "flow-start",
+        "height": "28px",
+        "width": "28px",
+        "padding": "0px 6px",
+        "gap": "0px",
+        "borderRadius": "4px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "fontFamily": "Inter, sans-serif",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s",
+        "transitionProperty": "background, color, gap",
+        "transitionDuration": "0.15s, 0.15s, 0.3s",
+        "transitionTimingFunction": "ease, ease, ease",
+        "cursor": "pointer",
+        "border": "0px none color(display-p3 0.6 0.6 0.6)",
+        "flexShrink": "0",
+        "minWidth": "0px",
+        "outline": "color(display-p3 0.6 0.6 0.6) none 3px",
+        "outlineOffset": "0px",
+        "outlineStyle": "none",
+        "boxSizing": "border-box"
+      },
+      "iconBox": {
+        "tag": "span",
+        "rect": {
+          "x": 84.72,
+          "y": 71.5,
+          "w": 16,
+          "h": 16
+        },
+        "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "16px",
+          "height": "16px",
+          "position": "relative",
+          "flexShrink": "0",
+          "color": "color(display-p3 0.6 0.6 0.6)"
+        }
+      },
+      "svg": {
+        "rect": {
+          "x": 84.72,
+          "y": 71.5,
+          "w": 16,
+          "h": 16
+        },
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "width": "16",
+        "class": "tabler-icon tabler-icon-settings "
+      },
+      "label": {
+        "tag": "span",
+        "text": "Settings",
+        "rect": {
+          "x": 100.72,
+          "y": 71.5,
+          "w": 0,
+          "h": 16
+        },
+        "style": {
+          "display": "block",
+          "minWidth": "0px",
+          "overflow": "hidden",
+          "overflowX": "hidden",
+          "textOverflow": "ellipsis",
+          "whiteSpace": "nowrap",
+          "width": "0px",
+          "transition": "width 0.3s ease-in-out",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "color": "color(display-p3 0.6 0.6 0.6)"
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "tag": "a",
+      "text": "Getting started",
+      "href": "/getting-started",
+      "rect": {
+        "x": 8,
+        "y": 288,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Companies",
+      "href": "/objects/companies",
+      "rect": {
+        "x": 8,
+        "y": 360,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Dashboards",
+      "href": "/objects/dashboards",
+      "rect": {
+        "x": 8,
+        "y": 394,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Notes",
+      "href": "/objects/notes",
+      "rect": {
+        "x": 8,
+        "y": 428,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Opportunities",
+      "href": "/objects/opportunities",
+      "rect": {
+        "x": 8,
+        "y": 462,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "People",
+      "href": "/objects/people",
+      "rect": {
+        "x": 8,
+        "y": 496,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Tasks",
+      "href": "/objects/tasks",
+      "rect": {
+        "x": 8,
+        "y": 530,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Workflows",
+      "href": "/workflows",
+      "rect": {
+        "x": 8,
+        "y": 602,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Agents",
+      "href": "/agents",
+      "rect": {
+        "x": 8,
+        "y": 636,
+        "w": 203,
+        "h": 32
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Create new",
+      "href": null,
+      "rect": {
+        "x": 8,
+        "y": 856,
+        "w": 203,
+        "h": 32
+      }
+    }
+  ],
+  "chain": [
+    {
+      "tag": "aside",
+      "cls": "navigation-drawer",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 220,
+        "h": 852
+      },
+      "padding": "12px 8px",
+      "gap": "normal",
+      "display": "flex",
+      "flexDirection": "column"
+    },
+    {
+      "tag": "div",
+      "cls": "workspace-shell",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "grid",
+      "flexDirection": "row"
+    },
+    {
+      "tag": "div",
+      "cls": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "block",
+      "flexDirection": "row"
+    },
+    {
+      "tag": "body",
+      "cls": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "block",
+      "flexDirection": "row"
+    },
+    {
+      "tag": "html",
+      "cls": "light",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "block",
+      "flexDirection": "row"
+    }
+  ],
+  "afterGroup": [
+    {
+      "tag": "main",
+      "cls": "workspace-main",
+      "text": "PeopleAll People· 0All PeopleP",
+      "href": null,
+      "y": 48,
+      "h": null,
+      "link": false
+    },
+    {
+      "tag": "span",
+      "cls": "",
+      "text": "",
+      "href": null,
+      "y": 900,
+      "h": null,
+      "link": false
+    },
+    {
+      "tag": "div",
+      "cls": "mobile-nav-bar",
+      "text": "",
+      "href": null,
+      "y": 0,
+      "h": null,
+      "link": false
+    }
+  ],
+  "fonts": {
+    "html": "13px",
+    "body": "13px",
+    "buttonMd": "13px"
+  },
+  "drawer": {
+    "cls": "navigation-drawer",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "w": 220,
+      "h": 852
+    },
+    "padding": "12px 8px",
+    "width": "220px"
+  },
+  "tokens": {
+    "--t-font-color-primary": "color(display-p3 0.2 0.2 0.2)",
+    "--t-font-color-tertiary": "color(display-p3 0.6 0.6 0.6)",
+    "--t-font-color-light": "color(display-p3 0.702 0.702 0.702)",
+    "--t-background-transparent-light": "color(display-p3 0 0 0 / 0.039)",
+    "--t-background-transparent-lighter": "color(display-p3 0 0 0 / 0.02)",
+    "--t-border-color-light": "color(display-p3 0.945 0.945 0.945)",
+    "--t-color-blue": "color(display-p3 0.276 0.384 0.837)",
+    "--t-spacing-0_5": "2px",
+    "--t-spacing-1": "4px",
+    "--t-spacing-1_5": "6px",
+    "--t-spacing-4": "16px",
+    "--t-spacing-7": "28px",
+    "--t-spacing-10": "40px",
+    "--t-between-siblings-gap": "2px",
+    "--t-border-radius-sm-round": "4px",
+    "--t-border-radius-md-round": "8px",
+    "--t-animation-duration-fast": "0.15",
+    "--t-animation-duration-normal": "0.3",
+    "--t-font-size-md": "1rem",
+    "--t-font-weight-medium": "500",
+    "--t-icon-size-md": "16"
+  }
+}

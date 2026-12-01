@@ -1,0 +1,496 @@
+{
+  "label": "drawer-tabs-nudge-collapsed",
+  "origin": "http://127.0.0.1:3100",
+  "route": "/objects/people",
+  "theme": "light",
+  "collapsed": true,
+  "harnessOverride": ".workspace-shell { grid-template-columns: 48px minmax(0, 1fr) !important; } .navigation-drawer { display: flex !important; }",
+  "switcherFound": true,
+  "href": "http://127.0.0.1:3100/objects/people",
+  "rootZoom": 1.07692,
+  "group": {
+    "tag": "div",
+    "cls": "drawer-tab-switcher",
+    "rect": {
+      "x": 6.45,
+      "y": 12.92,
+      "w": 37.78,
+      "h": 71.05
+    },
+    "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "alignItems": "flow-start",
+      "gap": "2px",
+      "height": "65.9721px",
+      "borderBottomWidth": "0px",
+      "borderBottomStyle": "none",
+      "borderBottomColor": "color(display-p3 0.2 0.2 0.2)",
+      "boxSizing": "border-box",
+      "minWidth": "0px",
+      "padding": "0px",
+      "overflow": "visible",
+      "marginLeft": "0px",
+      "marginRight": "0px",
+      "width": "35.0826px"
+    },
+    "parentTag": "aside",
+    "parentChain": "drawer-tab-switcher < navigation-drawer < workspace-shell < div"
+  },
+  "tabs": [
+    {
+      "tag": "button",
+      "parent": {
+        "tag": "div",
+        "cls": "t-tooltip-trigger",
+        "isGroup": false
+      },
+      "type": "button",
+      "ariaLabel": "Home",
+      "ariaCurrent": "true",
+      "ariaDisabled": null,
+      "text": "Home",
+      "rect": {
+        "x": 6.45,
+        "y": 12.92,
+        "w": 34.45,
+        "h": 34.45
+      },
+      "style": {
+        "display": "flex",
+        "flexDirection": "row",
+        "alignItems": "center",
+        "justifyContent": "center",
+        "height": "31.9922px",
+        "width": "31.9922px",
+        "padding": "0px",
+        "gap": "0px",
+        "borderRadius": "8px",
+        "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "fontFamily": "Inter, sans-serif",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s",
+        "transitionProperty": "background, color, gap",
+        "transitionDuration": "0.15s, 0.15s, 0.3s",
+        "transitionTimingFunction": "ease, ease, ease",
+        "cursor": "pointer",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "flexShrink": "0",
+        "minWidth": "0px",
+        "outline": "color(display-p3 0.2 0.2 0.2) none 2.78571px",
+        "outlineOffset": "0px",
+        "outlineStyle": "none",
+        "boxSizing": "border-box"
+      },
+      "iconBox": {
+        "tag": "span",
+        "rect": {
+          "x": 15.06,
+          "y": 21.53,
+          "w": 17.22,
+          "h": 17.22
+        },
+        "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "15.9888px",
+          "height": "15.9888px",
+          "position": "relative",
+          "flexShrink": "0",
+          "color": "color(display-p3 0.2 0.2 0.2)"
+        }
+      },
+      "svg": {
+        "rect": {
+          "x": 15.06,
+          "y": 21.53,
+          "w": 17.22,
+          "h": 17.22
+        },
+        "stroke": "color(display-p3 0.2 0.2 0.2)",
+        "strokeAttr": "currentColor",
+        "width": "16",
+        "class": "tabler-icon tabler-icon-home "
+      },
+      "label": {
+        "tag": "span",
+        "text": "Home",
+        "rect": {
+          "x": 32.28,
+          "y": 21.64,
+          "w": 0,
+          "h": 17
+        },
+        "style": {
+          "display": "block",
+          "minWidth": "0px",
+          "overflow": "hidden",
+          "overflowX": "hidden",
+          "textOverflow": "ellipsis",
+          "whiteSpace": "nowrap",
+          "width": "0px",
+          "transition": "width 0.3s ease-in-out",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "color": "color(display-p3 0.2 0.2 0.2)"
+        }
+      }
+    },
+    {
+      "tag": "button",
+      "parent": {
+        "tag": "div",
+        "cls": "t-tooltip-trigger",
+        "isGroup": false
+      },
+      "type": "button",
+      "ariaLabel": "Settings",
+      "ariaCurrent": null,
+      "ariaDisabled": null,
+      "text": "Settings",
+      "rect": {
+        "x": 6.45,
+        "y": 49.52,
+        "w": 34.45,
+        "h": 34.45
+      },
+      "style": {
+        "display": "flex",
+        "flexDirection": "row",
+        "alignItems": "center",
+        "justifyContent": "center",
+        "height": "31.9922px",
+        "width": "31.9922px",
+        "padding": "0px",
+        "gap": "0px",
+        "borderRadius": "8px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.6 0.6 0.6)",
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "fontFamily": "Inter, sans-serif",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s",
+        "transitionProperty": "background, color, gap",
+        "transitionDuration": "0.15s, 0.15s, 0.3s",
+        "transitionTimingFunction": "ease, ease, ease",
+        "cursor": "pointer",
+        "border": "0px none color(display-p3 0.6 0.6 0.6)",
+        "flexShrink": "0",
+        "minWidth": "0px",
+        "outline": "color(display-p3 0.6 0.6 0.6) none 2.78571px",
+        "outlineOffset": "0px",
+        "outlineStyle": "none",
+        "boxSizing": "border-box"
+      },
+      "iconBox": {
+        "tag": "span",
+        "rect": {
+          "x": 15.06,
+          "y": 58.13,
+          "w": 17.22,
+          "h": 17.22
+        },
+        "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "15.9888px",
+          "height": "15.9888px",
+          "position": "relative",
+          "flexShrink": "0",
+          "color": "color(display-p3 0.6 0.6 0.6)"
+        }
+      },
+      "svg": {
+        "rect": {
+          "x": 15.06,
+          "y": 58.13,
+          "w": 17.22,
+          "h": 17.22
+        },
+        "stroke": "color(display-p3 0.6 0.6 0.6)",
+        "strokeAttr": "currentColor",
+        "width": "16",
+        "class": "tabler-icon tabler-icon-settings "
+      },
+      "label": {
+        "tag": "span",
+        "text": "Settings",
+        "rect": {
+          "x": 32.28,
+          "y": 58.23,
+          "w": 0,
+          "h": 17
+        },
+        "style": {
+          "display": "block",
+          "minWidth": "0px",
+          "overflow": "hidden",
+          "overflowX": "hidden",
+          "textOverflow": "ellipsis",
+          "whiteSpace": "nowrap",
+          "width": "0px",
+          "transition": "width 0.3s ease-in-out",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "color": "color(display-p3 0.6 0.6 0.6)"
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "tag": "a",
+      "text": "Getting started",
+      "href": "/getting-started",
+      "rect": {
+        "x": 6.45,
+        "y": 304.7,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Companies",
+      "href": "/objects/companies",
+      "rect": {
+        "x": 6.45,
+        "y": 341.3,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Dashboards",
+      "href": "/objects/dashboards",
+      "rect": {
+        "x": 6.45,
+        "y": 377.89,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Notes",
+      "href": "/objects/notes",
+      "rect": {
+        "x": 6.45,
+        "y": 414.48,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Opportunities",
+      "href": "/objects/opportunities",
+      "rect": {
+        "x": 6.45,
+        "y": 451.08,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "People",
+      "href": "/objects/people",
+      "rect": {
+        "x": 6.45,
+        "y": 487.67,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Tasks",
+      "href": "/objects/tasks",
+      "rect": {
+        "x": 6.45,
+        "y": 524.27,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Workflows",
+      "href": "/workflows",
+      "rect": {
+        "x": 6.45,
+        "y": 560.86,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "a",
+      "text": "Agents",
+      "href": "/agents",
+      "rect": {
+        "x": 6.45,
+        "y": 597.45,
+        "w": 40.91,
+        "h": 34.45
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Create new",
+      "href": null,
+      "rect": {
+        "x": 6.45,
+        "y": 852.63,
+        "w": 40.91,
+        "h": 34.45
+      }
+    }
+  ],
+  "chain": [
+    {
+      "tag": "aside",
+      "cls": "navigation-drawer",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 51.69,
+        "h": 900
+      },
+      "padding": "12px 6px",
+      "gap": "normal",
+      "display": "flex",
+      "flexDirection": "column"
+    },
+    {
+      "tag": "div",
+      "cls": "workspace-shell",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 685,
+        "h": 900
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "grid",
+      "flexDirection": "row"
+    },
+    {
+      "tag": "div",
+      "cls": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 685,
+        "h": 900
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "block",
+      "flexDirection": "row"
+    },
+    {
+      "tag": "body",
+      "cls": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 685,
+        "h": 969.22
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "block",
+      "flexDirection": "row"
+    },
+    {
+      "tag": "html",
+      "cls": "light",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 685,
+        "h": 969.22
+      },
+      "padding": "0px",
+      "gap": "normal",
+      "display": "block",
+      "flexDirection": "row"
+    }
+  ],
+  "afterGroup": [
+    {
+      "tag": "main",
+      "cls": "workspace-main",
+      "text": "PeopleAll People· 0All PeopleP",
+      "href": null,
+      "y": 0,
+      "h": null,
+      "link": false
+    },
+    {
+      "tag": "span",
+      "cls": "",
+      "text": "",
+      "href": null,
+      "y": 900,
+      "h": null,
+      "link": false
+    },
+    {
+      "tag": "div",
+      "cls": "mobile-nav-bar",
+      "text": "",
+      "href": null,
+      "y": 820.5,
+      "h": null,
+      "link": false
+    }
+  ],
+  "fonts": {
+    "html": "13px",
+    "body": "13px",
+    "buttonMd": "13px"
+  },
+  "drawer": {
+    "cls": "navigation-drawer",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 51.69,
+      "h": 900
+    },
+    "padding": "12px 6px",
+    "width": "47.9955px"
+  },
+  "tokens": {
+    "--t-font-color-primary": "color(display-p3 0.2 0.2 0.2)",
+    "--t-font-color-tertiary": "color(display-p3 0.6 0.6 0.6)",
+    "--t-font-color-light": "color(display-p3 0.702 0.702 0.702)",
+    "--t-background-transparent-light": "color(display-p3 0 0 0 / 0.039)",
+    "--t-background-transparent-lighter": "color(display-p3 0 0 0 / 0.02)",
+    "--t-border-color-light": "color(display-p3 0.945 0.945 0.945)",
+    "--t-color-blue": "color(display-p3 0.276 0.384 0.837)",
+    "--t-spacing-0_5": "2px",
+    "--t-spacing-1": "4px",
+    "--t-spacing-1_5": "6px",
+    "--t-spacing-4": "16px",
+    "--t-spacing-7": "28px",
+    "--t-spacing-10": "40px",
+    "--t-between-siblings-gap": "2px",
+    "--t-border-radius-sm-round": "4px",
+    "--t-border-radius-md-round": "8px",
+    "--t-animation-duration-fast": "0.15",
+    "--t-animation-duration-normal": "0.3",
+    "--t-font-size-md": "1rem",
+    "--t-font-weight-medium": "500",
+    "--t-icon-size-md": "16"
+  }
+}

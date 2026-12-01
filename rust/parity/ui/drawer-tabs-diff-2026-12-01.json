@@ -1,0 +1,15 @@
+{
+  "reference": "parity/ui/drawer-tabs-reference-2026-12-01.json",
+  "nudge": "parity/ui/drawer-tabs-nudge-2026-12-01.json",
+  "rootZoom": {
+    "reference": 1,
+    "nudge": 1
+  },
+  "checked": {
+    "groupKeys": 9,
+    "tabKeys": 16,
+    "tabs": 2
+  },
+  "diffs": [],
+  "diffCount": 0
+}

@@ -1,5 +1,7 @@
 use front_core::access_context::PermissionContext;
 use front_core::projection::ObjectMetadata;
+use front_ui::components::Tooltip;
+use front_ui::components::TooltipSide;
 use front_ui::icons::color::object_icon_color;
 use front_ui::icons::color::FONT_SECONDARY;
 use front_ui::icons::color::FONT_TERTIARY;
@@ -17,10 +19,12 @@ use front_ui::icons::IconStar;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUser;
 use front_ui::tokens::Scheme;
+use leptos::children::ChildrenFn;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
 use leptos_router::components::A;
 use leptos_router::hooks::use_navigate;
+use leptos_router::hooks::use_url;
 
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
@@ -55,6 +59,85 @@ fn visible_navigation_objects(objects: Vec<ObjectMetadata>) -> Vec<ObjectMetadat
     objects
 }
 
+fn drawer_tab_matches_path(path: &str) -> &'static str {
+    if path.starts_with("/settings") {
+        "settings"
+    } else {
+        "home"
+    }
+}
+
+fn drawer_is_collapsed_signal() -> RwSignal<bool> {
+    let collapsed = RwSignal::new(false);
+    #[cfg(target_arch = "wasm32")]
+    {
+        use leptos::wasm_bindgen::closure::Closure;
+        use leptos::wasm_bindgen::JsCast;
+        let media = web_sys::window()
+            .and_then(|window| window.match_media("(max-width: 768px)").ok().flatten());
+        if let Some(media) = media {
+            collapsed.set(media.matches());
+            let media_for_change = media.clone();
+            let callback = Closure::wrap(Box::new(move |_: web_sys::Event| {
+                collapsed.set(media_for_change.matches());
+            }) as Box<dyn FnMut(web_sys::Event)>);
+            let _ =
+                media.add_event_listener_with_callback("change", callback.as_ref().unchecked_ref());
+            callback.forget();
+        }
+    }
+    collapsed
+}
+
+#[component]
+fn DrawerTab(
+    label: &'static str,
+    #[prop(into)] active: Signal<bool>,
+    #[prop(into)] collapsed: Signal<bool>,
+    #[prop(into)] select: Callback<(), ()>,
+    children: ChildrenFn,
+) -> impl IntoView {
+    let tooltip_content = label.to_string();
+    let render_button = {
+        let icon = children.clone();
+        move || {
+            let icon = icon.clone();
+            view! {
+                <button
+                    type="button"
+                    class="drawer-tab"
+                    class:is-active=move || active.get()
+                    aria-label=label
+                    aria-current=move || active.get().then_some("true")
+                    on:click=move |_| select.run(())
+                >
+                    <span class="drawer-tab-icon">{icon()}</span>
+                    <span class="drawer-tab-label">{label}</span>
+                </button>
+            }
+            .into_any()
+        }
+    };
+    view! {
+        <Show
+            when=move || collapsed.get()
+            fallback={
+                let render = render_button.clone();
+                move || render()
+            }
+        >
+            <Tooltip
+                trigger={
+                    let render = render_button.clone();
+                    render()
+                }
+                content=tooltip_content.clone()
+                side=TooltipSide::Right
+            />
+        </Show>
+    }
+}
+
 #[component]
 pub fn WorkspaceLayout() -> impl IntoView {
     let auth = expect_context::<AuthState>();
@@ -63,6 +146,27 @@ pub fn WorkspaceLayout() -> impl IntoView {
     let command_menu_open = expect_context::<RwSignal<bool>>();
     let theme = expect_context::<RwSignal<Scheme>>();
     let navigate = use_navigate();
+    let url = use_url();
+    let is_settings_tab = Memo::new(move |_| {
+        let path = url.with(|url| url.path().to_string());
+        drawer_tab_matches_path(&path) == "settings"
+    });
+    let is_home_tab = Memo::new(move |_| !is_settings_tab.get());
+    let drawer_collapsed = drawer_is_collapsed_signal();
+    let navigate_for_home = navigate.clone();
+    let select_home = Callback::new(move |_: ()| {
+        if !is_settings_tab.get_untracked() {
+            return;
+        }
+        navigate_for_home("/objects/people", Default::default());
+    });
+    let navigate_for_settings = navigate.clone();
+    let select_settings = Callback::new(move |_: ()| {
+        if is_settings_tab.get_untracked() {
+            return;
+        }
+        navigate_for_settings("/settings", Default::default());
+    });
     let objects = RwSignal::new(Vec::<ObjectMetadata>::new());
     let metadata_generation = RwSignal::new(0_usize);
     let navigation_objects = Memo::new(move |_| visible_navigation_objects(objects.get()));
@@ -167,6 +271,14 @@ pub fn WorkspaceLayout() -> impl IntoView {
                     </div>
                 </header>
                 <aside class="navigation-drawer">
+                    <div class="drawer-tab-switcher" role="group" aria-label="Navigation modes">
+                        <DrawerTab label="Home" active=is_home_tab collapsed=drawer_collapsed select=select_home>
+                            <IconHome size=16 />
+                        </DrawerTab>
+                        <DrawerTab label="Settings" active=is_settings_tab collapsed=drawer_collapsed select=select_settings>
+                            <IconSettings size=16 />
+                        </DrawerTab>
+                    </div>
                     <nav class="drawer-nav">
                         <A href="/getting-started" attr:class="drawer-item"><IconHome size=18 color=FONT_TERTIARY /><span>"Getting started"</span></A>
                         <div class="drawer-section-label">"Workspace"</div>
@@ -187,7 +299,6 @@ pub fn WorkspaceLayout() -> impl IntoView {
                         <A href="/agents" attr:class="drawer-item"><IconStar size=18 color=FONT_TERTIARY /><span>"Agents"</span></A>
                     </nav>
                     <div class="drawer-bottom">
-                        <A href="/settings" attr:class="drawer-item"><IconSettings size=18 color=FONT_TERTIARY /><span>"Settings"</span></A>
                         <button class="drawer-item drawer-create" on:click=move |_| command_menu_open.set(true)><IconPlus size=18 /><span>"Create new"</span></button>
                     </div>
                 </aside>
@@ -218,6 +329,14 @@ pub fn WorkspaceLayout() -> impl IntoView {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn drawer_tab_follows_the_route_prefix() {
+        assert_eq!(drawer_tab_matches_path("/objects/people"), "home");
+        assert_eq!(drawer_tab_matches_path("/getting-started"), "home");
+        assert_eq!(drawer_tab_matches_path("/settings"), "settings");
+        assert_eq!(drawer_tab_matches_path("/settings/profile"), "settings");
+    }
 
     #[test]
     fn navigation_uses_active_local_non_system_objects_in_label_order() {

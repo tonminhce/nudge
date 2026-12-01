@@ -888,6 +888,69 @@ Nudge gap: the drawer in rust/crates/front-app/src/layout.rs has no tab strip - 
 plain drawer link and the drawer has no active Home state. Port target: a nav-tab state
 (home|settings) plus the switcher strip above the drawer items.
 
+#### Drawer tab switcher - branch measurement (feature/drawer-tabs, 2026-12-01)
+
+Before (main build, origin `http://127.0.0.1:3000`, route `/objects/people`, 1440x900,
+`parity/ui/drawer-tabs-main-baseline-2026-12-01.json`): no `[role=group][aria-label="Navigation
+modes"]` node (`switcherFound=false`, tabs=0), Settings rendered as `<a href="/settings">` inside
+the drawer item list (11 drawer link/button nodes).
+
+After (branch build, second read-only server `NODE_PORT=3100` + `NUDGE_FRONTEND_DIST` pointed at
+this worktree's `crates/front-app/dist`, `parity/ui/drawer-tabs-nudge-2026-12-01.json`): the strip
+renders as the first child of `aside.navigation-drawer` (rust/crates/front-app/src/layout.rs:274),
+the plain Settings link is gone (10 drawer nodes), and the active tab follows the route prefix
+(`drawer_tab_matches_path`, layout.rs:62): `/objects/people` -> Home `aria-current="true"`,
+`/settings` -> Settings `aria-current="true"`
+(`parity/ui/drawer-tabs-nudge-settings-2026-12-01.json`).
+
+Capture/diff tooling added: `rust/tools/capture-drawer-tabs.mjs` (authenticated DOM + computed-style
+extract, `CAPTURE_COLLAPSE` clicks the reference's "Collapse sidebar" toggle, `CAPTURE_FORCE_DRAWER`
+injects a harness-only stylesheet, recorded in the JSON as `harnessOverride`) and
+`rust/tools/diff-drawer-tabs.mjs` (compares group/tab/icon/label computed styles, `aria-current`,
+parent structure and zoom-normalised rects; writes the diff JSON).
+
+Expanded state, reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` vs branch, both 1440x900
+light (`parity/ui/drawer-tabs-diff-2026-12-01.json`, diffCount=0 over 19 group keys, 16 tab keys x
+2 tabs): group 40px tall, `margin-inline: -8px` + `padding-inline: 8px` full-bleed, 2px gap, 1px
+bottom border `--t-border-color-light`; active tab 28px tall, `padding: 0 6px`, 4px gap, radius 4px,
+`background: color(display-p3 0 0 0 / 0.039)`, `color: color(display-p3 .2 .2 .2)`, `flex-shrink: 1`;
+inactive 28px, radius 4px, `color: color(display-p3 .6 .6 .6)`, gap 0, transparent background; both
+`transition: background 0.15s, color 0.15s, gap 0.3s`, 13px/500, icon box 16x16, `stroke="currentColor"`;
+Home label measured 36.72px wide (tab 68.72 = 16 icon + 4 gap + 36.72 label + 12 padding), Settings label 0 (collapsed to zero width while inactive).
+
+Collapsed state (`parity/ui/drawer-tabs-collapsed-diff-2026-12-01.json`, diffCount=0 on the key set):
+column, `align-items: flex-start`, gap 2px, no bottom border, buttons 32x32, radius 8px, `padding: 0`,
+active `gap: 0` + `flex-shrink: 0` reset, labels `width: 0` `overflow: hidden`, same transition string.
+The branch build needs a harness override for this measurement (see residual 1) and reports
+`rootZoom=1.07692`, so rects are compared after dividing by the captured zoom.
+
+Open items:
+
+1. Collapsed mode is not reachable in the app today. record-table.css:148-151 sets
+   `.app-header, .navigation-drawer { display: none }` at `max-width: 768px` and Nudge has no drawer
+   collapse toggle, while upstream reaches the 32px column at *desktop* width through the
+   "Collapse sidebar" `LightIconButton`
+   (`twenty-2610/packages/twenty-front/src/modules/ui/navigation/navigation-drawer/components/NavigationDrawerCollapseButton.tsx:33`).
+   The collapsed capture therefore injects
+   `.workspace-shell { grid-template-columns: 48px minmax(0,1fr) !important } .navigation-drawer { display: flex !important }`
+   (style.css:638-639 already declares that 48px rail with `padding: 12px 6px`, record-table.css:143
+   overrides the grid) - recorded in the JSON, not part of the port. Rail width still differs by the
+   drawer padding: reference group 40px, branch group 37.78 device px inside the 48px rail.
+2. The label reveal is static: `.drawer-tab-label { width: 0 }` -> `.is-active { width: auto }`
+   (drawer-tabs.css:74-86) with a `width` transition that browsers do not interpolate from 0 to
+   `auto`, so the active label snaps instead of tweening like framer-motion in
+   `MainNavigationDrawerTab.tsx:49`.
+3. Collapsed tabs are wrapped in `div.t-tooltip-trigger` (the port's Tooltip needs a trigger element),
+   so in that state the buttons are not direct children of the group as they are in the reference
+   (`parentIsGroup=false`); expanded mode has no wrapper and matches.
+4. Nothing sets the disabled state: the `[aria-disabled="true"]` rules exist (drawer-tabs.css:59-62)
+   but Nudge has no layout-edit mode signal to drive them or the "Finish editing the layout to open
+   Settings" tooltip.
+5. Only Home and Settings render. Upstream `NavigationDrawerModeOrder.ts` is home, chat, settings and
+   the AI tab is permission-gated; the reference workspace exposes 2 tabs and Nudge has no chat surface.
+6. `--t-zoom: 1.0769` at `max-width: 768px` (record-table.css:7-11) scales every branch rect at that
+   width; any future pixel comparison of the narrow rail must divide by the captured `rootZoom`.
+
 ### Animation worklist scope correction (2026-12-01)
 
 The "49 missing keyframes" list in `rust/parity/ui/transition-keyframe-audit-2026-11-30.md`
