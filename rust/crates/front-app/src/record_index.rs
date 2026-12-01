@@ -555,6 +555,7 @@ struct ColumnDragState {
     columns: RwSignal<Vec<FieldMetadata>>,
     pending: RwSignal<Option<PendingColumnDrag>>,
     drag: RwSignal<Option<ColumnDrag>>,
+    clone_slot: RwSignal<Option<(usize, FieldMetadata)>>,
     announcement: RwSignal<Option<String>>,
     can_reorder: Signal<bool>,
     on_commit: Callback<(usize, usize)>,
@@ -680,6 +681,7 @@ impl ColumnDragState {
     fn reset(&self) {
         self.drag.set(None);
         self.pending.set(None);
+        self.clone_slot.set(None);
         self.set_body_dragging(false);
     }
 
@@ -709,6 +711,10 @@ impl ColumnDragState {
             return;
         };
         let slot = self.drop_slot_at(pointer_x);
+        let Some(field) = self.columns.get_untracked().get(pending.index).cloned() else {
+            return;
+        };
+        self.clone_slot.set(Some((pending.index, field)));
         self.drag.set(Some(ColumnDrag {
             index: pending.index,
             seam: slot.map(|(seam, _)| seam),
@@ -789,6 +795,10 @@ impl ColumnDragState {
             pointer_x: left,
             pointer_y: top,
         }));
+        let Some(field) = self.columns.get_untracked().get(index).cloned() else {
+            return;
+        };
+        self.clone_slot.set(Some((index, field)));
         self.drag.set(Some(ColumnDrag {
             index,
             seam: Some(index - 1),
@@ -953,17 +963,12 @@ fn install_column_drag_listeners(state: ColumnDragState) {
     });
 }
 
-fn record_table_drag_clone(drag: ColumnDragState, index: usize, field: FieldMetadata) -> AnyView {
+fn record_table_drag_clone(drag: ColumnDragState, field: FieldMetadata, index: usize) -> AnyView {
     view! {
         <div
             class="record-column-drag-clone"
-            attr:data-dnd-dragging=move || {
-                drag.drag
-                    .get()
-                    .filter(|state| state.index == index)
-                    .map(|_| "true")
-            }
-            style:position=move || {
+            attr:data-dnd-dragging="true"
+            style=move || {
                 drag.drag
                     .get()
                     .filter(|state| state.index == index)
@@ -977,15 +982,51 @@ fn record_table_drag_clone(drag: ColumnDragState, index: usize, field: FieldMeta
     .into_any()
 }
 
+fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDragState) -> AnyView {
     let label = field_label(&field).to_string();
     let description = field
         .description
         .clone()
         .filter(|text| !text.trim().is_empty())
         .unwrap_or_default();
+    let sortable = index > 0;
+    let reorderable = move || sortable && drag.can_reorder.get();
+    let keyboard_lift = move || {
+        drag.drag
+            .get()
+            .filter(|state| state.keyboard && state.index == index)
+            .map(|state| state.cell_translate)
+    };
     view! {
         <span role="columnheader" class="record-header-cell">
-            <div class="record-header-title">
+            <div
+                class="record-header-title"
+                attr:data-dnd-sortable-handle=move || if reorderable() { Some("") } else { None }
+                attr:data-dnd-sortable-cell=move || if sortable { Some("") } else { None }
+                attr:role=move || if reorderable() { Some("button") } else { None }
+                attr:tabindex=move || if reorderable() { Some("0") } else { None }
+                attr:aria-roledescription=move || if reorderable() { Some("draggable") } else { None }
+                attr:aria-pressed=move || {
+                    reorderable().then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
+                }
+                attr:aria-grabbed=move || {
+                    reorderable().then(|| if drag.drag.get().is_some_and(|state| state.index == index) { "true" } else { "false" })
+                }
+                attr:aria-disabled=move || if sortable { Some("false") } else { None }
+                attr:aria-describedby=move || if reorderable() { Some("dnd-kit-description-1") } else { None }
+                style:transform=move || keyboard_lift().map(|translate| format!("translateX({}px)", translate.round()))
+                style:transition=move || keyboard_lift().map(|_| "transform 0.18s cubic-bezier(0.2, 0, 0, 1)")
+                on:pointerdown=move |event| {
+                    let Some(target) = event
+                        .target()
+                        .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                    else {
+                        return;
+                    };
+                    drag.begin_pointer(index, event.client_x() as f64, event.client_y() as f64, &target);
+                }
+                on:keydown=move |event| drag.handle_key_down(index, &event)
+            >
                 {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
                 {field_description_tooltip(label, description)}
             </div>
@@ -1076,9 +1117,11 @@ fn record_table_head(
     state: RecordTableState,
     all_visible_selected: Memo<bool>,
     on_select_all: UnsyncCallback<bool>,
+    drag: ColumnDragState,
 ) -> AnyView {
+    let seam_slots = move || (0..state.columns.get().len()).collect::<Vec<usize>>();
     view! {
-        <div class="record-table-head" role="row">
+        <div node_ref=drag.head class="record-table-head" role="row">
             <span class="cell-drag" aria-hidden="true"></span>
             <span class="cell-checkbox" role="columnheader">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
@@ -1097,13 +1140,38 @@ fn record_table_head(
                 </Show>
             </span>
             <For
-                each=move || state.columns.get()
-                key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
-                let(field)
+                each=move || state.columns.get().into_iter().enumerate().collect::<Vec<_>>()
+                key=|(index, field)| (*index, if field.id.is_empty() { field.name.clone() } else { field.id.clone() })
+                let((index, field))
             >
-                {record_table_header_cell(field)}
+                {record_table_header_cell(field, index, drag)}
             </For>
             <span role="columnheader"></span>
+            <div class="record-column-drop-layers" aria-hidden="true">
+                <For each=seam_slots key=|slot| *slot let(slot)>
+                    <span
+                        class="record-column-drop-seam"
+                        attr:data-orientation="vertical"
+                        attr:data-drag-over=move || {
+                            drag.drag
+                                .get()
+                                .filter(|state| !state.keyboard && state.seam == Some(slot))
+                                .map(|_| "true")
+                        }
+                    />
+                </For>
+            </div>
+            {move || {
+                let Some((index, field)) = drag.clone_slot.get() else {
+                    return view! { <span /> }.into_any();
+                };
+                record_table_drag_clone(drag, field, index)
+            }}
+            <div id="dnd-kit-description-1" class="record-dnd-description">{COLUMN_DRAG_DESCRIPTION}</div>
+            <div id="dnd-kit-announcement-1" role="status" aria-live="polite" class="record-dnd-live">
+                {move || drag.announcement.get().unwrap_or_default()}
+            </div>
+            <div id="dnd-kit-announcement-2" role="status" aria-live="polite" class="record-dnd-live"></div>
         </div>
     }
     .into_any()
