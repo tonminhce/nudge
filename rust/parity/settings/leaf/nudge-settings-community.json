@@ -14,7 +14,7 @@
     "display": "flex",
     "flexDirection": "column",
     "maxWidth": "760px",
-    "margin": "0px 120px",
+    "margin": "0px 119.5px",
     "textAlign": "start",
     "justifyContent": "normal",
     "alignItems": "normal",
@@ -24,78 +24,12 @@
   },
   "headerBand": [
     {
-      "text": "N",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 127,
-        "y": 12,
-        "w": 24,
-        "h": 24
-      },
-      "style": {
-        "fontSize": "11px",
-        "fontWeight": "600",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "50%",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "center",
-        "justifyContent": "center",
-        "alignItems": "center",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "24px"
-      }
-    },
-    {
-      "text": "Nudge workspace",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 159,
-        "y": 16,
-        "w": 113,
-        "h": 16
-      },
-      "style": {
-        "fontSize": "13px",
-        "fontWeight": "500",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "block",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "center",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "16px"
-      }
-    },
-    {
       "text": "Search",
       "tag": "span",
       "href": null,
       "aria": null,
       "rect": {
-        "x": 595,
+        "x": 705,
         "y": 16,
         "w": 233,
         "h": 16
@@ -128,7 +62,7 @@
       "href": null,
       "aria": null,
       "rect": {
-        "x": 836,
+        "x": 946,
         "y": 15,
         "w": 33,
         "h": 18
@@ -156,12 +90,111 @@
       }
     },
     {
+      "text": "N",
+      "tag": "span",
+      "href": null,
+      "aria": null,
+      "rect": {
+        "x": 12,
+        "y": 16,
+        "w": 16,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "11.96px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
+      "text": "Nudge workspace",
+      "tag": "span",
+      "href": null,
+      "aria": null,
+      "rect": {
+        "x": 36,
+        "y": 16,
+        "w": 113,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
+      "text": "Settings",
+      "tag": "span",
+      "href": null,
+      "aria": "Settings",
+      "rect": {
+        "x": 64,
+        "y": 60,
+        "w": 51,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
       "text": "Other",
       "tag": "a",
       "href": "/settings/community",
       "aria": "Breadcrumb",
       "rect": {
-        "x": 452,
+        "x": 453,
         "y": 64,
         "w": 35,
         "h": 16
@@ -194,7 +227,7 @@
       "href": null,
       "aria": "Breadcrumb",
       "rect": {
-        "x": 491,
+        "x": 492,
         "y": 64,
         "w": 5,
         "h": 16
@@ -227,7 +260,7 @@
       "href": null,
       "aria": "Breadcrumb",
       "rect": {
-        "x": 500,
+        "x": 501,
         "y": 64,
         "w": 72,
         "h": 16
@@ -292,9 +325,9 @@
     {
       "cls": "app-header",
       "rect": {
-        "x": 0,
+        "x": 220,
         "y": 0,
-        "w": 1440,
+        "w": 1220,
         "h": 48
       },
       "style": {
@@ -322,9 +355,9 @@
     {
       "cls": "settings-page-header",
       "rect": {
-        "x": 440,
+        "x": 441,
         "y": 48,
-        "w": 1000,
+        "w": 999,
         "h": 48
       },
       "style": {
@@ -362,7 +395,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 120,
         "w": 124,
         "h": 16
@@ -400,7 +433,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 144,
         "w": 696,
         "h": 20
@@ -438,7 +471,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 181,
         "w": 342,
         "h": 40
@@ -476,7 +509,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 633,
+        "x": 634,
         "y": 193,
         "w": 272,
         "h": 16
@@ -514,7 +547,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 945,
+        "x": 946,
         "y": 181,
         "w": 342,
         "h": 40
@@ -552,7 +585,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 985,
+        "x": 986,
         "y": 193,
         "w": 272,
         "h": 16
@@ -590,7 +623,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 254,
         "w": 54,
         "h": 16
@@ -628,7 +661,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 278,
         "w": 696,
         "h": 20
@@ -666,7 +699,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 314,
         "w": 694,
         "h": 40
@@ -704,7 +737,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 633,
+        "x": 634,
         "y": 326,
         "w": 624,
         "h": 16
@@ -742,7 +775,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 387,
         "w": 55,
         "h": 16
@@ -780,7 +813,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 411,
         "w": 696,
         "h": 20
@@ -818,7 +851,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 448,
         "w": 694,
         "h": 40
@@ -856,7 +889,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 633,
+        "x": 634,
         "y": 460,
         "w": 624,
         "h": 16
@@ -891,7 +924,7 @@
       "cls": "settings-leaf",
       "text": null,
       "rect": {
-        "x": 560,
+        "x": 561,
         "y": 96,
         "w": 760,
         "h": 473
@@ -909,7 +942,7 @@
         "display": "flex",
         "flexDirection": "column",
         "maxWidth": "760px",
-        "margin": "0px 120px",
+        "margin": "0px 119.5px",
         "textAlign": "start",
         "justifyContent": "normal",
         "alignItems": "normal",
@@ -924,7 +957,7 @@
       "cls": "settings-section",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 120,
         "w": 696,
         "h": 102
@@ -957,7 +990,7 @@
       "cls": "settings-section-header",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 120,
         "w": 696,
         "h": 44
@@ -990,7 +1023,7 @@
       "cls": "settings-section-title",
       "text": "Join the community",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 120,
         "w": 124,
         "h": 16
@@ -1023,7 +1056,7 @@
       "cls": "settings-section-description",
       "text": "Stay up to date with product news and community updates.",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 144,
         "w": 696,
         "h": 20
@@ -1056,7 +1089,7 @@
       "cls": "settings-cards-grid",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 180,
         "w": 696,
         "h": 42
@@ -1089,7 +1122,7 @@
       "cls": "settings-card-shell",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 180,
         "w": 344,
         "h": 42
@@ -1101,7 +1134,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "0px",
         "gap": "normal",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "block",
@@ -1122,7 +1155,7 @@
       "cls": "settings-card",
       "text": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 181,
         "w": 342,
         "h": 40
@@ -1155,7 +1188,7 @@
       "cls": "settings-card-icon",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 189,
         "w": 24,
         "h": 24
@@ -1188,7 +1221,7 @@
       "cls": "tabler-icon tabler-icon-brand-discord",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 189,
         "w": 24,
         "h": 24
@@ -1221,7 +1254,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 609,
+        "x": 610,
         "y": 200,
         "w": 2,
         "h": 2
@@ -1254,7 +1287,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 615,
+        "x": 616,
         "y": 200,
         "w": 2,
         "h": 2
@@ -1320,7 +1353,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 608,
+        "x": 609,
         "y": 205,
         "w": 10,
         "h": 1
@@ -1353,7 +1386,7 @@
       "cls": "settings-card-title",
       "text": "Join our Discord",
       "rect": {
-        "x": 633,
+        "x": 634,
         "y": 193,
         "w": 272,
         "h": 16
@@ -1386,7 +1419,7 @@
       "cls": "settings-card-chevron",
       "text": null,
       "rect": {
-        "x": 913,
+        "x": 914,
         "y": 194,
         "w": 14,
         "h": 14
@@ -1419,7 +1452,7 @@
       "cls": "tabler-icon tabler-icon-chevron-right",
       "text": null,
       "rect": {
-        "x": 913,
+        "x": 914,
         "y": 194,
         "w": 14,
         "h": 14
@@ -1452,7 +1485,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 918,
+        "x": 919,
         "y": 197,
         "w": 4,
         "h": 7
@@ -1485,7 +1518,7 @@
       "cls": "settings-card-shell",
       "text": null,
       "rect": {
-        "x": 944,
+        "x": 945,
         "y": 180,
         "w": 344,
         "h": 42
@@ -1497,7 +1530,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "0px",
         "gap": "normal",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "block",
@@ -1518,7 +1551,7 @@
       "cls": "settings-card",
       "text": null,
       "rect": {
-        "x": 945,
+        "x": 946,
         "y": 181,
         "w": 342,
         "h": 40
@@ -1551,7 +1584,7 @@
       "cls": "settings-card-icon",
       "text": null,
       "rect": {
-        "x": 953,
+        "x": 954,
         "y": 189,
         "w": 24,
         "h": 24
@@ -1584,7 +1617,7 @@
       "cls": "tabler-icon tabler-icon-brand-x",
       "text": null,
       "rect": {
-        "x": 953,
+        "x": 954,
         "y": 189,
         "w": 24,
         "h": 24
@@ -1617,7 +1650,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 957,
+        "x": 958,
         "y": 193,
         "w": 16,
         "h": 16
@@ -1650,7 +1683,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 957,
+        "x": 958,
         "y": 193,
         "w": 16,
         "h": 16
@@ -1683,7 +1716,7 @@
       "cls": "settings-card-title",
       "text": "Follow us on X",
       "rect": {
-        "x": 985,
+        "x": 986,
         "y": 193,
         "w": 272,
         "h": 16
@@ -1716,7 +1749,7 @@
       "cls": "settings-card-chevron",
       "text": null,
       "rect": {
-        "x": 1265,
+        "x": 1266,
         "y": 194,
         "w": 14,
         "h": 14
@@ -1749,7 +1782,7 @@
       "cls": "tabler-icon tabler-icon-chevron-right",
       "text": null,
       "rect": {
-        "x": 1265,
+        "x": 1266,
         "y": 194,
         "w": 14,
         "h": 14
@@ -1782,7 +1815,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 1270,
+        "x": 1271,
         "y": 197,
         "w": 4,
         "h": 7
@@ -1815,7 +1848,7 @@
       "cls": "settings-section",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 254,
         "w": 696,
         "h": 102
@@ -1848,7 +1881,7 @@
       "cls": "settings-section-header",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 254,
         "w": 696,
         "h": 44
@@ -1881,7 +1914,7 @@
       "cls": "settings-section-title",
       "text": "Partners",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 254,
         "w": 54,
         "h": 16
@@ -1914,7 +1947,7 @@
       "cls": "settings-section-description",
       "text": "Hire a partner to help you implement and customize Twenty.",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 278,
         "w": 696,
         "h": 20
@@ -1947,7 +1980,7 @@
       "cls": "settings-card-shell",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 313,
         "w": 696,
         "h": 42
@@ -1959,7 +1992,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "0px",
         "gap": "normal",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "block",
@@ -1980,7 +2013,7 @@
       "cls": "settings-card",
       "text": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 314,
         "w": 694,
         "h": 40
@@ -2013,7 +2046,7 @@
       "cls": "settings-card-icon",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 322,
         "w": 24,
         "h": 24
@@ -2046,7 +2079,7 @@
       "cls": "tabler-icon tabler-icon-briefcase",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 322,
         "w": 24,
         "h": 24
@@ -2079,7 +2112,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 604,
+        "x": 605,
         "y": 329,
         "w": 18,
         "h": 13
@@ -2112,7 +2145,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 609,
+        "x": 610,
         "y": 325,
         "w": 8,
         "h": 4
@@ -2145,7 +2178,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 613,
+        "x": 614,
         "y": 334,
         "w": 0,
         "h": 0
@@ -2178,7 +2211,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 604,
+        "x": 605,
         "y": 335,
         "w": 18,
         "h": 2
@@ -2211,7 +2244,7 @@
       "cls": "settings-card-title",
       "text": "Browse partners",
       "rect": {
-        "x": 633,
+        "x": 634,
         "y": 326,
         "w": 624,
         "h": 16
@@ -2244,7 +2277,7 @@
       "cls": "settings-card-chevron",
       "text": null,
       "rect": {
-        "x": 1265,
+        "x": 1266,
         "y": 327,
         "w": 14,
         "h": 14
@@ -2277,7 +2310,7 @@
       "cls": "tabler-icon tabler-icon-chevron-right",
       "text": null,
       "rect": {
-        "x": 1265,
+        "x": 1266,
         "y": 327,
         "w": 14,
         "h": 14
@@ -2310,7 +2343,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 1270,
+        "x": 1271,
         "y": 331,
         "w": 4,
         "h": 7
@@ -2343,7 +2376,7 @@
       "cls": "settings-section",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 387,
         "w": 696,
         "h": 102
@@ -2376,7 +2409,7 @@
       "cls": "settings-section-header",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 387,
         "w": 696,
         "h": 44
@@ -2409,7 +2442,7 @@
       "cls": "settings-section-title",
       "text": "Features",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 387,
         "w": 55,
         "h": 16
@@ -2442,7 +2475,7 @@
       "cls": "settings-section-description",
       "text": "Try our upcoming features. Note they are still in beta. Please bear wi",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 411,
         "w": 696,
         "h": 20
@@ -2475,7 +2508,7 @@
       "cls": "settings-card-shell",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 447,
         "w": 696,
         "h": 42
@@ -2487,7 +2520,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "0px",
         "gap": "normal",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "block",
@@ -2508,7 +2541,7 @@
       "cls": "settings-card",
       "text": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 448,
         "w": 694,
         "h": 40
@@ -2541,7 +2574,7 @@
       "cls": "settings-card-icon",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 456,
         "w": 24,
         "h": 24
@@ -2574,7 +2607,7 @@
       "cls": "tabler-icon tabler-icon-transform",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 456,
         "w": 24,
         "h": 24
@@ -2607,7 +2640,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 604,
+        "x": 605,
         "y": 459,
         "w": 6,
         "h": 6
@@ -2640,7 +2673,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 614,
+        "x": 615,
         "y": 459,
         "w": 8,
         "h": 8
@@ -2673,7 +2706,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 604,
+        "x": 605,
         "y": 469,
         "w": 8,
         "h": 8
@@ -2706,7 +2739,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 616,
+        "x": 617,
         "y": 471,
         "w": 6,
         "h": 6
@@ -2739,7 +2772,7 @@
       "cls": "settings-card-title",
       "text": "Read changelog",
       "rect": {
-        "x": 633,
+        "x": 634,
         "y": 460,
         "w": 624,
         "h": 16
@@ -2772,7 +2805,7 @@
       "cls": "settings-card-chevron",
       "text": null,
       "rect": {
-        "x": 1265,
+        "x": 1266,
         "y": 461,
         "w": 14,
         "h": 14
@@ -2805,7 +2838,7 @@
       "cls": "tabler-icon tabler-icon-chevron-right",
       "text": null,
       "rect": {
-        "x": 1265,
+        "x": 1266,
         "y": 461,
         "w": 14,
         "h": 14
@@ -2838,7 +2871,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 1270,
+        "x": 1271,
         "y": 464,
         "w": 4,
         "h": 7
@@ -2878,5 +2911,5 @@
     "--t-background-secondary": "color(display-p3 0.988 0.988 0.988)",
     "--t-border-color-medium": "color(display-p3 0.922 0.922 0.922)"
   },
-  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nSettings\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nOther\n/\nCommunity\nCommunity\nJoin the community\n\nStay up to date with product news and community updates.\n\nJoin our Discord\nFollow us on X\nPartners\n\nHire a partner to help you implement and customize Twenty.\n\nBrowse partners\nFeatures\n\nTry our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.\n\nRead changelog"
+  "bodyText": "Search\n⌘ K\nN\nNudge workspace\nHome\nSettings\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nOther\n/\nCommunity\nCommunity\nJoin the community\n\nStay up to date with product news and community updates.\n\nJoin our Discord\nFollow us on X\nPartners\n\nHire a partner to help you implement and customize Twenty.\n\nBrowse partners\nFeatures\n\nTry our upcoming features. Note they are still in beta. Please bear with us and report any issues you find.\n\nRead changelog"
 }

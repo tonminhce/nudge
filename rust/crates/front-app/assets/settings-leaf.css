@@ -101,7 +101,7 @@
   gap: var(--t-spacing-1);
   padding: 0 var(--t-spacing-2);
   border: 1px solid var(--t-background-transparent-light);
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
   background: var(--t-background-transparent-lighter);
   color: var(--t-font-color-secondary);
   font-size: var(--t-font-size-md);
@@ -118,13 +118,13 @@
 
 .settings-leaf .t-button-danger {
   border-color: var(--t-border-color-danger);
-  color: var(--t-font-color-danger);
+  color: var(--t-color-red11);
 }
 
 .settings-leaf .t-input {
   padding: var(--t-spacing-2);
   border: 1px solid var(--t-border-color-medium);
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
   background: var(--t-background-transparent-lighter);
   color: var(--t-font-color-tertiary);
   font-size: var(--t-font-size-md);
@@ -143,13 +143,14 @@
   height: 68px;
   padding: 0;
   border: 1px solid var(--t-border-color-medium);
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
   background: var(--t-background-secondary);
   color: var(--t-font-color-light);
 }
 
 .profile-picture-content {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--t-spacing-3);
   margin-left: var(--t-spacing-4);
@@ -202,7 +203,7 @@
 
 .settings-card-shell {
   border: 1px solid var(--t-color-gray5);
-  border-radius: var(--t-border-radius-lg);
+  border-radius: var(--t-border-radius-md);
 }
 
 .settings-card-icon {
@@ -416,6 +417,129 @@ a.settings-card {
   display: flex;
   flex-wrap: wrap;
   gap: var(--t-spacing-2);
+}
+
+.device-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-2);
+}
+
+.device-sessions-card {
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: var(--t-border-radius-md);
+  color: var(--t-font-color-secondary);
+  overflow: hidden;
+}
+
+.device-session-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--t-spacing-2);
+  height: 40px;
+  padding: var(--t-spacing-2) var(--t-spacing-2) var(--t-spacing-2) var(--t-spacing-3);
+  background: var(--t-background-secondary);
+  font-size: var(--t-font-size-md);
+}
+
+.device-session-row[data-divider] {
+  border-bottom: 1px solid var(--t-border-color-medium);
+}
+
+.device-session-content {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  gap: var(--t-spacing-1);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.device-session-label {
+  flex: 0 1 auto;
+  font-weight: var(--t-font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-session-description {
+  color: var(--t-font-color-light);
+  flex: 1 1 0;
+  font-weight: var(--t-font-weight-regular);
+  line-height: var(--t-text-line-height-lg);
+  min-width: 0;
+  overflow: hidden;
+  padding-left: var(--t-spacing-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-session-control {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--t-spacing-1);
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+}
+
+.device-session-status {
+  align-items: center;
+  border-radius: var(--t-border-radius-pill);
+  display: inline-flex;
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-regular);
+  gap: var(--t-spacing-1);
+  height: var(--t-spacing-5);
+  overflow: hidden;
+  padding: 0 var(--t-spacing-2);
+}
+
+.device-session-status::before {
+  background: currentColor;
+  border-radius: var(--t-border-radius-rounded);
+  content: "";
+  display: block;
+  flex-shrink: 0;
+  height: var(--t-spacing-1);
+  width: var(--t-spacing-1);
+}
+
+.device-session-status-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-session-status-turquoise {
+  background: var(--t-tag-background-turquoise);
+  color: var(--t-tag-text-turquoise);
+}
+
+.device-session-status-orange {
+  background: var(--t-tag-background-orange);
+  color: var(--t-tag-text-orange);
+}
+
+.settings-leaf .device-session-menu {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--t-border-radius-md);
+  color: var(--t-font-color-tertiary);
+  cursor: pointer;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  pointer-events: auto;
+  width: 24px;
+}
+
+.device-sessions-actions {
+  display: flex;
 }
 
 .appearance-choices {

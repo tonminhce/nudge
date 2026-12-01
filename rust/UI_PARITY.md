@@ -1314,9 +1314,10 @@ picker fields, 308 px wide, 32 px table header cells at `0 8px` padding.
 
 Open items, each with the constraint that blocks it:
 
-1. Devices rows — the reference Profile page renders 81 `Chrome on macOS` rows and 92 buttons
-   from `deviceSessions`; that field does not exist in our server schema, so `:435` renders the
-   section shell only. Backend surface first.
+1. Devices rows — the reference Profile page renders 158 `Chrome on macOS` labels and 184 buttons
+   from the metadata root query `currentUserSessions` (the earlier `deviceSessions` name in this doc
+   was wrong — see "Settings fixtures close-out"). No server file registers that field, so the leaf
+   renders the section shell until the op lands; the rows, labels and geometry are ported.
 2. Set- versus Change-Password copy — upstream picks the label from `currentUser.hasPassword`
    (`twenty-front/src/modules/settings/profile/components/SetOrChangePassword.tsx`); our GraphQL
    layer resolves an unknown selection to `null` (proved with a bogus field), so `:429` always
@@ -1415,10 +1416,11 @@ Grouped by property, every delta has a cause outside the leaf's own rules:
 - 1 node: `color` + `fontSize` + `left` — the disabled Salesfarce radio, same inherited-reset
   difference; the reference keeps the UA black because its reset leaves inputs alone.
 - 2 nodes: `fontSize` + `y` — the `SIDE_PANEL` / `RECORD_PAGE` radios, same two causes.
-- 1 missing/extra pair: `System settings · Sunday` versus `Monday`. This is fixture data, not a
-  layout defect: the reference user has `calendarStartDay` null, ours has `"MONDAY"`. With an empty
-  stored value `calendar_start_day_text` (`settings.rs:789-794`) takes the same system branch and
-  renders `System settings · ` plus the Intl-detected first day.
+- 1 missing/extra pair: `System settings · Sunday` versus `Monday`. Server data, not a layout
+  defect: the reference user's `calendarStartDay` is `7` (`CalendarStartDay.SYSTEM` — the earlier
+  "reference user has null" note in this section was measured wrong), ours is the hard-coded literal
+  `"MONDAY"` at `crates/server/src/metadata/api/handlers.rs:1934`. Both wire forms and the
+  `System settings · <day>` branch are closed client-side in "Settings fixtures close-out".
 
 Fixed this round, all inside the owned files: the tiles, previews, segments, inner content box and
 field triggers use `borderRadius.md` as Twenty does instead of `lg`
@@ -1475,6 +1477,113 @@ only covered by `.workspace-shell` (theming lives in `crates/front-ui/src/compon
 `--t-font` stack the rest of the page inherits — the extractor does not compare `fontFamily`, so
 neither is covered by the current diff and both need a reference-side computed-style capture before
 they can be called parity or defect.
+
+### Settings fixtures close-out (feature/settings-fixtures lane, 2026-12-01)
+
+Scope: the two items left open by the experience lane — the Calendar start-day row and the Profile
+Devices block. Everything below is in `crates/front-app/src/settings.rs`,
+`crates/front-app/assets/settings-leaf.css`, `tools/capture-settings-leaf.mjs`,
+`tools/diff-settings-leaf.mjs` and this file.
+
+Measurement setup. Reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (read-only: GET plus two
+introspection-shaped queries, no writes); the lane bundle is a debug `trunk build` of this worktree
+served by a second `nudge-server` on `NODE_PORT` 3055 with `NUDGE_FRONTEND_DIST`, token minted by
+`tools/nudge-token.py` against that origin. `tools/capture-settings-leaf.mjs` gained `LEAF_MAX_NODES`
+(default unchanged at 300); the reference Profile leaf needs 900 and yields 586 nodes. That matters
+for reading the history: the previous "39 missing / 11 extra" profile numbers were the 300-node cap,
+not DOM gaps. Artifacts: `parity/settings/leaf/{reference,nudge}-settings-profile.{json,png}` (586 /
+34), `-settings-experience` (49 / 49), `-settings-developers` (16 / 18), `-settings-community`
+(24 / 14), the regenerated `leaf-diff.{md,json}`, plus
+`experience-calendar-wire-value.png` and `experience-calendar-system-branch.png`.
+
+Wire facts, all measured live in this session:
+
+- `currentUser.workspaceMember.calendarStartDay` is `7` on the reference, i.e.
+  `CalendarStartDay.SYSTEM` (`twenty-shared` enum: SUNDAY 0, MONDAY 1, SATURDAY 6, SYSTEM 7), with
+  `timeZone: "system"` — which is why the reference row reads `System settings · Sunday` under the
+  capture locale.
+- The port's `currentUser` answers `calendarStartDay: "MONDAY"` and `openRecordIn: "WORKSPACE"` as
+  literals in `crates/server/src/metadata/api/handlers.rs:1933-1934`; neither column is in the
+  SELECT list and `calendarStartDay` has no column at all
+  (`crates/server/migrations/core/20260101000200_core_user_preferences.sql`).
+- The sessions op is `query CurrentUserSessions { currentUserSessions { … } }` on `/metadata`
+  (`Endpoint::Metadata`, not `/graphql`); it returns 185 rows whose keys are exactly
+  `id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt`. The same
+  selection against the port fails `Cannot query field "currentUserSessions" on type "Query"` /
+  `GRAPHQL_VALIDATION_FAILED`; `grep -rn currentUserSessions crates/server/src` is empty.
+
+Calendar start day — client closed, live value blocked by the server. `calendar_wire_day`
+(`settings.rs:1006`) now reads both forms the reference can emit (Int `0`/`1`/`6` and the enum
+strings `SUNDAY`/`MONDAY`/`SATURDAY`) and returns `None` for `7`, null or anything unknown, so the
+SYSTEM case falls into the locale branch instead of being treated as a stored day. The row call site
+(`settings.rs:1621`) passes `setting_value(user, "calendarStartDay")` (`:1424`), so a `currentUser`
+that omits the key behaves like SYSTEM, and `calendar_start_day_text` (`:1108`) renders the reference
+copy `System settings · <day>` where `<day>` comes from `detect_calendar_start_day()` (`:1382`,
+`Intl.Locale.weekInfo.firstDay`) with the language-prefix table `locale_calendar_start_day` (`:1365`)
+behind it — the same order upstream uses. Live proof, in the lane bundle: a CDP `Fetch` interceptor
+that rewrites only the `/metadata` response body renders
+`Calendar start day | System settings · Sunday` with `calendarStartDay: "SYSTEM"`
+(`experience-calendar-system-branch.png`) and `Monday` untouched (`experience-calendar-wire-value.png`).
+So the leaf's single missing/extra pair needs `handlers.rs:1934` to serve a real column (and to
+deliver SYSTEM/null for that user) — no further client change. `openRecordIn` at `:1933` is the same
+shape problem: upstream enum is `SIDE_PANEL`/`RECORD_PAGE`, the reference user's wire value is
+`SIDE_PANEL`.
+
+Profile Devices — ported to the field boundary. `CURRENT_USER_SESSIONS_QUERY` (`settings.rs:32`)
+carries the reference selection verbatim and `load_current_user_sessions` (`:137`) returns an empty
+`Vec` on any transport or GraphQL error, so today the page renders the section shell exactly as
+before and lights up with no client edit once the server registers the op. Structure follows the
+reference DOM in `reference-settings-profile.json`: the "Devices" heading and description always
+render (`:740`), rows in `DeviceSessionsCard` (`:588`) / `DeviceSessionRow` (`:524`) carry the 16 px
+`device-desktop` icon, the label span, the description span, and on the non-current rows the
+`More options` menu button; the status pills are `Status`-shaped (turquoise `This device`, orange
+`Impersonation`) and the logout button is gated by the same
+`hasCurrentSession && some(!isCurrent)` rule (`:471`) that upstream uses. Labels come from the
+`parseUserAgentDescription` matcher order (`:359`, `:369`), "last active" from the same ladder as
+`crates/front-core/src/date_format.rs:80-119` plus Twenty's `< 30 s → now` guard (`:383`), and the
+place string from `Intl.Locale` / `Intl.DisplayNames({ type: "region" })` with city → region fallback
+(`:419`, `:497`). Because the rows cannot be captured on this branch, their geometry is locked by an
+executable assertion instead of prose: `device_rows_carry_the_measured_reference_geometry`
+(`:2607`) checks the CSS rules against the measured reference rects (label origin = section border +
+12 px padding + 16 px icon + 8 px gap, 40 px row pitch, `data-divider` bottom border, 20 px pill with
+the 4 px dot, 24 × 24 menu button). `cargo test -j 2 -p nudge-front-app` is 239 passed / 0 failed and
+warning-free; four of the `device_session_relative` fixtures written in the previous lane were wrong
+about the ladder (`2_699 → "45 minutes ago"`, `5_400 → "about 1 hour ago"`,
+`19_800 → "about 5 hours ago"`) and the assertions now match the reference algorithm — the
+implementation was not touched to make them pass.
+
+Style deltas closed on the way, all measured on the profile leaf: `.settings-leaf .t-button`,
+`.settings-leaf .t-input`, `.profile-picture-preview` and `.settings-card-shell` moved from
+`border-radius: lg` to `md` (every reference button node computes 16 px —
+`Button.module.scss:16` uses `border.radius.md` — ours computed 32 px); `.profile-picture-content`
+gained `flex: 1 1 auto` so the helper line owns the 612 px reference box instead of collapsing to
+313 px; `.settings-leaf .t-button-danger` now uses `--t-color-red11` (`Button.module.scss:139`, the
+`danger` text token) rather than `--t-font-color-danger`; and the six inline buttons wrap their text
+in `<span class="t-button-label">` (`crates/front-ui/src/components/button.rs:110`) so the icon/label
+split matches the reference leaf model. Profile after this: container delta `{}`, 27 delta nodes of
+which 20 are the `y`-only +48 px shell shift (open item 11); the other 7 are the `gap` items and the
+`Deactivated` +8 px below. Cross-leaf regression unchanged: experience still 49 / 49 with 48 deltas,
+developers 15, community 14, all `y`-dominated.
+
+New open tasks (outside this lane's files):
+
+1. Serve `calendarStartDay` (and `openRecordIn` as the upstream enum) from real columns —
+   `crates/server/src/metadata/api/handlers.rs:1933-1934`, needs a migration next to
+   `crates/server/migrations/core/20260101000200_core_user_preferences.sql`. Client is ready.
+2. Register the `currentUserSessions` root query on `/metadata` with the nine fields above. Client
+   is ready — `settings.rs:32`, `:137`.
+3. Button/row gap ownership. Twenty puts `display: inline-flex; gap: var(--t-spacing-1)` on the
+   `.t-button-content` span (`Button.tsx:81`, `Button.module.scss:226-227`) and leaves the button
+   element at `gap: normal`; our leaf rules put the gap on the button itself
+   (`settings-leaf.css:100-101`), which is why 4 profile buttons now differ by `gap` and +2 px width.
+   Same class of problem on the card rows: the reference row wrapper carries `gap: 8px`
+   (`Authenticator App` node, ours `normal`, +24 px width and `Deactivated` pushed 8 px right).
+   Touching the shared `.t-button` block changes the already-measured developers/community leaves, so
+   it needs its own pass with re-capture of all four routes.
+4. Profile field labels: the reference `<label>` element itself owns the text (kind `label`), ours
+   wraps `<span class="profile-field-label">` inside it (kind `text`) — 2 missing / 2 extra pairs,
+   plus the fixture-driven name/email pairs (`Parity Probe` / `parity-probe-…@refhq.te` vs the local
+   empty-name user at `probe@local.test`).
 
 ### Kanban-hardening replay verdicts (replay-kanban-hardening lane, 2026-12-01)
 

@@ -14,7 +14,7 @@
     "display": "flex",
     "flexDirection": "column",
     "maxWidth": "760px",
-    "margin": "0px 120px",
+    "margin": "0px",
     "textAlign": "start",
     "justifyContent": "normal",
     "alignItems": "normal",
@@ -24,78 +24,12 @@
   },
   "headerBand": [
     {
-      "text": "N",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 127,
-        "y": 12,
-        "w": 24,
-        "h": 24
-      },
-      "style": {
-        "fontSize": "11px",
-        "fontWeight": "600",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "50%",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "flex",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "center",
-        "justifyContent": "center",
-        "alignItems": "center",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "24px"
-      }
-    },
-    {
-      "text": "Nudge workspace",
-      "tag": "span",
-      "href": null,
-      "aria": null,
-      "rect": {
-        "x": 159,
-        "y": 16,
-        "w": 113,
-        "h": 16
-      },
-      "style": {
-        "fontSize": "13px",
-        "fontWeight": "500",
-        "color": "color(display-p3 0.2 0.2 0.2)",
-        "backgroundColor": "rgba(0, 0, 0, 0)",
-        "padding": "0px",
-        "gap": "normal",
-        "borderRadius": "0px",
-        "border": "0px none color(display-p3 0.2 0.2 0.2)",
-        "lineHeight": "normal",
-        "display": "block",
-        "flexDirection": "row",
-        "maxWidth": "none",
-        "margin": "0px",
-        "textAlign": "center",
-        "justifyContent": "normal",
-        "alignItems": "normal",
-        "textTransform": "none",
-        "letterSpacing": "normal",
-        "height": "16px"
-      }
-    },
-    {
       "text": "Search",
       "tag": "span",
       "href": null,
       "aria": null,
       "rect": {
-        "x": 595,
+        "x": 705,
         "y": 16,
         "w": 233,
         "h": 16
@@ -128,7 +62,7 @@
       "href": null,
       "aria": null,
       "rect": {
-        "x": 836,
+        "x": 946,
         "y": 15,
         "w": 33,
         "h": 18
@@ -156,12 +90,111 @@
       }
     },
     {
+      "text": "N",
+      "tag": "span",
+      "href": null,
+      "aria": null,
+      "rect": {
+        "x": 12,
+        "y": 16,
+        "w": 16,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "11.96px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "4px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "flex",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "center",
+        "alignItems": "center",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
+      "text": "Nudge workspace",
+      "tag": "span",
+      "href": null,
+      "aria": null,
+      "rect": {
+        "x": 36,
+        "y": 16,
+        "w": 113,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
+      "text": "Settings",
+      "tag": "span",
+      "href": null,
+      "aria": "Settings",
+      "rect": {
+        "x": 64,
+        "y": 60,
+        "w": 51,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 0.2 0.2 0.2)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
       "text": "Workspace",
       "tag": "a",
       "href": "/settings/general",
       "aria": "Breadcrumb",
       "rect": {
-        "x": 452,
+        "x": 453,
         "y": 64,
         "w": 70,
         "h": 16
@@ -194,7 +227,7 @@
       "href": null,
       "aria": "Breadcrumb",
       "rect": {
-        "x": 526,
+        "x": 527,
         "y": 64,
         "w": 5,
         "h": 16
@@ -227,7 +260,7 @@
       "href": null,
       "aria": "Breadcrumb",
       "rect": {
-        "x": 535,
+        "x": 536,
         "y": 64,
         "w": 70,
         "h": 16
@@ -260,7 +293,7 @@
       "href": null,
       "aria": null,
       "rect": {
-        "x": 904,
+        "x": 905,
         "y": 64,
         "w": 71,
         "h": 16
@@ -292,9 +325,9 @@
     {
       "cls": "app-header",
       "rect": {
-        "x": 0,
+        "x": 220,
         "y": 0,
-        "w": 1440,
+        "w": 1220,
         "h": 48
       },
       "style": {
@@ -322,9 +355,9 @@
     {
       "cls": "settings-page-header",
       "rect": {
-        "x": 440,
+        "x": 441,
         "y": 48,
-        "w": 1000,
+        "w": 999,
         "h": 48
       },
       "style": {
@@ -362,7 +395,7 @@
       "readonly": null,
       "aria": "Watch API demo",
       "rect": {
-        "x": 918,
+        "x": 919,
         "y": 214,
         "w": 44,
         "h": 44
@@ -400,7 +433,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 368,
         "w": 96,
         "h": 16
@@ -438,7 +471,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 392,
         "w": 696,
         "h": 20
@@ -476,7 +509,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 428,
         "w": 308,
         "h": 14
@@ -514,7 +547,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 446,
         "w": 308,
         "h": 32
@@ -526,7 +559,7 @@
         "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
         "padding": "8px",
         "gap": "8px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
@@ -552,7 +585,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 625,
+        "x": 626,
         "y": 454,
         "w": 244,
         "h": 16
@@ -590,7 +623,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 428,
         "w": 308,
         "h": 14
@@ -628,7 +661,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 446,
         "w": 308,
         "h": 32
@@ -640,7 +673,7 @@
         "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
         "padding": "8px",
         "gap": "8px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
@@ -666,7 +699,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 941,
+        "x": 942,
         "y": 454,
         "w": 244,
         "h": 16
@@ -695,7 +728,7 @@
     },
     {
       "kind": "button",
-      "text": "Launch",
+      "text": null,
       "tag": "button",
       "cls": "t-button",
       "href": null,
@@ -704,7 +737,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 1224,
+        "x": 1225,
         "y": 446,
         "w": 64,
         "h": 32
@@ -716,7 +749,7 @@
         "backgroundColor": "color(display-p3 0.276 0.384 0.837)",
         "padding": "0px 8px",
         "gap": "4px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.276 0.384 0.837)",
         "lineHeight": "normal",
         "display": "flex",
@@ -732,6 +765,44 @@
       }
     },
     {
+      "kind": "text",
+      "text": "Launch",
+      "tag": "span",
+      "cls": "t-button-label",
+      "href": null,
+      "inputType": null,
+      "placeholder": null,
+      "readonly": null,
+      "aria": null,
+      "rect": {
+        "x": 1234,
+        "y": 454,
+        "w": 46,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 1 1 1)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 1 1 1)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
       "kind": "heading",
       "text": "API Keys",
       "tag": "h2",
@@ -742,7 +813,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 518,
         "w": 56,
         "h": 16
@@ -780,7 +851,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 542,
         "w": 696,
         "h": 20
@@ -818,7 +889,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 577,
         "w": 316,
         "h": 32
@@ -856,7 +927,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 577,
         "w": 127,
         "h": 32
@@ -894,7 +965,7 @@
       "readonly": null,
       "aria": null,
       "rect": {
-        "x": 1035,
+        "x": 1036,
         "y": 577,
         "w": 190,
         "h": 32
@@ -944,7 +1015,7 @@
         "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
         "padding": "0px 8px",
         "gap": "4px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0 0 0 / 0.039)",
         "lineHeight": "normal",
         "display": "flex",
@@ -1005,7 +1076,7 @@
       "cls": "settings-leaf",
       "text": null,
       "rect": {
-        "x": 560,
+        "x": 561,
         "y": 136,
         "w": 760,
         "h": 586
@@ -1023,7 +1094,7 @@
         "display": "flex",
         "flexDirection": "column",
         "maxWidth": "760px",
-        "margin": "0px 120px",
+        "margin": "0px",
         "textAlign": "start",
         "justifyContent": "normal",
         "alignItems": "normal",
@@ -1038,7 +1109,7 @@
       "cls": "settings-card-shell settings-hero",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 160,
         "w": 696,
         "h": 152
@@ -1050,7 +1121,7 @@
         "backgroundColor": "rgba(0, 0, 0, 0)",
         "padding": "0px",
         "gap": "normal",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "block",
@@ -1071,7 +1142,7 @@
       "cls": "settings-hero-cover",
       "text": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 161,
         "w": 694,
         "h": 150
@@ -1104,7 +1175,7 @@
       "cls": "settings-hero-image settings-hero-image-light",
       "text": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 161,
         "w": 694,
         "h": 150
@@ -1137,7 +1208,7 @@
       "cls": "settings-hero-overlay",
       "text": null,
       "rect": {
-        "x": 593,
+        "x": 594,
         "y": 161,
         "w": 694,
         "h": 150
@@ -1170,7 +1241,7 @@
       "cls": "settings-hero-play",
       "text": null,
       "rect": {
-        "x": 918,
+        "x": 919,
         "y": 214,
         "w": 44,
         "h": 44
@@ -1203,7 +1274,7 @@
       "cls": "tabler-icon tabler-icon-player-play",
       "text": null,
       "rect": {
-        "x": 932,
+        "x": 933,
         "y": 228,
         "w": 16,
         "h": 16
@@ -1269,7 +1340,7 @@
       "cls": "settings-tab-content",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 344,
         "w": 696,
         "h": 298
@@ -1302,7 +1373,7 @@
       "cls": "settings-section",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 368,
         "w": 696,
         "h": 110
@@ -1335,7 +1406,7 @@
       "cls": "settings-section-header",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 368,
         "w": 696,
         "h": 44
@@ -1368,7 +1439,7 @@
       "cls": "settings-section-title",
       "text": "Documentation",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 368,
         "w": 96,
         "h": 16
@@ -1401,7 +1472,7 @@
       "cls": "settings-section-description",
       "text": "Try our REST or GraphQL API playgrounds",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 392,
         "w": 696,
         "h": 20
@@ -1434,7 +1505,7 @@
       "cls": "settings-picker-row",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 428,
         "w": 696,
         "h": 50
@@ -1467,7 +1538,7 @@
       "cls": "profile-field",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 428,
         "w": 308,
         "h": 50
@@ -1500,7 +1571,7 @@
       "cls": "profile-field-label",
       "text": "Schema",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 428,
         "w": 308,
         "h": 14
@@ -1533,7 +1604,7 @@
       "cls": "t-button settings-picker",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 446,
         "w": 308,
         "h": 32
@@ -1545,7 +1616,7 @@
         "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
         "padding": "8px",
         "gap": "8px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
@@ -1566,7 +1637,7 @@
       "cls": "tabler-icon tabler-icon-database",
       "text": null,
       "rect": {
-        "x": 601,
+        "x": 602,
         "y": 454,
         "w": 16,
         "h": 16
@@ -1698,7 +1769,7 @@
       "cls": "settings-picker-value",
       "text": "Core",
       "rect": {
-        "x": 625,
+        "x": 626,
         "y": 454,
         "w": 244,
         "h": 16
@@ -1731,7 +1802,7 @@
       "cls": "tabler-icon tabler-icon-chevron-down",
       "text": null,
       "rect": {
-        "x": 877,
+        "x": 878,
         "y": 455,
         "w": 14,
         "h": 14
@@ -1797,7 +1868,7 @@
       "cls": "profile-field",
       "text": null,
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 428,
         "w": 308,
         "h": 50
@@ -1830,7 +1901,7 @@
       "cls": "profile-field-label",
       "text": "API",
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 428,
         "w": 308,
         "h": 14
@@ -1863,7 +1934,7 @@
       "cls": "t-button settings-picker",
       "text": null,
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 446,
         "w": 308,
         "h": 32
@@ -1875,7 +1946,7 @@
         "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
         "padding": "8px",
         "gap": "8px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.922 0.922 0.922)",
         "lineHeight": "normal",
         "display": "flex",
@@ -1896,7 +1967,7 @@
       "cls": "tabler-icon tabler-icon-code",
       "text": null,
       "rect": {
-        "x": 917,
+        "x": 918,
         "y": 454,
         "w": 16,
         "h": 16
@@ -1929,7 +2000,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 919,
+        "x": 920,
         "y": 459,
         "w": 3,
         "h": 5
@@ -1962,7 +2033,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 928,
+        "x": 929,
         "y": 459,
         "w": 3,
         "h": 5
@@ -2028,7 +2099,7 @@
       "cls": "settings-picker-value",
       "text": "REST",
       "rect": {
-        "x": 941,
+        "x": 942,
         "y": 454,
         "w": 244,
         "h": 16
@@ -2061,7 +2132,7 @@
       "cls": "tabler-icon tabler-icon-chevron-down",
       "text": null,
       "rect": {
-        "x": 1193,
+        "x": 1194,
         "y": 455,
         "w": 14,
         "h": 14
@@ -2125,9 +2196,9 @@
       "d": 4,
       "tag": "button",
       "cls": "t-button",
-      "text": "Launch",
+      "text": null,
       "rect": {
-        "x": 1224,
+        "x": 1225,
         "y": 446,
         "w": 64,
         "h": 32
@@ -2139,7 +2210,7 @@
         "backgroundColor": "color(display-p3 0.276 0.384 0.837)",
         "padding": "0px 8px",
         "gap": "4px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0.276 0.384 0.837)",
         "lineHeight": "normal",
         "display": "flex",
@@ -2155,12 +2226,45 @@
       }
     },
     {
+      "d": 5,
+      "tag": "span",
+      "cls": "t-button-label",
+      "text": "Launch",
+      "rect": {
+        "x": 1234,
+        "y": 454,
+        "w": 46,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "color": "color(display-p3 1 1 1)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "gap": "normal",
+        "borderRadius": "0px",
+        "border": "0px none color(display-p3 1 1 1)",
+        "lineHeight": "normal",
+        "display": "block",
+        "flexDirection": "row",
+        "maxWidth": "none",
+        "margin": "0px",
+        "textAlign": "center",
+        "justifyContent": "normal",
+        "alignItems": "normal",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px"
+      }
+    },
+    {
       "d": 2,
       "tag": "section",
       "cls": "settings-section",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 518,
         "w": 696,
         "h": 125
@@ -2193,7 +2297,7 @@
       "cls": "settings-section-header",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 518,
         "w": 696,
         "h": 44
@@ -2226,7 +2330,7 @@
       "cls": "settings-section-title",
       "text": "API Keys",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 518,
         "w": 56,
         "h": 16
@@ -2259,7 +2363,7 @@
       "cls": "settings-section-description",
       "text": "Active API keys created by you or your team.",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 542,
         "w": 696,
         "h": 20
@@ -2292,7 +2396,7 @@
       "cls": "settings-table-header",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 577,
         "w": 696,
         "h": 33
@@ -2325,7 +2429,7 @@
       "cls": "settings-table-cell",
       "text": "Name",
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 577,
         "w": 316,
         "h": 32
@@ -2358,7 +2462,7 @@
       "cls": "settings-table-cell",
       "text": "Role",
       "rect": {
-        "x": 908,
+        "x": 909,
         "y": 577,
         "w": 127,
         "h": 32
@@ -2391,7 +2495,7 @@
       "cls": "settings-table-cell",
       "text": "Expiration",
       "rect": {
-        "x": 1035,
+        "x": 1036,
         "y": 577,
         "w": 190,
         "h": 32
@@ -2424,7 +2528,7 @@
       "cls": "settings-table-actions",
       "text": null,
       "rect": {
-        "x": 592,
+        "x": 593,
         "y": 618,
         "w": 696,
         "h": 24
@@ -2469,7 +2573,7 @@
         "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
         "padding": "0px 8px",
         "gap": "4px",
-        "borderRadius": "32px",
+        "borderRadius": "16px",
         "border": "1px solid color(display-p3 0 0 0 / 0.039)",
         "lineHeight": "normal",
         "display": "flex",
@@ -2556,7 +2660,7 @@
       "cls": "",
       "text": null,
       "rect": {
-        "x": 1171,
+        "x": 1172,
         "y": 630,
         "w": 9,
         "h": 0
@@ -2629,5 +2733,5 @@
     "--t-background-secondary": "color(display-p3 0.988 0.988 0.988)",
     "--t-border-color-medium": "color(display-p3 0.922 0.922 0.922)"
   },
-  "bodyText": "N\nNudge workspace\nSearch\n⌘ K\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nSettings\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nDevelopers\nDevelopers\nAPI\nWebhooks\nApps\nCLI\nDocumentation\n\nTry our REST or GraphQL API playgrounds\n\nSchema\nCore\nAPI\nREST\nLaunch\nAPI Keys\n\nActive API keys created by you or your team.\n\nName\nRole\nExpiration\nCreate API key"
+  "bodyText": "Search\n⌘ K\nN\nNudge workspace\nHome\nSettings\nGetting started\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nTasks\nAutomations\nWorkflows\nAgents\nCreate new\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nDevelopers\nDevelopers\nAPI\nWebhooks\nApps\nCLI\nDocumentation\n\nTry our REST or GraphQL API playgrounds\n\nSchema\nCore\nAPI\nREST\nLaunch\nAPI Keys\n\nActive API keys created by you or your team.\n\nName\nRole\nExpiration\nCreate API key"
 }
