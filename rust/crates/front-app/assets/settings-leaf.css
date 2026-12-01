@@ -1040,31 +1040,34 @@ a.settings-card {
   flex-direction: column;
 }
 
-.members-table-header,
-.members-row,
-.roles-table-header,
-.roles-row {
+.members-table-header {
   display: grid;
   align-items: center;
   min-height: 32px;
-}
-
-.members-table-header {
   grid-template-columns: 150px 506px 40px;
   border-bottom: 1px solid var(--t-color-gray5);
 }
 
 .members-row {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
   grid-template-columns: 150px 506px 40px;
   border-bottom: 1px solid var(--t-background-quaternary);
 }
 
 .roles-table-header {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
   grid-template-columns: 332px 156px 156px 52px;
   border-bottom: 1px solid var(--t-color-gray5);
 }
 
 .roles-row {
+  display: grid;
+  align-items: center;
+  min-height: 32px;
   grid-template-columns: 332px 156px 156px 52px;
   border-bottom: 1px solid var(--t-background-quaternary);
   color: inherit;
