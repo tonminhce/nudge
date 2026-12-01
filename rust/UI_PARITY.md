@@ -3415,3 +3415,48 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+## Live motion-token residual close-out (2026-12-01, animation-residuals lane)
+
+Closes the open items the animation-tokens section listed. Same reference and same token
+values (`fast .15 / normal .3 / instant .075`); the reference side of each row is taken from
+`parity/ui/animations-reference-2026-12-01.json`, the port-before from
+`parity/ui/animations-port-3000-2026-12-01.json`, and the port-after from a fresh capture of
+this branch's bundle (`parity/ui/anim-residuals-port3-2026-12-01.json`, second server on
+`:3010` via `NUDGE_FRONTEND_DIST`, debug `target/debug/nudge-server`, parity DB, `--settle 30000`
+so the cold debug wasm booted before the first scan).
+
+| residual | file:line | port before | port after | reference (live) | status |
+| --- | --- | --- | --- | --- | --- |
+| cell background transition | `parity-cells.css:110` (`.record-table-row span.record-table-cell`) | no cell transition | `background-color 0.12s ease-out` | `.seaqonp { background-color 0.12s ease-out }` (`animations.css:360`), 40 el | closed (measured on people/row-hover/side-panel/command-menu) |
+| drawer header button | `drawer-tabs.css:179` (`.drawer-header-button`) | `background 0.15s ease` | `background 0.1s ease` | header-button probe `background 0.1s ease` (`Button.module.scss:47`) | closed |
+| drawer section action | `drawer-tabs.css:240` (`.drawer-section-action`) | `background 0.15s ease` | `background 0.1s ease` | same Button probe | closed |
+| drawer tab label | `drawer-tabs.css:79` (`.drawer-tab-label`) | `width 0.3s ease-in-out` | (no transition; element no longer in the scan) | reference tab animates `background, color, gap .15/.15/.3 ease` (`s1uu8zwp`); label has no width transition | closed - `width: 0 → auto` is not interpolable, so the declaration was dead noise; the parent `.drawer-tab` gap transition (unchanged, `drawer-tabs.css:31-34`) still matches |
+| row drag-handle icon | `icon-states.css` (`.cell-drag`) | no styling for `.cell-drag` | `opacity 0.1s ease` (+ `(hover: hover)` row reveal, base opacity 0) | `div.icon.s19ruk3m { opacity 0.1s ease }` (`RecordTableCellDragAndDrop.tsx:29-32`), 4 el | closed |
+| empty-state parallax | `empty-states.css:38` (`.record-grid-empty-placeholder-moving`) | `transform 0.3s ease-out` | (transition removed) | reference 2.61 empty state shows only `emptyStateFadeIn fast ease`; no transform transition | closed at source + bundle (`empty-states-*.css` grep for `transition: transform` = 0); the img only mounts on an empty grid so it is absent from the people captures (Bob Diaz fixture has a row) |
+| command-menu slide | `style.css:605` (`.command-menu-panel`) | `transform 0.3s cubic-bezier(0.42, 0, 0.58, 1)` | `transform 0.3s ease` | side panel `sobflnn { width 0.3s ease }`; the port's own `.record-side-panel-shell` (`style.css:586`) declares no easing → default `ease`; the bezier appears nowhere upstream | closed; `crates/front-app/src/main.rs:170` re-pinned to `transition: transform calc(var(--t-animation-duration-normal) * 1s);` plus a negative `assert!(!shared.contains("cubic-bezier(0.42, 0, 0.58, 1)"))` |
+
+Post-capture scan of the branch bundle: 0 hits for `cubic-bezier(0.42, 0, 0.58, 1)`, and
+`drawer-header-button`/`drawer-section-action` no longer report `0.15s`.
+
+Recorded, no change (no live reference to align to):
+
+1. `style.css:419` `.merge-progress-spinner` (`merge-spin .8s linear infinite`). No merge
+   dialog exists on any captured reference surface (reference scan: 0 elements matching
+   merge/spinner/progress across all six surfaces), so there is nothing measured to pin the
+   duration to. Its easing idiom (`linear infinite`) already matches the ported upstream
+   spinner `.t-progress-ring` (`style.css:516`, `_progressRingIndeterminate_14fj6_1
+   calc(var(--t-animation-duration-normal) * 5s) linear infinite`); the structure (rotating
+   border ring vs upstream indeterminate arc) and the 0.8s period are bespoke to the Nudge
+   merge flow. Kept; retarget to `.t-progress-ring` only if the merge dialog adopts that markup.
+2. `style.css:592` `.side-panel-resizer`. Reference scan: no resize/handle/resizer element
+   on the record side panel - upstream animates a visible grabber bar
+   (`ResizeHandle.module.scss:90,106`, `duration(fast)`) that the port renders as a bare 8px
+   hit area. Nothing is exposed to align to; add a transition only if the port gains the bar.
+
+Gate on this branch: `cargo fmt --all` clean, 0 compiler warnings,
+`cargo test -j 2 -p nudge-front-app -p nudge-front-ui` = 256 / 170 passed, 0 failed
+(`animation_rules_use_twenty_duration_tokens_and_component_values`,
+`drawer_tab_strip_carries_the_reference_switcher_tokens` and
+`reduced_motion_rules_remove_the_matching_component_transitions` all green with the moved
+drawer-button timing, the removed label width transition and the re-pinned command-menu curve).
