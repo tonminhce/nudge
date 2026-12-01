@@ -3554,7 +3554,29 @@ reappearances 1 -> 0` row above;
 `record_index::tests::load_signature_only_moves_when_a_query_input_moves` pins
 the signature contract.
 
-Open tasks left by this round:
+### Round 4: worker threads and the cold workspace cache (2026-12-01)
+
+The server runs on the default `#[tokio::main]` multi-thread runtime
+(`crates/server/src/main.rs:28`), which is 10 workers on this 10-cpu machine.
+Sampled per thread with `ps -M` while driving the 8-worker bench
+(`rust/parity/performance/worker-thread-spread-2026-12-01.json`): every sample
+has all 10 worker threads above 5% cpu, aggregate cpu climbs 99.9% → 409.2% as
+the load ramps, and the cumulative user time per thread stays in a 7.82-10.02 s
+band, so no worker is carrying the load alone. user/(user+system) holds at 0.888
+across all four samples - the work is in-process cpu (row conversion, JSON), not
+syscalls or blocking waits. Nothing in `crates/server/src/query/**` blocks a
+worker: `std::fs` appears only inside `#[cfg(test)]`, and the process-wide cache
+takes its `std::sync` lock statement-scoped with no await inside the guard
+(`crates/server/src/query/entry/workspace_cache.rs:150`, `:176`).
+
+The cache has no single-flight guard, so a metadata change lets concurrent
+requests rebuild the blueprint together. Measured instead of assumed: after a
+process restart, `--warmup 0` gives a sequential peak of 25.96 ms against a
+steady 8.04 ms p50, and the first 48-request wave lands at p50 17.31 ms with a
+41.88 ms peak (`rust/parity/performance/query-port-cold-first-wave.json`). That
+is one bounded wave per metadata change, so the guard was not added.
+
+Open tasks left by this lane (rounds 1-4):
 
 - Reference-scale latency comparison: the parity reference workspace carries one
   person row, so a row-count matched p50 against `:3001` needs either an

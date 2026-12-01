@@ -1,0 +1,189 @@
+{
+ "measuredAt": "2026-12-01T14:32:14Z",
+ "subject": "nudge-server release pid 47182 on :3199, port parity workspace 225e7928-607e-438c-b6c2-950a7b675206",
+ "load": "tools/perf-record-query.py --workers 8 --per-worker 220 (all six grid scenarios, authenticated)",
+ "machine": {
+  "logicalCpu": 10,
+  "physicalCpu": 10,
+  "runtime": "tokio multi_thread default worker_threads (crates/server/src/main.rs:28)"
+ },
+ "samples": [
+  {
+   "sample": 1,
+   "threads": 10,
+   "cpuPctPerThread": [
+    9.2,
+    9.9,
+    5.8,
+    18.0,
+    15.0,
+    9.1,
+    8.3,
+    7.3,
+    10.3,
+    7.0
+   ],
+   "sumCpuPct": 99.9,
+   "busyThreadsOver5Pct": 10,
+   "userSecondsPerThread": [
+    9.08,
+    9.52,
+    7.82,
+    8.63,
+    8.85,
+    10.02,
+    9.18,
+    8.81,
+    9.55,
+    9.11
+   ],
+   "systemSecondsPerThread": [
+    1.15,
+    1.21,
+    1.02,
+    1.11,
+    1.14,
+    1.26,
+    1.15,
+    1.12,
+    1.2,
+    1.15
+   ],
+   "userShare": 0.887
+  },
+  {
+   "sample": 2,
+   "threads": 10,
+   "cpuPctPerThread": [
+    15.4,
+    32.9,
+    9.9,
+    31.0,
+    30.0,
+    26.9,
+    23.7,
+    8.8,
+    24.3,
+    31.6
+   ],
+   "sumCpuPct": 234.5,
+   "busyThreadsOver5Pct": 10,
+   "userSecondsPerThread": [
+    9.84,
+    10.42,
+    8.46,
+    9.6,
+    9.66,
+    10.89,
+    9.65,
+    9.31,
+    10.31,
+    10.09
+   ],
+   "systemSecondsPerThread": [
+    1.25,
+    1.32,
+    1.1,
+    1.23,
+    1.24,
+    1.36,
+    1.22,
+    1.18,
+    1.29,
+    1.27
+   ],
+   "userShare": 0.887
+  },
+  {
+   "sample": 3,
+   "threads": 10,
+   "cpuPctPerThread": [
+    29.9,
+    36.6,
+    8.3,
+    26.2,
+    7.8,
+    35.3,
+    38.8,
+    42.8,
+    45.5,
+    45.6
+   ],
+   "sumCpuPct": 316.8,
+   "busyThreadsOver5Pct": 10,
+   "userSecondsPerThread": [
+    10.72,
+    11.08,
+    8.94,
+    10.24,
+    10.28,
+    11.77,
+    10.44,
+    10.17,
+    11.04,
+    11.19
+   ],
+   "systemSecondsPerThread": [
+    1.36,
+    1.4,
+    1.15,
+    1.3,
+    1.31,
+    1.48,
+    1.31,
+    1.28,
+    1.38,
+    1.4
+   ],
+   "userShare": 0.888
+  },
+  {
+   "sample": 4,
+   "threads": 10,
+   "cpuPctPerThread": [
+    59.1,
+    44.3,
+    52.7,
+    42.9,
+    23.6,
+    40.0,
+    50.2,
+    28.1,
+    42.3,
+    26.0
+   ],
+   "sumCpuPct": 409.2,
+   "busyThreadsOver5Pct": 10,
+   "userSecondsPerThread": [
+    12.19,
+    12.66,
+    10.75,
+    11.67,
+    11.64,
+    12.97,
+    11.76,
+    11.48,
+    12.47,
+    12.45
+   ],
+   "systemSecondsPerThread": [
+    1.55,
+    1.6,
+    1.37,
+    1.49,
+    1.48,
+    1.64,
+    1.48,
+    1.46,
+    1.57,
+    1.56
+   ],
+   "userShare": 0.888
+  }
+ ],
+ "reading": "work spreads across every worker thread: each sample has 8-10 threads above 5% cpu and the cumulative user time per thread stays inside a narrow band, so no single worker is the bottleneck. user/(user+system) is ~0.87 per thread, so the load is cpu work in the process rather than syscall or blocking waits.",
+ "coldFirstWave": {
+  "artifact": "query-port-cold-first-wave.json",
+  "note": "process restart then --warmup 0: sequential peak 25.96ms vs steady p50 8.04ms, first 48-request wave p50 17.31ms peak 41.88ms, so the unguarded rebuild on a metadata change is one bounded wave and single-flight was not added"
+ }
+}
