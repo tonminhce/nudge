@@ -88,6 +88,7 @@ const rowsExpr = (panelSel) => `(() => {
     labels,
     buttons,
     inputValue: active && active.tagName === 'INPUT' ? active.value : null,
+    links: [...panel.querySelectorAll('a[href]')].map((el) => el.getAttribute('href')).slice(0, 8),
     focus: { tag: active ? active.tagName : null, cls: active ? (active.getAttribute('class') || '').slice(0, 50) : null },
     background: {
       inert: document.querySelectorAll('[inert]').length,
@@ -151,16 +152,19 @@ async function runSide(sideName, config) {
       await writeFile(`${DIR}/${OUT}-${sideName}-command-${query.replace(/[^a-z0-9]+/gi, '-')}.png`, await session.tab.screenshot());
     }
 
-    const filterOpened = await clickSelector(session, config.filterButton);
-    await settle(1200);
-    out.commandMenu.objectFilter = {
-      trigger: filterOpened,
-      rows: await session.evaluate(rowsExpr(`${config.panel}, [class*="filter-popup"], .command-menu-filter-popup`)),
+    const filterSel = `${config.panel}, [class*="filter-popup"], .command-menu-filter-popup`;
+    const filterProbe = async () => {
+      const opened = (await clickSelector(session, config.filterButton)) ?? await clickText(session, 'filter by object');
+      await settle(1400);
+      const rows = await session.evaluate(rowsExpr(filterSel));
+      const toggled = await clickText(session, 'show hidden');
+      await settle(1400);
+      const afterShowHidden = await session.evaluate(rowsExpr(filterSel));
+      await pressKey(session, 'Escape', 'Escape', 27, 0);
+      await writeFile(`${DIR}/${OUT}-${sideName}-object-filter.png`, await session.tab.screenshot());
+      return { trigger: opened, rows, afterShowHidden: { trigger: toggled, rows: afterShowHidden } };
     };
-    const toggled = await clickText(session, 'show hidden');
-    await settle(1200);
-    out.commandMenu.objectFilter.afterShowHidden = { trigger: toggled, rows: await session.evaluate(rowsExpr(`${config.panel}, [class*="filter-popup"], .command-menu-filter-popup`)) };
-    await pressKey(session, 'Escape', 'Escape', 27, 0);
+    out.commandMenu.objectFilter = await filterProbe();
     await pressKey(session, 'Escape', 'Escape', 27, 0);
     await settle(800);
     out.commandMenu.afterEscape = await session.evaluate(rowsExpr(config.panel));
@@ -193,6 +197,7 @@ async function runSide(sideName, config) {
     await pressKey(session, 'Escape', 'Escape', 27, 0);
     await settle(800);
     out.recordSearch.afterEscape = await session.evaluate(rowsExpr(config.searchPanel));
+    out.recordSearch.objectFilter = await filterProbe();
 
     await session.goto(`${config.origin}/objects/people`);
     await session.wait('document.readyState === "complete"', 40000);
@@ -206,9 +211,10 @@ async function runSide(sideName, config) {
     }))()`);
     out.sidePanel.baseline = baseline;
 
+    const shellSel = '[data-side-panel], .record-side-panel-shell';
     let rowClicked = await clickText(session, 'Bob Diaz');
     await settle(2500);
-    let panel = await session.evaluate(rowsExpr('[data-side-panel], .record-side-panel-shell'));
+    let panel = await session.evaluate(rowsExpr(shellSel));
     if (!panel.found) {
       const rowBox = await session.evaluate(`(() => {
         const row = [...document.querySelectorAll('[data-record-id], tbody tr, [role="row"]')]
@@ -228,34 +234,31 @@ async function runSide(sideName, config) {
       }
     }
     out.sidePanel.opened = { trigger: rowClicked, panel };
-
-    const shellSel = '[data-side-panel], .record-side-panel-shell';
-    const beforeMenuInRecord = await session.evaluate(rowsExpr(shellSel));
-    const menuClicked = await clickSelector(session, '[aria-label="Command Menu"]');
-    if (!menuClicked) await pressKey(session, 'k', 'KeyK', 75, 4);
-    await settle(1500);
-    out.commandMenu.recordPageContext = {
-      trigger: menuClicked ?? 'meta+k',
-      recordPanelBefore: beforeMenuInRecord,
-      panelAfterMenu: await session.evaluate(rowsExpr(shellSel)),
-    };
-    await writeFile(`${DIR}/${OUT}-${sideName}-command-record-context.png`, await session.tab.screenshot());
-    await pressKey(session, 'Escape', 'Escape', 27, 0);
-    await settle(1200);
-    out.sidePanel.panelAfterMenu = await session.evaluate(rowsExpr(shellSel));
     out.sidePanel.urlAfterClick = await session.evaluate('location.href');
-    out.sidePanel.recordId = (await session.evaluate('location.pathname')).split('/').filter(Boolean).pop();
+    const uuid = '([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})';
+    out.sidePanel.recordId = await session.evaluate(`(() => {
+      const fromUrl = location.pathname.match(new RegExp("\\\\/${uuid}\\\\/?$", "i"));
+      if (fromUrl) return fromUrl[1];
+      const row = [...document.querySelectorAll('[data-record-id]')].find((el) => (el.textContent || '').includes('Bob Diaz'));
+      if (row) return row.getAttribute('data-record-id');
+      const href = [...document.querySelectorAll('a[href]')].map((el) => el.getAttribute('href')).find((value) => new RegExp(${JSON.stringify(uuid)}, "i").test(value || ''));
+      return href ? href.match(new RegExp(${JSON.stringify(uuid)}, "i"))[1] : null;
+    })()`);
     await writeFile(`${DIR}/${OUT}-${sideName}-panel-open.png`, await session.tab.screenshot());
 
-    const deepLink = out.sidePanel.urlAfterClick;
-    await session.goto(deepLink);
-    await session.wait('document.readyState === "complete"', 40000);
-    await settle(6000);
-    out.sidePanel.deepLink = {
-      url: await session.evaluate('location.href'),
-      panel: await session.evaluate(rowsExpr('[data-side-panel], .record-side-panel-shell')),
-    };
-    await writeFile(`${DIR}/${OUT}-${sideName}-panel-deeplink.png`, await session.tab.screenshot());
+    out.sidePanel.deepLinks = {};
+    if (out.sidePanel.recordId) {
+      for (const path of [`/objects/people/${out.sidePanel.recordId}`, `/object/person/${out.sidePanel.recordId}`]) {
+        await session.goto(`${config.origin}${path}`);
+        await session.wait('document.readyState === "complete"', 40000);
+        await settle(7000);
+        out.sidePanel.deepLinks[path] = {
+          url: await session.evaluate('location.href'),
+          panel: await session.evaluate(rowsExpr(shellSel)),
+        };
+        await writeFile(`${DIR}/${OUT}-${sideName}-panel-deeplink-${path.split('/')[2]}.png`, await session.tab.screenshot());
+      }
+    }
 
     await pressKey(session, 'Escape', 'Escape', 27, 0);
     await settle(1500);
@@ -278,10 +281,30 @@ async function runSide(sideName, config) {
       bodyOverflow: out.sidePanel.afterEscape.background.bodyOverflow === baseline.bodyOverflow ? 'restored' : 'stuck',
     };
 
+    await session.goto(`${config.origin}/objects/people`);
+    await session.wait('document.readyState === "complete"', 40000);
+    await settle(6000);
+    const rowAgain = await clickText(session, 'Bob Diaz');
+    await settle(2500);
+    const recordPanel = await session.evaluate(rowsExpr(shellSel));
+    const menuClicked = await clickSelector(session, '[aria-label="Command Menu"]');
+    if (!menuClicked) await pressKey(session, 'k', 'KeyK', 75, 4);
+    await settle(1800);
+    out.commandMenu.recordPageContext = {
+      rowTrigger: rowAgain,
+      recordPanel,
+      menuTrigger: menuClicked ?? 'meta+k',
+      shellAfterMenu: await session.evaluate(rowsExpr(shellSel)),
+      commandPanelAfterMenu: await session.evaluate(rowsExpr(config.panel)),
+    };
+    await writeFile(`${DIR}/${OUT}-${sideName}-command-record-context.png`, await session.tab.screenshot());
+
     await mkdir(DIR, { recursive: true });
     await writeFile(`${DIR}/${OUT}-${sideName}.json`, JSON.stringify(out, null, 2));
     process.stdout.write(`[${sideName}] menu rows=${out.commandMenu.defaultRows?.rowCount ?? '-'} queries=${Object.entries(out.commandMenu.queries ?? {})
-      .map(([q, m]) => `${q}:${m.rowCount ?? 'x'}`).join(' ')} | panel open=${out.sidePanel.opened?.panel?.rowCount ?? '-'} deep=${out.sidePanel.deepLink?.panel?.rowCount ?? '-'} leftovers=${JSON.stringify(out.sidePanel.leftovers)}\n`);
+      .map(([q, m]) => `${q}:${m.rowCount ?? 'x'}`).join(' ')} | search=${Object.entries(out.recordSearch?.queries ?? {})
+      .map(([q, m]) => `${q}:${m.rowCount ?? 'x'}`).join(' ')} | panel open=${out.sidePanel.opened?.panel?.rowCount ?? '-'} deep=${Object.entries(out.sidePanel.deepLinks ?? {})
+      .map(([path, m]) => `${path.split('/')[2]}:${m.panel?.rowCount ?? 'x'}`).join(' ')} leftovers=${JSON.stringify(out.sidePanel.leftovers)}\n`);
   } finally {
     await session.close();
   }
@@ -318,18 +341,14 @@ summary.commandMenu = {
     reference: (refMenu.defaultRows?.buttons ?? []).map((button) => button.text),
     port: (portMenu.defaultRows?.buttons ?? []).map((button) => button.text),
   },
-  recordPageContext: {
-    reference: {
-      trigger: refMenu.recordPageContext?.trigger,
-      panelText: refMenu.recordPageContext?.panelAfterMenu?.panelText ?? null,
-      rows: (refMenu.recordPageContext?.panelAfterMenu?.rows ?? []).map((row) => row.text).slice(0, 20),
-    },
-    port: {
-      trigger: portMenu.recordPageContext?.trigger,
-      panelText: portMenu.recordPageContext?.panelAfterMenu?.panelText ?? null,
-      rows: (portMenu.recordPageContext?.panelAfterMenu?.rows ?? []).map((row) => row.text).slice(0, 20),
-    },
-  },
+  recordPageContext: Object.fromEntries(['reference', 'port'].map((side) => [side, {
+    menuTrigger: results[side]?.commandMenu?.recordPageContext?.menuTrigger,
+    recordRowsBefore: results[side]?.commandMenu?.recordPageContext?.recordPanel?.rowCount ?? null,
+    shellText: results[side]?.commandMenu?.recordPageContext?.shellAfterMenu?.panelText ?? null,
+    shellRows: results[side]?.commandMenu?.recordPageContext?.shellAfterMenu?.rowCount ?? null,
+    commandPanelText: results[side]?.commandMenu?.recordPageContext?.commandPanelAfterMenu?.panelText ?? null,
+    commandPanelRows: results[side]?.commandMenu?.recordPageContext?.commandPanelAfterMenu?.rowCount ?? null,
+  }])),
   objectFilter: {
     reference: (refMenu.objectFilter?.rows?.rows ?? []).map((row) => row.text),
     port: (portMenu.objectFilter?.rows?.rows ?? []).map((row) => row.text),
@@ -349,6 +368,20 @@ summary.recordSearch = {
     referenceRowCount: results.reference?.recordSearch?.queries?.[query]?.rowCount ?? null,
     portRowCount: results.port?.recordSearch?.queries?.[query]?.rowCount ?? null,
   }])),
+  objectFilter: {
+    reference: {
+      trigger: results.reference?.recordSearch?.objectFilter?.trigger,
+      rows: (results.reference?.recordSearch?.objectFilter?.rows?.rows ?? []).map((row) => row.text).slice(0, 24),
+      afterShowHiddenTrigger: results.reference?.recordSearch?.objectFilter?.afterShowHidden?.trigger,
+      afterShowHiddenRows: (results.reference?.recordSearch?.objectFilter?.afterShowHidden?.rows?.rows ?? []).map((row) => row.text).slice(0, 24),
+    },
+    port: {
+      trigger: results.port?.recordSearch?.objectFilter?.trigger,
+      rows: (results.port?.recordSearch?.objectFilter?.rows?.rows ?? []).map((row) => row.text).slice(0, 24),
+      afterShowHiddenTrigger: results.port?.recordSearch?.objectFilter?.afterShowHidden?.trigger,
+      afterShowHiddenRows: (results.port?.recordSearch?.objectFilter?.afterShowHidden?.rows?.rows ?? []).map((row) => row.text).slice(0, 24),
+    },
+  },
 };
 summary.sidePanel = {
   baseline: {
@@ -364,6 +397,8 @@ summary.sidePanel = {
     port: (results.port?.sidePanel?.deepLink?.panel?.rows ?? []).map((row) => row.text),
   },
   urlAfterClick: { reference: results.reference?.sidePanel?.urlAfterClick, port: results.port?.sidePanel?.urlAfterClick },
+  deepLinkUrl: Object.fromEntries(['reference', 'port'].map((side) => [side, results[side]?.sidePanel?.deepLinks])),
+  recordId: { reference: results.reference?.sidePanel?.recordId, port: results.port?.sidePanel?.recordId },
   afterEscape: { reference: results.reference?.sidePanel?.afterEscape?.url, port: results.port?.sidePanel?.afterEscape?.url },
   leftovers: { reference: results.reference?.sidePanel?.leftovers, port: results.port?.sidePanel?.leftovers },
 };
