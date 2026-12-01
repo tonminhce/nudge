@@ -13,6 +13,7 @@ use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
 use front_ui::icons::IconStar;
 use front_ui::icons::IconStroke;
+use front_ui::icons::IconUser;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::Outlet;
@@ -83,14 +84,6 @@ pub fn WorkspaceLayout() -> impl IntoView {
         } else {
             name
         }
-    });
-    let user_initial = Memo::new(move |_| {
-        user_name
-            .get()
-            .chars()
-            .next()
-            .map(|initial| initial.to_uppercase().to_string())
-            .unwrap_or_else(|| "M".to_string())
     });
     let auth_for_metadata = auth.clone();
     Effect::new(move |_| {
@@ -167,7 +160,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
                     <div class="header-actions">
                         <button class="app-icon-button" aria-label="Notifications"><IconBell size=18 /></button>
                         <ThemeToggle />
-                        <button class="user-avatar" aria-label=move || format!("Sign out {}", user_name.get()) title=move || user_name.get() on:click=sign_out.clone()>{user_initial.get()}</button>
+                        <button class="user-avatar" aria-label=move || format!("Sign out {}", user_name.get()) title=move || user_name.get() on:click=sign_out.clone()><IconUser size=14 /></button>
                     </div>
                 </header>
                 <aside class="navigation-drawer">

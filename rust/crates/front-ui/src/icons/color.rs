@@ -9,6 +9,7 @@ pub const ACCENT_BLUE: &str = "var(--t-color-blue)";
 pub const DANGER_RED: &str = "var(--t-color-red11)";
 pub const SEMANTIC_GREEN: &str = "var(--t-color-green9)";
 pub const SEMANTIC_PURPLE: &str = "var(--t-color-purple11)";
+pub const GRAY8: &str = "var(--t-color-gray8)";
 
 pub const ICON_COLORS: &[&str] = &[
     FONT_PRIMARY,
@@ -20,7 +21,89 @@ pub const ICON_COLORS: &[&str] = &[
     DANGER_RED,
     SEMANTIC_GREEN,
     SEMANTIC_PURPLE,
+    GRAY8,
 ];
+
+pub const HUES: [&str; 25] = [
+    "red",
+    "ruby",
+    "crimson",
+    "tomato",
+    "orange",
+    "amber",
+    "yellow",
+    "lime",
+    "grass",
+    "green",
+    "jade",
+    "mint",
+    "turquoise",
+    "cyan",
+    "sky",
+    "blue",
+    "iris",
+    "violet",
+    "purple",
+    "plum",
+    "pink",
+    "bronze",
+    "gold",
+    "brown",
+    "gray",
+];
+
+const SYSTEM_OBJECT_COLOR: &str = "gray";
+
+const STANDARD_OBJECT_FALLBACK_COLOR: [(&str, &str); 7] = [
+    ("company", "blue"),
+    ("person", "blue"),
+    ("task", "turquoise"),
+    ("taskTarget", "turquoise"),
+    ("note", "turquoise"),
+    ("noteTarget", "turquoise"),
+    ("opportunity", "red"),
+];
+
+fn custom_object_hue(seed: &str) -> &'static str {
+    let mut hash: i32 = 0;
+    for character in seed.chars() {
+        hash = hash
+            .wrapping_shl(5)
+            .wrapping_sub(hash)
+            .wrapping_add(character as i32);
+    }
+    let colors: Vec<&str> = HUES
+        .iter()
+        .copied()
+        .filter(|hue| *hue != SYSTEM_OBJECT_COLOR)
+        .collect();
+    let index = (hash.unsigned_abs() as usize) % colors.len();
+    colors[index]
+}
+
+pub fn object_hue(name_singular: &str, color: Option<&str>, is_system: bool) -> &'static str {
+    if is_system {
+        return SYSTEM_OBJECT_COLOR;
+    }
+    if let Some(value) = color.map(str::trim).filter(|value| !value.is_empty()) {
+        if let Some(hue) = HUES.iter().copied().find(|hue| *hue == value) {
+            return hue;
+        }
+    }
+    if name_singular.is_empty() {
+        return SYSTEM_OBJECT_COLOR;
+    }
+    STANDARD_OBJECT_FALLBACK_COLOR
+        .iter()
+        .find(|(name, _)| *name == name_singular)
+        .map(|(_, hue)| *hue)
+        .unwrap_or_else(|| custom_object_hue(name_singular))
+}
+
+pub fn object_icon_color(name_singular: &str, color: Option<&str>, is_system: bool) -> String {
+    let hue = object_hue(name_singular, color, is_system);
+    format!("var(--t-color-{hue}10)")
+}
 
 fn var_name(css: &str) -> &str {
     css.strip_prefix("var(")
@@ -48,6 +131,7 @@ mod tests {
         assert_eq!(DANGER_RED, "var(--t-color-red11)");
         assert_eq!(SEMANTIC_GREEN, "var(--t-color-green9)");
         assert_eq!(SEMANTIC_PURPLE, "var(--t-color-purple11)");
+        assert_eq!(GRAY8, "var(--t-color-gray8)");
     }
 
     #[test]
@@ -60,5 +144,53 @@ mod tests {
     #[test]
     fn unknown_token_does_not_resolve() {
         assert!(!resolves("var(--t-font-color-does-not-exist)"));
+    }
+
+    #[test]
+    fn standard_objects_use_the_upstream_fallback_hue() {
+        assert_eq!(object_hue("person", None, false), "blue");
+        assert_eq!(object_hue("company", None, false), "blue");
+        assert_eq!(object_hue("task", None, false), "turquoise");
+        assert_eq!(object_hue("note", None, false), "turquoise");
+        assert_eq!(object_hue("opportunity", None, false), "red");
+    }
+
+    #[test]
+    fn system_objects_and_blank_names_stay_gray() {
+        assert_eq!(object_hue("person", None, true), "gray");
+        assert_eq!(object_hue("", None, false), "gray");
+    }
+
+    #[test]
+    fn explicit_object_color_wins_over_the_fallback() {
+        assert_eq!(object_hue("person", Some("violet"), false), "violet");
+        assert_eq!(object_hue("person", Some("  "), false), "blue");
+    }
+
+    #[test]
+    fn custom_objects_hash_to_the_upstream_hue() {
+        assert_eq!(custom_object_hue("invoice"), "cyan");
+        assert_eq!(custom_object_hue("ticket"), "pink");
+        assert_eq!(custom_object_hue("lead"), "orange");
+        assert_eq!(custom_object_hue("customObject"), "red");
+        assert_eq!(custom_object_hue("project"), "blue");
+        assert_eq!(custom_object_hue("employee"), "sky");
+        assert_eq!(custom_object_hue("product"), "violet");
+    }
+
+    #[test]
+    fn object_icon_color_uses_the_step_ten_shade() {
+        assert_eq!(
+            object_icon_color("person", None, false),
+            "var(--t-color-blue10)"
+        );
+        assert_eq!(
+            object_icon_color("invoice", None, false),
+            "var(--t-color-cyan10)"
+        );
+        assert_eq!(
+            object_icon_color("person", None, true),
+            "var(--t-color-gray10)"
+        );
     }
 }
