@@ -722,3 +722,15 @@ shows 10 shared operations, and the reference-only list is the remaining backend
   `getPageLayouts(pageLayoutType:)`, Nudge must match that root field)
 - record-total-count (AggregatePeople)
 - user-exists (CheckUserExists)
+
+### Icon color tokens verified live (2026-12-01)
+
+`rust/tools/capture-icon-colors.mjs` captured the pre-auth design tokens on both sides. The seven
+font/blue/red token values are IDENTICAL between the reference and the port; the only textual
+difference is zero-padding in the display-p3 serialization (reference `.276`, port `0.276` - the
+same colour). The remaining differences in the comparison file are the capture origin and the
+grid content (the reference capture signed into a workspace whose grid was empty at capture time).
+
+Note: the tool intermittently fails on the Nudge origin with a localStorage SecurityError before
+the page finishes loading (three attempts, then success on a retry); retry the capture when that
+happens.
