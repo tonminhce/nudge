@@ -76,7 +76,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: width calc(var(--t-animation-duration-normal) * 1s) ease-in-out;
   white-space: nowrap;
   width: 0;
 }
@@ -187,7 +186,7 @@
     height: var(--t-spacing-6);
     justify-content: center;
     padding: 0;
-    transition: background calc(var(--t-animation-duration-fast) * 1s) ease;
+    transition: background 0.1s ease;
     width: var(--t-spacing-6);
   }
 
@@ -248,7 +247,7 @@
     justify-content: center;
     margin-left: auto;
     padding: 0;
-    transition: background calc(var(--t-animation-duration-fast) * 1s) ease;
+    transition: background 0.1s ease;
     width: var(--t-spacing-6);
   }
 

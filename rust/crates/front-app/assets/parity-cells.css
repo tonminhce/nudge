@@ -107,6 +107,7 @@
   padding: 0;
   overflow: hidden;
   text-align: left;
+  transition: background-color 0.12s ease-out;
 }
 
 .record-table-cell-display {
