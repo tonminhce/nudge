@@ -180,12 +180,18 @@ try {
   await send('Page.navigate', { url: origin + routes[0] });
   await waitFor(settled, `${side} settings mount`);
 
-  for (const route of routes) {
+  for (const entry of routes) {
+    const [route, tab] = entry.split('#');
     await send('Page.navigate', { url: origin + route });
     await waitFor(settled, 'page ' + route);
     await delay(side === 'nudge' ? 1500 : 3000);
+    if (tab) {
+      const target = `([...document.querySelectorAll('button,a,[role=tab],div,span')].filter((el) => (el.textContent ?? '').trim() === ${JSON.stringify(tab)} && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 && el.getBoundingClientRect().y > 0).sort((a, b) => a.children.length - b.children.length)[0])`;
+      await clickEl(target);
+      await delay(side === 'nudge' ? 1200 : 2500);
+    }
     const data = await evaluate(EXTRACT);
-    const slug = route.replace(/^\/+|\/+$/g, '').replace(/\//g, '-');
+    const slug = route.replace(/^\/+|\/+$/g, '').replace(/\//g, '-') + (tab ? '-' + tab.toLowerCase() : '');
     await writeFile(join(outDir, `${side}-${slug}.json`), JSON.stringify(data, null, 2));
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(join(outDir, `${side}-${slug}.png`), Buffer.from(shot.data, 'base64'));
