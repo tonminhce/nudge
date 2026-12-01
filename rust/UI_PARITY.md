@@ -3415,3 +3415,77 @@ Open items (not this lane's files, listed with the reference value it must reach
    set is out of scope for this port. (Name-substring counts are not admissible: `rowIn`
    matches 67 app files, `headerIn` 2.) The app-side keyframe set is complete in
    `animations.css` (89 `@keyframes`, asserted by `crates/front-app/src/main.rs:96`).
+
+### Records-plane follow-ups: empty-state branch, aggregate dropdown, loading skeleton, kanban header row (feature/records-plane-followups lane, 2026-12-01)
+
+Closes the four open tasks the empty-state-bullets section left at `UI_PARITY.md:2720-2737`
+(branch key, page-scope aggregates, static caret, loading label) plus the missing sticky header
+row the kanban-visuals section noted at `UI_PARITY.md:2885`. Owns only `record_index.rs`,
+`record_aggregates.rs`, `record_empty_state.rs`, `record_views.rs`, three new CSS files
+(`record-skeleton.css`, `record-aggregate.css`, `record-kanban-header.css`) imported from
+`index.html:98-100`, and this document. `settings.rs`, `layout.rs`, `side_panel.rs`,
+`record_field_editor.rs`, `hotkeys.rs` and every server file are untouched.
+
+Line references below are for branch head `7651c86`. Reference side is read-only
+(`ws-17jjf9u2…:3001`); the reference database was not written.
+
+**Item 1 — empty-state branch keyed on the UNFILTERED total.** Before: `record_index.rs` set
+`has_applied_filters` from `applied_filter.get().is_some()`, so a filtered view over an object that
+does have rows showed "No X found". Reference branches on an unfiltered `useFindManyRecords({limit:1})`
+`totalCount === 0` (`RecordIndexEmptyState.tsx:43-46`, `:114`). After: an object-wide count signal
+`object_total_count` (`record_index.rs:780`) is filled from an unfiltered fetch
+`load_record_total_count(&token, &object, None, &cancellation)` (`record_index.rs:1091`, `None` = no
+filter), written at `record_index.rs:1142` and passed into the grid as `total_count` (`:2498`);
+`resolve_grid_empty_state` branches on `input.total_count == 0` (`record_empty_state.rs:112`) →
+"Add your first {label}" (`:120`) else "No {label} found" (`:135`), "No records found" fallback (`:84`).
+Reference empty state live-captured (`/tmp/empty-state-reference-empty-ref-followups.json`). Port branch
+exercised by `record_empty_state.rs:502` (Person), `:537` (Workflow), `:561`, `:690`.
+
+**Item 2 — group-level aggregates: COUNT is group-level, value operations stay page-scoped (server dependency, PARTIAL / OPEN).** The footer offers the per-field operation menu (item 3) and writes the chosen operation. Plain `Count` already reports the filtered/group total the caller passes, not the loaded-page length: `AggregateOperation::Count => format_count(total_count.max(0))` (`record_aggregates.rs:383`), pinned by the test `a_count_reports_the_filtered_total_not_the_loaded_page` (`:663`); so it tracks the group even when the page holds fewer rows than the group. The value-based operations still reduce over the `records` slice handed in (`total = records.len()` at `:288`): `CountUniqueValues` (`:303`), `CountTrue/False` (`:319`/`:325`), `Min/Max` (`:331`), `Sum/Average` (`:376`/`:378`), `PercentageEmpty/NotEmpty` (`:301`/`:302`) — because the record transport the front-app reads exposes per-row field values only for the current page plus a group `totalCount`. Upstream instead asks the server for a group-wide aggregate (`useAggregateRecordsForRecordTableColumnFooter.tsx:38`, `RecordIndexGroupAggregatesDataLoader`). The server crate has aggregate/group machinery (`crates/server/src/query/runner/aggregate.rs`, `crates/server/src/query/runner/group_by.rs`), but the list path consumed by the footer does not surface a per-field group aggregate in its response; wiring that end-to-end is a server-side change outside this lane's file ownership. Recorded partially closed: `COUNT` matches the group, the value operations remain page-scoped pending that server surface. Host gate for the lane: 249 passed / 0 failed / 0 warnings on `7651c86`.
+
+**Item 3 — static caret replaced by the operation dropdown, reference a11y.** Before: the footer cell
+rendered a bare caret with no menu. Upstream footer cell is a button that opens an aggregate-operation
+menu (`RecordTableColumnAggregateFooterAggregateOperationMenuItems.tsx`, `useViewFieldAggregateOperation.tsx`).
+Reference aggregate footer captured live (`/tmp/empty-state-reference-aggregates-ref-followups.json`):
+16 `role=button` footer nodes, each `aria-haspopup="dialog"`, `aria-expanded="false"`, first label
+"Calculate", a populated column "Unique of Emails0". After: `record_aggregates.rs` builds
+`operation_menu_items` (`:161`), renders the `Menu` in a `record-aggregate-menu` container
+(`:542-545`, `MenuPlacement::TopStart`), and the cell is now `role="button"` / `aria-haspopup="dialog"` /
+`aria-expanded` toggle (`:558`/`:560`). The footer test was updated to the reference roles — `role=cell`
+count 4 → 2 (checkbox + trailing only), and it now asserts `role=button` count 2 plus a guard that every
+`record-aggregate-cell` carries `aria-haspopup="dialog"`; menu content tests at `:942`/`:954`. The test
+change tracks the measured reference, it does not relax an invariant.
+
+**Item 4 — loading text replaced by skeleton rows.** Before: `record_index.rs` rendered the literal
+"Loading records…" inside `.record-grid-empty`. Upstream shows virtualized skeleton row slots once the
+columns exist (`RecordTableRowSlot.tsx:28-32` → `RecordTableRowVirtualizedSkeleton`, `ROW_SLOT_COUNT=240`,
+row height `RECORD_TABLE_ROW_HEIGHT=32` → 33 px). After: the label is gone; the port renders
+`record_table_skeleton_row` (`record_index.rs:724`, row class `:727`, block `:742`) inside a
+`.record-loading.record-table-skeleton-host` (`:2931`) sized `RECORD_TABLE_SKELETON_ROW_COUNT * ROW_HEIGHT`
+(`:2935`, loop `:2936`). `RECORD_TABLE_SKELETON_ROW_COUNT = 20` (`:154`) at `ROW_HEIGHT = 33` (`:153`) —
+a fixed 20-row host matches the reference's viewport-driven count at the 900 px capture height; the port
+is not virtualized. Skeleton CSS: `record-skeleton.css`. Port render confirmed by code path; a live browser
+skeleton-count probe against the release bundle is the remaining measurement (see env note).
+
+**Item 5 — one sticky header row above the columns.** Before: the lane title was emitted inside each
+column (`record_views.rs`), so there was no single sticky header band. The reference has no kanban view
+in the parity workspace, so the design is proven from upstream source: `RecordBoardHeader.tsx` renders
+one sticky header row and `RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH = 17`. After: `record_views.rs`
+hoists the titles into a single `.record-kanban-header-row` (`:1197`) above `.record-kanban-body`
+(`:1216`), sets the shared `--record-board-column-inset` to `RECORD_BOARD_COLUMN_PADDING_AND_BORDER_WIDTH`
+= 17 (`:923`) so header cells align to columns, and `.record-kanban-header-row` is `position: sticky`
+(`record-kanban-header.css`). Test `the_lane_titles_live_in_one_row_above_the_columns` (`:2761`) asserts
+header-row count == 1, no per-column `<header class="record-kanban-header">`, and header-row ordered before
+body. Source-derived (reference has no kanban to capture).
+
+**Environment note for the next reader (this session).** The `.worktrees/` directory is being actively
+reaped by the multi-lane orchestrator: this lane's worktree under `.worktrees/records-plane-followups`
+was destroyed twice mid-session (git metadata and `rust/` removed by an external prune), which cost an
+uncommitted a11y edit (re-applied and committed as `7651c86`) and a cold rebuild. The lane was
+relocated to a non-contended path (`.lanes/records-followups`) and the cargo target redirected to a
+stable, lane-private, non-`/tmp` dir (`$HOME/.nudge-followups-target`) to survive further pruning. This
+deviates from the "worktree's own `rust/target`" instruction only in path (not in isolation): `/tmp` is
+still avoided and no shared/main target is used. The host gate is
+`cd rust && CARGO_TARGET_DIR=$HOME/.nudge-followups-target cargo fmt --all && cargo test -j 2 -p
+nudge-front-app --bins`; port-side DOM/pixel captures need a release `trunk build`
+(`tools/build-frontend.sh`) because a debug bundle is too large to mount under headless CDP.
