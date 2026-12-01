@@ -159,7 +159,7 @@ html {
 
 @media (min-width: 769px) {
   .record-table {
-    margin-inline-start: 1px;
+    margin-inline-start: 0;
   }
 
   .record-index-header {
@@ -384,4 +384,11 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   position: fixed;
   top: calc(100% - 1px);
   width: 1px;
+
+html {
+  scrollbar-color: #ebebeb transparent;
+}
+
+html.dark {
+  scrollbar-color: #222 transparent;
 }

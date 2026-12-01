@@ -179,6 +179,7 @@ fn aggregate_menu_items(
         Some(SUBMENU_COUNT) => {
             let mut items = vec![MenuItemDef {
                 accent: MENU_ACCENT_GROUP_HEADER,
+                icon: Some("chevron-left"),
                 ..MenuItemDef::with_value("Count", GROUP_BACK_VALUE)
             }];
             items.extend(
@@ -195,6 +196,7 @@ fn aggregate_menu_items(
         Some(SUBMENU_PERCENT) => {
             let mut items = vec![MenuItemDef {
                 accent: MENU_ACCENT_GROUP_HEADER,
+                icon: Some("chevron-left"),
                 ..MenuItemDef::with_value("Percent", GROUP_BACK_VALUE)
             }];
             items.extend(
@@ -652,7 +654,13 @@ fn aggregate_footer_cell(
                 active_submenu.set(None);
             });
             Some(view! {
-                <span class="record-aggregate-menu">
+                <span class=move || {
+                    if active_submenu.get().is_some() {
+                        "record-aggregate-menu record-aggregate-menu-drilled"
+                    } else {
+                        "record-aggregate-menu"
+                    }
+                }>
                     <Menu
                         open=is_open
                         placement=MenuPlacement::BottomStart
@@ -1107,5 +1115,9 @@ mod tests {
             items.first().map(|item| item.value.as_str()),
             Some(GROUP_BACK_VALUE)
         );
+        let header = items.first().expect("menu items");
+        assert_eq!(header.accent, MENU_ACCENT_GROUP_HEADER);
+        assert_eq!(header.icon, Some("chevron-left"));
+        assert_eq!(header.label, "Count");
     }
 }
