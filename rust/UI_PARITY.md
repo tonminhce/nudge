@@ -621,3 +621,66 @@ upstream counterpart by name.
   view chip; the reference renders it once, inside the view chip `All People · 1`), `-` and `→`
   (Nudge's empty-value placeholder and multi-value separator), `Showing 2 of 2` and `Load more`
   (Nudge's footer stays visible when every row is loaded).
+
+### Pixel comparison of the objects plane (2026-12-01)
+
+`rust/tools/compare-objects-plane-pixels.py` decodes two PNG captures without third-party
+dependencies and reports the differing pixels. The reference and Nudge captures are both 756x356,
+and 268922 of 269136 pixels differ - but that is a fixture difference, not a rendering verdict:
+the reference workspace holds one person (`Bob Diaz`, created 2026-11-28T16:44:12.635Z, every other
+field empty, position 0) while the Nudge parity workspace holds two rows without names.
+
+The reference row, read only through the reference GraphQL API, is the fixture to copy into the
+Nudge parity workspace for a meaningful pixel comparison: `name` Bob Diaz, `emails` empty,
+`phones` empty, `companyId` null, `jobTitle` empty, `linkedinLink` empty, `createdAt` and
+`updatedAt` 2026-11-28T16:44:12.635Z, `position` 0, `createdBy`/`updatedBy` source MANUAL.
+
+Open task: seed the Nudge parity workspace with exactly that record (one row, same values, same
+timestamps), re-capture both sides and re-run the pixel diff; until then the objects plane has no
+pixel-level verdict, only the structural one recorded above.
+
+### Fixture-matched grid comparison (2026-12-01)
+
+The Nudge parity workspace was seeded with exactly the reference record (`Bob Diaz`, created
+2026-11-28T16:44:12.635Z, every other field empty, position 0) so both grids show one row, and
+both sides were re-captured: `rust/parity/reference/reference-people-wire-final-2026-12-01.json`
+against `rust/parity/ui/nudge-people-wire-fixture-matched-2026-12-01.json`.
+
+With identical data the text diff narrows to five items, and those are the remaining rendering
+gaps of the objects plane:
+- missing in Nudge: `Add New` (the add-record row under the last row);
+- extra in Nudge: `P` (the workspace avatar next to the People title), `1` (the record count
+  rendered again next to the title, the reference keeps it only inside the view chip
+  `All People · 1`), `→` (the multi-value separator Nudge renders in empty cells), `Showing 1 of 1`
+  and `Load more` (the footer stays visible although every row is loaded).
+
+The pixel baseline for the same pair is 28096 of 269136 differing pixels (10.4%), measured with
+`rust/tools/compare-objects-plane-pixels.py`; before the fixture matched, 268922 pixels (99.9%)
+differed. The remaining pixel delta is the toolbar, the title area and the grid chrome.
+
+### Welcome plane difference profile (2026-12-01)
+
+The welcome capture diff (rust/parity/ui/welcome-diff.json, 136 differences) breaks down by
+property into a concrete worklist:
+
+- badge geometry: bottom 15, y 15, width 13 (reference 11.875 against Nudge 9.84375), right 11,
+  x 9, and **tag 7** (the reference badge root is a SPAN, the port renders a DIV);
+- badge text 12 (branding: the reference shows `M`, the port `N` - expected for a rebrand);
+- badge text-align 4 (reference `start`, port `center`);
+- badge color tokens 3 each for border, color and outline: the reference uses
+  `color(display-p3 0.966 0.834 0.906)`, the port `color(display-p3 0.959 0.833 0.802)` - a token
+  value that is off, not a theme difference;
+- brand container: position 2 (reference `static`, port `relative`), inset/left/top 2 each
+  (reference `auto`, port `0px`), and the reference has no second child while the port renders a
+  28px child inside the brand link;
+- footer margin 4 (reference `0px`, port `56px 0px 0px`);
+- form min-height 3 (reference `0px`, port `auto`).
+
+### Empty state module present but not wired (2026-12-01)
+
+The empty-states lane added `rust/crates/front-app/src/record_empty_state.rs` with the ported
+empty-state components (`GridEmptyState`, `GridEmptyStateInput`, `EmptyStateButton`,
+`EmptyStateAction`), but the grid does not render them yet, so the module is currently behind a
+dead-code allowance on its declaration in `rust/crates/front-app/src/main.rs`. Open task: wire
+the module into the record grid so the permission-denied, remote-table, deleted-view and load
+failure states render with their upstream copy, then drop the allowance.
