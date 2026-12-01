@@ -127,9 +127,10 @@ const a11yProbe = `(() => {
       clip: style.clip, clipPath: style.clipPath, overflow: style.overflow, whiteSpace: style.whiteSpace,
       border: style.border, padding: style.padding, margin: style.margin,
     } : null,
-    liveRegions: [...document.querySelectorAll('[aria-live]')].map((n) => ({
+    liveRegions: [...document.querySelectorAll('[aria-live], [role="status"]')].map((n) => ({
       id: n.id, tag: n.tagName.toLowerCase(), live: n.getAttribute('aria-live'),
-      text: (n.textContent ?? '').trim().slice(0, 120),
+      role: n.getAttribute('role'), text: (n.textContent ?? '').trim().slice(0, 200),
+      box: n.getBoundingClientRect().toJSON(),
     })),
     describedbyIds: [...new Set([...document.querySelectorAll('[data-dnd-sortable-handle]')]
       .map((n) => n.getAttribute('aria-describedby')))],
@@ -303,6 +304,7 @@ if (handleCount > 2) {
     action: 'escape-cancel',
     order: await session.evaluate(orderProbe),
     dragging: await session.evaluate(draggingProbe),
+    a11y: await session.evaluate(a11yProbe),
   });
   await shot(`${stem}-04-after-escape.png`);
 

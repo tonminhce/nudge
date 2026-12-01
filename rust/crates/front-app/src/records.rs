@@ -1643,12 +1643,35 @@ mod tests {
 
         assert_eq!(
             dragged_view_field_position(&fields, "field-5", "field-2"),
-            Some(1.5)
+            Some(0.5)
         );
         assert_eq!(
             dragged_view_field_position(&fields, "field-1", "field-3"),
+            Some(3.0)
+        );
+    }
+
+    #[test]
+    fn dragged_positions_match_the_upstream_fixture_cases() {
+        let fields = ["1.0", "2.0", "3.0", "4.0"]
+            .iter()
+            .zip(["a", "b", "c", "d"])
+            .map(|(position, id)| ViewFieldPosition {
+                id: id.to_string(),
+                position: position.parse().expect("position"),
+            })
+            .collect::<Vec<_>>();
+
+        assert_eq!(dragged_view_field_position(&fields, "b", "b"), Some(2.0));
+        assert_eq!(dragged_view_field_position(&fields, "c", "a"), Some(0.0));
+        assert_eq!(dragged_view_field_position(&fields, "a", "b"), Some(2.5));
+        assert_eq!(dragged_view_field_position(&fields, "d", "c"), Some(2.5));
+        assert_eq!(
+            dragged_view_field_position(&fields, "new-item", "c"),
             Some(2.5)
         );
+        assert_eq!(dragged_view_field_position(&fields, "a", "d"), Some(5.0));
+        assert_eq!(dragged_view_field_position(&fields, "a", "unknown"), None);
     }
 
     #[test]
@@ -1708,10 +1731,7 @@ mod tests {
             view_field_id_for("view-1", "emails", &view_metadata()).as_deref(),
             Some("field-2")
         );
-        assert_eq!(
-            view_field_id_for("view-2", "name", &view_metadata()),
-            None
-        );
+        assert_eq!(view_field_id_for("view-2", "name", &view_metadata()), None);
     }
 
     #[test]
