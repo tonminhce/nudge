@@ -482,6 +482,39 @@
    ]
   }
  },
+ "root_naming": {
+  "record_api_mutation_total": 418,
+  "record_api_dashboard_mutations": [
+   "createDashboards",
+   "createDashboard",
+   "updateDashboard",
+   "deleteDashboard",
+   "updateDashboards",
+   "deleteDashboards",
+   "destroyDashboard",
+   "destroyDashboards",
+   "restoreDashboard",
+   "restoreDashboards",
+   "mergeDashboards"
+  ],
+  "record_api_legacy_roots": [],
+  "metadata_page_layout_mutations": [
+   "createPageLayoutWidget",
+   "updatePageLayoutWidget",
+   "destroyPageLayoutWidget",
+   "createPageLayoutTab",
+   "updatePageLayoutTab",
+   "destroyPageLayoutTab",
+   "createPageLayout",
+   "updatePageLayout",
+   "destroyPageLayout",
+   "updatePageLayoutWithTabsAndWidgets",
+   "resetPageLayoutToDefault",
+   "resetPageLayoutWidgetToDefault",
+   "resetPageLayoutTabToDefault"
+  ],
+  "metadata_mutation_total": 299
+ },
  "record_shapes": {
   "data": {
    "RecordQueryRoot": {

@@ -1044,6 +1044,10 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("createPageLayout", "PageLayout"),
     ("createPageLayoutTab", "PageLayoutTab"),
     ("createPageLayoutWidget", "PageLayoutWidget"),
+    ("updatePageLayout", "PageLayout"),
+    ("updatePageLayoutTab", "PageLayoutTab"),
+    ("updatePageLayoutWidget", "PageLayoutWidget"),
+    ("updatePageLayoutWithTabsAndWidgets", "PageLayout"),
     ("getView", "View"),
     ("getViewField", "ViewField"),
     ("getViewFieldGroup", "ViewFieldGroup"),
@@ -1119,6 +1123,10 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("destroyPageLayout", "Boolean!"),
     ("destroyPageLayoutTab", "Boolean!"),
     ("destroyPageLayoutWidget", "Boolean!"),
+    ("updatePageLayout", "PageLayout!"),
+    ("updatePageLayoutTab", "PageLayoutTab!"),
+    ("updatePageLayoutWidget", "PageLayoutWidget!"),
+    ("updatePageLayoutWithTabsAndWidgets", "PageLayout!"),
     ("getView", "View"),
     ("getViewField", "ViewField"),
     ("getViewFieldGroup", "ViewFieldGroup"),
@@ -1233,6 +1241,54 @@ const ARG_SPECS: &[ArgSet] = &[
     ("destroyPageLayout", &[("id", "String!", true, "")]),
     ("destroyPageLayoutTab", &[("id", "String!", true, "")]),
     ("destroyPageLayoutWidget", &[("id", "String!", true, "")]),
+    (
+        "updatePageLayout",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdatePageLayoutInput!",
+                true,
+                "I:UpdatePageLayoutInput",
+            ),
+        ],
+    ),
+    (
+        "updatePageLayoutTab",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdatePageLayoutTabInput!",
+                true,
+                "I:UpdatePageLayoutTabInput",
+            ),
+        ],
+    ),
+    (
+        "updatePageLayoutWidget",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdatePageLayoutWidgetInput!",
+                true,
+                "I:UpdatePageLayoutWidgetInput",
+            ),
+        ],
+    ),
+    (
+        "updatePageLayoutWithTabsAndWidgets",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdatePageLayoutWithTabsInput!",
+                true,
+                "I:UpdatePageLayoutWithTabsInput",
+            ),
+        ],
+    ),
     ("getView", &[("id", "String!", true, "")]),
     ("getViewField", &[("id", "String!", true, "")]),
     ("getViewFieldGroup", &[("id", "String!", true, "")]),
@@ -1728,6 +1784,92 @@ const INPUT_TYPES: &[InputEntry] = &[
             ("objectMetadataId", "UUID", false, ""),
             ("position", "JSON", false, ""),
             ("configuration", "JSON!", true, ""),
+        ],
+    ),
+    (
+        "UpdatePageLayoutInput",
+        &[
+            ("name", "String", false, ""),
+            ("type", "PageLayoutType", false, "E:PageLayoutType"),
+            ("objectMetadataId", "UUID", false, ""),
+        ],
+    ),
+    (
+        "UpdatePageLayoutTabInput",
+        &[
+            ("title", "String", false, ""),
+            ("position", "Float", false, ""),
+            ("icon", "String", false, ""),
+            (
+                "layoutMode",
+                "PageLayoutTabLayoutMode",
+                false,
+                "E:PageLayoutTabLayoutMode",
+            ),
+        ],
+    ),
+    (
+        "UpdatePageLayoutWidgetInput",
+        &[
+            ("pageLayoutTabId", "UUID", false, ""),
+            ("title", "String", false, ""),
+            ("type", "WidgetType", false, "E:WidgetType"),
+            ("objectMetadataId", "UUID", false, ""),
+            ("position", "JSON", false, ""),
+            ("configuration", "JSON", false, ""),
+            ("conditionalDisplay", "JSON", false, ""),
+            ("conditionalAvailabilityExpression", "String", false, ""),
+            ("isActive", "Boolean", false, ""),
+        ],
+    ),
+    (
+        "UpdatePageLayoutWithTabsInput",
+        &[
+            ("name", "String!", true, ""),
+            ("type", "PageLayoutType!", true, "E:PageLayoutType"),
+            ("objectMetadataId", "UUID", false, ""),
+            ("isFirstTabPinned", "Boolean", false, ""),
+            (
+                "tabs",
+                "[UpdatePageLayoutTabWithWidgetsInput!]!",
+                true,
+                "I:UpdatePageLayoutTabWithWidgetsInput",
+            ),
+        ],
+    ),
+    (
+        "UpdatePageLayoutTabWithWidgetsInput",
+        &[
+            ("id", "UUID!", true, ""),
+            ("title", "String!", true, ""),
+            ("position", "Float!", true, ""),
+            ("icon", "String", false, ""),
+            (
+                "layoutMode",
+                "PageLayoutTabLayoutMode",
+                false,
+                "E:PageLayoutTabLayoutMode",
+            ),
+            (
+                "widgets",
+                "[UpdatePageLayoutWidgetWithIdInput!]!",
+                true,
+                "I:UpdatePageLayoutWidgetWithIdInput",
+            ),
+        ],
+    ),
+    (
+        "UpdatePageLayoutWidgetWithIdInput",
+        &[
+            ("id", "UUID!", true, ""),
+            ("pageLayoutTabId", "UUID!", true, ""),
+            ("title", "String!", true, ""),
+            ("type", "WidgetType!", true, "E:WidgetType"),
+            ("objectMetadataId", "UUID", false, ""),
+            ("position", "JSON", false, ""),
+            ("configuration", "JSON", false, ""),
+            ("conditionalDisplay", "JSON", false, ""),
+            ("conditionalAvailabilityExpression", "String", false, ""),
         ],
     ),
     (
@@ -4151,6 +4293,35 @@ mod tests {
                 "Field \"updatePageLayoutWithTabsAndWidgets\" argument \"input\" of type \"UpdatePageLayoutWithTabsInput!\" is required, but it was not provided."
             ]
         );
+        assert_eq!(
+            messages(
+                "mutation{ updatePageLayout(id:\"00000000-0000-4000-8000-000000000001\",input:{bogusZzz:1}){ id } }",
+                json!({})
+            ),
+            vec!["Field \"bogusZzz\" is not defined by type \"UpdatePageLayoutInput\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ updatePageLayoutWithTabsAndWidgets(id:\"00000000-0000-4000-8000-000000000001\",input:{name:\"n\"}){ id } }",
+                json!({})
+            ),
+            vec![
+                "Field \"UpdatePageLayoutWithTabsInput.type\" of required type \"PageLayoutType!\" was not provided.",
+                "Field \"UpdatePageLayoutWithTabsInput.tabs\" of required type \"[UpdatePageLayoutTabWithWidgetsInput!]!\" was not provided."
+            ]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ updatePageLayoutWithTabsAndWidgets(id:\"00000000-0000-4000-8000-000000000001\",input:{name:\"n\",type:DASHBOARD,tabs:[{id:\"00000000-0000-4000-8000-000000000002\",title:\"t\",position:0,widgets:[{}]}]}){ id } }",
+                json!({})
+            ),
+            vec![
+                "Field \"UpdatePageLayoutWidgetWithIdInput.id\" of required type \"UUID!\" was not provided.",
+                "Field \"UpdatePageLayoutWidgetWithIdInput.pageLayoutTabId\" of required type \"UUID!\" was not provided.",
+                "Field \"UpdatePageLayoutWidgetWithIdInput.title\" of required type \"String!\" was not provided.",
+                "Field \"UpdatePageLayoutWidgetWithIdInput.type\" of required type \"WidgetType!\" was not provided."
+            ]
+        );
         for root in [
             "destroyPageLayout",
             "destroyPageLayoutTab",
@@ -4177,6 +4348,10 @@ mod tests {
             "mutation{ destroyPageLayout(id:\"00000000-0000-4000-8000-000000000001\") }",
             "mutation{ destroyPageLayoutTab(id:\"00000000-0000-4000-8000-000000000001\") }",
             "mutation{ destroyPageLayoutWidget(id:\"00000000-0000-4000-8000-000000000001\") }",
+            "mutation{ updatePageLayout(id:\"00000000-0000-4000-8000-000000000001\",input:{name:\"n\",type:DASHBOARD,objectMetadataId:\"00000000-0000-4000-8000-000000000002\"}){ id } }",
+            "mutation{ updatePageLayoutTab(id:\"00000000-0000-4000-8000-000000000001\",input:{title:\"t\",position:1,icon:\"List\",layoutMode:GRID}){ id } }",
+            "mutation{ updatePageLayoutWidget(id:\"00000000-0000-4000-8000-000000000001\",input:{pageLayoutTabId:\"00000000-0000-4000-8000-000000000002\",title:\"t\",type:GRAPH,position:{row:0},configuration:{configurationType:\"AGGREGATE_CHART\"},conditionalDisplay:{},conditionalAvailabilityExpression:\"x\",isActive:true}){ id } }",
+            "mutation{ updatePageLayoutWithTabsAndWidgets(id:\"00000000-0000-4000-8000-000000000001\",input:{name:\"n\",type:DASHBOARD,objectMetadataId:\"00000000-0000-4000-8000-000000000002\",isFirstTabPinned:true,tabs:[{id:\"00000000-0000-4000-8000-000000000003\",title:\"t\",position:0,icon:\"List\",layoutMode:GRID,widgets:[{id:\"00000000-0000-4000-8000-000000000004\",pageLayoutTabId:\"00000000-0000-4000-8000-000000000003\",title:\"w\",type:GRAPH,position:{row:0},configuration:{configurationType:\"AGGREGATE_CHART\"},conditionalDisplay:{},conditionalAvailabilityExpression:\"x\"}]}]}){ id } }",
         ] {
             assert!(
                 messages(document, json!({})).is_empty(),

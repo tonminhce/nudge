@@ -160,6 +160,16 @@ def call(origin, path, token, query, variables=None):
         )
 
 
+def root_names(payload):
+    return [
+        field["name"]
+        for field in ((payload.get("data") or {}).get("roots") or {}).get("fields") or []
+    ]
+
+
+ROOTS_QUERY = '{ roots: __type(name: "%s") { fields { name } } }'
+
+
 def main():
     creds = json.load(open(sys.argv[1]))
     out = sys.argv[2]
@@ -201,8 +211,27 @@ def main():
     layout_query = LAYOUT_QUERY % position_selection(
         shape_data.get("PageLayoutWidgetPosition")
     )
+    record_mutation = call(origin, "/graphql", token, ROOTS_QUERY % "Mutation")
+    metadata_mutation = call(origin, "/metadata", token, ROOTS_QUERY % "Mutation")
+    record_mutation_names = root_names(record_mutation)
+    metadata_mutation_names = root_names(metadata_mutation)
     result = {
         "unions": shape_data,
+        "root_naming": {
+            "record_api_mutation_total": len(record_mutation_names),
+            "record_api_dashboard_mutations": [
+                name for name in record_mutation_names if "ashboard" in name.lower()
+            ],
+            "record_api_legacy_roots": [
+                name
+                for name in record_mutation_names
+                if name.startswith(("createOne", "updateOne", "destroyOne", "updateMany", "deleteMany"))
+            ][:8],
+            "metadata_page_layout_mutations": [
+                name for name in metadata_mutation_names if "PageLayout" in name
+            ],
+            "metadata_mutation_total": len(metadata_mutation_names),
+        },
         "record_shapes": record_shapes,
         "record_query_roots": {
             "total": len(record_roots),
@@ -226,6 +255,7 @@ def main():
                 edges.extend(node.get("edges") or [])
     print("layouts=%d apps=%d dashboards=%d" % (len(layout_data), len(apps), len(edges)))
     print("record roots:", json.dumps(result["record_query_roots"]))
+    print("root naming:", json.dumps(result["root_naming"], indent=1))
     for app in apps:
         print("  app %r id=%s uid=%s" % (app["name"], app["id"], app.get("universalIdentifier")))
     for layout in layout_data[:10]:
