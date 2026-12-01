@@ -513,9 +513,9 @@ mod tests {
     }
 
     fn json_placeholder() -> Value {
-        Value::from(serde_json::json!({
+        serde_json::json!({
             "firstName": "Ada", "lastName": "Lovelace", "email": "ada@example.com",
-        }))
+        })
     }
 
     #[test]
