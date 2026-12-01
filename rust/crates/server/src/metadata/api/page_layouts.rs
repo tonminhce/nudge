@@ -4,7 +4,6 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::errors::GraphQlError;
-use super::errors::BAD_USER_INPUT;
 use super::events::publish_metadata_event;
 use super::handlers::trim_and_collapse_whitespaces;
 use super::service::page_layout_dto;
@@ -1138,6 +1137,7 @@ async fn update_page_layout_with_tabs_and_widgets(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::metadata::api::errors::BAD_USER_INPUT;
 
     #[test]
     fn widget_configuration_rejects_the_cases_the_reference_rejects() {
