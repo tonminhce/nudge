@@ -4273,9 +4273,7 @@ mod db_tests {
         let payload = run_query(
             &state,
             workspace_id,
-            &format!(
-                r#"query {{ getViewFields(viewId:"{view_id}") {{ id position }} }}"#,
-            ),
+            &format!(r#"query {{ getViewFields(viewId:"{view_id}") {{ id position }} }}"#,),
         )
         .await;
 

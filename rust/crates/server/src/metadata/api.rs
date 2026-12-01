@@ -210,16 +210,7 @@ async fn execute_metadata_request(
         return graphql_json_response(
             StatusCode::OK,
             &parts.headers,
-            json!({
-                "errors": [{
-                    "message": format!("Cannot query field \"{}\" on type \"Query\".", selected.field.name),
-                    "locations": [{
-                        "line": selected.field.line,
-                        "column": selected.field.column,
-                    }],
-                    "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" }
-                }]
-            }),
+            unknown_root_rejection(&selected.field, selected.kind),
         );
     }
     if selection::is_validated_root(&selected.field.name) {
@@ -423,11 +414,8 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "updateManyObjects"
             | "deleteOneObject"
             | "createOneField"
-            | "createFieldMetadata"
             | "updateOneField"
-            | "updateFieldMetadata"
             | "deleteOneField"
-            | "deleteFieldMetadata"
             | "createOneIndex"
             | "deleteOneIndex"
             | "validationRules"
@@ -543,6 +531,28 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "addQueryToEventStream"
             | "removeQueryFromEventStream"
     )
+}
+
+fn unknown_root_rejection(field: &FieldSelection, kind: OperationKind) -> Value {
+    let type_name = match kind {
+        OperationKind::Query => "Query",
+        OperationKind::Mutation => "Mutation",
+        OperationKind::Subscription => "Subscription",
+    };
+
+    json!({
+        "errors": [{
+            "message": format!(
+                "Cannot query field \"{}\" on type \"{}\".",
+                field.name, type_name
+            ),
+            "locations": [{
+                "line": field.line,
+                "column": field.column,
+            }],
+            "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" }
+        }]
+    })
 }
 
 struct EventStreamCleanup {
@@ -684,6 +694,25 @@ mod tests {
 
     use super::*;
 
+    fn rejected_root_message(root: &str, kind: OperationKind) -> String {
+        let field = FieldSelection {
+            alias: None,
+            name: root.to_string(),
+            line: 1,
+            column: 9,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+        };
+        let Value::Object(payload) = unknown_root_rejection(&field, kind) else {
+            panic!("the gate answers with an object");
+        };
+        payload["errors"][0]["message"]
+            .as_str()
+            .expect("the rejection carries a message")
+            .to_string()
+    }
+
     #[test]
     fn record_view_and_command_menu_queries_are_authenticated_metadata_roots() {
         for (query, root) in [
@@ -738,6 +767,32 @@ mod tests {
         ] {
             assert!(!is_metadata_root_field(root), "{root} is not a Query root");
         }
+    }
+
+    #[test]
+    fn the_field_metadata_aliases_are_not_metadata_roots() {
+        for root in [
+            "createFieldMetadata",
+            "updateFieldMetadata",
+            "deleteFieldMetadata",
+        ] {
+            assert!(
+                !is_metadata_root_field(root),
+                "{root} is not a reference mutation root"
+            );
+        }
+    }
+
+    #[test]
+    fn the_root_gate_names_the_operation_type_the_reference_names() {
+        assert_eq!(
+            rejected_root_message("views", OperationKind::Query),
+            "Cannot query field \"views\" on type \"Query\"."
+        );
+        assert_eq!(
+            rejected_root_message("createFieldMetadata", OperationKind::Mutation),
+            "Cannot query field \"createFieldMetadata\" on type \"Mutation\"."
+        );
     }
 
     #[test]
