@@ -97,6 +97,20 @@ fn resolve_settings_section(
         })
 }
 
+fn settings_crumb(
+    section: SettingsSection,
+    permissions: Option<&PermissionContext>,
+    config: &ClientConfig,
+) -> Option<(&'static str, &'static str)> {
+    let group = section.group();
+    allowed_settings_sections(permissions, config)
+        .into_iter()
+        .filter(|item| item.group() == group)
+        .filter_map(|item| item.nav_order().map(|order| (order, item)))
+        .min_by_key(|(order, _)| *order)
+        .map(|(_, item)| (group.label(), item.route()))
+}
+
 async fn load_current_user(token: &str) -> Result<(Value, PermissionContext), String> {
     let response = BrowserGraphQLClient::new()
         .execute_data(
@@ -234,31 +248,58 @@ pub fn SettingsPage() -> impl IntoView {
                 }}
             </nav>
             <section class="settings-content">
-                {move || error.get().map(|message| view! {
-                    <div class="record-error" role="alert">
-                        {format!("Unable to load settings access: {message}")}
-                    </div>
-                })}
                 {move || {
-                    if current_section() == Some(SettingsSection::Experience) {
-                        ExperienceSettings().into_any()
-                    } else if loading.get() {
-                        view! {
-                            <div class="record-loading" role="status">"Loading settings..."</div>
-                        }.into_any()
-                    } else if let Some(section) = current_section() {
-                        match section {
-                            SettingsSection::Profile => view! { <ProfileSettings user=user /> }.into_any(),
-                            SettingsSection::DataModel => DataModelSettings().into_any(),
-                            SettingsSection::Experience => ExperienceSettings().into_any(),
-                            _ => view! { <UnavailableSettings section=section /> }.into_any(),
-                        }
-                    } else {
-                        view! {
-                            <div class="record-loading" role="status">"Opening settings..."</div>
-                        }.into_any()
-                    }
+                    let section = current_section()?;
+                    let permissions = permissions.get();
+                    let config = access.config.get();
+                    let crumb = settings_crumb(section, permissions.as_ref(), &config);
+                    Some(view! {
+                        <header class="settings-page-header">
+                            <nav class="settings-breadcrumb" aria-label="Breadcrumb">
+                                {crumb.map(|(label, route)| {
+                                    view! {
+                                        <A href=route>{label}</A>
+                                        <span class="settings-breadcrumb-separator">"/"</span>
+                                    }
+                                })}
+                                <span class="settings-breadcrumb-current">{section.label()}</span>
+                            </nav>
+                            <h1 class="settings-page-title">{section.label()}</h1>
+                        </header>
+                        {(section == SettingsSection::Developers).then(|| view! { <DevelopersTabs /> })}
+                    })
                 }}
+                <div class="settings-leaf">
+                    {move || error.get().map(|message| view! {
+                        <div class="record-error" role="alert">
+                            {format!("Unable to load settings access: {message}")}
+                        </div>
+                    })}
+                    {move || {
+                        if current_section() == Some(SettingsSection::Experience) {
+                            ExperienceSettings().into_any()
+                        } else if loading.get() {
+                            view! {
+                                <div class="record-loading" role="status">"Loading settings..."</div>
+                            }.into_any()
+                        } else if let Some(section) = current_section() {
+                            match section {
+                                SettingsSection::Profile => {
+                                    view! { <ProfileSettings user=user /> }.into_any()
+                                }
+                                SettingsSection::DataModel => DataModelSettings().into_any(),
+                                SettingsSection::Experience => ExperienceSettings().into_any(),
+                                SettingsSection::Community => CommunitySettings().into_any(),
+                                SettingsSection::Developers => DevelopersSettings().into_any(),
+                                _ => view! { <UnavailableSettings /> }.into_any(),
+                            }
+                        } else {
+                            view! {
+                                <div class="record-loading" role="status">"Opening settings..."</div>
+                            }.into_any()
+                        }
+                    }}
+                </div>
             </section>
         </div>
     }
@@ -273,59 +314,145 @@ fn profile_field(user: &Value, key: &str) -> String {
 }
 
 #[component]
+fn ProfileSection(
+    title: &'static str,
+    #[prop(optional)] description: Option<&'static str>,
+    #[prop(optional)] children: Option<Children>,
+) -> impl IntoView {
+    view! {
+        <section class="settings-section">
+            <div class="settings-section-header">
+                <h2 class="settings-section-title">{title}</h2>
+                {description.map(|text| view! { <p class="settings-section-description">{text}</p> })}
+            </div>
+            {children.map(|child| child())}
+        </section>
+    }
+}
+
+#[component]
 fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
     view! {
-        <h1>"Profile"</h1>
         {move || match user.get() {
-            Some(user) => view! {
-                <div class="profile-section">
-                    <h2 class="profile-section-title">"Picture"</h2>
-                    <div class="profile-picture-controls">
-                        <span class="profile-picture-preview">{profile_field(&user, "firstName").chars().next().unwrap_or('?').to_string()}</span>
-                        <button class="t-button" type="button">"Upload"</button>
-                        <button class="t-button" type="button">"Remove"</button>
-                    </div>
-                    <p class="profile-section-description">"We support your square PNGs, JPEGs and GIFs under 10MB"</p>
-                </div>
-                <div class="profile-section">
-                    <h2 class="profile-section-title">"Name"</h2>
-                    <p class="profile-section-description">"Your name as it will be displayed"</p>
-                    <div class="profile-field-row">
-                        <label class="profile-field">
-                            <span class="profile-field-label">"First Name"</span>
-                            <input class="t-input" type="text" placeholder="Tim" value=profile_field(&user, "firstName") />
-                        </label>
-                        <label class="profile-field">
-                            <span class="profile-field-label">"Last Name"</span>
-                            <input class="t-input" type="text" placeholder="Cook" value=profile_field(&user, "lastName") />
-                        </label>
-                    </div>
-                </div>
-                <div class="profile-section">
-                    <h2 class="profile-section-title">"Email"</h2>
-                    <p class="profile-section-description">"The email associated to your account"</p>
-                    <input class="t-input" type="email" readonly=true value=profile_field(&user, "email") />
-                </div>
-                <div class="profile-section">
-                    <h2 class="profile-section-title">"Two Factor Authentication"</h2>
-                    <p class="profile-section-description">"Enhances security by requiring a code along with your password"</p>
-                    <div class="profile-action-row">
-                        <span class="profile-action-label">"Authenticator App"</span>
-                        <A href="/settings/profile/two-factor-authentication/TOTP">"Deactivated"</A>
-                    </div>
-                </div>
-                <div class="profile-section">
-                    <h2 class="profile-section-title">"Change Password"</h2>
-                    <p class="profile-section-description">"Receive an email containing password update link"</p>
-                    <button class="t-button" type="button">"Change Password"</button>
-                </div>
-                <div class="profile-section">
-                    <h2 class="profile-section-title">"Devices"</h2>
-                    <p class="profile-section-description">"Devices with an active session on your account"</p>
-                </div>
+            Some(user) => {
+                let first_name = profile_field(&user, "firstName");
+                let last_name = profile_field(&user, "lastName");
+                let email = profile_field(&user, "email");
+                view! {
+                <>
+                    <ProfileSection title="Picture">
+                        <div class="profile-picture">
+                            <button
+                                class="profile-picture-preview"
+                                type="button"
+                                aria-label="Upload"
+                            >
+                                <Icon name="photo-plus" size=24 />
+                            </button>
+                            <div class="profile-picture-content">
+                                <div class="profile-picture-actions">
+                                    <button class="t-button" type="button">
+                                        <Icon name="upload" size=16 />
+                                        "Upload"
+                                    </button>
+                                    <button class="t-button" type="button">
+                                        <Icon name="trash" size=16 />
+                                        "Remove"
+                                    </button>
+                                </div>
+                                <p class="profile-helper">
+                                    "We support your square PNGs, JPEGs and GIFs under 10MB"
+                                </p>
+                            </div>
+                        </div>
+                    </ProfileSection>
+                    <ProfileSection title="Name" description="Your name as it will be displayed">
+                        <div class="profile-field-row">
+                            <label class="profile-field">
+                                <span class="profile-field-label">"First Name"</span>
+                                <input
+                                    class="t-input"
+                                    type="text"
+                                    placeholder="Tim"
+                                    value=first_name
+                                />
+                            </label>
+                            <label class="profile-field">
+                                <span class="profile-field-label">"Last Name"</span>
+                                <input
+                                    class="t-input"
+                                    type="text"
+                                    placeholder="Cook"
+                                    value=last_name
+                                />
+                            </label>
+                        </div>
+                    </ProfileSection>
+                    <ProfileSection title="Email" description="The email associated to your account">
+                        <div class="profile-email-row">
+                            <input
+                                class="t-input"
+                                type="email"
+                                readonly=true
+                                value=email
+                            />
+                            <button
+                                class="t-button profile-icon-button"
+                                type="button"
+                                aria-label="Edit"
+                            >
+                                <Icon name="pencil" size=16 />
+                            </button>
+                        </div>
+                    </ProfileSection>
+                    <ProfileSection
+                        title="Two Factor Authentication"
+                        description="Enhances security by requiring a code along with your password"
+                    >
+                        <div class="settings-card-shell">
+                            <A
+                                attr:class="settings-card"
+                                href="/settings/profile/two-factor-authentication/TOTP"
+                            >
+                                <span class="settings-card-icon"><Icon name="shield" size=24 /></span>
+                                <span class="settings-card-title">"Authenticator App"</span>
+                                <span class="settings-card-status settings-card-status-gray">
+                                    "Deactivated"
+                                </span>
+                                <span class="settings-card-chevron">
+                                    <Icon name="chevron-right" size=14 />
+                                </span>
+                            </A>
+                        </div>
+                    </ProfileSection>
+                    <ProfileSection
+                        title="Change Password"
+                        description="Receive an email containing password update link"
+                    >
+                        <button class="t-button" type="button">"Change Password"</button>
+                    </ProfileSection>
+                    <ProfileSection
+                        title="Devices"
+                        description="Devices with an active session on your account"
+                    />
+                    <ProfileSection
+                        title="Danger zone"
+                        description="Delete account and all the associated data"
+                    >
+                        <div class="profile-danger-actions">
+                            <button class="t-button t-button-danger" type="button">
+                                "Delete account"
+                            </button>
+                        </div>
+                    </ProfileSection>
+                </>
+                }
+                .into_any()
+            }
+            None => view! {
+                <p class="settings-section-description">"Profile information is unavailable."</p>
             }
             .into_any(),
-            None => view! { <p>"Profile information is unavailable."</p> }.into_any(),
         }}
     }
 }
@@ -334,8 +461,7 @@ fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
 fn ExperienceSettings() -> impl IntoView {
     let theme = expect_context::<RwSignal<Scheme>>();
     view! {
-        <h1>"Experience"</h1>
-        <p>"Choose how Nudge appears on this device."</p>
+        <p class="settings-section-description">"Choose how Nudge appears on this device."</p>
         <label class="record-field-editor">
             "Theme"
             <select
@@ -411,8 +537,7 @@ fn DataModelSettings() -> impl IntoView {
     });
 
     view! {
-        <h1>"Data model"</h1>
-        <p>"Active objects in this workspace."</p>
+        <p class="settings-section-description">"Active objects in this workspace."</p>
         {move || {
             if loading.get() {
                 view! { <div class="record-loading" role="status">"Loading data model..."</div> }.into_any()
@@ -440,8 +565,6 @@ fn DataModelSettings() -> impl IntoView {
                     }
                 } else {
                     view! {
-                        <h1>"Data model"</h1>
-                        <p>"Active objects in this workspace."</p>
                         <div class="record-duplicates-list">
                             <For
                                 each=move || objects.get()
@@ -469,10 +592,214 @@ fn DataModelSettings() -> impl IntoView {
 }
 
 #[component]
-fn UnavailableSettings(section: SettingsSection) -> impl IntoView {
+fn SettingsLinkCard(title: &'static str, href: &'static str, icon: &'static str) -> impl IntoView {
     view! {
-        <h1>{section.label()}</h1>
-        <p>"Not available in this build."</p>
+        <div class="settings-card-shell">
+            <a class="settings-card" href=href target="_blank" rel="noreferrer">
+                <span class="settings-card-icon"><Icon name=icon size=24 /></span>
+                <span class="settings-card-title">{title}</span>
+                <span class="settings-card-chevron">
+                    <Icon name="chevron-right" size=14 />
+                </span>
+            </a>
+        </div>
+    }
+}
+
+#[component]
+fn CommunitySettings() -> impl IntoView {
+    view! {
+        <ProfileSection
+            title="Join the community"
+            description="Stay up to date with product news and community updates."
+        >
+            <div class="settings-cards-grid">
+                <SettingsLinkCard
+                    title="Join our Discord"
+                    href="https://discord.com/invite/cx5n4Jzs57"
+                    icon="brand-discord"
+                />
+                <SettingsLinkCard
+                    title="Follow us on X"
+                    href="https://x.com/twentycrm"
+                    icon="brand-x"
+                />
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Partners"
+            description="Hire a partner to help you implement and customize Twenty."
+        >
+            <SettingsLinkCard
+                title="Browse partners"
+                href="https://twenty.com/partners/list"
+                icon="briefcase"
+            />
+        </ProfileSection>
+        <ProfileSection
+            title="Features"
+            description="Try our upcoming features. Note they are still in beta. Please bear with us and report any issues you find."
+        >
+            <SettingsLinkCard
+                title="Read changelog"
+                href="https://twenty.com/releases"
+                icon="transform"
+            />
+        </ProfileSection>
+    }
+}
+
+#[component]
+fn SettingsTab(
+    label: &'static str,
+    href: &'static str,
+    icon: &'static str,
+    active: bool,
+) -> impl IntoView {
+    view! {
+        <A
+            href=href
+            attr:class=if active {
+                "settings-tab settings-tab-active"
+            } else {
+                "settings-tab"
+            }
+        >
+            <Icon name=icon size=16 />
+            <span class="settings-tab-label">{label}</span>
+        </A>
+    }
+}
+
+#[component]
+fn SettingsPicker(label: &'static str, icon: &'static str, value: &'static str) -> impl IntoView {
+    view! {
+        <div class="profile-field">
+            <span class="profile-field-label">{label}</span>
+            <button class="t-button settings-picker" type="button">
+                <Icon name=icon size=16 />
+                <span class="settings-picker-value">{value}</span>
+                <Icon name="chevron-down" size=14 />
+            </button>
+        </div>
+    }
+}
+
+const DEVELOPERS_TABS: [(&str, &str, &str); 4] = [
+    ("API", "/settings/developers", "code"),
+    ("Webhooks", "/settings/developers/webhooks", "webhook"),
+    ("Apps", "/settings/developers/apps", "apps"),
+    ("CLI", "/settings/developers/cli", "terminal"),
+];
+
+#[component]
+fn DevelopersTabs() -> impl IntoView {
+    view! {
+        <nav class="settings-tabs">
+            {DEVELOPERS_TABS
+                .iter()
+                .enumerate()
+                .map(|(index, tab)| {
+                    let (label, href, icon) = tab;
+                    view! {
+                        <SettingsTab label=label href=href icon=icon active=index == 0 />
+                    }
+                })
+                .collect_view()}
+        </nav>
+    }
+}
+
+const API_DEMO_VIDEO_URL: &str = "https://player.vimeo.com/video/1217967646";
+
+#[component]
+fn DevelopersHero() -> impl IntoView {
+    let open_demo = move |_| {
+        if let Some(window) = web_sys::window() {
+            let _ = window.open_with_url_and_target_and_features(
+                API_DEMO_VIDEO_URL,
+                "_blank",
+                "noreferrer",
+            );
+        }
+    };
+    view! {
+        <div class="settings-card-shell settings-hero">
+            <div class="settings-hero-cover">
+                <img
+                    class="settings-hero-image settings-hero-image-light"
+                    src="/settings-developers-cover-light.png"
+                    alt=""
+                />
+                <img
+                    class="settings-hero-image settings-hero-image-dark"
+                    src="/settings-developers-cover-dark.png"
+                    alt=""
+                />
+                <div class="settings-hero-overlay">
+                    <button
+                        class="settings-hero-play"
+                        type="button"
+                        aria-label="Watch API demo"
+                        on:click=open_demo
+                    >
+                        <Icon name="player-play" size=16 />
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn DevelopersSettings() -> impl IntoView {
+    view! {
+        <DevelopersHero />
+        <div class="settings-tab-content">
+            <ProfileSection
+                title="Documentation"
+                description="Try our REST or GraphQL API playgrounds"
+            >
+                <div class="settings-picker-row">
+                    <SettingsPicker label="Schema" icon="database" value="Core" />
+                    <SettingsPicker label="API" icon="code" value="REST" />
+                    <button
+                        class="t-button"
+                        type="button"
+                        data-variant="solid"
+                        data-color="accent"
+                    >
+                        "Launch"
+                    </button>
+                </div>
+            </ProfileSection>
+            <ProfileSection
+                title="API Keys"
+                description="Active API keys created by you or your team."
+            >
+                <div class="settings-table-header">
+                    <span class="settings-table-cell">"Name"</span>
+                    <span class="settings-table-cell">"Role"</span>
+                    <span class="settings-table-cell">"Expiration"</span>
+                </div>
+                <div class="settings-table-actions">
+                    <A
+                        attr:class="t-button settings-table-action"
+                        href="/settings/developers/apis/new"
+                    >
+                        <Icon name="plus" size=16 />
+                        <span class="settings-table-action-label">"Create API key"</span>
+                    </A>
+                </div>
+            </ProfileSection>
+        </div>
+    }
+}
+
+#[component]
+fn UnavailableSettings() -> impl IntoView {
+    view! {
+        <p class="settings-section-description">"Not available in this build."</p>
     }
 }
 
@@ -499,6 +826,21 @@ mod tests {
                 .map(|flag| Value::String((*flag).to_string()))
                 .collect::<Vec<_>>(),
         )
+    }
+
+    #[test]
+    fn developers_tabs_render_reference_order_with_api_active() {
+        let labels: Vec<&str> = DEVELOPERS_TABS.iter().map(|tab| tab.0).collect();
+        assert_eq!(labels, ["API", "Webhooks", "Apps", "CLI"]);
+        for (index, (_, href, icon)) in DEVELOPERS_TABS.iter().enumerate() {
+            assert!(href.starts_with("/settings/developers"), "{href}");
+            assert!(!icon.is_empty(), "{href} has no icon");
+            assert_eq!(
+                *href == "/settings/developers",
+                index == 0,
+                "only the first tab is the section root: {href}"
+            );
+        }
     }
 
     #[test]
@@ -537,14 +879,16 @@ mod tests {
     }
 
     #[test]
-    fn section_gating_keeps_experience_and_community_open_and_fails_closed_without_flags() {
+    fn section_gating_keeps_profile_experience_and_community_open_and_fails_closed_without_flags() {
         let config = ClientConfig::default();
         for section in SettingsSection::ALL {
             assert_eq!(
                 section_allowed(section, None, &config),
                 matches!(
                     section,
-                    SettingsSection::Experience | SettingsSection::Community
+                    SettingsSection::Profile
+                        | SettingsSection::Experience
+                        | SettingsSection::Community
                 )
             );
         }
@@ -555,7 +899,11 @@ mod tests {
         ));
         assert_eq!(
             allowed_settings_sections(None, &config),
-            vec![SettingsSection::Experience, SettingsSection::Community]
+            vec![
+                SettingsSection::Profile,
+                SettingsSection::Experience,
+                SettingsSection::Community
+            ]
         );
     }
 
@@ -563,7 +911,6 @@ mod tests {
     fn section_gating_uses_each_permission_flag() {
         let config = ClientConfig::default();
         let cases = [
-            (SettingsSection::Profile, "PROFILE_INFORMATION"),
             (SettingsSection::DataModel, "DATA_MODEL"),
             (SettingsSection::Members, "WORKSPACE_MEMBERS"),
             (SettingsSection::Roles, "ROLES"),
@@ -592,6 +939,7 @@ mod tests {
                 &config
             ),
             vec![
+                SettingsSection::Profile,
                 SettingsSection::Experience,
                 SettingsSection::DataModel,
                 SettingsSection::Members,
@@ -651,7 +999,10 @@ mod tests {
             .collect();
         assert_eq!(
             labeled,
-            vec![("User", vec!["Experience"]), ("Other", vec!["Community"])]
+            vec![
+                ("User", vec!["Profile", "Experience"]),
+                ("Other", vec!["Community"]),
+            ]
         );
         assert!(groups
             .iter()
@@ -676,7 +1027,7 @@ mod tests {
         );
         assert_eq!(
             resolve_settings_section("members", None, &config),
-            SettingsSection::Experience
+            SettingsSection::Profile
         );
         assert_eq!(
             resolve_settings_section("", Some(&permissions(&["PROFILE_INFORMATION"])), &config),

@@ -302,8 +302,7 @@ impl SettingsSection {
 
     pub fn access_rule(self) -> Option<SettingsAccessRule> {
         let permission = match self {
-            Self::Profile => Some(PermissionFlag::ProfileInformation),
-            Self::Experience => None,
+            Self::Profile | Self::Experience => None,
             Self::General => Some(PermissionFlag::Workspace),
             Self::DataModel => Some(PermissionFlag::DataModel),
             Self::Layout => Some(PermissionFlag::Layouts),
@@ -627,7 +626,6 @@ mod tests {
     #[test]
     fn settings_rules_match_the_upstream_permission_vocabulary() {
         let cases = [
-            (SettingsSection::Profile, PermissionFlag::ProfileInformation),
             (SettingsSection::DataModel, PermissionFlag::DataModel),
             (SettingsSection::Members, PermissionFlag::WorkspaceMembers),
             (SettingsSection::Roles, PermissionFlag::Roles),
@@ -651,6 +649,7 @@ mod tests {
             assert!(!rule.allows(&PermissionContext::default(), &config));
             assert!(rule.allows(&permissions(&[rule.permission.as_str()]), &config));
         }
+        assert!(SettingsSection::Profile.access_rule().is_none());
         assert!(SettingsSection::Experience.access_rule().is_none());
         assert!(SettingsSection::Community.access_rule().is_none());
     }
