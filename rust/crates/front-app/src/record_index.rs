@@ -50,13 +50,11 @@ use front_ui::icons::color::GRAY8;
 use front_ui::icons::icon_def;
 use front_ui::icons::object_icon;
 use front_ui::icons::render_icon;
-use front_ui::icons::Icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconDotsVertical;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
-use front_ui::icons::IconSettings;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
@@ -87,13 +85,15 @@ use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::hotkeys::focus_row_at;
 use crate::hotkeys::HotkeySpec;
+use crate::record_aggregates::record_table_aggregates;
+use crate::record_aggregates::AggregateFooterState;
 use crate::record_empty_state::is_soft_delete_rule;
 use crate::record_empty_state::resolve_grid_empty_state;
 use crate::record_empty_state::rules_have_soft_delete_filter;
 use crate::record_empty_state::view_has_soft_delete_filter;
-use crate::record_empty_state::AnimatedPlaceholder;
-use crate::record_empty_state::EmptyStateAction;
+use crate::record_empty_state::GridEmptyStateActions;
 use crate::record_empty_state::GridEmptyStateInput;
+use crate::record_empty_state::GridEmptyStateView;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
@@ -728,6 +728,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let metadata = RwSignal::new(None::<RecordMetadata>);
     let columns = RwSignal::new(Vec::<FieldMetadata>::new());
     let column_widths = RwSignal::new(Vec::<usize>::new());
+    let column_aggregates = RwSignal::new(Vec::<Option<String>>::new());
     let label_field_id = RwSignal::new(None::<String>);
     let create_fields = RwSignal::new(Vec::<FieldMetadata>::new());
     let create_draft = RwSignal::new(Map::<String, Value>::new());
@@ -906,14 +907,24 @@ pub fn RecordIndexPage() -> impl IntoView {
                     .into_iter()
                     .cloned()
                     .collect::<Vec<_>>();
-                let widths = table_fields(
+                let view_columns = table_fields(
                     &object,
                     &record_metadata.view_metadata,
                     selected_view_id.as_deref(),
-                )
-                .iter()
-                .map(|column| (column.field.id.clone(), column.width))
-                .collect::<HashMap<_, _>>();
+                );
+                let widths = view_columns
+                    .iter()
+                    .map(|column| (column.field.id.clone(), column.width))
+                    .collect::<HashMap<_, _>>();
+                let operations = view_columns
+                    .iter()
+                    .filter_map(|column| {
+                        column
+                            .aggregate_operation
+                            .as_ref()
+                            .map(|operation| (column.field.id.clone(), operation.clone()))
+                    })
+                    .collect::<HashMap<_, _>>();
                 let field_widths = fields
                     .iter()
                     .map(|field| {
@@ -922,6 +933,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                             .copied()
                             .unwrap_or(DEFAULT_RECORD_COLUMN_WIDTH)
                     })
+                    .collect::<Vec<_>>();
+                let field_aggregates = fields
+                    .iter()
+                    .map(|field| operations.get(&field.id).cloned())
                     .collect::<Vec<_>>();
                 let depth = usize::from(
                     fields.iter().any(field_has_many_to_one_relation)
@@ -1040,6 +1055,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     order_by,
                     fields,
                     field_widths,
+                    field_aggregates,
                     selected_view_id,
                     selected_view_type,
                     filter,
@@ -1059,6 +1075,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     order_by,
                     fields,
                     field_widths,
+                    field_aggregates,
                     next_view_id,
                     next_view_type,
                     filter,
@@ -1090,6 +1107,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     );
                     columns.set(fields);
                     column_widths.set(field_widths);
+                    column_aggregates.set(field_aggregates);
                     metadata.set(Some(RecordMetadata {
                         objects: vec![object],
                         view_metadata,
@@ -2203,9 +2221,20 @@ pub fn RecordIndexPage() -> impl IntoView {
                         .into_iter()
                         .cloned()
                         .collect::<Vec<_>>();
-                    let widths = table_fields(object, &metadata.view_metadata, Some(&view.id))
+                    let view_columns =
+                        table_fields(object, &metadata.view_metadata, Some(&view.id));
+                    let widths = view_columns
                         .iter()
                         .map(|column| (column.field.id.clone(), column.width))
+                        .collect::<HashMap<_, _>>();
+                    let operations = view_columns
+                        .iter()
+                        .filter_map(|column| {
+                            column
+                                .aggregate_operation
+                                .as_ref()
+                                .map(|operation| (column.field.id.clone(), operation.clone()))
+                        })
                         .collect::<HashMap<_, _>>();
                     column_widths.set(
                         fields
@@ -2216,6 +2245,12 @@ pub fn RecordIndexPage() -> impl IntoView {
                                     .copied()
                                     .unwrap_or(DEFAULT_RECORD_COLUMN_WIDTH)
                             })
+                            .collect(),
+                    );
+                    column_aggregates.set(
+                        fields
+                            .iter()
+                            .map(|field| operations.get(&field.id).cloned())
                             .collect(),
                     );
                     columns.set(fields);
@@ -2844,54 +2879,21 @@ pub fn RecordIndexPage() -> impl IntoView {
                     if loading.get() {
                         return view! {
                             <div class="record-loading">
-                                <div class="record-grid-empty" data-animation="empty-state">"Loading records..."</div>
+                                <div class="record-grid-empty" data-animation="empty-state" data-empty-state="">"Loading records..."</div>
                             </div>
                         }
                         .into_any();
                     }
-                    let state = grid_empty_state();
-                    let title = state.title;
-                    let subtitle = state.subtitle;
-                    let placeholder = state.placeholder;
-                    let button = state.button.map(|button| {
-                        let action = button.action;
-                        let label = button.label;
-                        let add = add_record_from_empty_state;
-                        let settings = go_to_settings;
-                        let remove = remove_deleted_filter;
-                        let icon = match action {
-                            EmptyStateAction::AddRecord => view! { <IconPlus size=16 /> }.into_any(),
-                            EmptyStateAction::GoToSettings => view! { <IconSettings size=16 /> }.into_any(),
-                            EmptyStateAction::RemoveDeletedFilter => view! { <Icon name="filter-off" size=16 /> }.into_any(),
-                        };
-                        view! {
-                            <button
-                                class="t-button record-grid-empty-action"
-                                type="button"
-                                data-variant="outline"
-                                data-color="neutral"
-                                data-size="md"
-                                on:click=move |_| match action {
-                                    EmptyStateAction::AddRecord => add.run(()),
-                                    EmptyStateAction::GoToSettings => settings.run(()),
-                                    EmptyStateAction::RemoveDeletedFilter => remove.run(()),
-                                }
-                            >
-                                {icon}
-                                <span>{label}</span>
-                            </button>
-                        }
-                    });
                     view! {
-                        <div class="record-loading">
-                            <div class="record-grid-empty" data-animation="empty-state">
-                                <AnimatedPlaceholder placeholder=placeholder />
-                                <div class="record-grid-empty-content">
-                                    <div class="record-grid-empty-title">{title}</div>
-                                    <div class="record-grid-empty-description">{subtitle}</div>
-                                </div>
-                                {button}
-                            </div>
+                        <div class="record-loading record-grid-empty-host">
+                            <GridEmptyStateView
+                                state=grid_empty_state()
+                                actions=GridEmptyStateActions {
+                                    add_record: add_record_from_empty_state,
+                                    go_to_settings,
+                                    remove_deleted_filter,
+                                }
+                            />
                         </div>
                     }
                     .into_any()
@@ -2921,6 +2923,12 @@ pub fn RecordIndexPage() -> impl IntoView {
                         </For>
                     </div>
                     {record_table_add_new_row(add_new)}
+                    {record_table_aggregates(AggregateFooterState {
+                        columns,
+                        operations: column_aggregates,
+                        records,
+                        total_count,
+                    })}
                 </div>
                 <Show when=move || shows_record_table_footer(records.with(|records| records.len()), total_count.get()) fallback=|| view! { <span /> }>
                     <div class="record-pagination">

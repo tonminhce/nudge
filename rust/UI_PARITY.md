@@ -483,8 +483,14 @@ Open tasks, in the order of the plane:
     (`crates/front-app/src/record_index.rs:451`); the reference renders both.
 11. The table has no `+ Add New` row; the reference renders it under the last
     row (`crates/front-app/src/record_index.rs:2391`).
-12. The table has no aggregates row; the reference renders `Calculate`,
-    `Unique of Emails`, `Empty of Phones` and `Earliest Creation date`.
+12. The aggregates row is wired (`crates/front-app/src/record_aggregates.rs:338`,
+    rendered from `crates/front-app/src/record_index.rs:2926`) and its leaf texts match
+    the reference live capture exactly, but three differences remain open: the aggregate
+    operation dropdown is absent (only a static caret,
+    `crates/front-app/src/record_aggregates.rs:374`), the values are computed client-side
+    over the fetched page instead of the server-side aggregate query upstream uses, and
+    the footer cell boxes inherit the 160px column grid and the 32px drag/checkbox column
+    from item 9 and item 15, so the leaf widths measure 118px against the reference 183px.
 13. The `Name` cell renders the plain name; the reference renders the avatar
     chip with the initial next to it
     (`crates/front-core/src/record_fields.rs`).
@@ -676,14 +682,69 @@ property into a concrete worklist:
 - footer margin 4 (reference `0px`, port `56px 0px 0px`);
 - form min-height 3 (reference `0px`, port `auto`).
 
-### Empty state module present but not wired (2026-12-01)
+### Empty state and aggregates row wired (2026-12-01)
 
-The empty-states lane added `rust/crates/front-app/src/record_empty_state.rs` with the ported
-empty-state components (`GridEmptyState`, `GridEmptyStateInput`, `EmptyStateButton`,
-`EmptyStateAction`), but the grid does not render them yet, so the module is currently behind a
-dead-code allowance on its declaration in `rust/crates/front-app/src/main.rs`. Open task: wire
-the module into the record grid so the permission-denied, remote-table, deleted-view and load
-failure states render with their upstream copy, then drop the allowance.
+`record_empty_state.rs` and `record_aggregates.rs` are now rendered by the record index and
+their `#[allow(dead_code)]` declarations are gone from `rust/crates/front-app/src/main.rs`. The
+grid renders `GridEmptyStateView` inside `.record-loading.record-grid-empty-host`
+(`rust/crates/front-app/src/record_index.rs:2888`) and the footer renders
+`record_table_aggregates` (`rust/crates/front-app/src/record_index.rs:2926`).
+
+Live captures (private clone database, second server instance, real form sign-in):
+
+- reference empty state: `rust/parity/ui/empty-state-reference-empty-2026-12-01.json`
+  (`.png` alongside) - the reference workspace has no object with zero records, so the shape
+  comes from the opportunities list the reference renders empty, cross-read against
+  `/Users/tonminh-mac/Documents/GitHub/twenty-2610` sources;
+- reference footer: `rust/parity/ui/empty-state-reference-aggregates-2026-12-01.json` and
+  `…-company-2026-12-01.json`;
+- Nudge side after the build: `rust/parity/ui/empty-state-nudge-opportunity-2026-12-01.json`
+  and `rust/parity/ui/empty-state-nudge-people-2026-12-01.json`.
+
+Measured parity, empty state: 14 nodes against 14, DOM order identical, and every leaf text
+byte-identical (`Add your first Opportunity`, `Use our API or add your first Opportunity
+manually`, `Add a Opportunity`). Of the 14 node pairs, 3 (the button's svg and its two paths)
+report no captured difference; 8 differ only in class name, since the reference emits linaria
+hashes such as `.s15il85r` where the port carries semantic classes; the remaining 3 are geometry:
+root height 749px against the reference 812px and root width 1220px against 1219px, because the
+port scroller sits under a different header/footer stack, and the content and description columns
+measure 1220px/610px against 1219px/609.5px.
+
+Measured parity, footer: 7 leaf texts against 7 with no missing and no extra leaf, and the copy is
+`Calculate`, `Unique of Emails`, `0`, `Empty of Phones`, `100%`, `Earliest of Creation date`,
+`3 days ago` - note `Earliest of Creation date`, which corrects the wording in open item 12 above.
+Remaining footer leaf differences, all measured after the last bundle rebuild: the Calculate label
+computes `position: relative` against the reference `static`
+(`crates/front-app/assets/style.css:345`, kept deliberately because the caret is positioned against
+it), its text runs compute `text-align: start` against the reference `left` (no visual delta in a
+left-to-right locale), and three leaf widths follow the column grid rather than the reference's
+measured columns - Calculate 118px against 183px, `Empty of Phones` 104.9px against 93.9px,
+`Earliest of Creation date` 71.9px against 60.9px - which is item 9 and item 15. The 8px left inset
+the reference puts on the Calculate label now matches
+(`crates/front-app/assets/style.css:345`).
+
+Still open in this area, with the code that would have to change:
+
+- the empty-state branch condition uses `has_applied_filters`
+  (`rust/crates/front-app/src/record_index.rs:2444`) where upstream keys off the fetched
+  `totalCount === 0` (`RecordIndexEmptyState.tsx:43` and `:114`), so a filter that matches nothing
+  renders the no-results variant rather than the add-record variant;
+- aggregate values are computed over the current page in `record_table_aggregates`
+  (`rust/crates/front-app/src/record_aggregates.rs:338`) instead of the server-side
+  `useAggregateRecordsForRecordTableColumnFooter` query, so a footer count on a table wider than
+  one page will disagree with the reference;
+- the caret in `aggregate_footer_cell` (`rust/crates/front-app/src/record_aggregates.rs:374`) is
+  static: there is no aggregate-operation menu, no per-column aggregate persistence;
+- the loading branch renders a text label (`rust/crates/front-app/src/record_index.rs:2882`) where
+  the reference renders skeleton rows;
+- `.record-grid-empty-placeholder-moving` reads `--parallax-x`/`--parallax-y`
+  (`rust/crates/front-app/assets/empty-states.css:36`) that no code sets, so the pointer parallax is
+  inert;
+- the empty-state root carries no inline `width` attribute, which the reference sets from the
+  measured table width.
+
+Unit coverage added with the wiring: 12 render tests in `record_empty_state.rs`, 5 in
+`record_aggregates.rs`, all asserting on the rendered markup.
 
 ### Objects plane text parity reached (2026-12-01)
 
