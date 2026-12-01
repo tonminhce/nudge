@@ -278,6 +278,11 @@ const formLogin = async () => {
 
 await session.goto(`${origin}/welcome`);
 await must('document.readyState === "complete"', 'welcome load');
+if (process.env.PARITY_THEME) {
+  await session.evaluate(
+    `localStorage.setItem('nudge.theme', ${JSON.stringify(process.env.PARITY_THEME)})`,
+  );
+}
 if (process.env.PARITY_LOGIN !== 'form' && token) await signInWithToken();
 await session.goto(`${origin}${ROUTES[0].path}`);
 await session.settle(4000);
@@ -356,6 +361,10 @@ const runStep = async (step) => {
     heldPoint = null;
     await mouse('mouseReleased', point);
     return point;
+  }
+  if (step.do === 'reload') {
+    await session.reload(true);
+    return true;
   }
   if (step.do === 'wait') {
     await new Promise((resolve) => setTimeout(resolve, step.ms ?? 1000));
@@ -505,6 +514,7 @@ for (const route of ROUTES) {
   }
 
   capture.finalDom = await session.evaluate(extractor);
+  capture.requests = requests.slice(before);
   const base = `${OUT_DIR}/edit-${MODE}-${route.name}-${SUFFIX}`;
   writeFileSync(`${base}.json`, JSON.stringify(capture, null, 2));
   index.push({ route: route.name, path: route.path, json: `${base}.json` });

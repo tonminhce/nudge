@@ -1,0 +1,12 @@
+[
+  {
+    "route": "populated-edit",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+    "json": "parity/dashboards/edit-nudge-populated-edit-editdark.json"
+  },
+  {
+    "route": "empty-edit",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "json": "parity/dashboards/edit-nudge-empty-edit-editdark.json"
+  }
+]

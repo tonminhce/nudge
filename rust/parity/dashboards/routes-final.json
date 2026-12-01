@@ -1,0 +1,110 @@
+[
+ {
+  "name": "final",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "settle": 6000,
+  "waitFor": "Boolean(document.querySelector('.page-layout-tab-list'))",
+  "steps": [
+   {
+    "do": "eval",
+    "name": "list-css",
+    "expr": "(() => { const n = document.querySelector('.page-layout-tab-list'); if (!n) return null; const s = getComputedStyle(n); const a = n.getBoundingClientRect(); const after = getComputedStyle(n, '::after'); return JSON.stringify({ h: Math.round(a.height), gap: s.gap, padL: s.paddingLeft, rowVar: s.getPropertyValue('--tab-list-row-height'), sel: s.userSelect, minIS: s.minInlineSize, afterH: after.height, afterBg: after.backgroundColor, afterDisp: after.display, afterPE: after.pointerEvents }); })()"
+   },
+   {
+    "do": "eval",
+    "name": "tab-css",
+    "expr": "(() => { const all = [...document.querySelectorAll('.page-layout-tab')]; return all.map((n) => { const s = getComputedStyle(n); const b = n.getBoundingClientRect(); const c = getComputedStyle(n.querySelector('.page-layout-tab-content') ?? n); return n.getAttribute('data-testid') + ' \"' + n.textContent.trim() + '\" w=' + Math.round(b.width) + ' h=' + Math.round(b.height) + ' cur=' + s.cursor + ' minBS=' + s.minBlockSize + ' fs=' + s.fontSize + ' fw=' + s.fontWeight + ' color=' + s.color + ' sel=' + n.getAttribute('aria-selected') + ' active=' + n.hasAttribute('data-active') + ' radius=' + c.borderTopLeftRadius + ' padB=' + c.paddingBlock + ' padI=' + c.paddingInline + ' gap=' + c.columnGap; }).join(' || '); })()"
+   },
+   {
+    "do": "eval",
+    "name": "active-underline",
+    "expr": "(() => { const n = document.querySelector('.page-layout-tab[data-active]'); if (!n) return null; const a = getComputedStyle(n, '::after'); const b = n.getBoundingClientRect(); return JSON.stringify({ h: a.height, bg: a.backgroundColor, w: Math.round(b.width), bottom: a.insetBlockEnd, z: a.zIndex }); })()"
+   },
+   {
+    "do": "shot",
+    "name": "view"
+   },
+   {
+    "do": "clickSel",
+    "wait": 1500,
+    "find": "([...document.querySelectorAll('.dashboard-layout-actions button')].find((b) => b.textContent.trim() === 'Edit'))"
+   },
+   {
+    "do": "eval",
+    "name": "new-tab",
+    "expr": "(() => { const wrap = document.querySelector('.page-layout-tab-new'); if (!wrap) return null; const b = wrap.getBoundingClientRect(); const s = getComputedStyle(wrap); const btn = getComputedStyle(wrap?.querySelector('button')); const inner = getComputedStyle(wrap.querySelector('.page-layout-tab-content')); return JSON.stringify({ h: Math.round(b.height), ml: s.marginLeft, btnH: Math.round(wrap?.querySelector('button').getBoundingClientRect().height), btnFS: btn.fontSize, btnCur: btn.cursor, radius: inner.borderTopLeftRadius, text: wrap.textContent.trim() }); })()"
+   },
+   {
+    "do": "eval",
+    "name": "tab-order",
+    "expr": "[...document.querySelectorAll('.page-layout-tab')].map((n) => n.textContent.trim()).join(' | ')"
+   },
+   {
+    "do": "hover",
+    "name": "hover-card",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget"
+   },
+   {
+    "do": "wait",
+    "ms": 700
+   },
+   {
+    "do": "eval",
+    "name": "grip",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item:has(.widget .drag-handle) .drag-handle'); if (!n) return null; const s = getComputedStyle(n); const b = n.getBoundingClientRect(); const icon = n.querySelector('svg'); return JSON.stringify({ w: Math.round(b.width), h: Math.round(b.height), cur: s.cursor, opacity: s.opacity, pos: s.position, top: s.top, right: s.right, icon: icon ? icon.getBoundingClientRect().width + 'x' + icon.getBoundingClientRect().height : null, state: n.getAttribute('data-state') }); })()"
+   },
+   {
+    "do": "eval",
+    "name": "handles",
+    "expr": "(() => { const card = document.querySelector('.react-grid-item:has(.widget .drag-handle)'); return [...card.querySelectorAll('.widget-card-resize-handle')].map((n) => { const s = getComputedStyle(n); const b = n.getBoundingClientRect(); return n.getAttribute('data-axis') + ' ' + Math.round(b.width) + 'x' + Math.round(b.height) + ' cur=' + s.cursor + ' op=' + s.opacity + ' pos=' + [s.top, s.right, s.bottom, s.left].join(','); }).join(' || '); })()"
+   },
+   {
+    "do": "eval",
+    "name": "remove",
+    "expr": "(() => { const wrap = document.querySelector('.react-grid-item:has(.widget .drag-handle) .widget-card-remove'); if (!wrap) return null; const b = wrap.getBoundingClientRect(); const s = getComputedStyle(wrap); const btn = wrap.querySelector('button'); const bs = getComputedStyle(btn); return JSON.stringify({ w: Math.round(b.width), h: Math.round(b.height), visible: wrap.getAttribute('data-visible'), opacity: s.opacity, pos: s.position, top: s.top, right: s.right, btnBg: bs.backgroundColor, btnCur: bs.cursor, radius: bs.borderTopLeftRadius, label: btn.getAttribute('aria-label') }); })()"
+   },
+   {
+    "do": "eval",
+    "name": "card-style",
+    "expr": "(() => { const n = document.querySelector('.react-grid-item:has(.widget .drag-handle) .widget'); const s = getComputedStyle(n); return JSON.stringify({ border: s.borderTopWidth + ' ' + s.borderTopColor, radius: s.borderTopLeftRadius, bg: s.backgroundColor, shadow: s.boxShadow.slice(0, 60), cursor: s.cursor }); })()"
+   },
+   {
+    "do": "shot",
+    "name": "hovered"
+   },
+   {
+    "do": "unhover",
+    "name": "unhover-card",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget"
+   },
+   {
+    "do": "wait",
+    "ms": 600
+   },
+   {
+    "do": "eval",
+    "name": "remove-idle",
+    "expr": "(() => { const wrap = document.querySelector('.react-grid-item:has(.widget .drag-handle) .widget-card-remove'); if (!wrap) return null; const s = getComputedStyle(wrap); return JSON.stringify({ visible: wrap.getAttribute('data-visible'), opacity: s.opacity, w: Math.round(wrap.getBoundingClientRect().width) }); })()"
+   },
+   {
+    "do": "eval",
+    "name": "handles-idle",
+    "expr": "(() => { const card = document.querySelector('.react-grid-item:has(.widget .drag-handle)'); const n = card.querySelector('.widget-card-resize-handle[data-axis=\"se\"]'); const s = getComputedStyle(n); return JSON.stringify({ op: s.opacity, display: s.display, w: Math.round(n.getBoundingClientRect().width) }); })()"
+   },
+   {
+    "do": "clickSel",
+    "wait": 1200,
+    "find": "([...document.querySelectorAll('.dashboard-layout-actions button')].find((b) => b.textContent.trim() === 'Cancel'))"
+   },
+   {
+    "do": "eval",
+    "name": "after-cancel",
+    "expr": "[document.querySelectorAll('.react-grid-item .widget-card-remove').length, document.querySelectorAll('.dashboard-widget-picker').length, [...document.querySelectorAll('.dashboard-layout-actions button')].map((b) => b.textContent.trim()).join('/'), document.querySelectorAll('.page-layout-tab').length].join(' | ')"
+   },
+   {
+    "do": "shot",
+    "name": "view-again"
+   }
+  ]
+ }
+]
