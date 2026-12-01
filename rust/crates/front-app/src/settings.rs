@@ -17,14 +17,18 @@ use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
 use serde_json::Value;
 use wasm_bindgen::JsCast;
+use wasm_bindgen::JsValue;
 
+use crate::app::read_storage;
+use crate::app::remove_storage;
 use crate::app::server_url;
+use crate::app::system_prefers_dark;
 use crate::app::write_storage;
 use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
 use crate::records::WorkspaceMetadata;
 
-const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
+const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
 const THEME_STORAGE_KEY: &str = "nudge.theme";
 
 fn parse_settings_section(rest: &str) -> Option<SettingsSection> {
@@ -277,7 +281,7 @@ pub fn SettingsPage() -> impl IntoView {
                     })}
                     {move || {
                         if current_section() == Some(SettingsSection::Experience) {
-                            ExperienceSettings().into_any()
+                            view! { <ExperienceSettings user=user /> }.into_any()
                         } else if loading.get() {
                             view! {
                                 <div class="record-loading" role="status">"Loading settings..."</div>
@@ -288,7 +292,9 @@ pub fn SettingsPage() -> impl IntoView {
                                     view! { <ProfileSettings user=user /> }.into_any()
                                 }
                                 SettingsSection::DataModel => DataModelSettings().into_any(),
-                                SettingsSection::Experience => ExperienceSettings().into_any(),
+                                SettingsSection::Experience => {
+                                    view! { <ExperienceSettings user=user /> }.into_any()
+                                }
                                 SettingsSection::Community => CommunitySettings().into_any(),
                                 SettingsSection::Developers => DevelopersSettings().into_any(),
                                 _ => view! { <UnavailableSettings /> }.into_any(),
@@ -457,31 +463,863 @@ fn ProfileSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
     }
 }
 
+const SYSTEM_SETTINGS_LABEL: &str = "System settings";
+const PREVIEW_INSTANT_MS: f64 = 1_710_235_800_000.0;
+const INTL_LOCALE: &str = "en-US";
+const SPACE_SEPARATORS: [&str; 6] = [
+    " ", "\u{00A0}", "\u{2007}", "\u{2009}", "\u{202F}", "\u{205F}",
+];
+const APOSTROPHE_SEPARATORS: [&str; 3] = ["'", "\u{02B9}", "\u{2019}"];
+const MONTH_ABBREVIATIONS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AppearanceMode {
+    Light,
+    Dark,
+    System,
+}
+
+impl AppearanceMode {
+    fn value(self) -> &'static str {
+        match self {
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+            Self::System => "System",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+            Self::System => "System settings",
+        }
+    }
+
+    fn storage_value(self) -> Option<&'static str> {
+        match self {
+            Self::Light => Some("light"),
+            Self::Dark => Some("dark"),
+            Self::System => None,
+        }
+    }
+}
+
+const APPEARANCE_MODES: [AppearanceMode; 3] = [
+    AppearanceMode::Light,
+    AppearanceMode::Dark,
+    AppearanceMode::System,
+];
+
+const RECORD_OPEN_TARGETS: [(&str, &str, &str, &str); 2] = [
+    (
+        "SIDE_PANEL",
+        "Side panel",
+        "Open records alongside the current page",
+        "side",
+    ),
+    (
+        "RECORD_PAGE",
+        "Full page",
+        "Open records on a dedicated page",
+        "full",
+    ),
+];
+
+const SALESFARCE_VALUE: &str = "Salesfarce";
+const SALESFARCE_BADGE: &str = "Enterprise only";
+
+fn appearance_segments(mode: AppearanceMode) -> &'static [&'static str] {
+    match mode {
+        AppearanceMode::Light => &["light"],
+        AppearanceMode::Dark => &["dark"],
+        AppearanceMode::System => &["light", "dark"],
+    }
+}
+
+fn resolve_appearance_mode(stored: Option<&str>) -> AppearanceMode {
+    match stored {
+        Some("dark") => AppearanceMode::Dark,
+        Some("light") => AppearanceMode::Light,
+        _ => AppearanceMode::System,
+    }
+}
+
+fn join_option(label: &str, contextual: &str) -> String {
+    if contextual.is_empty() {
+        label.to_string()
+    } else {
+        format!("{label} · {contextual}")
+    }
+}
+
+fn is_system_setting(value: &str) -> bool {
+    value.is_empty() || value.eq_ignore_ascii_case("system")
+}
+
+fn last_iana_segment(zone: &str) -> Option<String> {
+    if zone.contains('/') {
+        zone.rsplit('/').next().map(|city| city.replace('_', " "))
+    } else {
+        None
+    }
+}
+
+fn gmt_offset_label(raw: &str) -> String {
+    let body = raw.trim().trim_start_matches('(').trim_end_matches(')');
+    let body = body.strip_prefix("GMT").unwrap_or("GMT+00:00");
+    if body.is_empty() {
+        return "(GMT+00:00)".to_string();
+    }
+    let (sign, digits) = match body.chars().next() {
+        Some('-') => ('-', &body[1..]),
+        Some('+') => ('+', &body[1..]),
+        _ => ('+', body),
+    };
+    let mut parts = digits.split(':');
+    let hours = parts
+        .next()
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(0);
+    let minutes = parts
+        .next()
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(0);
+    format!("(GMT{sign}{hours:02}:{minutes:02})")
+}
+
+fn zone_option_label(offset: &str, name: &str, zone: &str) -> String {
+    if name.is_empty() {
+        return offset.to_string();
+    }
+    match last_iana_segment(zone) {
+        Some(city) if !city.is_empty() && !name.contains(city.as_str()) => {
+            format!("{offset} {name} - {city}")
+        }
+        _ => format!("{offset} {name}"),
+    }
+}
+
+fn month_abbreviation(month: u32) -> &'static str {
+    MONTH_ABBREVIATIONS
+        .get(month.saturating_sub(1) as usize)
+        .copied()
+        .unwrap_or("Jan")
+}
+
+fn date_example(format: &str, month: u32, day: u32, year: u32) -> String {
+    let name = month_abbreviation(month);
+    match format {
+        "DAY_FIRST" => format!("{day} {name}, {year}"),
+        "YEAR_FIRST" => format!("{year} {name} {day}"),
+        _ => format!("{name} {day}, {year}"),
+    }
+}
+
+fn time_example(hour: u32, minute: u32, hour12: bool) -> String {
+    if !hour12 {
+        return format!("{hour:02}:{minute:02}");
+    }
+    let suffix = if hour < 12 { "AM" } else { "PM" };
+    let display = match hour % 12 {
+        0 => 12,
+        value => value,
+    };
+    format!("{display}:{minute:02} {suffix}")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NumberFormatKind {
+    CommasAndDot,
+    SpacesAndComma,
+    DotsAndComma,
+    ApostropheAndDot,
+}
+
+impl NumberFormatKind {
+    fn from_separators(group: &str, decimal: &str) -> Self {
+        if group == "." && decimal == "," {
+            Self::DotsAndComma
+        } else if SPACE_SEPARATORS.contains(&group) && decimal == "," {
+            Self::SpacesAndComma
+        } else if APOSTROPHE_SEPARATORS.contains(&group) && decimal == "." {
+            Self::ApostropheAndDot
+        } else {
+            Self::CommasAndDot
+        }
+    }
+
+    fn from_wire(value: &str) -> Option<Self> {
+        match value {
+            "COMMAS_AND_DOT" => Some(Self::CommasAndDot),
+            "SPACES_AND_COMMA" => Some(Self::SpacesAndComma),
+            "DOTS_AND_COMMA" => Some(Self::DotsAndComma),
+            "APOSTROPHE_AND_DOT" => Some(Self::ApostropheAndDot),
+            _ => None,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::CommasAndDot => "Commas and dot",
+            Self::SpacesAndComma => "Spaces and comma",
+            Self::DotsAndComma => "Dots and comma",
+            Self::ApostropheAndDot => "Apostrophe and dot",
+        }
+    }
+
+    fn separators(self) -> (&'static str, &'static str) {
+        match self {
+            Self::CommasAndDot => (",", "."),
+            Self::SpacesAndComma => (" ", ","),
+            Self::DotsAndComma => (".", ","),
+            Self::ApostropheAndDot => ("'", "."),
+        }
+    }
+
+    fn example(self) -> String {
+        let (group, decimal) = self.separators();
+        format!("1{group}234{decimal}56")
+    }
+}
+
+fn calendar_day_name(first_day: u32) -> &'static str {
+    match first_day {
+        1 => "Monday",
+        6 => "Saturday",
+        _ => "Sunday",
+    }
+}
+
+fn calendar_wire_day(value: &str) -> Option<&'static str> {
+    match value {
+        "SUNDAY" => Some("Sunday"),
+        "MONDAY" => Some("Monday"),
+        "SATURDAY" => Some("Saturday"),
+        _ => None,
+    }
+}
+
+fn ui_scale_option(value: &str) -> (&'static str, &'static str) {
+    match value {
+        "Smaller" => ("Smaller", "90%"),
+        "Large" => ("Large", "110%"),
+        "Larger" => ("Larger", "120%"),
+        _ => ("Default", "100%"),
+    }
+}
+
+#[derive(Clone, Default)]
+struct ZoneSnapshot {
+    offset: String,
+    name: String,
+    month: u32,
+    day: u32,
+    year: u32,
+    hour: u32,
+    minute: u32,
+}
+
+impl ZoneSnapshot {
+    fn label(&self, zone: &str) -> String {
+        zone_option_label(&self.offset, &self.name, zone)
+    }
+}
+
+#[derive(Clone)]
+struct SystemPreferences {
+    zone: String,
+    snapshot: ZoneSnapshot,
+    hour12: bool,
+    date_format: &'static str,
+    number_format: NumberFormatKind,
+    calendar_start_day: &'static str,
+}
+
+fn time_zone_text(stored: &str, preview: &SystemPreferences) -> String {
+    let label = preview.snapshot.label(&preview.zone);
+    if is_system_setting(stored) {
+        join_option(SYSTEM_SETTINGS_LABEL, &label)
+    } else {
+        label
+    }
+}
+
+fn date_format_text(stored: &str, preview: &SystemPreferences) -> String {
+    let example = date_example(
+        if is_system_setting(stored) {
+            preview.date_format
+        } else {
+            stored
+        },
+        preview.snapshot.month,
+        preview.snapshot.day,
+        preview.snapshot.year,
+    );
+    if is_system_setting(stored) {
+        join_option(SYSTEM_SETTINGS_LABEL, &example)
+    } else {
+        example
+    }
+}
+
+fn time_format_text(stored: &str, preview: &SystemPreferences) -> String {
+    let hour12 = match stored {
+        "HOUR_12" => true,
+        "HOUR_24" => false,
+        _ => preview.hour12,
+    };
+    let example = time_example(preview.snapshot.hour, preview.snapshot.minute, hour12);
+    match stored {
+        "HOUR_12" => join_option("12h", &example),
+        "HOUR_24" => join_option("24h", &example),
+        _ => join_option(SYSTEM_SETTINGS_LABEL, &example),
+    }
+}
+
+fn number_format_text(stored: &str, preview: &SystemPreferences) -> String {
+    match NumberFormatKind::from_wire(stored) {
+        Some(kind) => join_option(kind.label(), &kind.example()),
+        None => join_option(SYSTEM_SETTINGS_LABEL, &preview.number_format.example()),
+    }
+}
+
+fn calendar_start_day_text(stored: &str, preview: &SystemPreferences) -> String {
+    match calendar_wire_day(stored) {
+        Some(day) => day.to_string(),
+        None => join_option(SYSTEM_SETTINGS_LABEL, preview.calendar_start_day),
+    }
+}
+
+fn browser_locale() -> String {
+    js_sys::Reflect::get(&js_sys::global(), &JsValue::from_str("navigator"))
+        .ok()
+        .and_then(|navigator| {
+            js_sys::Reflect::get(&navigator, &JsValue::from_str("language"))
+                .ok()
+                .and_then(|value| value.as_string())
+        })
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| INTL_LOCALE.to_string())
+}
+
+fn language_text(stored: &str) -> String {
+    let code = if stored.is_empty() {
+        "en".to_string()
+    } else {
+        stored.replace('_', "-")
+    };
+    let locale = JsValue::from_str(&code);
+    let display_names = construct(
+        "Intl",
+        "DisplayNames",
+        &[
+            js_sys::Array::of(std::slice::from_ref(&locale)).into(),
+            js_options(&[("type", JsValue::from_str("language"))]),
+        ],
+    );
+    let label = display_names
+        .as_ref()
+        .and_then(|formatter| {
+            let method = js_sys::Reflect::get(formatter, &JsValue::from_str("of"))
+                .ok()?
+                .dyn_into::<js_sys::Function>()
+                .ok()?;
+            method
+                .call1(formatter, &locale)
+                .ok()?
+                .as_string()
+                .filter(|value| !value.is_empty())
+        })
+        .unwrap_or_else(|| code.clone());
+    let mut characters = label.chars();
+    let capitalized: String = match characters.next() {
+        Some(first) => first.to_uppercase().chain(characters).collect(),
+        None => String::new(),
+    };
+    if capitalized.is_empty() {
+        label
+    } else {
+        capitalized
+    }
+}
+
+fn js_constructor(namespace: &str, name: &str) -> Option<js_sys::Function> {
+    let namespace = js_sys::Reflect::get(&js_sys::global(), &JsValue::from_str(namespace)).ok()?;
+    js_sys::Reflect::get(&namespace, &JsValue::from_str(name))
+        .ok()?
+        .dyn_into::<js_sys::Function>()
+        .ok()
+}
+
+fn js_options(pairs: &[(&str, JsValue)]) -> JsValue {
+    let object = js_sys::Object::new();
+    for (key, value) in pairs {
+        let _ = js_sys::Reflect::set(&object, &JsValue::from_str(key), value);
+    }
+    object.into()
+}
+
+fn construct(namespace: &str, name: &str, args: &[JsValue]) -> Option<js_sys::Object> {
+    let constructor = js_constructor(namespace, name)?;
+    let argv = js_sys::Array::new();
+    for arg in args {
+        argv.push(arg);
+    }
+    js_sys::Reflect::construct(&constructor, &argv)
+        .ok()?
+        .dyn_into::<js_sys::Object>()
+        .ok()
+}
+
+fn call_method(target: &js_sys::Object, name: &str, argument: Option<JsValue>) -> Option<JsValue> {
+    let function = js_sys::Reflect::get(target, &JsValue::from_str(name))
+        .ok()?
+        .dyn_into::<js_sys::Function>()
+        .ok()?;
+    match argument {
+        Some(argument) => function.call1(target, &argument).ok(),
+        None => function.call0(target).ok(),
+    }
+}
+
+fn part_text(parts: &js_sys::Array, kind: &str) -> Option<String> {
+    for part in parts.iter() {
+        let part_type = js_sys::Reflect::get(&part, &JsValue::from_str("type"))
+            .ok()?
+            .as_string()?;
+        if part_type == kind {
+            return js_sys::Reflect::get(&part, &JsValue::from_str("value"))
+                .ok()?
+                .as_string();
+        }
+    }
+    None
+}
+
+fn part_types(parts: &js_sys::Array) -> Vec<String> {
+    parts
+        .iter()
+        .filter_map(|part| {
+            js_sys::Reflect::get(&part, &JsValue::from_str("type"))
+                .ok()?
+                .as_string()
+        })
+        .collect()
+}
+
+fn timestamp_parts(zone: &str, name: Option<&str>) -> Option<js_sys::Array> {
+    let instant = js_sys::Date::new(&JsValue::from(PREVIEW_INSTANT_MS));
+    let options = [
+        ("year", JsValue::from_str("numeric")),
+        ("month", JsValue::from_str("numeric")),
+        ("day", JsValue::from_str("numeric")),
+        ("hour", JsValue::from_str("2-digit")),
+        ("minute", JsValue::from_str("2-digit")),
+        ("hourCycle", JsValue::from_str("h23")),
+        ("timeZone", JsValue::from_str(zone)),
+        (
+            "timeZoneName",
+            JsValue::from_str(name.unwrap_or("longOffset")),
+        ),
+    ];
+    let formatter = construct(
+        "Intl",
+        "DateTimeFormat",
+        &[JsValue::from_str(INTL_LOCALE), js_options(&options)],
+    )?;
+    let parts = call_method(&formatter, "formatToParts", Some(instant.into()))?;
+    parts.dyn_into::<js_sys::Array>().ok()
+}
+
+fn numeric_part(parts: &js_sys::Array, kind: &str) -> u32 {
+    part_text(parts, kind)
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or_default()
+}
+
+fn snapshot_zone(zone: &str) -> ZoneSnapshot {
+    let mut snapshot = ZoneSnapshot::default();
+    let Some(parts) = timestamp_parts(zone, None) else {
+        return snapshot;
+    };
+    snapshot.month = numeric_part(&parts, "month");
+    snapshot.day = numeric_part(&parts, "day");
+    snapshot.year = numeric_part(&parts, "year");
+    snapshot.hour = numeric_part(&parts, "hour") % 24;
+    snapshot.minute = numeric_part(&parts, "minute");
+    snapshot.offset = gmt_offset_label(&part_text(&parts, "timeZoneName").unwrap_or_default());
+    if let Some(named) = timestamp_parts(zone, Some("long")) {
+        snapshot.name = part_text(&named, "timeZoneName").unwrap_or_default();
+    }
+    snapshot
+}
+
+fn detected_zone() -> String {
+    construct("Intl", "DateTimeFormat", &[])
+        .as_ref()
+        .and_then(|formatter| call_method(formatter, "resolvedOptions", None))
+        .and_then(|options| js_sys::Reflect::get(&options, &JsValue::from_str("timeZone")).ok())
+        .and_then(|value| value.as_string())
+        .unwrap_or_else(|| "UTC".to_string())
+}
+
+fn detect_hour12() -> bool {
+    construct(
+        "Intl",
+        "DateTimeFormat",
+        &[
+            JsValue::from_str(&browser_locale()),
+            js_options(&[("hour", JsValue::from_str("numeric"))]),
+        ],
+    )
+    .as_ref()
+    .and_then(|formatter| call_method(formatter, "resolvedOptions", None))
+    .and_then(|options| js_sys::Reflect::get(&options, &JsValue::from_str("hour12")).ok())
+    .and_then(|value| value.as_bool())
+    .unwrap_or(false)
+}
+
+fn detect_date_format() -> &'static str {
+    let formatter = construct(
+        "Intl",
+        "DateTimeFormat",
+        &[JsValue::from_str(&browser_locale())],
+    );
+    let parts = formatter
+        .as_ref()
+        .and_then(|formatter| {
+            call_method(
+                formatter,
+                "formatToParts",
+                Some(js_sys::Date::new(&JsValue::from(PREVIEW_INSTANT_MS)).into()),
+            )
+        })
+        .and_then(|parts| parts.dyn_into::<js_sys::Array>().ok());
+    let order = parts.map(|parts| part_types(&parts)).unwrap_or_default();
+    for kind in order.iter().map(String::as_str) {
+        match kind {
+            "year" => return "YEAR_FIRST",
+            "month" => return "MONTH_FIRST",
+            "day" => return "DAY_FIRST",
+            _ => {}
+        }
+    }
+    "MONTH_FIRST"
+}
+
+fn detect_number_format() -> NumberFormatKind {
+    let formatter = construct(
+        "Intl",
+        "NumberFormat",
+        &[
+            JsValue::from_str(&browser_locale()),
+            js_options(&[
+                ("minimumFractionDigits", JsValue::from(2)),
+                ("maximumFractionDigits", JsValue::from(2)),
+            ]),
+        ],
+    );
+    let parts = formatter
+        .as_ref()
+        .and_then(|formatter| {
+            call_method(formatter, "formatToParts", Some(JsValue::from(1234567.89)))
+        })
+        .and_then(|parts| parts.dyn_into::<js_sys::Array>().ok());
+    match parts {
+        Some(parts) => NumberFormatKind::from_separators(
+            &part_text(&parts, "group").unwrap_or_default(),
+            &part_text(&parts, "decimal").unwrap_or_default(),
+        ),
+        None => NumberFormatKind::CommasAndDot,
+    }
+}
+
+fn detect_calendar_start_day() -> &'static str {
+    let locale = construct("Intl", "Locale", &[JsValue::from_str(&browser_locale())]);
+    locale
+        .as_ref()
+        .and_then(|locale| js_sys::Reflect::get(locale, &JsValue::from_str("weekInfo")).ok())
+        .and_then(|week| js_sys::Reflect::get(&week, &JsValue::from_str("firstDay")).ok())
+        .and_then(|first_day| first_day.as_f64())
+        .map(|first_day| calendar_day_name(first_day as u32))
+        .unwrap_or("Sunday")
+}
+
+fn detect_system_preferences() -> SystemPreferences {
+    let zone = detected_zone();
+    let snapshot = snapshot_zone(&zone);
+    SystemPreferences {
+        hour12: detect_hour12(),
+        date_format: detect_date_format(),
+        number_format: detect_number_format(),
+        calendar_start_day: detect_calendar_start_day(),
+        zone,
+        snapshot,
+    }
+}
+
+fn effective_preferences(user: RwSignal<Option<Value>>) -> SystemPreferences {
+    let mut preview = detect_system_preferences();
+    let stored_zone = setting_text(user, "timeZone");
+    if !is_system_setting(&stored_zone) && stored_zone != preview.zone {
+        preview.snapshot = snapshot_zone(&stored_zone);
+        preview.zone = stored_zone;
+    }
+    preview
+}
+
+fn setting_text(user: RwSignal<Option<Value>>, key: &str) -> String {
+    user.get()
+        .map(|value| profile_field(&value, key))
+        .unwrap_or_default()
+}
+
 #[component]
-fn ExperienceSettings() -> impl IntoView {
-    let theme = expect_context::<RwSignal<Scheme>>();
+fn ExperienceField(label: &'static str, value: String) -> impl IntoView {
     view! {
-        <p class="settings-section-description">"Choose how Nudge appears on this device."</p>
-        <label class="record-field-editor">
-            "Theme"
-            <select
-                class="t-input"
-                aria-label="Theme"
-                on:change=move |event| {
-                    let value = event
-                        .target()
-                        .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
-                        .map(|select| select.value())
-                        .unwrap_or_default();
-                    let next = if value == "dark" { Scheme::Dark } else { Scheme::Light };
-                    theme.set(next);
-                    write_storage(THEME_STORAGE_KEY, next.as_str());
-                }
-            >
-                <option value="light" selected=move || theme.get() == Scheme::Light>"Light"</option>
-                <option value="dark" selected=move || theme.get() == Scheme::Dark>"Dark"</option>
-            </select>
+        <div class="experience-field">
+            <span class="experience-field-label">{label}</span>
+            <div class="experience-field-trigger">
+                <div class="experience-field-value">{value}</div>
+                <div class="experience-field-icon">
+                    <Icon name="chevron-down" size=16 />
+                </div>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn AppearanceChoice(
+    mode: AppearanceMode,
+    appearance: RwSignal<AppearanceMode>,
+    on_select: Callback<AppearanceMode>,
+) -> impl IntoView {
+    view! {
+        <label class="appearance-choice">
+            <div class="appearance-tile">
+                <div class="appearance-preview" aria-hidden="true">
+                    {appearance_segments(mode)
+                        .iter()
+                        .map(|segment| view! {
+                            <div class=format!("appearance-segment appearance-segment-{segment}")>
+                                <div class="appearance-content">"Aa"</div>
+                            </div>
+                        })
+                        .collect_view()}
+                </div>
+                <div
+                    class="appearance-check"
+                    data-checked=move || (appearance.get() == mode).to_string()
+                >
+                    <Icon name="check" size=14 />
+                </div>
+            </div>
+            <input
+                class="appearance-radio"
+                type="radio"
+                name="appearance"
+                value=mode.value()
+                checked=move || appearance.get() == mode
+                on:click=move |_| on_select.run(mode)
+            />
+            <span class="appearance-caption">{mode.label()}</span>
         </label>
+    }
+}
+
+#[component]
+fn EnterpriseChoice() -> impl IntoView {
+    view! {
+        <label class="appearance-choice appearance-choice-disabled">
+            <div class="appearance-tile">
+                <div class="appearance-preview" aria-hidden="true">
+                    <div class="appearance-segment appearance-segment-brand">
+                        <div class="appearance-content">"Aa"</div>
+                    </div>
+                </div>
+                <span class="appearance-badge">{SALESFARCE_BADGE}</span>
+            </div>
+            <input
+                class="appearance-radio"
+                type="radio"
+                name="appearance"
+                value=SALESFARCE_VALUE
+                disabled=true
+            />
+            <span class="appearance-caption">{SALESFARCE_VALUE}</span>
+        </label>
+    }
+}
+
+#[component]
+fn RecordOpenRow(
+    value: &'static str,
+    title: &'static str,
+    description: &'static str,
+    preview: &'static str,
+    selected: bool,
+) -> impl IntoView {
+    let side_panel = preview == "side";
+    view! {
+        <label class="record-open-row">
+            <label class="record-open-header">
+                <div class="record-open-media">
+                    <div class="record-open-canvas">
+                        {side_panel.then(|| view! {
+                            <div class="record-open-side">
+                                <div class="record-open-content"></div>
+                                <div class="record-open-strip"></div>
+                            </div>
+                        })}
+                        {(!side_panel).then(|| view! {
+                            <div class="record-open-fill">
+                                <Icon name="arrows-diagonal" size=14 />
+                            </div>
+                        })}
+                    </div>
+                </div>
+                <div class="record-open-text">
+                    <div class="record-open-title">{title}</div>
+                    <div class="record-open-description">{description}</div>
+                </div>
+                <span class="record-open-control">
+                    <span class="record-open-radio" data-checked=selected.to_string()>
+                        <span class="record-open-dot"></span>
+                    </span>
+                    <input
+                        type="radio"
+                        name="open-record-in-preference"
+                        value=value
+                        checked=selected
+                    />
+                </span>
+            </label>
+        </label>
+    }
+}
+
+#[component]
+fn InterfaceFields(user: RwSignal<Option<Value>>) -> impl IntoView {
+    view! {
+        <div class="experience-fields">
+            {move || {
+                let language = language_text(&setting_text(user, "locale"));
+                let (scale_label, scale_percent) = ui_scale_option(&setting_text(user, "uiScale"));
+                view! {
+                    <>
+                        <ExperienceField label="Language" value=language />
+                        <ExperienceField label="Scale" value=join_option(scale_label, scale_percent) />
+                    </>
+                }
+            }}
+        </div>
+    }
+}
+
+#[component]
+fn NavigationFields(user: RwSignal<Option<Value>>) -> impl IntoView {
+    view! {
+        <div class="record-open-card">
+            {move || {
+                let stored = setting_text(user, "openRecordIn");
+                RECORD_OPEN_TARGETS
+                    .iter()
+                    .map(|(value, title, description, preview)| {
+                        let (value, title, description, preview) = (*value, *title, *description, *preview);
+                        let selected = stored == value;
+                        view! {
+                            <RecordOpenRow
+                                value=value
+                                title=title
+                                description=description
+                                preview=preview
+                                selected=selected
+                            />
+                        }
+                    })
+                    .collect_view()
+            }}
+        </div>
+    }
+}
+
+#[component]
+fn FormatFields(user: RwSignal<Option<Value>>) -> impl IntoView {
+    view! {
+        <div class="experience-fields">
+            {move || {
+                let preview = effective_preferences(user);
+                let rows = [
+                    ("Time zone", time_zone_text(&setting_text(user, "timeZone"), &preview)),
+                    ("Date format", date_format_text(&setting_text(user, "dateFormat"), &preview)),
+                    ("Time format", time_format_text(&setting_text(user, "timeFormat"), &preview)),
+                    ("Number format", number_format_text(&setting_text(user, "numberFormat"), &preview)),
+                    ("Calendar start day", calendar_start_day_text(&setting_text(user, "calendarStartDay"), &preview)),
+                ];
+                rows.into_iter()
+                    .map(|(label, value)| view! { <ExperienceField label=label value=value /> })
+                    .collect_view()
+            }}
+        </div>
+    }
+}
+
+#[component]
+fn ExperienceSettings(user: RwSignal<Option<Value>>) -> impl IntoView {
+    let theme = expect_context::<RwSignal<Scheme>>();
+    let appearance = RwSignal::new(resolve_appearance_mode(
+        read_storage(THEME_STORAGE_KEY).as_deref(),
+    ));
+    let apply_mode = Callback::new(move |mode: AppearanceMode| {
+        appearance.set(mode);
+        match mode.storage_value() {
+            Some(value) => write_storage(THEME_STORAGE_KEY, value),
+            None => remove_storage(THEME_STORAGE_KEY),
+        }
+        let dark = mode == AppearanceMode::Dark
+            || (mode == AppearanceMode::System && system_prefers_dark());
+        theme.set(if dark { Scheme::Dark } else { Scheme::Light });
+    });
+    view! {
+        <ProfileSection title="Appearance">
+            <div class="appearance-choices" role="radiogroup" aria-label="Appearance">
+                {APPEARANCE_MODES
+                    .iter()
+                    .map(|mode| {
+                        view! {
+                            <AppearanceChoice
+                                mode=*mode
+                                appearance=appearance
+                                on_select=apply_mode
+                            />
+                        }
+                    })
+                    .collect_view()}
+                <EnterpriseChoice />
+            </div>
+        </ProfileSection>
+        <ProfileSection
+            title="Interface"
+            description="Select your language and adjust the size of the interface"
+        >
+            <InterfaceFields user=user />
+        </ProfileSection>
+        <ProfileSection
+            title="Navigation"
+            description="Choose where records open by default. Some objects may use a workspace setting"
+        >
+            <NavigationFields user=user />
+        </ProfileSection>
+        <ProfileSection
+            title="Formats"
+            description="Configure date, time, number, timezone, and calendar start day"
+        >
+            <FormatFields user=user />
+        </ProfileSection>
     }
 }
 
@@ -1033,5 +1871,198 @@ mod tests {
             resolve_settings_section("", Some(&permissions(&["PROFILE_INFORMATION"])), &config),
             SettingsSection::Profile
         );
+    }
+
+    #[test]
+    fn appearance_modes_map_storage_values_and_preview_segments() {
+        assert_eq!(resolve_appearance_mode(Some("dark")), AppearanceMode::Dark);
+        assert_eq!(
+            resolve_appearance_mode(Some("light")),
+            AppearanceMode::Light
+        );
+        assert_eq!(resolve_appearance_mode(None), AppearanceMode::System);
+        assert_eq!(
+            resolve_appearance_mode(Some("System")),
+            AppearanceMode::System
+        );
+        assert_eq!(AppearanceMode::Light.storage_value(), Some("light"));
+        assert_eq!(AppearanceMode::Dark.storage_value(), Some("dark"));
+        assert_eq!(AppearanceMode::System.storage_value(), None);
+        assert_eq!(AppearanceMode::System.value(), "System");
+        assert_eq!(AppearanceMode::System.label(), "System settings");
+        assert_eq!(
+            appearance_segments(AppearanceMode::System),
+            ["light", "dark"]
+        );
+        assert_eq!(appearance_segments(AppearanceMode::Light), ["light"]);
+        assert_eq!(
+            APPEARANCE_MODES.map(|mode| mode.label()),
+            ["Light", "Dark", "System settings"]
+        );
+    }
+
+    #[test]
+    fn salesfarce_is_only_the_enterprise_card() {
+        assert_eq!(SALESFARCE_VALUE, "Salesfarce");
+        assert_eq!(SALESFARCE_BADGE, "Enterprise only");
+        assert_eq!(APPEARANCE_MODES.len(), 3);
+        assert!(!APPEARANCE_MODES
+            .iter()
+            .any(|mode| mode.value() == SALESFARCE_VALUE));
+    }
+
+    #[test]
+    fn option_text_joins_the_contextual_example_with_a_middle_dot() {
+        assert_eq!(join_option("Default", "100%"), "Default · 100%");
+        assert_eq!(join_option("English", ""), "English");
+        assert_eq!(ui_scale_option("Default"), ("Default", "100%"));
+        assert_eq!(ui_scale_option("Larger"), ("Larger", "120%"));
+        assert_eq!(ui_scale_option(""), ("Default", "100%"));
+        assert_eq!(
+            RECORD_OPEN_TARGETS
+                .iter()
+                .map(|(value, title, description, _)| (*value, *title, *description))
+                .collect::<Vec<_>>(),
+            vec![
+                (
+                    "SIDE_PANEL",
+                    "Side panel",
+                    "Open records alongside the current page"
+                ),
+                (
+                    "RECORD_PAGE",
+                    "Full page",
+                    "Open records on a dedicated page"
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn zone_labels_follow_the_reference_shape() {
+        assert_eq!(gmt_offset_label("GMT+07:00"), "(GMT+07:00)");
+        assert_eq!(gmt_offset_label("GMT+7"), "(GMT+07:00)");
+        assert_eq!(gmt_offset_label("GMT-09:30"), "(GMT-09:30)");
+        assert_eq!(gmt_offset_label("GMT"), "(GMT+00:00)");
+        assert_eq!(
+            last_iana_segment("Asia/Ho_Chi_Minh"),
+            Some("Ho Chi Minh".to_string())
+        );
+        assert_eq!(last_iana_segment("UTC"), None);
+        assert_eq!(
+            zone_option_label("(GMT+07:00)", "Indochina Time", "Asia/Saigon"),
+            "(GMT+07:00) Indochina Time - Saigon"
+        );
+        assert_eq!(
+            zone_option_label("(GMT+00:00)", "Coordinated Universal Time", "Etc/UTC"),
+            "(GMT+00:00) Coordinated Universal Time - UTC"
+        );
+        assert_eq!(
+            zone_option_label("(GMT+00:00)", "Coordinated Universal Time", "UTC"),
+            "(GMT+00:00) Coordinated Universal Time"
+        );
+        assert_eq!(
+            zone_option_label("(GMT+09:00)", "", "Asia/Tokyo"),
+            "(GMT+09:00)"
+        );
+    }
+
+    #[test]
+    fn previews_render_the_reference_instant_in_the_detected_formats() {
+        assert_eq!(date_example("MONTH_FIRST", 3, 12, 2024), "Mar 12, 2024");
+        assert_eq!(date_example("DAY_FIRST", 3, 12, 2024), "12 Mar, 2024");
+        assert_eq!(date_example("YEAR_FIRST", 3, 12, 2024), "2024 Mar 12");
+        assert_eq!(date_example("MONTH_FIRST", 13, 1, 2024), "Jan 1, 2024");
+        assert_eq!(time_example(16, 30, false), "16:30");
+        assert_eq!(time_example(16, 30, true), "4:30 PM");
+        assert_eq!(time_example(0, 5, true), "12:05 AM");
+        assert_eq!(time_example(12, 0, true), "12:00 PM");
+        assert_eq!(NumberFormatKind::CommasAndDot.example(), "1,234.56");
+        assert_eq!(NumberFormatKind::DotsAndComma.example(), "1.234,56");
+        assert_eq!(
+            NumberFormatKind::from_separators("\u{202F}", ","),
+            NumberFormatKind::SpacesAndComma
+        );
+        assert_eq!(
+            NumberFormatKind::from_separators("\u{2019}", "."),
+            NumberFormatKind::ApostropheAndDot
+        );
+        assert_eq!(
+            NumberFormatKind::from_separators(" ", "."),
+            NumberFormatKind::CommasAndDot
+        );
+        assert_eq!(
+            NumberFormatKind::from_wire("SPACES_AND_COMMA"),
+            Some(NumberFormatKind::SpacesAndComma)
+        );
+        assert_eq!(
+            NumberFormatKind::from_wire("COMMAS_AND_DOT"),
+            Some(NumberFormatKind::CommasAndDot)
+        );
+        assert_eq!(
+            NumberFormatKind::from_wire("APOSTROPHE_AND_DOT"),
+            Some(NumberFormatKind::ApostropheAndDot)
+        );
+        assert_eq!(NumberFormatKind::from_wire("SYSTEM"), None);
+        assert_eq!(calendar_day_name(7), "Sunday");
+        assert_eq!(calendar_day_name(1), "Monday");
+        assert_eq!(calendar_day_name(6), "Saturday");
+        assert_eq!(calendar_day_name(0), "Sunday");
+        assert_eq!(calendar_wire_day("MONDAY"), Some("Monday"));
+        assert_eq!(calendar_wire_day("SYSTEM"), None);
+        assert!(is_system_setting("system") && is_system_setting("SYSTEM"));
+        assert!(is_system_setting(""));
+        assert!(!is_system_setting("MONDAY"));
+    }
+
+    #[test]
+    fn formats_rows_prefix_the_preview_only_for_system_settings() {
+        let preview = SystemPreferences {
+            zone: "Asia/Saigon".to_string(),
+            snapshot: ZoneSnapshot {
+                offset: "(GMT+07:00)".to_string(),
+                name: "Indochina Time".to_string(),
+                month: 3,
+                day: 12,
+                year: 2024,
+                hour: 16,
+                minute: 30,
+            },
+            hour12: true,
+            date_format: "MONTH_FIRST",
+            number_format: NumberFormatKind::CommasAndDot,
+            calendar_start_day: "Sunday",
+        };
+        assert_eq!(
+            time_zone_text("system", &preview),
+            "System settings · (GMT+07:00) Indochina Time - Saigon"
+        );
+        assert_eq!(
+            time_zone_text("Asia/Saigon", &preview),
+            "(GMT+07:00) Indochina Time - Saigon"
+        );
+        assert_eq!(
+            date_format_text("SYSTEM", &preview),
+            "System settings · Mar 12, 2024"
+        );
+        assert_eq!(date_format_text("YEAR_FIRST", &preview), "2024 Mar 12");
+        assert_eq!(
+            time_format_text("SYSTEM", &preview),
+            "System settings · 4:30 PM"
+        );
+        assert_eq!(time_format_text("HOUR_24", &preview), "24h · 16:30");
+        assert_eq!(
+            number_format_text("SYSTEM", &preview),
+            "System settings · 1,234.56"
+        );
+        assert_eq!(
+            number_format_text("DOTS_AND_COMMA", &preview),
+            "Dots and comma · 1.234,56"
+        );
+        assert_eq!(
+            calendar_start_day_text("SYSTEM", &preview),
+            "System settings · Sunday"
+        );
+        assert_eq!(calendar_start_day_text("MONDAY", &preview), "Monday");
     }
 }
