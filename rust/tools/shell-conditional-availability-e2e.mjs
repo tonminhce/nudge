@@ -39,33 +39,60 @@ const HOOK = `(() => {
   if (window.__cmdWireHooked) return;
   window.__cmdWireHooked = true;
   window.__cmdWire = [];
+  window.__reqManifest = [];
   const record = (url, text) => {
     try {
-      if (!text || !text.includes('commandMenuItems')) return;
+      if (!text) return;
+      if (!/commandMenuItems|conditionalAvailabilityExpression|engineComponentKey/.test(text)) return;
       const json = JSON.parse(text);
-      const edges = (((json || {}).data || {}).commandMenuItems || {}).edges || [];
-      if (!edges.length && !text.includes('"commandMenuItems"')) return;
-      window.__cmdWire.push({
-        url: String(url || '').slice(0, 120),
-        count: edges.length,
-        nodes: edges.map((edge) => {
-          const node = (edge || {}).node || {};
-          return {
-            label: node.label ?? null,
-            engineComponentKey: node.engineComponentKey ?? null,
-            availabilityType: node.availabilityType ?? null,
-            conditionalAvailabilityExpression: node.conditionalAvailabilityExpression ?? null,
-            isActive: node.isActive ?? null,
-            isPinned: node.isPinned ?? null,
-            position: node.position ?? null,
-            hotKeys: node.hotKeys ?? null,
-            pageLayoutId: node.pageLayoutId ?? null,
-          };
-        }),
-      });
+      const found = [];
+      const walk = (node, path) => {
+        if (!node || typeof node !== 'object' || found.length) return;
+        if (Array.isArray(node.edges) && node.edges.length) {
+          const nodes = node.edges.map((edge) => (edge || {}).node).filter((n) => n && typeof n === 'object');
+          if (nodes.some((n) => 'conditionalAvailabilityExpression' in n || 'engineComponentKey' in n)) {
+            found.push({ path, nodes: nodes.map((node2) => ({
+              label: node2.label ?? null,
+              engineComponentKey: node2.engineComponentKey ?? null,
+              availabilityType: node2.availabilityType ?? null,
+              conditionalAvailabilityExpression: node2.conditionalAvailabilityExpression ?? null,
+              isActive: node2.isActive ?? null,
+              isPinned: node2.isPinned ?? null,
+              position: node2.position ?? null,
+              hotKeys: node2.hotKeys ?? null,
+              pageLayoutId: node2.pageLayoutId ?? null,
+            })) });
+            return;
+          }
+        }
+        for (const [key, value] of Object.entries(node)) walk(value, path ? path + '.' + key : key);
+      };
+      walk(json.data ?? json, '');
+      for (const hit of found) {
+        window.__cmdWire.push({ url: String(url || '').slice(0, 120), root: hit.path, count: hit.nodes.length, nodes: hit.nodes });
+      }
     } catch (error) {
       window.__cmdWireError = String((error && error.message) || error);
     }
+  };
+  const firstText = (body) => {
+    if (!body) return '';
+    if (typeof body === 'string') return body.slice(0, 400);
+    try { return JSON.stringify(body).slice(0, 400); } catch { return String(body).slice(0, 400); }
+  };
+  const note = (url, body, text) => {
+    try {
+      const request = firstText(body);
+      const mentions = /commandmenu/i.test(request) || /commandmenu/i.test(String(text || '').slice(0, 4000));
+      window.__reqManifest.push({
+        url: String(url || '').slice(0, 110),
+        operation: ((request.match(/"operationName"\s*:\s*"([^"]+)"/) || [])[1]) ?? null,
+        fields: request.match(/[a-zA-Z]*[cC]ommand[a-zA-Z]*/g)?.slice(0, 4) ?? [],
+        mentionsCommandMenu: mentions,
+        responseLength: String(text || '').length,
+      });
+      if (window.__reqManifest.length > 120) window.__reqManifest.shift();
+    } catch {}
   };
   const fetchOriginal = window.fetch;
   window.fetch = async (...callArgs) => {
@@ -73,7 +100,8 @@ const HOOK = `(() => {
     try {
       const first = callArgs[0];
       const url = typeof first === 'string' ? first : (first && first.url) || String(first);
-      response.clone().text().then((text) => record(url, text)).catch(() => {});
+      const body = (callArgs[1] || {}).body;
+      response.clone().text().then((text) => { note(url, body, text); record(url, text); }).catch(() => {});
     } catch {}
     return response;
   };
@@ -83,9 +111,9 @@ const HOOK = `(() => {
     this.__url = String(url || '');
     return openOriginal.apply(this, arguments);
   };
-  XMLHttpRequest.prototype.send = function send() {
+  XMLHttpRequest.prototype.send = function send(body) {
     this.addEventListener('load', () => {
-      try { record(this.__url, this.responseText); } catch {}
+      try { note(this.__url, body, this.responseText); record(this.__url, this.responseText); } catch {}
     });
     return sendOriginal.apply(this, arguments);
   };
@@ -106,7 +134,8 @@ const rowsExpr = (panelSel) => `(() => {
   return { found: true, labels: labels.slice(0, 60), panelText: text(panel).slice(0, 400) };
 })();`;
 
-const wireExpr = `JSON.stringify({ hooked: Boolean(window.__cmdWireHooked), calls: (window.__cmdWire || []).map((call) => ({ url: call.url, count: call.count })), error: window.__cmdWireError ?? null, nodes: (((window.__cmdWire || [])[0] || {}).nodes || []) })`;
+const biggestNodes = `(window.__cmdWire || []).reduce((acc, call) => ((call.nodes || []).length > acc.length ? call.nodes : acc), [])`;
+const wireExpr = `JSON.stringify({ hooked: Boolean(window.__cmdWireHooked), calls: (window.__cmdWire || []).map((call) => ({ url: call.url, root: call.root ?? 'commandMenuItems', count: call.count })), error: window.__cmdWireError ?? null, nodes: ${biggestNodes}, commandRequests: (window.__reqManifest || []).filter((call) => call.mentionsCommandMenu).slice(-20), recentRequests: (window.__reqManifest || []).slice(-45).map((call) => call.url + (call.operation ? '#' + call.operation : '')) })`;
 
 async function openMenu(session, config) {
   const existing = await session.evaluate(rowsExpr(config.panel));
@@ -118,6 +147,28 @@ async function openMenu(session, config) {
 }
 
 const closeMenu = (session) => pressKey(session, 'Escape', 'Escape', 27, 0);
+
+const selectionStateExpr = `(() => {
+  const boxes = [...document.querySelectorAll('input[type="checkbox"]')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; });
+  const text = (el) => (el.textContent || '').replace(/\\s+/g, ' ').trim();
+  const marks = [...document.querySelectorAll('[data-selected="true"],[aria-selected="true"]')].length;
+  const counter = [...document.querySelectorAll('div,span,p')].map(text).filter((t) => /^[0-9]+ (record|records|selected)/.test(t)).slice(0, 3);
+  return { boxes: boxes.length, checked: boxes.filter((el) => el.checked).length, ariaSelectedNodes: marks, counterText: counter };
+})();`;
+
+const norm = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+function verdictFrom(gatedNodes, renderedLabels) {
+  const renderedNorm = renderedLabels.map(norm);
+  return gatedNodes.map((node) => ({
+    label: node.label,
+    engine: node.engineComponentKey,
+    availabilityType: node.availabilityType,
+    isActive: node.isActive,
+    expression: String(node.conditionalAvailabilityExpression).slice(0, 160),
+    inDefaultMenu: renderedNorm.some((row) => row.includes(norm(node.label)) && norm(node.label).length > 2),
+  }));
+}
 
 async function run(side, config) {
   const session = await openSession({ width: WIDTH, height: HEIGHT, port: Number(args.cdp ?? 9333) + (side === 'port' ? 1 : 0) });
@@ -137,25 +188,16 @@ async function run(side, config) {
 
   const menu = await openMenu(session, config);
   const rendered = menu.labels ?? [];
-  const norm = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const renderedNorm = rendered.map(norm);
-  const verdict = gated.map((node) => ({
-    label: node.label,
-    engine: node.engineComponentKey,
-    availabilityType: node.availabilityType,
-    isActive: node.isActive,
-    expression: node.conditionalAvailabilityExpression.slice(0, 160),
-    inDefaultMenu: renderedNorm.some((row) => row.includes(norm(node.label)) && norm(node.label).length > 2),
-  }));
 
   await closeMenu(session);
   await settle(1200);
 
-  const selection = { attempted: false };
+  const selection = { attempted: false, before: JSON.parse(await session.evaluate(selectionStateExpr)) };
   const checkbox = await clickSelector(session, config.selectRow);
   if (checkbox !== null) {
     selection.attempted = true;
     await settle(1500);
+    selection.afterClick = JSON.parse(await session.evaluate(selectionStateExpr));
     const reopened = await openMenu(session, config);
     selection.renderedAfterSelect = reopened.labels ?? [];
     selection.newLabels = selection.renderedAfterSelect.filter((label) => !rendered.includes(label));
@@ -165,6 +207,9 @@ async function run(side, config) {
   }
 
   const wireAfterMenu = JSON.parse(await session.evaluate(wireExpr));
+  const nodes = wireAfterMenu.nodes;
+  const gatedAfter = nodes.filter((n) => n.conditionalAvailabilityExpression);
+  const verdictAfter = verdictFrom(gatedAfter, rendered);
   await mkdir(DIR, { recursive: true });
   const capture = {
     side,
@@ -175,17 +220,19 @@ async function run(side, config) {
       hooked: wire.hooked,
       calls: wireAfterMenu.calls,
       parseError: wireAfterMenu.error,
-      totalNodes: wireAfterMenu.nodes.length,
-      nodesWithoutExpression: wireAfterMenu.nodes.filter((n) => !n.conditionalAvailabilityExpression).length,
-      gatedCount: gated.length,
-      gatedActive: gated.filter((n) => n.isActive !== false).length,
+      commandMenuRequests: wireAfterMenu.commandRequests,
+      recentRequests: wireAfterMenu.recentRequests,
+      roots: [...new Set(nodes.map((n) => n.engineComponentKey))].sort(),
+      totalNodes: nodes.length,
+      nodesWithoutExpression: nodes.filter((n) => !n.conditionalAvailabilityExpression).length,
+      gatedCount: gatedAfter.length,
+      gatedActive: gatedAfter.filter((n) => n.isActive !== false).length,
       expressionRoots: expressionShapes,
-      gatedNodes: wireAfterMenu.nodes
-        .filter((n) => n.conditionalAvailabilityExpression)
+      gatedNodes: gatedAfter
         .map((n) => ({ label: n.label, engine: n.engineComponentKey, availabilityType: n.availabilityType, isActive: n.isActive, expression: n.conditionalAvailabilityExpression })),
     },
     menu: { found: menu.found, rowCount: rendered.length, labels: rendered.slice(0, 40), panelText: menu.panelText },
-    verdict,
+    verdict: verdictAfter,
     selection,
   };
   await writeFile(`${DIR}/${OUT}-${side}.json`, JSON.stringify(capture, null, 2));
@@ -208,6 +255,8 @@ const summary = Object.fromEntries(
       roots: Object.keys(c.wire.expressionRoots).sort().join(','),
       menuRows: c.menu.rowCount,
       gatedVisible: c.verdict.filter((v) => v.inDefaultMenu).map((v) => v.label),
+      commandMenuRequests: (c.wire.commandMenuRequests ?? []).map((call) => call.url),
+      selectionChecked: `${c.selection.before?.checked ?? '?'}->${c.selection.afterClick?.checked ?? '?'}`,
       selectionToggled: c.selection.newLabels?.length ?? 0,
       selectionDropped: c.selection.droppedLabels?.length ?? 0,
     },
