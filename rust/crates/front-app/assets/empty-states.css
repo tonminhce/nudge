@@ -18,6 +18,41 @@
   width: 132px;
 }
 
+.record-grid-empty-placeholder {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 100px;
+  position: relative;
+}
+
+.record-grid-empty-placeholder-bg {
+  max-height: 160px;
+  max-width: 160px;
+}
+
+.record-grid-empty-placeholder-moving {
+  max-height: 130px;
+  max-width: 130px;
+  position: absolute;
+  transform: translate(var(--parallax-x, 0), var(--parallax-y, 0));
+  transition: transform calc(var(--t-animation-duration-normal) * 1s) ease-out;
+  z-index: 2;
+}
+
+.record-grid-empty-placeholder-dark {
+  display: none;
+}
+
+html.dark .record-grid-empty-placeholder-dark {
+  display: block;
+}
+
+html.dark .record-grid-empty-placeholder-bg:not(.record-grid-empty-placeholder-dark),
+html.dark .record-grid-empty-placeholder-moving:not(.record-grid-empty-placeholder-dark) {
+  display: none;
+}
+
 .record-grid-empty-content {
   align-items: center;
   display: flex;

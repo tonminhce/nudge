@@ -42,9 +42,12 @@ use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
 use front_ui::icons::icon_def;
 use front_ui::icons::render_icon;
+use front_ui::icons::Icon;
 use front_ui::icons::IconBuildingSkyscraper;
 use front_ui::icons::IconChevronDown;
+use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
+use front_ui::icons::IconSettings;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
@@ -73,6 +76,13 @@ use crate::file_field::TrackedUpload;
 use crate::head::PageTitle;
 use crate::hotkeys::focus_adjacent_row;
 use crate::hotkeys::HotkeySpec;
+use crate::record_empty_state::is_soft_delete_rule;
+use crate::record_empty_state::resolve_grid_empty_state;
+use crate::record_empty_state::rules_have_soft_delete_filter;
+use crate::record_empty_state::view_has_soft_delete_filter;
+use crate::record_empty_state::AnimatedPlaceholder;
+use crate::record_empty_state::EmptyStateAction;
+use crate::record_empty_state::GridEmptyStateInput;
 use crate::record_field_editor::RecordFieldEditor;
 use crate::record_filters::build_record_filter;
 use crate::record_filters::combine_filters;
@@ -689,6 +699,7 @@ pub fn RecordIndexPage() -> impl IntoView {
     let total_count = RwSignal::new(0_i64);
     let loading = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
+    let load_failed = RwSignal::new(false);
     let search = RwSignal::new(String::new());
     let applied_search = RwSignal::new(String::new());
     let filter_rules = RwSignal::new(Vec::<FilterRule>::new());
@@ -788,6 +799,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         let sort = sort.get();
         loading.set(true);
         error.set(None);
+        load_failed.set(false);
         records.set(Vec::new());
         selected_records.set(Vec::new());
         selection_permission_generation.update(|generation| *generation += 1);
@@ -1022,6 +1034,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 }
                 Err(message) => {
                     error.set(Some(message));
+                    load_failed.set(true);
                     loading.set(false);
                 }
             }
@@ -2136,6 +2149,86 @@ pub fn RecordIndexPage() -> impl IntoView {
         });
     });
 
+    let go_to_settings = Callback::new(move |_: ()| {
+        navigate.with_value(|navigate| navigate("/settings/objects", Default::default()));
+    });
+    let remove_deleted_filter = Callback::new(move |_: ()| {
+        let object = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned());
+        filter_rules.update(|rules| {
+            if let Some(object) = &object {
+                rules.retain(|rule| !is_soft_delete_rule(object, rule));
+            }
+        });
+        applied_filters.update(|rules| {
+            if let Some(object) = &object {
+                rules.retain(|rule| !is_soft_delete_rule(object, rule));
+            }
+        });
+        revision.update(|revision| *revision += 1);
+    });
+    let add_record_from_empty_state = Callback::new(move |_: ()| {
+        open_create();
+    });
+    let grid_empty_state = move || {
+        let object = metadata
+            .get()
+            .and_then(|metadata| metadata.objects.first().cloned());
+        let view_metadata = metadata
+            .get()
+            .map(|metadata| metadata.view_metadata.clone())
+            .unwrap_or_default();
+        let view_id = selected_view_id.get();
+        let rules = applied_filters.get();
+        let permissions = access.permissions.get();
+        let (label_singular, label_plural, object_name_singular, is_remote, can_create) =
+            match &object {
+                Some(object) => {
+                    let permissions_loaded = auth.user.get().is_some();
+                    let can_create =
+                        !permissions_loaded || permissions.allows_create_object_records(&object.id);
+                    let label_singular = if object.label_singular.is_empty() {
+                        label_name()
+                    } else {
+                        object.label_singular.clone()
+                    };
+                    let label_plural = if object.label_plural.is_empty() {
+                        title()
+                    } else {
+                        object.label_plural.clone()
+                    };
+                    (
+                        label_singular,
+                        label_plural,
+                        object.name_singular.clone(),
+                        object.is_remote,
+                        can_create,
+                    )
+                }
+                None => (title(), title(), String::new(), false, true),
+            };
+        let can_add_record =
+            can_create && object.as_ref().is_some_and(|object| object.is_ui_creatable);
+        let is_soft_delete_active = object.as_ref().is_some_and(|object| {
+            view_has_soft_delete_filter(object, &view_metadata, view_id.as_deref())
+        }) || object
+            .as_ref()
+            .is_some_and(|object| rules_have_soft_delete_filter(object, &rules));
+        let has_applied_filters = applied_filter.get().is_some();
+        resolve_grid_empty_state(&GridEmptyStateInput {
+            load_failed: load_failed.get(),
+            can_create,
+            can_add_record,
+            is_remote,
+            is_soft_delete_active,
+            has_applied_filters,
+            object_name_singular,
+            label_singular,
+            label_plural,
+        })
+    };
+
     view! {
         <div class="record-index">
             {move || metadata.get().and_then(|metadata| metadata.objects.first().map(|object| {
@@ -2549,12 +2642,61 @@ pub fn RecordIndexPage() -> impl IntoView {
             {move || error.get().map(|message| view! { <div class="record-error" role="alert">{message}</div> })}
             <Show
                 when=move || !loading.get() && (!records.with(|records| records.is_empty()) || view_type.get() == RecordViewType::Kanban)
-                fallback=move || view! {
-                    <div class="record-loading">
-                        <div data-empty-state=move || (!loading.get()).then_some("")>
-                        {move || if loading.get() { "Loading records..." } else { "No records found" }}
+                fallback=move || {
+                    if loading.get() {
+                        return view! {
+                            <div class="record-loading">
+                                <div class="record-grid-empty" data-animation="empty-state">"Loading records..."</div>
+                            </div>
+                        }
+                        .into_any();
+                    }
+                    let state = grid_empty_state();
+                    let title = state.title;
+                    let subtitle = state.subtitle;
+                    let placeholder = state.placeholder;
+                    let button = state.button.map(|button| {
+                        let action = button.action;
+                        let label = button.label;
+                        let add = add_record_from_empty_state;
+                        let settings = go_to_settings;
+                        let remove = remove_deleted_filter;
+                        let icon = match action {
+                            EmptyStateAction::AddRecord => view! { <IconPlus size=16 /> }.into_any(),
+                            EmptyStateAction::GoToSettings => view! { <IconSettings size=16 /> }.into_any(),
+                            EmptyStateAction::RemoveDeletedFilter => view! { <Icon name="filter-off" size=16 /> }.into_any(),
+                        };
+                        view! {
+                            <button
+                                class="t-button record-grid-empty-action"
+                                type="button"
+                                data-variant="outline"
+                                data-color="neutral"
+                                data-size="md"
+                                on:click=move |_| match action {
+                                    EmptyStateAction::AddRecord => add.run(()),
+                                    EmptyStateAction::GoToSettings => settings.run(()),
+                                    EmptyStateAction::RemoveDeletedFilter => remove.run(()),
+                                }
+                            >
+                                {icon}
+                                <span>{label}</span>
+                            </button>
+                        }
+                    });
+                    view! {
+                        <div class="record-loading">
+                            <div class="record-grid-empty" data-animation="empty-state">
+                                <AnimatedPlaceholder placeholder=placeholder />
+                                <div class="record-grid-empty-content">
+                                    <div class="record-grid-empty-title">{title}</div>
+                                    <div class="record-grid-empty-description">{subtitle}</div>
+                                </div>
+                                {button}
+                            </div>
                         </div>
-                    </div>
+                    }
+                    .into_any()
                 }
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
