@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: 39px;
+  height: 40px;
   margin-left: var(--t-spacing-2);
   padding-right: var(--t-spacing-2);
   border-bottom: 1px solid var(--t-border-color-light);

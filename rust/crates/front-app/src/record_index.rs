@@ -150,7 +150,7 @@ struct LoadedRecordPage {
     group_pages: Vec<KanbanGroupPage>,
 }
 
-pub const ROW_HEIGHT: usize = 32;
+pub const ROW_HEIGHT: usize = 33;
 pub const CREATE_RECORD_MENU_VALUE: &str = "__create_record__";
 pub const ROW_SLOT_COUNT: usize = 240;
 pub const OVERSCAN_ROWS: usize = 160;
@@ -613,6 +613,7 @@ fn record_table_head(
 ) -> AnyView {
     view! {
         <div class="record-table-head" role="row">
+            <span class="cell-drag" aria-hidden="true"></span>
             <span class="cell-checkbox" role="columnheader">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
                     <input
@@ -682,6 +683,7 @@ fn record_table_row(
                 }
             }
         >
+            <span class="cell-drag" aria-hidden="true"></span>
             <span class="cell-checkbox" role="cell">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
                     <input
@@ -1881,8 +1883,12 @@ pub fn RecordIndexPage() -> impl IntoView {
         records.with(|records| virtual_rows(records, scroll_top.get(), viewport_height.get()))
     };
     let table_style = move || {
-        let count = columns.get().len().max(1);
         let widths = column_widths.get();
+        let tracks = widths
+            .iter()
+            .map(|width| format!("{width}px"))
+            .collect::<Vec<_>>()
+            .join(" ");
         let rest = widths
             .iter()
             .skip(1)
@@ -1890,12 +1896,16 @@ pub fn RecordIndexPage() -> impl IntoView {
             .collect::<Vec<_>>()
             .join(" ");
         let rest_sum: usize = widths.iter().skip(1).sum();
+        let total: usize = widths.iter().sum();
+        let first = widths.first().copied().unwrap_or_default();
         format!(
-            "--record-columns: 32px repeat({count}, minmax(160px, 1fr)) 32px; \
+            "--record-columns: 12px 28px {tracks} 32px minmax(0, 1fr); \
+             --record-field-tracks: {tracks}; \
+             --record-add-new-width: {first}px; \
              --record-min-width: {}px; \
              --record-field-widths-rest: {rest}; \
              --record-fields-sum: {rest_sum}px;",
-            count * 160 + 64
+            total + 72
         )
     };
     let alternate = move || {
@@ -2761,10 +2771,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </For>
                 </div>
                 <div class="record-index-toolbar-actions">
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || (!applied_filters.get().is_empty()).then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || show_filters.get().then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
                         "Filter"
                     </button>
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } data-active=move || applied_order.get().is_some().then_some("") on:click=move |_| show_sorts.set(!show_sorts.get())>
+                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } data-active=move || show_sorts.get().then_some("") on:click=move |_| show_sorts.set(!show_sorts.get())>
                         "Sort"
                     </button>
                     <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-label="Options" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
@@ -3312,7 +3322,7 @@ mod tests {
 
     #[test]
     fn virtual_table_reuses_at_most_two_hundred_forty_slots() {
-        let (start, end) = virtual_range(32_000, 600, 10_000);
+        let (start, end) = virtual_range(1_000 * ROW_HEIGHT, 600, 10_000);
         assert_eq!(start, 840);
         assert_eq!(end - start, ROW_SLOT_COUNT);
     }
@@ -3620,7 +3630,7 @@ mod tests {
 
     #[test]
     fn virtual_table_clamps_the_last_window_to_the_record_count() {
-        let (start, end) = virtual_range(319_968, 600, 10_000);
+        let (start, end) = virtual_range(9_999 * ROW_HEIGHT, 600, 10_000);
         assert_eq!(start, 9_839);
         assert_eq!(end, 10_000);
     }
