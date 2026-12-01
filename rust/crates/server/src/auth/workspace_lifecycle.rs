@@ -1470,8 +1470,7 @@ async fn resolve_credential_payload(state: &AppState, headers: &HeaderMap) -> Au
     let bearer_token = headers
         .get(axum::http::header::AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
-        .and_then(|header| header.strip_prefix("Bearer "))
-        .filter(|token| !token.is_empty());
+        .and_then(super::middleware::parse_bearer_scheme);
 
     if let Some(token) = bearer_token {
         if token.starts_with(session::USER_SESSION_TOKEN_PREFIX) {
@@ -1489,7 +1488,7 @@ async fn resolve_credential_payload(state: &AppState, headers: &HeaderMap) -> Au
         return Ok(resolved.payload);
     }
 
-    Err(AuthError::unauthenticated("Missing authorization header"))
+    Err(AuthError::missing_authentication_token())
 }
 
 async fn stop_impersonation(
