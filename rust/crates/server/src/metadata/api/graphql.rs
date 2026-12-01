@@ -50,6 +50,40 @@ impl FieldSelection {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct Lit {
+    pub value: Value,
+    pub quoted: bool,
+    pub items: Vec<Lit>,
+    pub fields: Vec<(String, Lit)>,
+}
+
+pub fn lit_from_json(value: &Value) -> Lit {
+    match value {
+        Value::Array(items) => Lit {
+            value: value.clone(),
+            quoted: false,
+            items: items.iter().map(lit_from_json).collect(),
+            fields: Vec::new(),
+        },
+        Value::Object(map) => Lit {
+            value: value.clone(),
+            quoted: false,
+            items: Vec::new(),
+            fields: map
+                .iter()
+                .map(|(key, item)| (key.clone(), lit_from_json(item)))
+                .collect(),
+        },
+        other => Lit {
+            value: other.clone(),
+            quoted: false,
+            items: Vec::new(),
+            fields: Vec::new(),
+        },
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct ParsedOperation {
     pub kind: OperationKind,
     pub name: Option<String>,
@@ -66,6 +100,7 @@ pub struct FragmentDefinition {
 pub struct ParsedDocument {
     pub operations: Vec<ParsedOperation>,
     pub fragments: HashMap<String, FragmentDefinition>,
+    pub root_arg_lits: Vec<(String, Vec<(String, Lit)>)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -120,6 +155,7 @@ pub fn parse_request(body: GraphqlRequestBody) -> Result<ExecutionRequest, Graph
 pub struct SelectedOperation {
     pub kind: OperationKind,
     pub field: FieldSelection,
+    pub arg_lits: Vec<(String, Lit)>,
 }
 
 pub fn select_operation(request: &ExecutionRequest) -> Result<SelectedOperation, GraphQlError> {
@@ -173,6 +209,13 @@ pub fn select_operation(request: &ExecutionRequest) -> Result<SelectedOperation,
 
     Ok(SelectedOperation {
         kind: operation.kind,
+        arg_lits: document
+            .root_arg_lits
+            .iter()
+            .rev()
+            .find(|(name, _)| *name == field.name)
+            .map(|(_, lits)| lits.clone())
+            .unwrap_or_default(),
         field,
     })
 }
@@ -186,6 +229,7 @@ fn parse_document(query: &str, variables: &Value) -> Result<ParsedDocument, Grap
 struct Parser<'a> {
     input: &'a [u8],
     position: usize,
+    field_lits: Vec<(String, Vec<(String, Lit)>)>,
 }
 
 impl<'a> Parser<'a> {
@@ -193,6 +237,7 @@ impl<'a> Parser<'a> {
         Self {
             input: input.as_bytes(),
             position: 0,
+            field_lits: Vec::new(),
         }
     }
 
@@ -350,6 +395,7 @@ impl<'a> Parser<'a> {
         Ok(ParsedDocument {
             operations,
             fragments,
+            root_arg_lits: std::mem::take(&mut self.field_lits),
         })
     }
 
@@ -463,7 +509,7 @@ impl<'a> Parser<'a> {
             if self.peek_byte_after_skipping() == Some(b'=') {
                 self.advance();
 
-                let default = self.parse_value(variables, true, &scope.variables)?;
+                let default = self.parse_lit(variables, true, &scope.variables)?.value;
 
                 scope.variables.push((name, default));
             } else {
@@ -587,7 +633,9 @@ impl<'a> Parser<'a> {
         let mut arguments: Vec<(String, Value)> = Vec::new();
 
         if self.peek_byte_after_skipping() == Some(b'(') {
-            arguments = self.parse_arguments(variables, false, &scope.variables)?;
+            let lits = self.parse_arguments(variables, false, &scope.variables)?;
+            self.field_lits.push((name.clone(), lits.clone()));
+            arguments = lits.into_iter().map(|(arg, lit)| (arg, lit.value)).collect();
         }
 
         self.skip_directives()?;
@@ -624,7 +672,7 @@ impl<'a> Parser<'a> {
         variables: &Value,
         allow_unresolved: bool,
         scope_variables: &[(String, Value)],
-    ) -> Result<Vec<(String, Value)>, GraphQlError> {
+    ) -> Result<Vec<(String, Lit)>, GraphQlError> {
         self.expect_byte(b'(')?;
 
         let mut arguments = Vec::new();
@@ -646,19 +694,26 @@ impl<'a> Parser<'a> {
 
             self.expect_byte(b':')?;
 
-            let value = self.parse_value(variables, allow_unresolved, scope_variables)?;
+            let value = self.parse_lit(variables, allow_unresolved, scope_variables)?;
 
             arguments.push((name, value));
         }
     }
 
-    fn parse_value(
+    fn parse_lit(
         &mut self,
         variables: &Value,
         allow_unresolved: bool,
         scope_variables: &[(String, Value)],
-    ) -> Result<Value, GraphQlError> {
+    ) -> Result<Lit, GraphQlError> {
         self.skip_insignificant();
+
+        let scalar = |value: Value, quoted: bool| Lit {
+            value,
+            quoted,
+            items: Vec::new(),
+            fields: Vec::new(),
+        };
 
         match self.peek_byte() {
             Some(b'$') => {
@@ -667,18 +722,18 @@ impl<'a> Parser<'a> {
                 let name = self.read_name()?;
 
                 if let Some(value) = variables.get(&name).cloned() {
-                    return Ok(value);
+                    return Ok(scalar(value, false));
                 }
 
                 if let Some((_, value)) = scope_variables
                     .iter()
                     .find(|(candidate, _)| *candidate == name)
                 {
-                    return Ok(value.clone());
+                    return Ok(scalar(value.clone(), false));
                 }
 
                 if allow_unresolved {
-                    return Ok(Value::Null);
+                    return Ok(scalar(Value::Null, false));
                 }
 
                 Err(GraphQlError::validation(format!(
@@ -688,7 +743,7 @@ impl<'a> Parser<'a> {
             Some(b'[') => {
                 self.advance();
 
-                let mut items = Vec::new();
+                let mut items: Vec<Lit> = Vec::new();
 
                 loop {
                     self.skip_insignificant();
@@ -696,16 +751,24 @@ impl<'a> Parser<'a> {
                     if self.peek_byte() == Some(b']') {
                         self.advance();
 
-                        return Ok(Value::Array(items));
+                        let value =
+                            Value::Array(items.iter().map(|lit| lit.value.clone()).collect());
+
+                        return Ok(Lit {
+                            value,
+                            quoted: false,
+                            items,
+                            fields: Vec::new(),
+                        });
                     }
 
-                    items.push(self.parse_value(variables, allow_unresolved, scope_variables)?);
+                    items.push(self.parse_lit(variables, allow_unresolved, scope_variables)?);
                 }
             }
             Some(b'{') => {
                 self.advance();
 
-                let mut object = serde_json::Map::new();
+                let mut fields: Vec<(String, Lit)> = Vec::new();
 
                 loop {
                     self.skip_insignificant();
@@ -713,29 +776,44 @@ impl<'a> Parser<'a> {
                     if self.peek_byte() == Some(b'}') {
                         self.advance();
 
-                        return Ok(Value::Object(object));
+                        let mut object = serde_json::Map::new();
+
+                        for (key, lit) in &fields {
+                            object.insert(key.clone(), lit.value.clone());
+                        }
+
+                        return Ok(Lit {
+                            value: Value::Object(object),
+                            quoted: false,
+                            items: Vec::new(),
+                            fields,
+                        });
                     }
 
                     let name = self.read_name()?;
 
                     self.expect_byte(b':')?;
 
-                    let value = self.parse_value(variables, allow_unresolved, scope_variables)?;
+                    let value = self.parse_lit(variables, allow_unresolved, scope_variables)?;
 
-                    object.insert(name, value);
+                    fields.push((name, value));
                 }
             }
-            Some(b'"') => self.parse_string(),
-            Some(byte) if byte == b'-' || byte.is_ascii_digit() => self.parse_number(),
+            Some(b'"') => Ok(scalar(self.parse_string()?, true)),
+            Some(byte) if byte == b'-' || byte.is_ascii_digit() => {
+                Ok(scalar(self.parse_number()?, false))
+            }
             Some(byte) if NAME_START.contains(&byte) => {
                 let name = self.read_name()?;
 
-                match name.as_str() {
-                    "true" => Ok(json!(true)),
-                    "false" => Ok(json!(false)),
-                    "null" => Ok(Value::Null),
-                    _ => Ok(Value::String(name)),
-                }
+                let value = match name.as_str() {
+                    "true" => json!(true),
+                    "false" => json!(false),
+                    "null" => Value::Null,
+                    _ => Value::String(name),
+                };
+
+                Ok(scalar(value, false))
             }
             _ => Err(GraphQlError::parse(format!(
                 "Syntax Error: Unexpected {} at position {}.",

@@ -211,6 +211,7 @@ async fn execute_metadata_request(
             selected.kind,
             &raw_query,
             &execution_request.variables,
+            &selected.arg_lits,
         );
         if !outcome.errors.is_empty() {
             if !outcome.coerce && !has_bearer_token(&parts.headers) {
