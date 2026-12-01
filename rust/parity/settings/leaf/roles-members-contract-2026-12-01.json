@@ -1,0 +1,63 @@
+{
+  "measuredAt": "2026-12-01",
+  "query": "{ getRoles { id label workspaceMembers { id userEmail userId name { firstName lastName } avatarUrl } } }",
+  "reference": {
+    "roles": [
+      {
+        "label": "Admin",
+        "workspaceMembers": [
+          {
+            "id": "6e5b7f0a-8832-4b66-8452-e7f3309ba7d1",
+            "userEmail": "parity-aa6ab911bc28@nudge.test",
+            "userId": "3e5f045f-5166-4c5d-afd8-5f87807f52a5",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": ""
+          },
+          {
+            "id": "f0c2b4f2-4a55-407d-ae1f-df8dbeff6edf",
+            "userEmail": "parity-probe-61fe4a62@refhq.test",
+            "userId": "460a6fba-e22e-4b70-882b-1429a5a3140d",
+            "name": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "avatarUrl": ""
+          }
+        ]
+      },
+      {
+        "label": "Member",
+        "workspaceMembers": []
+      }
+    ],
+    "errors": null
+  },
+  "port": {
+    "roles": [
+      {
+        "label": "Member",
+        "workspaceMembers": []
+      },
+      {
+        "label": "Admin",
+        "workspaceMembers": [
+          {
+            "id": "1f5a713a-0fa8-4b48-939e-29a5f51d41c8",
+            "userEmail": "probe@local.test",
+            "userId": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6",
+            "name": {
+              "firstName": null,
+              "lastName": null
+            },
+            "avatarUrl": ""
+          }
+        ]
+      }
+    ],
+    "errors": null
+  },
+  "note": "the port now serves the reference workspaceMember id space plus userEmail/userId/name/avatarUrl; the reference workspace has its own members, so the ids differ per workspace"
+}
