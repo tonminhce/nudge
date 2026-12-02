@@ -285,6 +285,86 @@ def string_literals(fragment):
     return re.findall(r'"([^"]*)"', fragment)
 
 
+def scan_rust_strings(text, index):
+    """Return (literal, next_index) for a Rust string starting at index, or (None, index)."""
+    raw_hash = text.startswith('r#"', index)
+    raw_plain = not raw_hash and text.startswith('r"', index)
+    if raw_hash:
+        end = text.find('"#', index + 3)
+        if end < 0:
+            return None, index
+        return text[index + 3:end], end + 2
+    if raw_plain:
+        end = text.find('"', index + 2)
+        if end < 0:
+            return None, index
+        return text[index + 2:end], end + 1
+    if text[index] != '"':
+        return None, index
+    offset = index + 1
+    while offset < len(text):
+        if text[offset] == "\\":
+            offset += 2
+            continue
+        if text[offset] == '"':
+            return text[index + 1:offset], offset + 1
+        offset += 1
+    return None, index
+
+
+def paren_tuples(text):
+    """Return [(payload, char_offset)] for the top-level parenthesised groups in text."""
+    out, depth, opened, index = [], 0, None, 0
+    while index < len(text):
+        if text[index] == '"':
+            index = scan_rust_strings(text, index)[1]
+            continue
+        if text[index] == "(":
+            depth += 1
+            if depth == 1:
+                opened = index
+            index += 1
+            continue
+        if text[index] == ")":
+            depth -= 1
+            if depth == 0 and opened is not None:
+                out.append((text[opened + 1:index], opened))
+                opened = None
+            index += 1
+            continue
+        index += 1
+    return out
+
+
+def rust_string_cells(fragment):
+    cursor = 0
+    cells = []
+    while cursor < len(fragment):
+        literal, cursor = scan_rust_strings(fragment, cursor)
+        if literal is None:
+            cursor += 1
+            continue
+        cells.append(literal)
+    return cells
+
+
+def arg_default_entries(body, start_line):
+    """Yield (root, [(arg, default_literal)], line) for the ARG_DEFAULTS table."""
+    for payload, offset in paren_tuples(body):
+        bracket = payload.find("&[")
+        if bracket < 0:
+            continue
+        heads = rust_string_cells(payload[:bracket])
+        pairs = []
+        for inner, _ in paren_tuples(payload[bracket:]):
+            cells = rust_string_cells(inner)
+            if len(cells) >= 2:
+                pairs.append((cells[0], cells[1]))
+        if heads and pairs:
+            yield heads[0], pairs, start_line + body[:offset].count("\n")
+
+
+
 def parse_port_metadata():
     text = load_source(SELECTION_RS)
     line_offset = {}
@@ -337,6 +417,15 @@ def parse_port_metadata():
                     "kind": {"E": "ENUM", "I": "INPUT"}.get(marker[:1]),
                 }
         arg_specs[op] = args
+
+    arg_default_lines = {}
+    defaults_body, defaults_line = const_block(
+        text, "const ARG_DEFAULTS: &[(&str, &[(&str, &str)])] = &")
+    for op, pairs, line in arg_default_entries(defaults_body, defaults_line):
+        arg_default_lines[op] = (SELECTION_RS, line)
+        for name, literal in pairs:
+            if name in arg_specs.get(op, {}):
+                arg_specs[op][name]["default"] = literal
 
     enum_values = {}
     for payload, line in lines_of("const ENUM_VALUES: &[(&str, &[&str])] = &", 2):
@@ -450,6 +539,7 @@ def parse_port_metadata():
         "registryLines": registry_lines,
         "rootFieldLines": root_field_lines,
         "argSpecLines": arg_spec_lines,
+        "argDefaultLines": arg_default_lines,
         "rootTypeLines": root_type_lines,
         "dispatch": {k: v for k, v in dispatch.items()},
         "enumValues": enum_values,
@@ -458,6 +548,7 @@ def parse_port_metadata():
             "ROOT_FIELDS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_FIELDS")),
             "ROOT_TYPE_TEXTS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_TYPE_TEXTS")),
             "ARG_SPECS": (SELECTION_RS, text_line(SELECTION_RS, "const ARG_SPECS")),
+            "ARG_DEFAULTS": (SELECTION_RS, text_line(SELECTION_RS, "const ARG_DEFAULTS")),
             "TYPE_REGISTRY": (SELECTION_RS, text_line(SELECTION_RS, "const TYPE_REGISTRY")),
             "INPUT_TYPES": (SELECTION_RS, text_line(SELECTION_RS, "const INPUT_TYPES")),
             "ENUM_VALUES": (SELECTION_RS, text_line(SELECTION_RS, "const ENUM_VALUES")),
@@ -1331,6 +1422,7 @@ def main():
         },
         "portMetadataRegistries": {
             "ROOT_FIELDS": len(port_meta["ops"]),
+            "ARG_DEFAULTS": len(port_meta["argDefaultLines"]),
             "TYPE_REGISTRY": len(port_meta["typeRegistry"]),
             "INPUT_TYPES": len(port_meta["inputLines"]),
             "ENUM_VALUES": len(port_meta["enumValues"]),

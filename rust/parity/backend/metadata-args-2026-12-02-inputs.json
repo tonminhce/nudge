@@ -1,0 +1,2271 @@
+{
+  "documents": [
+    {
+      "http": 200,
+      "name": "agentRuns-limit-string",
+      "request": {
+        "query": "query{ agentRuns(limit:\"x\"){ id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 24,
+                "line": 1
+              }
+            ],
+            "message": "Int cannot represent non-integer value: \"x\""
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 8,
+                "line": 1
+              }
+            ],
+            "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "agentRuns-no-limit",
+      "request": {
+        "query": "query($agentId: UUID!){ agentRuns(agentId: $agentId){ edges { node { id } } } }",
+        "variables": {
+          "agentId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 55,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"edges\" on type \"AgentRun\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "appKeyValue-no-scope",
+      "request": {
+        "query": "query { appKeyValue(key: \"missing-key\") { key value } }",
+        "variables": {}
+      },
+      "response": {
+        "data": {
+          "appKeyValue": null
+        },
+        "errors": [
+          {
+            "extensions": {
+              "code": "FORBIDDEN",
+              "userFriendlyMessage": "You do not have permission to perform this action."
+            },
+            "message": "This endpoint is not available to this caller"
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "appKeyValue-scalar-scope",
+      "request": {
+        "query": "query{ appKeyValue(key:1){ value } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 24,
+                "line": 1
+              }
+            ],
+            "message": "String cannot represent a non string value: 1"
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "appKeyValue-wrong-scope-type",
+      "request": {
+        "query": "query { appKeyValue(key: \"k\", scope: NOPE) { key } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 38,
+                "line": 1
+              }
+            ],
+            "message": "Value \"NOPE\" does not exist in \"AppKeyValueScope\" enum."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "createOneRole-unknown-input-key",
+      "request": {
+        "query": "mutation{ createOneRole(createRoleInput:{nope:1}){ role { id } } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 41,
+                "line": 1
+              }
+            ],
+            "message": "Field \"CreateRoleInput.label\" of required type \"String!\" was not provided."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 42,
+                "line": 1
+              }
+            ],
+            "message": "Field \"nope\" is not defined by type \"CreateRoleInput\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 52,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"role\" on type \"Role\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "deleteView-var-mismatch",
+      "request": {
+        "query": "mutation D($id: UUID!){ deleteView(id:$id) }",
+        "variables": {
+          "id": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              },
+              {
+                "column": 39,
+                "line": 1
+              }
+            ],
+            "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "deleteView-wrong-type",
+      "request": {
+        "query": "mutation{ deleteView(id:5) }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 25,
+                "line": 1
+              }
+            ],
+            "message": "String cannot represent a non string value: 5"
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "exportApplication-no-flags",
+      "request": {
+        "query": "query { exportApplication(universalIdentifier: \"00000000-0000-0000-0000-000000000000\") { application { name } } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 104,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"name\" on type \"ApplicationExportApplication\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-filter-id-in",
+      "request": {
+        "query": "query { fields(filter: {id: {in: []}}) { edges { node { id } } } }",
+        "variables": {}
+      },
+      "response": {
+        "data": {
+          "fields": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-first-1",
+      "request": {
+        "query": "query { fields(paging: { first: 1 }) { edges { node { id } } } }",
+        "variables": {}
+      },
+      "response": {
+        "data": {
+          "fields": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-no-args",
+      "request": {
+        "query": "query { fields { edges { node { id } } } }",
+        "variables": {}
+      },
+      "response": {
+        "data": {
+          "fields": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+                }
+              },
+              {
+                "node": {
+                  "id": "fff98bbe-7f74-438d-8e05-ae87906dcfee"
+                }
+              },
+              {
+                "node": {
+                  "id": "ff9b1d9a-69ba-4790-a237-10d066b10d90"
+                }
+              },
+              {
+                "node": {
+                  "id": "fea416d2-7317-43be-8510-999f99af6301"
+                }
+              },
+              {
+                "node": {
+                  "id": "fe792bba-804f-4de6-ad34-c17937820e7e"
+                }
+              },
+              {
+                "node": {
+                  "id": "fe0abcc3-c082-4ec1-9159-c7faab1de2f8"
+                }
+              },
+              {
+                "node": {
+                  "id": "fd7dcea3-95e2-43dc-b69c-32e13fa9621f"
+                }
+              },
+              {
+                "node": {
+                  "id": "fd6e47c2-95cd-4533-8681-7cb48c4686f6"
+                }
+              },
+              {
+                "node": {
+                  "id": "fd264509-ca90-42d6-bf4d-27943931e5ce"
+                }
+              },
+              {
+                "node": {
+                  "id": "fcfc1da7-2a2a-4a3f-b97b-8b02003e4dc0"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-paging-scalar",
+      "request": {
+        "query": "query{ fields(paging:5){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 22,
+                "line": 1
+              }
+            ],
+            "message": "Expected value of type \"CursorPaging!\", found 5."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 26,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"FieldConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-unknown-arg",
+      "request": {
+        "query": "query{ fields(nonsense:1){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 15,
+                "line": 1
+              }
+            ],
+            "message": "Unknown argument \"nonsense\" on field \"Query.fields\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 28,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"FieldConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-unknown-filter-key",
+      "request": {
+        "query": "query { fields(filter: {nope: {eq: 1}}) { edges { node { id } } } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 25,
+                "line": 1
+              }
+            ],
+            "message": "Field \"nope\" is not defined by type \"FieldFilter\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "fields-unknown-key-hidden",
+      "request": {
+        "query": "query{ fields(filter:{nope:1}){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 23,
+                "line": 1
+              }
+            ],
+            "message": "Field \"nope\" is not defined by type \"FieldFilter\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 33,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"FieldConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "getRole-empty-uuid",
+      "request": {
+        "query": "query { getRole(id: \"\") { id } }",
+        "variables": {}
+      },
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "extensions": {
+              "code": "NOT_FOUND",
+              "subCode": "ROLE_NOT_FOUND",
+              "userFriendlyMessage": "Role not found."
+            },
+            "message": "Role not found"
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-filter-name-eq",
+      "request": {
+        "query": "query { objects(filter: {name: {eq: \"person\"}}) { edges { node { name } } } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 26,
+                "line": 1
+              }
+            ],
+            "message": "Field \"name\" is not defined by type \"ObjectFilter\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 66,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"name\" on type \"Object\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-filter-scalar",
+      "request": {
+        "query": "query{ objects(filter:5){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 23,
+                "line": 1
+              }
+            ],
+            "message": "Expected value of type \"ObjectFilter!\", found 5."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 27,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-filter-unknown-key",
+      "request": {
+        "query": "query{ objects(filter:{nope:1}){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 24,
+                "line": 1
+              }
+            ],
+            "message": "Field \"nope\" is not defined by type \"ObjectFilter\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 34,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-first-0",
+      "request": {
+        "query": "query { objects(paging: { first: 0 }) { edges { node { id } } } }",
+        "variables": {}
+      },
+      "response": {
+        "data": {
+          "objects": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-no-args",
+      "request": {
+        "query": "query { objects { edges { node { id } } pageInfo { hasNextPage } } }",
+        "variables": {}
+      },
+      "response": {
+        "data": {
+          "objects": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+                }
+              },
+              {
+                "node": {
+                  "id": "e7a37dae-f54e-4418-af21-139020b5de4d"
+                }
+              },
+              {
+                "node": {
+                  "id": "e1ae31ba-e2df-4577-926d-b4971e27d063"
+                }
+              },
+              {
+                "node": {
+                  "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260"
+                }
+              },
+              {
+                "node": {
+                  "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64"
+                }
+              },
+              {
+                "node": {
+                  "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec"
+                }
+              },
+              {
+                "node": {
+                  "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2"
+                }
+              },
+              {
+                "node": {
+                  "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17"
+                }
+              },
+              {
+                "node": {
+                  "id": "c84538d5-e204-4db4-8a59-87fda38b5069"
+                }
+              },
+              {
+                "node": {
+                  "id": "c0247563-2502-4fd9-b755-0fdae4171c23"
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-paging-scalar",
+      "request": {
+        "query": "query{ objects(paging:5){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 23,
+                "line": 1
+              }
+            ],
+            "message": "Expected value of type \"CursorPaging!\", found 5."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 27,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "objects-unknown-arg",
+      "request": {
+        "query": "query{ objects(nonsense:1){ totalCount } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 16,
+                "line": 1
+              }
+            ],
+            "message": "Unknown argument \"nonsense\" on field \"Query.objects\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 29,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+          }
+        ]
+      }
+    },
+    {
+      "http": 400,
+      "name": "ref-agentRuns-novar",
+      "request": {
+        "query": "query($agentId: UUID!){ agentRuns(agentId: $agentId){ id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "BAD_USER_INPUT",
+              "http": {
+                "status": 400
+              },
+              "userFriendlyMessage": "An error occurred."
+            },
+            "message": "Variable \"$agentId\" of required type \"UUID!\" was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-createOneRole-noargs",
+      "request": {
+        "query": "mutation { createOneRole { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"createOneRole\" argument \"createRoleInput\" of type \"CreateRoleInput!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-createViewGroup-noargs",
+      "request": {
+        "query": "mutation { createViewGroup { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"createViewGroup\" argument \"input\" of type \"CreateViewGroupInput!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-deleteView-unknown",
+      "request": {
+        "query": "mutation { deleteView { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 23,
+                "line": 1
+              }
+            ],
+            "message": "Field \"deleteView\" must not have a selection since type \"Boolean!\" has no subfields."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"deleteView\" argument \"id\" of type \"String!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-destroyView-id",
+      "request": {
+        "query": "mutation { destroyView(id: \"00000000-0000-0000-0000-000000000000\") { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 68,
+                "line": 1
+              }
+            ],
+            "message": "Field \"destroyView\" must not have a selection since type \"Boolean!\" has no subfields."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-destroyView-input",
+      "request": {
+        "query": "mutation { destroyView(input: {id: \"00000000-0000-0000-0000-000000000000\"}) { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 77,
+                "line": 1
+              }
+            ],
+            "message": "Field \"destroyView\" must not have a selection since type \"Boolean!\" has no subfields."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 24,
+                "line": 1
+              }
+            ],
+            "message": "Unknown argument \"input\" on field \"Mutation.destroyView\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"destroyView\" argument \"id\" of type \"String!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-fields-argnull",
+      "request": {
+        "query": "query { fields(filter: null) { edges { node { id } } } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 24,
+                "line": 1
+              }
+            ],
+            "message": "Expected value of type \"FieldFilter!\", found null."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-getRole-wrongarg",
+      "request": {
+        "query": "query { getRole(nope: \"00000000-0000-0000-0000-000000000000\") { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 17,
+                "line": 1
+              }
+            ],
+            "message": "Unknown argument \"nope\" on field \"Query.getRole\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"getRole\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-updateManyObjects-noargs",
+      "request": {
+        "query": "mutation { updateManyObjects { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"updateManyObjects\" argument \"inputs\" of type \"[UpdateOneObjectInput!]!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-updateViewFilterGroup-noargs",
+      "request": {
+        "query": "mutation { updateViewFilterGroup { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"updateViewFilterGroup\" argument \"id\" of type \"String!\" is required, but it was not provided."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"updateViewFilterGroup\" argument \"input\" of type \"UpdateViewFilterGroupInput!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-upsertPermissionFlags-noargs",
+      "request": {
+        "query": "mutation { upsertPermissionFlags { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 12,
+                "line": 1
+              }
+            ],
+            "message": "Field \"upsertPermissionFlags\" argument \"upsertPermissionFlagsInput\" of type \"UpsertPermissionFlagsInput!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "ref-webhook-noargs",
+      "request": {
+        "query": "query { webhook { id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 9,
+                "line": 1
+              }
+            ],
+            "message": "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "updateManyObjects-scalar",
+      "request": {
+        "query": "mutation{ updateManyObjects(inputs:5){ id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 36,
+                "line": 1
+              }
+            ],
+            "message": "Expected value of type \"[UpdateOneObjectInput!]!\", found 5."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "updateWorkspaceMemberRole-partial",
+      "request": {
+        "query": "mutation{ updateWorkspaceMemberRole(workspaceMemberId:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 11,
+                "line": 1
+              }
+            ],
+            "message": "Field \"updateWorkspaceMemberRole\" argument \"roleId\" of type \"UUID!\" is required, but it was not provided."
+          }
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "name": "webhook-unknown-arg",
+      "request": {
+        "query": "query{ webhook(nope:1){ url } }",
+        "variables": {}
+      },
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 16,
+                "line": 1
+              }
+            ],
+            "message": "Unknown argument \"nope\" on field \"Query.webhook\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 25,
+                "line": 1
+              }
+            ],
+            "message": "Cannot query field \"url\" on type \"Webhook\"."
+          },
+          {
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            },
+            "locations": [
+              {
+                "column": 8,
+                "line": 1
+              }
+            ],
+            "message": "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+          }
+        ]
+      }
+    }
+  ],
+  "inputShapes": {
+    "AppKeyValueScope": {
+      "fields": [],
+      "kind": "ENUM"
+    },
+    "CreateCommandMenuItemInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "workflowVersionId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "coreWorkflowVersionId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "frontComponentId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "engineComponentKey",
+          "required": true,
+          "type": "EngineComponentKey!"
+        },
+        {
+          "default": null,
+          "name": "label",
+          "required": true,
+          "type": "String!"
+        },
+        {
+          "default": null,
+          "name": "icon",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "shortLabel",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "position",
+          "required": false,
+          "type": "Float"
+        },
+        {
+          "default": null,
+          "name": "isPinned",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "availabilityType",
+          "required": false,
+          "type": "CommandMenuItemAvailabilityType"
+        },
+        {
+          "default": null,
+          "name": "hotKeys",
+          "required": false,
+          "type": "[String!]"
+        },
+        {
+          "default": null,
+          "name": "conditionalAvailabilityExpression",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "conditionalPinnedExpression",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "availabilityObjectMetadataId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "availabilityCoreObjectName",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "payload",
+          "required": false,
+          "type": "JSON"
+        },
+        {
+          "default": null,
+          "name": "navigationTargetObjectMetadataId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "pageLayoutId",
+          "required": false,
+          "type": "UUID"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "CreateNavigationMenuItemInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "userWorkspaceId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "targetRecordId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "targetObjectMetadataId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "viewId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "type",
+          "required": true,
+          "type": "NavigationMenuItemType!"
+        },
+        {
+          "default": null,
+          "name": "name",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "link",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "nativePageKey",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "builtInSectionKey",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "icon",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "color",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "parentId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "folderId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "pageLayoutId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "agentChatChannelId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "workflowId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "agentId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "position",
+          "required": false,
+          "type": "Float"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "CreateRoleInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "label",
+          "required": true,
+          "type": "String!"
+        },
+        {
+          "default": null,
+          "name": "description",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "icon",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "canUpdateAllSettings",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canAccessAllTools",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canAccessAllAgentChatChannels",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canReadAllObjectRecords",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canUpdateAllObjectRecords",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canSoftDeleteAllObjectRecords",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canDestroyAllObjectRecords",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canBeAssignedToUsers",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canBeAssignedToAgents",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "canBeAssignedToApiKeys",
+          "required": false,
+          "type": "Boolean"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "CreateViewFieldGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "name",
+          "required": true,
+          "type": "String!"
+        },
+        {
+          "default": null,
+          "name": "viewId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": "0",
+          "name": "position",
+          "required": false,
+          "type": "Float"
+        },
+        {
+          "default": "true",
+          "name": "isVisible",
+          "required": false,
+          "type": "Boolean"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "CreateViewFilterGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "parentViewFilterGroupId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": "AND",
+          "name": "logicalOperator",
+          "required": false,
+          "type": "ViewFilterGroupLogicalOperator"
+        },
+        {
+          "default": null,
+          "name": "positionInViewFilterGroup",
+          "required": false,
+          "type": "Float"
+        },
+        {
+          "default": null,
+          "name": "viewId",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "CreateViewGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": "true",
+          "name": "isVisible",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "fieldValue",
+          "required": true,
+          "type": "String!"
+        },
+        {
+          "default": "0",
+          "name": "position",
+          "required": false,
+          "type": "Float"
+        },
+        {
+          "default": null,
+          "name": "viewId",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "CursorPaging": {
+      "fields": [
+        {
+          "default": null,
+          "name": "before",
+          "required": false,
+          "type": "ConnectionCursor"
+        },
+        {
+          "default": null,
+          "name": "after",
+          "required": false,
+          "type": "ConnectionCursor"
+        },
+        {
+          "default": null,
+          "name": "first",
+          "required": false,
+          "type": "Int"
+        },
+        {
+          "default": null,
+          "name": "last",
+          "required": false,
+          "type": "Int"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DeleteViewFieldGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DeleteViewFilterInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DeleteViewGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DeleteViewSortInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DestroyViewFieldGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DestroyViewFieldInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DestroyViewFilterGroupInput": {
+      "errors": null,
+      "missing": true
+    },
+    "DestroyViewFilterInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DestroyViewGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "DestroyViewSortInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "FieldFilter": {
+      "fields": [
+        {
+          "default": null,
+          "name": "and",
+          "required": false,
+          "type": "[FieldFilter!]"
+        },
+        {
+          "default": null,
+          "name": "or",
+          "required": false,
+          "type": "[FieldFilter!]"
+        },
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUIDFilterComparison"
+        },
+        {
+          "default": null,
+          "name": "isActive",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isSystem",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isUIEditable",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isUIReadOnly",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "objectMetadataId",
+          "required": false,
+          "type": "UUIDFilterComparison"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "ObjectFilter": {
+      "fields": [
+        {
+          "default": null,
+          "name": "and",
+          "required": false,
+          "type": "[ObjectFilter!]"
+        },
+        {
+          "default": null,
+          "name": "or",
+          "required": false,
+          "type": "[ObjectFilter!]"
+        },
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUIDFilterComparison"
+        },
+        {
+          "default": null,
+          "name": "universalIdentifier",
+          "required": false,
+          "type": "UUIDFilterComparison"
+        },
+        {
+          "default": null,
+          "name": "isActive",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isRemote",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isSearchable",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isSystem",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isUICreatable",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isUIEditable",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        },
+        {
+          "default": null,
+          "name": "isUIReadOnly",
+          "required": false,
+          "type": "BooleanFieldComparison"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateCommandMenuItemInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "label",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "icon",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "shortLabel",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "position",
+          "required": false,
+          "type": "Float"
+        },
+        {
+          "default": null,
+          "name": "isPinned",
+          "required": false,
+          "type": "Boolean"
+        },
+        {
+          "default": null,
+          "name": "availabilityType",
+          "required": false,
+          "type": "CommandMenuItemAvailabilityType"
+        },
+        {
+          "default": null,
+          "name": "availabilityObjectMetadataId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "availabilityCoreObjectName",
+          "required": false,
+          "type": "String"
+        },
+        {
+          "default": null,
+          "name": "engineComponentKey",
+          "required": false,
+          "type": "EngineComponentKey"
+        },
+        {
+          "default": null,
+          "name": "hotKeys",
+          "required": false,
+          "type": "[String!]"
+        },
+        {
+          "default": null,
+          "name": "pageLayoutId",
+          "required": false,
+          "type": "UUID"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateOneNavigationMenuItemInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "UpdateNavigationMenuItemInput!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateOneObjectInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "UpdateObjectPayload!"
+        },
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateRoleInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "UpdateRolePayload!"
+        },
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateViewFieldGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "UpdateViewFieldGroupInputUpdates!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateViewFilterGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": null,
+          "name": "parentViewFilterGroupId",
+          "required": false,
+          "type": "UUID"
+        },
+        {
+          "default": "AND",
+          "name": "logicalOperator",
+          "required": false,
+          "type": "ViewFilterGroupLogicalOperator"
+        },
+        {
+          "default": null,
+          "name": "positionInViewFilterGroup",
+          "required": false,
+          "type": "Float"
+        },
+        {
+          "default": null,
+          "name": "viewId",
+          "required": false,
+          "type": "UUID"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateViewGroupInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "UpdateViewGroupInputUpdates!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateViewSortInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "id",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "UpdateViewSortInputUpdates!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpdateWorkspaceMemberSettingsInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "workspaceMemberId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "update",
+          "required": true,
+          "type": "JSON!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpsertFieldPermissionsInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "roleId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "fieldPermissions",
+          "required": true,
+          "type": "[FieldPermissionInput!]!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpsertObjectPermissionsInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "roleId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "objectPermissions",
+          "required": true,
+          "type": "[ObjectPermissionInput!]!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpsertPermissionFlagsInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "roleId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "permissionFlagKeys",
+          "required": true,
+          "type": "[String!]!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    },
+    "UpsertRowLevelPermissionRulesInput": {
+      "fields": [
+        {
+          "default": null,
+          "name": "roleId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "objectMetadataId",
+          "required": true,
+          "type": "UUID!"
+        },
+        {
+          "default": null,
+          "name": "rules",
+          "required": true,
+          "type": "[RowLevelPermissionRuleInput!]!"
+        }
+      ],
+      "kind": "INPUT_OBJECT"
+    }
+  },
+  "referenceReturnTypes": {
+    "commandMenuItem": "CommandMenuItem",
+    "createCommandMenuItem": "CommandMenuItem!",
+    "createManyNavigationMenuItems": "[!]!",
+    "createManyViewFieldGroups": "[!]!",
+    "createManyViewGroups": "[!]!",
+    "createNavigationMenuItem": "NavigationMenuItem!",
+    "createOneRole": "Role!",
+    "createViewField": "ViewField!",
+    "createViewFieldGroup": "ViewFieldGroup!",
+    "createViewFilterGroup": "ViewFilterGroup!",
+    "createViewGroup": "ViewGroup!",
+    "createViewSort": "ViewSort!",
+    "deleteCommandMenuItem": "CommandMenuItem!",
+    "deleteManyNavigationMenuItems": "[!]!",
+    "deleteNavigationMenuItem": "NavigationMenuItem!",
+    "deleteOneRole": "String!",
+    "deleteView": "Boolean!",
+    "deleteViewField": "ViewField!",
+    "deleteViewFieldGroup": "ViewFieldGroup!",
+    "deleteViewFilter": "ViewFilter!",
+    "deleteViewFilterGroup": "Boolean!",
+    "deleteViewGroup": "ViewGroup!",
+    "deleteViewSort": "Boolean!",
+    "destroyView": "Boolean!",
+    "destroyViewField": "ViewField!",
+    "destroyViewFieldGroup": "ViewFieldGroup!",
+    "destroyViewFilter": "ViewFilter!",
+    "destroyViewFilterGroup": "Boolean!",
+    "destroyViewGroup": "ViewGroup!",
+    "destroyViewSort": "Boolean!",
+    "fields": "FieldConnection!",
+    "getRole": "Role!",
+    "navigationMenuItem": "NavigationMenuItem",
+    "resetCommandMenuItem": "CommandMenuItem!",
+    "updateCommandMenuItem": "CommandMenuItem!",
+    "updateManyNavigationMenuItems": "[!]!",
+    "updateManyObjects": "[!]!",
+    "updateManyViewGroups": "[!]!",
+    "updateNavigationMenuItem": "NavigationMenuItem!",
+    "updateOneRole": "Role!",
+    "updateViewFieldGroup": "ViewFieldGroup!",
+    "updateViewFilter": "ViewFilter!",
+    "updateViewFilterGroup": "ViewFilterGroup!",
+    "updateViewGroup": "ViewGroup!",
+    "updateWorkspaceMemberRole": "WorkspaceMember!",
+    "updateWorkspaceMemberSettings": "Boolean!",
+    "upsertFieldPermissions": "[!]!",
+    "upsertObjectPermissions": "[!]!",
+    "upsertPermissionFlags": "[!]!",
+    "upsertRowLevelPermissionRules": "UpsertRowLevelPermissionRulesResult!",
+    "validationRules": "[!]!",
+    "validationRulesReadingField": "[!]!",
+    "webhook": "Webhook"
+  }
+}

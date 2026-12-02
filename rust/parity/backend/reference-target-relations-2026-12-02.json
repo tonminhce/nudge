@@ -1,0 +1,3500 @@
+{
+  "capturedAt": "2026-12-02T16:50:05.886546+00:00",
+  "reference": "http://127.0.0.1:3001",
+  "readOnly": true,
+  "credentials": "access token from a local file; values not stored",
+  "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+  "introspectionShapes": [
+    {
+      "type": "NoteTarget",
+      "status": 200,
+      "fields": [
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "noteId",
+          "type": "ID"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "createdBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "position",
+          "type": "Position!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "targetProbeId",
+          "type": "ID"
+        },
+        {
+          "name": "updatedBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "searchVector",
+          "type": "TSVector"
+        },
+        {
+          "name": "note",
+          "type": "Note"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "targetProbe",
+          "type": "Probe"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "TaskTarget",
+      "status": 200,
+      "fields": [
+        {
+          "name": "position",
+          "type": "Position!"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "taskId",
+          "type": "ID"
+        },
+        {
+          "name": "targetProbeId",
+          "type": "ID"
+        },
+        {
+          "name": "updatedBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "searchVector",
+          "type": "TSVector"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "createdBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "task",
+          "type": "Task"
+        },
+        {
+          "name": "targetProbe",
+          "type": "Probe"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "Attachment",
+      "status": 200,
+      "fields": [
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "createdBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "fullPath",
+          "type": "String"
+        },
+        {
+          "name": "file",
+          "type": "[FileObject]"
+        },
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "fileCategory",
+          "type": "AttachmentFileCategoryEnum!"
+        },
+        {
+          "name": "targetDashboardId",
+          "type": "ID"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "targetMessageId",
+          "type": "ID"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "targetAgentChatThreadId",
+          "type": "ID"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetNoteId",
+          "type": "ID"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "targetTaskId",
+          "type": "ID"
+        },
+        {
+          "name": "position",
+          "type": "Position!"
+        },
+        {
+          "name": "targetProbeId",
+          "type": "ID"
+        },
+        {
+          "name": "searchVector",
+          "type": "TSVector"
+        },
+        {
+          "name": "targetDashboard",
+          "type": "Dashboard"
+        },
+        {
+          "name": "targetMessage",
+          "type": "Message"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        },
+        {
+          "name": "targetAgentChatThread",
+          "type": "AgentChatThread"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "targetNote",
+          "type": "Note"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        },
+        {
+          "name": "targetTask",
+          "type": "Task"
+        },
+        {
+          "name": "targetProbe",
+          "type": "Probe"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "TimelineActivity",
+      "status": 200,
+      "fields": [
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "position",
+          "type": "Position!"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "targetDashboardId",
+          "type": "ID"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "targetProbeId",
+          "type": "ID"
+        },
+        {
+          "name": "linkedRecordId",
+          "type": "UUID"
+        },
+        {
+          "name": "happensAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "workspaceMemberId",
+          "type": "ID"
+        },
+        {
+          "name": "linkedObjectMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "linkedRecordCachedName",
+          "type": "String"
+        },
+        {
+          "name": "timelineActivityTypeSnapshot",
+          "type": "JSON"
+        },
+        {
+          "name": "timelineActivityTypeId",
+          "type": "UUID"
+        },
+        {
+          "name": "properties",
+          "type": "JSON"
+        },
+        {
+          "name": "updatedBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "targetMessageCampaignId",
+          "type": "ID"
+        },
+        {
+          "name": "searchVector",
+          "type": "TSVector"
+        },
+        {
+          "name": "createdBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetTaskId",
+          "type": "ID"
+        },
+        {
+          "name": "targetWorkflowRunId",
+          "type": "ID"
+        },
+        {
+          "name": "targetNoteId",
+          "type": "ID"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "targetMessageListId",
+          "type": "ID"
+        },
+        {
+          "name": "targetDashboard",
+          "type": "Dashboard"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        },
+        {
+          "name": "targetProbe",
+          "type": "Probe"
+        },
+        {
+          "name": "workspaceMember",
+          "type": "WorkspaceMember"
+        },
+        {
+          "name": "targetMessageCampaign",
+          "type": "MessageCampaign"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        },
+        {
+          "name": "targetTask",
+          "type": "Task"
+        },
+        {
+          "name": "targetWorkflowRun",
+          "type": "WorkflowRun"
+        },
+        {
+          "name": "targetNote",
+          "type": "Note"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "targetMessageList",
+          "type": "MessageList"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "MessageThreadTarget",
+      "status": 200,
+      "fields": [
+        {
+          "name": "isAutomaticallyAssigned",
+          "type": "Boolean!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "isManuallyAssigned",
+          "type": "Boolean!"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "messageThreadId",
+          "type": "ID!"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "updatedBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "searchVector",
+          "type": "TSVector"
+        },
+        {
+          "name": "createdBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "position",
+          "type": "Position!"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        },
+        {
+          "name": "messageThread",
+          "type": "MessageThread"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "CalendarEventTarget",
+      "status": 200,
+      "fields": [
+        {
+          "name": "searchVector",
+          "type": "TSVector"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "isManuallyAssigned",
+          "type": "Boolean!"
+        },
+        {
+          "name": "position",
+          "type": "Position!"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "createdBy",
+          "type": "Actor!"
+        },
+        {
+          "name": "calendarEventId",
+          "type": "ID!"
+        },
+        {
+          "name": "isAutomaticallyAssigned",
+          "type": "Boolean!"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "calendarEvent",
+          "type": "CalendarEvent"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "AgentChatThreadTarget",
+      "status": 200,
+      "fields": [
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetPersonId",
+          "type": "ID"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "threadId",
+          "type": "ID!"
+        },
+        {
+          "name": "targetOpportunityId",
+          "type": "ID"
+        },
+        {
+          "name": "targetProbeId",
+          "type": "ID"
+        },
+        {
+          "name": "targetCompanyId",
+          "type": "ID"
+        },
+        {
+          "name": "deletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "targetPerson",
+          "type": "Person"
+        },
+        {
+          "name": "thread",
+          "type": "AgentChatThread"
+        },
+        {
+          "name": "targetOpportunity",
+          "type": "Opportunity"
+        },
+        {
+          "name": "targetProbe",
+          "type": "Probe"
+        },
+        {
+          "name": "targetCompany",
+          "type": "Company"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "NoteTargetConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesSearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "edges",
+          "type": "[NoteTargetEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "TaskTargetConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesSearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "edges",
+          "type": "[TaskTargetEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "AttachmentConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesFullPath",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyFullPath",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyFullPath",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyFullPath",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyFullPath",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesFile",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyFile",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyFile",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyFile",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyFile",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesName",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyName",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyName",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyName",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyName",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesFileCategory",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyFileCategory",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyFileCategory",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyFileCategory",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyFileCategory",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetDashboard",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetDashboard",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetDashboard",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetDashboard",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetDashboard",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetMessage",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetMessage",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetMessage",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetMessage",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetMessage",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetAgentChatThread",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetAgentChatThread",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetAgentChatThread",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetAgentChatThread",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetAgentChatThread",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetNote",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetNote",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetNote",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetNote",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetNote",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetTask",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetTask",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetTask",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetTask",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetTask",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesSearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "edges",
+          "type": "[AttachmentEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "TimelineActivityConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetDashboard",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetDashboard",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetDashboard",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetDashboard",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetDashboard",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesLinkedRecordId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyLinkedRecordId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyLinkedRecordId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyLinkedRecordId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyLinkedRecordId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesHappensAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyHappensAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyHappensAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyHappensAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyHappensAt",
+          "type": "Float"
+        },
+        {
+          "name": "minHappensAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxHappensAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesLinkedObjectMetadataId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyLinkedObjectMetadataId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyLinkedObjectMetadataId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyLinkedObjectMetadataId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyLinkedObjectMetadataId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesLinkedRecordCachedName",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyLinkedRecordCachedName",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyLinkedRecordCachedName",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyLinkedRecordCachedName",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyLinkedRecordCachedName",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTimelineActivityTypeSnapshot",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTimelineActivityTypeSnapshot",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTimelineActivityTypeSnapshot",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTimelineActivityTypeSnapshot",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTimelineActivityTypeSnapshot",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTimelineActivityTypeId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTimelineActivityTypeId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTimelineActivityTypeId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTimelineActivityTypeId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTimelineActivityTypeId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesProperties",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyProperties",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyProperties",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyProperties",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyProperties",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetMessageCampaign",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetMessageCampaign",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetMessageCampaign",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetMessageCampaign",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetMessageCampaign",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesSearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetTask",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetTask",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetTask",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetTask",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetTask",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetWorkflowRun",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetWorkflowRun",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetWorkflowRun",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetWorkflowRun",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetWorkflowRun",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetNote",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetNote",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetNote",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetNote",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetNote",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetMessageList",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetMessageList",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetMessageList",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetMessageList",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetMessageList",
+          "type": "Float"
+        },
+        {
+          "name": "edges",
+          "type": "[TimelineActivityEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "MessageThreadTargetConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyIsAutomaticallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyIsAutomaticallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "countTrueIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countFalseIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyIsManuallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyIsManuallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "countTrueIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countFalseIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesSearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "edges",
+          "type": "[MessageThreadTargetEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "CalendarEventTargetConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesSearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptySearchVector",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptySearchVector",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyIsManuallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyIsManuallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "countTrueIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countFalseIsManuallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyPosition",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyPosition",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedBy",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedBy",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyIsAutomaticallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyIsAutomaticallyAssigned",
+          "type": "Float"
+        },
+        {
+          "name": "countTrueIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "countFalseIsAutomaticallyAssigned",
+          "type": "Int"
+        },
+        {
+          "name": "edges",
+          "type": "[CalendarEventTargetEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    },
+    {
+      "type": "AgentChatThreadTargetConnection",
+      "status": 200,
+      "fields": [
+        {
+          "name": "totalCount",
+          "type": "Int"
+        },
+        {
+          "name": "countUniqueValuesCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyCreatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyCreatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxCreatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetPerson",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetPerson",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesId",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyId",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyId",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetOpportunity",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetOpportunity",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetProbe",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetProbe",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyTargetCompany",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyTargetCompany",
+          "type": "Float"
+        },
+        {
+          "name": "countUniqueValuesDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyDeletedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyDeletedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxDeletedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "countUniqueValuesUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "countNotEmptyUpdatedAt",
+          "type": "Int"
+        },
+        {
+          "name": "percentageEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "percentageNotEmptyUpdatedAt",
+          "type": "Float"
+        },
+        {
+          "name": "minUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "maxUpdatedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "edges",
+          "type": "[AgentChatThreadTargetEdge!]!"
+        },
+        {
+          "name": "pageInfo",
+          "type": "PageInfo!"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "acceptanceProbes": {
+    "target_on_noteTargets": {
+      "status": 200,
+      "body": {
+        "data": {
+          "noteTargets": null
+        },
+        "errors": [
+          {
+            "message": "Column \"target\" does not exist on \"noteTarget\"",
+            "extensions": {
+              "userFriendlyMessage": "An error occurred.",
+              "code": "BAD_USER_INPUT"
+            }
+          }
+        ]
+      }
+    },
+    "target_aggregate_on_noteTargets": {
+      "status": 200,
+      "body": {
+        "data": {
+          "noteTargets": null
+        },
+        "errors": [
+          {
+            "message": "Data validation error.",
+            "extensions": {
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ]
+      }
+    },
+    "targetPerson_aggregate_on_noteTargets": {
+      "status": 200,
+      "body": {
+        "data": {
+          "noteTargets": null
+        },
+        "errors": [
+          {
+            "message": "Data validation error.",
+            "extensions": {
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ]
+      }
+    },
+    "targetCompany_on_noteTargets": {
+      "status": 200,
+      "body": {
+        "data": {
+          "noteTargets": {
+            "edges": []
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "joinTypesWithATargetField": [],
+    "joinTypesWithTargetComponents": {
+      "NoteTarget": [
+        "targetCompany",
+        "targetCompanyId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId",
+        "targetProbe",
+        "targetProbeId"
+      ],
+      "TaskTarget": [
+        "targetCompany",
+        "targetCompanyId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId",
+        "targetProbe",
+        "targetProbeId"
+      ],
+      "Attachment": [
+        "targetAgentChatThread",
+        "targetAgentChatThreadId",
+        "targetCompany",
+        "targetCompanyId",
+        "targetDashboard",
+        "targetDashboardId",
+        "targetMessage",
+        "targetMessageId",
+        "targetNote",
+        "targetNoteId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId",
+        "targetProbe",
+        "targetProbeId",
+        "targetTask",
+        "targetTaskId"
+      ],
+      "TimelineActivity": [
+        "targetCompany",
+        "targetCompanyId",
+        "targetDashboard",
+        "targetDashboardId",
+        "targetMessageCampaign",
+        "targetMessageCampaignId",
+        "targetMessageList",
+        "targetMessageListId",
+        "targetNote",
+        "targetNoteId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId",
+        "targetProbe",
+        "targetProbeId",
+        "targetTask",
+        "targetTaskId",
+        "targetWorkflowRun",
+        "targetWorkflowRunId"
+      ],
+      "MessageThreadTarget": [
+        "targetCompany",
+        "targetCompanyId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId"
+      ],
+      "CalendarEventTarget": [
+        "targetCompany",
+        "targetCompanyId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId"
+      ],
+      "AgentChatThreadTarget": [
+        "targetCompany",
+        "targetCompanyId",
+        "targetOpportunity",
+        "targetOpportunityId",
+        "targetPerson",
+        "targetPersonId",
+        "targetProbe",
+        "targetProbeId"
+      ]
+    },
+    "connectionTypesWithTargetAggregate": [],
+    "connectionTargetAggregateNames": {
+      "NoteTargetConnection": [
+        "countEmptyTargetCompany",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countEmptyTargetProbe",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countNotEmptyTargetProbe",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "countUniqueValuesTargetProbe",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageEmptyTargetProbe",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson",
+        "percentageNotEmptyTargetProbe"
+      ],
+      "TaskTargetConnection": [
+        "countEmptyTargetCompany",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countEmptyTargetProbe",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countNotEmptyTargetProbe",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "countUniqueValuesTargetProbe",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageEmptyTargetProbe",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson",
+        "percentageNotEmptyTargetProbe"
+      ],
+      "AttachmentConnection": [
+        "countEmptyTargetAgentChatThread",
+        "countEmptyTargetCompany",
+        "countEmptyTargetDashboard",
+        "countEmptyTargetMessage",
+        "countEmptyTargetNote",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countEmptyTargetProbe",
+        "countEmptyTargetTask",
+        "countNotEmptyTargetAgentChatThread",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetDashboard",
+        "countNotEmptyTargetMessage",
+        "countNotEmptyTargetNote",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countNotEmptyTargetProbe",
+        "countNotEmptyTargetTask",
+        "countUniqueValuesTargetAgentChatThread",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetDashboard",
+        "countUniqueValuesTargetMessage",
+        "countUniqueValuesTargetNote",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "countUniqueValuesTargetProbe",
+        "countUniqueValuesTargetTask",
+        "percentageEmptyTargetAgentChatThread",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetDashboard",
+        "percentageEmptyTargetMessage",
+        "percentageEmptyTargetNote",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageEmptyTargetProbe",
+        "percentageEmptyTargetTask",
+        "percentageNotEmptyTargetAgentChatThread",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetDashboard",
+        "percentageNotEmptyTargetMessage",
+        "percentageNotEmptyTargetNote",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson",
+        "percentageNotEmptyTargetProbe",
+        "percentageNotEmptyTargetTask"
+      ],
+      "TimelineActivityConnection": [
+        "countEmptyTargetCompany",
+        "countEmptyTargetDashboard",
+        "countEmptyTargetMessageCampaign",
+        "countEmptyTargetMessageList",
+        "countEmptyTargetNote",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countEmptyTargetProbe",
+        "countEmptyTargetTask",
+        "countEmptyTargetWorkflowRun",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetDashboard",
+        "countNotEmptyTargetMessageCampaign",
+        "countNotEmptyTargetMessageList",
+        "countNotEmptyTargetNote",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countNotEmptyTargetProbe",
+        "countNotEmptyTargetTask",
+        "countNotEmptyTargetWorkflowRun",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetDashboard",
+        "countUniqueValuesTargetMessageCampaign",
+        "countUniqueValuesTargetMessageList",
+        "countUniqueValuesTargetNote",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "countUniqueValuesTargetProbe",
+        "countUniqueValuesTargetTask",
+        "countUniqueValuesTargetWorkflowRun",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetDashboard",
+        "percentageEmptyTargetMessageCampaign",
+        "percentageEmptyTargetMessageList",
+        "percentageEmptyTargetNote",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageEmptyTargetProbe",
+        "percentageEmptyTargetTask",
+        "percentageEmptyTargetWorkflowRun",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetDashboard",
+        "percentageNotEmptyTargetMessageCampaign",
+        "percentageNotEmptyTargetMessageList",
+        "percentageNotEmptyTargetNote",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson",
+        "percentageNotEmptyTargetProbe",
+        "percentageNotEmptyTargetTask",
+        "percentageNotEmptyTargetWorkflowRun"
+      ],
+      "MessageThreadTargetConnection": [
+        "countEmptyTargetCompany",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson"
+      ],
+      "CalendarEventTargetConnection": [
+        "countEmptyTargetCompany",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson"
+      ],
+      "AgentChatThreadTargetConnection": [
+        "countEmptyTargetCompany",
+        "countEmptyTargetOpportunity",
+        "countEmptyTargetPerson",
+        "countEmptyTargetProbe",
+        "countNotEmptyTargetCompany",
+        "countNotEmptyTargetOpportunity",
+        "countNotEmptyTargetPerson",
+        "countNotEmptyTargetProbe",
+        "countUniqueValuesTargetCompany",
+        "countUniqueValuesTargetOpportunity",
+        "countUniqueValuesTargetPerson",
+        "countUniqueValuesTargetProbe",
+        "percentageEmptyTargetCompany",
+        "percentageEmptyTargetOpportunity",
+        "percentageEmptyTargetPerson",
+        "percentageEmptyTargetProbe",
+        "percentageNotEmptyTargetCompany",
+        "percentageNotEmptyTargetOpportunity",
+        "percentageNotEmptyTargetPerson",
+        "percentageNotEmptyTargetProbe"
+      ]
+    },
+    "introspectionAvailable": true,
+    "acceptance": {
+      "target_on_noteTargets": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Column \"target\" does not exist on \"noteTarget\"",
+            "extensions": {
+              "userFriendlyMessage": "An error occurred.",
+              "code": "BAD_USER_INPUT"
+            }
+          }
+        ],
+        "dataKeys": [
+          "noteTargets"
+        ]
+      },
+      "target_aggregate_on_noteTargets": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Data validation error.",
+            "extensions": {
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ],
+        "dataKeys": [
+          "noteTargets"
+        ]
+      },
+      "targetPerson_aggregate_on_noteTargets": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Data validation error.",
+            "extensions": {
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ],
+        "dataKeys": [
+          "noteTargets"
+        ]
+      },
+      "targetCompany_on_noteTargets": {
+        "status": 200,
+        "errors": null,
+        "dataKeys": [
+          "noteTargets"
+        ]
+      }
+    }
+  }
+}
