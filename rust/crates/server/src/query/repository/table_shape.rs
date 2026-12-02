@@ -74,7 +74,7 @@ fn is_morph_or_relation_field(field: &FlatFieldMetadata) -> bool {
     )
 }
 
-fn is_morph_relation_head(field: &FlatFieldMetadata) -> bool {
+pub fn is_morph_relation_head(field: &FlatFieldMetadata) -> bool {
     field.field_type == FieldMetadataType::MorphRelation
         && field.morph_id.map(|id| id.to_string()) == Some(field.universal_identifier.clone())
 }
