@@ -570,7 +570,7 @@ pub fn install_relay(state: crate::state::AppState) {
                 tracing::warn!(error = %error, "event outbox relay tick failed");
             }
             ticks += 1;
-            if ticks % PURGE_EVERY_TICKS == 0 {
+            if ticks.is_multiple_of(PURGE_EVERY_TICKS) {
                 if let Err(error) = purge(&state.core_pool, RELAY_RETENTION_SECONDS).await {
                     tracing::warn!(error = %error, "event outbox purge failed");
                 }

@@ -664,7 +664,7 @@ async fn run_mutation_inner(
                     actor,
                     batches,
                 );
-                crate::events::outbox::insert(&mut **transaction, &batch)
+                crate::events::outbox::insert(transaction, &batch)
                     .await
                     .map_err(RunnerError::database)?;
                 outbox = Some(batch);
