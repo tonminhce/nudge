@@ -2281,25 +2281,68 @@ messaging/ses/{inbound,outbound}, workflows/{workspaceId}/{workflowId})
 `routes/discovery/mod.rs:37-54`. None of the 47 remaining were absent from the stale set (0 newly
 flagged), so the drop is entirely the collector fix plus the merged routes.
 
-The 47 remaining break into: **29 `/rest/*` sub-paths** (singular collections `/rest/{apiKeys,
-webhooks}`, `/rest/metadata/{apiKeys,fields,objects,views,viewFields,viewFilters,viewFilterGroups,
-viewGroups,viewSorts,pageLayouts,pageLayoutTabs,pageLayoutWidgets,webhooks}`, their `/:id` children,
+The 47 break into **38 `/rest/*` sub-paths** (collections `/rest/{apiKeys,webhooks}`,
+`/rest/metadata/{apiKeys,webhooks,fields,objects,views,viewFields,viewFilters,viewFilterGroups,
+viewGroups,viewSorts,pageLayouts,pageLayoutTabs,pageLayoutWidgets}`, their `/:id` children,
 `/rest/dashboards/:id/duplicate`, `/rest/ai-front-components/drafts/:draftId[/preview-error]`,
 `/rest/front-components/:frontComponentId`, `/rest/front-component-shared-dependencies/:applicationId`,
-`/rest/sdk-client/{metadata,:applicationId/:moduleName}`, `/rest/ai/generate-text`, `/emailing/c/:token`,
-`/emailing/o/:token`). The port mounts REST as the wildcard `Router::new().route("/{*path}",
-any(rest_endpoint))` at `query/entry/rest.rs:78`, which the collector cannot expand to literal names,
-so each reference `/rest/<controller>` path is listed as a row. Closing these rows is an instrument
-change (treat a port wildcard mount as covering the prefix), not a registration gap; the port serves
-the path shape. **8 non-`/rest` paths have no port module** and would need a new router: `/emailing/
-unsubscribe`, `/emailing/unsubscribe/all`, `/emailing/unsubscribe/preferences` (upstream
-`modules/emailing/controllers/unsubscribe.controller.ts`); `/apps/connections/get`, `/apps/connections/
-list` (`application-connections.controller.ts`); `/application-registration-claim/github/callback`;
-`/cloudflare/custom-hostname-webhooks`. These are open rows, recorded with the upstream controller; no
-port `file:line` registers them.
+`/rest/sdk-client/{metadata,:applicationId/:moduleName}`, `/rest/ai/generate-text`) and **9 non-`/rest`
+paths** (`/emailing/{c,o}/:token`, `/emailing/unsubscribe`, `/emailing/unsubscribe/{all,preferences}`,
+`/apps/connections/{get,list}`, `/application-registration-claim/github/callback`,
+`/cloudflare/custom-hostname-webhooks`).
 
-**Route-extra 38** (37 `/auth/*` + `/rest`). These are port-only REST transport; the port's own
-front-app and the harness call them, so they are kept, not deleted. Per authenticated introspection,
+**Correction to the earlier "instrument change only" premise (the port does NOT serve these).** The
+port mounts REST as one wildcard `Router::new().route("/{*path}", any(rest_endpoint))`
+(`query/entry/rest.rs:78`), and `dispatch_rest` resolves `path[0]` as a *workspace data object*
+(`rest.rs:446`, failure text `rest.rs:168`) and rejects any path deeper than three segments or with a
+non-`restore` third segment (`rest.rs:455`). Measured on a booted instance of this tree (port
+`:3021`, token for workspace `225e7928-607e-438c-b6c2-950a7b675206`, read-only GET): `/rest/companies`
+→ 200 `{"data":{"companies":[…]}}` and `/rest/dashboards` → 200 (data objects ARE served), but
+`/rest/apiKeys`→400 `object 'apiKeys' not found`, `/rest/webhooks`→400 `object 'webhooks' not found`,
+`/rest/metadata/{fields,views}`→400 `object 'metadata' not found`, `/rest/ai/generate-text`→400
+`object 'ai' not found`, `/rest/sdk-client/metadata`→400 `object 'sdk-client' not found`, and
+`/rest/dashboards/00000000-0000-0000-0000-000000000000/duplicate`→400 `Query path '/rest/…' invalid`.
+So each reference `/rest/<controller>` row is a real registration gap, not a collector artifact: the
+wildcard answers the *shape* only for data objects and 400s the reference's dedicated controllers.
+The same read holds for the non-`/rest` rows — `routes/mod.rs:64` `not_found_fallback` returns the
+SPA `index.html` (200) for them, so the port's 200 is a shell, not a handler.
+
+**Three-bucket classification of the 85 ownerless REST rows (route-missing 47 + route-extra 38),
+measured read-only on the live reference (`:3001`, token in `/tmp/ref-probe-token.json`, workspace
+`146e25fe-…`; no reference write) and on this port tree.**
+
+*Bucket (a) — real upstream routes the port must implement: all 47 route-missing.* Every flagged path
+is a mounted reference controller (200 with a token, auth-guarded 403, or a Nest JSON `Cannot GET`
+where the real method is POST), so none is a phantom. Sub-split by ownership:
+
+| sub | rows | paths (reference method → measured reference response) | owner |
+| --- | --- | --- | --- |
+| a1 | 30 | `/rest/{apiKeys,webhooks}` + `/rest/metadata/{apiKeys,webhooks,fields,objects,views,viewFields,viewFilters,viewFilterGroups,viewGroups,viewSorts,pageLayouts,pageLayoutTabs,pageLayoutWidgets}` + `/:id` (GET/POST/PATCH/PUT/DELETE → GET 200 JSON: `/rest/metadata/fields`→`{"data":{"fields":[…]}}`, `/rest/metadata/objects`→`{"data":{"objects":[…]}}`, `/rest/metadata/views`→`{pageInfo,…}`, `/rest/apiKeys`→`[]`, `/rest/webhooks`→`[]`) | in-flight lane `feature/rest-metadata-crud-lane` tip `86d2121b` (batch-ready, **not merged** in this tree — `crates/server/src/rest_metadata/` absent) — NOT a new handoff; rows close on that merge |
+| a2 | 8 | `/rest/ai/generate-text` (`ai-generate-text.controller.ts:42,76` POST; ref unauth 403); `/rest/sdk-client/metadata` + `/rest/sdk-client/:applicationId/:moduleName` (`sdk-client.controller.ts:34,59,75` GET; ref 200 `application/javascript` — the generated SDK bundle, not JSON); `/rest/dashboards/:id/duplicate` (`dashboard.controller.ts:16,32` POST); `/rest/front-components/:frontComponentId` (`front-component.controller.ts:40,55` GET `@Res`); `/rest/front-component-shared-dependencies/:applicationId` (`front-component-shared-dependencies.controller.ts:37,65` GET `@Res`); `/rest/ai-front-components/drafts/:draftId` (`ai-front-component.controller.ts:29,50` GET `@Header no-store`) + `/drafts/:draftId/preview-error` (`:63` POST) | open, no lane |
+| a3 | 9 | `/application-registration-claim/github/callback` (`application-registration-claim.controller.ts:23,32` GET `@PublicEndpointGuard`; ref 302 `text/plain` → `/settings/developers?errorMessage=Token+invalid`); `/apps/connections/{get,list}` (`application-connections.controller.ts:32,44,61` POST `@HttpCode 200`; ref GET→404 `Cannot GET`, method is POST); `/cloudflare/custom-hostname-webhooks` (`dns-cloudflare.controller.ts:16,24` POST `@CloudflareSecretMatchGuard`; ref GET→404 `Cannot GET`; `CloudflareModule` imported unconditionally `core-engine.module.ts:125`); `/emailing/unsubscribe` (`unsubscribe.controller.ts:55,93,115` GET+POST; ref GET→400 `text/html` unsubscribe page); `/emailing/unsubscribe/{all,preferences}` (`:196,151` POST; ref GET→404 `Cannot GET`); `/emailing/{c,o}/:token` (`campaign-tracking.controller.ts:39,47,86` GET `@Redirect`/`@Res`, public) | open, no lane |
+
+All a2/a3 rows are recorded against `routes/mod.rs:29` (the top router that registers no matching
+handler). Controller paths are relative to the pinned upstream
+`/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src`. POST-only routes were
+not POST-probed (reference is read-only); their method comes from the `@Get`/`@Post` decorator and is
+corroborated by the Nest `Cannot GET` JSON 404 on the GET probe.
+
+*Bucket (b) — SPA-shell / catch-all false positive: 1 row.* Route-extra `/rest` is attributed by the
+collector to `#[cfg(test)] fn test_router` in `api_rate_limit/middleware.rs:244` (a test-only mount,
+not production). Zero route-missing rows belong here: on the port the 200 for non-`/rest` paths is the
+`routes/mod.rs:64` SPA fallback, but the reference proves each is an API route, so those are real gaps
+(a), not a shell misread; and the `/rest/*` wildcard's 403/400 is `rest_endpoint` answering without a
+matching controller, again a real gap.
+
+*Bucket (c) — config/licence-gated on the probed instance: 0 rows.* None of the 47 was disabled on the
+instance measured — each returned a live controller response (200 with a token, 403 auth-guard, or a
+Nest JSON `Cannot GET`), never a Next/Express shell or a 404-for-the-correct-method. The Cloudflare and
+AI controllers are imported unconditionally (`core-engine.module.ts:125`; `ai-generate-text.controller.ts`
+mounted at `/rest/ai`), so their absence here is a port gap rather than an upstream feature flag.
+
+*Separate outcome — the 37 `/auth/*` route-extras (additive port-only, keep):* these fit none of
+(a)/(b)/(c). They are port-only REST transport the port's own front-app and the harness call, so they
+are kept, not deleted. Per authenticated introspection,
 the reference exposes **no core `/graphql` mutation** for any of them — the reference core plane
 declares 418 mutations / 116 queries, none auth-adjacent (capture `/tmp/ref-core-roots.json`) — the
 capability lives on the reference **`/metadata`** GraphQL plane instead (capture
@@ -2343,5 +2386,14 @@ pairedTemplated 8, referencePrefixes 12, referenceServesOutsideControllers `["/g
 
 Still open across the surface (not fixed here): the 124 `arg-order` rows (metadata 44/92, core
 192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
-`dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, the 8 non-`/rest` route-missing
-paths needing new port routers, and the `/rest/*` wildcard rows awaiting the instrument change above.
+`dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, and the 47 bucket-(a) route-missing
+paths — of which 30 (`/rest` CRUD plane) close on the `feature/rest-metadata-crud-lane` merge and 17
+(8 `/rest` bespoke + 9 non-`/rest`) remain open pending a port router; the `/rest` route-extra is the
+`#[cfg(test)]` test-router artifact, not a gap. The 153 `dto-field-missing` are the seeded-fixture
+aggregate family measured live: **103 over the `Probe` object** (`Probe` 11 / `ProbeConnection` 46 /
+`ProbeGroupByConnection` 46) and **50 `*TargetProbe` relation-aggregates** (`countEmpty/countNotEmpty/
+countUniqueValues/percentageEmpty/percentageNotEmptyTargetProbe` across the five targets); attributed to
+`transpile_create_object` seeding only `name` (`metadata/api/service.rs:522`) plus fixture/cache state —
+the earlier blanket "aggregate family never generated over a relation" attribution is withdrawn
+(`rust/parity/backend/relation-aggregate-contract-2026-12-03.md`); owned by items 9–10 / tracker #146,
+not by this REST pass.
