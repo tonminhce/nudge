@@ -16,6 +16,10 @@ export SERVER_URL="$OPKIND_PORT_ORIGIN"
 export FRONTEND_URL="http://localhost:$OPKIND_PORT"
 export NUDGE_FRONTEND_DIST="${NUDGE_FRONTEND_DIST:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app/dist}"
 export SKIP_MIGRATIONS=true
+if curl -s -o /dev/null --max-time 2 "$OPKIND_PORT_ORIGIN/metadata"; then
+  echo "port $OPKIND_PORT is already served by another instance, pick OPKIND_PORT" >&2
+  exit 1
+fi
 "$CARGO_TARGET_DIR/debug/nudge-server" > /tmp/nudge-opkind-port.log 2>&1 &
 SERVER_PID=$!
 trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT INT TERM

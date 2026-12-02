@@ -14,6 +14,11 @@ BIN="$CARGO_TARGET_DIR/debug/nudge-server"
 cd "$WORKTREE/rust"
 cargo build -j 2 -p nudge-server --bins
 
+if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$NUDGE_PORT/metadata"; then
+  printf 'port %s is already served by another instance, pick NUDGE_PORT\n' "$NUDGE_PORT" >&2
+  exit 1
+fi
+
 set -a
 . /tmp/nudge-server.env
 set +a
@@ -38,7 +43,12 @@ for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
 done
 if ! curl -s -o /dev/null --max-time 3 "http://127.0.0.1:$NUDGE_PORT/metadata"; then
   printf 'the instance on %s never answered, see /tmp/nudge-opkind-server.log\n' "$NUDGE_PORT" >&2
-  kill "$SERVER_PID"
+  kill "$SERVER_PID" 2>/dev/null || true
+  exit 1
+fi
+if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+  printf 'the instance %s died, see /tmp/nudge-opkind-server.log\n' "$SERVER_PID" >&2
+  tail -5 /tmp/nudge-opkind-server.log >&2
   exit 1
 fi
 
@@ -53,5 +63,5 @@ PORT_TOKEN_FILE="/tmp/nudge-token-opkind.json" \
 RUN_DATE="$RUN_LABEL" \
 python3 rust/tools/api-surface-diff.py
 
-kill "$SERVER_PID"
+kill "$SERVER_PID" 2>/dev/null || true
 echo "stopped $SERVER_PID"
