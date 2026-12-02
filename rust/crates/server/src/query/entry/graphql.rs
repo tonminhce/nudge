@@ -32,11 +32,11 @@ use crate::metadata::api::errors::GraphQlError;
 use crate::metadata::api::graphql::parse_request_lenient;
 use crate::metadata::api::graphql::select_operation;
 use crate::metadata::api::graphql::variable_validation_errors;
-use crate::metadata::api::graphql::SelectedOperation;
 use crate::metadata::api::graphql::ExecutionRequest;
 use crate::metadata::api::graphql::FieldSelection;
 use crate::metadata::api::graphql::GraphqlRequestBody;
 use crate::metadata::api::graphql::OperationKind;
+use crate::metadata::api::graphql::SelectedOperation;
 #[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
 use crate::metadata::flat::FieldMetadataType;
@@ -10186,9 +10186,12 @@ mod tests {
         )
         .is_empty());
         assert!(
-            core_messages("mutation{ destroyPerson(data:{}){ id } }", RootClassification::Core)
-                .first()
-                .is_some_and(|message| message.starts_with("Cannot query field")),
+            core_messages(
+                "mutation{ destroyPerson(data:{}){ id } }",
+                RootClassification::Core
+            )
+            .first()
+            .is_some_and(|message| message.starts_with("Cannot query field")),
             "a root the core plane does not serve keeps its field rejection"
         );
     }
