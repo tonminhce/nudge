@@ -807,6 +807,7 @@ def render_ledger(artifact, ledger):
         lines.append("| %s | %s | %s | %s | %s |" % (
             label, cell("ops"), cell("args"), cell("dtoFields"), cell("dtoTypes")))
     battery = cov.get("errorBattery") or {}
+    guard = battery.get("writeGuard") or {}
     lines += [
         "",
         "REST surface: %d non-templated routes parsed from the pinned upstream controllers, "
@@ -816,10 +817,15 @@ def render_ledger(artifact, ledger):
             (artifact.get("rest") or {}).get("portDeclared", 0),
             (artifact.get("rest") or {}).get("probed", 0)),
         "",
-        "Error battery: %d cases executed across both planes, %d differ. Every mutation case in "
-        "the battery omits a required argument, so both sides reject it before persistence: an "
-        "accepted mutation would write rows into the read-only reference."
-        % (battery.get("casesExecuted"), battery.get("casesWithAnyDifference")),
+        "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
+        "argument-less, which the tool enforces before it sends anything: a case carrying "
+        "arguments aborts the run because an accepted mutation would write rows into the read-only "
+        "reference. The battery also snapshots the person count on both sides before and after, so "
+        "a write that slipped through would show up as an integrity row (people totalCount %s→%s "
+        "on the reference, %s→%s on the port)."
+        % (battery.get("casesExecuted"), battery.get("casesWithAnyDifference"),
+           guard.get("referenceBefore"), guard.get("referenceAfter"),
+           guard.get("portBefore"), guard.get("portAfter")),
         "",
         "| surface | kind | family | reference | port | port file:line | rows | already known |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -1232,6 +1238,7 @@ def main():
             for f in ("http", "code", "subCode", "message", "extensionKeys",
                       "userFriendlyMessage", "httpExtension", "hasData")
         },
+        "writeGuard": dict(WRITE_GUARD),
     }
 
     counts = {}
@@ -1308,6 +1315,14 @@ def main():
                    "portMeta": {op: live_port_ops[op]["kindsLive"] for op in live_port_ops}},
                   handle, indent=1, sort_keys=True)
     sync_ui_parity(md)
+    if WRITE_GUARD.get("referenceDrift"):
+        log("INTEGRITY: the battery wrote rows into the reference - the capture taken after "
+            "this run is not trustworthy")
+        return 1
+    if WRITE_GUARD.get("portDrift"):
+        log("INTEGRITY: the battery wrote rows into the port fixture (port counts "
+           "%s -> %s); clean them with the port's own destroy mutations"
+           % (WRITE_GUARD.get("portBefore"), WRITE_GUARD.get("portAfter")))
     return 0
 
 
@@ -1473,6 +1488,31 @@ def mint_expired_token():
     return header + "." + payload + "." + sig
 
 
+WRITE_GUARD = {}
+
+MUTATION_ROOT_FIELD = re.compile(r"mutation\s*\{\s*([A-Za-z_][A-Za-z0-9_]*)(\s*\()?", re.I)
+
+
+def mutation_could_persist(query):
+    match = MUTATION_ROOT_FIELD.search(query)
+    return bool(match and match.group(2))
+
+
+def assert_cases_cannot_persist(cases):
+    for case in cases:
+        if mutation_could_persist(case["query"]):
+            raise SystemExit(
+                "refusing to run the battery: mutation case %s carries arguments, so the "
+                "read-only reference could accept and persist it" % case["name"])
+
+
+def people_total(url, token, host):
+    _, body = post(url, token, host, "query{ people { totalCount } }")
+    if not isinstance(body, dict):
+        return None
+    return ((body.get("data") or {}).get("people") or {}).get("totalCount")
+
+
 def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port_core_url,
                       ref_token, port_token, ref_host, ref_creds):
     expired_ref = ref_creds.get("accessToken")
@@ -1549,6 +1589,11 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                 mk("union-real-member-condition:%s" % union_name, plane,
                    'query{ getPageLayoutWidget(id:"%s"){ %s { ... on %s { x } } } }'
                    % (NULL_ID, probe["field"], probe["member"]))
+
+    assert_cases_cannot_persist(cases)
+
+    WRITE_GUARD["referenceBefore"] = people_total(ref_core_url, ref_token, ref_host)
+    WRITE_GUARD["portBefore"] = people_total(port_core_url, port_token, None)
 
     build_index()
     executed = 0
@@ -1628,6 +1673,21 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                 json.dumps(port_v)[:200] if not isinstance(port_v, str) else port_v[:200],
                 field_lines.get(field),
                 "error-" + field, note=note, known=known)
+    WRITE_GUARD["referenceAfter"] = people_total(ref_core_url, ref_token, ref_host)
+    WRITE_GUARD["portAfter"] = people_total(port_core_url, port_token, None)
+    for side, url, token, host in (("reference", ref_core_url, ref_token, ref_host),
+                                   ("port", port_core_url, port_token, None)):
+        before = WRITE_GUARD["%sBefore" % side]
+        after = WRITE_GUARD["%sAfter" % side]
+        if before is None or after is None or before == after:
+            continue
+        WRITE_GUARD["%sDrift" % side] = True
+        add("%s/integrity" % side, "mutation-persisted:%s" % side,
+            "people totalCount %s before the battery" % before,
+            "people totalCount %s after the battery" % after,
+            line_for(None, "createPerson", "integrity-write", "core"), "integrity-write",
+            note="a mutation case was accepted and wrote rows; keep every mutation case "
+                 "argument-less so both sides reject it before persistence")
     return executed
 
 
