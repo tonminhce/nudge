@@ -2886,18 +2886,23 @@ mod custom_object_field_naming_tests {
     }
 
     fn object_create_batch(apps: &ResolvedApplications) -> (Vec<UniversalAction>, String) {
-        let transpilation = transpile_create_object(
-            &json!({
-                "object": {
-                    "nameSingular": "probe",
-                    "namePlural": "probes",
-                    "labelSingular": "Probe",
-                    "labelPlural": "Probes"
-                }
-            }),
+        object_create_batch_from(
             apps,
+            json!({
+                "nameSingular": "probe",
+                "namePlural": "probes",
+                "labelSingular": "Probe",
+                "labelPlural": "Probes"
+            }),
         )
-        .expect("custom object transpiles");
+    }
+
+    fn object_create_batch_from(
+        apps: &ResolvedApplications,
+        object: Value,
+    ) -> (Vec<UniversalAction>, String) {
+        let transpilation = transpile_create_object(&json!({ "object": object }), apps)
+            .expect("custom object transpiles");
 
         let object_universal_identifier = transpilation.entity.universal_identifier.clone();
 
@@ -3090,6 +3095,134 @@ mod custom_object_field_naming_tests {
             1
         );
         assert_eq!(fields.len(), 9);
+    }
+
+    #[test]
+    fn a_skip_name_field_object_seeds_one_id_row_at_the_label_identifier() {
+        let apps = applications();
+        let (mut actions, object_universal_identifier) = object_create_batch_from(
+            &apps,
+            json!({
+                "nameSingular": "rocket",
+                "namePlural": "rockets",
+                "labelSingular": "Rocket",
+                "labelPlural": "Rockets",
+                "skipNameField": true
+            }),
+        );
+
+        normalize_create_action_entities(&mut actions);
+
+        let fields = folded_fields(&actions);
+        let mut names: Vec<&str> = fields.iter().map(|field| field.name.as_str()).collect();
+        names.sort_unstable();
+        let mut unique = names.clone();
+        unique.dedup();
+
+        assert_eq!(names.len(), 8, "eight reserved fields and no name field");
+        assert_eq!(names, unique, "one field row per name");
+        assert_eq!(fields.iter().filter(|field| field.name == "id").count(), 1);
+        assert!(
+            !names.contains(&"name"),
+            "the seed adds the eight reserved names, not a name field"
+        );
+
+        let seeded = fields
+            .iter()
+            .find(|field| field.name == "id")
+            .expect("the seeded id row");
+
+        assert_eq!(seeded.field_type, FieldMetadataType::Uuid);
+        assert!(!seeded.is_nullable);
+        assert_eq!(
+            seeded.object_metadata_universal_identifier,
+            object_universal_identifier
+        );
+
+        let label_identifier = actions
+            .iter()
+            .filter_map(|action| {
+                let UniversalAction::Create(create) = action else {
+                    return None;
+                };
+
+                if create.metadata_name != MetadataName::ObjectMetadata {
+                    return None;
+                }
+
+                let Some(UniversalFlatEntity::ObjectMetadata(object)) = &create.flat_entity else {
+                    return None;
+                };
+
+                Some(
+                    object
+                        .label_identifier_field_metadata_universal_identifier
+                        .clone(),
+                )
+            })
+            .next()
+            .flatten()
+            .expect("the transpiled object carries a label identifier");
+
+        assert_eq!(
+            label_identifier, seeded.universal_identifier,
+            "the label identifier resolves to the seeded id row, not to a missing name row"
+        );
+    }
+
+    #[test]
+    fn an_id_field_the_caller_already_created_is_not_seeded_again() {
+        let apps = applications();
+        let (mut actions, object_universal_identifier) = object_create_batch_from(
+            &apps,
+            json!({
+                "nameSingular": "rocket",
+                "namePlural": "rockets",
+                "labelSingular": "Rocket",
+                "labelPlural": "Rockets",
+                "skipNameField": true
+            }),
+        );
+
+        actions.push(UniversalAction::Create(UniversalCreateAction {
+            metadata_name: MetadataName::FieldMetadata,
+            flat_entity: Some(UniversalFlatEntity::FieldMetadata(Box::new(
+                UniversalFlatFieldMetadata {
+                    universal_identifier: field_universal_identifier(
+                        &apps.custom_universal_identifier,
+                        &object_universal_identifier,
+                        "id",
+                    ),
+                    application_universal_identifier: apps.custom_universal_identifier.clone(),
+                    object_metadata_universal_identifier: object_universal_identifier.clone(),
+                    field_type: FieldMetadataType::Uuid,
+                    name: "id".to_string(),
+                    label: "Identifier".to_string(),
+                    ..UniversalFlatFieldMetadata::default()
+                },
+            ))),
+            id: Some(Uuid::new_v4().to_string()),
+            ..UniversalCreateAction::default()
+        }));
+
+        normalize_create_action_entities(&mut actions);
+
+        let fields = folded_fields(&actions);
+        let id_rows: Vec<&UniversalFlatFieldMetadata> =
+            fields.iter().filter(|field| field.name == "id").collect();
+
+        assert_eq!(
+            id_rows.len(),
+            1,
+            "the caller's id row survives without a second one"
+        );
+        assert_eq!(id_rows[0].label, "Identifier");
+        assert_eq!(fields.len(), 8);
+        assert_eq!(
+            fields.iter().filter(|field| field.is_unique).count(),
+            0,
+            "no seeded field is marked unique"
+        );
     }
 }
 
