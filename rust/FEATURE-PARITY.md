@@ -1052,6 +1052,49 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   lane, with `app.rs` ownership declared exclusive — three earlier lanes (#121, #122, #123) produced
   zero commits and zero file changes while all of them needed the same mount table.
 
+### Measured checkpoints (2026-12-03, batch C close: five merges, the canonical harness leg, worktree sweep)
+
+- Merged into main this batch: `f9a6a662` (`feature/enum-rich-types` — the core DTO enum cluster and
+  its one-arm root cause at `query/entry/graphql.rs:4751-4806`), `0ea4c830` (`feature/worker-split` —
+  the module tree moved to `crates/server/src/lib.rs`, `main.rs` reduced to a 4-line `#[tokio::main]`,
+  new `[[bin]] nudge-worker` over `src/worker.rs` + `src/consumers.rs` behind a `consume: bool` flag),
+  `63864aec` (`feature/workflow-actions` — the live step runner plus the queue-backed consumer
+  `workflow/executor.rs:289`), plus `ade70df7` (reference root captures moved out of `/tmp`) and the
+  two doc rows below. Pushed tip is `dd57b28f`, 16 commits over `origin/main` `b8761cc9`.
+- Canonical gate for the merged tree, run from main's worktree against the isolated database
+  `nudge_workspace_test_34937` (retained) on `127.0.0.1:5444` with the harness's own redis:
+  `bash rust/tools/test-workspace.sh` → **2528 passed / 0 failed**, 11 `test result: ok` blocks, no
+  `FAILED`/`panicked`/`error[` line in `/tmp/gate-batchC.log`, exit 0. Pre-flight cheap legs on the
+  same tree: `cargo fmt --all --check` = 0 and
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` = 0 (26.25 s). The two commits made
+  after the harness started touch only `rust/UI_PARITY.md` and `rust/parity/events/outbox/README.md`
+  (`git diff --name-only ade70df7..HEAD`), so the verdict covers every code path in the pushed tree.
+- The 45 clippy errors recorded in the previous checkpoint no longer reproduce: they lived in
+  `crates/server/src/workflow/` and the workflow lane's own fix rode in through `63864aec`. Clippy
+  exit 0 above is the measurement.
+- The `query::visibility::db_tests::channel_visibility_...` red that the event-outbox README recorded
+  as a batch-carried row at `401ffddb` does not reproduce on this tree either — this run has zero
+  failures. It stays a claim to reproduce before inheriting, not a known-red.
+- One stale premise corrected in the same batch: the outbox relay's wiring points (`main.rs:45`
+  boot, `main.rs:116` shutdown) were made dead by `0ea4c830`. Re-pointed in
+  `rust/parity/events/outbox/README.md` to `consumers.rs:78-80` and `consumers.rs:89-104`, and the
+  process-placement constraint measured there: `deliver` publishes into the in-process registry
+  (`events/outbox.rs:589`, `:632`), `run_api` (`lib.rs:31`) only calls `consumers::register_producers`
+  (`lib.rs:45`) while `run_worker` (`lib.rs:66`) calls `consumers::start` (`lib.rs:80`) — a relay in
+  the worker would mark rows `DISPATCHED` and deliver to zero subscribers.
+- Worktrees and branches removed the same turn, each verified `main..branch` = 0, an ancestor of
+  main, and free of uncommitted source (`workflow-actions` held only an untracked `rust/crates/target/`):
+  `.worktrees/worker-split` `ba855b92`, `.worktrees/enum-rich-types` `d905e24b`,
+  `.worktrees/workflow-actions` `61391893`, `.worktrees/meta-args-recheck` `901ff952`.
+  `.worktrees/ai-runtime` is NOT cleaned: it holds uncommitted `ai/access.rs`, `ai/credits.rs`,
+  `ai/errors.rs`, `ai/mod.rs`, `ai/thread.rs` and an untracked `ai/flags.rs`.
+- Held unmerged because their sessions are still writing, with the tips measured after the sweep:
+  `feature/arg-order` `3cf46a3a`, `feature/discovery-residuals` `632a1a17`,
+  `feature/error-contract` `4e122dc5`, `feature/obj-field-naming` `ac5bff8c` (pushed, base still
+  lacks origin/main), `feature/fe-stub-pages` `ed76310a` and `feature/rest-metadata-crud` `86d2121b`
+  (both local-only). `feature/rest-metadata-crud` is also the only branch conflicting on the boot
+  block, so it merges after the relay decision above.
+
 ### Live lane ownership map (2026-12-03, after batch B)
 
 Writers measured by file mtime against the repository clock; nothing here is a verdict about the work.
