@@ -2575,6 +2575,9 @@ fn record_type_names(schema: &WorkspaceSchema) -> RecordTypeNames {
                 FieldMetadataType::Emails => Some(String::from("Emails")),
                 FieldMetadataType::Phones => Some(String::from("Phones")),
                 FieldMetadataType::Links => Some(String::from("Links")),
+                FieldMetadataType::Address => Some(String::from("Address")),
+                FieldMetadataType::Currency => Some(String::from("Currency")),
+                FieldMetadataType::RichText => Some(String::from("RichText")),
                 FieldMetadataType::Relation | FieldMetadataType::MorphRelation => field
                     .relation_target_object_metadata_id
                     .and_then(|target_id| {
@@ -3898,6 +3901,22 @@ fn scalar_type(name: &str) -> Value {
     schema_type("SCALAR", name)
 }
 
+fn declared_scalar_type(field: &crate::metadata::flat::FlatFieldMetadata, name: &str) -> Value {
+    if field.is_nullable {
+        scalar_type(name)
+    } else {
+        non_null(scalar_type(name))
+    }
+}
+
+fn declared_object_type(field: &crate::metadata::flat::FlatFieldMetadata, name: &str) -> Value {
+    if field.is_nullable {
+        named_type(name)
+    } else {
+        non_null(named_type(name))
+    }
+}
+
 fn field_entry(name: &str, type_value: Value) -> Value {
     json!({
         "name": name,
@@ -4017,6 +4036,108 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             "name": name,
         }));
     }
+
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "ActorContext",
+        "fields": [
+            field_entry("provider", scalar_type("String")),
+            field_entry("applicationId", scalar_type("String")),
+            field_entry("workflowId", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Actor",
+        "fields": [
+            field_entry("source", schema_type("ENUM", "ActorSourceEnum")),
+            field_entry("workspaceMemberId", scalar_type("UUID")),
+            field_entry("name", scalar_type("String")),
+            field_entry("context", named_type("ActorContext")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FullName",
+        "fields": [
+            field_entry("firstName", scalar_type("String")),
+            field_entry("lastName", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "SecondaryLink",
+        "fields": [
+            field_entry("label", scalar_type("String")),
+            field_entry("url", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Links",
+        "fields": [
+            field_entry("primaryLinkLabel", scalar_type("String")),
+            field_entry("primaryLinkUrl", scalar_type("String")),
+            field_entry("secondaryLinks", list(named_type("SecondaryLink"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Emails",
+        "fields": [
+            field_entry("primaryEmail", scalar_type("String")),
+            field_entry("additionalEmails", list(scalar_type("String"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "AdditionalPhone",
+        "fields": [
+            field_entry("number", scalar_type("String")),
+            field_entry("callingCode", scalar_type("String")),
+            field_entry("countryCode", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Phones",
+        "fields": [
+            field_entry("primaryPhoneNumber", scalar_type("String")),
+            field_entry("primaryPhoneCountryCode", scalar_type("String")),
+            field_entry("primaryPhoneCallingCode", scalar_type("String")),
+            field_entry("additionalPhones", list(named_type("AdditionalPhone"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Address",
+        "fields": [
+            field_entry("addressStreet1", scalar_type("String")),
+            field_entry("addressStreet2", scalar_type("String")),
+            field_entry("addressCity", scalar_type("String")),
+            field_entry("addressPostcode", scalar_type("String")),
+            field_entry("addressState", scalar_type("String")),
+            field_entry("addressCountry", scalar_type("String")),
+            field_entry("addressLat", scalar_type("BigFloat")),
+            field_entry("addressLng", scalar_type("BigFloat")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Currency",
+        "fields": [
+            field_entry("amountMicros", scalar_type("BigFloat")),
+            field_entry("currencyCode", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RichText",
+        "fields": [
+            field_entry("markdown", scalar_type("String")),
+            field_entry("tiptap", scalar_type("String")),
+        ],
+    }));
 
     let uuid_filter_fields = vec![
         input_value_entry("eq", scalar_type("UUID")),
@@ -4582,9 +4703,12 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
 
     for object in schema.objects() {
         let type_name = pascal_case(&object.name_singular);
-        let mut fields = vec![field_entry("id", non_null(scalar_type("ID")))];
+        let mut fields = vec![field_entry("id", non_null(scalar_type("UUID")))];
 
         for field in schema.fields(&object.name_singular) {
+            if field.name == "id" {
+                continue;
+            }
             let output_type = match field.field_type {
                 FieldMetadataType::Relation => {
                     let relation_type = field
@@ -4594,18 +4718,47 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                         .and_then(Value::as_str);
 
                     if relation_type == Some("ONE_TO_MANY") {
-                        let target = relation_target(schema, field);
-                        list(non_null(named_type(&format!("{target}Connection"))))
+                        named_type(&format!("{}Connection", relation_target(schema, field)))
                     } else {
                         named_type(&relation_target(schema, field))
                     }
                 }
-                FieldMetadataType::Uuid => non_null(scalar_type("ID")),
+                FieldMetadataType::Uuid => scalar_type("UUID"),
                 FieldMetadataType::Boolean => non_null(scalar_type("Boolean")),
-                FieldMetadataType::Number
-                | FieldMetadataType::Numeric
-                | FieldMetadataType::Rating
-                | FieldMetadataType::Position => scalar_type("Float"),
+                FieldMetadataType::Numeric => declared_scalar_type(field, "BigFloat"),
+                FieldMetadataType::MorphRelation => {
+                    let target = relation_target(schema, field);
+                    if target == "JSON" {
+                        scalar_type("JSON")
+                    } else {
+                        named_type(&target)
+                    }
+                }
+                FieldMetadataType::Number => {
+                    let data_type = field
+                        .settings
+                        .as_ref()
+                        .and_then(|settings| settings.get("dataType"))
+                        .and_then(Value::as_str);
+                    match data_type {
+                        Some("int") => declared_scalar_type(field, "Int"),
+                        Some("bigint") => declared_scalar_type(field, "BigFloat"),
+                        _ => declared_scalar_type(field, "Float"),
+                    }
+                }
+                FieldMetadataType::Rating => scalar_type("Float"),
+                FieldMetadataType::Position => declared_scalar_type(field, "Position"),
+                FieldMetadataType::DateTime => declared_scalar_type(field, "DateTime"),
+                FieldMetadataType::TsVector => scalar_type("TSVector"),
+                FieldMetadataType::RawJson => declared_scalar_type(field, "JSON"),
+                FieldMetadataType::Actor => declared_object_type(field, "Actor"),
+                FieldMetadataType::FullName => declared_object_type(field, "FullName"),
+                FieldMetadataType::Links => declared_object_type(field, "Links"),
+                FieldMetadataType::Emails => declared_object_type(field, "Emails"),
+                FieldMetadataType::Phones => declared_object_type(field, "Phones"),
+                FieldMetadataType::Address => declared_object_type(field, "Address"),
+                FieldMetadataType::Currency => declared_object_type(field, "Currency"),
+                FieldMetadataType::RichText => declared_object_type(field, "RichText"),
                 FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
                     list(non_null(scalar_type("String")))
                 }
@@ -4791,15 +4944,15 @@ fn relation_target(
 
 fn graphql_scalar_name(field_type: FieldMetadataType) -> &'static str {
     match field_type {
-        FieldMetadataType::Uuid => "ID",
+        FieldMetadataType::Uuid => "UUID",
         FieldMetadataType::Boolean => "Boolean",
-        FieldMetadataType::Number
-        | FieldMetadataType::Numeric
-        | FieldMetadataType::Rating
-        | FieldMetadataType::Position => "Float",
+        FieldMetadataType::Numeric => "BigFloat",
+        FieldMetadataType::Number | FieldMetadataType::Rating => "Float",
+        FieldMetadataType::Position => "Position",
+        FieldMetadataType::TsVector => "TSVector",
         FieldMetadataType::Date => "Date",
         FieldMetadataType::DateTime => "DateTime",
-        FieldMetadataType::RawJson => "RawJson",
+        FieldMetadataType::RawJson => "JSON",
         _ => "String",
     }
 }
@@ -6330,6 +6483,132 @@ mod tests {
         assert_eq!(target["fields"].as_array().expect("fields").len(), 4);
         assert_eq!(signed["kind"], "OBJECT");
         assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
+    }
+
+    fn rich_type_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let fields = [
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Actor,
+                name: String::from("createdBy"),
+                label: String::from("Created by"),
+                is_nullable: false,
+                ..Default::default()
+            },
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Position,
+                name: String::from("position"),
+                label: String::from("Position"),
+                is_nullable: false,
+                ..Default::default()
+            },
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::TsVector,
+                name: String::from("searchVector"),
+                label: String::from("Search vector"),
+                ..Default::default()
+            },
+        ];
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("company-object"),
+            name_singular: String::from("company"),
+            name_plural: String::from("companies"),
+            field_ids: fields
+                .iter()
+                .map(|field| field.id.to_string())
+                .collect::<Vec<_>>(),
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_pins_the_reference_rich_type_shapes() {
+        let specs = schema_type_specs(&rich_type_schema());
+        let company = specs
+            .iter()
+            .find(|spec| spec["name"] == "Company")
+            .expect("Company type");
+        let fields = company["fields"].as_array().expect("company fields");
+        let type_of = |name: &str| {
+            fields
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .and_then(|entry| entry.get("type"))
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+
+        assert_eq!(type_of("id")["kind"], "NON_NULL");
+        assert_eq!(type_of("id")["ofType"]["kind"], "SCALAR");
+        assert_eq!(type_of("id")["ofType"]["name"], "UUID");
+        assert_eq!(
+            fields.iter().filter(|entry| entry["name"] == "id").count(),
+            1,
+            "the object must declare id once"
+        );
+
+        assert_eq!(type_of("createdBy")["kind"], "NON_NULL");
+        assert_eq!(type_of("createdBy")["ofType"]["kind"], "OBJECT");
+        assert_eq!(type_of("createdBy")["ofType"]["name"], "Actor");
+
+        assert_eq!(type_of("position")["kind"], "NON_NULL");
+        assert_eq!(type_of("position")["ofType"]["kind"], "SCALAR");
+        assert_eq!(type_of("position")["ofType"]["name"], "Position");
+
+        assert_eq!(type_of("searchVector")["kind"], "SCALAR");
+        assert_eq!(type_of("searchVector")["name"], "TSVector");
+
+        for name in ["Position", "TSVector"] {
+            assert!(
+                specs
+                    .iter()
+                    .any(|spec| spec["kind"] == "SCALAR" && spec["name"] == name),
+                "{name} scalar is not declared"
+            );
+        }
+
+        let actor = specs
+            .iter()
+            .find(|spec| spec["name"] == "Actor")
+            .expect("Actor type");
+        assert_eq!(actor["kind"], "OBJECT");
+        assert_eq!(
+            actor["fields"]
+                .as_array()
+                .expect("actor fields")
+                .iter()
+                .map(|entry| entry["name"].as_str().expect("field name"))
+                .collect::<Vec<_>>(),
+            ["source", "workspaceMemberId", "name", "context"]
+        );
+        assert_eq!(actor["fields"][0]["type"]["kind"], "ENUM");
+        assert_eq!(actor["fields"][1]["type"]["name"], "UUID");
     }
 
     #[test]
