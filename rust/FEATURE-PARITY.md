@@ -1572,8 +1572,14 @@ it a row rather than a guess.
    | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | open, belongs with the AI/MCP surface (item 4) |
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
-   land in order rather than in parallel: the discovery module first (its files already exist), then
-   `feature/provider-routes`, then the `/rest` plane. The upstream read that item 3 deferred is now
+   land in order rather than in parallel: the discovery module first, then `feature/provider-routes`,
+   then the `/rest` plane. Discovery goes first because its files exist, and they are not what the
+   earlier note assumed: `rust/crates/server/src/routes/discovery/mod.rs` declares five submodules
+   (`billing`, `client_config`, `mcp`, `open_api`, `well_known`) but only `client_config.rs` was ever
+   written, so the module cannot compile and `routes/mod.rs` never referenced it. Granted to session
+   `6d7f21db-b94f-5f88-a194-7636af3a4aae` on `feature/discovery-routes` with exclusive ownership of
+   `routes/mod.rs` until its commit lands — the two other lanes that need that file
+   (`rest-metadata-crud`, `provider-routes`) are expected to leave the mount alone while it is held. The upstream read that item 3 deferred is now
    done for `/emailing`, `/app` and `/apps` — each **is** a Nest controller; the differ missed them
    because every one of these prefixes is written as a template literal over the `ApiPath` enum
    (`@Controller(\`${ApiPath.Emailing}/unsubscribe\`)`) rather than a string literal, so a
