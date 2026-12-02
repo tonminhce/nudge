@@ -7133,3 +7133,26 @@ Residuals, with the owning site:
   `did_you_mean` at `rust/crates/server/src/metadata/api/selection.rs:4190` draws from the port's
   own type names. Same row as the unknown-type suggestion list at
   `rust/UI_PARITY.md:6635`.
+
+### REST route surface (2026-12-02, deliberate divergence)
+
+The differ reports 29 `route-missing` and 29 `route-extra` rows against the reference. Both families
+are deliberate and are recorded here so the ledger is not read as unfixed work.
+
+- The port's own REST sign-in surface is a convenience duplicate of the reference's GraphQL auth
+  roots: the port serves `signIn` and `getAuthTokensFromLoginToken` on `/metadata`
+  (`crates/server/src/metadata/api/handlers.rs:1333-1358`), exactly like the reference's auth
+  resolver, and additionally exposes `/auth/login-token`, `/auth/sign-up`, `/auth/me`,
+  `/auth/sign-out`, `/auth/api-keys*`, `/auth/otp/*`, `/auth/roles` and the impersonation routes
+  (`crates/server/src/auth/routes.rs:21-31`, `crates/server/src/auth/two_factor.rs:1949-1959`,
+  `crates/server/src/auth/workspace_lifecycle.rs:1577-1578`). The port's own frontend calls them, so
+  removing them would break the app rather than close a gap.
+- The reference's `route-missing` rows are its OAuth/SSO controller callbacks (google and microsoft
+  auth callbacks, the google/microsoft apis-auth controllers, the oauth propagator, the well-known
+  and connection-provider controllers and the billing controller). Those are server-to-server OAuth
+  flows that need real provider credentials; the port's SSO is GraphQL-based, so the row stays open
+  with the authentication work, not with the surface differ.
+
+Owners: `crates/server/src/auth/routes.rs:21-31`, `crates/server/src/auth/two_factor.rs:1949-1959`,
+`crates/server/src/auth/workspace_lifecycle.rs:1577-1578` (port-only REST routes) and
+`crates/server/src/routes/mod.rs:24` (the reference's OAuth controller paths).
