@@ -23,7 +23,7 @@ pub struct GraphQlError {
     pub message: String,
     pub code: &'static str,
     pub extensions: Value,
-    pub locations: Option<Value>,
+    pub locations: Option<Box<Value>>,
 }
 
 impl GraphQlError {
@@ -37,7 +37,7 @@ impl GraphQlError {
     }
 
     pub fn with_location(mut self, line: usize, column: usize) -> Self {
-        self.locations = Some(json!([{ "line": line, "column": column }]));
+        self.locations = Some(Box::new(json!([{ "line": line, "column": column }])));
         self
     }
 
@@ -163,7 +163,7 @@ impl GraphQlError {
         payload.insert("message".to_string(), json!(self.message));
 
         if let Some(locations) = &self.locations {
-            payload.insert("locations".to_string(), locations.clone());
+            payload.insert("locations".to_string(), Value::clone(locations));
         }
 
         payload.insert("extensions".to_string(), Value::Object(extensions));
