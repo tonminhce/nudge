@@ -1130,7 +1130,10 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     ),
     (
         "AvailableWorkspaces",
-        &["availableWorkspacesForSignIn", "availableWorkspacesForSignUp"],
+        &[
+            "availableWorkspacesForSignIn",
+            "availableWorkspacesForSignUp",
+        ],
         &[
             ("availableWorkspacesForSignIn", "AvailableWorkspace"),
             ("availableWorkspacesForSignUp", "AvailableWorkspace"),
@@ -1174,7 +1177,10 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[
             ("objectRecordsPermissions", "ObjectRecordsPermissions"),
-            ("twoFactorAuthenticationMethodSummary", "TwoFactorAuthenticationMethodSummary"),
+            (
+                "twoFactorAuthenticationMethodSummary",
+                "TwoFactorAuthenticationMethodSummary",
+            ),
             ("user", "User"),
         ],
     ),
@@ -1231,6 +1237,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("navigationMenuItems", "NavigationMenuItem"),
     ("minimalMetadata", "MinimalMetadata"),
     ("checkUserExists", "CheckUserExist"),
+    ("currentUser", "User"),
     ("currentUserSessions", "UserSession"),
     ("field", "Field"),
     ("getPageLayout", "PageLayout"),
@@ -5102,5 +5109,119 @@ mod tests {
             .iter()
             .any(|message| message
                 .contains("Cannot query field \"bogusZzz\" on type \"BarChartData\"")));
+    }
+
+    #[test]
+    fn the_user_type_is_tabled_with_the_reference_preference_block() {
+        let (fields, relations) = registry("User").expect("User must be tabled in TYPE_REGISTRY");
+        for field in [
+            "avatarUrl",
+            "availableWorkspaces",
+            "canAccessFullAdminPanel",
+            "canImpersonate",
+            "calendarStartDay",
+            "colorScheme",
+            "createdAt",
+            "currentUserWorkspace",
+            "currentWorkspace",
+            "dateFormat",
+            "deletedAt",
+            "deletedWorkspaceMembers",
+            "disabled",
+            "email",
+            "firstName",
+            "hasPassword",
+            "id",
+            "isEmailVerified",
+            "isWorkspaceCreator",
+            "lastName",
+            "locale",
+            "name",
+            "numberFormat",
+            "onboardingStatus",
+            "openRecordIn",
+            "previousOnboardingStatus",
+            "supportUserHash",
+            "timeFormat",
+            "timeZone",
+            "uiScale",
+            "updatedAt",
+            "userId",
+            "userEmail",
+            "userVars",
+            "userWorkspaceId",
+            "userWorkspaces",
+            "workspaceMember",
+            "workspaceMembers",
+            "workspaces",
+        ] {
+            assert!(fields.contains(&field), "User must expose {field}");
+        }
+        assert!(
+            relations.contains(&("workspaceMember", "WorkspaceMember")),
+            "the preference block must descend to WorkspaceMember"
+        );
+        assert!(
+            relations.contains(&("name", "FullName")),
+            "the User name must descend to FullName"
+        );
+    }
+
+    #[test]
+    fn user_selections_the_reference_accepts_stay_clean() {
+        for doc in [
+            "query{ currentUser { workspaceMember { id name { firstName lastName } } } }",
+            "query{ currentUser { workspaceMember { colorScheme uiScale openRecordIn calendarStartDay \
+             timeZone dateFormat timeFormat numberFormat } } }",
+            "query{ currentUser { workspaceMember { avatarUrl userEmail userId userWorkspaceId \
+             locale roles { id label } } } }",
+            "query{ currentUser { currentUserWorkspace { id permissionFlags } } }",
+            "query{ currentUser { userWorkspaces { id userId } } }",
+            "query{ currentUser { deletedWorkspaceMembers { id name { firstName } } } }",
+            "query{ currentUser { availableWorkspaces { availableWorkspacesForSignIn { id } } } }",
+            "query{ currentUser { onboardingStatus } }",
+            "query{ currentUser { id email firstName lastName isEmailVerified locale timeZone \
+             dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay \
+             currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId \
+             canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields \
+             rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords \
+             uneditableFields } } } } }",
+        ] {
+            assert!(
+                messages(doc, json!({})).is_empty(),
+                "{doc} => {:?}",
+                messages(doc, json!({}))
+            );
+        }
+    }
+
+    #[test]
+    fn a_bogus_field_under_the_tabled_user_reports_the_reference_wording() {
+        assert_eq!(
+            hidden_messages("query{ currentUser { bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"User\"."]
+        );
+        assert_eq!(
+            messages("query{ currentUser { emial } }", json!({})),
+            vec!["Cannot query field \"emial\" on type \"User\". Did you mean \"email\"?"]
+        );
+        assert_eq!(
+            hidden_messages(
+                "query{ currentUser { workspaceMember { bogusZzz } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bogusZzz\" on type \"WorkspaceMember\"."]
+        );
+        assert_eq!(
+            hidden_messages("query{ currentUser { workspaceMember { id } } }", json!({})),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            hidden_messages(
+                "query{ currentUser{ id deviceSessions{ id __typename } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"deviceSessions\" on type \"User\"."]
+        );
     }
 }

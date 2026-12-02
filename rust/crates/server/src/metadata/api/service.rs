@@ -6743,6 +6743,62 @@ mod db_tests {
         assert_eq!(user["colorScheme"], "System");
         assert_eq!(user["uiScale"], "Default");
         assert_eq!(columns.len(), 6, "the migration must add all six columns");
+
+        let schema = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let member_id: Uuid = sqlx::query_as::<_, (Uuid,)>(sqlx::AssertSqlSafe(format!(
+            "SELECT id FROM \"{schema}\".\"workspaceMember\" WHERE \"userId\" = $1 AND \
+             \"deletedAt\" IS NULL"
+        )))
+        .bind(user_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the seeded member row")
+        .0;
+
+        let nested = run_query_with_auth(
+            &state,
+            workspace_id,
+            "query { currentUser { __typename id workspaceMember { __typename id \
+             name { firstName lastName } userEmail colorScheme uiScale openRecordIn \
+             calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } \
+             userId userWorkspaceId } } }",
+            json!({}),
+            Some(&auth),
+        )
+        .await;
+        assert!(
+            nested.errors.is_empty(),
+            "the nested preference selection failed: {}",
+            nested.to_json()
+        );
+        let user_root = node(&nested, "currentUser");
+        assert_eq!(user_root["__typename"], "User");
+        let member = &user_root["workspaceMember"];
+        assert_eq!(member["__typename"], "WorkspaceMember");
+        assert_eq!(member["id"], member_id.to_string());
+        assert_eq!(member["name"]["firstName"], "Ada");
+        assert_eq!(member["name"]["lastName"], "Lovelace");
+        assert_eq!(member["userEmail"], email);
+        assert_eq!(member["colorScheme"], "System");
+        assert_eq!(member["uiScale"], "Default");
+        assert_eq!(member["openRecordIn"], "SIDE_PANEL");
+        assert_eq!(member["calendarStartDay"], 7);
+        assert_eq!(member["timeZone"], "system");
+        assert_eq!(member["dateFormat"], "SYSTEM");
+        assert_eq!(member["timeFormat"], "SYSTEM");
+        assert_eq!(member["numberFormat"], "SYSTEM");
+        assert_eq!(member["userId"], user_id.to_string());
+        assert_eq!(member["userWorkspaceId"], user_workspace_id.to_string());
+        let roles = member["roles"]
+            .as_array()
+            .expect("the member carries its assigned roles");
+        assert!(
+            !roles.is_empty()
+                && roles
+                    .iter()
+                    .all(|role| role["id"] != Value::Null && role["label"] != Value::Null),
+            "the member roles must travel with the row: {roles:?}"
+        );
     }
 
     #[tokio::test]
