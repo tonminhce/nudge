@@ -382,6 +382,8 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
 .record-table-head .header-cell.record-table-column-last-empty-column {
   box-sizing: border-box;
   z-index: 10;
+  width: 0;
+  min-width: 0;
   height: 32px;
   max-height: 32px;
   padding: 0;
@@ -636,7 +638,7 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   justify-content: space-between;
   padding: 0 var(--t-spacing-2);
   border: 0;
-  border-radius: var(--t-border-radius-md);
+  border-radius: 8px;
   color: var(--t-font-color-secondary);
   background: transparent;
   font-family: var(--t-font-family);
