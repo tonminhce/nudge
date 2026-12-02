@@ -6,7 +6,7 @@ use serde_json::Value;
 use super::path::eval_from_context;
 use super::value::VariableValue;
 
-fn find_variable_tokens(input: &str) -> Vec<(usize, usize, String)> {
+pub fn find_variable_tokens(input: &str) -> Vec<(usize, usize, String)> {
     let mut tokens = Vec::new();
     let mut search_from = 0_usize;
 

@@ -392,18 +392,24 @@ a deliberate architectural deviation, not as parity.
   directories (~10,014 production lines) with 37 orchestration utils under `workflow-executor/utils`,
   and `/metadata` puts the enum in the served API through
   `GettingStartedWorkflowPreviewAction.type: WorkflowActionType!`.
-  Main's tree names 2 of the 23 types anywhere under `crates/server/src/workflow` (`FORM`, `EMPTY`) and
-  executes none: `workflow/dispatcher.rs` enqueues a run with `WORKFLOW_RUN_STATUS_ENQUEUED`
-  (`workflow/repository.rs:13`) and nothing advances the steps. The unmerged `feature/workflow-actions`
-  branch (tip `d1667e92`, 5 commits over main, 62 behind, +9,890 lines) carries the enum
-  (`workflow/actions/action_type.rs:6-30`), per-type settings validation in `actions/settings.rs`
-  (2,240 lines), executor error codes in `actions/error.rs`, the run machine in `runner/machine.rs`
+  Main's tree named 2 of the 23 types anywhere under `crates/server/src/workflow` (`FORM`, `EMPTY`) and
+  executed none: `workflow/dispatcher.rs` enqueues a run with `WORKFLOW_RUN_STATUS_ENQUEUED`
+  (`workflow/repository.rs:13`) and nothing advanced the steps. That surface landed as `6464d093` — the
+  enum (`workflow/actions/action_type.rs:6-30`), per-type settings validation in `actions/settings.rs`
+  (2,295 lines), executor error codes in `actions/error.rs`, the run machine in `runner/machine.rs`
   (814) / `runner/state.rs` (972) / `runner/execute.rs` (441, `StepActionRunner` seam at line 25) and
   variable resolution over the upstream context-path grammar (`variable/path.rs` 398,
-  `variable/template.rs` 202). Open rows: land that branch on current main, implement the concrete
-  per-type runners for the 23 factory cases, and pin each type's output contract from the runnable
-  source and its unit tests (the reference database is read-only, so a step is never executed there),
-  then close each row on port-executed runs.
+  `variable/template.rs` 202) — and `feature/workflow-actions` `7d111feb` supplies the two implementations
+  that seam needed: `LiveStepRunner` (`actions/live.rs:614`) and `ProgressWriter` (`executor.rs:107`),
+  driven from `dispatcher.rs:684`. Dispatched by the live runner: CREATE_RECORD, UPDATE_RECORD,
+  UPSERT_RECORD, DELETE_RECORD, FIND_RECORDS, HTTP_REQUEST, SEND_EMAIL, DRAFT_EMAIL, FILTER, IF_ELSE,
+  ITERATOR, DELAY, FORM, EMPTY (14). Still on the unsupported arm (`actions/live.rs:639`,
+  `actions/exec.rs:1162`): CODE, LOGIC_FUNCTION, MCP_TOOL, SEND_CHAT_MESSAGE, CREATE_CALENDAR_EVENT,
+  PICK_RECORD, AI_AGENT, CLASSIFY, WAIT_FOR_EVENT (9). Open rows: implement those 9 against the reference
+  runnables in the table above, add tests for `exec.rs`/`live.rs`/`executor.rs` (none today), resolve the
+  MANUAL, CRON and WEBHOOK trigger kinds that `repository.rs:114` skips, and pin each type's output
+  contract from the runnable source and its unit tests (the reference database is read-only, so a step is
+  never executed there) before closing any row on port-executed runs.
 - Census re-run on the branch (2026-12-03, same instrument, executed inside
   `.worktrees/workflow-executor`, artifact
   `.worktrees/workflow-executor/rust/parity/workflow/workflow-executor-census-2026-12-02.json`):
@@ -1062,14 +1068,26 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
 14 commits over main awaiting reconciliation with `feature/morph-publication` on
 `query/entry/graphql.rs`.
 
-- `.worktrees/workflow-actions` — active writer (its `workflow/actions/exec.rs` had been written 19
-  seconds before this note was taken). Uncommitted: `workflow/actions/exec.rs` (1,157 lines),
-  `workflow/actions/live.rs` (565), `workflow/executor.rs` (365) untracked, plus modified
-  `workflow/actions/{email_document,mod}.rs`, `workflow/dispatcher.rs`, `workflow/queue.rs`,
-  `workflow/mod.rs`, `workflow/runner/machine.rs`, `workflow/variable/resolve.rs`. Nobody else may
-  edit those paths. Tracked as an open task: commit that slice on `feature/workflow-actions`, then
-  merge it together with `feature/workflow-executor` and re-run
-  `rust/tools/workflow-executor-census.py` on the merged build.
+- `.worktrees/workflow-actions` — the executor slice that was sitting uncommitted here is now
+  `7d111feb` on `feature/workflow-actions` (pushed), `main` `f06c4ab4` merged into the branch as
+  `c42b6fea`. Committed sizes after `cargo fmt --all`: `workflow/actions/exec.rs` 1,554 lines,
+  `workflow/actions/live.rs` 646 (`impl StepActionRunner for LiveStepRunner` at `live.rs:614`),
+  `workflow/executor.rs` 369 (`impl WorkflowRunWriter for ProgressWriter` at `executor.rs:107`,
+  `execute_claimed_run` at `:172`, `run_workflow_job_consumer` at `:289`, `drain_workflow_run_queue`
+  at `:306`), plus `queue.rs:392`/`:403` (`retry_after`, `retry_after_with_connection`), the consumer
+  spawn at `dispatcher.rs:684` and `pub mod executor;` in `workflow/mod.rs`. Merge conflict was one
+  hunk: `actions/email_document.rs:1` (main's line-1 `#![allow(dead_code)]` and this branch's
+  `serde_json::json` import, both kept). `cargo fmt --all --check` = 0 and
+  `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` = 0 after four fixes: an unused
+  `NestedRelationSelection` import at `actions/live.rs:14`, the never-constructed `ActionExecution::Executed`
+  seam with its `large_enum_variant` gap (`unsupported_action` now returns `&'static str` at
+  `actions/exec.rs:1162`), and main's `clippy::obfuscated_if_else` at
+  `routes/discovery/client_config.rs:178` (`.then(..).unwrap_or(Value::Null)` became `if .. else Value::Null`).
+  Open rows here: `exec.rs`/`live.rs`/`executor.rs` contain no `#[test]`/`#[tokio::test]` of their own,
+  9 of the 23 action types fall through to `LiveStepRunner`'s unsupported arm, and `repository.rs:114`
+  skips every trigger type that is not `DATABASE_EVENT`, so MANUAL, CRON and WEBHOOK cannot start a run
+  (`routes/provider_webhooks.rs:121` answers 404 for the webhook route). Re-running
+  `rust/tools/workflow-executor-census.py` on this build is still owed.
 - `feature/workflow-executor` merged into main as `6464d093` at 18:22Z: 20 files, +9,890 lines,
   purely additive (no deletions anywhere in the diff), and the six `//` hits in its added lines are
   all inside string literals (`https://example.com/...` in test fixtures), so the branch adds no
@@ -1097,7 +1115,22 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   that idiom plus honest style repairs, not a synthetic caller. Handed back to the authoring lane
   (session b5a9c3a7-a180-576e-a656-7cadba921d4e) on `feature/workflow-executor`, with
   `dispatcher.rs`/`queue.rs`/`executor.rs`/`actions/exec.rs`/`actions/live.rs` excluded because the
-  workflow-actions lane holds uncommitted work there. Main stays unpushed until that leg is 0.
+  workflow-actions lane holds uncommitted work there. Measured on that merged tree: the dead-code class is
+  **339 sites over 13 files**, not 45 — every item is reported twice, once for the bin and once for the
+  test target — and the style class is the 16 sites listed above. Resolved in `b0c506d4`, merged into
+  `f06c4ab4`: the 13 files `actions/{action_type,email_document,error,settings}.rs`, `repository.rs`,
+  `runner/{execute,machine,state,status}.rs`, `variable/{path,resolve,template,value}.rs` carry the
+  module-level attribute (site counts 9, 37, 6, 118, 5, 20, 19, 48, 27, 18, 7, 13, 12), and the style
+  sites are repaired — the eight/nine positional arguments at `actions/settings.rs:1047,1099` became
+  `ShapeRules`/`ArrayBounds` parameters, with the two strict shapes moved onto `check_object_shape`
+  (`actions/settings.rs:1334`, `:1591`) so the unknown-key rules still run. Items that still had no caller
+  after that leg: `validate_steps_params` (`actions/settings.rs:305`) and the rest of the shape table,
+  `RunMachine::new` (`runner/machine.rs:300`), `run_command`/`execute_runnable`
+  (`runner/execute.rs:93`, `:279`), `WorkflowStepExecutorError` (`actions/error.rs:53`),
+  `is_valid_email_document` (`actions/email_document.rs:334`), the run-row helpers (`repository.rs:455`,
+  `:500`, `:537`) and the public `variable/` surface. `7d111feb` supplies production callers for the run
+  seam only (`LiveStepRunner`, `ProgressWriter`); the shape table, the error type and the email-document
+  validator are still unreached.
 - The census re-ran on the merged build (same artifact path, rewritten): `action types 23, reference
   factory cases 23`, `trigger kinds: DATABASE_EVENT, MANUAL, CRON, WEBHOOK`, and
   `port step types with a dispatch site: 23/23` with `missing:` empty — against 2/23 before the
@@ -1813,7 +1846,7 @@ the live reference in the browser.
 | Feature | Status | Wave | Notes |
 |---|---|---|---|
 | Job queue | **part** | 7 | 29 queues upstream; a Rust native queue replaces BullMQ (ADR-007). In flight on `feature/job-queue` (worktree `.worktrees/job-queue`, uncommitted as of 2026-12-02): `crates/server/src/queue/` (`mod.rs`, `job.rs`, `store.rs`, `worker.rs`, `registry.rs`, `backoff.rs`, `error.rs`, `tests.rs`), migration `rust/crates/server/migrations/core/20260101000400_core_queue_job.sql` and `mod queue;` at `crates/server/src/main.rs:10`. Nothing merged and no gate run on it yet, so no parity statement; the lane still owes the per-queue registry against upstream's 29 queues and the `queue.job-changed` emitter call site. |
-| Workflow engine: 23 action types, 4 trigger kinds | **part** | 7 | 35k LOC upstream. In flight on `feature/workflow-actions` (tips `4e63751f` action types + step statuses + executor error codes, `ee23e940` variable resolution with the upstream context path grammar), with `crates/server/src/workflow/actions/email_document.rs` still untracked and not declared by the actions module. Not merged, not gated, no capture — measured 2026-12-03 by `rust/tools/workflow-executor-census.py`: the reference name is `WorkflowActionType` (23 members, live `/metadata` order) with 4 trigger kinds, main executes 0 of the 23. See the workflow executor census bullet above for the anchors. |
+| Workflow engine: 23 action types, 4 trigger kinds | **part** | 7 | 35k LOC upstream. The run surface is on main: `6464d093` landed the enum, the 2,295-line settings-shape table, the run machine and the variable grammar under `crates/server/src/workflow/`, and `feature/workflow-actions` `7d111feb` (pushed, `main` `f06c4ab4` merged as `c42b6fea`) adds `LiveStepRunner`, `ProgressWriter` and the queue consumer, so a claimed run job advances steps. Measured 2026-12-03 on that branch: 14 of the reference's 23 `WorkflowActionType` members reach a runner (`crates/server/src/workflow/actions/live.rs:624-638`), 9 fall to the unsupported arm — CODE, LOGIC_FUNCTION, MCP_TOOL, SEND_CHAT_MESSAGE, CREATE_CALENDAR_EVENT, PICK_RECORD, AI_AGENT, CLASSIFY, WAIT_FOR_EVENT (`crates/server/src/workflow/actions/exec.rs:1162`). Of the 4 trigger kinds only DATABASE_EVENT can open a run (`workflow/repository.rs:114`); MANUAL and CRON parse (`workflow/trigger.rs:127-130`) with nothing raising them, and the webhook route answers 404 (`routes/provider_webhooks.rs:121-128`). `exec.rs`, `live.rs` and `executor.rs` contain no tests. Legs measured on that tree: `cargo fmt --all --check` 0, `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` 0, `cargo test -j 2 -p nudge-server --bins -- workflow` 200 passed / 0 failed / 0 ignored (1,628 filtered out), `-- discovery` 15 passed / 0 failed; the canonical harness leg is owed by the batch owner. No parity claim: the reference database is read-only and no two-sided step-result capture exists — `rust/parity/workflow/` holds the reference schema and census legs only. See the workflow executor census bullet above for the anchors. |
 | Variable resolution (Handlebars compatible) | todo | 7 | must be ported literally |
 | Event system and the transactional outbox | **part** | 7 | Measured against 2.61.0: the engine registers 17 `@OnEvent` handlers in 5 files. Per-handler verdict, corrected by the `event-outbox` lane on 2026-12-02 — **3** `metadata.<name>.<type>` handlers (`metadata-events-to-db.listener.ts:26,33,40`): decision logic ported in `crates/server/src/events/` (`gate.rs` broadcast resolution: permission-flag gate, recipient lists, gated property picking, morph-relation head collapse; `acl.rs` role→flag grants) and **reached from production** at `metadata/api/events.rs:204` (`publish_metadata` + `spawn_metadata_event_delivery`), so the earlier "no callers" reading was wrong; an SSE endpoint also exists (`metadata/api.rs::event_subscription_response`). **7** in `access-group-sync.listener.ts` — that file is `/* @license Enterprise */` at line 1 and the two services it imports are also [ENT], so they are deliberately out of the Apache-shaped port surface. **1** `queue.job-changed` (`queue-job-event.listener.ts:25`): still genuinely dead — `publish_queue_job` has no call site because the queue that carries `QUEUE_JOB_CHANGED_EVENT` is unported (row above). **3** workspace lifecycle (`webhook-subscription-workspace-activation.listener.ts:27,34,41`): the port never raises `workspace.suspended`, `workspace.softDeleted` or `workspace.reactivated`. **3** `metadata.role.*` (`agent-chat-channel-role-access.listener.ts:32,37,42`): blocked by a shape gap — upstream carries `properties.diff` on `updated` (`metadata-event.type.ts`) while the port builds only `{before, after}` (`events/gate.rs:44`), so the predicate `'canAccessAllAgentChatChannels' in properties.diff` has nothing to read; adding `diff` and `updatedFields` to the metadata event is the prerequisite. The transactional outbox is now on the main line (`b20e184c`, merged in this batch): `crates/server/src/events/outbox.rs` (732 lines) plus migration `rust/crates/server/migrations/core/20260101000400_core_database_event.sql`, the `query/entry/record_events.rs` emitter boundary and the `query/runner/mutation.rs` wiring, so a record mutation writes its event row in the same transaction as the row change. Lane-measured, 2026-12-02: `cargo fmt --all --check` clean, `cargo check -j 2 -p nudge-server --bins` clean, `cargo test -p nudge-server --bins -- events::` 68 passed / 0 failed on the lane database `nudge_lane_outbox` with Redis DB 7. No capture was taken, so nothing here is a parity claim. Open, in order: (a) the create path — `create_many_with_event_snapshots` reads its after-image *after* commit, so a bulk create is not covered by the transaction; (b) the `metadata.<name>.<type>` raise from `workspace_migrations/runner.rs`; (c) a DB round-trip test mutation → outbox row → SSE frame, which is what proves the new migration actually applies; (d) `publish_queue_job` and the per-node Redis event bus; (e) the field-metadata and navigation-menu-item enrichment and the `updatedCollectionHash` workspace-cache read; (f) workflow database-event trigger matching (`computeTriggerEventNamesMatchingEvent`, `filterEventsMatchingDatabaseEventTrigger`, `database-event-trigger-condition.service`). |
 | Email sending over SMTP, with the upstream templates | **part** | 6 | `crates/server/src/email/` (config, sender, smtp, templates, service) is on the main line. 14 of the 17 `twenty-emails` templates are ported as fixture skeletons (`BillingSubscriptionRenewing`, `BillingTrialConverting`, `BillingTrialEnding` remain) and cover 21 canonical variant/argument pairs. Byte parity is measured, not assumed: `tools/email-template-parity.cjs` renders every variant through the reference container's own built `twenty-emails` package (`docker cp tools/email-template-parity.cjs twenty-ref:/tmp/ && docker exec twenty-ref TZ=UTC node /tmp/email-template-parity.cjs`) and prints `key/html-sha256/text-sha256`; all 42 of those hashes are the `golden_hashes()` table in `templates.rs`, and `canonical_renders_match_upstream_sha256` checks every row (it used to assert inside the loop and stop at row 1, so 20 variants were unvalidated). Two real divergences came out of that measurement and are fixed: the verification plain-text body carried the HTML-escaped link (`&amp;` in `toPlainText` output), and the retry backoff grew with jitter instead of shrinking — `backoff_delay_millis` now mirrors BullMQ's compiled formula (`/app/node_modules/bullmq/dist/cjs/classes/backoffs.js`), so a delay lands in `[base/2, base]`. Two deviations are deliberate and measured: 11 of the 17 templates are sent through `renderEmail(..., { pretty: true })` upstream, and Nudge sends the un-beautified markup instead (the reference image's own pre-beautify bytes — content equal modulo whitespace and the beautifier's attribute lower-casing, ~35% smaller on the wire; the beautifier reflows text nodes at a print width, so a static fixture cannot reproduce its output for arbitrary input); and `locale` only reaches the `lang` attribute — `en`/`fr`/`ar` all render the source English strings in the v2.61.0 image, so the English fixtures hold for every locale. All four transactional flows enqueue real sends: `auth/account_tokens.rs:822` (verification, issued by `issue_verification_email`, whose template locale now comes from `core.user.locale`; sign-up reaches the same helper through `send_verification_email_if_required` at `auth/service.rs:296`), `:1085` (reset, whose `duration` comes from `format_duration_long`, mirroring `ms` 2.1.3 `fmtLong`/`plural` — one largest unit, `Math.round`, plural only at `abs >= n * 1.5`, bare `999 ms` below a second — checked against the reference image's own `ms` output), `:1271` (password changed) and `:1552` (invitation, the one flow whose `From:` header differs: `build_invitation_from_header` composes `<sender first last> (via Nudge) <EMAIL_FROM_ADDRESS>` the way `workspace-invitation.service.ts:406` does upstream, so `deliver_with_from` / `queue_transactional_email_with_from` carry an explicit from). The auth handlers stopped logging the verification, reset and invitation links; with `EMAIL_DRIVER=LOGGER` the body still reaches the console through the driver, which is where a developer reads it. `email/service.rs::an_invitation_over_smtp_carries_the_sender_from_header` exercises queue → send → build → SMTP session against a local fake server and asserts `MAIL FROM`, `RCPT TO`, the sender `From:` header, the subject and the quoted-printable-encoded link. A live round trip through the running server is driven by `tools/email-flow-e2e.py` against `tools/smtp-sink.py` (a threaded SMTP listener on `127.0.0.1:2525`, frames appended to `SMTP_SINK_LOG`): HTTP → handler → template → SMTP wire, then each captured frame is split on the MIME boundary, QP-decoded, and its token re-hashed against the non-revoked `core."appToken"` row. With `EMAIL_VERIFICATION_REQUIRED=1` it asserts sign-up leaves `isEmailVerified` false (the 2.61.0 column default, `sign-in-up.service.js:84`), queues the verification mail, and makes `/auth/login-token` answer `403 EMAIL_NOT_VERIFIED` before any login token is issued (`auth/service.rs:374`, same position as `checkIsEmailVerified` in `auth.service.js:204`, after the password assertion), while `/auth/verify-email` with the emailed token flips the flag; with the flag off it asserts resend answers `400 EMAIL_VERIFICATION_NOT_REQUIRED` and sign-up queues nothing. Both runs also cover the reset link (subject, the `valid for the next 5 minutes` copy, token hash), `passwordHash` rotation, the password-changed mail, single-use plus replay rejection on `PASSWORD_RESET_TOKEN`, login with the new password, the invitation sender `From:` header, and the absence of any emailed token in the server log. Still open: the three billing templates; the brand strings, where Nudge keeps `Welcome to Nudge: Please Confirm Your Email`, `(via Nudge)` and `Join your team on Nudge` against upstream `... Twenty ...` (`workspace-invitation.service.ts:401`, `email-verification.service.ts:100`) — a product decision, not a port defect; durability, since upstream queues to BullMQ `email-queue` (`message-queue.constants.ts:12`) while Nudge spawns the task in-process, so a crash between enqueue and delivery drops the mail; and the workspace logo, which `logoFileId`-based signing never reaches in the Nudge schema, so invitations render the name-only variant |

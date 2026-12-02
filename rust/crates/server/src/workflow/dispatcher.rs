@@ -19,6 +19,7 @@ use super::condition::DatabaseEventTriggerMatch;
 use super::condition_service::resolve_application_role_id;
 use super::condition_service::ConditionPermissionContext;
 use super::condition_service::WorkflowTriggerConditionService;
+use super::executor::run_workflow_job_consumer;
 use super::expression::fields::ValidationRuleBindings;
 use super::filter::evaluate_step_filters;
 use super::filter::StepFilter;
@@ -669,6 +670,8 @@ pub fn install(state: AppState, consume: bool) -> bool {
         return false;
     }
 
+    let consumer_state = state.clone();
+
     if WORKFLOW_DISPATCHER
         .set(Arc::new(WorkflowTriggerDispatcher::new(state)))
         .is_err()
@@ -679,6 +682,7 @@ pub fn install(state: AppState, consume: bool) -> bool {
     if consume {
         if let Some(dispatcher) = WORKFLOW_DISPATCHER.get() {
             tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
+            tokio::spawn(run_workflow_job_consumer(consumer_state));
         }
     }
 
