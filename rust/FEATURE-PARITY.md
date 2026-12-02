@@ -145,7 +145,7 @@ a deliberate architectural deviation, not as parity.
     subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. An unbounded
     `objects{}`/`fields{}` read now answers the declared default `{"first": 10}`, measured against
     the reference's 10 on the same workspace. Still open around this cluster:
-    - argument and enum-value ORDER is not measured by the differ: it compares arguments as a set,
+    - argument and enum-value ORDER were not measured by the differ: it compared arguments as a set,
       while the reference's live introspection order is the contract
       (`parity/backend/metadata-args-2026-12-02.json`). Handed from lane `feature/meta-op-kind` and
       measured by `rust/tools/measure-metadata-arg-order.py` into
@@ -154,7 +154,10 @@ a deliberate architectural deviation, not as parity.
       not; none of the 45 is among the 58 roots this lane tabled. The three that were
       (`exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`) are aligned and
       pinned by `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The 45 belong to
-      roots tabled by earlier work and stay open, as does enum-value order.
+      roots tabled by earlier work and stay open. Both orders are now instruments' job rather than a
+      blind spot: the differ compares argument sequences itself (see the fidelity checkpoint below —
+      48 of 92 `/metadata` roots and 74 of 261 core roots diverge) and compares enum value lists since
+      `c1104788`, whose first live numbers arrive with the next re-measure.
     - the denominator moves when the operation-kind gate lands: with `ROOT_KINDS` live the reference
       leg enumerates 569 arguments, so 9 argument rows are expected to appear once
       `feature/meta-op-kind` merges. Re-run `rust/tools/api-surface-diff.py` after that merge.
@@ -1310,6 +1313,90 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   so two server replicas sharing one redis share these queues where upstream runs the consumers in the
   worker app. Splitting that topology is a design row for the parent.
 
+### Measured checkpoints (2026-12-03, the differ's own fidelity: argument order, meta fields, ledger determinism)
+
+Three blind spots closed in `rust/tools/api-surface-diff.py`, then re-measured live on both sides.
+Nothing here is a port fix — this is the same tree scored by a stricter instrument, and coverage went down
+or stayed flat everywhere. Artifact pair: `parity/backend/api-surface-diff-2026-12-03-differ-fidelity{,-ledger}.{json,md}`;
+driver `rust/tools/differ-fidelity-run.sh`. Rows 231 → 359, groups 77 → 129; the increase is 122 `arg-order`
+rows and 6 `__typename` error-battery rows.
+
+**Argument order was invisible.** The argument legs enumerated names only to compare each argument's shape
+(`:1479-1497` core, `:1349-1354` `/metadata`), so a root declaring the reference's argument set in a
+different declaration order produced no row. `ordered_arg_names` (`:809`) and `first_order_diff` (`:813`)
+now compare the sequences, and a divergence emits `kind: "arg-order"` naming the root, the plane and the
+index where the two lists first part (`:1356-1362` for `/metadata`, `:1502-1508` for core; family
+`argument-order` at `:851`, anchored at `:776`). The order count is reported beside the shape count and
+never merged into it: the coverage table gained an `argument order` column (`:962`) fed by
+`arg_order_summary` (`:1575-1587`), and `compute_coverage` derives the same ratio independently of the rows
+(`:1753-1758`). Measured: `/metadata` 44/92 roots match (47.8%, 48 rows) and core 187/261 (71.6%, 74 rows),
+against an unchanged 569/569 and 1262/1262 argument-shape match.
+
+**`__typename` was not excluded on either side.** `is_meta` / `strip_meta` (`:118`, `:123`) now drop every
+`__`-prefixed name from the live introspection leg (types `:176`, object fields `:181`, inputFields `:191`,
+root fields `:219`, root arguments `:223`) and from the port's source-parsed `/metadata` registries (ops
+`:552`, declared arguments `:561`, registry field names `:487`, registry type names `:493`, type keys `:499`)
+so a future server change cannot hand a phantom root, DTO field or type to either numerator. What it
+actually removed on this run, recorded in the artifact (`:1637-1651`): 8 introspection meta TYPES per
+reference leg (reference `/metadata` types 730 → 722, reference core 664 → 656), and nothing else.
+Root fields before the exclusion equal root fields after it on every plane — reference `/metadata` 477/477,
+reference core 534/534, port core 526/526, port `/metadata` ops 477/477 — because neither side declares a
+`__`-prefixed root field, type field or input field today. So the exclusion moved zero counts and changed
+zero percentages; the percentages above are unaffected by it.
+
+**The ledger rotated between runs.** Group examples and distinct reference/port values came from
+`set()`-accumulated, hash-ordered collections — the core leg iterated an unordered set intersection, so
+whichever operation claimed a `(reference, port)` type pair decided the group's representative, reference
+and port text. `group_rows` (`:862`) now renders each group from a sorted representative, takes at most 3
+example cases in that order, builds distinct values through `OrderedDict.fromkeys`, and the ledger sort has
+total tie-breakers; the row-emitting iterations are sorted too (`:1316`, `:1379`, `:1479`, `:1512-1514`).
+Proven two ways: `python3 rust/tools/api-surface-diff.py --determinism-check <artifact>` (dispatch `:1183`,
+`determinism_check` `:1139`) re-renders one measured row set under 9 orderings including the reverse of the
+measured order — 9 permutations, byte-identical ledger text and group json — and two consecutive live runs
+on this tree produced byte-identical ledgers (`md5 e7fe1c27c1088bd4b3c08178eb271e0e` for both). Non-vacuity:
+the pre-change code produced a different ledger under all 8 seeded permutations and under plain reversal of
+the same rows.
+
+Open tasks this measurement created, none of them fixed here:
+
+- **48 `/metadata` roots and 74 core roots declare the reference's argument set in a different declaration
+  order** — a client reading `__Type.fields.args` gets a different list. Worst `/metadata` cases:
+  `agentChatChannelThreadIds` (reference `channelId,status,assignment,filter,first,after`, port
+  `after,assignment,channelId,filter,first,status`), `authorizeApp` (diverges at index 2),
+  `chatMessages` / `chatStreamCatchupChunks` (reference leads with `threadId`, port is alphabetical). The
+  sequences come from the `ARG_SPECS` literal in `crates/server/src/metadata/api/selection.rs`, so the
+  re-order is a declaration change there; each row carries its `file:line`.
+- **the port's `/metadata` rejects `__typename` beside a root field** — new battery case
+  `typename-alongside-root-field` (`:1964`) measures it on this tree: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
+  answers `Operation "query" has more than one root field.` because
+  `crates/server/src/metadata/api/graphql.rs:196` counts `__typename` while graphql-js excludes
+  introspection meta fields; the reference validates the document and stops at its auth guard. 4 rows
+  (`:1106` lists them in the ledger). Server work, owned by whoever holds `metadata/api/graphql.rs`.
+- **the same document on core diverges only in the envelope** — both sides reject, but the port answers
+  `subCode: CORE_WORKSPACE_MIX` with extension keys `["code","subCode"]` where the reference answers
+  `["code"]`. 2 rows. Owned by the server-auth-surface error-envelope inventory.
+- **enum-value order was not measured at all** — the differ collected `enumValues` on both legs and
+  counted them in the artifact, but no leg compared them, so neither a missing value nor a reordered one
+  produced a row. Closed in `main` by `c1104788`: section 2c of `rust/tools/api-surface-diff.py` compares
+  each reference `ENUM` type's value list against the port's and emits `enum-value-missing`,
+  `enum-value-extra`, `enum-value-order` and `enum-absent`, with a `coverage.enumValues` count per plane.
+  No live capture of that leg exists yet — it first reports on the next re-measure.
+- **the `/metadata` order leg is one-sided by construction**: the port serves no introspection there
+  (verified live: `GraphQL introspection is disabled for /metadata, but the query contained __schema or
+  __type`), so the port sequence is `ARG_SPECS` source order rather than a live response order. Stated in
+  each row's `note`.
+- **denominator reconciliation with `rust/tools/measure-metadata-arg-order.py` (42/87 on the same tree)**:
+  that tool iterates only the port's roots, skips any root where either side declares fewer than two
+  arguments, and its reference leg (`rust/tools/measure-metadata-arg-order.py:21-28`) omits
+  `includeDeprecated`, so 5 deprecated reference mutations never appear in it:
+  `uploadFilesFieldFileByUniversalIdentifier` and `installMarketplaceApp` (the port declares the same list
+  in the same order — the 2 extra matches) and `uploadAppTarball`, `uploadNewWorkspaceLogo`,
+  `uploadApplicationFile` (reordered — the 3 extra divergences). The differ's reference leg asks
+  `fields(includeDeprecated: true){ args(includeDeprecated: true) }` (`:111-115`), which is how every other
+  leg on this plane already reads the reference, so those roots stay in scope. Restricting the differ to
+  non-deprecated roots reproduces 42/87 exactly.
+
+
 ### Measured checkpoints (2026-12-03, durable job queue wiring — the job-queue lane)
 
 Branch `feature/job-queue`, worktree `.worktrees/job-queue`. Commits this leg: `11f48718` (the
@@ -1844,6 +1931,9 @@ it a row rather than a guess.
      #136. Related, already owned by `feature/error-contract`: the same document on core diverges only in
      the envelope — the port adds `subCode: CORE_WORKSPACE_MIX` and extension keys `["code","subCode"]`
      where the reference answers `["code"]` (2 rows).
-   - **enum-value order is still not measured at all** — the differ collects `enumValues` on both legs and
-     counts them in the artifact, but no leg compares them, so neither a missing nor a reordered value
-     produces a row. Same class of blindness the fidelity lane removed for arguments. Task #137.
+   - **enum-value order was not measured at all** — the differ collected `enumValues` on both legs and
+     counted them in the artifact, but no leg compared them, so neither a missing nor a reordered value
+     produced a row. Same class of blindness the fidelity lane removed for arguments. Task #137 is
+     closed in code by `c1104788` (section 2c emits `enum-absent`, `enum-value-missing`,
+     `enum-value-extra`, `enum-value-order` with a per-plane `coverage.enumValues` count); the row stays
+     open until the next re-measure (task #138) puts live numbers behind it.
