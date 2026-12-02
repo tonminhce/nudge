@@ -18,6 +18,16 @@ const STEPS = JSON.parse(
     : process.env.PARITY_STEPS ?? '[]',
 );
 const ROOT_SELECTOR = process.env.PARITY_ROOT ?? 'body';
+const RAW_KEY = {
+  ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', vk: 39, text: '' },
+  ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', vk: 37, text: '' },
+  Home: { key: 'Home', code: 'Home', vk: 36, text: '' },
+  End: { key: 'End', code: 'End', vk: 35, text: '' },
+  Enter: { key: 'Enter', code: 'Enter', vk: 13, text: '\r' },
+  Space: { key: ' ', code: 'Space', vk: 32, text: ' ' },
+};
+
+const POST_DATA_LIMIT = Number(process.env.PARITY_POST_DATA_LIMIT ?? 3000);
 
 const creds = JSON.parse(readFileSync(CREDS_PATH, 'utf8'));
 let token = creds.accessToken;
@@ -221,7 +231,7 @@ session.onMessage((message) => {
   requests.push({
     method: message.params.request.method,
     url,
-    postData: message.params.request.postData?.slice(0, 3000) ?? null,
+    postData: message.params.request.postData?.slice(0, POST_DATA_LIMIT) ?? null,
   });
 });
 
@@ -454,6 +464,31 @@ const runStep = async (step) => {
       }
       return true;
     })()`);
+  }
+  if (step.do === 'focusSel') {
+    return session.evaluate(`(() => {
+      const node = ${nodeOf(step)};
+      if (!node) return false;
+      node.scrollIntoView({ block: 'center' });
+      node.focus();
+      return document.activeElement === node;
+    })()`);
+  }
+  if (step.do === 'rawKey') {
+    const info = RAW_KEY[step.key] ?? { key: step.key, code: step.key, vk: 0, text: '' };
+    for (const type of ['keyDown', 'keyUp']) {
+      await session.cdp('Input.dispatchKeyEvent', {
+        type,
+        key: info.key,
+        code: info.code,
+        windowsVirtualKeyCode: info.vk,
+        nativeVirtualKeyCode: info.vk,
+        text: type === 'keyDown' ? info.text : '',
+        unmodifiedText: type === 'keyDown' ? info.text : '',
+        modifiers: step.shift ? 8 : 0,
+      });
+    }
+    return true;
   }
   return { skipped: step.do };
 };

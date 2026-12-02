@@ -1,0 +1,61 @@
+[
+ {
+  "name": "tabs-keys",
+  "path": "/object/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+  "waitFor": "document.querySelectorAll('[role=tab]').length > 1",
+  "steps": [
+   {
+    "do": "eval",
+    "name": "01-tablist",
+    "expr": "(() => { const l = document.querySelector('[role=tablist]'); const tabs = [...document.querySelectorAll('[role=tab]')]; return { url: location.href, list: l ? { cls: l.className, orientation: l.getAttribute('data-orientation'), tabindex: l.getAttribute('tabindex'), label: l.getAttribute('aria-label') } : null, tabs: tabs.map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected')), other: tabs.length ? [...(tabs[0].parentElement?.children ?? [])].map(n => n.getAttribute('role') + ':' + (n.textContent || '').trim().slice(0, 12) + ':ts=' + n.getAttribute('tabindex')) : [] }; })()"
+   },
+   {
+    "do": "eval",
+    "name": "02-focus-first",
+    "expr": "(() => { const t = document.querySelector('[role=tab]'); t.focus(); return { active: (document.activeElement?.textContent || '').trim().slice(0, 18), selected: [...document.querySelectorAll('[role=tab]')].map(x => x.getAttribute('aria-selected')) }; })()"
+   },
+   { "do": "key", "key": "ArrowRight", "code": "ArrowRight" },
+   {
+    "do": "eval",
+    "name": "03-after-arrow",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   },
+   { "do": "key", "key": "ArrowRight", "code": "ArrowRight" },
+   {
+    "do": "eval",
+    "name": "04-after-second-arrow",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   },
+   { "do": "key", "key": "Enter", "code": "Enter" },
+   {
+    "do": "eval",
+    "name": "05-after-enter",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   },
+   { "do": "key", "key": "End", "code": "End" },
+   {
+    "do": "eval",
+    "name": "06-after-end",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   },
+   { "do": "key", "key": "ArrowRight", "code": "ArrowRight" },
+   {
+    "do": "eval",
+    "name": "07-loop-forward",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   },
+   { "do": "key", "key": "Home", "code": "Home" },
+   {
+    "do": "eval",
+    "name": "08-after-home",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   },
+   { "do": "key", "key": "ArrowLeft", "code": "ArrowLeft" },
+   {
+    "do": "eval",
+    "name": "09-loop-backward",
+    "expr": "({url: location.href, active: (document.activeElement?.textContent || '').trim().slice(0, 18), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim().slice(0, 18) + '|ts=' + t.getAttribute('tabindex') + '|sel=' + t.getAttribute('aria-selected'))})"
+   }
+  ]
+ }
+]

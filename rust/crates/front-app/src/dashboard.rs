@@ -9,6 +9,8 @@ use front_ui::components::Button;
 use front_ui::components::ButtonColor;
 use front_ui::components::ButtonSize;
 use front_ui::components::ButtonVariant;
+use front_ui::components::Popover;
+use front_ui::components::PopoverPlacement;
 use front_ui::components::Skeleton;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
@@ -21,7 +23,10 @@ use front_ui::icons::Icon;
 use front_ui::icons::IconStroke;
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_location;
+use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
+use leptos_router::NavigateOptions;
 use serde_json::json;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -38,7 +43,7 @@ use crate::records::WorkspaceMetadata;
 
 const DASHBOARD_OBJECT: &str = "dashboard";
 const DASHBOARDS_QUERY: &str = "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }";
-const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } configuration } } } }";
+const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename layoutMode row column index rowSpan columnSpan heightBehavior } configuration } } } }";
 const DASHBOARD_TYPE: &str = "DASHBOARD";
 const GRID_TYPE: &str = "GRID";
 const GRAPH_TYPE: &str = "GRAPH";
@@ -72,7 +77,7 @@ const GRID_BUFFER_ROWS: i64 = 10;
 const GRID_MARGIN_PX: f64 = 8.0;
 const GRID_ROW_HEIGHT_PX: f64 = 55.0;
 const GRID_PADDING_PX: f64 = 8.0;
-const DRAFT_ID_PREFIX: &str = "draft-";
+const DRAFT_UUID_PREFIX: &str = "7da77a7a-0000-4000-8000-";
 const CELL_ID_PREFIX: &str = "cell-";
 const ACTION_EDIT_LABEL: &str = "Edit";
 const ACTION_EDIT_TOOLTIP: &str = "Edit Dashboard";
@@ -82,6 +87,9 @@ const ACTION_CANCEL_LABEL: &str = "Cancel";
 const ACTION_CANCEL_TOOLTIP: &str = "Cancel Edition";
 const REMOVE_WIDGET_LABEL: &str = "Remove widget";
 const NEW_TAB_LABEL: &str = "New Tab";
+const MORE_TAB_LABEL: &str = "More";
+const TAB_LIST_GAP_PX: f64 = 4.0;
+const TAB_LIST_HORIZONTAL_PADDING_PX: f64 = 8.0;
 const UNTITLED_TAB_LABEL: &str = "Untitled";
 const PICKER_TITLE: &str = "New widget";
 const PICKER_CHARTS_GROUP: &str = "Charts";
@@ -461,12 +469,26 @@ pub fn interacted_geometry(
     }
 }
 
-pub fn draft_id(kind: &str, counter: i64) -> String {
-    format!("{DRAFT_ID_PREFIX}{kind}-{counter}")
+pub fn browser_uuid() -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|window| window.crypto().ok())
+            .map(|crypto| crypto.random_uuid())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
+    }
 }
 
-pub fn is_draft_id(id: &str) -> bool {
-    id.starts_with(DRAFT_ID_PREFIX)
+pub fn draft_uuid(counter: i64) -> String {
+    browser_uuid().unwrap_or_else(|| {
+        format!(
+            "{DRAFT_UUID_PREFIX}{:0>12}",
+            counter.max(0).to_string().as_str()
+        )
+    })
 }
 
 pub fn apply_geometries(
@@ -560,34 +582,6 @@ pub fn default_widget_configuration(item: &WidgetPickerItem) -> Value {
     configuration
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum LayoutOp {
-    DestroyWidget {
-        id: String,
-    },
-    DestroyTab {
-        id: String,
-    },
-    CreateTab {
-        id: String,
-        title: String,
-        position: i64,
-    },
-    UpdateTab {
-        id: String,
-        title: String,
-        position: i64,
-    },
-    CreateWidget {
-        tab_id: String,
-        widget: DashboardWidget,
-    },
-    UpdateWidget {
-        tab_id: String,
-        widget: DashboardWidget,
-    },
-}
-
 pub fn widget_position_input(geometry: WidgetGeometry) -> Value {
     json!({
         "layoutMode": GRID_TYPE,
@@ -600,6 +594,7 @@ pub fn widget_position_input(geometry: WidgetGeometry) -> Value {
 
 pub fn widget_input_body(widget: &DashboardWidget, tab_id: &str) -> Value {
     let mut body = json!({
+        "id": widget.id,
         "pageLayoutTabId": tab_id,
         "title": widget.title,
         "type": widget.widget_type,
@@ -610,93 +605,6 @@ pub fn widget_input_body(widget: &DashboardWidget, tab_id: &str) -> Value {
         body["objectMetadataId"] = json!(widget.object_metadata_id);
     }
     body
-}
-
-pub fn diff_layout_ops(persisted: &[DashboardTab], draft: &[DashboardTab]) -> Vec<LayoutOp> {
-    let mut ops = Vec::new();
-    let draft_widget_ids: Vec<&str> = draft
-        .iter()
-        .flat_map(|tab| tab.widgets.iter())
-        .map(|widget| widget.id.as_str())
-        .collect();
-    for tab in persisted {
-        for widget in &tab.widgets {
-            if !draft_widget_ids.contains(&widget.id.as_str()) {
-                ops.push(LayoutOp::DestroyWidget {
-                    id: widget.id.clone(),
-                });
-            }
-        }
-    }
-    let draft_tab_ids: Vec<&str> = draft.iter().map(|tab| tab.id.as_str()).collect();
-    for tab in persisted {
-        if !draft_tab_ids.contains(&tab.id.as_str()) {
-            ops.push(LayoutOp::DestroyTab { id: tab.id.clone() });
-        }
-    }
-    for (index, tab) in draft.iter().enumerate() {
-        let position = index as i64;
-        let before = persisted.iter().find(|candidate| candidate.id == tab.id);
-        match before {
-            Some(before)
-                if before.title != tab.title
-                    || persisted
-                        .iter()
-                        .position(|candidate| candidate.id == tab.id)
-                        != Some(index) =>
-            {
-                ops.push(LayoutOp::UpdateTab {
-                    id: tab.id.clone(),
-                    title: tab.title.clone(),
-                    position,
-                });
-            }
-            None => {
-                ops.push(LayoutOp::CreateTab {
-                    id: tab.id.clone(),
-                    title: tab.title.clone(),
-                    position,
-                });
-            }
-            _ => {}
-        }
-        for widget in &tab.widgets {
-            let original = before.and_then(|before| {
-                before
-                    .widgets
-                    .iter()
-                    .find(|candidate| candidate.id == widget.id)
-            });
-            match original {
-                Some(original)
-                    if original.geometry != widget.geometry
-                        || original.title != widget.title
-                        || original.widget_type != widget.widget_type
-                        || original.configuration != widget.configuration
-                        || before.map(|before| before.id.as_str()) != Some(tab.id.as_str()) =>
-                {
-                    ops.push(LayoutOp::UpdateWidget {
-                        tab_id: tab.id.clone(),
-                        widget: widget.clone(),
-                    });
-                }
-                None if is_draft_id(&widget.id) => {
-                    ops.push(LayoutOp::CreateWidget {
-                        tab_id: tab.id.clone(),
-                        widget: widget.clone(),
-                    });
-                }
-                None => {
-                    ops.push(LayoutOp::UpdateWidget {
-                        tab_id: tab.id.clone(),
-                        widget: widget.clone(),
-                    });
-                }
-                _ => {}
-            }
-        }
-    }
-    ops
 }
 
 pub fn widget_from_picker(
@@ -726,46 +634,23 @@ pub fn parse_cell_id(id: &str) -> Option<WidgetGeometry> {
     })
 }
 
-pub fn resolve_draft_ids(
-    tabs: &[DashboardTab],
-    tab_ids: &HashMap<String, String>,
-    widget_ids: &HashMap<String, String>,
-) -> Vec<DashboardTab> {
-    tabs.iter()
-        .map(|tab| DashboardTab {
-            id: tab_ids
-                .get(&tab.id)
-                .cloned()
-                .unwrap_or_else(|| tab.id.clone()),
-            title: tab.title.clone(),
-            layout_mode: tab.layout_mode.clone(),
-            widgets: tab
-                .widgets
-                .iter()
-                .map(|widget| DashboardWidget {
-                    id: widget_ids
-                        .get(&widget.id)
-                        .cloned()
-                        .unwrap_or_else(|| widget.id.clone()),
-                    title: widget.title.clone(),
-                    widget_type: widget.widget_type.clone(),
-                    object_metadata_id: widget.object_metadata_id.clone(),
-                    configuration: widget.configuration.clone(),
-                    geometry: widget.geometry,
-                })
-                .collect(),
-        })
-        .collect()
+const BULK_SAVE_MUTATION: &str = "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }";
+
+pub fn route_tab_id(hash: &str) -> String {
+    hash.replacen('#', "", 1)
+        .split('/')
+        .next()
+        .unwrap_or_default()
+        .to_string()
 }
 
-const CREATE_TAB_MUTATION: &str = "mutation CreatePageLayoutTab($input: CreatePageLayoutTabInput!) { createPageLayoutTab(input: $input) { id } }";
-const UPDATE_TAB_MUTATION: &str = "mutation UpdatePageLayoutTab($id: String!, $input: UpdatePageLayoutTabInput!) { updatePageLayoutTab(id: $id, input: $input) { id } }";
-const DESTROY_TAB_MUTATION: &str =
-    "mutation DestroyPageLayoutTab($id: String!) { destroyPageLayoutTab(id: $id) }";
-const CREATE_WIDGET_MUTATION: &str = "mutation CreatePageLayoutWidget($input: CreatePageLayoutWidgetInput!) { createPageLayoutWidget(input: $input) { id } }";
-const UPDATE_WIDGET_MUTATION: &str = "mutation UpdatePageLayoutWidget($id: String!, $input: UpdatePageLayoutWidgetInput!) { updatePageLayoutWidget(id: $id, input: $input) { id } }";
-const DESTROY_WIDGET_MUTATION: &str =
-    "mutation DestroyPageLayoutWidget($id: String!) { destroyPageLayoutWidget(id: $id) }";
+pub fn view_tab_id(viewed: &str, active: &str) -> String {
+    if viewed.is_empty() {
+        active.to_string()
+    } else {
+        viewed.to_string()
+    }
+}
 
 #[derive(Clone, Copy)]
 pub struct DashboardEditState {
@@ -785,8 +670,18 @@ pub struct DashboardEditState {
     message: RwSignal<Option<String>>,
     counter: RwSignal<i64>,
     layout_id: RwSignal<String>,
+    layout_name: RwSignal<String>,
+    layout_type: RwSignal<String>,
     token: RwSignal<String>,
     viewed_tab: RwSignal<String>,
+    route_tab: RwSignal<String>,
+    focused_tab: RwSignal<Option<usize>>,
+    tab_widths: RwSignal<Vec<f64>>,
+    list_width: RwSignal<f64>,
+    more_width: RwSignal<f64>,
+    add_width: RwSignal<f64>,
+    overflow_open: RwSignal<bool>,
+    route_sink: RwSignal<Option<Callback<(String, bool)>>>,
     grid_ref: NodeRef<leptos::html::Div>,
 }
 
@@ -815,8 +710,18 @@ impl DashboardEditState {
             message: RwSignal::new(None),
             counter: RwSignal::new(0),
             layout_id: RwSignal::new(String::new()),
+            layout_name: RwSignal::new(String::new()),
+            layout_type: RwSignal::new(String::new()),
             token: RwSignal::new(String::new()),
             viewed_tab: RwSignal::new(String::new()),
+            route_tab: RwSignal::new(String::new()),
+            focused_tab: RwSignal::new(None),
+            tab_widths: RwSignal::new(Vec::new()),
+            list_width: RwSignal::new(0.0),
+            more_width: RwSignal::new(0.0),
+            add_width: RwSignal::new(0.0),
+            overflow_open: RwSignal::new(false),
+            route_sink: RwSignal::new(None),
             grid_ref: NodeRef::new(),
         }
     }
@@ -828,12 +733,20 @@ impl DashboardEditState {
 
     pub fn sync(self, layout: &DashboardLayout) {
         let tabs = layout.tabs.clone();
-        let active = tabs
+        self.layout_name.set(layout.name.clone());
+        self.layout_type.set(layout.layout_type.clone());
+        let route = self.route_tab.get_untracked();
+        let initial = tabs
             .iter()
             .find(|tab| tab.layout_mode == GRID_TYPE)
             .or_else(|| tabs.first())
             .map(|tab| tab.id.clone())
             .unwrap_or_default();
+        let active = if tabs.iter().any(|tab| tab.id == route) {
+            route
+        } else {
+            initial
+        };
         self.editing.set(false);
         self.picker_open.set(false);
         self.viewed_tab.set(String::new());
@@ -851,9 +764,9 @@ impl DashboardEditState {
         self.tabs.set(tabs);
     }
 
-    fn next_id(self, kind: &str) -> String {
+    fn next_id(self) -> String {
         self.counter.update(|value| *value += 1);
-        draft_id(kind, self.counter.get_untracked())
+        draft_uuid(self.counter.get_untracked())
     }
 
     pub fn active_tab(self) -> Option<DashboardTab> {
@@ -892,13 +805,20 @@ impl DashboardEditState {
     }
 
     pub fn cancel(self) {
+        let stale = self.active_tab_id.get_untracked();
+        let route = self.route_tab.get_untracked();
         let restored = self.persisted.get_untracked();
-        let active = restored
+        let initial = restored
             .iter()
-            .find(|tab| tab.id == self.active_tab_id.get_untracked())
+            .find(|tab| tab.id == stale)
             .or_else(|| restored.first())
             .map(|tab| tab.id.clone())
             .unwrap_or_default();
+        let active = if restored.iter().any(|tab| tab.id == route) {
+            route.clone()
+        } else {
+            initial.clone()
+        };
         self.editing.set(false);
         self.picker_open.set(false);
         self.viewed_tab.set(String::new());
@@ -911,17 +831,115 @@ impl DashboardEditState {
         self.geometries.set(HashMap::new());
         self.counter.set(0);
         self.message.set(None);
-        self.active_tab_id.set(active);
+        self.active_tab_id.set(active.clone());
         self.tabs.set(restored);
+        if route == stale && stale != initial {
+            self.route_tab.set(active.clone());
+            if let Some(sink) = self.route_sink.get_untracked() {
+                sink.run((active, true));
+            }
+        }
     }
 
     pub fn select_tab(self, id: &str) {
+        self.overflow_open.set(false);
+        self.set_active_tab(id);
+        if self.editing.get_untracked() {
+            return;
+        }
+        self.route_tab.set(id.to_string());
+        if let Some(sink) = self.route_sink.get_untracked() {
+            sink.run((id.to_string(), false));
+        }
+    }
+
+    pub fn move_tab_focus(self, key: &str, enabled: &[bool]) -> Option<usize> {
+        let tabs = self.tabs.get_untracked();
+        let len = match enabled.len() {
+            0 => tabs.len(),
+            rendered => tabs.len().min(rendered),
+        };
+        if len == 0 {
+            return None;
+        }
+        let active_index = tabs
+            .iter()
+            .position(|tab| tab.id == self.active_tab_id.get_untracked())
+            .unwrap_or(0)
+            .min(len - 1);
+        let from = tab_stop_index(self.focused_tab.get_untracked(), active_index, len);
+        let next = next_tab_highlight(len, from, key, enabled, true)?;
+        self.focused_tab.set(Some(next));
+        Some(next)
+    }
+
+    pub fn visible_count(self) -> Signal<usize> {
+        let tabs = self.tabs;
+        let widths = self.tab_widths;
+        let list = self.list_width;
+        let more = self.more_width;
+        let add = self.add_width;
+        let editing = self.editing;
+        Signal::derive(move || {
+            let items = tabs.get();
+            let add_button = if editing.get() { add.get() } else { 0.0 };
+            visible_tab_count(
+                items.len(),
+                &widths.get(),
+                list.get(),
+                more.get(),
+                add_button,
+                if editing.get() { TAB_LIST_GAP_PX } else { 0.0 },
+            )
+        })
+    }
+
+    pub fn hidden_tabs(self) -> Signal<Vec<DashboardTab>> {
+        let tabs = self.tabs;
+        let visible = self.visible_count();
+        Signal::derive(move || {
+            let list = tabs.get();
+            let count = visible.get().min(list.len());
+            list.iter().skip(count).cloned().collect()
+        })
+    }
+
+    pub fn active_tab_hidden(self) -> Signal<bool> {
+        let hidden = self.hidden_tabs();
+        let active = self.active_tab_id;
+        Signal::derive(move || {
+            let id = active.get();
+            hidden.get().iter().any(|tab| tab.id == id)
+        })
+    }
+
+    fn set_active_tab(self, id: &str) {
         self.active_tab_id.set(id.to_string());
+        self.focused_tab.set(tab_stop_after_selection(
+            self.focused_tab.get_untracked(),
+            focus_is_on_a_tab(),
+        ));
         if !self.editing.get_untracked() {
             self.viewed_tab.set(id.to_string());
         }
         self.dragged_area.set(None);
         self.selected_cell.set(None);
+    }
+
+    pub fn set_route_sink(self, sink: Callback<(String, bool)>) {
+        self.route_sink.set(Some(sink));
+    }
+
+    pub fn follow_route(self, hash: &str) {
+        let id = route_tab_id(hash);
+        self.route_tab.set(id.clone());
+        if self.editing.get_untracked() {
+            return;
+        }
+        let known = self.tabs.get_untracked().iter().any(|tab| tab.id == id);
+        if known && self.active_tab_id.get_untracked() != id {
+            self.set_active_tab(&id);
+        }
     }
 
     pub fn show_picker(self) {
@@ -936,7 +954,7 @@ impl DashboardEditState {
     }
 
     pub fn add_tab(self) {
-        let id = self.next_id("tab");
+        let id = self.next_id();
         self.tabs.update(|tabs| {
             tabs.push(DashboardTab {
                 id: id.clone(),
@@ -945,11 +963,15 @@ impl DashboardEditState {
                 widgets: Vec::new(),
             })
         });
-        self.active_tab_id.set(id);
+        self.active_tab_id.set(id.clone());
+        self.route_tab.set(id.clone());
+        if let Some(sink) = self.route_sink.get_untracked() {
+            sink.run((id, false));
+        }
     }
 
     pub fn pick(self, item: &'static WidgetPickerItem) {
-        let id = self.next_id("widget");
+        let id = self.next_id();
         let dragged = self.dragged_area.get_untracked();
         let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id);
         self.update_active_tab(|tab| tab.widgets.push(widget));
@@ -1173,9 +1195,12 @@ impl DashboardEditState {
         })
     }
 
-    pub fn pending_ops(self) -> Vec<LayoutOp> {
-        let draft = apply_geometries(self.tabs.get_untracked(), &self.geometries.get_untracked());
-        diff_layout_ops(&self.persisted.get_untracked(), &draft)
+    pub fn draft_layout(self) -> Vec<DashboardTab> {
+        apply_geometries(self.tabs.get_untracked(), &self.geometries.get_untracked())
+    }
+
+    pub fn is_dirty(self) -> bool {
+        self.draft_layout() != self.persisted.get_untracked()
     }
 
     pub fn save(self) {
@@ -1184,11 +1209,16 @@ impl DashboardEditState {
         if self.saving.get_untracked() || token.is_empty() || layout_id.is_empty() {
             return;
         }
-        let ops = self.pending_ops();
-        if ops.is_empty() {
+        if !self.is_dirty() {
             self.cancel();
             return;
         }
+        let draft = self.draft_layout();
+        let input = bulk_layout_input(
+            &self.layout_name.get_untracked(),
+            &self.layout_type.get_untracked(),
+            &draft,
+        );
         self.picker_open.set(false);
         self.dragged_area.set(None);
         self.selected_cell.set(None);
@@ -1196,18 +1226,20 @@ impl DashboardEditState {
         self.message.set(None);
         let state = self;
         let dispatch = async move {
-            match run_layout_ops(&token, &layout_id, &ops).await {
-                Ok((tab_ids, widget_ids)) => {
-                    let draft = apply_geometries(
-                        state.tabs.get_untracked(),
-                        &state.geometries.get_untracked(),
-                    );
-                    let resolved = resolve_draft_ids(&draft, &tab_ids, &widget_ids);
-                    state.persisted.set(resolved.clone());
-                    state.tabs.set(resolved);
+            match run_bulk_save(&token, &layout_id, &input).await {
+                Ok(()) => {
+                    state.persisted.set(draft.clone());
+                    state.tabs.set(draft);
                     state.geometries.set(HashMap::new());
                     state.editing.set(false);
                     state.saving.set(false);
+                    let active = state.active_tab_id.get_untracked();
+                    if state.route_tab.get_untracked() != active {
+                        state.route_tab.set(active.clone());
+                        if let Some(sink) = state.route_sink.get_untracked() {
+                            sink.run((active, true));
+                        }
+                    }
                 }
                 Err(message) => {
                     state.message.set(Some(message));
@@ -1258,101 +1290,47 @@ impl WidgetCardContext {
     }
 }
 
-pub async fn run_layout_ops(
-    token: &str,
-    layout_id: &str,
-    ops: &[LayoutOp],
-) -> Result<(HashMap<String, String>, HashMap<String, String>), String> {
-    let client = BrowserGraphQLClient::new();
-    let mut tab_ids = HashMap::new();
-    let mut widget_ids = HashMap::new();
-    for op in ops {
-        let (query, variables, created_id) = match op {
-            LayoutOp::DestroyWidget { id } if is_draft_id(id) => continue,
-            LayoutOp::DestroyTab { id } if is_draft_id(id) => continue,
-            LayoutOp::DestroyWidget { id } => (DESTROY_WIDGET_MUTATION, json!({ "id": id }), None),
-            LayoutOp::DestroyTab { id } => (DESTROY_TAB_MUTATION, json!({ "id": id }), None),
-            LayoutOp::CreateTab {
-                id,
-                title,
-                position,
-            } => (
-                CREATE_TAB_MUTATION,
+pub fn bulk_layout_input(name: &str, layout_type: &str, tabs: &[DashboardTab]) -> Value {
+    json!({
+        "name": name,
+        "type": layout_type,
+        "tabs": tabs
+            .iter()
+            .enumerate()
+            .map(|(index, tab)| {
                 json!({
-                    "input": {
-                        "pageLayoutId": layout_id,
-                        "title": title,
-                        "position": position,
-                        "layoutMode": GRID_TYPE
-                    }
-                }),
-                Some((id.clone(), "createPageLayoutTab")),
-            ),
-            LayoutOp::UpdateTab {
-                id,
-                title,
-                position,
-            } => (
-                UPDATE_TAB_MUTATION,
-                json!({ "id": id, "input": { "title": title, "position": position } }),
-                None,
-            ),
-            LayoutOp::CreateWidget { tab_id, widget } => {
-                let resolved_tab = tab_ids
-                    .get(tab_id)
-                    .cloned()
-                    .unwrap_or_else(|| tab_id.clone());
-                (
-                    CREATE_WIDGET_MUTATION,
-                    json!({ "input": widget_input_body(widget, &resolved_tab) }),
-                    Some((widget.id.clone(), "createPageLayoutWidget")),
-                )
-            }
-            LayoutOp::UpdateWidget { tab_id, widget } => {
-                let resolved_tab = tab_ids
-                    .get(tab_id)
-                    .cloned()
-                    .unwrap_or_else(|| tab_id.clone());
-                let resolved_widget = widget_ids
-                    .get(&widget.id)
-                    .cloned()
-                    .unwrap_or_else(|| widget.id.clone());
-                (
-                    UPDATE_WIDGET_MUTATION,
-                    json!({
-                        "id": resolved_widget,
-                        "input": widget_input_body(widget, &resolved_tab)
-                    }),
-                    None,
-                )
-            }
-        };
-        let response = client
-            .execute_data(
-                &server_url(),
-                query,
-                RequestOptions::new(Endpoint::Metadata)
-                    .operation_name(operation_name(query))
-                    .variables(variables)
-                    .bearer_token(token.to_string()),
-            )
-            .await
-            .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
-        if let Some((draft_id, root)) = created_id {
-            let Some(server_id) = response[root]["id"].as_str().map(str::to_string) else {
-                return Err(SAVE_ERROR_LABEL.to_string());
-            };
-            match root {
-                "createPageLayoutTab" => {
-                    tab_ids.insert(draft_id, server_id);
-                }
-                _ => {
-                    widget_ids.insert(draft_id, server_id);
-                }
-            }
-        }
+                    "id": tab.id,
+                    "title": tab.title,
+                    "position": index,
+                    "layoutMode": tab.layout_mode,
+                    "widgets": tab
+                        .widgets
+                        .iter()
+                        .map(|widget| widget_input_body(widget, &tab.id))
+                        .collect::<Vec<Value>>()
+                })
+            })
+            .collect::<Vec<Value>>()
+    })
+}
+
+pub async fn run_bulk_save(token: &str, layout_id: &str, input: &Value) -> Result<(), String> {
+    let client = BrowserGraphQLClient::new();
+    let response = client
+        .execute_data(
+            &server_url(),
+            BULK_SAVE_MUTATION,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name(operation_name(BULK_SAVE_MUTATION))
+                .variables(json!({ "id": layout_id, "input": input }))
+                .bearer_token(token.to_string()),
+        )
+        .await
+        .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
+    if response["updatePageLayoutWithTabsAndWidgets"]["id"].as_str() != Some(layout_id) {
+        return Err(SAVE_ERROR_LABEL.to_string());
     }
-    Ok((tab_ids, widget_ids))
+    Ok(())
 }
 
 fn operation_name(query: &str) -> String {
@@ -1409,6 +1387,7 @@ pub struct DashboardTab {
 #[derive(Clone, Debug, PartialEq)]
 pub struct DashboardLayout {
     pub id: String,
+    pub name: String,
     pub layout_type: String,
     pub tabs: Vec<DashboardTab>,
 }
@@ -1436,7 +1415,14 @@ fn text_field(value: &Value, key: &str) -> String {
 }
 
 fn geometry_of(value: &Value) -> WidgetGeometry {
-    let grid = &value["gridPosition"];
+    let position = &value["position"];
+    let grid: &Value = if position.get("__typename").and_then(Value::as_str)
+        == Some("PageLayoutWidgetGridPosition")
+    {
+        position
+    } else {
+        &value["gridPosition"]
+    };
     WidgetGeometry {
         column: number_field(grid, "column"),
         column_span: number_field(grid, "columnSpan"),
@@ -1481,6 +1467,7 @@ pub fn parse_layout(value: &Value) -> DashboardLayout {
     tabs.sort_by_key(|(position, _)| *position);
     DashboardLayout {
         id: text_field(value, "id"),
+        name: text_field(value, "name"),
         layout_type: text_field(value, "type"),
         tabs: tabs.into_iter().map(|(_, tab)| tab).collect(),
     }
@@ -1752,39 +1739,462 @@ fn EditGridBody(state: DashboardEditState) -> impl IntoView {
     }
 }
 
+pub fn tab_stop_index(highlight: Option<usize>, active_index: usize, len: usize) -> usize {
+    if len == 0 {
+        return 0;
+    }
+    highlight
+        .filter(|index| *index < len)
+        .unwrap_or(active_index.min(len - 1))
+}
+
+pub fn tab_stop_after_selection(highlight: Option<usize>, focus_on_tab: bool) -> Option<usize> {
+    if focus_on_tab {
+        highlight
+    } else {
+        None
+    }
+}
+
+pub fn next_tab_highlight(
+    len: usize,
+    from: usize,
+    key: &str,
+    enabled: &[bool],
+    loop_focus: bool,
+) -> Option<usize> {
+    let is_enabled = |index: usize| enabled.get(index).copied().unwrap_or(true);
+    let min = (0..len).find(|index| is_enabled(*index))?;
+    let max = (0..len).rev().find(|index| is_enabled(*index))?;
+    let forward = key == "ArrowRight";
+    let backward = key == "ArrowLeft";
+    if key == "Home" || key == "End" {
+        let target = if key == "Home" { min } else { max };
+        return (target != from && target < len).then_some(target);
+    }
+    if !(forward || backward) {
+        return None;
+    }
+    if loop_focus && from == max && forward {
+        return Some(min);
+    }
+    if loop_focus && from == min && backward {
+        return Some(max);
+    }
+    let mut step = from as isize;
+    loop {
+        step += if backward { -1 } else { 1 };
+        if step < 0 || step as usize >= len {
+            break;
+        }
+        if is_enabled(step as usize) {
+            break;
+        }
+    }
+    let candidate = usize::try_from(step).ok().filter(|index| *index < len)?;
+    (candidate != from).then_some(candidate)
+}
+
+pub fn visible_tab_count(
+    tab_count: usize,
+    widths: &[f64],
+    container: f64,
+    more: f64,
+    add: f64,
+    right_padding: f64,
+) -> usize {
+    let measured: Vec<f64> = widths
+        .iter()
+        .copied()
+        .filter(|width| *width > 0.0)
+        .collect();
+    if measured.is_empty() || container <= 0.0 {
+        return tab_count;
+    }
+    let unmeasured = measured.into_iter().fold(0.0, f64::max);
+    let available = container
+        - TAB_LIST_HORIZONTAL_PADDING_PX
+        - right_padding
+        - if add > 0.0 {
+            add + TAB_LIST_GAP_PX
+        } else {
+            0.0
+        };
+    let mut total = 0.0;
+    for index in 0..tab_count {
+        let width = widths
+            .get(index)
+            .copied()
+            .filter(|width| *width > 0.0)
+            .unwrap_or(unmeasured);
+        total = if index > 0 {
+            total + TAB_LIST_GAP_PX + width
+        } else {
+            width
+        };
+        let overflow = if index + 1 < tab_count {
+            TAB_LIST_GAP_PX + more
+        } else {
+            0.0
+        };
+        if total + overflow > available {
+            return index;
+        }
+    }
+    tab_count
+}
+
+#[cfg(target_arch = "wasm32")]
+fn child_widths(row: &web_sys::HtmlElement) -> Vec<f64> {
+    use wasm_bindgen::JsCast;
+
+    let children = row.children();
+    (0..children.length())
+        .filter_map(|index| children.item(index))
+        .filter_map(|child| child.dyn_into::<web_sys::HtmlElement>().ok())
+        .map(|child| child.offset_width() as f64)
+        .collect()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn mounted_width(node: NodeRef<leptos::html::Div>, client: bool) -> f64 {
+    let Some(element) = node.get_untracked() else {
+        return 0.0;
+    };
+    if client {
+        element.client_width() as f64
+    } else {
+        element.offset_width() as f64
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn measure_strip(
+    list: NodeRef<leptos::html::Div>,
+    row: NodeRef<leptos::html::Div>,
+    more: NodeRef<leptos::html::Div>,
+    add: NodeRef<leptos::html::Div>,
+    state: DashboardEditState,
+) {
+    let widths = match row.get_untracked() {
+        Some(element) => child_widths(&element),
+        None => Vec::new(),
+    };
+    state.tab_widths.set(widths);
+    state.list_width.set(mounted_width(list, true));
+    state.more_width.set(mounted_width(more, false));
+    state.add_width.set(mounted_width(add, false));
+}
+
+#[cfg(target_arch = "wasm32")]
+fn bind_strip_listener(
+    state: DashboardEditState,
+    list: NodeRef<leptos::html::Div>,
+    row: NodeRef<leptos::html::Div>,
+    more: NodeRef<leptos::html::Div>,
+    add: NodeRef<leptos::html::Div>,
+) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    bind_dom_listener(
+        &window,
+        "resize",
+        Box::new(move |_: web_sys::Event| {
+            measure_strip(list, row, more, add, state);
+        }),
+    );
+}
+
+#[cfg(target_arch = "wasm32")]
+fn tab_elements(list: &web_sys::Element) -> Vec<web_sys::Element> {
+    use wasm_bindgen::JsCast;
+
+    let Ok(nodes) = list.query_selector_all("[role=tab]") else {
+        return Vec::new();
+    };
+    (0..nodes.length())
+        .filter_map(|index| nodes.item(index))
+        .filter(|tab| {
+            tab.parent_element()
+                .is_some_and(|parent| parent.is_same_node(Some(&*list)))
+        })
+        .map(|tab| tab.unchecked_into::<web_sys::Element>())
+        .collect()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn tab_is_available(tab: &web_sys::Element) -> bool {
+    use wasm_bindgen::JsCast;
+
+    if tab.has_attribute("disabled")
+        || tab.get_attribute("aria-disabled").as_deref() == Some("true")
+        || tab.has_attribute("hidden")
+        || tab.closest("[hidden], [inert]").ok().flatten().is_some()
+    {
+        return false;
+    }
+    let box_size = tab
+        .unchecked_ref::<web_sys::HtmlElement>()
+        .get_bounding_client_rect();
+    box_size.width() > 0.0 || box_size.height() > 0.0
+}
+
+fn tab_availability(list: NodeRef<leptos::html::Div>) -> Vec<bool> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let Some(element) = list.get_untracked() else {
+            return Vec::new();
+        };
+        tab_elements(&element)
+            .iter()
+            .map(tab_is_available)
+            .collect()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = list;
+        Vec::new()
+    }
+}
+
+fn focus_tab(list: NodeRef<leptos::html::Div>, index: usize) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+
+        let Some(element) = list.get_untracked() else {
+            return;
+        };
+        if let Some(tab) = tab_elements(&element).get(index) {
+            let _ = tab.unchecked_ref::<web_sys::HtmlElement>().focus();
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (list, index);
+    }
+}
+
+fn rove_tab(
+    list: NodeRef<leptos::html::Div>,
+    state: DashboardEditState,
+    ev: &web_sys::KeyboardEvent,
+) {
+    if ev.alt_key() || ev.ctrl_key() || ev.meta_key() || ev.shift_key() {
+        return;
+    }
+    let Some(next) = state.move_tab_focus(&ev.key(), &tab_availability(list)) else {
+        return;
+    };
+    ev.prevent_default();
+    ev.stop_propagation();
+    focus_tab(list, next);
+}
+
+fn focus_is_on_a_tab() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.active_element())
+            .is_some_and(|node| node.closest("[role=tab]").ok().flatten().is_some())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        false
+    }
+}
+
 #[component]
 fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
     let tabs = state.tabs;
     let active = state.active_tab_id;
     let editing = state.editing;
-    let list_state = state;
+    let list_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let row_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let more_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let add_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let select_state = state;
+    let key_state = state;
     let new_tab_state = state;
+    let overflow_state = state;
+    let overflow_open = state.overflow_open;
+    let overflow_sink = state.overflow_open;
+    let visible = state.visible_count();
+    let hidden = state.hidden_tabs();
+    let hidden_active = state.active_tab_hidden();
+    let widest_more = Signal::derive(move || format!("+{} {}", tabs.get().len(), MORE_TAB_LABEL));
+    let measurable = Signal::derive(move || tabs.get().len() > 1);
+    let more_label = Signal::derive(move || format!("+{} {}", hidden.get().len(), MORE_TAB_LABEL));
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        tabs.get();
+        editing.get();
+        request_animation_frame(move || {
+            measure_strip(list_ref, row_ref, more_ref, add_ref, state);
+        });
+    });
+    #[cfg(target_arch = "wasm32")]
+    bind_strip_listener(state, list_ref, row_ref, more_ref, add_ref);
+    let stop = Signal::derive(move || {
+        let list = tabs.get();
+        let shown = visible.get().min(list.len());
+        let active_id = active.get();
+        let active_index = list
+            .iter()
+            .position(|tab| tab.id == active_id)
+            .unwrap_or(0)
+            .min(shown.saturating_sub(1));
+        tab_stop_index(state.focused_tab.get(), active_index, shown)
+    });
     view! {
-        <div class="page-layout-tab-list" role="tablist">
+        <Show when=move || measurable.get() fallback=|| view! { <span /> }>
+            <div class="page-layout-tab-measure" aria-hidden="true" inert="">
+                <div class="page-layout-tab-measure-row" node_ref=row_ref>
+                    {move || {
+                        tabs.get()
+                            .into_iter()
+                            .map(|tab| {
+                                view! {
+                                    <button type="button" class="page-layout-tab" tabindex="-1">
+                                        <span class="page-layout-tab-content">{tab.title.clone()}</span>
+                                    </button>
+                                }
+                                .into_any()
+                            })
+                            .collect::<Vec<AnyView>>()
+                    }}
+                </div>
+                <div class="page-layout-tab-measure-node" node_ref=more_ref>
+                    <span class="page-layout-tab">
+                        <span class="page-layout-tab-content">
+                            {move || widest_more.get()}
+                            <Icon name="chevron-down" size=16 stroke=IconStroke::Sm />
+                        </span>
+                    </span>
+                </div>
+                <Show when=move || editing.get() fallback=|| view! { <span /> }>
+                    <div class="page-layout-tab-measure-node" node_ref=add_ref>
+                        <div class="page-layout-tab-measure-new">
+                            <button type="button" class="page-layout-tab" tabindex="-1">
+                                <span class="page-layout-tab-content">
+                                    <Icon name="plus" size=16 stroke=IconStroke::Sm />
+                                    {NEW_TAB_LABEL}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </Show>
+            </div>
+        </Show>
+        <div
+            class="page-layout-tab-list"
+            role="tablist"
+            node_ref=list_ref
+            on:keydown=move |ev| rove_tab(list_ref, key_state, &ev)
+        >
             {move || {
-                let active_id = active.get();
+                let shown = visible.get().min(tabs.get().len());
                 tabs.get()
                     .into_iter()
-                    .map(|tab| {
+                    .take(shown)
+                    .enumerate()
+                    .map(|(index, tab)| {
                         let id = tab.id.clone();
-                        let select = list_state;
-                        let is_active = active_id == tab.id;
+                        let select = select_state;
+                        let title = tab.title.clone();
+                        let selected_attr = {
+                            let id = id.clone();
+                            move || if active.get() == id { "true" } else { "false" }
+                        };
+                        let active_attr = {
+                            let id = id.clone();
+                            move || (active.get() == id).then_some("")
+                        };
                         view! {
                             <button
                                 type="button"
                                 class="page-layout-tab"
                                 role="tab"
                                 data-testid=format!("tab-{id}")
-                                aria-selected=if is_active { "true" } else { "false" }
-                                data-active=is_active.then_some("")
+                                aria-selected=selected_attr
+                                data-active=active_attr
+                                tabindex=move || if stop.get() == index { "0" } else { "-1" }
                                 on:click=move |_| select.select_tab(&id)
                             >
-                                <span class="page-layout-tab-content">{tab.title}</span>
+                                <span class="page-layout-tab-content">{title.clone()}</span>
                             </button>
                         }
                         .into_any()
                     })
                     .collect::<Vec<AnyView>>()
+            }}
+            {move || {
+                if hidden.get().is_empty() {
+                    return view! { <span /> }.into_any();
+                }
+                view! {
+                    <div class="page-layout-tab-more" data-testid="tab-tab-more-button">
+                        <Popover
+                            class="page-layout-tab-more-list"
+                            id="tab-overflow"
+                            open=move || overflow_open.get()
+                            on_open_change=Callback::new(move |next: bool| {
+                                overflow_sink.set(next);
+                            })
+                            placement=PopoverPlacement::BottomEnd
+                            trigger=view! {
+                                <span class="page-layout-tab" data-active=move || hidden_active.get().then_some("")>
+                                    <span class="page-layout-tab-content">
+                                        {move || more_label.get()}
+                                        <Icon name="chevron-down" size=16 stroke=IconStroke::Sm />
+                                    </span>
+                                </span>
+                            }
+                            .into_any()
+                            content=ChildrenFn::to_children(move || {
+                                let items = overflow_state
+                                    .hidden_tabs()
+                                    .get()
+                                    .into_iter()
+                                    .map(|tab| {
+                                        let id = tab.id.clone();
+                                        let select = overflow_state;
+                                        let selected_attr = {
+                                            let id = id.clone();
+                                            move || if active.get() == id { "true" } else { "false" }
+                                        };
+                                        let active_attr = {
+                                            let id = id.clone();
+                                            move || (active.get() == id).then_some("")
+                                        };
+                                        view! {
+                                            <button
+                                                type="button"
+                                                class="command-menu-item"
+                                                data-testid=format!("tab-{id}")
+                                                aria-selected=selected_attr
+                                                data-active=active_attr
+                                                on:click=move |_| select.select_tab(&id)
+                                            >
+                                                <span class="command-menu-item-label">
+                                                    <span class="command-menu-item-text">{tab.title.clone()}</span>
+                                                </span>
+                                            </button>
+                                        }
+                                        .into_any()
+                                    })
+                                    .collect::<Vec<AnyView>>();
+                                view! {
+                                    <div class="page-layout-tab-more-items" role="menu">{items}</div>
+                                }
+                                .into_any()
+                            })
+                        />
+                    </div>
+                }
+                .into_any()
             }}
             <Show when=move || editing.get() fallback=|| view! { <span /> }>
                 <div class="page-layout-tab-new">
@@ -1992,9 +2402,18 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
     let message = state.message;
     let body_state = state;
     let picker_state = state;
-    let view_layout = layout;
+    let view_layout = Signal::derive({
+        let state = body_state;
+        move || {
+            let mut saved = layout.clone();
+            saved.tabs = state.tabs.get();
+            saved
+        }
+    });
     let show_tabs = Signal::derive(move || tab_count.get() > 0);
     let viewed = state.viewed_tab;
+    let active = state.active_tab_id;
+    let view_tab = Signal::derive(move || view_tab_id(&viewed.get(), &active.get()));
     let placeholder_click = {
         let start = state;
         Callback::new(move |_: ()| start.start_editing())
@@ -2006,10 +2425,10 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
         <Show
             when=move || editing.get()
             fallback=move || {
-                let layout = view_layout.clone();
+                let layout = view_layout.get();
                 render_dashboard(
                     &layout,
-                    Some(viewed.get().as_str()),
+                    Some(view_tab.get().as_str()),
                     Some(placeholder_click),
                 )
             }
@@ -2085,6 +2504,26 @@ pub fn DashboardPage() -> impl IntoView {
     let error = RwSignal::new(None::<String>);
     let generation = RwSignal::new(0_usize);
     let edit_state = DashboardEditState::new();
+    let location = use_location();
+    let navigate = StoredValue::new_local(use_navigate());
+    edit_state.set_route_sink(Callback::new(move |(tab_id, replace): (String, bool)| {
+        let destination = format!(
+            "{}{}#{}",
+            location.pathname.get_untracked(),
+            location.search.get_untracked(),
+            tab_id
+        );
+        let options = NavigateOptions {
+            replace,
+            ..Default::default()
+        };
+        navigate.with_value(|navigate| navigate(&destination, options));
+    }));
+
+    Effect::new(move |_| {
+        let hash = location.hash.get();
+        edit_state.follow_route(&hash);
+    });
 
     Effect::new(move |_| {
         let Some(token) = auth.token.get() else {
@@ -2625,6 +3064,56 @@ mod tests {
     }
 
     #[test]
+    fn geometry_reads_the_grid_union_first_and_the_legacy_column_as_fallback() {
+        let moved = parse_widget(&json!({
+            "id": "w1",
+            "title": "Deals",
+            "type": "GRAPH",
+            "gridPosition": { "column": 0, "columnSpan": 12, "row": 0, "rowSpan": 1 },
+            "position": {
+                "__typename": "PageLayoutWidgetGridPosition",
+                "layoutMode": "GRID",
+                "column": 2,
+                "columnSpan": 5,
+                "row": 4,
+                "rowSpan": 3
+            },
+            "configuration": {}
+        }));
+        assert_eq!(
+            moved.geometry,
+            WidgetGeometry {
+                column: 2,
+                column_span: 5,
+                row: 4,
+                row_span: 3
+            }
+        );
+
+        let stacked = parse_widget(&json!({
+            "id": "w2",
+            "title": "Timeline",
+            "type": "TIMELINE",
+            "gridPosition": { "column": 1, "columnSpan": 6, "row": 7, "rowSpan": 2 },
+            "position": {
+                "__typename": "PageLayoutWidgetVerticalListPosition",
+                "layoutMode": "VERTICAL_LIST",
+                "index": 0
+            },
+            "configuration": {}
+        }));
+        assert_eq!(
+            stacked.geometry,
+            WidgetGeometry {
+                column: 1,
+                column_span: 6,
+                row: 7,
+                row_span: 2
+            }
+        );
+    }
+
+    #[test]
     fn the_grid_renders_one_item_per_widget_in_reading_order() {
         let layout = parse_layout(&json!({
             "type": "DASHBOARD",
@@ -3006,7 +3495,7 @@ mod tests {
     }
 
     #[test]
-    fn diff_layout_ops_destroys_before_it_creates() {
+    fn the_bulk_input_carries_the_whole_desired_layout() {
         let persisted = vec![
             tab("tab-1", "One", vec![widget("w1", "Chart", cell(0, 0))]),
             tab("tab-2", "Two", Vec::new()),
@@ -3016,48 +3505,54 @@ mod tests {
         draft[0].widgets[0].geometry.row = 4;
         draft.remove(1);
         draft.push(tab(
-            "draft-tab-1",
+            "7da77a7a-0000-4000-8000-000000000001",
             "Untitled",
-            vec![widget("draft-widget-1", "New", cell(6, 0))],
+            vec![widget(
+                "7da77a7a-0000-4000-8000-000000000002",
+                "New",
+                cell(6, 0),
+            )],
         ));
+        let input = bulk_layout_input("Parity Board", "DASHBOARD", &draft);
+        assert_eq!(input["name"], "Parity Board");
+        assert_eq!(input["type"], "DASHBOARD");
+        assert_eq!(input["tabs"].as_array().map(Vec::len), Some(2));
+        assert_eq!(input["tabs"][0]["id"], "tab-1");
+        assert_eq!(input["tabs"][0]["title"], "Renamed");
+        assert_eq!(input["tabs"][0]["position"], 0);
+        assert_eq!(input["tabs"][0]["layoutMode"], GRID_TYPE);
+        assert_eq!(input["tabs"][0]["widgets"][0]["id"], "w1");
+        assert_eq!(input["tabs"][0]["widgets"][0]["pageLayoutTabId"], "tab-1");
+        assert_eq!(input["tabs"][0]["widgets"][0]["position"]["row"], 4);
+        assert!(
+            !input["tabs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|entry| entry["id"] == "tab-2"),
+            "the removed tab is absent from the input so the server diff deletes it"
+        );
         assert_eq!(
-            diff_layout_ops(&persisted, &draft),
-            vec![
-                LayoutOp::DestroyTab {
-                    id: "tab-2".to_string()
-                },
-                LayoutOp::UpdateTab {
-                    id: "tab-1".to_string(),
-                    title: "Renamed".to_string(),
-                    position: 0,
-                },
-                LayoutOp::UpdateWidget {
-                    tab_id: "tab-1".to_string(),
-                    widget: draft[0].widgets[0].clone(),
-                },
-                LayoutOp::CreateTab {
-                    id: "draft-tab-1".to_string(),
-                    title: "Untitled".to_string(),
-                    position: 1,
-                },
-                LayoutOp::CreateWidget {
-                    tab_id: "draft-tab-1".to_string(),
-                    widget: draft[1].widgets[0].clone(),
-                },
-            ]
+            input["tabs"][1]["id"],
+            "7da77a7a-0000-4000-8000-000000000001"
+        );
+        assert_eq!(input["tabs"][1]["position"], 1);
+        assert_eq!(
+            input["tabs"][1]["widgets"][0]["id"],
+            "7da77a7a-0000-4000-8000-000000000002"
         );
     }
 
     #[test]
-    fn destroying_the_last_widget_of_a_tab_destroys_it_first() {
+    fn an_emptied_tab_is_submitted_without_the_widget_it_lost() {
         let persisted = vec![tab("tab-1", "One", vec![widget("w1", "Chart", cell(0, 0))])];
         let draft = vec![tab("tab-1", "One", Vec::new())];
+        let input = bulk_layout_input("Parity Board", "DASHBOARD", &draft);
         assert_eq!(
-            diff_layout_ops(&persisted, &draft),
-            vec![LayoutOp::DestroyWidget {
-                id: "w1".to_string()
-            }]
+            input["tabs"][0]["widgets"].as_array().map(Vec::len),
+            Some(0)
         );
+        assert!(persisted != draft, "emptying a tab is a change");
     }
 
     #[test]
@@ -3319,31 +3814,51 @@ mod tests {
             .iter()
             .find(|item| item.widget_type == IFRAME_TYPE)
             .expect("iframe picker item");
-        let widget = widget_from_picker(item, &[], Some(cell(4, 12)), "draft-widget-1".to_string());
-        assert_eq!(widget.id, "draft-widget-1");
+        let widget = widget_from_picker(
+            item,
+            &[],
+            Some(cell(4, 12)),
+            "7da77a7a-0000-4000-8000-000000000001".to_string(),
+        );
+        assert_eq!(widget.id, "7da77a7a-0000-4000-8000-000000000001");
         assert_eq!(widget.widget_type, IFRAME_TYPE);
         assert_eq!(widget.title, "Untitled iFrame");
         assert_eq!(widget.geometry.column, 4);
         assert_eq!(widget.geometry.row, 12);
         assert_eq!(widget.geometry.column_span, 4);
         assert_eq!(widget.geometry.row_span, 5);
-        assert!(is_draft_id(&widget.id));
     }
 
     #[test]
-    fn draft_ids_become_the_server_ids_after_saving() {
+    fn a_draft_id_is_a_uuid_the_bulk_root_accepts() {
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            let first = state.next_id();
+            let second = state.next_id();
+            assert_ne!(first, second);
+            let widths: Vec<usize> = first.split('-').map(str::len).collect();
+            assert_eq!(widths, vec![8, 4, 4, 4, 12], "{first} is not uuid-shaped");
+            assert!(
+                first.chars().all(|c| c.is_ascii_hexdigit() || c == '-'),
+                "{first} is not uuid-shaped"
+            );
+        });
+    }
+
+    #[test]
+    fn the_draft_ids_are_the_ids_the_saved_layout_keeps() {
         let tabs = vec![tab(
-            "draft-tab-1",
+            "7da77a7a-0000-4000-8000-000000000001",
             "Untitled",
-            vec![widget("draft-widget-1", "Chart", cell(0, 0))],
+            vec![widget(
+                "7da77a7a-0000-4000-8000-000000000002",
+                "Chart",
+                cell(0, 0),
+            )],
         )];
-        let tab_ids = HashMap::from([("draft-tab-1".to_string(), "real-tab".to_string())]);
-        let widget_ids = HashMap::from([("draft-widget-1".to_string(), "real-widget".to_string())]);
-        let resolved = resolve_draft_ids(&tabs, &tab_ids, &widget_ids);
-        assert_eq!(resolved[0].id, "real-tab");
-        assert_eq!(resolved[0].widgets[0].id, "real-widget");
-        let untouched = resolve_draft_ids(&tabs, &HashMap::new(), &HashMap::new());
-        assert_eq!(untouched, tabs);
+        let input = bulk_layout_input("Parity Board", "DASHBOARD", &tabs);
+        assert_eq!(input["tabs"][0]["id"], tabs[0].id);
+        assert_eq!(input["tabs"][0]["widgets"][0]["id"], tabs[0].widgets[0].id);
     }
 
     #[test]
@@ -3376,17 +3891,11 @@ mod tests {
     }
 
     #[test]
-    fn the_mutation_documents_name_their_own_operation() {
-        for (query, name) in [
-            (CREATE_TAB_MUTATION, "CreatePageLayoutTab"),
-            (UPDATE_TAB_MUTATION, "UpdatePageLayoutTab"),
-            (DESTROY_TAB_MUTATION, "DestroyPageLayoutTab"),
-            (CREATE_WIDGET_MUTATION, "CreatePageLayoutWidget"),
-            (UPDATE_WIDGET_MUTATION, "UpdatePageLayoutWidget"),
-            (DESTROY_WIDGET_MUTATION, "DestroyPageLayoutWidget"),
-        ] {
-            assert_eq!(operation_name(query), name, "{query}");
-        }
+    fn the_bulk_save_documents_its_own_operation() {
+        assert_eq!(
+            operation_name(BULK_SAVE_MUTATION),
+            "UpdatePageLayoutWithTabsAndWidgets"
+        );
     }
 
     #[test]
@@ -3576,16 +4085,39 @@ mod tests {
         assert_eq!(
             nodes
                 .iter()
-                .filter(|node| node.has_class("page-layout-tab"))
+                .filter(|node| {
+                    node.has_class("page-layout-tab")
+                        && node.parent_role.as_deref() == Some("tablist")
+                })
                 .count(),
             3,
             "{html}"
         );
-        assert!(
+        assert_eq!(
             nodes
                 .iter()
-                .any(|node| node.has_class("page-layout-tab-new")),
+                .filter(|node| node.has_class("page-layout-tab-measure-row"))
+                .count(),
+            1,
             "{html}"
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("page-layout-tab-measure")
+                    && node.attribute("inert").is_some()
+                    && node.attribute("aria-hidden") == Some("true"))
+                .count(),
+            1,
+            "the measurement mirror stays out of the accessibility tree"
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("page-layout-tab-new"))
+                .count(),
+            1,
+            "the add control is rendered once, the measurement mirror uses its own class"
         );
         assert_eq!(
             tabs.iter()
@@ -3596,6 +4128,147 @@ mod tests {
         assert!(html.contains("Overview"), "{html}");
         assert!(html.contains("Pipeline"), "{html}");
         assert!(html.contains(NEW_TAB_LABEL), "{html}");
+    }
+
+    fn two_tab_layout() -> DashboardLayout {
+        parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "Overview", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Pipeline", "position": 1, "layoutMode": "VERTICAL_LIST", "widgets": [] }
+            ]
+        }))
+    }
+
+    fn route_recorder() -> (DashboardEditState, RwSignal<Vec<(String, bool)>>) {
+        let state = DashboardEditState::new();
+        let navigated = RwSignal::new(Vec::<(String, bool)>::new());
+        state.set_route_sink(Callback::new(move |(id, replace): (String, bool)| {
+            navigated.update(|calls| calls.push((id, replace)));
+        }));
+        (state, navigated)
+    }
+
+    #[test]
+    fn the_route_hash_keeps_only_the_tab_segment() {
+        assert_eq!(route_tab_id("#0f9d6b1c"), "0f9d6b1c");
+        assert_eq!(route_tab_id("#0f9d6b1c/deals"), "0f9d6b1c");
+        assert_eq!(route_tab_id(""), "");
+        assert_eq!(route_tab_id("#"), "");
+    }
+
+    #[test]
+    fn a_view_mode_tab_click_writes_the_tab_into_the_url() {
+        Owner::default().with(|| {
+            let layout = two_tab_layout();
+            let (state, navigated) = route_recorder();
+            state.sync(&layout);
+            state.select_tab("tab-2");
+            assert_eq!(state.active_tab_id.get_untracked(), "tab-2");
+            assert_eq!(
+                navigated.get_untracked(),
+                vec![("tab-2".to_string(), false)],
+                "the reference pushes #tabId so the tab survives a reload"
+            );
+            state.enter();
+            state.select_tab("tab-1");
+            assert_eq!(
+                navigated.get_untracked(),
+                vec![("tab-2".to_string(), false)],
+                "the reference never rewrites the url while the layout is being edited"
+            );
+        });
+    }
+
+    #[test]
+    fn a_route_hash_selects_the_tab_the_layout_arrives_under() {
+        Owner::default().with(|| {
+            let layout = two_tab_layout();
+            let state = DashboardEditState::new();
+            state.follow_route("#tab-2/widgets");
+            state.sync(&layout);
+            assert_eq!(state.active_tab_id.get_untracked(), "tab-2");
+            state.follow_route("#tab-9");
+            assert_eq!(
+                state.active_tab_id.get_untracked(),
+                "tab-2",
+                "an unknown tab id leaves the rendered tab in place"
+            );
+        });
+    }
+
+    #[test]
+    fn a_route_hash_absent_from_the_layout_falls_back_to_the_grid_tab() {
+        Owner::default().with(|| {
+            let layout = two_tab_layout();
+            let state = DashboardEditState::new();
+            state.follow_route("#tab-2");
+            state.sync(&two_tab_layout());
+            assert_eq!(
+                state.active_tab_id.get_untracked(),
+                "tab-2",
+                "a tab that exists in the reloaded layout keeps its hash"
+            );
+            state.follow_route("#removed");
+            state.sync(&layout);
+            assert_eq!(
+                state.active_tab_id.get_untracked(),
+                "tab-1",
+                "a hash that names no tab yields to the first grid tab"
+            );
+        });
+    }
+
+    #[test]
+    fn the_view_body_renders_the_tab_the_url_names() {
+        assert_eq!(view_tab_id("tab-2", "tab-1"), "tab-2");
+        assert_eq!(view_tab_id("", "tab-2"), "tab-2");
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "First", "position": 0, "layoutMode": "GRID", "widgets": [
+                    graph_widget("w1", "Alpha", json!({ "configurationType": "BAR_CHART" }))
+                ] },
+                { "id": "tab-2", "title": "Second", "position": 1, "layoutMode": "GRID", "widgets": [
+                    graph_widget("w2", "Beta", json!({ "configurationType": "PIE_CHART" }))
+                ] }
+            ]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.follow_route("#tab-2");
+                state.sync(&layout);
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(html.contains("Beta"), "{html}");
+        assert!(!html.contains("Alpha"), "{html}");
+    }
+
+    #[test]
+    fn cancelling_replaces_the_hash_of_a_discarded_tab() {
+        Owner::default().with(|| {
+            let layout = two_tab_layout();
+            let (state, navigated) = route_recorder();
+            state.sync(&layout);
+            state.enter();
+            state.add_tab();
+            let draft = state.active_tab_id.get_untracked();
+            assert_eq!(
+                navigated.get_untracked().last(),
+                Some(&(draft.clone(), false)),
+                "the reference navigates to the tab it just created"
+            );
+            state.cancel();
+            assert_eq!(state.active_tab_id.get_untracked(), "tab-1");
+            assert_eq!(
+                navigated.get_untracked().last(),
+                Some(&("tab-1".to_string(), true)),
+                "cancelling re-pins the stale hash without adding a history entry"
+            );
+        });
     }
 
     #[test]
@@ -3713,15 +4386,15 @@ mod tests {
                     },
                 );
             });
-            let ops = state.pending_ops();
-            assert_eq!(ops.len(), 1, "{ops:?}");
-            let LayoutOp::UpdateWidget { tab_id, widget } = &ops[0] else {
-                panic!("expected a widget update, got {ops:?}");
-            };
-            assert_eq!(tab_id, "tab-1");
-            assert_eq!(widget.geometry.row, 8);
+            let draft = state.draft_layout();
+            assert_eq!(draft.len(), 1, "{draft:?}");
+            assert_eq!(draft[0].id, "tab-1");
+            assert_eq!(draft[0].widgets[0].geometry.row, 8);
+            assert!(state.is_dirty());
+            let input = bulk_layout_input("Parity Board", "DASHBOARD", &draft);
+            assert_eq!(input["tabs"][0]["widgets"][0]["position"]["row"], 8);
             state.cancel();
-            assert!(state.pending_ops().is_empty());
+            assert!(!state.is_dirty());
         });
     }
 
@@ -3760,11 +4433,9 @@ mod tests {
             );
             assert_eq!(state.geometry_of(&committed), committed.geometry);
             assert_eq!(state.live_geometry(&widget).get(), committed.geometry);
-            let ops = state.pending_ops();
-            let LayoutOp::UpdateWidget { widget: op, .. } = &ops[0] else {
-                panic!("expected a widget update, got {ops:?}");
-            };
-            assert_eq!(op.geometry, committed.geometry);
+            let draft = state.draft_layout();
+            assert_eq!(draft[0].widgets[0].geometry, committed.geometry);
+            assert!(state.is_dirty());
             state.begin_interaction(&committed, None, 0.0, 0.0, 1000.0);
             assert_eq!(
                 state.geometries.get_untracked().get("w1").copied(),
@@ -3776,7 +4447,7 @@ mod tests {
                 committed.geometry
             );
             state.cancel();
-            assert!(state.pending_ops().is_empty());
+            assert!(!state.is_dirty());
             assert_eq!(state.tab_widgets().remove(0).geometry, widget.geometry);
         });
     }
@@ -3806,6 +4477,314 @@ mod tests {
             state.start_editing();
             assert!(state.editing.get());
             assert!(state.picker_open.get(), "the placeholder picks a widget type");
+        });
+    }
+
+    #[test]
+    fn the_tab_stop_starts_at_the_active_tab() {
+        assert_eq!(tab_stop_index(None, 2, 4), 2);
+        assert_eq!(tab_stop_index(None, 9, 4), 3);
+        assert_eq!(tab_stop_index(Some(1), 3, 4), 1);
+        assert_eq!(
+            tab_stop_index(Some(7), 0, 4),
+            0,
+            "a stale highlight after a shrink falls back to the active tab"
+        );
+        assert_eq!(tab_stop_index(None, 0, 0), 0);
+    }
+
+    #[test]
+    fn the_arrows_move_only_the_focus() {
+        let enabled = [true, true, true, true];
+        assert_eq!(
+            next_tab_highlight(4, 0, "ArrowRight", &enabled, true),
+            Some(1)
+        );
+        assert_eq!(
+            next_tab_highlight(4, 2, "ArrowLeft", &enabled, true),
+            Some(1)
+        );
+        assert_eq!(
+            next_tab_highlight(4, 3, "ArrowRight", &enabled, true),
+            Some(0),
+            "loopFocus defaults to true"
+        );
+        assert_eq!(
+            next_tab_highlight(4, 0, "ArrowLeft", &enabled, true),
+            Some(3)
+        );
+        assert_eq!(next_tab_highlight(4, 1, "Home", &enabled, true), Some(0));
+        assert_eq!(next_tab_highlight(4, 1, "End", &enabled, true), Some(3));
+        assert_eq!(next_tab_highlight(4, 0, "Home", &enabled, true), None);
+        assert_eq!(
+            next_tab_highlight(4, 1, "ArrowUp", &enabled, true),
+            None,
+            "a horizontal list ignores the vertical keys"
+        );
+        assert_eq!(next_tab_highlight(4, 1, "a", &enabled, true), None);
+    }
+
+    #[test]
+    fn the_tab_stop_skips_unavailable_tabs() {
+        let enabled = [true, false, false, true];
+        assert_eq!(
+            next_tab_highlight(4, 0, "ArrowRight", &enabled, true),
+            Some(3),
+            "the step walks past both disabled neighbours"
+        );
+        assert_eq!(
+            next_tab_highlight(4, 3, "ArrowLeft", &enabled, true),
+            Some(0)
+        );
+        assert_eq!(next_tab_highlight(4, 0, "End", &enabled, true), Some(3));
+        assert_eq!(next_tab_highlight(4, 0, "Home", &enabled, true), None);
+        let all_off = [false, false];
+        assert_eq!(next_tab_highlight(2, 0, "ArrowRight", &all_off, true), None);
+        assert_eq!(next_tab_highlight(2, 0, "End", &all_off, true), None);
+    }
+
+    #[test]
+    fn the_tab_stop_stops_at_the_bounds_without_looping() {
+        let enabled = [true, true, true];
+        assert_eq!(
+            next_tab_highlight(3, 2, "ArrowRight", &enabled, false),
+            None,
+            "loopFocus=false leaves the last tab holding the tab stop"
+        );
+        assert_eq!(next_tab_highlight(3, 0, "ArrowLeft", &enabled, false), None);
+        assert_eq!(
+            next_tab_highlight(3, 1, "ArrowRight", &enabled, false),
+            Some(2)
+        );
+    }
+
+    #[test]
+    fn the_tab_stop_follows_an_external_selection_but_not_a_click() {
+        assert_eq!(tab_stop_after_selection(Some(2), true), Some(2));
+        assert_eq!(tab_stop_after_selection(Some(2), false), None);
+        assert_eq!(
+            tab_stop_index(tab_stop_after_selection(Some(2), true), 1, 3),
+            2,
+            "keyboard focus is inside the list, so navigation resumes from the focused tab"
+        );
+        assert_eq!(
+            tab_stop_index(tab_stop_after_selection(Some(2), false), 1, 3),
+            1,
+            "an async selection change moves the single tab stop to the active tab"
+        );
+    }
+
+    #[test]
+    fn move_tab_focus_commits_the_highlight_without_selecting() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-3", "title": "Three", "position": 2, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            let all = [true, true, true];
+            assert_eq!(state.move_tab_focus("ArrowRight", &all), Some(1));
+            assert_eq!(state.focused_tab.get(), Some(1));
+            assert_eq!(
+                state.active_tab_id.get(),
+                "tab-1",
+                "arrow keys move focus without selecting"
+            );
+            assert_eq!(state.move_tab_focus("ArrowUp", &all), None);
+            assert_eq!(
+                state.focused_tab.get(),
+                Some(1),
+                "a key the list ignores leaves the highlight alone"
+            );
+            assert_eq!(state.move_tab_focus("End", &all), Some(2));
+            assert_eq!(
+                state.move_tab_focus("ArrowRight", &all),
+                Some(0),
+                "loopFocus wraps from the last enabled tab"
+            );
+        });
+    }
+
+    #[test]
+    fn the_strip_shows_every_tab_until_the_row_is_measured() {
+        assert_eq!(visible_tab_count(3, &[], 0.0, 0.0, 0.0, 0.0), 3);
+        assert_eq!(
+            visible_tab_count(3, &[0.0, 0.0, 0.0], 300.0, 80.0, 0.0, 0.0),
+            3,
+            "an unmeasured row must not hide the tabs it cannot size"
+        );
+    }
+
+    #[test]
+    fn the_tabs_that_overflow_the_row_move_to_the_menu() {
+        let widths = [100.0, 100.0, 100.0, 100.0];
+        assert_eq!(visible_tab_count(4, &widths, 300.0, 80.0, 0.0, 0.0), 2);
+        assert_eq!(visible_tab_count(4, &widths, 700.0, 80.0, 0.0, 0.0), 4);
+    }
+
+    #[test]
+    fn the_last_tab_in_the_row_does_not_reserve_the_menu_button() {
+        let widths = [140.0, 140.0];
+        assert_eq!(visible_tab_count(2, &widths, 300.0, 80.0, 0.0, 0.0), 2);
+    }
+
+    #[test]
+    fn a_tab_touching_the_menu_button_still_overflows() {
+        let widths = [200.0, 200.0];
+        assert_eq!(
+            visible_tab_count(2, &widths, 210.0, 80.0, 0.0, 0.0),
+            0,
+            "a tab that fits only by clipping the menu button goes to the menu too"
+        );
+    }
+
+    #[test]
+    fn an_unmeasured_tab_counts_as_the_widest_known_one() {
+        let widths = [0.0, 120.0, 0.0];
+        assert_eq!(visible_tab_count(3, &widths, 300.0, 80.0, 0.0, 0.0), 1);
+    }
+
+    #[test]
+    fn the_add_button_is_reserved_before_the_tabs() {
+        let widths = [100.0, 100.0, 100.0];
+        assert_eq!(visible_tab_count(3, &widths, 300.0, 80.0, 0.0, 0.0), 2);
+        assert_eq!(visible_tab_count(3, &widths, 300.0, 80.0, 100.0, 0.0), 1);
+    }
+
+    #[test]
+    fn the_reference_overflow_table_decides_the_visible_count() {
+        let widths = [100.0, 100.0];
+        let cases = [
+            (212.0, 0.0, 0.0, 2),
+            (212.0, 8.0, 0.0, 1),
+            (220.0, 8.0, 0.0, 2),
+            (296.0, 8.0, 80.0, 1),
+            (304.0, 8.0, 80.0, 2),
+            (181.0, 0.0, 0.0, 0),
+            (182.0, 0.0, 0.0, 1),
+            (40.0, 0.0, 0.0, 0),
+            (200.0, 8.0, 80.0, 0),
+            (0.0, 0.0, 0.0, 2),
+        ];
+        for (container, right_padding, add, expected) in cases {
+            assert_eq!(
+                visible_tab_count(2, &widths, container, 70.0, add, right_padding),
+                expected,
+                "container {container} right_padding {right_padding} add {add}"
+            );
+        }
+        assert_eq!(
+            visible_tab_count(2, &[0.0, 0.0], 40.0, 70.0, 0.0, 0.0),
+            2,
+            "tabs stay visible until a tab is measured"
+        );
+        assert_eq!(
+            visible_tab_count(3, &[0.0, 100.0, 100.0], 212.0, 70.0, 0.0, 0.0),
+            1,
+            "a newly added tab stands in for the widest known tab"
+        );
+        assert_eq!(
+            visible_tab_count(2, &widths, 204.0, 70.0, 0.0, 0.0),
+            1,
+            "the default horizontal padding is reserved"
+        );
+        assert_eq!(
+            visible_tab_count(0, &widths, 212.0, 70.0, 0.0, 0.0),
+            0,
+            "an empty list has no visible tabs"
+        );
+    }
+
+    #[test]
+    fn the_overflow_reserves_the_add_button_only_while_editing() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            state.tab_widths.set(vec![100.0, 100.0]);
+            state.list_width.set(300.0);
+            state.more_width.set(80.0);
+            state.add_width.set(100.0);
+            assert_eq!(state.visible_count().get(), 2);
+            state.editing.set(true);
+            assert_eq!(
+                state.visible_count().get(),
+                1,
+                "the add button and the reorder drop zone take room the tabs lose"
+            );
+        });
+    }
+
+    #[test]
+    fn the_menu_holds_every_tab_beyond_the_visible_prefix() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-3", "title": "Three", "position": 2, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-4", "title": "Four", "position": 3, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            state.tab_widths.set(vec![100.0, 100.0, 100.0, 100.0]);
+            state.list_width.set(300.0);
+            state.more_width.set(80.0);
+            assert_eq!(state.visible_count().get(), 2);
+            let hidden = state.hidden_tabs().get();
+            assert_eq!(
+                hidden
+                    .iter()
+                    .map(|tab| tab.id.as_str())
+                    .collect::<Vec<&str>>(),
+                vec!["tab-3", "tab-4"]
+            );
+            assert!(!state.active_tab_hidden().get());
+            state.overflow_open.set(true);
+            state.select_tab("tab-3");
+            assert!(state.active_tab_hidden().get());
+            assert!(
+                !state.overflow_open.get(),
+                "selecting a tab closes the menu"
+            );
+        });
+    }
+
+    #[test]
+    fn the_focus_stop_stays_within_the_rendered_tabs() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-3", "title": "Three", "position": 2, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-4", "title": "Four", "position": 3, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            let rendered = [true, true];
+            assert_eq!(state.move_tab_focus("ArrowRight", &rendered), Some(1));
+            assert_eq!(
+                state.move_tab_focus("ArrowRight", &rendered),
+                Some(0),
+                "the wrap stays inside the rendered prefix"
+            );
+            assert_eq!(state.focused_tab.get(), Some(0));
         });
     }
 }

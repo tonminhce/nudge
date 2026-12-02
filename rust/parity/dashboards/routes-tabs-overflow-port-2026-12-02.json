@@ -1,0 +1,124 @@
+[
+ {
+  "name": "tabs-overflow",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "waitFor": "document.querySelectorAll('.page-layout-tab[role=tab]').length > 0",
+  "steps": [
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1800
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "eval",
+    "name": "02-overflow-geometry",
+    "expr": "(() => { const l = document.querySelector('.page-layout-tab-list'); const tabs = [...document.querySelectorAll('.page-layout-tab[role=tab]')]; if (!l) return { list: null }; const cs = getComputedStyle(l); const lr = l.getBoundingClientRect(); return { viewport: window.innerWidth, list: { clientW: l.clientWidth, scrollW: l.scrollWidth, overflowX: cs.overflowX, left: Math.round(lr.left), right: Math.round(lr.right) }, tabs: tabs.map((t) => ({ w: Math.round(t.getBoundingClientRect().width), right: Math.round(t.getBoundingClientRect().right) })), stop: tabs.findIndex((t) => t.getAttribute('tabindex') === '0'), sel: tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'), beyondRow: tabs.filter((t) => t.getBoundingClientRect().right > lr.right).length, pastViewport: tabs.filter((t) => t.getBoundingClientRect().right > window.innerWidth).length, more: [...document.querySelectorAll('[data-testid=tab-tab-more-button], .page-layout-tab-more')].map((n) => (n.textContent || '').trim()) } })()"
+   },
+   {
+    "do": "shot",
+    "name": "overflow",
+    "wait": 400
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Cancel')",
+    "wait": 1500
+   },
+   {
+    "do": "eval",
+    "name": "03-after-cancel",
+    "expr": "document.querySelectorAll('.page-layout-tab[role=tab]').length"
+   }
+  ]
+ }
+]
