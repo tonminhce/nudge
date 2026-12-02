@@ -6330,6 +6330,25 @@ Known rows carried from earlier lanes, now measured:
 - **unvalidated unions** (3 rows): `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and `CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the unknown type condition while the port reports a field error against the union itself, i.e. it never resolves a member type.
 <!-- END GENERATED api-surface-diff -->
 
+### Rows the capture at 2026-12-02 predates (committed, not yet re-measured)
+
+- `core/error | error-message` (5 rows) and the companion
+  `error-extensionKeys` / `error-subCode` / `error-userFriendlyMessage` rows (4 + 4 + 4): the core
+  `/graphql` required-argument path now builds the reference envelope through
+  `GraphQlError::missing_argument` (`rust/crates/server/src/metadata/api/errors.rs:66`), called from
+  `required_object` (`rust/crates/server/src/query/entry/graphql.rs:3416`) and `required_id`
+  (`rust/crates/server/src/query/entry/graphql.rs:3424`). Envelope shape is pinned by
+  `errors.rs:391`, `graphql.rs:5240` and `graphql.rs:5258`. These rows stay open until
+  `rust/tools/api-surface-diff.py` is re-run against a port built from this tree — the battery is
+  the only two-sided evidence.
+- `metadata/Subscription | op-missing` (3 rows) is untouched by this work: `eventLogsLive` is still
+  not served on `/metadata`. What changed instead is the core plane's refusal shape — a
+  subscription operation on `/graphql` now answers the bare
+  "Schema is not configured to execute subscription operation." error with no `extensions` and no
+  `data` key (`rust/crates/server/src/query/entry/graphql.rs:272`, body at `:410`, pinned by
+  `graphql.rs:5278`). No live reference capture backs that wording yet; it comes from the
+  graphql-js `subscribe.js` message at the pin.
+
 ### Reference write incident during the first battery (2026-12-02)
 
 The battery's `page-layout-create-bad-payload` case originally sent
