@@ -2557,6 +2557,44 @@ it a row rather than a guess.
    `shareWith`); flipping either emission site back to the pre-fix order turns both tests red, so the
    pins are not vacuous. Order must come from the reference's introspection — an alphabetised capture is
    the bug, not the contract.
+6a. **Enum value order — measured 73 rows, re-measured 0 order rows on `feature/arg-order`.** The same
+    merge added `coverage.enumValues`, which compares each enum's value list as a *sequence* against
+    reference introspection with `includeDeprecated: true`. Its first run
+    (`rust/parity/backend/api-surface-diff-2026-12-03-enum-leg.json`) read `coverage.enumValues.metadata`
+    **37/110** — 72 `enum-value-order` rows plus one `enum-value-missing` — with core **21/21** and 0 rows.
+    The declared order on the current tree comes from the reference capture
+    `rust/parity/backend/enum-order-reference-live-2026-12-03.json` (110 enums, both planes, deprecated
+    values kept in place): 0 re-emitted sequence divergences across the 110 compared enums. A
+    fresh-instance re-measure through `rust/tools/differ-fidelity-run.sh`
+    (`RUN_LABEL=2026-12-03-enum-pin`, port instance on `:3023`, both tokens minted by the script) reads
+    `coverage.metadata.argOrder` **92/92**, `coverage.core.argOrder` **268/268**,
+    `coverage.enumValues.metadata` **109/110** (`valueOrderDiffers: 1`), `coverage.enumValues.core`
+    **21/21**, and `totals.byKind` with neither `arg-order` nor `enum-value-order`; rows **156** across
+    **67** groups, artifact `rust/parity/backend/api-surface-diff-2026-12-03-enum-pin.json`. The single
+    surviving enum row is `PageLayoutTabLayoutMode`: the reference declares `GRID, VERTICAL_LIST, CANVAS`
+    with `CANVAS` deprecated ("Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.") and the port
+    declares `GRID, VERTICAL_LIST` — a value-set row owned by tracker #140, not an order row.
+    Emission sites: `/metadata` argument order is declared in `ARG_SPECS`
+    (`metadata/api/selection.rs:5167`) and enum value order in `ENUM_VALUES` (`:7796`); the five consumers
+    of that table (`:12160`, `:12455`, `:12677`, `:12688`, `:12951`) look names up by key, so list order
+    carries no runtime behaviour and only the introspection contract depends on it. The core plane's order
+    is served by `schema_type_specs` (`query/entry/graphql.rs:4619-4626` for `create{singular}`,
+    `:4663-4672` for `create{plural}`) and mirrored in the SDL templates (`query/entry/schema.rs:537`,
+    `:555`); the `schema.rs:561` attribution in the older ledger is the instrument's name lookup, not a
+    serving path. Four pins hold the contract (line numbers as of the `feature/arg-order` tip):
+    `the_reordered_roots_keep_the_reference_argument_declaration_order` (48 roots, `selection.rs:12961`),
+    `the_enum_value_registries_keep_the_reference_value_declaration_order` (88 enums — every `/metadata`
+    enum whose reference sequence is not alphabetical, `selection.rs:13194`),
+    `sdl_contains_the_workspace_object_and_connection_names` (`schema.rs:1516-1517`, full literal
+    signatures), and `the_create_roots_declare_the_reference_argument_order` (`graphql.rs:7311`).
+    Two of those were exercised locally by flipping the declared order and reading the failure:
+    alphabetising `AgentChatChannelThreadStatus` inside `ENUM_VALUES` (`OPEN, SNOOZED, DONE` →
+    `DONE, OPEN, SNOOZED`) fails at `selection.rs:14029` with
+    `assertion 'left == right' failed: AgentChatChannelThreadStatus value order drifted`, and swapping
+    the `create{singular}` template back to `shareWith` before `upsert` fails at `schema.rs:1516` with
+    `assertion failed: sdl.contains("createPerson(data: PersonCreateInput!, upsert: Boolean,
+    shareWith: [ShareWithInput!]): Person!")`. Both flips were reverted; neither is in a commit.
+    Order comes from the reference's introspection — an alphabetised capture is the bug, not the contract.
 7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
    `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
    against an instance built from main with `RUN_LABEL=2026-12-03-merged`
@@ -3064,8 +3102,7 @@ Nothing else, consistent with the 18/17 premise, so no new instrument blind spot
 run. REST enumeration counts: portDeclared 86, referenceDeclared 93 (31 templated), probed 63,
 pairedTemplated 8, referencePrefixes 12, referenceServesOutsideControllers `["/graphql"]`.
 
-Still open across the surface (not fixed here): the 124 `arg-order` rows (metadata 44/92, core
-192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
+Still open across the surface: the 153
 `dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, and the 47 bucket-(a) route-missingpaths — of which 30 (`/rest` CRUD plane) close on the `feature/rest-metadata-crud-lane` merge and 17
 (8 `/rest` bespoke + 9 non-`/rest`) remain open pending a port router; the `/rest` route-extra is the
 `#[cfg(test)]` test-router artifact, not a gap. The 153 `dto-field-missing` are the seeded-fixture
@@ -3076,6 +3113,12 @@ countUniqueValues/percentageEmpty/percentageNotEmptyTargetProbe` across the five
 the earlier blanket "aggregate family never generated over a relation" attribution is withdrawn
 (`rust/parity/backend/relation-aggregate-contract-2026-12-03.md`); owned by items 9–10 / tracker #146,
 not by this REST pass.
+
+That same run counted 124 `arg-order` rows and 72 `enum-value-order` rows. Both families measured a
+pre-merge tree against a pre-merge instance (the port leg pointed at a server started before
+`2639418e`/`e741b3e6` landed), and item 6a records the counts from an instance built from the merged
+tree: `arg-order` 0 rows, `enum-value-order` 0 rows, one `enum-value-missing` row on
+`PageLayoutTabLayoutMode` owned by tracker #140.
 
 ## enum-rich-types lane — `core/dto` enum rows are graphql.rs-bound (measured 2026-12-03, tracker #149)
 
