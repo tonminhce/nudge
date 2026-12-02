@@ -181,6 +181,15 @@ a deliberate architectural deviation, not as parity.
   GraphQL on `/metadata` — so each row closes when the caller moves to the `/metadata` operation
   (`crates/front-app/src/auth.rs:357,369,397` are the only product callers) or the route is deleted,
   not when a probe happens to 404.
+- Census reconciliation: the numbers in the census bullet above come from the differ's collectors,
+  which under-count the port leg (`rust/tools/port-route-surface.py`, reading multi-line `.route(`
+  calls, reports 49 `/auth` routes on the same source) and over-count the reference leg (a bare
+  `@Controller(ApiPath.X)` and `{param}`/`:param` spellings take it from 69 to 98 routes, see
+  `rust/tools/reference-rest-surface.py`). The per-route verdict in *REST route superset
+  (2026-12-02, live re-probe)* — 9 parity, 37 retained port-only, 3 deleted, 14 misfiled POST-only
+  upstream controllers — is the row to work from, and `parity/backend/rest-routes-2026-12-02.json`
+  carries the evidence. The census is kept as the reproducible declaration baseline; adopting the
+  better collectors into `api-surface-diff.py` is an open task.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
@@ -282,6 +291,144 @@ a deliberate architectural deviation, not as parity.
   - Multi-root core queries still answer `Operation "query" has more than one root field.`
     (`crates/server/src/metadata/api/graphql.rs:198`) where the reference returns both roots —
     already tracked at `UI_PARITY.md:4957`.
+### REST route superset (2026-12-02, live re-probe)
+
+The api-surface ledger reported 43 `route-extra` rows on surface `rest`. Re-derived from the
+router source and the upstream controller tree, the real numbers are: the branch base registered
+**49 `/auth/*` routes** (`rust/tools/port-route-surface.py`, which reads multi-line `.route(`
+calls the differ's line-based regex misses) and the 2.61.0 reference serves **18 `/auth/*` routes
+in total**, all of them SSO redirects — Twenty's auth contract is GraphQL on `/metadata`
+(`engine/core-modules/auth/auth.resolver.ts`), not REST, so every other `/auth` route is a port
+invention. Verdict on the 43 rows: **14 are not routes at all**, **3 are removed** on this branch,
+**9 are exact parity** with an upstream controller, **37 are port-only and retained** because the
+caller cannot be moved yet, **0 callers migrated**. Full per-route record:
+`rust/parity/backend/rest-routes-2026-12-02.json`.
+
+- Instrument corrections, all three of which changed the reading rather than the coverage:
+  - `rust/tools/api-surface-diff.py:1810` collects port registrations with a single-line
+    `.route("` regex, so 10 of the 49 `/auth` routes were never compared and the superset was
+    under-counted. `rust/tools/port-route-surface.py` replaces it with a `re.S` pattern and
+    reports 49 on the base / 46 on this branch.
+  - `rust/tools/api-surface-diff.py:1776-1779` probes the reference with **GET only** and treats
+    any non-404 as served. `crates/server/src/routes/mod.rs:55-84` answers an extension-less GET
+    with the SPA shell, so these 14 flagged paths look port-served but register nothing:
+    `/app/billing/charge`, `/apps/connections/get`, `/apps/connections/list`,
+    `/cloudflare/custom-hostname-webhooks`, `/emailing/unsubscribe/all`,
+    `/emailing/unsubscribe/preferences`, `/webhooks/google/calendar`, `/webhooks/google/messaging`,
+    `/webhooks/messaging/resend`, `/webhooks/messaging/ses/inbound`,
+    `/webhooks/messaging/ses/outbound`, `/webhooks/microsoft/calendar`,
+    `/webhooks/microsoft/messaging`, `/webhooks/stripe`. Each is a **POST-only upstream
+    controller the port does not implement**, so the same defect moves them from `route-extra` to
+    `rest-route-missing`, where the ledger recorded 1 row.
+  - `rust/tools/reference-rest-surface.py` (added on this branch) resolves a bare
+    `@Controller(ApiPath.X)` argument and `{param}`/`:param` spellings, which is why the parsed
+    reference surface goes 69 → 98 routes and why `/auth/oidc/*` and `/auth/saml/*` are now seen
+    as parity instead of port-only extras.
+- Reference probing stayed GET/HEAD only; no `twenty_ref` row was written. The reference token was
+  re-minted with `rust/tools/mint-reference-token.py` and never printed.
+- Removed (zero callers in `rust/crates`, `rust/tools`, `rust/parity`; route, handler and the
+  helpers only they used went with them):
+  - `POST /auth/otp/recovery/revoke` (base `crates/server/src/auth/two_factor.rs:1958`) — handler
+    `recovery_revoke` plus `revoke_recovery_code_for_target`.
+  - `GET /auth/otp/recovery/status` (base `crates/server/src/auth/two_factor.rs:1959`) — handler
+    `recovery_status_route`, the `recovery_status` service function and the now-orphaned
+    `RecoveryStatusQuery` DTO.
+  - `POST /auth/verify-email/workspace-agnostic-token` (base
+    `crates/server/src/auth/account_tokens.rs:60`) — handler `verify_email_workspace_agnostic_token`
+    and the unused `jwt_service::TokenType` import. `AppTokenRow.value` stays in the struct under
+    `#[allow(dead_code)]` because
+    `invitation_json_exposes_the_upstream_fields_without_the_token_value` asserts that field is
+    never serialized; no test assertion was weakened or removed for a route this lane deleted.
+- The whole port has three product-side REST auth callers, all in
+  `crates/front-app/src/auth.rs`: `:357` `/auth/check-user`, `:369` `/auth/sign-up`,
+  `:397` `/auth/email-password-reset-link`. Every other hit is the measurement harness
+  (`rust/tools/*.py`, `rust/tools/parity/e2e-battery.mjs`, `rust/parity/e2e-capture/*.mjs`), which
+  drives these routes as its auth legs.
+- Retained, with the operation the reference actually uses, the port's own status for that
+  operation, and how many instrument sites still call the REST route:
+
+| REST route (port) | reference operation | reference site | port status | port site | instrument callers |
+| --- | --- | --- | --- | --- | --- |
+| `POST /auth/token` | `renewToken` | `auth.resolver.ts:1138` | stub | `metadata/api/service.rs:11070` | 31 |
+| `POST /auth/workspace` | none (2.61.0 creates the workspace inside `signUp`) | — | — | — | 39 |
+| `POST /auth/login-token` | `getLoginTokenFromCredentials` | `auth.resolver.ts:248` | implemented | `metadata/api/handlers.rs:1392` | 28 |
+| `POST /auth/tokens` | `getAuthTokensFromLoginToken` | `auth.resolver.ts:857` | implemented | `metadata/api/handlers.rs:1388` | 22 |
+| `GET /auth/me` | `currentUser` | `user.resolver.ts:149` | implemented | `metadata/api/handlers.rs:249` | 21 |
+| `POST /auth/sign-up` | `signUp` | `auth.resolver.ts:547` | stub | `metadata/api/service.rs:11250` | 21 |
+| `POST /auth/workspace-invitations` | `sendInvitations` | `workspace-invitation.resolver.ts:146` | stub | `metadata/api/service.rs:11200` | 14 |
+| `POST /auth/impersonate` | `impersonate` | `impersonation.resolver.ts:58` | stub | `metadata/api/service.rs:10985` | 12 |
+| `GET /auth/roles` | none for this payload (the port reads `core.role` id/label; `getRoles` returns the metadata role shape) | `role.resolver.ts:101` | — | — | 9 |
+| `POST /auth/verify-email` | `verifyEmailAndGetLoginToken` | `auth.resolver.ts:333` | stub | `metadata/api/service.rs:11580` | 6 |
+| `POST /auth/stop-impersonation` | `stopImpersonation` | `impersonation.resolver.ts:94` | stub | `metadata/api/service.rs:11295` | 6 |
+| `POST /auth/otp/recovery/tokens` | `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` | `auth.resolver.ts:491` | stub | `metadata/api/service.rs:10960` | 5 |
+| `POST /auth/otp/tokens` | `getAuthTokensFromOTP` | `auth.resolver.ts:444` | stub | `metadata/api/service.rs:10950` | 5 |
+| `POST /auth/email-password-reset-link` | `emailPasswordResetLink` | `auth.resolver.ts:1246` | stub | `metadata/api/service.rs:10880` | 6 |
+| `POST /auth/api-keys` | `createApiKey` | `api-key.resolver.ts:77` | stub | `metadata/api/service.rs:10590` | 7 |
+| `POST /auth/api-keys/token` | `generateApiKeyToken` | `auth.resolver.ts:1203` | stub | `metadata/api/service.rs:10915` | 5 |
+| `POST /auth/update-password-via-reset-token` | `updatePasswordViaResetToken` | `auth.resolver.ts:1275` | stub | `metadata/api/service.rs:11480` | 5 |
+| `POST /auth/validate-password-reset-token` | `validatePasswordResetToken` | `auth.resolver.ts:1291` | stub | `metadata/api/service.rs:10440` | 5 |
+| `GET /auth/otp/backup-codes/status` | `twoFactorAuthenticationBackupCodeStatus` | `two-factor-authentication.resolver.ts:313` | stub | `metadata/api/service.rs:10405` | 4 |
+| `POST /auth/otp/provision` | `initiateOTPProvisioning` | `two-factor-authentication.resolver.ts:110` | stub | `metadata/api/service.rs:10995` | 5 |
+| `POST /auth/check-user` | `checkUserExists` | `auth.resolver.ts:205` | implemented, shape differs | `metadata/api/handlers.rs:1391` | 5 |
+| `POST /auth/impersonation/tokens` | `getAuthTokensFromLoginToken` | `auth.resolver.ts:857` | implemented | `metadata/api/handlers.rs:1388` | 4 |
+| `POST /auth/sso/exchange-token` | `getAuthTokensFromSSOExchangeToken` | `auth.resolver.ts:925` | stub | `metadata/api/service.rs:10955` | 4 |
+| `POST /auth/otp/verify` | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` | `two-factor-authentication.resolver.ts:282` | stub | `metadata/api/service.rs:11595` | 3 |
+| `POST /auth/api-keys/revoke` | `revokeApiKey` | `api-key.resolver.ts:122` | stub | `metadata/api/service.rs:11130` | 2 |
+| `POST /auth/sign-out` | `signOut` | `auth.resolver.ts:1158` | stub | `metadata/api/service.rs:11245` | 3 |
+| `POST /auth/otp/backup-codes` | `generateTwoFactorAuthenticationBackupCodes` | `two-factor-authentication.resolver.ts:327` | stub | `metadata/api/service.rs:10935` | 2 |
+| `POST /auth/otp/method/delete` | `deleteTwoFactorAuthenticationMethod` | `two-factor-authentication.resolver.ts:234` | stub | `metadata/api/service.rs:10825` | 2 |
+| `POST /auth/otp/provision-user` | `initiateOTPProvisioningForAuthenticatedUser` | `two-factor-authentication.resolver.ts:199` | stub | `metadata/api/service.rs:11000` | 2 |
+| `POST /auth/otp/recovery/generate` | `generateTwoFactorAuthenticationRecoveryCode` | `two-factor-authentication.resolver.ts:379` | stub | `metadata/api/service.rs:10940` | 2 |
+| `POST /auth/resend-email-verification-token` | `resendEmailVerificationToken` | `email-verification.resolver.ts:33` | stub | `metadata/api/service.rs:11085` | 3 |
+| `POST /auth/workspace/activate` | `activateWorkspace` | `workspace.resolver.ts:159` | stub | `metadata/api/service.rs:10460` | 3 |
+| `POST /auth/workspace-from-invite-hash` | `findWorkspaceFromInviteHash` | `auth.resolver.ts:237` | stub | `metadata/api/service.rs:10165` | 3 |
+| `POST /auth/workspace-invitations/accept` | `signUpInWorkspace` | `auth.resolver.ts:612` | stub | `metadata/api/service.rs:11260` | 7 |
+| `POST /auth/workspace-invitations/delete` | `deleteWorkspaceInvitation` | `workspace-invitation.resolver.ts:82` | stub | `metadata/api/service.rs:10850` | 3 |
+| `POST /auth/workspace-invitations/resend` | `resendWorkspaceInvitation` | `workspace-invitation.resolver.ts:94` | stub | `metadata/api/service.rs:11090` | 2 |
+| `POST /auth/workspace-invite-hash-valid` | `checkWorkspaceInviteHashIsValid` | `auth.resolver.ts:227` | stub | `metadata/api/service.rs:10030` | 3 |
+
+  `stub` means the port declares the root in `metadata/api/service.rs` `STUB_ROOTS` and answers a
+  fabricated value, so pointing a caller at it turns a working REST flow into a fake one. Every
+  stub row therefore has the same open task first: implement the `/metadata` operation for real,
+  then move the callers and delete the route. Rows marked `implemented` need no server work, only
+  the caller move.
+- Open tasks this lane can not close inside its file ownership:
+  1. `POST /auth/check-user` → `checkUserExists` is the one product caller that is otherwise
+     ready. Measured on the port (`:3000`): REST answers `200 {"exists": false}` for
+     `"not-an-email"` and for `""`, while `POST /metadata` answers
+     `BAD_USER_INPUT`/`subCode INVALID_INPUT` "Email is not a valid email address" and
+     `BAD_USER_INPUT` "email is required" for the same inputs. 2.61.0's `EmailAndCaptchaInput`
+     carries `@IsString()`/`@IsNotEmpty()` only and `auth.service.ts:522` resolves the answer with a
+     repository lookup, so a malformed address yields `exists: false` rather than an error. The
+     reference was not POSTed (read-only rule), so that side is source evidence, not a capture.
+     Owner: the metadata lane, in `crates/server/src/metadata/api/handlers.rs` `check_user_exists`
+     (:1707) — normalise first and return the false shape instead of mapping the error; after that
+     `crates/front-app/src/auth.rs:357` moves to the `Endpoint::Metadata` document it already uses
+     for `signIn` (`:405-455`) and the route goes.
+  2. `GET /auth/me`, `POST /auth/login-token`, `POST /auth/tokens`,
+     `POST /auth/impersonation/tokens`: the GraphQL operations are implemented, so the remaining
+     work is the harness. 21/28/22/4 sites across `rust/tools/auth-e2e.sh`,
+     `rust/tools/*.py` and `rust/tools/parity/e2e-battery.mjs` post these routes to establish a
+     session, and the REST bodies are flat where the GraphQL bodies nest under `data`, so the move
+     is a harness rewrite best done in one pass by whoever owns the e2e legs — not mid-batch.
+  3. `POST /auth/workspace` and `GET /auth/roles` have no 2.61.0 counterpart at all. `/auth/workspace`
+     creates a workspace row for an already-authenticated creator
+     (`crates/server/src/auth/workspace_lifecycle.rs:915`), which upstream only ever does inside
+     `signUp`; `/auth/roles` returns `{id,label}` from `core.role`
+     (`crates/server/src/auth/routes.rs:192`, `crates/server/src/auth/api_keys.rs:300`) for the
+     api-key role picker, while upstream's `getRoles` returns the metadata role shape. Both need a
+     decision (port the upstream flow, or accept a documented superset) before the routes can go.
+- Reference `/auth/*` routes the port does **not** serve (measured gaps, outside the flagged
+  superset): `/auth/apps/authorize`, `/auth/apps/callback`, `/auth/apps/client-metadata.json`,
+  `/auth/apps/custom/callback`, `/auth/google-apis`, `/auth/google-apis/get-access-token`,
+  `/auth/microsoft-apis`, `/auth/microsoft-apis/get-access-token`,
+  `/auth/oauth-propagator/callback` — the application-connection and token-fetch legs.
+- Reproduce: `python3 rust/tools/port-route-surface.py /tmp/port-routes.json`,
+  `python3 rust/tools/reference-rest-surface.py`, then
+  `python3 rust/tools/build-rest-route-artifact.py` (it reads
+  `parity/backend/api-surface-diff-2026-12-02.json` for the flagged rows and writes the artifact).
+  Note `:3000` still runs the pre-batch binary, so the route table has to be re-measured after the
+  batch build.
 
 ## A. Data model and metadata engine
 
