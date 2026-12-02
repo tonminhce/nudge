@@ -127,6 +127,16 @@ pub struct MinimalView {
     #[serde(default)]
     pub any_field_filter_value: Option<String>,
     #[serde(default)]
+    pub kanban_aggregate_operation: Option<String>,
+    #[serde(default)]
+    pub kanban_aggregate_operation_field_metadata_id: Option<String>,
+    #[serde(default)]
+    pub kanban_column_width: Option<f64>,
+    #[serde(default)]
+    pub group_load_limit: Option<f64>,
+    #[serde(default)]
+    pub should_display_groups_as_tabs: Option<bool>,
+    #[serde(default)]
     pub calendar_field_metadata_id: Option<String>,
     #[serde(default)]
     pub view_groups: Vec<RecordViewGroup>,

@@ -1389,7 +1389,7 @@ fn filter_groups_in_creation_order(
         });
         match ready {
             Some(index) => ordered.push(pending.remove(index)),
-            None => ordered.extend(pending.drain(..)),
+            None => ordered.append(&mut pending),
         }
     }
     ordered
@@ -1562,28 +1562,41 @@ fn create_view_input(
     let mut ids = CopyIds::default();
     let mut input = json!({
         "id": ids.next(),
-        "objectMetadataId": source.object_metadata_id,
         "name": name,
         "icon": view_icon_for_type(view_type),
-        "type": view_type,
         "key": Value::Null,
-        "anyFieldFilterValue": source
-            .any_field_filter_value
-            .clone()
-            .unwrap_or_default(),
-        "visibility": if is_private { "UNLISTED" } else { "WORKSPACE" },
     });
+    if let Some(operation) = &source.kanban_aggregate_operation {
+        input["kanbanAggregateOperation"] = json!(operation);
+    }
+    if let Some(field_id) = &source.kanban_aggregate_operation_field_metadata_id {
+        input["kanbanAggregateOperationFieldMetadataId"] = json!(field_id);
+    }
+    if let Some(width) = source.kanban_column_width {
+        input["kanbanColumnWidth"] = json!(width);
+    }
+    if let Some(limit) = source.group_load_limit {
+        input["groupLoadLimit"] = json!(limit);
+    }
+    if let Some(tabs) = source.should_display_groups_as_tabs {
+        input["shouldDisplayGroupsAsTabs"] = json!(tabs);
+    }
     if view_type == "KANBAN" {
         let field_id = main_group_by_field_metadata_id
             .filter(|field_id| !field_id.is_empty())
+            .or(source.main_group_by_field_metadata_id.as_deref())
             .ok_or_else(|| String::from("Kanban views require a group-by field"))?;
         input["mainGroupByFieldMetadataId"] = json!(field_id);
     }
+    input["type"] = json!(view_type);
+    input["objectMetadataId"] = json!(source.object_metadata_id);
+    input["anyFieldFilterValue"] = json!(source.any_field_filter_value.clone().unwrap_or_default());
     if view_type == "CALENDAR" {
         input["calendarLayout"] = json!("MONTH");
         input["calendarFieldMetadataId"] = json!(source.calendar_field_metadata_id);
         input["calendarEndFieldMetadataId"] = Value::Null;
     }
+    input["visibility"] = json!(if is_private { "UNLISTED" } else { "WORKSPACE" });
     Ok(input)
 }
 
@@ -1775,6 +1788,33 @@ mod tests {
         assert_eq!(input["calendarFieldMetadataId"], "due-field");
         assert_eq!(input["calendarEndFieldMetadataId"], Value::Null);
         assert!(input.get("mainGroupByFieldMetadataId").is_none());
+    }
+
+    #[test]
+    fn a_kanban_copy_carries_the_source_aggregate_and_layout_settings() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            kanban_aggregate_operation: Some("COUNT".to_string()),
+            kanban_aggregate_operation_field_metadata_id: Some("company-field".to_string()),
+            kanban_column_width: Some(280.0),
+            group_load_limit: Some(50.0),
+            should_display_groups_as_tabs: Some(false),
+            main_group_by_field_metadata_id: Some("stage-field".to_string()),
+            ..Default::default()
+        };
+        let input = create_view_input(&source, "Copied", "KANBAN", false, None)
+            .expect("the source group-by field satisfies the Kanban requirement");
+
+        assert_eq!(input["kanbanAggregateOperation"], "COUNT");
+        assert_eq!(
+            input["kanbanAggregateOperationFieldMetadataId"],
+            "company-field"
+        );
+        assert_eq!(input["kanbanColumnWidth"], json!(280.0));
+        assert_eq!(input["groupLoadLimit"], json!(50.0));
+        assert_eq!(input["shouldDisplayGroupsAsTabs"], json!(false));
+        assert_eq!(input["mainGroupByFieldMetadataId"], "stage-field");
     }
 
     #[test]

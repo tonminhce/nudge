@@ -7,11 +7,11 @@
       "viewType": "TABLE",
       "inputKeys": [
         "id",
-        "objectMetadataId",
         "name",
         "icon",
-        "type",
         "key",
+        "type",
+        "objectMetadataId",
         "anyFieldFilterValue",
         "visibility"
       ]
@@ -20,30 +20,30 @@
       "viewType": "KANBAN",
       "inputKeys": [
         "id",
-        "objectMetadataId",
         "name",
         "icon",
-        "type",
         "key",
+        "mainGroupByFieldMetadataId",
+        "type",
+        "objectMetadataId",
         "anyFieldFilterValue",
-        "visibility",
-        "mainGroupByFieldMetadataId"
+        "visibility"
       ]
     },
     {
       "viewType": "CALENDAR",
       "inputKeys": [
         "id",
-        "objectMetadataId",
         "name",
         "icon",
-        "type",
         "key",
+        "type",
+        "objectMetadataId",
         "anyFieldFilterValue",
-        "visibility",
         "calendarLayout",
         "calendarFieldMetadataId",
-        "calendarEndFieldMetadataId"
+        "calendarEndFieldMetadataId",
+        "visibility"
       ]
     }
   ],
