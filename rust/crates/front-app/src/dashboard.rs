@@ -3,7 +3,6 @@ use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::page_title::record_show_title;
-use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_ui::components::join_classes;
 use front_ui::components::Button;
@@ -3096,6 +3095,7 @@ mod tests {
     use front_ui::tokens::Scheme;
 
     use super::*;
+    use front_core::projection::FieldMetadata;
 
     fn render(view: impl IntoView) -> String {
         Owner::default().with(|| {
