@@ -1,4 +1,9 @@
+pub mod connection_provider;
+pub mod discovery;
 pub mod health;
+pub mod oauth_server;
+pub mod provider_envelope;
+pub mod provider_webhooks;
 
 use std::path::Component;
 use std::path::Path;
@@ -27,6 +32,9 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/healthz", get(health::healthz))
         .merge(auth_routes)
+        .merge(connection_provider::router())
+        .merge(oauth_server::router())
+        .merge(provider_webhooks::router())
         .nest("/metadata", crate::metadata::api::router())
         .nest(
             "/graphql",
@@ -48,6 +56,7 @@ pub fn router(state: AppState) -> Router {
         ))
         .fallback(not_found_fallback)
         .layer(CompressionLayer::new().br(true).gzip(true))
+        .merge(discovery::routes())
         .merge(crate::file::router())
         .with_state(state)
 }

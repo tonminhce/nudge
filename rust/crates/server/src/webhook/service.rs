@@ -617,10 +617,22 @@ pub fn spawn_record_event_delivery(batch: RecordEventBatchInput) -> bool {
     }
 
     tokio::spawn(async move {
-        if !enqueue_record_event_batch(&batch).await {
+        if enqueue_record_event_batch(&batch).await {
+            return;
+        }
+        let Some(dispatcher) = dispatcher() else {
             tracing::error!(
                 workspace_id = batch.workspace_id.as_str(),
-                "the durable webhook batch enqueue failed, dropping the batch"
+                "no webhook dispatcher is installed, dropping the batch"
+            );
+
+            return;
+        };
+        if let Err(error) = dispatcher.dispatch_record_events(&batch).await {
+            tracing::error!(
+                workspace_id = batch.workspace_id.as_str(),
+                error_kind = error.log_kind(),
+                "enqueueing the webhook batch failed, dropping the batch"
             );
         }
     });
@@ -638,10 +650,22 @@ pub fn spawn_metadata_event_delivery(batch: MetadataEventBatchInput) -> bool {
     }
 
     tokio::spawn(async move {
-        if !enqueue_metadata_event_batch(&batch).await {
+        if enqueue_metadata_event_batch(&batch).await {
+            return;
+        }
+        let Some(dispatcher) = dispatcher() else {
             tracing::error!(
                 workspace_id = batch.workspace_id.as_str(),
-                "the durable webhook metadata batch enqueue failed, dropping the batch"
+                "no webhook dispatcher is installed, dropping the metadata batch"
+            );
+
+            return;
+        };
+        if let Err(error) = dispatcher.dispatch_metadata_events(&batch).await {
+            tracing::error!(
+                workspace_id = batch.workspace_id.as_str(),
+                error_kind = error.log_kind(),
+                "enqueueing the metadata webhook batch failed, dropping the batch"
             );
         }
     });

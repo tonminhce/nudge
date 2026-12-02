@@ -1,0 +1,55 @@
+{
+ "measuredAt": "2026-12-03",
+ "reference": {
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "plane": "/metadata + /graphql (__type introspection)",
+  "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+ },
+ "note": "Read-only capture backing the FIELD half of the probe-fixture replication. The reference workspace's custom object `probe` owns five ONE_TO_MANY relation fields into the polymorphic-target standard objects; Twenty exposes the inverse of each as a MANY_TO_ONE `targetProbe` (type Probe) plus a `targetProbeId` (ID) scalar sibling on that standard object, and the aggregate family over it on {Type}Connection / {Type}GroupByConnection. targetProbe/targetProbeId are NOT fieldMetadata rows on the standard object (its fieldsList does not contain them) - they are the relation inverse, so on the port they must be produced by creating the relation field through createOneField. This file records the shapes the fixture must reproduce; it is evidence, not a write to the reference.",
+ "probeRelationFields": [
+  {"name": "attachments", "type": "RELATION", "settings": {"relationType": "ONE_TO_MANY"}, "targetObject": "attachment", "inverseOnTarget": "targetProbe"},
+  {"name": "noteTargets", "type": "RELATION", "settings": {"relationType": "ONE_TO_MANY"}, "targetObject": "noteTarget", "inverseOnTarget": "targetProbe"},
+  {"name": "taskTargets", "type": "RELATION", "settings": {"relationType": "ONE_TO_MANY"}, "targetObject": "taskTarget", "inverseOnTarget": "targetProbe"},
+  {"name": "timelineActivities", "type": "RELATION", "settings": {"relationType": "ONE_TO_MANY"}, "targetObject": "timelineActivity", "inverseOnTarget": "targetProbe"},
+  {"name": "agentChatThreadTargets", "type": "RELATION", "settings": {"relationType": "ONE_TO_MANY"}, "targetObject": "agentChatThreadTarget", "inverseOnTarget": "targetProbe"}
+ ],
+ "standardObjects": ["attachment", "noteTarget", "taskTarget", "timelineActivity", "agentChatThreadTarget"],
+ "referenceFieldLabels": {
+  "note": "name/label pairs read live and read-only over the reference /metadata objects query. On the reference the field NAME never derives from the label: each inverse equals its target object's namePlural and each forward equals the target object's nameSingular, while the label is a free display string. This is the evidence that the port's inverse naming (name = compute_metadata_name_from_label(targetFieldLabel)) diverges from the reference, and that createOneField's relationCreationPayload, which accepts only targetFieldLabel, cannot express the reference's pair.",
+  "probeInverseFields": [
+   {"name": "attachments", "label": "Attachments"},
+   {"name": "noteTargets", "label": "Notes"},
+   {"name": "taskTargets", "label": "Tasks"},
+   {"name": "timelineActivities", "label": "Timeline Activities"},
+   {"name": "agentChatThreadTargets", "label": "Chats"}
+  ],
+  "standardObjectForwardRelations": [
+   {"object": "noteTarget", "name": "note", "label": "Note"},
+   {"object": "taskTarget", "name": "task", "label": "Task"},
+   {"object": "agentChatThreadTarget", "name": "thread", "label": "Thread"}
+  ],
+  "probeStandardFields": [
+   {"name": "id", "label": "ID", "type": "UUID"},
+   {"name": "name", "label": "Name", "type": "TEXT"},
+   {"name": "createdAt", "label": "Creation date", "type": "DATE_TIME"},
+   {"name": "updatedAt", "label": "Updated at", "type": "DATE_TIME"},
+   {"name": "deletedAt", "label": "Deleted at", "type": "DATE_TIME"},
+   {"name": "createdBy", "label": "Created by", "type": "ACTOR"},
+   {"name": "updatedBy", "label": "Updated by", "type": "ACTOR"},
+   {"name": "position", "label": "Position", "type": "POSITION"},
+   {"name": "searchVector", "label": "Search vector", "type": "TS_VECTOR"}
+  ]
+ },
+ "targetProbeShapeOnStandardObject": {
+  "targetProbe": {"kind": "OBJECT", "name": "Probe"},
+  "targetProbeId": {"kind": "SCALAR", "name": "ID"}
+ },
+ "probeTypeFields": {
+  "scalars": ["id UUID!", "createdAt DateTime!", "updatedAt DateTime!", "deletedAt DateTime", "createdBy Actor!", "updatedBy Actor!", "position Position!", "searchVector TSVector", "name String"],
+  "inverseConnections": ["attachments AttachmentConnection", "noteTargets NoteTargetConnection", "taskTargets TaskTargetConnection", "timelineActivities TimelineActivityConnection", "agentChatThreadTargets AgentChatThreadTargetConnection"]
+ },
+ "aggregateFamilyPerConnection": {
+  "overTargetProbe": ["countEmptyTargetProbe Int", "countNotEmptyTargetProbe Int", "countUniqueValuesTargetProbe Int", "percentageEmptyTargetProbe Float", "percentageNotEmptyTargetProbe Float"],
+  "note": "Appears on BOTH {Type}Connection and {Type}GroupByConnection for each of the 5 standard objects (10 per object), and over Probe's 8 scalar-ish fields on ProbeConnection / ProbeGroupByConnection."
+ }
+}
