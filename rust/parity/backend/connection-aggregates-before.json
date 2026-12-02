@@ -1,0 +1,862 @@
+{
+  "port:aggregate-unknown-field": {
+    "data": {
+      "people": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "subCode": "UNKNOWN_COLUMN",
+          "userFriendlyMessage": "An error occurred."
+        },
+        "message": "Column \"countEmptyNoSuchField\" does not exist on \"person\""
+      }
+    ]
+  },
+  "port:date-aggregates": {
+    "data": {
+      "people": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "subCode": "UNKNOWN_COLUMN",
+          "userFriendlyMessage": "An error occurred."
+        },
+        "message": "Column \"minCreatedAt\" does not exist on \"person\""
+      }
+    ]
+  },
+  "port:filtered": {
+    "data": {
+      "people": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "subCode": "UNKNOWN_COLUMN",
+          "userFriendlyMessage": "An error occurred."
+        },
+        "message": "Column \"countNotEmptyName\" does not exist on \"person\""
+      }
+    ]
+  },
+  "port:group-by": {
+    "data": {
+      "peopleGroupBy": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT"
+        },
+        "message": "Cannot query field \"countNotEmptyName\" on GroupByConnection"
+      }
+    ]
+  },
+  "port:introspection-connection": {
+    "data": {
+      "__type": {
+        "fields": [
+          {
+            "name": "edges"
+          },
+          {
+            "name": "pageInfo"
+          },
+          {
+            "name": "totalCount"
+          }
+        ]
+      }
+    }
+  },
+  "port:introspection-group-by-connection": {
+    "data": {
+      "__type": {
+        "fields": [
+          {
+            "name": "edges"
+          },
+          {
+            "name": "pageInfo"
+          },
+          {
+            "name": "groupByDimensionValues"
+          },
+          {
+            "name": "totalCount"
+          },
+          {
+            "name": "countUniqueValuesJobTitle"
+          },
+          {
+            "name": "countEmptyJobTitle"
+          },
+          {
+            "name": "countNotEmptyJobTitle"
+          },
+          {
+            "name": "percentageEmptyJobTitle"
+          },
+          {
+            "name": "percentageNotEmptyJobTitle"
+          },
+          {
+            "name": "countUniqueValuesUpdatedAt"
+          },
+          {
+            "name": "countEmptyUpdatedAt"
+          },
+          {
+            "name": "countNotEmptyUpdatedAt"
+          },
+          {
+            "name": "percentageEmptyUpdatedAt"
+          },
+          {
+            "name": "percentageNotEmptyUpdatedAt"
+          },
+          {
+            "name": "minUpdatedAt"
+          },
+          {
+            "name": "maxUpdatedAt"
+          },
+          {
+            "name": "countUniqueValuesCreatedAt"
+          },
+          {
+            "name": "countEmptyCreatedAt"
+          },
+          {
+            "name": "countNotEmptyCreatedAt"
+          },
+          {
+            "name": "percentageEmptyCreatedAt"
+          },
+          {
+            "name": "percentageNotEmptyCreatedAt"
+          },
+          {
+            "name": "minCreatedAt"
+          },
+          {
+            "name": "maxCreatedAt"
+          },
+          {
+            "name": "countUniqueValuesDeletedAt"
+          },
+          {
+            "name": "countEmptyDeletedAt"
+          },
+          {
+            "name": "countNotEmptyDeletedAt"
+          },
+          {
+            "name": "percentageEmptyDeletedAt"
+          },
+          {
+            "name": "percentageNotEmptyDeletedAt"
+          },
+          {
+            "name": "minDeletedAt"
+          },
+          {
+            "name": "maxDeletedAt"
+          },
+          {
+            "name": "countUniqueValuesAvatarUrl"
+          },
+          {
+            "name": "countEmptyAvatarUrl"
+          },
+          {
+            "name": "countNotEmptyAvatarUrl"
+          },
+          {
+            "name": "percentageEmptyAvatarUrl"
+          },
+          {
+            "name": "percentageNotEmptyAvatarUrl"
+          },
+          {
+            "name": "countUniqueValuesId"
+          },
+          {
+            "name": "countEmptyId"
+          },
+          {
+            "name": "countNotEmptyId"
+          },
+          {
+            "name": "percentageEmptyId"
+          },
+          {
+            "name": "percentageNotEmptyId"
+          }
+        ]
+      }
+    }
+  },
+  "port:plain-aggregates": {
+    "data": {
+      "people": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "subCode": "UNKNOWN_COLUMN",
+          "userFriendlyMessage": "An error occurred."
+        },
+        "message": "Column \"countEmptyName\" does not exist on \"person\""
+      }
+    ]
+  },
+  "port:plain-unknown-field": {
+    "data": {
+      "people": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "subCode": "UNKNOWN_COLUMN",
+          "userFriendlyMessage": "An error occurred."
+        },
+        "message": "Column \"bogus\" does not exist on \"person\""
+      }
+    ]
+  },
+  "port:record-field-on-connection": {
+    "data": {
+      "people": {}
+    }
+  },
+  "port:with-edges": {
+    "data": {
+      "people": {
+        "edges": [
+          {
+            "node": {
+              "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+            }
+          }
+        ],
+        "pageInfo": {
+          "hasNextPage": false
+        },
+        "totalCount": 1
+      }
+    }
+  },
+  "ref:aggregate-unknown-field": {
+    "data": {
+      "people": {
+        "countEmptyNoSuchField": null
+      }
+    }
+  },
+  "ref:date-aggregates": {
+    "data": {
+      "people": {
+        "countUniqueValuesCreatedAt": 1,
+        "maxCreatedAt": "2026-11-28T16:44:12.635Z",
+        "minCreatedAt": "2026-11-28T16:44:12.635Z"
+      }
+    }
+  },
+  "ref:filtered": {
+    "data": {
+      "people": {
+        "countEmptyName": null,
+        "countNotEmptyName": null,
+        "totalCount": 0
+      }
+    }
+  },
+  "ref:group-by": {
+    "data": {
+      "peopleGroupBy": [
+        {
+          "countNotEmptyName": 1,
+          "groupByDimensionValues": [
+            null
+          ],
+          "totalCount": 1
+        }
+      ]
+    }
+  },
+  "ref:introspection-connection": {
+    "data": {
+      "__type": {
+        "fields": [
+          {
+            "name": "totalCount"
+          },
+          {
+            "name": "countUniqueValuesCreatedAt"
+          },
+          {
+            "name": "countEmptyCreatedAt"
+          },
+          {
+            "name": "countNotEmptyCreatedAt"
+          },
+          {
+            "name": "percentageEmptyCreatedAt"
+          },
+          {
+            "name": "percentageNotEmptyCreatedAt"
+          },
+          {
+            "name": "minCreatedAt"
+          },
+          {
+            "name": "maxCreatedAt"
+          },
+          {
+            "name": "countUniqueValuesId"
+          },
+          {
+            "name": "countEmptyId"
+          },
+          {
+            "name": "countNotEmptyId"
+          },
+          {
+            "name": "percentageEmptyId"
+          },
+          {
+            "name": "percentageNotEmptyId"
+          },
+          {
+            "name": "countUniqueValuesPhones"
+          },
+          {
+            "name": "countEmptyPhones"
+          },
+          {
+            "name": "countNotEmptyPhones"
+          },
+          {
+            "name": "percentageEmptyPhones"
+          },
+          {
+            "name": "percentageNotEmptyPhones"
+          },
+          {
+            "name": "countUniqueValuesName"
+          },
+          {
+            "name": "countEmptyName"
+          },
+          {
+            "name": "countNotEmptyName"
+          },
+          {
+            "name": "percentageEmptyName"
+          },
+          {
+            "name": "percentageNotEmptyName"
+          },
+          {
+            "name": "countUniqueValuesEmails"
+          },
+          {
+            "name": "countEmptyEmails"
+          },
+          {
+            "name": "countNotEmptyEmails"
+          },
+          {
+            "name": "percentageEmptyEmails"
+          },
+          {
+            "name": "percentageNotEmptyEmails"
+          },
+          {
+            "name": "countUniqueValuesAvatarFile"
+          },
+          {
+            "name": "countEmptyAvatarFile"
+          },
+          {
+            "name": "countNotEmptyAvatarFile"
+          },
+          {
+            "name": "percentageEmptyAvatarFile"
+          },
+          {
+            "name": "percentageNotEmptyAvatarFile"
+          },
+          {
+            "name": "countUniqueValuesJobTitle"
+          },
+          {
+            "name": "countEmptyJobTitle"
+          },
+          {
+            "name": "countNotEmptyJobTitle"
+          },
+          {
+            "name": "percentageEmptyJobTitle"
+          },
+          {
+            "name": "percentageNotEmptyJobTitle"
+          },
+          {
+            "name": "countUniqueValuesAvatarUrl"
+          },
+          {
+            "name": "countEmptyAvatarUrl"
+          },
+          {
+            "name": "countNotEmptyAvatarUrl"
+          },
+          {
+            "name": "percentageEmptyAvatarUrl"
+          },
+          {
+            "name": "percentageNotEmptyAvatarUrl"
+          },
+          {
+            "name": "countUniqueValuesLinkedinLink"
+          },
+          {
+            "name": "countEmptyLinkedinLink"
+          },
+          {
+            "name": "countNotEmptyLinkedinLink"
+          },
+          {
+            "name": "percentageEmptyLinkedinLink"
+          },
+          {
+            "name": "percentageNotEmptyLinkedinLink"
+          },
+          {
+            "name": "countUniqueValuesUpdatedBy"
+          },
+          {
+            "name": "countEmptyUpdatedBy"
+          },
+          {
+            "name": "countNotEmptyUpdatedBy"
+          },
+          {
+            "name": "percentageEmptyUpdatedBy"
+          },
+          {
+            "name": "percentageNotEmptyUpdatedBy"
+          },
+          {
+            "name": "countUniqueValuesCreatedBy"
+          },
+          {
+            "name": "countEmptyCreatedBy"
+          },
+          {
+            "name": "countNotEmptyCreatedBy"
+          },
+          {
+            "name": "percentageEmptyCreatedBy"
+          },
+          {
+            "name": "percentageNotEmptyCreatedBy"
+          },
+          {
+            "name": "countUniqueValuesUpdatedAt"
+          },
+          {
+            "name": "countEmptyUpdatedAt"
+          },
+          {
+            "name": "countNotEmptyUpdatedAt"
+          },
+          {
+            "name": "percentageEmptyUpdatedAt"
+          },
+          {
+            "name": "percentageNotEmptyUpdatedAt"
+          },
+          {
+            "name": "minUpdatedAt"
+          },
+          {
+            "name": "maxUpdatedAt"
+          },
+          {
+            "name": "countUniqueValuesDeletedAt"
+          },
+          {
+            "name": "countEmptyDeletedAt"
+          },
+          {
+            "name": "countNotEmptyDeletedAt"
+          },
+          {
+            "name": "percentageEmptyDeletedAt"
+          },
+          {
+            "name": "percentageNotEmptyDeletedAt"
+          },
+          {
+            "name": "minDeletedAt"
+          },
+          {
+            "name": "maxDeletedAt"
+          },
+          {
+            "name": "countUniqueValuesPosition"
+          },
+          {
+            "name": "countEmptyPosition"
+          },
+          {
+            "name": "countNotEmptyPosition"
+          },
+          {
+            "name": "percentageEmptyPosition"
+          },
+          {
+            "name": "percentageNotEmptyPosition"
+          },
+          {
+            "name": "countUniqueValuesSearchVector"
+          },
+          {
+            "name": "countEmptySearchVector"
+          },
+          {
+            "name": "countNotEmptySearchVector"
+          },
+          {
+            "name": "percentageEmptySearchVector"
+          },
+          {
+            "name": "percentageNotEmptySearchVector"
+          },
+          {
+            "name": "edges"
+          },
+          {
+            "name": "pageInfo"
+          }
+        ]
+      }
+    }
+  },
+  "ref:introspection-group-by-connection": {
+    "data": {
+      "__type": {
+        "fields": [
+          {
+            "name": "totalCount"
+          },
+          {
+            "name": "countUniqueValuesCreatedAt"
+          },
+          {
+            "name": "countEmptyCreatedAt"
+          },
+          {
+            "name": "countNotEmptyCreatedAt"
+          },
+          {
+            "name": "percentageEmptyCreatedAt"
+          },
+          {
+            "name": "percentageNotEmptyCreatedAt"
+          },
+          {
+            "name": "minCreatedAt"
+          },
+          {
+            "name": "maxCreatedAt"
+          },
+          {
+            "name": "countUniqueValuesId"
+          },
+          {
+            "name": "countEmptyId"
+          },
+          {
+            "name": "countNotEmptyId"
+          },
+          {
+            "name": "percentageEmptyId"
+          },
+          {
+            "name": "percentageNotEmptyId"
+          },
+          {
+            "name": "countUniqueValuesPhones"
+          },
+          {
+            "name": "countEmptyPhones"
+          },
+          {
+            "name": "countNotEmptyPhones"
+          },
+          {
+            "name": "percentageEmptyPhones"
+          },
+          {
+            "name": "percentageNotEmptyPhones"
+          },
+          {
+            "name": "countUniqueValuesName"
+          },
+          {
+            "name": "countEmptyName"
+          },
+          {
+            "name": "countNotEmptyName"
+          },
+          {
+            "name": "percentageEmptyName"
+          },
+          {
+            "name": "percentageNotEmptyName"
+          },
+          {
+            "name": "countUniqueValuesEmails"
+          },
+          {
+            "name": "countEmptyEmails"
+          },
+          {
+            "name": "countNotEmptyEmails"
+          },
+          {
+            "name": "percentageEmptyEmails"
+          },
+          {
+            "name": "percentageNotEmptyEmails"
+          },
+          {
+            "name": "countUniqueValuesAvatarFile"
+          },
+          {
+            "name": "countEmptyAvatarFile"
+          },
+          {
+            "name": "countNotEmptyAvatarFile"
+          },
+          {
+            "name": "percentageEmptyAvatarFile"
+          },
+          {
+            "name": "percentageNotEmptyAvatarFile"
+          },
+          {
+            "name": "countUniqueValuesJobTitle"
+          },
+          {
+            "name": "countEmptyJobTitle"
+          },
+          {
+            "name": "countNotEmptyJobTitle"
+          },
+          {
+            "name": "percentageEmptyJobTitle"
+          },
+          {
+            "name": "percentageNotEmptyJobTitle"
+          },
+          {
+            "name": "countUniqueValuesAvatarUrl"
+          },
+          {
+            "name": "countEmptyAvatarUrl"
+          },
+          {
+            "name": "countNotEmptyAvatarUrl"
+          },
+          {
+            "name": "percentageEmptyAvatarUrl"
+          },
+          {
+            "name": "percentageNotEmptyAvatarUrl"
+          },
+          {
+            "name": "countUniqueValuesLinkedinLink"
+          },
+          {
+            "name": "countEmptyLinkedinLink"
+          },
+          {
+            "name": "countNotEmptyLinkedinLink"
+          },
+          {
+            "name": "percentageEmptyLinkedinLink"
+          },
+          {
+            "name": "percentageNotEmptyLinkedinLink"
+          },
+          {
+            "name": "countUniqueValuesUpdatedBy"
+          },
+          {
+            "name": "countEmptyUpdatedBy"
+          },
+          {
+            "name": "countNotEmptyUpdatedBy"
+          },
+          {
+            "name": "percentageEmptyUpdatedBy"
+          },
+          {
+            "name": "percentageNotEmptyUpdatedBy"
+          },
+          {
+            "name": "countUniqueValuesCreatedBy"
+          },
+          {
+            "name": "countEmptyCreatedBy"
+          },
+          {
+            "name": "countNotEmptyCreatedBy"
+          },
+          {
+            "name": "percentageEmptyCreatedBy"
+          },
+          {
+            "name": "percentageNotEmptyCreatedBy"
+          },
+          {
+            "name": "countUniqueValuesUpdatedAt"
+          },
+          {
+            "name": "countEmptyUpdatedAt"
+          },
+          {
+            "name": "countNotEmptyUpdatedAt"
+          },
+          {
+            "name": "percentageEmptyUpdatedAt"
+          },
+          {
+            "name": "percentageNotEmptyUpdatedAt"
+          },
+          {
+            "name": "minUpdatedAt"
+          },
+          {
+            "name": "maxUpdatedAt"
+          },
+          {
+            "name": "countUniqueValuesDeletedAt"
+          },
+          {
+            "name": "countEmptyDeletedAt"
+          },
+          {
+            "name": "countNotEmptyDeletedAt"
+          },
+          {
+            "name": "percentageEmptyDeletedAt"
+          },
+          {
+            "name": "percentageNotEmptyDeletedAt"
+          },
+          {
+            "name": "minDeletedAt"
+          },
+          {
+            "name": "maxDeletedAt"
+          },
+          {
+            "name": "countUniqueValuesPosition"
+          },
+          {
+            "name": "countEmptyPosition"
+          },
+          {
+            "name": "countNotEmptyPosition"
+          },
+          {
+            "name": "percentageEmptyPosition"
+          },
+          {
+            "name": "percentageNotEmptyPosition"
+          },
+          {
+            "name": "countUniqueValuesSearchVector"
+          },
+          {
+            "name": "countEmptySearchVector"
+          },
+          {
+            "name": "countNotEmptySearchVector"
+          },
+          {
+            "name": "percentageEmptySearchVector"
+          },
+          {
+            "name": "percentageNotEmptySearchVector"
+          },
+          {
+            "name": "edges"
+          },
+          {
+            "name": "pageInfo"
+          },
+          {
+            "name": "groupByDimensionValues"
+          }
+        ]
+      }
+    }
+  },
+  "ref:plain-aggregates": {
+    "data": {
+      "people": {
+        "countEmptyName": 0,
+        "countNotEmptyName": 1,
+        "totalCount": 1
+      }
+    }
+  },
+  "ref:plain-unknown-field": {
+    "data": {
+      "people": {
+        "bogus": null
+      }
+    }
+  },
+  "ref:record-field-on-connection": {
+    "data": {
+      "people": {
+        "name": null
+      }
+    }
+  },
+  "ref:with-edges": {
+    "data": {
+      "people": {
+        "countEmptyName": 0,
+        "countNotEmptyName": 1,
+        "countUniqueValuesName": 1,
+        "edges": [
+          {
+            "node": {
+              "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+            }
+          }
+        ],
+        "pageInfo": {
+          "hasNextPage": false
+        },
+        "percentageEmptyName": 0,
+        "totalCount": 1
+      }
+    }
+  }
+}
