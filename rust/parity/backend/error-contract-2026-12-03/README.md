@@ -102,6 +102,29 @@ Pinned by tests: `metadata::api::graphql::tests` 49, `metadata::api::tests` 23,
 `test-workspace.sh configures metadata token Redis: NotPresent` (`rust/crates/server/src/metadata/api/events.rs:380`),
 which needs the harness-provided `TEST_REDIS_URL`.
 
+## Round 3 — tasks #135/#136, rebased on batch D
+
+The lane's final tip is `f189559e` on main `334fcc6d`. The round-1/2 code (`f61ffaf4`, `336a7a49`,
+`4e122dc5`) is an ancestor of main — batch D merged it — so only the #135 commits (`01373a1c`,
+`f189559e`) are new here, and `metadata/api/` is untouched by them.
+
+| counter | before | after (this tip, `:3155` leg, `after/differ-final-2026-12-03.json`) |
+| --- | --- | --- |
+| `totals.rows` | 377 (tracked) / 310 (this branch on `dad61f14`) | **161** in 64 groups |
+| `totals.bySurface["core/error"]`, `["metadata/error"]` | 22, 16 | both keys absent → 0 |
+| `coverage.errorBattery.casesWithAnyDifference` | 11 of 42 | **0 of 42**, all eight envelope fields 0 |
+| variable probes (`probe-variable-rules.py`) | 21 of 26 differed | **8 of 32** differ |
+| strict error-body probe (`probe-field-locations.py`) | not measured before | **6 of 13** byte-identical, 7 gaps listed below |
+| `people { totalCount }` write guard | reference 1/1 | port 1/1, reference 1/1 |
+| tests | — | `query::entry::graphql` 55 passed / 0 failed; `metadata::api` 269 passed / 1 failed, and that one is the env-gated `metadata::api::events::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` (`events.rs:380` needs the harness `TEST_REDIS_URL`) |
+
+`totals.rows` is **not** directly comparable: the 161 figure comes from main having meanwhile merged
+the arg-order lane (124 `arg-order` rows), enum-rich-types, obj-field-naming and
+discovery-residuals. Both error surfaces are 0 on the tracked before-artifact's own families, and the
+remaining 161 rows are `rest` 85 (`route-missing` 47, `route-extra` 38), `core/dto` 65,
+`core/Mutation`/`core/Query` 6, `metadata/dto` 3, `metadata/enum` 1, `port/metadata` 1 — none of them
+an error-contract row.
+
 ## Field rejection, `locations` and multi-error order (tasks #135/#136)
 
 `probe-field-locations.py` → `field-locations/field-locations-2026-12-03.json` (plus one body per side
