@@ -744,6 +744,7 @@ const CREATE_VIEW_FIELD_MUTATION: &str = r#"mutation CreateViewField($input: Cre
 const UPDATE_VIEW_FIELD_MUTATION: &str = r#"mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"#;
 const CREATE_VIEW_FILTER_MUTATION: &str = r#"mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"#;
 const DESTROY_VIEW_FILTER_MUTATION: &str = r#"mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }"#;
+const CREATE_VIEW_FILTER_GROUP_MUTATION: &str = r#"mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }"#;
 const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"#;
 const DESTROY_VIEW_SORT_MUTATION: &str =
     r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
@@ -1288,20 +1289,59 @@ pub async fn set_view_sort(
     .await
 }
 
+fn copy_view_filter_group_step(
+    view_id: &str,
+    new_id: &str,
+    group: &front_core::metadata_store::RecordViewFilterGroup,
+    new_parent_id: Option<&str>,
+) -> ViewChildStep {
+    let mut input = json!({
+        "id": new_id,
+        "viewId": view_id,
+    });
+    if let Some(operator) = &group.logical_operator {
+        input["logicalOperator"] = json!(operator);
+    }
+    if let Some(position) = group.position_in_view_filter_group {
+        input["positionInViewFilterGroup"] = json!(position);
+    }
+    if let Some(parent_id) = new_parent_id {
+        input["parentViewFilterGroupId"] = json!(parent_id);
+    }
+    ViewChildStep {
+        call: ViewChildCall {
+            document: CREATE_VIEW_FILTER_GROUP_MUTATION,
+            variables: json!({ "input": input }),
+        },
+        rollback: None,
+    }
+}
+
 fn copy_view_filter_step(
     view_id: &str,
     filter: &front_core::metadata_store::RecordViewFilter,
+    new_id: &str,
+    new_group_id: Option<&str>,
 ) -> ViewChildStep {
+    let mut input = json!({
+        "id": new_id,
+        "viewId": view_id,
+        "fieldMetadataId": filter.field_metadata_id,
+        "operand": filter.operand,
+        "value": filter.value,
+        "subFieldName": filter.sub_field_name,
+        "relationTargetFieldMetadataId": filter.relation_target_field_metadata_id,
+    });
+    if let Some(group_id) = new_group_id {
+        input["viewFilterGroupId"] = json!(group_id);
+    }
+    if let Some(position) = filter.position_in_view_filter_group {
+        input["positionInViewFilterGroup"] = json!(position);
+    }
     ViewChildStep {
         call: ViewChildCall {
             document: CREATE_VIEW_FILTER_MUTATION,
-            variables: json!({ "input": {
-                "viewId": view_id,
-                "fieldMetadataId": filter.field_metadata_id,
-                "operand": filter.operand,
-                "value": filter.value,
-                "subFieldName": filter.sub_field_name,
-            }}),
+            variables: json!({ "input": input }),
         },
         rollback: None,
     }
@@ -1310,32 +1350,79 @@ fn copy_view_filter_step(
 fn copy_view_sort_step(
     view_id: &str,
     sort: &front_core::metadata_store::RecordViewSort,
+    new_id: &str,
 ) -> ViewChildStep {
     ViewChildStep {
         call: ViewChildCall {
             document: CREATE_VIEW_SORT_MUTATION,
             variables: json!({ "input": {
+                "id": new_id,
                 "viewId": view_id,
                 "fieldMetadataId": sort.field_metadata_id,
                 "direction": sort.direction,
                 "subFieldName": sort.sub_field_name,
+                "relationTargetFieldMetadataId": sort.relation_target_field_metadata_id,
             }}),
         },
         rollback: None,
     }
 }
 
+fn field_supported_by_view_type(
+    field: &front_core::metadata_store::RecordViewField,
+    view_type: &str,
+) -> bool {
+    view_type == "TABLE" || field.is_canonical != Some(false)
+}
+
+fn filter_groups_in_creation_order(
+    groups: &[front_core::metadata_store::RecordViewFilterGroup],
+) -> Vec<&front_core::metadata_store::RecordViewFilterGroup> {
+    let mut ordered = Vec::with_capacity(groups.len());
+    let mut pending = groups.iter().collect::<Vec<_>>();
+    while !pending.is_empty() {
+        let ready = pending.iter().position(|group| {
+            !group
+                .parent_view_filter_group_id
+                .as_ref()
+                .is_some_and(|parent| pending.iter().any(|other| &other.id == parent))
+        });
+        match ready {
+            Some(index) => ordered.push(pending.remove(index)),
+            None => ordered.extend(pending.drain(..)),
+        }
+    }
+    ordered
+}
+
+#[derive(Default)]
+struct CopyIds {
+    counter: i64,
+}
+
+impl CopyIds {
+    fn next(&mut self) -> String {
+        self.counter += 1;
+        crate::dashboard::browser_uuid()
+            .unwrap_or_else(|| crate::dashboard::draft_uuid(self.counter))
+    }
+}
+
 pub fn view_copy_steps(
     source_id: &str,
     new_view_id: &str,
+    view_type: &str,
     view_metadata: &front_core::metadata_store::RecordViewMetadata,
 ) -> Vec<ViewChildStep> {
+    let mut ids = CopyIds::default();
     let fields = view_metadata
         .view_fields
         .iter()
         .filter(|field| field.view_id == source_id && field.is_active)
+        .filter(|field| field_supported_by_view_type(field, view_type))
         .map(|field| {
             let mut input = json!({
+                "id": ids.next(),
                 "viewId": new_view_id,
                 "fieldMetadataId": field.field_metadata_id,
                 "isVisible": field.is_visible,
@@ -1354,6 +1441,18 @@ pub fn view_copy_steps(
         })
         .collect::<Vec<Value>>();
 
+    let source_groups = view_metadata
+        .views
+        .iter()
+        .find(|view| view.id == source_id)
+        .map(|view| view.view_filter_groups.as_slice())
+        .unwrap_or_default();
+    let ordered_groups = filter_groups_in_creation_order(source_groups);
+    let group_ids = ordered_groups
+        .iter()
+        .map(|group| (group.id.clone(), ids.next()))
+        .collect::<HashMap<String, String>>();
+
     let mut steps = if fields.is_empty() {
         Vec::new()
     } else {
@@ -1365,17 +1464,47 @@ pub fn view_copy_steps(
             rollback: None,
         }]
     };
+    steps.extend(ordered_groups.iter().map(|group| {
+        copy_view_filter_group_step(
+            new_view_id,
+            group_ids
+                .get(&group.id)
+                .map(String::as_str)
+                .unwrap_or_default(),
+            group,
+            group
+                .parent_view_filter_group_id
+                .as_ref()
+                .and_then(|parent| group_ids.get(parent))
+                .map(String::as_str),
+        )
+    }));
     steps.extend(
         view_metadata
             .filters_for_view(source_id)
             .into_iter()
-            .map(|filter| copy_view_filter_step(new_view_id, filter)),
+            .map(|filter| {
+                let new_id = ids.next();
+                copy_view_filter_step(
+                    new_view_id,
+                    filter,
+                    &new_id,
+                    filter
+                        .view_filter_group_id
+                        .as_ref()
+                        .and_then(|group| group_ids.get(group))
+                        .map(String::as_str),
+                )
+            }),
     );
     steps.extend(
         view_metadata
             .sorts_for_view(source_id)
             .into_iter()
-            .map(|sort| copy_view_sort_step(new_view_id, sort)),
+            .map(|sort| {
+                let new_id = ids.next();
+                copy_view_sort_step(new_view_id, sort, &new_id)
+            }),
     );
     steps
 }
@@ -1413,7 +1542,7 @@ pub async fn create_view_from_current(
         .ok_or_else(|| "The createView mutation returned no id".to_string())?
         .to_string();
 
-    let steps = view_copy_steps(&source.id, &view_id, view_metadata);
+    let steps = view_copy_steps(&source.id, &view_id, view_type, view_metadata);
     if let Err(error) = run_view_child_swap(token, ViewChildSwap::new(steps)).await {
         let undo = destroy_view_call(&view_id);
         let _ = metadata_mutation(token, undo.document, undo.variables).await;
@@ -1430,18 +1559,30 @@ fn create_view_input(
     is_private: bool,
     main_group_by_field_metadata_id: Option<&str>,
 ) -> Result<Value, String> {
+    let mut ids = CopyIds::default();
     let mut input = json!({
+        "id": ids.next(),
         "objectMetadataId": source.object_metadata_id,
         "name": name,
         "icon": view_icon_for_type(view_type),
         "type": view_type,
-        "isPrivate": is_private,
+        "key": Value::Null,
+        "anyFieldFilterValue": source
+            .any_field_filter_value
+            .clone()
+            .unwrap_or_default(),
+        "visibility": if is_private { "UNLISTED" } else { "WORKSPACE" },
     });
     if view_type == "KANBAN" {
         let field_id = main_group_by_field_metadata_id
             .filter(|field_id| !field_id.is_empty())
             .ok_or_else(|| String::from("Kanban views require a group-by field"))?;
         input["mainGroupByFieldMetadataId"] = json!(field_id);
+    }
+    if view_type == "CALENDAR" {
+        input["calendarLayout"] = json!("MONTH");
+        input["calendarFieldMetadataId"] = json!(source.calendar_field_metadata_id);
+        input["calendarEndFieldMetadataId"] = Value::Null;
     }
     Ok(input)
 }
@@ -1576,7 +1717,125 @@ mod tests {
         assert_eq!(input["objectMetadataId"], "person-object");
         assert_eq!(input["mainGroupByFieldMetadataId"], "stage-field");
         assert_eq!(input["type"], "KANBAN");
-        assert_eq!(input["isPrivate"], false);
+        assert_eq!(input["visibility"], "WORKSPACE");
+        assert_eq!(input["key"], Value::Null);
+        assert_eq!(input["anyFieldFilterValue"], "");
+    }
+
+    #[test]
+    fn a_private_copy_sends_the_visibility_the_reference_declares() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            any_field_filter_value: Some("ada".to_string()),
+            ..Default::default()
+        };
+        let input = create_view_input(&source, "Copied", "TABLE", true, None)
+            .expect("a table payload has no group-by requirement");
+
+        assert_eq!(input["visibility"], "UNLISTED");
+        assert!(
+            input.get("isPrivate").is_none(),
+            "the reference CreateViewInput declares no isPrivate"
+        );
+        assert_eq!(
+            sorted_keys(&input),
+            [
+                "anyFieldFilterValue",
+                "icon",
+                "id",
+                "key",
+                "name",
+                "objectMetadataId",
+                "type",
+                "visibility"
+            ]
+        );
+        assert_eq!(
+            input["id"].as_str().map(str::len),
+            Some(36),
+            "the reference sends a client-minted id for the copied view"
+        );
+        assert_eq!(input["key"], Value::Null);
+        assert_eq!(input["anyFieldFilterValue"], "ada");
+    }
+
+    #[test]
+    fn a_calendar_copy_sends_the_month_layout_and_the_source_date_field() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "task-object".to_string(),
+            calendar_field_metadata_id: Some("due-field".to_string()),
+            ..Default::default()
+        };
+        let input = create_view_input(&source, "Calendar copy", "CALENDAR", false, None)
+            .expect("a calendar payload carries the layout");
+
+        assert_eq!(input["calendarLayout"], "MONTH");
+        assert_eq!(input["calendarFieldMetadataId"], "due-field");
+        assert_eq!(input["calendarEndFieldMetadataId"], Value::Null);
+        assert!(input.get("mainGroupByFieldMetadataId").is_none());
+    }
+
+    #[test]
+    fn the_emitted_copy_contract_matches_the_pinned_port_artifact() {
+        let source = front_core::metadata_store::MinimalView {
+            id: "source-view".to_string(),
+            object_metadata_id: "person-object".to_string(),
+            any_field_filter_value: Some("ada".to_string()),
+            calendar_field_metadata_id: Some("due-field".to_string()),
+            ..Default::default()
+        };
+        let create_view = ["TABLE", "KANBAN", "CALENDAR"]
+            .iter()
+            .map(|view_type| {
+                let input = create_view_input(&source, "Copied", view_type, false, Some("stage"))
+                    .expect("every layout builds a create-view input");
+                json!({
+                    "viewType": view_type,
+                    "inputKeys": input
+                        .as_object()
+                        .map(|body| body.keys().cloned().collect::<Vec<_>>())
+                        .unwrap_or_default(),
+                })
+            })
+            .collect::<Vec<Value>>();
+        let copy_steps = view_copy_steps("view-1", "copy-1", "TABLE", &child_metadata())
+            .iter()
+            .map(|step| {
+                let variables = step.call.variables.as_object().expect("one argument");
+                let (argument, body) = variables.iter().next().expect("a single argument");
+                let input = match body {
+                    Value::Array(inputs) => inputs.first().cloned(),
+                    other => Some(other.clone()),
+                }
+                .expect("an input payload");
+                json!({
+                    "operation": operation_name(step.call.document),
+                    "argument": argument,
+                    "inputKeys": input
+                        .as_object()
+                        .map(|body| body.keys().cloned().collect::<Vec<_>>())
+                        .unwrap_or_default(),
+                })
+            })
+            .collect::<Vec<Value>>();
+        let actual = json!({
+            "generatedBy": "cargo test -j 2 -p nudge-front-app --bins records::tests::the_emitted_copy_contract_matches_the_pinned_port_artifact -- --exact",
+            "referenceContract": "rust/parity/view-copy/reference-contract.json",
+            "fixture": "child_metadata()",
+            "createView": create_view,
+            "copySteps": copy_steps,
+        });
+        let pinned: Value = serde_json::from_str(include_str!(
+            "../../../parity/view-copy/port-emitted-operations.json"
+        ))
+        .expect("port emitted operations");
+
+        assert_eq!(
+            actual, pinned,
+            "the emitted copy contract drifted from rust/parity/view-copy/port-emitted-operations.json"
+        );
     }
 
     #[test]
@@ -1980,10 +2239,23 @@ mod tests {
 
     fn child_metadata() -> front_core::metadata_store::RecordViewMetadata {
         serde_json::from_value(serde_json::json!({
+            "views": [
+                {
+                    "id": "view-1",
+                    "type": "TABLE",
+                    "objectMetadataId": "person-object",
+                    "viewFilterGroups": [
+                        {"id": "group-2", "viewId": "view-1", "parentViewFilterGroupId": "group-1", "logicalOperator": "OR", "positionInViewFilterGroup": 1},
+                        {"id": "group-1", "viewId": "view-1", "logicalOperator": "AND", "positionInViewFilterGroup": 0}
+                    ]
+                },
+                {"id": "view-2", "type": "TABLE", "objectMetadataId": "person-object"}
+            ],
             "viewFields": [
                 {"id": "field-1", "viewId": "view-1", "fieldMetadataId": "name", "position": 0, "isVisible": true, "isActive": true, "size": 120},
                 {"id": "field-2", "viewId": "view-1", "fieldMetadataId": "company", "position": 1, "isVisible": false, "isActive": false},
-                {"id": "field-3", "viewId": "view-2", "fieldMetadataId": "stage", "position": 2, "isVisible": true, "isActive": true, "aggregateOperation": "SUM"}
+                {"id": "field-3", "viewId": "view-2", "fieldMetadataId": "stage", "position": 2, "isVisible": true, "isActive": true, "aggregateOperation": "SUM"},
+                {"id": "field-4", "viewId": "view-1", "fieldMetadataId": "createdBy", "position": 3, "isVisible": true, "isActive": true, "isCanonical": false}
             ],
             "viewFilters": [
                 {"id": "filter-1", "viewId": "view-1", "fieldMetadataId": "name", "operand": "CONTAINS", "value": "old", "viewFilterGroupId": "group-1", "positionInViewFilterGroup": 0, "subFieldName": "firstName", "relationTargetFieldMetadataId": "target-1"},
@@ -2126,26 +2398,121 @@ mod tests {
         }
     }
 
+    fn sorted_keys(input: &Value) -> Vec<&str> {
+        let mut keys = input
+            .as_object()
+            .map(|input| input.keys().map(String::as_str).collect::<Vec<_>>())
+            .unwrap_or_default();
+        keys.sort();
+        keys
+    }
+
+    fn operation_name(document: &str) -> String {
+        document
+            .split_once("{ ")
+            .map(|(_, selection)| {
+                let end = selection.find(['(', ' ', '}']).unwrap_or(selection.len());
+                selection[..end].to_string()
+            })
+            .unwrap_or_default()
+    }
+
     #[test]
     fn a_view_copy_leaves_every_child_to_the_destroy_of_its_parent() {
-        let steps = view_copy_steps("view-1", "copy-1", &child_metadata());
+        let steps = view_copy_steps("view-1", "copy-1", "TABLE", &child_metadata());
 
-        assert_eq!(steps.len(), 4, "one field batch, two filters, one sort");
-        assert_eq!(steps[0].call.document, CREATE_MANY_VIEW_FIELDS_MUTATION);
+        assert_eq!(
+            steps.len(),
+            6,
+            "one field batch, two filter groups, two filters, one sort"
+        );
+        assert_eq!(
+            steps
+                .iter()
+                .map(|step| step.call.document)
+                .collect::<Vec<_>>(),
+            vec![
+                CREATE_MANY_VIEW_FIELDS_MUTATION,
+                CREATE_VIEW_FILTER_GROUP_MUTATION,
+                CREATE_VIEW_FILTER_GROUP_MUTATION,
+                CREATE_VIEW_FILTER_MUTATION,
+                CREATE_VIEW_FILTER_MUTATION,
+                CREATE_VIEW_SORT_MUTATION,
+            ],
+            "the groups are created before the filters that link them"
+        );
         assert_eq!(
             steps[0].call.variables["inputs"].as_array().map(Vec::len),
-            Some(1),
+            Some(2),
             "inactive and foreign view fields are not copied"
         );
         assert_eq!(
             steps[0].call.variables["inputs"][0]["fieldMetadataId"],
             json!("name")
         );
-        assert_eq!(steps[1].call.document, CREATE_VIEW_FILTER_MUTATION);
-        assert_eq!(steps[1].call.variables["input"]["viewId"], json!("copy-1"));
-        assert_eq!(steps[2].call.document, CREATE_VIEW_FILTER_MUTATION);
-        assert_eq!(steps[3].call.document, CREATE_VIEW_SORT_MUTATION);
-        assert_eq!(steps[3].call.variables["input"]["viewId"], json!("copy-1"));
+        assert_eq!(
+            sorted_keys(&steps[0].call.variables["inputs"][0]),
+            [
+                "fieldMetadataId",
+                "id",
+                "isCanonical",
+                "isVisible",
+                "position",
+                "relationTargetFieldMetadataId",
+                "size",
+                "viewFieldGroupId",
+                "viewId"
+            ]
+        );
+        assert_eq!(
+            sorted_keys(&steps[1].call.variables["input"]),
+            [
+                "id",
+                "logicalOperator",
+                "positionInViewFilterGroup",
+                "viewId"
+            ],
+            "a root filter group carries no parent link"
+        );
+        assert_eq!(
+            sorted_keys(&steps[3].call.variables["input"]),
+            [
+                "fieldMetadataId",
+                "id",
+                "operand",
+                "positionInViewFilterGroup",
+                "relationTargetFieldMetadataId",
+                "subFieldName",
+                "value",
+                "viewFilterGroupId",
+                "viewId"
+            ],
+            "the copy sends every argument the reference CreateViewFilterInput declares"
+        );
+        assert_eq!(
+            sorted_keys(&steps[4].call.variables["input"]),
+            [
+                "fieldMetadataId",
+                "id",
+                "operand",
+                "relationTargetFieldMetadataId",
+                "subFieldName",
+                "value",
+                "viewId"
+            ],
+            "an ungrouped filter is sent without a group link"
+        );
+        assert_eq!(
+            sorted_keys(&steps[5].call.variables["input"]),
+            [
+                "direction",
+                "fieldMetadataId",
+                "id",
+                "relationTargetFieldMetadataId",
+                "subFieldName",
+                "viewId"
+            ]
+        );
         assert!(
             steps.iter().all(|step| step.rollback.is_none()),
             "destroying the copied view cascades to every child, so per-child undo would fight it"
@@ -2156,6 +2523,63 @@ mod tests {
                 document: DESTROY_VIEW_MUTATION,
                 variables: json!({ "id": "copy-1" })
             }
+        );
+    }
+
+    #[test]
+    fn a_copied_filter_keeps_the_group_it_was_recreated_with() {
+        let steps = view_copy_steps("view-1", "copy-1", "TABLE", &child_metadata());
+        let parent = &steps[1].call.variables["input"];
+        let child = &steps[2].call.variables["input"];
+        let grouped = &steps[3].call.variables["input"];
+        let ungrouped = &steps[4].call.variables["input"];
+
+        assert_eq!(parent["viewId"], json!("copy-1"));
+        assert_eq!(parent["logicalOperator"], json!("AND"));
+        assert_eq!(
+            parent["positionInViewFilterGroup"],
+            json!(0.0),
+            "the reference declares positionInViewFilterGroup as Float"
+        );
+        assert_ne!(
+            parent["id"],
+            json!("group-1"),
+            "the copy mints a new id instead of reusing the source group id"
+        );
+        assert_eq!(
+            child["parentViewFilterGroupId"], parent["id"],
+            "the nested group points at the recreated parent, not the source one"
+        );
+        assert_eq!(child["logicalOperator"], json!("OR"));
+        assert_eq!(grouped["viewFilterGroupId"], parent["id"]);
+        assert_eq!(grouped["positionInViewFilterGroup"], json!(0.0));
+        assert_eq!(grouped["relationTargetFieldMetadataId"], json!("target-1"));
+        assert_eq!(ungrouped["value"], json!("NEW"));
+        assert!(ungrouped.get("viewFilterGroupId").is_none());
+        assert!(ungrouped.get("positionInViewFilterGroup").is_none());
+    }
+
+    #[test]
+    fn a_copy_into_another_layout_drops_the_fields_only_a_table_renders() {
+        let table = view_copy_steps("view-1", "copy-1", "TABLE", &child_metadata());
+        let kanban = view_copy_steps("view-1", "copy-2", "KANBAN", &child_metadata());
+
+        assert_eq!(
+            table[0].call.variables["inputs"]
+                .as_array()
+                .map(|inputs| inputs.len()),
+            Some(2)
+        );
+        assert_eq!(
+            kanban[0].call.variables["inputs"]
+                .as_array()
+                .map(|inputs| inputs.len()),
+            Some(1),
+            "a non-canonical column is extra to a table and is not carried into kanban"
+        );
+        assert_eq!(
+            kanban[0].call.variables["inputs"][0]["fieldMetadataId"],
+            json!("name")
         );
     }
 }

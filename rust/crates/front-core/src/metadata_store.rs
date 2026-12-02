@@ -125,7 +125,13 @@ pub struct MinimalView {
     #[serde(default)]
     pub should_hide_empty_groups: bool,
     #[serde(default)]
+    pub any_field_filter_value: Option<String>,
+    #[serde(default)]
+    pub calendar_field_metadata_id: Option<String>,
+    #[serde(default)]
     pub view_groups: Vec<RecordViewGroup>,
+    #[serde(default)]
+    pub view_filter_groups: Vec<RecordViewFilterGroup>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -186,6 +192,16 @@ pub struct RecordViewFilter {
     pub sub_field_name: Option<String>,
     pub view_id: String,
     pub relation_target_field_metadata_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RecordViewFilterGroup {
+    pub id: String,
+    pub view_id: String,
+    pub parent_view_filter_group_id: Option<String>,
+    pub logical_operator: Option<String>,
+    pub position_in_view_filter_group: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
