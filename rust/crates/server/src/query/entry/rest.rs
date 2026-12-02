@@ -206,7 +206,7 @@ fn auth_failure(error: &AuthError) -> RestError {
     RestError::new(status, error.code, error.code, error.messages.join(", "))
 }
 
-async fn parse_body(method: &Method, body: axum::body::Body) -> Result<Value, Response> {
+async fn parse_body(method: &Method, body: axum::body::Body) -> Result<Value, Box<Response>> {
     if !matches!(
         method,
         &Method::POST | &Method::PATCH | &Method::PUT | &Method::DELETE
@@ -216,9 +216,9 @@ async fn parse_body(method: &Method, body: axum::body::Body) -> Result<Value, Re
     let bytes = match axum::body::to_bytes(body, 1024 * 1024).await {
         Ok(bytes) => bytes,
         Err(_) => {
-            return Err(
+            return Err(Box::new(
                 RestError::bad_request("Request body was too large or unreadable").response(),
-            )
+            ))
         }
     };
     if bytes.is_empty() {
@@ -226,8 +226,10 @@ async fn parse_body(method: &Method, body: axum::body::Body) -> Result<Value, Re
     }
     match serde_json::from_slice::<Value>(&bytes) {
         Ok(Value::Object(object)) => Ok(Value::Object(object)),
-        Ok(_) => Err(RestError::bad_request("Request body must be an object").response()),
-        Err(error) => Err(malformed_json_response(&bytes, &error)),
+        Ok(_) => Err(Box::new(
+            RestError::bad_request("Request body must be an object").response(),
+        )),
+        Err(error) => Err(Box::new(malformed_json_response(&bytes, &error))),
     }
 }
 
@@ -274,7 +276,7 @@ async fn rest_endpoint(
     let (mut parts, body) = request.into_parts();
     let parsed_body = match parse_body(&parts.method, body).await {
         Ok(parsed) => parsed,
-        Err(response) => return response,
+        Err(response) => return *response,
     };
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
