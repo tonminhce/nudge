@@ -118,17 +118,7 @@ impl StepStatus {
 }
 
 pub fn step_retry_delay_ms(retry_attempt: u32) -> Option<u64> {
-    if retry_attempt == 0 || retry_attempt > MAX_STEP_RETRY_COUNT {
-        return None;
-    }
-
-    STEP_RETRY_DELAYS_MS
-        .get((retry_attempt - 1) as usize)
-        .copied()
-}
-
-pub fn next_step_retry_attempt(current: u32) -> u32 {
-    current.saturating_add(1).min(MAX_STEP_RETRY_COUNT)
+    STEP_RETRY_DELAYS_MS.get(retry_attempt as usize).copied()
 }
 
 pub fn has_retry_attempts_left(configured_retry_count: u32, attempt: u32) -> bool {
