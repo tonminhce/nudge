@@ -47,6 +47,7 @@ pub struct CreateManyEventSnapshots {
     pub ids: Vec<Uuid>,
     pub created_records: Vec<Value>,
     pub updated_snapshots: Vec<MutationSnapshot>,
+    pub outbox: Option<crate::events::outbox::OutboxBatch>,
 }
 
 pub(crate) struct CreateManyExecution {
@@ -389,13 +390,13 @@ pub async fn create_many_with_event_snapshots(
     let execution =
         create_many_in_transaction(pool, &mut transaction, schema, object_name_singular, args)
             .await?;
-    transaction.commit().await.map_err(RunnerError::database)?;
     let model = schema.object(object_name_singular)?;
+    let columns = readable_stored_columns(schema, model);
     let created_records = if execution.created_ids.is_empty() {
         Vec::new()
     } else {
-        let columns = readable_stored_columns(schema, model);
-        let records = read_stored_records(pool, model, &columns, &execution.created_ids).await?;
+        let records =
+            read_stored_records(&mut *transaction, model, &columns, &execution.created_ids).await?;
         execution
             .created_ids
             .iter()
@@ -407,12 +408,74 @@ pub async fn create_many_with_event_snapshots(
             })
             .collect::<Result<Vec<_>, _>>()?
     };
+    let outbox = event_outbox_batch(model, args, &created_records, &execution.updated_snapshots);
+    if let Some(outbox) = outbox.as_ref() {
+        crate::events::outbox::insert(&mut transaction, outbox)
+            .await
+            .map_err(RunnerError::database)?;
+    }
+    transaction.commit().await.map_err(RunnerError::database)?;
 
     Ok(CreateManyEventSnapshots {
         ids: execution.ids,
         created_records,
         updated_snapshots: execution.updated_snapshots,
+        outbox,
     })
+}
+
+fn event_outbox_batch(
+    model: &ObjectModel,
+    args: &CreateArgs,
+    created_records: &[Value],
+    updated_snapshots: &[MutationSnapshot],
+) -> Option<crate::events::outbox::OutboxBatch> {
+    let mut batches = Vec::new();
+    if !created_records.is_empty() {
+        let stored = created_records
+            .iter()
+            .filter_map(|record| {
+                let record_id = record.get("id")?.as_str()?;
+                Some(serde_json::json!({
+                    "recordId": record_id,
+                    "after": record,
+                }))
+            })
+            .collect::<Vec<_>>();
+        batches.extend(crate::events::outbox::record_batches(
+            crate::events::outbox::MutationKind::Create,
+            &model.object.name_singular,
+            model.object.id,
+            &stored,
+        ));
+    }
+    if !updated_snapshots.is_empty() {
+        let stored = updated_snapshots
+            .iter()
+            .filter_map(|snapshot| {
+                let record_id = snapshot.before.get("id")?.as_str()?;
+                Some(serde_json::json!({
+                    "recordId": record_id,
+                    "before": snapshot.before,
+                    "after": snapshot.after,
+                }))
+            })
+            .collect::<Vec<_>>();
+        batches.extend(crate::events::outbox::record_batches(
+            crate::events::outbox::MutationKind::Update,
+            &model.object.name_singular,
+            model.object.id,
+            &stored,
+        ));
+    }
+    if batches.is_empty() {
+        return None;
+    }
+    Some(crate::events::outbox::OutboxBatch::new(
+        model.object.workspace_id,
+        args.actor.as_ref(),
+        batches,
+    ))
 }
 
 pub async fn create_one_with_snapshot(
@@ -656,7 +719,7 @@ async fn upsert_existing_record_in_transaction(
 
     update_data.remove("createdBy");
     update_data.remove("updatedBy");
-    let snapshots = super::mutation::run_mutation_in_transaction(
+    let snapshots = super::mutation::run_mutation_in_transaction_quiet(
         pool,
         transaction,
         schema,
@@ -2015,6 +2078,133 @@ mod db_tests {
         assert_eq!(stored["title"], json!("Revenue"));
         assert_eq!(stored["pageLayoutId"], json!(layout_id.to_string()));
 
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_bulk_upsert_create_leaves_one_owned_event_row_per_upstream_name() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = test_support::DB_TEST_LOCK.lock().await;
+        let seeded = test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded bulk upsert workspace");
+        let schema = test_support::runner_schema(&seeded).await;
+        let actor = ActorContext::manual(
+            Some(Uuid::nil().to_string()),
+            Some(String::from("Ada Lovelace")),
+        );
+        let existing_domain = "owned.example";
+
+        let seed = create_many_with_event_snapshots(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            &CreateArgs {
+                records: vec![test_support::record(&format!(
+                    r#"{{"name":"Owned","domainName":{{"primaryLinkUrl":"{existing_domain}"}}}}"#
+                ))],
+                upsert: true,
+                backfill_position_undefined: true,
+                actor: Some(actor.clone()),
+            },
+        )
+        .await
+        .expect("seeding the upsert target");
+        let seed_batch = seed.outbox.as_ref().expect("seed create batch");
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"batchId\" = $1")
+            .bind(seed_batch.batch_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("clearing the seed batch rows");
+
+        let bulk = create_many_with_event_snapshots(
+            &seeded.state.core_pool,
+            &schema,
+            "company",
+            &CreateArgs {
+                records: vec![
+                    test_support::record(&format!(
+                        r#"{{"name":"Owned renamed","domainName":{{"primaryLinkUrl":"{existing_domain}"}}}}"#
+                    )),
+                    test_support::record(
+                        r#"{"name":"Fresh","domainName":{"primaryLinkUrl":"fresh.example"}}"#,
+                    ),
+                ],
+                upsert: true,
+                backfill_position_undefined: true,
+                actor: Some(actor),
+            },
+        )
+        .await
+        .expect("bulk upsert create");
+        let batch = bulk.outbox.as_ref().expect("bulk upsert outbox batch");
+
+        let rows = sqlx::query(
+            "SELECT \"batchId\", \"eventName\", action, status, jsonb_array_length(payload -> 'events') AS events \
+             FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1 AND \"objectNameSingular\" = 'company' ORDER BY \"eventName\"",
+        )
+        .bind(seeded.workspace_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reading the outbox rows");
+
+        let owners = rows
+            .iter()
+            .map(|row| row.get::<Uuid, _>("batchId"))
+            .collect::<std::collections::HashSet<_>>();
+        assert_eq!(
+            owners,
+            std::collections::HashSet::from([batch.batch_id]),
+            "the nested upsert write must stay silent so the create batch is the only owner of its rows"
+        );
+        let names = rows
+            .iter()
+            .map(|row| row.get::<String, _>("eventName"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names,
+            vec![
+                String::from("company.created"),
+                String::from("company.updated"),
+                String::from("company.upserted")
+            ],
+            "one row per upstream name: the created record raises created+upserted, the matched one raises updated"
+        );
+        let widths = rows
+            .iter()
+            .map(|row| row.get::<i32, _>("events"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            widths,
+            vec![1, 1, 1],
+            "each name carries only the records that actually changed"
+        );
+        let statuses = rows
+            .iter()
+            .map(|row| row.get::<String, _>("status"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            statuses,
+            vec![
+                String::from("PENDING"),
+                String::from("PENDING"),
+                String::from("PENDING")
+            ],
+            "the runner leaves delivery to the entry layer that published the frame"
+        );
+        assert_eq!(
+            bulk.updated_snapshots.len(),
+            1,
+            "the updated image reaches the same batch the entry layer marks"
+        );
+
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"batchId\" = $1")
+            .bind(batch.batch_id)
+            .execute(&seeded.state.core_pool)
+            .await
+            .expect("cleaning the bulk rows");
         test_support::drop_workspace(&seeded).await;
     }
 

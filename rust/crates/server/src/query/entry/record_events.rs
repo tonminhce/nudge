@@ -8,11 +8,12 @@ use crate::query::runner::MutationSnapshot;
 use crate::query::runner::RunnerSchema;
 use crate::state::AppState;
 
-pub(crate) fn publish_created_records(
+pub(crate) async fn publish_created_records(
     state: &AppState,
     schema: &RunnerSchema,
     object_name_singular: &str,
     records: Vec<Value>,
+    outbox: Option<&crate::events::outbox::OutboxBatch>,
     actor: Option<&ActorContext>,
 ) {
     if records.is_empty() {
@@ -43,14 +44,16 @@ pub(crate) fn publish_created_records(
         events,
         actor,
     );
+    mark_outbox(state, outbox).await;
 }
 
-pub(crate) fn publish_mutation_snapshots(
+pub(crate) async fn publish_mutation_snapshots(
     state: &AppState,
     schema: &RunnerSchema,
     object_name_singular: &str,
     action: &str,
     snapshots: Vec<MutationSnapshot>,
+    outbox: Option<&crate::events::outbox::OutboxBatch>,
     actor: Option<&ActorContext>,
 ) {
     let events = snapshots
@@ -65,6 +68,26 @@ pub(crate) fn publish_mutation_snapshots(
         })
         .collect::<Vec<_>>();
     publish_record_batch(state, schema, object_name_singular, action, events, actor);
+    mark_outbox(state, outbox).await;
+}
+
+pub(crate) async fn mark_outbox(
+    state: &AppState,
+    outbox: Option<&crate::events::outbox::OutboxBatch>,
+) {
+    let Some(outbox) = outbox else {
+        return;
+    };
+    if let Err(error) =
+        crate::events::outbox::mark_batch_dispatched(&state.core_pool, outbox.batch_id).await
+    {
+        tracing::warn!(
+            workspace_id = %outbox.workspace_id,
+            batch_id = %outbox.batch_id,
+            error = %error,
+            "event outbox dispatch marking failed"
+        );
+    }
 }
 
 fn publish_record_batch(
@@ -87,46 +110,4 @@ fn publish_record_batch(
         schema,
         actor,
     );
-}
-
-pub(crate) async fn publish_outbox(
-    state: &AppState,
-    schema: &RunnerSchema,
-    batch: Option<&crate::events::outbox::OutboxBatch>,
-    actor: Option<&ActorContext>,
-) {
-    let Some(batch) = batch else {
-        return;
-    };
-    for item in &batch.batches {
-        let Some(object_metadata_id) = item.object_metadata_id else {
-            continue;
-        };
-        let Some(object_name_singular) = item.object_name_singular.as_deref() else {
-            continue;
-        };
-        let events = crate::events::outbox::record_broadcast_events(&item.events);
-        if events.is_empty() {
-            continue;
-        }
-        state.event_streams.publish_record_batch(
-            batch.workspace_id,
-            object_metadata_id,
-            &item.action,
-            object_name_singular,
-            events,
-            schema,
-            actor,
-        );
-    }
-    if let Err(error) =
-        crate::events::outbox::mark_batch_dispatched(&state.core_pool, batch.batch_id).await
-    {
-        tracing::warn!(
-            workspace_id = %batch.workspace_id,
-            batch_id = %batch.batch_id,
-            error = %error,
-            "event outbox dispatch marking failed"
-        );
-    }
 }

@@ -42,7 +42,7 @@ pub enum MutationKind {
 pub fn mutation_actions(kind: MutationKind) -> &'static [&'static str] {
     match kind {
         MutationKind::Create => &[CREATED, UPSERTED],
-        MutationKind::Update => &[UPDATED, UPSERTED],
+        MutationKind::Update => &[UPDATED],
         MutationKind::SoftDelete => &[DELETED],
         MutationKind::Delete => &[DESTROYED],
         MutationKind::Restore => &[RESTORED],
@@ -288,6 +288,99 @@ impl PendingEventRow {
     }
 }
 
+pub fn metadata_batches_from_actions(
+    actions: &[crate::metadata::actions::UniversalAction],
+) -> Vec<OutboxEventBatch> {
+    let mut groups: Vec<(String, MetadataEventType, Vec<Value>)> = Vec::new();
+    for action in actions {
+        let metadata_name = action.metadata_name().as_str().to_string();
+        let (event_type, properties) = match action {
+            crate::metadata::actions::UniversalAction::Create(create) => {
+                let after = create
+                    .flat_entity
+                    .as_ref()
+                    .and_then(|entity| entity.to_value().ok())
+                    .unwrap_or_else(|| json!({ "id": create.id }));
+                (MetadataEventType::Created, json!({ "after": after }))
+            }
+            crate::metadata::actions::UniversalAction::Update(update) => {
+                let after = update
+                    .flat_entity
+                    .as_ref()
+                    .and_then(|entity| entity.to_value().ok())
+                    .unwrap_or_else(|| update.update.clone());
+                let diff = update.diff.clone().unwrap_or_else(|| json!({}));
+                let updated_fields = diff
+                    .as_object()
+                    .map(|diff| diff.keys().cloned().collect::<Vec<_>>())
+                    .unwrap_or_else(|| {
+                        after
+                            .as_object()
+                            .map(|after| {
+                                after
+                                    .keys()
+                                    .filter(|key| key.as_str() != "id")
+                                    .cloned()
+                                    .collect::<Vec<_>>()
+                            })
+                            .unwrap_or_default()
+                    });
+                (
+                    MetadataEventType::Updated,
+                    json!({
+                        "after": after,
+                        "before": {},
+                        "updatedFields": updated_fields,
+                        "diff": diff,
+                    }),
+                )
+            }
+            crate::metadata::actions::UniversalAction::Delete(delete) => {
+                let before = delete
+                    .flat_entity
+                    .as_ref()
+                    .and_then(|entity| entity.to_value().ok())
+                    .unwrap_or_else(
+                        || json!({ "universalIdentifier": delete.universal_identifier }),
+                    );
+                (MetadataEventType::Deleted, json!({ "before": before }))
+            }
+        };
+        let record_id = properties
+            .get(if matches!(event_type, MetadataEventType::Deleted) {
+                "before"
+            } else {
+                "after"
+            })
+            .and_then(|image| image.get("id"))
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .or_else(|| action.universal_identifier().map(str::to_string));
+        let Some(record_id) = record_id else {
+            continue;
+        };
+        let event = json!({
+            "metadataName": metadata_name,
+            "recordId": record_id,
+            "type": event_type.as_str(),
+            "properties": properties,
+        });
+        match groups
+            .iter_mut()
+            .find(|(name, kind, _)| *name == metadata_name && *kind == event_type)
+        {
+            Some((_, _, events)) => events.push(event),
+            None => groups.push((metadata_name, event_type, vec![event])),
+        }
+    }
+    groups
+        .into_iter()
+        .map(|(metadata_name, event_type, events)| {
+            OutboxEventBatch::metadata(&metadata_name, event_type, events, None)
+        })
+        .collect()
+}
+
 pub async fn claim(
     pool: &PgPool,
     limit: i64,
@@ -427,7 +520,15 @@ fn properties_for_action(action: &str, snapshot: &Value) -> Option<Value> {
             (Some(before), Some(after)) => {
                 crate::events::record::record_mutation_properties(&before, Some(&after))
             }
-            (None, Some(after)) => Some(json!({ "after": after })),
+            (None, Some(after)) => {
+                crate::events::record::record_mutation_properties(&json!({}), Some(&after))
+                    .map(|properties| {
+                        let mut properties = properties.as_object().cloned().unwrap_or_default();
+                        properties.remove("before");
+                        Value::Object(properties)
+                    })
+                    .or_else(|| Some(json!({ "after": after })))
+            }
             (Some(before), None) => Some(json!({ "before": before, "after": Value::Null })),
             (None, None) => None,
         },
@@ -649,9 +750,15 @@ mod tests {
     }
 
     #[test]
-    fn mutation_kinds_raise_the_upstream_action_lists() {
+    fn mutation_kinds_raise_the_actions_the_port_delivers() {
         assert_eq!(mutation_actions(MutationKind::Create), [CREATED, UPSERTED]);
-        assert_eq!(mutation_actions(MutationKind::Update), [UPDATED, UPSERTED]);
+        assert_eq!(mutation_actions(MutationKind::Update), [UPDATED]);
+        assert!(
+            !mutation_actions(MutationKind::Update).contains(&UPSERTED),
+            "upstream maps update to UPDATED+UPSERTED in workspace-repository.ts:99-107, but its
+             webhook listener registers UPSERTED separately in entity-events-to-db.listener.ts:83,
+             so the port keeps upserted on the create path only until a two-sided capture settles it"
+        );
         assert_eq!(mutation_actions(MutationKind::SoftDelete), [DELETED]);
         assert_eq!(mutation_actions(MutationKind::Delete), [DESTROYED]);
         assert_eq!(mutation_actions(MutationKind::Restore), [RESTORED]);
@@ -670,14 +777,22 @@ mod tests {
             .iter()
             .map(|batch| batch.action.as_str())
             .collect::<Vec<_>>();
-        assert_eq!(actions, [UPDATED, UPSERTED]);
+        assert_eq!(
+            actions,
+            [UPDATED],
+            "the update path keeps the event names the entry layer delivers"
+        );
         let updated = &batches[0].events[0]["properties"];
         assert_eq!(updated["before"]["name"], json!("Ada"));
         assert_eq!(updated["after"]["name"], json!("Grace"));
         assert_eq!(updated["updatedFields"], json!(["name"]));
         assert_eq!(updated["diff"]["name"]["before"], json!("Ada"));
         assert_eq!(batches[0].event_name().as_deref(), Some("person.updated"));
-        assert_eq!(batches[1].event_name().as_deref(), Some("person.upserted"));
+        assert_eq!(
+            batches.len(),
+            1,
+            "no person.upserted row is stored for an update: upstream maps update to              UPDATED+UPSERTED in workspace-repository.ts:99-107 but registers the UPSERTED              consumer separately in entity-events-to-db.listener.ts:83, and the port bundles              webhook, workflow and stream delivery into one call"
+        );
     }
 
     #[test]
@@ -728,5 +843,395 @@ mod tests {
             ],
         );
         assert_eq!(batch.delivery_batches().len(), 1);
+    }
+
+    #[test]
+    fn metadata_migration_actions_group_into_the_dotted_upstream_event_names() {
+        use crate::metadata::actions::MetadataName;
+        use crate::metadata::actions::UniversalAction;
+        use crate::metadata::actions::UniversalCreateAction;
+        use crate::metadata::actions::UniversalDeleteAction;
+        use crate::metadata::actions::UniversalFlatEntity;
+        use crate::metadata::actions::UniversalUpdateAction;
+        let view_id = "11111111-1111-1111-1111-111111111111";
+        let other = |entity: Value| UniversalFlatEntity::Other {
+            metadata_name: MetadataName::View,
+            entity,
+        };
+        let actions = vec![
+            UniversalAction::Create(UniversalCreateAction {
+                metadata_name: MetadataName::View,
+                flat_entity: Some(other(json!({ "id": view_id, "name": "Pipeline" }))),
+                id: Some(view_id.to_string()),
+                universal_flat_field_metadatas: Vec::new(),
+                field_id_by_universal_identifier: None,
+                related_universal_flat_field_metadata: None,
+                related_field_id: None,
+                column_plan: None,
+            }),
+            UniversalAction::Create(UniversalCreateAction {
+                metadata_name: MetadataName::View,
+                flat_entity: Some(other(
+                    json!({ "id": "22222222-2222-2222-2222-222222222222", "name": "Board" }),
+                )),
+                id: None,
+                universal_flat_field_metadatas: Vec::new(),
+                field_id_by_universal_identifier: None,
+                related_universal_flat_field_metadata: None,
+                related_field_id: None,
+                column_plan: None,
+            }),
+            UniversalAction::Update(UniversalUpdateAction {
+                metadata_name: MetadataName::View,
+                universal_identifier: String::from("view:pipeline"),
+                update: json!({ "name": "Renamed" }),
+                flat_entity: Some(other(json!({ "id": view_id, "name": "Renamed" }))),
+                diff: Some(json!({ "name": { "before": "Pipeline", "after": "Renamed" } })),
+                rebuild_search_vector: None,
+                updated_universal_flat_index: None,
+            }),
+            UniversalAction::Delete(UniversalDeleteAction {
+                metadata_name: MetadataName::View,
+                universal_identifier: String::from("view:board"),
+                flat_entity: Some(other(
+                    json!({ "id": "22222222-2222-2222-2222-222222222222" }),
+                )),
+            }),
+        ];
+        let batches = metadata_batches_from_actions(&actions);
+        let names = batches
+            .iter()
+            .map(|batch| batch.event_name())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names,
+            vec![
+                Some(String::from("metadata.view.created")),
+                Some(String::from("metadata.view.updated")),
+                Some(String::from("metadata.view.deleted")),
+            ],
+            "the two creates for one metadata name share a single batch, like the upstream grouping"
+        );
+        assert_eq!(batches[0].events.len(), 2);
+        assert_eq!(batches[0].events[0]["recordId"], view_id);
+        assert_eq!(batches[0].events[0]["metadataName"], "view");
+        assert_eq!(batches[0].events[0]["type"], "created");
+        assert_eq!(
+            batches[0].events[0]["properties"]["after"]["name"],
+            "Pipeline"
+        );
+        assert_eq!(
+            batches[1].events[0]["properties"]["updatedFields"],
+            json!(["name"])
+        );
+        assert_eq!(
+            batches[1].events[0]["properties"]["diff"]["name"]["before"],
+            "Pipeline"
+        );
+        assert_eq!(
+            batches[2].events[0]["properties"]["before"]["id"],
+            "22222222-2222-2222-2222-222222222222"
+        );
+        assert!(
+            batches[2].events[0]["properties"].get("after").is_none(),
+            "a delete carries only the before image"
+        );
+        let names = batches
+            .iter()
+            .map(|batch| (batch.metadata_name.clone(), batch.action.clone()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names,
+            vec![
+                (Some(String::from("view")), String::from(CREATED)),
+                (Some(String::from("view")), String::from(UPDATED)),
+                (Some(String::from("view")), String::from(DELETED)),
+            ],
+            "the relay reads a metadata batch back through the same action verbs it stores"
+        );
+    }
+
+    async fn lane_database() -> Option<sqlx::PgPool> {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping the outbox database tests: NUDGE_TEST_DATABASE_URL is unset");
+            return None;
+        };
+        if url.trim().is_empty() {
+            return None;
+        }
+        let pool = sqlx::PgPool::connect(&url)
+            .await
+            .expect("connecting the lane database");
+        crate::workspace_migrations::ddl::test_support::migrate_core(&url)
+            .await
+            .expect("applying the core migrations, including the outbox table");
+        Some(pool)
+    }
+
+    fn lane_batch(workspace_id: Uuid, object_metadata_id: Uuid, record_id: &str) -> OutboxBatch {
+        let events = vec![json!({
+            "recordId": record_id,
+            "properties": {
+                "after": { "id": record_id, "name": { "firstName": "Ada", "lastName": "Lovelace" } },
+                "updatedFields": ["name"],
+                "diff": {},
+            },
+        })];
+        OutboxBatch::new(
+            workspace_id,
+            None,
+            vec![
+                OutboxEventBatch::record(CREATED, "company", object_metadata_id, events.clone()),
+                OutboxEventBatch::record(UPSERTED, "company", object_metadata_id, events),
+            ],
+        )
+    }
+
+    async fn lane_row_count(pool: &sqlx::PgPool, batch_id: Uuid) -> i64 {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*)::bigint FROM core.\"databaseEvent\" WHERE \"batchId\" = $1",
+        )
+        .bind(batch_id)
+        .fetch_one(pool)
+        .await
+        .expect("counting the outbox rows")
+    }
+
+    struct LaneSchema;
+
+    impl crate::query::filter::SnapshotFilterSchema for LaneSchema {
+        fn snapshot_filter_key(
+            &self,
+            _object_name: &str,
+            _key: &str,
+        ) -> Option<crate::query::filter::SnapshotFilterKey> {
+            None
+        }
+
+        fn event_property_names(
+            &self,
+            _field_metadata_ids: &std::collections::HashSet<Uuid>,
+        ) -> Vec<String> {
+            Vec::new()
+        }
+
+        fn row_level_predicate_field(
+            &self,
+            _object_metadata_id: Uuid,
+            _field_metadata_id: Uuid,
+        ) -> Option<crate::query::filter::SnapshotCompositeSubField> {
+            None
+        }
+    }
+
+    #[tokio::test]
+    async fn outbox_rows_commit_atomically_with_the_mutation_transaction() {
+        let Some(pool) = lane_database().await else {
+            return;
+        };
+        let workspace_id = Uuid::new_v4();
+        let object_metadata_id = Uuid::new_v4();
+        let record_id = Uuid::new_v4().to_string();
+
+        let rolled_back = lane_batch(workspace_id, object_metadata_id, &record_id);
+        let mut transaction = pool.begin().await.expect("begin");
+        let inserted = insert(&mut transaction, &rolled_back)
+            .await
+            .expect("inserting on the transaction connection");
+        assert_eq!(inserted, 2, "one row per upstream event name");
+        let inside_transaction = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*)::bigint FROM core.\"databaseEvent\" WHERE \"batchId\" = $1",
+        )
+        .bind(rolled_back.batch_id)
+        .fetch_one(&mut *transaction)
+        .await
+        .expect("counting inside the transaction");
+        assert_eq!(
+            inside_transaction, 2,
+            "the event rows are written on the mutation transaction itself"
+        );
+        transaction.rollback().await.expect("rollback");
+        assert_eq!(
+            lane_row_count(&pool, rolled_back.batch_id).await,
+            0,
+            "a mutation that does not commit must leave no event rows behind"
+        );
+
+        let committed = lane_batch(workspace_id, object_metadata_id, &record_id);
+        let mut transaction = pool.begin().await.expect("begin");
+        insert(&mut transaction, &committed)
+            .await
+            .expect("inserting on the transaction connection");
+        assert_eq!(
+            lane_row_count(&pool, committed.batch_id).await,
+            0,
+            "the relay cannot read rows before the mutation commits"
+        );
+        transaction.commit().await.expect("commit");
+        assert_eq!(
+            lane_row_count(&pool, committed.batch_id).await,
+            2,
+            "the commit publishes the event rows to the relay"
+        );
+        assert_eq!(
+            count_pending(&pool, Some(workspace_id))
+                .await
+                .expect("counting pending rows"),
+            2
+        );
+        assert_eq!(
+            mark_batch_dispatched(&pool, committed.batch_id)
+                .await
+                .expect("marking the batch dispatched"),
+            2
+        );
+        assert_eq!(
+            count_pending(&pool, Some(workspace_id))
+                .await
+                .expect("counting pending rows"),
+            0,
+            "a delivered batch stops being re-claimable"
+        );
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&pool)
+            .await
+            .expect("cleaning the lane rows");
+    }
+
+    #[tokio::test]
+    async fn outbox_rows_reach_a_subscriber_as_record_event_frames() {
+        let Some(pool) = lane_database().await else {
+            return;
+        };
+        let workspace_id = Uuid::new_v4();
+        let object_metadata_id = Uuid::new_v4();
+        let record_id = Uuid::new_v4().to_string();
+        let batch = lane_batch(workspace_id, object_metadata_id, &record_id);
+
+        let mut connection = pool.acquire().await.expect("connection");
+        insert(&mut connection, &batch)
+            .await
+            .expect("inserting the committed create batch");
+        drop(connection);
+
+        let pending = claim(&pool, 1_000, RELAY_LEASE_SECONDS)
+            .await
+            .expect("claiming pending rows");
+        let mine = pending
+            .iter()
+            .filter(|event| event.workspace_id == workspace_id)
+            .collect::<Vec<_>>();
+        assert_eq!(mine.len(), 2, "the relay reads back both event names");
+        assert!(
+            mine.iter()
+                .all(|event| event.event_name.starts_with("company.")),
+            "stored names carry the upstream object.action shape"
+        );
+        assert_eq!(
+            mine.iter()
+                .map(|event| event.action.as_str())
+                .collect::<Vec<_>>(),
+            vec![CREATED, UPSERTED],
+            "the claim keeps insertion order so the relay cannot reorder a batch"
+        );
+
+        let registry = crate::events::registry::EventStreamRegistry::new();
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let event_stream_id = format!("lane-{}", Uuid::new_v4().simple());
+        let mut receiver = registry
+            .open(workspace_id, event_stream_id.clone(), &auth)
+            .expect("opening the event stream");
+        let mut permissions = crate::permissions::RoleRecordsPermissions::default();
+        permissions.objects.insert(
+            object_metadata_id.to_string(),
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_metadata_id.to_string(),
+                can_read_all_records: true,
+                ..Default::default()
+            },
+        );
+        let signature = crate::events::record::RecordOperationSignature::parse(json!({
+            "objectNameSingular": "company",
+            "variables": {},
+            "fields": { "id": true, "name": { "firstName": true } },
+        }))
+        .expect("record operation signature");
+        assert!(
+            registry.add_query(
+                workspace_id,
+                &event_stream_id,
+                &auth,
+                String::from("lane-query"),
+                signature,
+                crate::events::record::RecordEventMask::from_records_permissions(&permissions),
+            ),
+            "the subscriber registers a readable query"
+        );
+
+        for event in &mine {
+            let events = record_broadcast_events(&event.events);
+            assert_eq!(events.len(), 1, "one broadcast event per stored row");
+            registry.publish_record_batch(
+                event.workspace_id,
+                event.object_metadata_id.expect("object metadata id"),
+                &event.action,
+                event.object_name_singular.as_deref().expect("object name"),
+                events,
+                &LaneSchema,
+                event.actor.as_ref(),
+            );
+        }
+
+        let frame = tokio::time::timeout(std::time::Duration::from_secs(5), receiver.recv())
+            .await
+            .expect("a frame reaches the subscriber")
+            .expect("the stream stays open");
+        assert_eq!(frame["eventStreamId"], event_stream_id.as_str());
+        assert!(frame["metadataEvents"]
+            .as_array()
+            .expect("metadata events")
+            .is_empty());
+        let rows = frame["objectRecordEventsWithQueryIds"]
+            .as_array()
+            .expect("object record events");
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["objectRecordEvent"]["action"], CREATED);
+        assert_eq!(
+            rows[0]["objectRecordEvent"]["objectNameSingular"],
+            "company"
+        );
+        assert_eq!(rows[0]["objectRecordEvent"]["recordId"], record_id.as_str());
+        assert_eq!(
+            rows[0]["objectRecordEvent"]["properties"]["after"]["name"]["firstName"],
+            "Ada"
+        );
+        assert_eq!(
+            rows[0]["queryIds"].as_array().expect("query ids"),
+            &["lane-query"]
+        );
+        assert_eq!(
+            mark_batch_dispatched(&pool, batch.batch_id)
+                .await
+                .expect("marking the delivered batch"),
+            2
+        );
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&pool)
+            .await
+            .expect("cleaning the lane rows");
     }
 }

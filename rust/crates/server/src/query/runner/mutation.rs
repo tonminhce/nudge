@@ -118,11 +118,72 @@ pub async fn run_mutation(
         with_deleted,
         returning_columns,
         false,
+        false,
         None,
         None,
     )
     .await?
     .records)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn run_mutation_execution(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+) -> Result<MutationExecution, RunnerError> {
+    run_mutation_inner(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+        true,
+        true,
+        None,
+        None,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn run_mutation_one_execution(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+) -> Result<MutationExecution, RunnerError> {
+    let execution = run_mutation_execution(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+    )
+    .await?;
+    if execution.snapshots.is_empty() {
+        return Err(RunnerError::record_not_found());
+    }
+    Ok(execution)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -137,7 +198,7 @@ pub async fn run_mutation_with_snapshots(
     with_deleted: bool,
     returning_columns: Vec<String>,
 ) -> Result<Vec<MutationSnapshot>, RunnerError> {
-    Ok(run_mutation_inner(
+    Ok(run_mutation_execution(
         pool,
         schema,
         object_name_singular,
@@ -147,12 +208,40 @@ pub async fn run_mutation_with_snapshots(
         actor,
         with_deleted,
         returning_columns,
-        true,
-        None,
-        None,
     )
     .await?
     .snapshots)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn run_mutation_one_snapshot_with_outbox(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+) -> Result<(MutationSnapshot, Option<crate::events::outbox::OutboxBatch>), RunnerError> {
+    let mut execution = run_mutation_one_execution(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+    )
+    .await?;
+    let snapshot = execution
+        .snapshots
+        .pop()
+        .ok_or_else(RunnerError::record_not_found)?;
+    Ok((snapshot, execution.outbox))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -181,6 +270,40 @@ pub async fn run_mutation_in_transaction(
         with_deleted,
         returning_columns,
         capture_snapshots,
+        true,
+        input_index,
+        Some(transaction),
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn run_mutation_in_transaction_quiet(
+    pool: &sqlx::PgPool,
+    transaction: &mut PgConnection,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+    capture_snapshots: bool,
+    input_index: Option<usize>,
+) -> Result<MutationExecution, RunnerError> {
+    run_mutation_inner(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+        capture_snapshots,
+        false,
         input_index,
         Some(transaction),
     )
@@ -199,6 +322,7 @@ async fn run_mutation_inner(
     with_deleted: bool,
     returning_columns: Vec<String>,
     capture_snapshots: bool,
+    emit_events: bool,
     input_index: Option<usize>,
     mut caller_transaction: Option<&mut PgConnection>,
 ) -> Result<MutationExecution, RunnerError> {
@@ -658,7 +782,7 @@ async fn run_mutation_inner(
                 model.object.id,
                 &stored,
             );
-            if !batches.is_empty() {
+            if emit_events && !batches.is_empty() {
                 let batch = crate::events::outbox::OutboxBatch::new(
                     model.object.workspace_id,
                     actor,
@@ -901,6 +1025,43 @@ pub async fn require_filtered_mutation(
     .await?;
 
     Ok(results.len())
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn require_filtered_mutation_execution(
+    pool: &sqlx::PgPool,
+    schema: &RunnerSchema,
+    object_name_singular: &str,
+    kind: FilteredMutationKind,
+    filter: Option<Value>,
+    data: Option<Value>,
+    actor: Option<&ActorContext>,
+    with_deleted: bool,
+    returning_columns: Vec<String>,
+) -> Result<MutationExecution, RunnerError> {
+    if filter
+        .as_ref()
+        .and_then(Value::as_object)
+        .is_none_or(|filter| filter.is_empty())
+    {
+        return Err(RunnerError::new(
+            "INVALID_ARGS_FILTER",
+            "A filtered mutation requires a non-empty filter",
+        ));
+    }
+
+    run_mutation_execution(
+        pool,
+        schema,
+        object_name_singular,
+        kind,
+        filter,
+        data,
+        actor,
+        with_deleted,
+        returning_columns,
+    )
+    .await
 }
 
 #[allow(clippy::too_many_arguments)]

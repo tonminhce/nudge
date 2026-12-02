@@ -61,9 +61,9 @@ use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
+use crate::query::runner::run_mutation_execution;
 use crate::query::runner::run_mutation_one;
-use crate::query::runner::run_mutation_one_with_snapshot;
-use crate::query::runner::run_mutation_with_snapshots;
+use crate::query::runner::run_mutation_one_snapshot_with_outbox;
 use crate::query::runner::search;
 use crate::query::runner::ActorContext;
 use crate::query::runner::CreateArgs;
@@ -778,15 +778,19 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 "updated",
                 created.updated_snapshots,
+                None,
                 actor.as_ref(),
-            );
+            )
+            .await;
             super::record_events::publish_created_records(
                 state,
                 &runner_schema,
                 &resolver.object_name_singular,
                 created.created_records,
+                created.outbox.as_ref(),
                 actor.as_ref(),
-            );
+            )
+            .await;
 
             find_record(
                 state,
@@ -829,15 +833,19 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 "updated",
                 created.updated_snapshots,
+                None,
                 actor.as_ref(),
-            );
+            )
+            .await;
             super::record_events::publish_created_records(
                 state,
                 &runner_schema,
                 &resolver.object_name_singular,
                 created.created_records,
+                created.outbox.as_ref(),
                 actor.as_ref(),
-            );
+            )
+            .await;
             let ids = created.ids;
             let filters = ids.iter().map(|id| id_filter(*id)).collect::<Vec<_>>();
 
@@ -905,7 +913,7 @@ async fn execute_workspace(
                 .cloned()
                 .ok_or_else(|| GraphQlError::user_input("UpdateMany requires filter"))?;
             let data = required_object(field, "data")?;
-            let snapshots = run_mutation_with_snapshots(
+            let execution = run_mutation_execution(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -918,6 +926,7 @@ async fn execute_workspace(
             )
             .await
             .map_err(runner_graphql_error)?;
+            let snapshots = execution.snapshots;
             let updated_ids = snapshots
                 .iter()
                 .filter_map(|snapshot| {
@@ -936,8 +945,10 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 "updated",
                 snapshots,
+                execution.outbox.as_ref(),
                 actor.as_ref(),
-            );
+            )
+            .await;
             if updated_ids.is_empty() {
                 return Ok(Value::Array(Vec::new()));
             }
@@ -984,7 +995,7 @@ async fn execute_workspace(
         ResolverMethod::DeleteOne => {
             let id = required_id(field)?;
 
-            let snapshot = run_mutation_one_with_snapshot(
+            let (snapshot, outbox) = run_mutation_one_snapshot_with_outbox(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -1015,6 +1026,7 @@ async fn execute_workspace(
                 runner_schema.as_ref(),
                 actor.as_ref(),
             );
+            super::record_events::mark_outbox(state, outbox.as_ref()).await;
 
             find_record(
                 state,
@@ -2943,7 +2955,7 @@ async fn mutate_existing_record(
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
     let id = required_id(field)?;
-    let snapshot = run_mutation_one_with_snapshot(
+    let (snapshot, outbox) = run_mutation_one_snapshot_with_outbox(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -2978,6 +2990,7 @@ async fn mutate_existing_record(
             actor,
         );
     }
+    super::record_events::mark_outbox(state, outbox.as_ref()).await;
 
     find_record(
         state,
@@ -3031,7 +3044,7 @@ async fn bulk_filtered_root(
     } else {
         Vec::new()
     };
-    let snapshots = run_mutation_with_snapshots(
+    let execution = run_mutation_execution(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -3044,6 +3057,7 @@ async fn bulk_filtered_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    let snapshots = execution.snapshots;
     let action = match kind {
         FilteredMutationKind::SoftDelete => "deleted",
         FilteredMutationKind::Destroy => "destroyed",
@@ -3056,8 +3070,10 @@ async fn bulk_filtered_root(
             &resolver.object_name_singular,
             action,
             snapshots,
+            execution.outbox.as_ref(),
             actor,
-        );
+        )
+        .await;
         return Ok(Value::Array(affected));
     }
     let affected_ids = snapshots
@@ -3079,8 +3095,10 @@ async fn bulk_filtered_root(
         &resolver.object_name_singular,
         action,
         snapshots,
+        execution.outbox.as_ref(),
         actor,
-    );
+    )
+    .await;
     if affected_ids.is_empty() {
         return Ok(Value::Array(Vec::new()));
     }
