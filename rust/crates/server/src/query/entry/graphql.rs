@@ -4787,6 +4787,12 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             fields.push(field_entry(&field.name, output_type));
         }
 
+        for (name, rendered) in
+            super::schema::relation_scalar_siblings(schema.fields(&object.name_singular))
+        {
+            fields.push(field_entry(&name, input_type_ref(rendered)));
+        }
+
         specs.push(json!({
             "kind": "OBJECT",
             "name": type_name,
@@ -6430,6 +6436,111 @@ mod tests {
         assert_eq!(attachments["type"]["kind"], "LIST");
         assert_eq!(attachments["type"]["ofType"]["kind"], "OBJECT");
         assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
+    }
+
+    fn relation_sibling_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let target_id = Uuid::new_v4();
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let mut fields = Vec::new();
+        for (name, field_type, settings, is_nullable) in [
+            ("title", FieldMetadataType::Text, None, false),
+            (
+                "assignee",
+                FieldMetadataType::Relation,
+                Some(many_to_one()),
+                true,
+            ),
+            (
+                "thread",
+                FieldMetadataType::Relation,
+                Some(many_to_one()),
+                false,
+            ),
+            (
+                "comments",
+                FieldMetadataType::Relation,
+                Some(json!({"relationType": "ONE_TO_MANY"})),
+                true,
+            ),
+        ] {
+            fields.push(FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                workspace_id,
+                field_type,
+                name: name.to_string(),
+                label: name.to_string(),
+                settings,
+                is_nullable,
+                relation_target_object_metadata_id: Some(target_id),
+                ..Default::default()
+            });
+        }
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("task-object"),
+            name_singular: String::from("task"),
+            name_plural: String::from("tasks"),
+            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
+            ..Default::default()
+        };
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_declares_the_relation_scalar_siblings_of_an_object() {
+        let specs = schema_type_specs(&relation_sibling_schema());
+        let task = specs
+            .iter()
+            .find(|spec| spec["name"] == "Task")
+            .expect("Task type");
+        let fields = task["fields"].as_array().expect("task fields");
+        let sibling = |name: &str| fields.iter().find(|entry| entry["name"] == name);
+
+        assert_eq!(
+            sibling("assigneeId").expect("optional sibling")["type"]["kind"],
+            "SCALAR"
+        );
+        assert_eq!(
+            sibling("assigneeId").expect("optional sibling")["type"]["name"],
+            "ID"
+        );
+        assert_eq!(
+            sibling("threadId").expect("required sibling")["type"]["kind"],
+            "NON_NULL"
+        );
+        assert_eq!(
+            sibling("threadId").expect("required sibling")["type"]["ofType"]["name"],
+            "ID"
+        );
+        assert!(
+            sibling("commentsId").is_none(),
+            "a ONE_TO_MANY relation has no scalar sibling upstream"
+        );
+        assert!(
+            sibling("assignee").is_some(),
+            "the relation object field stays declared"
+        );
     }
 
     fn single_composite_field_schema(field_type: FieldMetadataType) -> WorkspaceSchema {

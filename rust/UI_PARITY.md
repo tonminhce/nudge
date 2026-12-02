@@ -6256,7 +6256,7 @@ Measured coverage, replacing the hand-made estimate:
 
 REST surface: 59 non-templated routes parsed from the pinned upstream controllers, 39 routes the port registers, 91 paths probed with GET on both sides. Templated upstream paths (`:id`, `*`) are skipped: a GET probe would have to invent identifiers.
 
-Error battery: 40 cases executed across both planes, 8 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 38 cases executed across both planes, 8 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 2→2 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |

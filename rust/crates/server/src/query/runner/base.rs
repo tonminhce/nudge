@@ -1037,6 +1037,17 @@ pub fn select_columns(
 
     for field_name in &selection.field_names {
         if let Some(column) = model.shape.column(field_name) {
+            if let Some(sibling) = relation_scalar_projection(model, column, field_name) {
+                match selected
+                    .iter_mut()
+                    .find(|pushed| pushed.column_name == sibling.column_name)
+                {
+                    Some(existing) => existing.field_name = sibling.field_name,
+                    None => selected.push(sibling),
+                }
+                continue;
+            }
+
             push_selected_column(&mut selected, column);
             continue;
         }
@@ -1125,6 +1136,34 @@ pub fn normalize_record_links(model: &ObjectModel, record: &mut serde_json::Map<
             }
         }
     }
+}
+
+fn relation_scalar_projection(
+    model: &ObjectModel,
+    column: &ColumnShape,
+    requested: &str,
+) -> Option<ColumnShape> {
+    if column.column_name != requested
+        || column.field_name == requested
+        || column.composite_parent_field_name.is_some()
+    {
+        return None;
+    }
+
+    let is_join_column = model
+        .shape
+        .relation(&column.field_name)
+        .and_then(|relation| relation.join_column_name.as_deref())
+        == Some(requested);
+
+    if !is_join_column {
+        return None;
+    }
+
+    let mut projection = column.clone();
+    projection.field_name = requested.to_string();
+
+    Some(projection)
 }
 
 fn push_selected_column(selected: &mut Vec<ColumnShape>, column: &ColumnShape) {
@@ -1761,6 +1800,47 @@ mod tests {
 
         assert_eq!(
             select_sql(model, &["company"]),
+            "\"person\".\"companyId\" AS \"person_companyId\""
+        );
+    }
+
+    #[test]
+    fn a_join_column_requested_by_name_projects_under_the_scalar_key() {
+        let schema = runner_fixture_schema();
+        let model = schema.object(PERSON_TABLE).expect("person model");
+        let projection = |names: &[&str]| -> Vec<(String, String)> {
+            let selection =
+                Selection::from_fields(names.iter().map(|name| name.to_string()).collect());
+
+            select_columns(model, &selection)
+                .expect("selected columns")
+                .into_iter()
+                .map(|column| (column.column_name, column.field_name))
+                .collect()
+        };
+
+        assert_eq!(
+            projection(&["company"]),
+            vec![(String::from("companyId"), String::from("company"))]
+        );
+        assert_eq!(
+            projection(&["companyId"]),
+            vec![(String::from("companyId"), String::from("companyId"))]
+        );
+        assert_eq!(
+            projection(&["company", "companyId"]),
+            projection(&["companyId", "company"]),
+            "the record key must not depend on the selection order"
+        );
+        assert_eq!(
+            projection(&["id", "company", "companyId"]),
+            vec![
+                (String::from("id"), String::from("id")),
+                (String::from("companyId"), String::from("companyId")),
+            ]
+        );
+        assert_eq!(
+            select_sql(model, &["companyId"]),
             "\"person\".\"companyId\" AS \"person_companyId\""
         );
     }

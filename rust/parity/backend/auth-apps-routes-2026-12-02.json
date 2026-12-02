@@ -1,0 +1,96 @@
+{
+  "capturedAt": "2026-12-02T17:07:47",
+  "subject": "reference-leg contracts for the /auth/apps connection-provider route family",
+  "reference": {
+    "origin": "http://127.0.0.1:3001",
+    "hostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost",
+    "method": "GET",
+    "credential": "none (PublicEndpointGuard)"
+  },
+  "upstream": {
+    "controllers": [
+      "packages/twenty-server/src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts:40 @Controller(`${ApiPath.Auth}/apps`)",
+      "packages/twenty-server/src/engine/core-modules/application/connection-provider/connection-provider-custom.controller.ts:36 @Controller(`${ApiPath.Auth}/apps/custom`)"
+    ],
+    "builders": [
+      "connection-provider-oauth.controller.ts:62 @Get('client-metadata.json') sets Cache-Control public, max-age=3600 then res.json({ client_id: buildOAuthDiscoveryClientMetadataUrl(SERVER_URL), ...buildOAuthDiscoveryClientMetadata({ serverUrl, frontendUrl: domainServerConfigService.getFrontUrl() }) })",
+      "oauth-discovery/utils/build-oauth-discovery-client-metadata.util.ts:15 key order client_name, client_uri, logo_uri, software_id, software_version, redirect_uris, grant_types, response_types, token_endpoint_auth_method; logo_uri = new URL('/images/icons/ios/192.png', frontendUrl)",
+      "oauth-discovery/utils/build-oauth-discovery-client-metadata-url.util.ts:6 client_id = new URL(`/${ApiPath.Auth}/apps/client-metadata.json`, serverUrl)"
+    ]
+  },
+  "routes": [
+    {
+      "path": "/auth/apps/client-metadata.json",
+      "method": "GET",
+      "http": 200,
+      "headers": {
+        "Cache-Control": "public, max-age=3600",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "client_id": "http://localhost:3001/auth/apps/client-metadata.json",
+        "client_name": "Twenty",
+        "client_uri": "https://twenty.com",
+        "logo_uri": "http://localhost:3001/images/icons/ios/192.png",
+        "software_id": "twenty",
+        "software_version": "2.61.0",
+        "redirect_uris": ["http://localhost:3001/auth/apps/callback"],
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "none"
+      },
+      "note": "logo_uri answers the server origin here because this deployment leaves the front-base config unset, so getFrontUrl() falls back to SERVER_URL; upstream derives it from the front URL, not the server URL."
+    },
+    {
+      "path": "/auth/apps/authorize",
+      "method": "GET",
+      "http": 302,
+      "headers": { "Content-Type": "text/plain; charset=utf-8" },
+      "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Missing+required+query+parameters%3A+applicationId%2C+providerName%2C+transientToken",
+      "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Missing+required+query+parameters%3A+applicationId%2C+providerName%2C+transientToken"
+    },
+    {
+      "path": "/auth/apps/callback",
+      "method": "GET",
+      "http": 302,
+      "headers": { "Content-Type": "text/plain; charset=utf-8" },
+      "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+OAuth+callback+is+missing+the+%60code%60+or+%60state%60+query+parameter",
+      "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+OAuth+callback+is+missing+the+%60code%60+or+%60state%60+query+parameter"
+    },
+    {
+      "path": "/auth/apps/custom/callback",
+      "method": "GET",
+      "http": 302,
+      "headers": { "Content-Type": "text/plain; charset=utf-8" },
+      "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Custom+connection+callback+is+missing+the+%60state%60+query+parameter",
+      "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Custom+connection+callback+is+missing+the+%60state%60+query+parameter"
+    },
+    {
+      "path": "/auth/apps/custom/callback",
+      "method": "POST",
+      "http": null,
+      "note": "not probed: a POST carries the provider form body and the upstream handler consumes it; upstream declares it at connection-provider-custom.controller.ts:81"
+    }
+  ],
+  "port": {
+    "registrations": "grep -rn '\\.route(\"/auth' crates/server/src returns 34 lines and none under /auth/apps",
+    "routerMergePoint": "crates/server/src/auth/routes.rs:21-34",
+    "differRows": [
+      "rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6591 missing-route:/auth/apps/authorize",
+      "rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6599 missing-route:/auth/apps/callback",
+      "rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6607 missing-route:/auth/apps/client-metadata.json",
+      "rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6615 missing-route:/auth/apps/custom/callback"
+    ]
+  },
+  "abandonedLaneWorktree": {
+    "branch": "feature/auth-error",
+    "tip": "f3d61d9d",
+    "relationToMain": "0 commits ahead, 29 behind",
+    "dirty": [
+      "rust/crates/server/src/auth/routes.rs +117 (the /auth/apps/client-metadata.json route and 2 unit tests, matching the reference document above)",
+      "rust/crates/server/src/metadata/api/handlers.rs +1",
+      "rust/crates/server/src/metadata/api/selection.rs +796"
+    ],
+    "verdict": "the handlers.rs and selection.rs legs are a stale replay of work already on main: main has argument_default at metadata/api/selection.rs:11565 wired at metadata/api/handlers.rs:3755, the objects ARG_SPECS required-flags flipped at metadata/api/selection.rs:5171-5172, and the added arg-spec names (commandMenuItem, createCommandMenuItem, createManyNavigationMenuItems, createOneRole, deleteCommandMenuItem) are present. Only the client-metadata route is new; grep -rn 'client_metadata' crates/server/src on main answers nothing."
+  }
+}

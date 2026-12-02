@@ -120,8 +120,11 @@ a deliberate architectural deviation, not as parity.
     answers it: `{ people { edges { node { id companyId } } } }` returns
     `{"id":"bc41a498-…","companyId":null}` byte-identically on both sides. So this is a
     contract-declaration gap (introspection-driven clients cannot see the field), not a data gap.
-    Lane `feature/core-fk-scalar`. The remaining 60 are the `probe` fixture rows above.
-  - metadata argument shape — the registry side landed in `d5eca20d`: `ARG_SPECS` carries the
+    Lane `feature/core-fk-scalar`. The remaining 60 are the `probe` fixture rows above. This cluster
+    is re-measured in the "core scalar foreign-key siblings" checkpoint below.
+  - metadata argument shape — 52 `arg-missing` / 15 `arg-default` / 2 `arg-required` rows against the
+    reference contract; an argument that is accepted but ignored does not close a row. The registry
+    side landed in `d5eca20d`: `ARG_SPECS` carries the
     argument specs introspection captured for 58 roots / 78 arguments
     (`parity/backend/metadata-args-2026-12-02.json`), `metadata/api/selection.rs:7762 ARG_DEFAULTS`
     carries 10 roots / 17 declared defaults, `argument_default()`
@@ -132,10 +135,20 @@ a deliberate architectural deviation, not as parity.
     (`parity/backend/api-surface-diff-2026-12-03-args.json`), with the behaviour measured live on the
     port and the reference side by side (`parity/backend/metadata-args-parity-2026-12-02.json`,
     `parity/backend/metadata-args-effects-2026-12-02.json`,
-    `parity/backend/metadata-args-port-branch-2026-12-02.json`). Still open around this cluster:
-    - argument and enum-value ORDER is not measured at all: the differ compares arguments as a set,
-      and the reference's live introspection order is the contract
-      (`parity/backend/metadata-args-2026-12-02.json`). Handed from lane `feature/meta-op-kind`.
+    `parity/backend/metadata-args-port-branch-2026-12-02.json`). The frontend `destroyView` document
+    was re-pointed at the reference shape `destroyView(id: String!)` (no `input:` wrapper, no
+    subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. An unbounded
+    `objects{}`/`fields{}` read now answers the declared default `{"first": 10}`, measured against
+    the reference's 10 on the same workspace. Still open around this cluster:
+    - argument and enum-value ORDER is not measured by the differ: it compares arguments as a set,
+      while the reference's live introspection order is the contract
+      (`parity/backend/metadata-args-2026-12-02.json`). Handed from lane `feature/meta-op-kind` and
+      measured against the live reference in
+      `parity/backend/metadata-arg-order-2026-12-03.json`: 384 roots comparable, 46 whose
+      declaration order differs, 3 of them owned by this lane (`exportApplication`,
+      `checkoutSession`, `createSubscriptionPaymentIntent`) and now aligned, pinned by
+      `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The other 43 belong to
+      foreign roots and stay open, as does enum-value order.
     - the denominator moves when the operation-kind gate lands: with `ROOT_KINDS` live the reference
       leg enumerates 569 arguments, so 9 argument rows are expected to appear once
       `feature/meta-op-kind` merges. Re-run `rust/tools/api-surface-diff.py` after that merge.
@@ -157,6 +170,31 @@ a deliberate architectural deviation, not as parity.
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
     rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+  - New row, measured 2026-12-02 on `/metadata`: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
+    answers `Operation "query" has more than one root field.` on the port
+    (`crates/server/src/metadata/api/graphql.rs:196` counts `__typename` as a root field) while the
+    reference validates the document and stops at its auth guard (`Missing authentication token`).
+    graphql-js excludes introspection meta-fields from the root-field count. The core plane matches
+    (`query{ __typename people(first:1){…} }` → `Authentication required` on both sides), so the fix
+    is metadata-entry-local: exclude `__typename` from `operation.fields.len()` and keep projecting it.
+  - New cluster, measured 2026-12-02 on the reference: the whole `/auth/apps` connection-provider
+    route family is absent from the port (`grep -rn '\.route("/auth' crates/server/src` → 34 lines,
+    none under `/auth/apps`; merge point `crates/server/src/auth/routes.rs:21-34`). Four rows the
+    differ already counts as `missing-route` (`parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6591-6615`)
+    now carry their reference contract in `parity/backend/auth-apps-routes-2026-12-02.json`:
+    `GET /auth/apps/client-metadata.json` → 200, `Cache-Control: public, max-age=3600`, and that key
+    order `client_id, client_name, client_uri, logo_uri, software_id, software_version, redirect_uris,
+    grant_types, response_types, token_endpoint_auth_method`; the three callbacks answer 302 to
+    `<front>/settings/app-preferences?errorMessage=Authentication error: …` with the missing-parameter
+    wording (`Missing required query parameters: applicationId, providerName, transientToken`,
+    `OAuth callback is missing the \`code\` or \`state\` query parameter`, `Custom connection callback
+    is missing the \`state\` query parameter`). Upstream: `connection-provider-oauth.controller.ts:40,62,78,192`
+    and `connection-provider-custom.controller.ts:36,45,81`. `logo_uri` follows the front URL in
+    upstream (`build-oauth-discovery-client-metadata.util.ts:18`); the reference instance answers the
+    server origin only because its front-base config is unset. Not ported at all: the OAuth/custom
+    authorization-handshake state machine behind `authorize` and both `callback` handlers, so the
+    row closes with the route shapes plus a two-sided capture of each redirect, not with the client
+    metadata document alone.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
@@ -208,6 +246,56 @@ a deliberate architectural deviation, not as parity.
   persist a fresh EC P-256 pair under the current secret, after which
   `rust/tools/mint-reference-token.py` mints a working token. Consequence: previously encrypted
   column secrets are unreadable, which does not affect wire/DTO/UI measurement.
+
+### Measured checkpoints (2026-12-02, core scalar foreign-key siblings)
+
+- The core DTOs derive one scalar sibling per many-to-one relation from relation metadata rather
+  than a name list: `crates/server/src/query/entry/schema.rs:932` (`relation_scalar_sibling` — the
+  sibling name is `compute_relation_join_column_name`, `crates/server/src/metadata/names.rs:147`,
+  and the type is `ID` or `ID!` from the field's own `is_nullable`) with the already-declared
+  collision filter at `schema.rs:952`. It is wired into the SDL object block at `schema.rs:365`
+  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4773`. An
+  explicitly selected sibling projects the relation's own join column under the requested key:
+  `crates/server/src/query/runner/base.rs:1040` plus `relation_scalar_projection` at `base.rs:1141`
+  (composite children excluded); the morph-head predicate is shared with the DDL builder, now
+  `pub` at `crates/server/src/query/repository/table_shape.rs:77`.
+- Reference type strings for all 73 cases are captured in `parity/backend/core-fk-scalar-2026-12-02.json`
+  (`tools/capture-core-fk-scalar.py --side both`): 59 `ID`, 14 `ID!`, the non-null set being
+  `AgentChatThreadParticipant.threadId`/`.workspaceMemberId`, `AgentChatThreadTarget.threadId`,
+  `AgentMessage.threadId`, `AgentMessagePart.messageId`, `AgentMessageReaction.messageId`,
+  `CalendarChannelEventAssociation.calendarEventId`, `CalendarEventParticipant.calendarEventId`,
+  `CalendarEventTarget.calendarEventId`,
+  `MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId`,
+  `MessageListMember.listId`/`.personId`, `MessageParticipant.messageId`,
+  `MessageThreadTarget.messageThreadId`. Both legs declare 73/73 with 0 type mismatches and 0
+  port-only siblings, and no `probe`-shaped sibling appears on either side.
+- Unlinked-relation behaviour was measured, not assumed: the reference answers
+  `{"id":"…","companyId":null,"jobTitle":"","company":null}` for a person with no company — `null`
+  for the join column even though its optional `Text` columns are stored as `''`. `information_schema`
+  in `twenty_ref` reports every core join column as `uuid / nullable YES / no default`, and the 10
+  captured documents are `identicalAfterIdStripping: true` in the artifact's `rowCompare`.
+- The same instrument re-measured against this branch (port on `:3100` over the harness DB):
+  `rows=388 apiDivergences=314 dataDerived=74 gaps=0`, core coverage 14779/14949 DTO fields (98.9%)
+  where the 461-row checkpoint above read 13903/14949 (93.0%). One row class moved —
+  `core/dto dto-field-missing` 133 → 60 — and the 60 left are the `probe` fixture rows above (5
+  `…targetProbeId` plus the `TargetProbe` aggregate family). `dto-field-extra` is unchanged at 77
+  and no new class appeared.
+- Open rows from this checkpoint:
+  - Field order is not parity: the siblings append at the end of each object block/spec while the
+    reference interleaves them in its scalar block — measured `Person.companyId` is index 8 of 28
+    on the reference and 27 of 28 on the port (`schema.rs:365`, `query/entry/graphql.rs:4773`). The
+    differ compares field *sets*, so the ledger cannot see this.
+  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:932`),
+    while the reference's SQL join columns are all nullable `uuid` and its `/metadata` reports
+    `isNullable: true` for every relation field — the reference's non-nullness is asserted at its
+    ORM DTO layer, so a workspace with different metadata nullability drifts.
+  - Reference *populated* sibling values are uncaptured: the parity workspace has no rows in
+    `noteTarget`/`taskTarget`/`messageThreadTarget`/`timelineActivity` and no person with a company,
+    and the other reference workspaces hold populated join columns but no credential usable under the
+    read-only rule. Populated ids are measured on the port only.
+  - Multi-root core queries still answer `Operation "query" has more than one root field.`
+    (`crates/server/src/metadata/api/graphql.rs:198`) where the reference returns both roots —
+    already tracked at `UI_PARITY.md:4957`.
 
 ## A. Data model and metadata engine
 

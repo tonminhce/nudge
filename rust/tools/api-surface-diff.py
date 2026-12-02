@@ -1862,50 +1862,94 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     probed = 0
     for path in sorted(set(port_routes) | set(ref_routes)):
-        if "{" in path:
+        if "{" in path or path in ("/", ""):
             continue
-        probed += 1
-        status, _ = get(ref_origin + path, ref_host)
-        port_status, _ = get(PORT_ORIGIN + path, None)
-        exists_ref = status not in (404, 0)
-        exists_port = port_status not in (404, 0)
-        if exists_port and not exists_ref:
-            entry = port_routes.get(path) or {}
+        in_port = path in port_routes
+        if in_port == (path in ref_routes):
+            continue
+        if in_port:
+            status, body = get(ref_origin + path, ref_host)
+            probed += 1
+            entry = port_routes[path]
             add("rest", "extra-route:%s" % path,
-                "http %s on the reference, no upstream controller" % status,
-                "port registers %s (%s)" % (path, ",".join(sorted(entry.get("methods", ()) or ()))),
-                entry.get("line") or line_for(None, path.strip("/").split("/")[-1], "route-extra", "rest"),
-                "route-extra",
+                "http %s%s on the reference, no upstream controller declares it"
+                % (status, " (the SPA shell)" if is_spa_shell(body) else ""),
+                "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
+                entry["line"], "route-extra",
                 known="the port's /auth/impersonate* routes have no reference counterpart"
                 if path in known_extra else None)
-        elif exists_ref and not exists_port:
-            entry = ref_routes.get(path) or {}
+        else:
+            entry = ref_routes[path]
+            status, _ = get(ref_origin + path, ref_host)
+            port_status, port_body = get(PORT_ORIGIN + path, None)
+            probed += 1
             add("rest", "missing-route:%s" % path,
                 "http %s on the reference (%s)" % (status, entry.get("file", "upstream controller")),
-                "no .route() registers this path (probed http %s on the port)" % port_status,
-                ANCHORS["routes"], "route-missing")
+                "no .route() registers this path (probed http %s%s on the port)"
+                % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
+                ANCHORS["routes"], "route-missing",
+                known=rest_group_note(path))
     return rest_summary(port_routes, ref_routes, probed)
+
+
+SPA_SHELL_MARKERS = ("<!doctype html", "<html")
+
+REST_TODO_GROUPS = (
+    ("/app/billing", "billing is a tracked todo cluster"),
+    ("/app/charge", "billing is a tracked todo cluster"),
+    ("/app/credits", "billing is a tracked todo cluster"),
+    ("/mcp", "the MCP server surface is a tracked todo cluster"),
+    ("/rest/ai/", "the AI generate-text surface is a tracked todo cluster"),
+    ("/rest/generate-text", "the AI generate-text surface is a tracked todo cluster"),
+    ("/webhooks/google", "connected-account sync webhooks are a tracked todo cluster"),
+    ("/webhooks/microsoft", "connected-account sync webhooks are a tracked todo cluster"),
+    ("/webhooks/messaging", "messaging webhooks are a tracked todo cluster"),
+    ("/webhooks/stripe", "billing is a tracked todo cluster"),
+    ("/cloudflare", "custom hostname provisioning is a tracked todo cluster"),
+    ("/rest/metadata/", "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported"),
+    ("/rest/apiKeys", "api-key REST aliases for the GraphQL apiKey mutations"),
+    ("/rest/metadata", "sdk-client REST alias"),
+    ("/open-api", "the OpenAPI document endpoints are a tracked todo cluster"),
+    ("/oauth/", "the OAuth 2.0 authorization-server endpoints for installed apps"),
+    ("/emailing", "the port exposes emailing unsubscribe under /rest/v1 instead of /emailing"),
+)
+
+
+def rest_group_note(path):
+    for prefix, reason in REST_TODO_GROUPS:
+        if path.startswith(prefix):
+            return reason
+    return None
+
+
+def is_spa_shell(body):
+    head = (body or "").lstrip().lower()
+    return head.startswith(SPA_SHELL_MARKERS)
+
+
+_PORT_ROUTE_RE = re.compile(r'\.route\(\s*"([^"]+)"')
+_PORT_VERB_RE = re.compile(r"\b(get|post|put|patch|delete|head|options|trace)\s*\(")
 
 
 def collect_port_routes():
     out = {}
-    line_re = re.compile(r'\.route\("([^"]+)"')
-    method_re = re.compile(r"\b(get|post|put|delete|patch|any)\(")
-    for source_path in INDEX_FILES + sorted(
-        glob.glob(os.path.join(SERVER_SRC, "main.rs"))
-    ):
+    for source_path in sorted(glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True)):
         try:
             source = load_source(source_path)
         except OSError:
             continue
+        if ".route(" not in source:
+            continue
         short = rel(source_path)
-        for lineno, chunk in enumerate(source.splitlines(), start=1):
-            path = line_re.search(chunk)
-            if not path:
+        calls = [(match.group(1), match.start()) for match in _PORT_ROUTE_RE.finditer(source)]
+        for index, (path, start) in enumerate(calls):
+            end = calls[index + 1][1] if index + 1 < len(calls) else start + 600
+            methods = sorted(set(_PORT_VERB_RE.findall(source[start:end])))
+            if not methods:
                 continue
-            methods = method_re.findall(chunk) or ["?"]
-            entry = out.setdefault(path.group(1), {"line": "%s:%s" % (short, lineno),
-                                                  "methods": set()})
+            entry = out.setdefault(path, {"line": "%s:%s" % (short,
+                                                            source[:start].count("\n") + 1),
+                                         "methods": set()})
             entry["methods"].update(methods)
     return out
 
@@ -1918,6 +1962,7 @@ _GLOBAL_PREFIX_RE = re.compile(r"setGlobalPrefix\(\s*['\"]([^'\"]+)['\"]")
 _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
+_API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
 
 
 def upstream_api_paths():
@@ -1938,11 +1983,29 @@ def resolve_template(text, api_paths):
     return re.sub(r"\$\{([^}]+)\}", substitute, text)
 
 
+def decorator_bases(args, api_paths):
+    if not (args or "").strip():
+        return [""]
+    bases = []
+    for literal in _DECORATOR_STRING_RE.finditer(args):
+        value = resolve_template(
+            next(group for group in literal.groups() if group is not None), api_paths)
+        if value and "\x00" not in value:
+            bases.append(value.strip("/"))
+    for name in _API_PATH_REF_RE.findall(args):
+        value = api_paths.get(name)
+        if value:
+            bases.append(value.strip("/"))
+    return bases
+
+
 def decorator_path(args, api_paths):
     literal = _DECORATOR_STRING_RE.search(args or "")
     if not literal:
         if (args or "").strip():
-            return None
+            refs = [api_paths.get(name) for name in _API_PATH_REF_RE.findall(args)]
+            refs = [ref for ref in refs if ref]
+            return refs[0].strip("/") if refs else None
         return ""
     value = next(group for group in literal.groups() if group is not None)
     return resolve_template(value, api_paths)
@@ -1970,12 +2033,9 @@ def collect_reference_routes():
         controller = _CONTROLLER_DEC_RE.search(source)
         if not controller:
             continue
-        bases = []
-        for literal in _DECORATOR_STRING_RE.finditer(controller.group(1)):
-            value = resolve_template(
-                next(group for group in literal.groups() if group is not None), api_paths)
-            if value and "\x00" not in value:
-                bases.append(value.strip("/"))
+        bases = decorator_bases(controller.group(1), api_paths)
+        if not bases:
+            continue
         short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
         for verb, args in _HTTP_VERB_DEC_RE.findall(source):
             sub = decorator_path(args, api_paths)
