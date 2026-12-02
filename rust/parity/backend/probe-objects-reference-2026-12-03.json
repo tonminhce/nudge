@@ -1,0 +1,205 @@
+{
+ "measuredAt": "2026-12-03",
+ "reference": {
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "plane": "/metadata"
+ },
+ "note": "Read-only capture of the reference workspace's custom objects that the 2026-12-03 api-surface-diff flagged as one-sided (totals.oneSidedUserObjects.reference). Exactly one custom object: nameSingular 'probe', namePlural 'probes'. Its RELATION fields are Twenty's object-creation side effects (mapper reverse relations); the reference reverse field on the mapper objects is targetProbe/targetProbeId.",
+ "objects": [
+  {
+   "id": "bbf1f80d-8042-4328-a986-8454ac75f6ee",
+   "universalIdentifier": "2dc3a119-45b4-48a9-ae67-f0ce1974ab67",
+   "nameSingular": "probe",
+   "namePlural": "probes",
+   "labelSingular": "Probe",
+   "labelPlural": "Probes",
+   "description": "",
+   "icon": "",
+   "shortcut": null,
+   "color": "",
+   "isRemote": false,
+   "isActive": true,
+   "isSystem": false,
+   "isAuditLogged": true,
+   "isUIEditable": true,
+   "isUICreatable": true,
+   "isSearchable": true,
+   "openRecordIn": "USER_CHOICE",
+   "applicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+   "isLabelSyncedWithName": false,
+   "fieldsList": [
+    {
+     "id": "3f4833d0-acac-4cc3-89a9-099fc98b3c23",
+     "name": "deletedAt",
+     "label": "Deleted at",
+     "type": "DATE_TIME",
+     "isSystem": true,
+     "isActive": true,
+     "description": "Deletion date",
+     "settings": null,
+     "defaultValue": null
+    },
+    {
+     "id": "c6fafc88-2c23-4c94-b01b-03ae9665ef5f",
+     "name": "timelineActivities",
+     "label": "Timeline Activities",
+     "type": "RELATION",
+     "isSystem": false,
+     "isActive": true,
+     "description": "Probes tied to the Timeline Activity",
+     "settings": {
+      "relationType": "ONE_TO_MANY"
+     },
+     "defaultValue": null
+    },
+    {
+     "id": "56793911-8a0e-4652-9bf5-902f9ae40977",
+     "name": "id",
+     "label": "ID",
+     "type": "UUID",
+     "isSystem": true,
+     "isActive": true,
+     "description": "ID",
+     "settings": null,
+     "defaultValue": "uuid"
+    },
+    {
+     "id": "772b65f1-36a7-475d-ab79-9569f9f72cf4",
+     "name": "createdAt",
+     "label": "Creation date",
+     "type": "DATE_TIME",
+     "isSystem": true,
+     "isActive": true,
+     "description": "Creation date",
+     "settings": null,
+     "defaultValue": "now"
+    },
+    {
+     "id": "4789c38f-28c0-4fa9-aa2d-d7c3314aea48",
+     "name": "noteTargets",
+     "label": "Notes",
+     "type": "RELATION",
+     "isSystem": false,
+     "isActive": true,
+     "description": "Probes tied to the Note Target",
+     "settings": {
+      "relationType": "ONE_TO_MANY"
+     },
+     "defaultValue": null
+    },
+    {
+     "id": "30d40d39-d40a-4b81-8d73-d16c49baec48",
+     "name": "attachments",
+     "label": "Attachments",
+     "type": "RELATION",
+     "isSystem": false,
+     "isActive": true,
+     "description": "Probes tied to the Attachment",
+     "settings": {
+      "relationType": "ONE_TO_MANY"
+     },
+     "defaultValue": null
+    },
+    {
+     "id": "45e8b39a-8c70-4f3b-95c5-820ebb136b97",
+     "name": "searchVector",
+     "label": "Search vector",
+     "type": "TS_VECTOR",
+     "isSystem": true,
+     "isActive": true,
+     "description": "Search vector",
+     "settings": null,
+     "defaultValue": null
+    },
+    {
+     "id": "b433b255-2cf8-40b4-9cfa-31261f6fbc7d",
+     "name": "position",
+     "label": "Position",
+     "type": "POSITION",
+     "isSystem": true,
+     "isActive": true,
+     "description": "Position",
+     "settings": null,
+     "defaultValue": 0
+    },
+    {
+     "id": "2c58a776-73ce-4b08-8852-fa82be7af6ac",
+     "name": "taskTargets",
+     "label": "Tasks",
+     "type": "RELATION",
+     "isSystem": false,
+     "isActive": true,
+     "description": "Probes tied to the Task Target",
+     "settings": {
+      "relationType": "ONE_TO_MANY"
+     },
+     "defaultValue": null
+    },
+    {
+     "id": "24cbd7f6-2fa9-4333-ba52-744fc4109e49",
+     "name": "updatedAt",
+     "label": "Last update",
+     "type": "DATE_TIME",
+     "isSystem": true,
+     "isActive": true,
+     "description": "Last time the record was changed",
+     "settings": null,
+     "defaultValue": "now"
+    },
+    {
+     "id": "a1d55233-3c73-46df-aaa4-23538891f661",
+     "name": "agentChatThreadTargets",
+     "label": "Chats",
+     "type": "RELATION",
+     "isSystem": false,
+     "isActive": true,
+     "description": "Probes tied to the Agent chat thread target",
+     "settings": {
+      "relationType": "ONE_TO_MANY"
+     },
+     "defaultValue": null
+    },
+    {
+     "id": "2f63765e-c143-4402-a440-c64d45f577ea",
+     "name": "name",
+     "label": "Name",
+     "type": "TEXT",
+     "isSystem": false,
+     "isActive": true,
+     "description": "Name",
+     "settings": null,
+     "defaultValue": null
+    },
+    {
+     "id": "87d4fca5-571b-418e-bf06-63512a54475c",
+     "name": "createdBy",
+     "label": "Created by",
+     "type": "ACTOR",
+     "isSystem": true,
+     "isActive": true,
+     "description": "The creator of the record",
+     "settings": null,
+     "defaultValue": {
+      "name": "''",
+      "source": "'MANUAL'"
+     }
+    },
+    {
+     "id": "e82ef9b8-4afe-47b8-9f2d-a9518dd4091f",
+     "name": "updatedBy",
+     "label": "Updated by",
+     "type": "ACTOR",
+     "isSystem": true,
+     "isActive": true,
+     "description": "The workspace member who last updated the record",
+     "settings": null,
+     "defaultValue": {
+      "name": "''",
+      "source": "'MANUAL'"
+     }
+    }
+   ],
+   "source": "reference /metadata objects(filter:{id:{eq:...}}) fieldsList"
+  }
+ ]
+}
