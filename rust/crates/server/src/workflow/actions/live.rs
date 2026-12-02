@@ -32,7 +32,7 @@ use super::exec::{
     email_plan, empty_action_output, find_records_output, form_action_output, http_action_output,
     http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
     least_loaded_index, order_records_by_id, parse_comma_separated_emails, pick_record_plan,
-    record_id_text, recipients_error, record_mutation_output, record_request, round_robin_index,
+    recipients_error, record_id_text, record_mutation_output, record_request, round_robin_index,
     run_context, unsupported_action, wait_for_event_action_output, EmailPlan, EmailToolOutput,
     HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest, LOAD_BALANCED_STRATEGY,
     NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE,
@@ -620,9 +620,7 @@ impl LiveStepRunner {
     async fn run_pick_record(&self, step: &Value, context: &Value) -> ActionOutput {
         let request = match pick_record_plan(step, context) {
             Ok(PickRecordPlan::Request(request)) => request,
-            Ok(PickRecordPlan::StepError(message)) => {
-                return ActionOutput::system_failure(message)
-            }
+            Ok(PickRecordPlan::StepError(message)) => return ActionOutput::system_failure(message),
             Err(error) => return ActionOutput::user_failure(error.message),
         };
         let Ok(cached) = self.cached().await else {
@@ -662,17 +660,17 @@ impl LiveStepRunner {
             return ActionOutput::system_failure(PICK_RECORDS_NOT_FOUND_MESSAGE);
         }
 
-        let candidate_ids = ordered
-            .iter()
-            .map(record_id_text)
-            .collect::<Vec<String>>();
+        let candidate_ids = ordered.iter().map(record_id_text).collect::<Vec<String>>();
 
         if request.strategy.as_deref() == Some(LOAD_BALANCED_STRATEGY) {
             let Some(load_balance) = request.load_balance.as_ref() else {
                 return ActionOutput::system_failure(PICK_MISSING_LOAD_BALANCE_MESSAGE);
             };
 
-            return match self.counts_by_candidate(&schema, load_balance, &candidate_ids).await {
+            return match self
+                .counts_by_candidate(&schema, load_balance, &candidate_ids)
+                .await
+            {
                 Ok(counts) => {
                     let index = least_loaded_index(&candidate_ids, &counts);
 
@@ -1295,7 +1293,10 @@ mod live_step_db_tests {
             )
             .await;
 
-        assert_eq!(output.wait, Some(json!({ "type": "EVENT", "eventName": "person.created" })));
+        assert_eq!(
+            output.wait,
+            Some(json!({ "type": "EVENT", "eventName": "person.created" }))
+        );
         assert!(output.result.is_none());
         assert_eq!(output.error, None);
         assert!(

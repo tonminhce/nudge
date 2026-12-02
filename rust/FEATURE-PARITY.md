@@ -2804,3 +2804,142 @@ reference" (its `flatObjects` returns only `isSystem` objects), so they need a n
 
 No `.rs` was changed (graphql.rs is off-limits to this lane and is concurrently owned by
 `feature/arg-order`, which edits the same `schema_type_specs` for argument order).
+
+## Workflow step runner — WAIT_FOR_EVENT and PICK_RECORD dispatched (lane `feature/workflow-steps`, measured 2026-12-03)
+
+Before this lane the runner reached 14 of the 23 declared action types and nine fell through to the
+`other =>` arm at `crates/server/src/workflow/actions/live.rs:811`, which writes
+`"<TYPE> action execution is not available in this build"`. Two of the nine are ported here. Sixteen
+types now resolve; the fall-through list is exactly:
+
+`CODE`, `LOGIC_FUNCTION`, `MCP_TOOL`, `SEND_CHAT_MESSAGE`, `CREATE_CALENDAR_EVENT`, `AI_AGENT`,
+`CLASSIFY` — asserted verbatim for `SEND_CHAT_MESSAGE` by
+`crates/server/src/workflow/actions/live.rs:1311` (`a_live_step_of_an_unported_type_reports_the_build_gap`).
+
+### WAIT_FOR_EVENT
+
+`crates/server/src/workflow/actions/live.rs:809` dispatches to `run_wait_for_event`
+(`live.rs:531`), which delegates to `wait_for_event_action_output`
+(`crates/server/src/workflow/actions/exec.rs:1619`). The leg resolves `settings.input` through
+`resolve_step_input` against `run_context(machine)` (`exec.rs:85`, the same stepId → `info.result`
+map upstream builds in `twenty-shared/src/workflow/utils/getWorkflowRunContext.ts`), then writes the
+wait object with the reference's keys in the reference's order: `type`, `eventName`, `recordId`,
+`updatedFields`, `expiresAt` (`exec.rs:1619-1687`). Optional keys are absent, not null, when the
+reference omits them: an empty or unresolved `recordId`, an empty `updatedFields`, and a `timeout`
+that totals zero (`exec.rs:1658-1684`). `expiresAt` is `new Date(now + ms).toISOString()` rendered
+through `iso_from_epoch_ms` (`exec.rs:1591`), which prints the three-digit millisecond UTC form and
+falls back to JS's own `Invalid Date` token where the addition leaves the representable range.
+
+Refusals, with the reference's wording: `'Step is not a wait for event action'` /
+`INVALID_STEP_TYPE` (`exec.rs:1558`), `"The record to wait for resolved to no record"` when the input
+declared a `recordId` that resolves away (`exec.rs:1559`), and
+`Invalid event to wait for: "<name>"` for a name outside `<object>.<created|updated|deleted|upserted>`
+(`exec.rs:1562`, `exec.rs:1567` — the object-name grammar is the upstream
+`wait-for-event-name-pattern.constant.ts` pattern, including its `[a-z][a-zA-Z0-9]*` subject). The
+duration arithmetic — truthiness before coercion, `null` as 0, non-integer parts refused, one-year
+ceiling — is `compute_workflow_duration_in_ms` (`exec.rs:1598`) against upstream
+`utils/compute-workflow-duration-in-ms.util.ts`.
+
+The output is `ActionOutput::suspended(wait)` (`exec.rs:1686`): result absent, error absent. The
+machine's handling of a suspended step — status PENDING and the run held open — is pinned on main by
+`crates/server/src/workflow/runner/tests.rs:152` and `runner/tests.rs:778`.
+
+### PICK_RECORD
+
+`live.rs:810` dispatches to `run_pick_record` (`live.rs:620`). `pick_record_plan` (`exec.rs:1722`)
+resolves the input the same way and keeps upstream's condition order and its two failure classes:
+`!isNonEmptyString(objectName) || !Array.isArray(recordIds)` and an empty array are RETURNED error
+objects (`exec.rs:1748`, `exec.rs:1752`), which the reference retries, so the port reports them with
+`ActionOutput::system_failure` (`live.rs:623`, `live.rs:660`, `live.rs:667`); only a thrown
+`WorkflowStepExecutorException` — the wrong step type — becomes `is_user_error` (`live.rs:624`,
+matching `is_defined(actionOutput.error) && !actionOutput.isUserError` in upstream
+`workflow-executor.workspace-service.ts`). Messages are verbatim: `Pick record action received invalid
+input`, `… has no candidate records`, `… could not find any of the candidate records`, `… is missing
+its load balancing configuration`, `… failed to count related records` (`exec.rs:1689-1696`).
+
+Candidates come from `find_many` with `{ id: { in: recordIds } }` and `first: 200`
+(`live.rs:633`, `live.rs:644`, `QUERY_MAX_RECORDS`), then `order_records_by_id` (`exec.rs:1779`) sorts by
+`String(record.id)`. Strategy: `LOAD_BALANCED` counts related records with `group_by` over
+`loadBalance.objectNameSingular` grouped by `loadBalance.fieldName` → `{ id: true }` and takes the
+strict-smallest count, ties keeping the earlier ordered candidate (`live.rs:536`, `exec.rs:1786`);
+`ROUND_ROBIN` reads a Redis cursor through `round_robin_cursor` (`live.rs:593`), which is the
+reference's `cacheStorageService.incrBy(key, 1)` + `expire(key, 90 days)` under the key
+`nudge:module:workflow:pick-record:round-robin:<workspaceId>:<stepId>` (`exec.rs:1700`,
+cache key shape from `get-cache-storage-key.util.ts`), and indexes `(nextCursor − 1) % count`
+(`exec.rs:1806`); anything else draws `Math.floor(Math.random() * n)` (`live.rs:689`).
+
+### Capture legs, and which are one-sided
+
+- Reference read side, live today: `rust/parity/workflow/reference-action-contract-2026-12-03.json`
+  from `rust/parity/workflow/capture-reference-action-contract.py` (introspection only, no mutation
+  sent). `WorkflowActionType` resolves as ENUM with 23 values in server order, and the port's
+  declaration order matches it position for position (`orderEqual: true`, both lists empty for
+  `referenceOnly` / `portOnly`). The same file records that no step-settings contract exists on the
+  read side: `WorkflowStepSettings`, `WorkflowActionSettings`, `WorkflowStep`, `WorkflowStepInput`,
+  `WaitForEventActionInput`, `PickRecordActionInput` all come back unresolved, because the reference
+  stores step input as JSON.
+- Upstream TypeScript is therefore the only source for the output shape and the failure wording of
+  both types. Files cited above; `modules/workflow/workflow-executor/workflow-actions/`
+  `wait-for-event/wait-for-event.workflow-action.ts`, `record-crud/pick-record.workflow-action.ts`,
+  `utils/compute-workflow-duration-in-ms.util.ts`.
+- Execution is ONE-SIDED. Creating or running a workflow writes to the read-only reference
+  (`http://127.0.0.1:3001`), so no reference-side run was captured and no parity claim below rests on
+  one. What exists is port-side execution over our own instance:
+  `crates/server/src/workflow/actions/live.rs:821-1345` (`mod live_step_db_tests`, 10 tests, gated on
+  `NUDGE_TEST_DATABASE_URL` + `TEST_REDIS_URL`) and the pure legs in
+  `crates/server/src/workflow/actions/tests.rs:1790-2237`.
+- `String(a.id).localeCompare(String(b.id))` versus byte ordering: measured, not assumed.
+  `rust/parity/workflow/measure-locale-compare-order.mjs` and its output
+  `rust/parity/workflow/locale-compare-order-2026-12-03.json` report `uuidFixtureEqual: true`,
+  `random4000Equal: true`, `mixedEqual: false`, `firstDifferenceIndex: -1` on Node v24.18.0 /
+  `en-US`. So the byte sort is equivalent for UUID-shaped ids and DIVERGES for a candidate list
+  holding non-UUID string ids; the port has no `localeCompare` equivalent.
+
+### Open rows this lane leaves
+
+1. No `workflowStepWait` persistence exists anywhere in the port (`grep -rn "workflow_step_wait\|fn arm"`
+   over `crates/server/src` returns nothing), so an armed EVENT wait can never be resolved by a record
+   event. Upstream arms it in `workflow-executor.workspace-service.ts` through
+   `WorkflowStepWaitWorkspaceService.arm`. `WaitForEvent` stops the run correctly and resumes nothing.
+2. `delay_action_output` (`exec.rs:1152`) and `form_action_output` (`exec.rs:1158`) return
+   `success({})` together with a `wait`, so `should_process_next_steps()` advances past an armed wait
+   where the reference holds the step PENDING. `DELAY` also emits epoch-millisecond `resumeAt` where
+   upstream emits an ISO-8601 string and ignores `delayType`. Not touched by this lane.
+3. `assertActionTypeEnabled` (feature-flag / permission gating per action type, e.g.
+   `IS_AI_CHAT_INBOX_ENABLED` at `crates/server/src/workflow/actions/action_type.rs:120`) is declared
+   but has no caller in the dispatch path.
+4. `SEND_CHAT_MESSAGE` — blocked on merged code, not on effort. Upstream
+   `workflow-actions/send-chat-message/send-chat-message.workflow-action.ts:26-31` injects
+   `AgentCallerConversationService`, `WorkflowRunInboxSenderWorkspaceService`,
+   `WorkflowStepWaitWorkspaceService`, `WorkflowExecutionContextService`, and its four-way delivery
+   switch (`:115-134`) needs `DELIVERED`/`DISMISSED`/`AWAITING`/`ANSWERED` from a thread+message write
+   path with idempotency keys. The port's `crates/server/src/ai/` is `access.rs`, `credits.rs`,
+   `errors.rs`, `mod.rs`, `thread.rs` (1,889 lines); `thread.rs` exposes only
+   `chat_thread_json` / `chat_thread` (`ai/thread.rs:27`, `ai/thread.rs:69`) — a read query, no send,
+   no message insert. Missing: the conversation send, the run-sender lookup, the step-wait arming
+   (row 1), and the ANSWER wait resume. Not implemented.
+5. `CREATE_CALENDAR_EVENT` — blocked. Upstream is tool-backed
+   (`workflow-actions/create-calendar-event/create-calendar-event.workflow-action.ts:20-30`) over
+   `engine/core-modules/tool/tools/calendar-tool/create-calendar-event-tool.ts:25-29`, which injects
+   `CalendarEventComposerService`, `CreateCalendarEventService`, `I18nService`. The port has the
+   `calendarEvent` object definition (`standard_objects.rs`, `workflow/actions/settings.rs`) but no
+   composer, no create service, no i18n, and no message-participant chain; `grep -rn "composer"` over
+   `crates/server/src/workflow` and `query/runner` returns nothing. Not implemented.
+6. `AI_AGENT`, `CLASSIFY`, `McpTool` — blocked on the same missing dependency: an LLM provider and
+   agent/turn persistence, which currently exist only as uncommitted work in
+   `.worktrees/ai-runtime` (`ai/llm.rs`, `ai/turns.rs`, `ai/chat.rs`, `ai/step_loop.rs`) and are not on
+   this branch. What is already here and usable when that merges: the settings validators
+   (`workflow/actions/settings.rs:1861` mcp_tool input, `:2176` ai_agent input, `:2235` classify
+   input), the `AiException` catalogue (`ai/errors.rs:146-388`, including `agent_not_found`,
+   `agent_is_inactive`, `model_not_allowed_by_data_policy`, `api_key_not_configured`,
+   `quota_exhausted`), and the wait/resume seam (`runner/machine.rs:111`, `runner/execute.rs:193`).
+   Per type, the specific gap: `CLASSIFY` needs upstream `ai-evaluation.service.ts:25-38`
+   (`AiModelRegistryService`, `NativeEvaluationRunner`, `AiBillingService`,
+   `WorkspaceAiDataPolicyService`) to produce `{ result: { answers, modelId } }`; `MCP_TOOL` needs a
+   JSON-RPC `tools/call` client plus a `flatMcpServerMaps` cache that does not exist on this worktree
+   (nudge is an MCP *server* here, `routes/discovery/mcp.rs`); `AI_AGENT` needs the persona resolve,
+   the conversation open, the step log write and `AgentRunnerService.start` before it can return
+   `{ wait: { type: 'CALLBACK' } }`. Nothing was implemented for these three, deliberately, so this
+   lane does not race `feature/ai-runtime`.
+7. `CODE` and `LOGIC_FUNCTION` stay in the fall-through list by instruction — they need a JS engine
+   and a sandbox decision upstream delegates to an out-of-process runner.

@@ -10,10 +10,10 @@ use super::error::WorkflowStepExecutorErrorCode;
 use super::exec::{
     compute_workflow_duration_in_ms, is_wait_event_name, iso_from_epoch_ms, least_loaded_index,
     order_records_by_id, pick_record_plan, record_id_text, round_robin_index,
-    wait_for_event_action_output, DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE,
-    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, PICK_INVALID_INPUT_MESSAGE,
-    PICK_NO_CANDIDATES_MESSAGE, PICK_NOT_A_PICK_ACTION, PickRecordPlan, ROUND_ROBIN_STRATEGY,
-    WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION, WAIT_UNRESOLVED_RECORD_MESSAGE,
+    wait_for_event_action_output, PickRecordPlan, DURATION_NON_NEGATIVE_MESSAGE,
+    DURATION_ONE_YEAR_MESSAGE, INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, PICK_INVALID_INPUT_MESSAGE,
+    PICK_NOT_A_PICK_ACTION, PICK_NO_CANDIDATES_MESSAGE, ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES,
+    WAIT_NOT_A_WAIT_ACTION, WAIT_UNRESOLVED_RECORD_MESSAGE,
 };
 use super::settings::*;
 
@@ -1843,7 +1843,10 @@ fn a_wait_step_arms_the_event_for_the_record_its_variable_resolves_to() {
             "updatedFields": ["stage"]
         }))
     );
-    assert_eq!(output.result, None, "arming a wait hands the step no result");
+    assert_eq!(
+        output.result, None,
+        "arming a wait hands the step no result"
+    );
     assert_eq!(output.error, None);
 }
 
@@ -1890,7 +1893,10 @@ fn a_wait_step_writes_its_wait_keys_in_the_reference_order() {
 fn a_wait_step_without_options_arms_only_its_event() {
     let wait = wait_output(json!({ "eventName": "company.created" }), &json!({}));
 
-    assert_eq!(wait, json!({ "type": "EVENT", "eventName": "company.created" }));
+    assert_eq!(
+        wait,
+        json!({ "type": "EVENT", "eventName": "company.created" })
+    );
     assert_eq!(
         wait_keys(&wait),
         vec![String::from("type"), String::from("eventName")]
@@ -1995,7 +2001,10 @@ fn the_wait_event_name_predicate_matches_the_reference_pattern() {
 
 #[test]
 fn the_duration_helper_adds_the_reference_units() {
-    assert_eq!(compute_workflow_duration_in_ms(&json!({})).expect("zero"), 0.0);
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({})).expect("zero"),
+        0.0
+    );
     assert_eq!(
         compute_workflow_duration_in_ms(&json!({ "days": 1, "hours": "2", "minutes": "" }))
             .expect("milliseconds"),
@@ -2040,8 +2049,8 @@ fn the_duration_helper_refuses_parts_the_reference_refuses() {
         json!({ "days": 100000000 }),
         json!({ "seconds": 31_536_000_001.0 }),
     ] {
-        let error = compute_workflow_duration_in_ms(&duration)
-            .expect_err("the duration should refuse");
+        let error =
+            compute_workflow_duration_in_ms(&duration).expect_err("the duration should refuse");
 
         assert!(
             error.message == DURATION_NON_NEGATIVE_MESSAGE
@@ -2055,7 +2064,10 @@ fn the_duration_helper_refuses_parts_the_reference_refuses() {
 #[test]
 fn the_iso_helper_prints_the_reference_millisecond_utc_form() {
     assert_eq!(iso_from_epoch_ms(WAIT_NOW_MS), "2026-10-04T10:00:00.000Z");
-    assert_eq!(iso_from_epoch_ms(WAIT_NOW_MS + 1), "2026-10-04T10:00:00.001Z");
+    assert_eq!(
+        iso_from_epoch_ms(WAIT_NOW_MS + 1),
+        "2026-10-04T10:00:00.001Z"
+    );
     assert_eq!(iso_from_epoch_ms(i64::MAX), INVALID_JS_DATE);
 }
 
@@ -2123,7 +2135,10 @@ fn a_pick_step_resolves_its_candidates_from_a_variable() {
 
 #[test]
 fn a_pick_step_refuses_input_it_cannot_run() {
-    assert_eq!(pick_refusal(json!({ "recordIds": ["a"] })), PICK_INVALID_INPUT_MESSAGE);
+    assert_eq!(
+        pick_refusal(json!({ "recordIds": ["a"] })),
+        PICK_INVALID_INPUT_MESSAGE
+    );
     assert_eq!(
         pick_refusal(json!({ "objectName": "", "recordIds": ["a"] })),
         PICK_INVALID_INPUT_MESSAGE
@@ -2166,10 +2181,7 @@ fn a_pick_step_orders_candidates_by_record_id() {
         json!({ "id": "0b8d3f1e-1a2b-4c3d-9e8f-000000000001" }),
         json!({ "id": "11111111-1111-4111-8111-111111111111" }),
     ]);
-    let ids = ordered
-        .iter()
-        .map(record_id_text)
-        .collect::<Vec<String>>();
+    let ids = ordered.iter().map(record_id_text).collect::<Vec<String>>();
 
     assert_eq!(
         ids,
@@ -2202,10 +2214,7 @@ fn the_least_loaded_candidate_wins_only_on_a_strict_smaller_count() {
         1,
         "a candidate with no group counts as zero related records"
     );
-    assert_eq!(
-        least_loaded_index(&["a".into(), "b".into()], &counts),
-        1
-    );
+    assert_eq!(least_loaded_index(&["a".into(), "b".into()], &counts), 1);
     assert_eq!(
         least_loaded_index(
             &["b".into(), "c".into()],

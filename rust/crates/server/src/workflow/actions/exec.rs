@@ -1595,9 +1595,7 @@ pub fn iso_from_epoch_ms(epoch_ms: i64) -> String {
     }
 }
 
-pub fn compute_workflow_duration_in_ms(
-    duration: &Value,
-) -> Result<f64, WorkflowStepExecutorError> {
+pub fn compute_workflow_duration_in_ms(duration: &Value) -> Result<f64, WorkflowStepExecutorError> {
     let parts = DURATION_PART_KEYS.map(|key| js_number_or_zero(duration.get(key)));
 
     if parts.iter().any(|part| !part.is_finite() || *part < 0.0) {
