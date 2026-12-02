@@ -1,0 +1,1234 @@
+{
+ "plane": "metadata",
+ "reference": "http://127.0.0.1:3001/metadata",
+ "referenceHost": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "readOnly": true,
+ "probes": {
+  "mutation-root-inside-query": {
+   "request": "query { createOneObject { id } }",
+   "note": "the port answers this; the reference declares createOneObject under Mutation only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "query-root-inside-mutation": {
+   "request": "mutation { getView { id } }",
+   "note": "the port answers this; the reference declares getView under Query only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "subscription-root-inside-query": {
+   "request": "query { onEventSubscription { eventStreamId } }",
+   "note": "the port answers this; the reference declares onEventSubscription under Subscription only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onEventSubscription\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "subscription-root-inside-mutation": {
+   "request": "mutation { exportRecords { id } }",
+   "note": "the port answers this; the reference declares exportRecords under Subscription only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"exportRecords\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "query-root-inside-subscription": {
+   "request": "subscription { getView { id } }",
+   "note": "the reference declares getView under Query only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "mutation-root-inside-subscription": {
+   "request": "subscription { createOneObject { id } }",
+   "note": "the reference declares createOneObject under Mutation only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-query-root-under-query": {
+   "request": "query { getView { id } }",
+   "note": "right kind, read-only root",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"getView\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-mutation-root-under-mutation": {
+   "request": "mutation { createOneObject { id } }",
+   "note": "right kind; the required data argument is omitted so validation rejects it before any write",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-subscription-root-under-subscription": {
+   "request": "subscription { onEventSubscription { eventStreamId } }",
+   "note": "right kind, no eventStreamId argument so it stops before the stream opens",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"onEventSubscription\" argument \"eventStreamId\" of type \"String!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-event-logs-live": {
+   "request": "subscription { eventLogsLive { __typename } }",
+   "note": "the reference declares this subscription root, the port registers it as a stub only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"eventLogsLive\" argument \"table\" of type \"EventLogTable!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-logic-function-logs": {
+   "request": "subscription { logicFunctionLogs { __typename } }",
+   "note": "same class as eventLogsLive",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"logicFunctionLogs\" argument \"input\" of type \"LogicFunctionLogsInput!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-on-agent-chat-event": {
+   "request": "subscription { onAgentChatEvent { __typename } }",
+   "note": "same class as eventLogsLive",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Entity performing the request does not have permission",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "path": [
+       "onAgentChatEvent"
+      ],
+      "extensions": {
+       "userFriendlyMessage": {
+        "id": "Sl1ElS",
+        "message": "User does not have permission."
+       },
+       "subCode": "PERMISSION_DENIED",
+       "code": "FORBIDDEN"
+      }
+     }
+    ]
+   }
+  },
+  "control-subscription-name-as-query-typename": {
+   "request": "query { __typename }",
+   "note": "baseline: a root that exists under every kind answers normally",
+   "httpStatus": 200,
+   "response": {
+    "data": {
+     "__typename": "Query"
+    }
+   }
+  },
+  "unknown-name-under-query": {
+   "request": "query { definitlyNotARootField { id } }",
+   "note": "baseline wording for a name the reference never declares",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"definitlyNotARootField\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "event-logs-live-inside-query": {
+   "request": "query { eventLogsLive { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Query\". Did you mean \"eventLogs\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "event-logs-live-inside-mutation": {
+   "request": "mutation { eventLogsLive { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "logic-function-logs-inside-query": {
+   "request": "query { logicFunctionLogs { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"logicFunctionLogs\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "logic-function-logs-inside-mutation": {
+   "request": "mutation { logicFunctionLogs { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"logicFunctionLogs\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-agent-chat-event-inside-query": {
+   "request": "query { onAgentChatEvent { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onAgentChatEvent\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-agent-chat-event-inside-mutation": {
+   "request": "mutation { onAgentChatEvent { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onAgentChatEvent\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "export-records-inside-query": {
+   "request": "query { exportRecords { id } }",
+   "note": "exportRecords is a Subscription root on the reference",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"exportRecords\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-event-subscription-inside-mutation": {
+   "request": "mutation { onEventSubscription { eventStreamId } }",
+   "note": "completes the wrong-kind pair for onEventSubscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onEventSubscription\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "object-root-inside-subscription": {
+   "request": "subscription { object { id } }",
+   "note": "a second Query root requested under Subscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"object\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "getPage-layout-inside-subscription": {
+   "request": "subscription { getPageLayout { id } }",
+   "note": "a page-layout Query root requested under Subscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getPageLayout\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-unknown-argument": {
+   "request": "mutation { getView(id: \"00000000-0000-0000-0000-000000000000\") { id } }",
+   "note": "two validation problems in one document: does the reference report only the placement or the placement plus the argument?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-missing-required-argument": {
+   "request": "query { createOneObject(input: {}) { id } }",
+   "note": "placement error alongside a required-argument error",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-unknown-field-in-selection": {
+   "request": "mutation { getView { definitlyNotAField } }",
+   "note": "placement error alongside an unknown sub-field error",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "unexpected-body-parameter": {
+   "request": "body {\"query\":\"query { __typename }\",\"note\":\"...\"}",
+   "note": "recorded incidentally: the reference validates the request body before the document",
+   "httpStatus": 400,
+   "response": {
+    "errors": [
+     {
+      "message": "Unexpected parameter \"note\" in the request body.",
+      "extensions": {
+       "code": "BAD_REQUEST"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-event-logs-live-under-query": {
+   "request": "query { eventLogsLive { __typename } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Query\". Did you mean \"eventLogs\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-tie-create-page-layout-tab-under-query": {
+   "request": "query { createPageLayoutTab { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createPageLayoutTab\" on type \"Query\". Did you mean \"getPageLayoutTab\", \"getPageLayoutTabs\", \"getPageLayout\", or \"getPageLayouts\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-tie-create-view-field-group-under-query": {
+   "request": "query { createViewFieldGroup { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createViewFieldGroup\" on type \"Query\". Did you mean \"getViewFieldGroup\", \"getViewFieldGroups\", \"getViewFilterGroup\", \"getViewField\", or \"getViewFields\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-tie-claim-registration-ownership-under-query": {
+   "request": "query { claimApplicationRegistrationOwnership { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"claimApplicationRegistrationOwnership\" on type \"Query\". Did you mean \"findApplicationRegistrationMonitoring\", \"findApplicationRegistrationStats\", \"findApplicationRegistrationByClientId\", \"findApplicationRegistrationVariables\", or \"applicationRegistrationTarballUrl\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-many-create-command-menu-item-under-query": {
+   "request": "query { createCommandMenuItem { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createCommandMenuItem\" on type \"Query\". Did you mean \"commandMenuItem\" or \"commandMenuItems\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "referenceRootKinds": {
+  "Query": {
+   "applicationSdkClientChecksums": "SdkClientChecksums",
+   "isApplicationStopped": "Boolean!",
+   "getPageLayoutWidgets": "[]!",
+   "getPageLayoutWidget": "PageLayoutWidget!",
+   "getPageLayoutTabs": "[]!",
+   "getPageLayoutTab": "PageLayoutTab!",
+   "getPageLayouts": "[]!",
+   "getPageLayout": "PageLayout",
+   "getViews": "[]!",
+   "getView": "View",
+   "getViewFields": "[]!",
+   "getViewField": "ViewField",
+   "getViewFieldGroups": "[]!",
+   "getViewFieldGroup": "ViewFieldGroup",
+   "recordSharing": "RecordSharingDTO!",
+   "apiKeys": "[]!",
+   "getApiKeyRoles": "[]!",
+   "apiKey": "ApiKey",
+   "currentUserApplicationAuthorizations": "[]!",
+   "workspaceApplicationAuthorizations": "[]!",
+   "workspaceApplicationConnectedMemberCounts": "[]!",
+   "currentUserSessions": "[]!",
+   "enterprisePortalSession": "String",
+   "enterpriseCheckoutSession": "String",
+   "enterpriseSubscriptionStatus": "EnterpriseSubscriptionStatusDTO",
+   "getUsageAnalytics": "UsageAnalytics!",
+   "billingPortalSession": "BillingSession!",
+   "billingPartnerCode": "BillingPartnerCode!",
+   "billingPlans": "[]!",
+   "listPlans": "[]!",
+   "getResourceCreditUsage": "[]!",
+   "usageLimits": "[]!",
+   "usageQuotasWithConsumption": "[]!",
+   "usageQuotaDefinitions": "UsageQuotaDefinitions!",
+   "usageQuotaScopeConsumption": "UsageQuotaScopeConsumption",
+   "getViewFilterGroups": "[]!",
+   "getViewFilterGroup": "ViewFilterGroup",
+   "getViewFilters": "[]!",
+   "getViewFilter": "ViewFilter",
+   "getInviteSuggestions": "[]!",
+   "applicationConnectionProviders": "[]!",
+   "findWorkspaceInvitations": "[]!",
+   "gettingStartedProgress": "GettingStartedProgress!",
+   "findManyMarketplaceApps": "[]!",
+   "findMarketplaceAppDetail": "MarketplaceAppDetail!",
+   "publicMarketplaceApps": "[]!",
+   "publicMarketplaceAppDetail": "MarketplaceAppDetail!",
+   "findApplicationRegistrationByUniversalIdentifier": "ApplicationRegistration",
+   "findManyApplicationRegistrations": "[]!",
+   "findOneApplicationRegistration": "ApplicationRegistration!",
+   "findApplicationRegistrationStats": "ApplicationRegistrationStats!",
+   "findApplicationRegistrationVariables": "[]!",
+   "applicationRegistrationTarballUrl": "String",
+   "findClaimableApplicationRegistration": "ClaimableApplicationRegistration",
+   "githubClaimAuthorizationUrl": "String!",
+   "myConnectedAccounts": "[]!",
+   "applicationConnectedAccounts": "[]!",
+   "getApprovedAccessDomains": "[]!",
+   "frontComponents": "[]!",
+   "frontComponent": "FrontComponent",
+   "myUserApplicationVariables": "[]!",
+   "navigationMenuItems": "[]!",
+   "navigationMenuItem": "NavigationMenuItem",
+   "findManyAgents": "[]!",
+   "findOneAgent": "Agent!",
+   "getToolIndex": "[]!",
+   "getToolInputSchema": "JSON",
+   "previewMessageCampaignAudience": "CampaignAudiencePreviewDTO!",
+   "previewMessageCampaignSend": "PreviewMessageCampaignSendOutputDTO!",
+   "messageSuppressions": "MessageSuppressionList!",
+   "unsubscribeTopics": "[]!",
+   "myMessageChannels": "[]!",
+   "appMessageChannels": "[]!",
+   "appMessageFolders": "[]!",
+   "getEmailingDomains": "[]!",
+   "validationRules": "[]!",
+   "validationRulesReadingField": "[]!",
+   "fields": "FieldConnection!",
+   "field": "Field!",
+   "getViewGroups": "[]!",
+   "getViewGroup": "ViewGroup",
+   "objects": "ObjectConnection!",
+   "object": "Object!",
+   "objectRecordCounts": "[]!",
+   "mostlyEmptyFieldMetadataIds": "[]!",
+   "getRoles": "[]!",
+   "getRole": "Role!",
+   "accessGroupPropagationProgress": "AccessGroupPropagationProgress!",
+   "webhooks": "[]!",
+   "webhook": "Webhook",
+   "getViewSorts": "[]!",
+   "getViewSort": "ViewSort",
+   "skills": "[]!",
+   "skill": "Skill",
+   "findOneLogicFunction": "LogicFunction!",
+   "findManyLogicFunctions": "[]!",
+   "getAvailablePackages": "JSON!",
+   "getLogicFunctionSourceCode": "String",
+   "commandMenuItems": "[]!",
+   "commandMenuItem": "CommandMenuItem",
+   "myMessageFolders": "[]!",
+   "myCalendarChannels": "[]!",
+   "calendarChannels": "[]!",
+   "mcpServers": "[]!",
+   "mcpServer": "McpServer",
+   "getPermissionFlags": "[]!",
+   "minimalMetadata": "MinimalMetadata!",
+   "myApplicationPreferences": "[]!",
+   "appKeyValue": "AppKeyValue",
+   "getJobs": "[]!",
+   "appConnections": "[]!",
+   "appConnection": "AppConnection!",
+   "findWorkspaceAiStats": "WorkspaceAiStats!",
+   "aiChatUsage": "AiChatUsage",
+   "aiChatUserCreditsUsage": "AiChatUserCreditsUsage",
+   "chatThread": "AgentChatThread!",
+   "getAiSystemPromptPreview": "AiSystemPromptPreview!",
+   "chatMessages": "[]!",
+   "chatStreamCatchupChunks": "ChatStreamCatchupChunks!",
+   "agentChatChannelThreadIds": "AgentChatChannelThreadIds!",
+   "agentChatChannelSummaries": "[]!",
+   "agentChatChannels": "[]!",
+   "agentChatChannelRoles": "[]!",
+   "agentChatOpenThreadsSummary": "AgentChatOpenThreadsSummary!",
+   "agentRuns": "[]!",
+   "agentRunSummaries": "[]!",
+   "agentRunInsights": "AgentRunInsights!",
+   "relatedRecordPaths": "[]!",
+   "timelineActivityTypes": "[]!",
+   "metadataTranslations": "[]!",
+   "recordPermissions": "[]!",
+   "checkUserExists": "CheckUserExist!",
+   "checkWorkspaceInviteHashIsValid": "WorkspaceInviteHashValid!",
+   "findWorkspaceFromInviteHash": "WorkspaceFromInviteHash!",
+   "checkWorkspaceSubdomainAvailability": "SubdomainAvailabilityDTO!",
+   "getWorkspaceCreationDefaults": "WorkspaceCreationDefaultsDTO!",
+   "validatePasswordResetToken": "ValidatePasswordResetToken!",
+   "findApplicationRegistrationByClientId": "PublicApplicationRegistration",
+   "twoFactorAuthenticationBackupCodeStatus": "TwoFactorAuthenticationBackupCodeStatus!",
+   "twoFactorAuthenticationRecoveryStatus": "TwoFactorAuthenticationRecoveryStatus!",
+   "currentUser": "User!",
+   "currentWorkspace": "Workspace!",
+   "getPublicWorkspaceDataByDomain": "PublicWorkspaceData!",
+   "getPublicWorkspaceDataById": "PublicWorkspaceDataSummary!",
+   "findUpgradeApplicationJobStatus": "JobStatus",
+   "findManyApplications": "[]!",
+   "findOneApplication": "Application!",
+   "findInstallApplicationJobStatus": "JobStatus",
+   "findUninstallApplicationJobStatus": "JobStatus",
+   "getSSOIdentityProviders": "[]!",
+   "eventLogs": "EventLogQueryResult!",
+   "getConnectedImapSmtpCaldavAccount": "ConnectedImapSmtpCaldavAccount!",
+   "getAutoCompleteAddress": "[]!",
+   "getAddressDetails": "PlaceDetailsResult!",
+   "gettingStartedWorkflowPreviews": "[]!",
+   "findManyPublicDomains": "[]!",
+   "exportApplication": "ApplicationExport!",
+   "applicationCoreGraphqlSchema": "String!",
+   "findApplicationRegistrationMonitoring": "ApplicationMonitoring!",
+   "pieChartData": "PieChartData!",
+   "lineChartData": "LineChartData!",
+   "barChartData": "BarChartData!",
+   "callRecordingIdForCalendarEvent": "UUID"
+  },
+  "Mutation": {
+   "addQueryToEventStream": "Boolean!",
+   "removeQueryFromEventStream": "Boolean!",
+   "createPageLayoutWidget": "PageLayoutWidget!",
+   "updatePageLayoutWidget": "PageLayoutWidget!",
+   "destroyPageLayoutWidget": "Boolean!",
+   "createPageLayoutTab": "PageLayoutTab!",
+   "updatePageLayoutTab": "PageLayoutTab!",
+   "destroyPageLayoutTab": "Boolean!",
+   "createPageLayout": "PageLayout!",
+   "updatePageLayout": "PageLayout!",
+   "destroyPageLayout": "Boolean!",
+   "updatePageLayoutWithTabsAndWidgets": "PageLayout!",
+   "resetPageLayoutToDefault": "PageLayout!",
+   "resetPageLayoutWidgetToDefault": "PageLayoutWidget!",
+   "resetPageLayoutTabToDefault": "PageLayoutTab!",
+   "createView": "View!",
+   "updateView": "View!",
+   "deleteView": "Boolean!",
+   "destroyView": "Boolean!",
+   "upsertViewWidget": "View!",
+   "updateViewField": "ViewField!",
+   "createViewField": "ViewField!",
+   "createManyViewFields": "[]!",
+   "deleteViewField": "ViewField!",
+   "destroyViewField": "ViewField!",
+   "updateViewFieldGroup": "ViewFieldGroup!",
+   "createViewFieldGroup": "ViewFieldGroup!",
+   "createManyViewFieldGroups": "[]!",
+   "deleteViewFieldGroup": "ViewFieldGroup!",
+   "destroyViewFieldGroup": "ViewFieldGroup!",
+   "upsertFieldsWidget": "View!",
+   "setRecordPrivate": "RecordSharingDTO!",
+   "setRecordShare": "RecordSharingDTO!",
+   "removeRecordShare": "RecordSharingDTO!",
+   "createApiKey": "ApiKey!",
+   "updateApiKey": "ApiKey",
+   "revokeApiKey": "ApiKey",
+   "assignRoleToApiKey": "Boolean!",
+   "revokeApplicationAuthorization": "Boolean!",
+   "revokeWorkspaceApplicationAuthorization": "Boolean!",
+   "revokeUserSession": "Boolean!",
+   "revokeAllOtherUserSessions": "Int!",
+   "refreshEnterpriseValidityToken": "Boolean!",
+   "releaseEnterpriseServerBinding": "EnterpriseLicenseInfoDTO!",
+   "setEnterpriseKey": "EnterpriseLicenseInfoDTO!",
+   "setBillingPartnerCode": "BillingPartnerCode!",
+   "checkoutSession": "BillingSession!",
+   "createSubscriptionPaymentIntent": "BillingPaymentIntent!",
+   "createBillingPaymentMethodSetupIntent": "BillingPaymentIntent!",
+   "switchSubscriptionInterval": "BillingUpdate!",
+   "switchBillingPlan": "BillingUpdate!",
+   "cancelSwitchBillingPlan": "BillingUpdate!",
+   "cancelSwitchBillingInterval": "BillingUpdate!",
+   "setResourceCreditSubscriptionPrice": "BillingUpdate!",
+   "updateUserCreditsFallback": "BillingCustomer!",
+   "endSubscriptionTrialPeriod": "BillingEndTrialPeriod!",
+   "cancelSwitchResourceCreditPrice": "BillingUpdate!",
+   "createUsageLimit": "UsageLimit!",
+   "updateUsageLimit": "UsageLimit!",
+   "deleteUsageLimit": "Boolean!",
+   "createViewFilterGroup": "ViewFilterGroup!",
+   "updateViewFilterGroup": "ViewFilterGroup!",
+   "deleteViewFilterGroup": "Boolean!",
+   "destroyViewFilterGroup": "Boolean!",
+   "createViewFilter": "ViewFilter!",
+   "updateViewFilter": "ViewFilter!",
+   "deleteViewFilter": "ViewFilter!",
+   "destroyViewFilter": "ViewFilter!",
+   "createFileUpload": "FileUploadTarget!",
+   "completeFileUpload": "FileWithSignedUrl!",
+   "uploadWorkspaceLogo": "FileWithSignedUrl!",
+   "uploadWorkspaceMemberProfilePicture": "FileWithSignedUrl!",
+   "completeWorkspaceLogoUpload": "FileWithSignedUrl!",
+   "completeWorkspaceMemberProfilePictureUpload": "FileWithSignedUrl!",
+   "skipSyncEmailOnboardingStep": "OnboardingStepSuccess!",
+   "completeBookCallOnboardingStep": "OnboardingStepSuccess!",
+   "goBackToPreviousOnboardingStep": "OnboardingStepNavigation!",
+   "connectApplicationWithApiKey": "UUID!",
+   "deleteWorkspaceInvitation": "String!",
+   "resendWorkspaceInvitation": "SendInvitations!",
+   "sendInvitations": "SendInvitations!",
+   "updateGettingStarted": "GettingStartedProgress!",
+   "syncMarketplaceCatalog": "Boolean!",
+   "createApplicationRegistration": "CreateApplicationRegistration!",
+   "updateApplicationRegistration": "ApplicationRegistration!",
+   "deleteApplicationRegistration": "Boolean!",
+   "rotateApplicationRegistrationClientSecret": "RotateClientSecret!",
+   "updateApplicationRegistrationVariable": "ApplicationRegistrationVariable!",
+   "completeAppTarballUpload": "ApplicationRegistration!",
+   "uploadAppTarball": "ApplicationRegistration!",
+   "claimApplicationRegistrationOwnership": "ApplicationRegistration!",
+   "transferApplicationRegistrationOwnership": "ApplicationRegistration!",
+   "deleteConnectedAccount": "ConnectedAccountPublicDTO!",
+   "disconnectConnectedAccount": "ConnectedAccountPublicDTO!",
+   "createApprovedAccessDomain": "ApprovedAccessDomain!",
+   "deleteApprovedAccessDomain": "Boolean!",
+   "validateApprovedAccessDomain": "ApprovedAccessDomain!",
+   "generateFrontComponentApplicationTokenPair": "ApplicationTokenPair!",
+   "createFrontComponent": "FrontComponent!",
+   "updateFrontComponent": "FrontComponent!",
+   "deleteFrontComponent": "FrontComponent!",
+   "updateOneApplicationVariable": "Boolean!",
+   "updateMyUserApplicationVariable": "Boolean!",
+   "createManyNavigationMenuItems": "[]!",
+   "createNavigationMenuItem": "NavigationMenuItem!",
+   "updateManyNavigationMenuItems": "[]!",
+   "updateNavigationMenuItem": "NavigationMenuItem!",
+   "deleteManyNavigationMenuItems": "[]!",
+   "deleteNavigationMenuItem": "NavigationMenuItem!",
+   "createOneAgent": "Agent!",
+   "updateOneAgent": "Agent!",
+   "deleteOneAgent": "Agent!",
+   "runAgent": "RunAgentResult!",
+   "generate": "GenerateResult!",
+   "stopGenerate": "Boolean!",
+   "sendMessageCampaign": "SendMessageCampaignOutputDTO!",
+   "cancelMessageCampaign": "CancelMessageCampaignOutputDTO!",
+   "sendMessageCampaignTest": "SendEmailViaDomainOutput!",
+   "duplicateMessageList": "DuplicatedMessageList!",
+   "triggerAddPeopleToMessageListJob": "TriggerAddPeopleToMessageListJobResult!",
+   "createMessageSuppression": "MessageSuppression!",
+   "deleteMessageSuppression": "Boolean!",
+   "createUnsubscribeTopic": "UnsubscribeTopic!",
+   "updateUnsubscribeTopic": "UnsubscribeTopic!",
+   "deleteUnsubscribeTopic": "Boolean!",
+   "updateMessageChannel": "MessageChannel!",
+   "createEmailGroupChannel": "CreateEmailGroupChannelOutput!",
+   "updateEmailGroupChannel": "MessageChannel!",
+   "deleteEmailGroupChannel": "MessageChannel!",
+   "createAppMessageChannel": "MessageChannel!",
+   "updateAppMessageChannel": "MessageChannel!",
+   "deleteAppMessageChannel": "MessageChannel!",
+   "syncAppMessageFolders": "[]!",
+   "ingestAppMessages": "IngestAppMessagesOutput!",
+   "markAppChannelThreadAsRead": "Boolean!",
+   "sendAppChannelMessage": "SendAppChannelMessageOutput!",
+   "uploadFilesFieldFileByUniversalIdentifier": "FileWithSignedUrl!",
+   "createEmailingDomain": "EmailingDomain!",
+   "deleteEmailingDomain": "Boolean!",
+   "verifyEmailingDomain": "EmailingDomain!",
+   "createValidationRule": "ValidationRule!",
+   "updateValidationRule": "ValidationRule!",
+   "deleteValidationRule": "ValidationRule!",
+   "createOneField": "Field!",
+   "updateOneField": "Field!",
+   "deleteOneField": "Field!",
+   "createViewGroup": "ViewGroup!",
+   "createManyViewGroups": "[]!",
+   "updateViewGroup": "ViewGroup!",
+   "updateManyViewGroups": "[]!",
+   "deleteViewGroup": "ViewGroup!",
+   "destroyViewGroup": "ViewGroup!",
+   "createOneObject": "Object!",
+   "deleteOneObject": "Object!",
+   "updateOneObject": "Object!",
+   "updateManyObjects": "[]!",
+   "createOneIndex": "Index!",
+   "deleteOneIndex": "Index!",
+   "updateWorkspaceMemberRole": "WorkspaceMember!",
+   "createOneRole": "Role!",
+   "updateOneRole": "Role!",
+   "deleteOneRole": "String!",
+   "upsertObjectPermissions": "[]!",
+   "upsertPermissionFlags": "[]!",
+   "upsertFieldPermissions": "[]!",
+   "upsertRowLevelPermissionRules": "UpsertRowLevelPermissionRulesResult!",
+   "assignRoleToAgent": "Boolean!",
+   "removeRoleFromAgent": "Boolean!",
+   "createWebhook": "Webhook!",
+   "updateWebhook": "Webhook!",
+   "deleteWebhook": "Webhook!",
+   "createViewSort": "ViewSort!",
+   "updateViewSort": "ViewSort!",
+   "deleteViewSort": "Boolean!",
+   "destroyViewSort": "Boolean!",
+   "createSkill": "Skill!",
+   "updateSkill": "Skill!",
+   "deleteSkill": "Skill!",
+   "activateSkill": "Skill!",
+   "deactivateSkill": "Skill!",
+   "deleteOneLogicFunction": "LogicFunction!",
+   "createOneLogicFunction": "LogicFunction!",
+   "executeOneLogicFunction": "LogicFunctionExecutionResult!",
+   "updateOneLogicFunction": "Boolean!",
+   "createCommandMenuItem": "CommandMenuItem!",
+   "updateCommandMenuItem": "CommandMenuItem!",
+   "resetCommandMenuItem": "CommandMenuItem!",
+   "deleteCommandMenuItem": "CommandMenuItem!",
+   "updateMessageFolder": "MessageFolder!",
+   "updateMessageFolders": "[]!",
+   "updateCalendarChannel": "CalendarChannel!",
+   "createMcpServer": "McpServer!",
+   "updateMcpServer": "McpServer!",
+   "syncMcpServerTools": "McpServer!",
+   "deleteMcpServer": "McpServer!",
+   "runMyApplicationHealthCheck": "ApplicationHealthCheckResult",
+   "runApplicationHealthCheck": "ApplicationHealthCheckResult",
+   "setAppKeyValue": "AppKeyValue!",
+   "deleteAppKeyValue": "Boolean!",
+   "enqueueJob": "EnqueueJobResult!",
+   "enqueueJobs": "EnqueueJobsResult!",
+   "reportAppConnectionAuthFailure": "Boolean!",
+   "openDirectMessage": "UUID!",
+   "createChatThread": "AgentChatThread!",
+   "sendChatMessage": "SendChatMessageResult!",
+   "retryChatMessage": "SendChatMessageResult!",
+   "stopAgentChatStream": "Boolean!",
+   "deleteQueuedChatMessage": "Boolean!",
+   "createAgentChatChannel": "AgentChatChannel!",
+   "updateAgentChatChannel": "AgentChatChannel!",
+   "deleteAgentChatChannel": "Boolean!",
+   "moveAgentChatThreadToChannel": "Boolean!",
+   "markAgentChatThreadAsDoneInChannel": "Boolean!",
+   "snoozeAgentChatThreadInChannel": "Boolean!",
+   "reopenAgentChatThreadInChannel": "Boolean!",
+   "updateAgentChatThreadInboxState": "[]!",
+   "assignAgentChatThread": "Boolean!",
+   "addAgentChatMessageReaction": "[]!",
+   "removeAgentChatMessageReaction": "[]!",
+   "startWorkspaceSetupChat": "StartWorkspaceSetupChatResult!",
+   "sendInboxMessage": "SendInboxMessageResult!",
+   "archiveInboxThread": "Boolean!",
+   "attachRecordToInboxThread": "Boolean!",
+   "detachRecordFromInboxThread": "Boolean!",
+   "upsertWebPushSubscription": "Boolean!",
+   "updateFocusedTab": "Boolean!",
+   "updateInboxNotificationSettings": "UserWorkspace!",
+   "createRelatedRecordPath": "RelatedRecordPath!",
+   "deleteRelatedRecordPath": "RelatedRecordPath!",
+   "updateTimelineActivityType": "TimelineActivityType!",
+   "resetTimelineActivityType": "TimelineActivityType!",
+   "getAuthorizationUrlForSSO": "GetAuthorizationUrlForSSO!",
+   "getLoginTokenFromCredentials": "LoginToken!",
+   "signIn": "AvailableWorkspacesAndAccessTokens!",
+   "verifyEmailAndGetLoginToken": "VerifyEmailAndGetLoginToken!",
+   "verifyEmailAndGetWorkspaceAgnosticToken": "AvailableWorkspacesAndAccessTokens!",
+   "getAuthTokensFromOTP": "AuthTokens!",
+   "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": "TwoFactorAuthenticationRecoveryCodeRedemption!",
+   "signUp": "AvailableWorkspacesAndAccessTokens!",
+   "signUpInWorkspace": "SignUp!",
+   "signUpInNewWorkspace": "SignUp!",
+   "uploadNewWorkspaceLogo": "FileWithSignedUrl!",
+   "createNewWorkspaceLogoUpload": "FileUploadTarget!",
+   "completeNewWorkspaceLogoUpload": "FileWithSignedUrl!",
+   "generateTransientToken": "TransientToken!",
+   "getAuthTokensFromLoginToken": "AuthTokens!",
+   "getAuthTokensFromSSOExchangeToken": "AuthTokens!",
+   "authorizeApp": "AuthorizeApp!",
+   "renewToken": "AuthTokens!",
+   "signOut": "Boolean!",
+   "generateApiKeyToken": "ApiKeyToken!",
+   "generatePlaygroundToken": "AuthToken!",
+   "emailPasswordResetLink": "EmailPasswordResetLink!",
+   "updatePasswordViaResetToken": "InvalidatePassword!",
+   "initiateOTPProvisioning": "InitiateTwoFactorAuthenticationProvisioning!",
+   "initiateOTPProvisioningForAuthenticatedUser": "InitiateTwoFactorAuthenticationProvisioning!",
+   "deleteTwoFactorAuthenticationMethod": "DeleteTwoFactorAuthenticationMethod!",
+   "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": "VerifyTwoFactorAuthenticationMethod!",
+   "generateTwoFactorAuthenticationBackupCodes": "TwoFactorAuthenticationBackupCodes!",
+   "generateTwoFactorAuthenticationRecoveryCode": "TwoFactorAuthenticationRecoveryCode!",
+   "revokeTwoFactorAuthenticationRecoveryCode": "Boolean!",
+   "deleteUser": "User!",
+   "deleteUserFromWorkspace": "UserWorkspace!",
+   "updateWorkspaceMemberSettings": "Boolean!",
+   "updateUserEmail": "Boolean!",
+   "resendEmailVerificationToken": "ResendEmailVerificationToken!",
+   "activateWorkspace": "Workspace!",
+   "updateWorkspace": "Workspace!",
+   "updateWorkspaceAllowedEmbeddingOrigins": "Workspace!",
+   "updateWorkspaceIframeMediaPermissions": "Workspace!",
+   "deleteCurrentWorkspace": "Workspace!",
+   "checkCustomDomainValidRecords": "DomainValidRecords",
+   "resetAiChatAssistantProfile": "AiChatAssistantProfile!",
+   "enrichWorkspaceCompany": "WorkspaceCompanyEnrichmentResult!",
+   "triggerUpgradeApplication": "TriggerUpgradeApplicationResult!",
+   "grantApplicationCapabilities": "ApplicationCapabilityGrant!",
+   "approveApplicationIframeMediaPermissions": "Application!",
+   "installMarketplaceApp": "Boolean!",
+   "installApplication": "Application!",
+   "triggerInstallApplication": "TriggerInstallApplicationResult!",
+   "triggerUninstallApplication": "TriggerUninstallApplicationResult!",
+   "triggerInstallApplicationJob": "TriggerInstallApplicationJobResult!",
+   "triggerUninstallApplicationJob": "TriggerUninstallApplicationJobResult!",
+   "updateApplication": "Application!",
+   "uninstallApplication": "Boolean!",
+   "createOIDCIdentityProvider": "SetupSso!",
+   "createSAMLIdentityProvider": "SetupSso!",
+   "deleteSSOIdentityProvider": "DeleteSso!",
+   "editSSOIdentityProvider": "EditSso!",
+   "createObjectEvent": "Analytics!",
+   "trackAnalytics": "Analytics!",
+   "impersonate": "Impersonate!",
+   "stopImpersonation": "StopImpersonation!",
+   "saveImapSmtpCaldavAccount": "ImapSmtpCaldavConnectionSuccess!",
+   "updateLabPublicFeatureFlag": "FeatureFlag!",
+   "prepareGettingStartedWorkflow": "GettingStartedWorkflow!",
+   "createPublicDomain": "PublicDomain!",
+   "deletePublicDomain": "Boolean!",
+   "checkPublicDomainValidRecords": "DomainValidRecords",
+   "createDevelopmentApplication": "DevelopmentApplication!",
+   "syncApplication": "WorkspaceMigration!",
+   "uploadApplicationFile": "File!",
+   "createApplicationFileUploads": "CreateApplicationFileUploadsResult!",
+   "completeApplicationFileUploads": "CompleteApplicationFileUploadsResult!",
+   "renewApplicationToken": "ApplicationTokenPair!",
+   "sendEmail": "SendEmailOutput!",
+   "duplicateDashboard": "DuplicatedDashboard!",
+   "createCalendarEvent": "CreateCalendarEventOutput!",
+   "startChannelSync": "ChannelSyncSuccess!"
+  },
+  "Subscription": {
+   "onEventSubscription": "EventSubscription",
+   "logicFunctionLogs": "LogicFunctionLogs!",
+   "onAgentChatEvent": "AgentChatEvent!",
+   "eventLogsLive": "EventLogRecord",
+   "exportRecords": "RecordExport!"
+  }
+ },
+ "referenceSubscriptionRootArgs": {
+  "onEventSubscription": {
+   "argOrder": [
+    "eventStreamId"
+   ],
+   "args": {
+    "eventStreamId": "String!"
+   },
+   "returns": "EventSubscription"
+  },
+  "logicFunctionLogs": {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": "LogicFunctionLogsInput!"
+   },
+   "returns": "LogicFunctionLogs!"
+  },
+  "onAgentChatEvent": {
+   "argOrder": [
+    "threadId",
+    "agentUniversalIdentifier",
+    "threadKey",
+    "runId"
+   ],
+   "args": {
+    "threadId": "UUID",
+    "agentUniversalIdentifier": "UUID",
+    "threadKey": "String",
+    "runId": "UUID"
+   },
+   "returns": "AgentChatEvent!"
+  },
+  "eventLogsLive": {
+   "argOrder": [
+    "table",
+    "fieldFilters"
+   ],
+   "args": {
+    "table": "EventLogTable!",
+    "fieldFilters": "[EventLogFieldFilterInput!]"
+   },
+   "returns": "[EventLogRecord!]"
+  },
+  "exportRecords": {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": "CreateRecordExportInput!"
+   },
+   "returns": "RecordExport!"
+  }
+ },
+ "namesDeclaredUnderSeveralKinds": [],
+ "note": "referenceRootKinds keeps the introspection (schema) order of each root type; the reference serves /metadata introspection to a request carrying a valid access token and refuses it only when the request has no credential."
+}

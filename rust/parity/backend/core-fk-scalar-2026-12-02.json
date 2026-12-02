@@ -1,0 +1,2618 @@
+{
+ "caseCount": 73,
+ "cases": [
+  "AgentChatThread.assigneeId",
+  "AgentChatThread.workspaceMemberId",
+  "AgentChatThreadParticipant.threadId",
+  "AgentChatThreadParticipant.workspaceMemberId",
+  "AgentChatThreadTarget.targetCompanyId",
+  "AgentChatThreadTarget.targetOpportunityId",
+  "AgentChatThreadTarget.targetPersonId",
+  "AgentChatThreadTarget.threadId",
+  "AgentMessage.senderWorkspaceMemberId",
+  "AgentMessage.threadId",
+  "AgentMessage.turnId",
+  "AgentMessagePart.messageId",
+  "AgentMessageReaction.messageId",
+  "AgentMessageReaction.workspaceMemberId",
+  "AgentTurn.threadId",
+  "Attachment.targetAgentChatThreadId",
+  "Attachment.targetCompanyId",
+  "Attachment.targetDashboardId",
+  "Attachment.targetMessageId",
+  "Attachment.targetNoteId",
+  "Attachment.targetOpportunityId",
+  "Attachment.targetPersonId",
+  "Attachment.targetTaskId",
+  "Blocklist.workspaceMemberId",
+  "CalendarChannelEventAssociation.calendarEventId",
+  "CalendarEventParticipant.calendarEventId",
+  "CalendarEventParticipant.personId",
+  "CalendarEventParticipant.workspaceMemberId",
+  "CalendarEventTarget.calendarEventId",
+  "CalendarEventTarget.targetCompanyId",
+  "CalendarEventTarget.targetOpportunityId",
+  "CalendarEventTarget.targetPersonId",
+  "CallRecording.calendarEventId",
+  "Company.accountOwnerId",
+  "Message.messageCampaignId",
+  "Message.messageThreadId",
+  "MessageCampaign.listId",
+  "MessageChannelMessageAssociation.messageId",
+  "MessageChannelMessageAssociation.messageThreadId",
+  "MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId",
+  "MessageListMember.listId",
+  "MessageListMember.personId",
+  "MessageParticipant.messageCampaignId",
+  "MessageParticipant.messageId",
+  "MessageParticipant.personId",
+  "MessageParticipant.workspaceMemberId",
+  "MessageThreadTarget.messageThreadId",
+  "MessageThreadTarget.targetCompanyId",
+  "MessageThreadTarget.targetOpportunityId",
+  "MessageThreadTarget.targetPersonId",
+  "NoteTarget.noteId",
+  "NoteTarget.targetCompanyId",
+  "NoteTarget.targetOpportunityId",
+  "NoteTarget.targetPersonId",
+  "Opportunity.companyId",
+  "Opportunity.ownerId",
+  "Opportunity.pointOfContactId",
+  "Person.companyId",
+  "Task.assigneeId",
+  "TaskTarget.targetCompanyId",
+  "TaskTarget.targetOpportunityId",
+  "TaskTarget.targetPersonId",
+  "TaskTarget.taskId",
+  "TimelineActivity.targetCompanyId",
+  "TimelineActivity.targetDashboardId",
+  "TimelineActivity.targetMessageCampaignId",
+  "TimelineActivity.targetMessageListId",
+  "TimelineActivity.targetNoteId",
+  "TimelineActivity.targetOpportunityId",
+  "TimelineActivity.targetPersonId",
+  "TimelineActivity.targetTaskId",
+  "TimelineActivity.targetWorkflowRunId",
+  "TimelineActivity.workspaceMemberId"
+ ],
+ "fixtureCaseCount": 5,
+ "fixtureCases": [
+  "AgentChatThreadTarget.targetProbeId",
+  "Attachment.targetProbeId",
+  "NoteTarget.targetProbeId",
+  "TaskTarget.targetProbeId",
+  "TimelineActivity.targetProbeId"
+ ],
+ "ledger": "rust/parity/backend/api-surface-diff-2026-12-02.json",
+ "liveRows": {
+  "port": {
+   "companyOwner": {
+    "body": {
+     "data": {
+      "companies": {
+       "edges": [
+        {
+         "node": {
+          "accountOwnerId": null,
+          "id": "c071696c-102d-416e-8983-5b5bed694acc",
+          "name": "Initech"
+         }
+        },
+        {
+         "node": {
+          "accountOwnerId": null,
+          "id": "feec5bf5-a6cf-441c-acad-8d84d2c18f71",
+          "name": "Acme Corp"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ companies(first:3){ edges { node { id name accountOwnerId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"companies\":{\"edges\":[{\"node\":{\"id\":\"c071696c-102d-416e-8983-5b5bed694acc\",\"name\":\"Initech\",\"accountOwnerId\":null}},{\"node\":{\"id\":\"feec5bf5-a6cf-441c-acad-8d84d2c18f71\",\"name\":\"Acme Corp\",\"accountOwnerId\":null}}]}}}"
+   },
+   "messageThreadTarget": {
+    "body": {
+     "data": {
+      "messageThreadTargets": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ messageThreadTargets(first:3){ edges { node { id messageThreadId targetCompanyId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"messageThreadTargets\":{\"edges\":[]}}}"
+   },
+   "noteTarget": {
+    "body": {
+     "data": {
+      "noteTargets": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ noteTargets(first:3){ edges { node { id noteId targetCompanyId targetPersonId note { id } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"noteTargets\":{\"edges\":[]}}}"
+   },
+   "opportunity": {
+    "body": {
+     "data": {
+      "opportunities": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ opportunities(first:3){ edges { node { id companyId ownerId pointOfContactId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"opportunities\":{\"edges\":[]}}}"
+   },
+   "personRelationOnly": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:2){ edges { node { id name company { id name } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"name\":null,\"company\":null}}]}}}"
+   },
+   "personScalarFirst": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "companyId": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:2){ edges { node { id companyId company { id } name } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"companyId\":null,\"company\":null,\"name\":null}}]}}}"
+   },
+   "personWithCompany": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "companyId": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "jobTitle": "",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:2){ edges { node { id name companyId jobTitle company { id name } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"name\":null,\"companyId\":null,\"jobTitle\":\"\",\"company\":null}}]}}}"
+   },
+   "personWithoutCompany": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "companyId": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:60, filter:{companyId:{is:NULL}}){ edges { node { id name companyId company { id name } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"name\":null,\"companyId\":null,\"company\":null}}]}}}"
+   },
+   "taskTarget": {
+    "body": {
+     "data": {
+      "taskTargets": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ taskTargets(first:3){ edges { node { id taskId targetCompanyId targetPersonId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"taskTargets\":{\"edges\":[]}}}"
+   },
+   "timelineActivityTargets": {
+    "body": {
+     "data": {
+      "timelineActivities": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ timelineActivities(first:5){ edges { node { id targetCompanyId targetNoteId targetPersonId workspaceMemberId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"timelineActivities\":{\"edges\":[]}}}"
+   }
+  },
+  "reference": {
+   "companyOwner": {
+    "body": {
+     "data": {
+      "companies": {
+       "edges": [
+        {
+         "node": {
+          "accountOwnerId": null,
+          "id": "5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",
+          "name": "Initech"
+         }
+        },
+        {
+         "node": {
+          "accountOwnerId": null,
+          "id": "f9f99349-5a48-4c52-8482-b64b8a501b0a",
+          "name": "Acme Corp"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ companies(first:3){ edges { node { id name accountOwnerId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"companies\":{\"edges\":[{\"node\":{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"name\":\"Initech\",\"accountOwnerId\":null}},{\"node\":{\"id\":\"f9f99349-5a48-4c52-8482-b64b8a501b0a\",\"name\":\"Acme Corp\",\"accountOwnerId\":null}}]}}}"
+   },
+   "messageThreadTarget": {
+    "body": {
+     "data": {
+      "messageThreadTargets": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ messageThreadTargets(first:3){ edges { node { id messageThreadId targetCompanyId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"messageThreadTargets\":{\"edges\":[]}}}"
+   },
+   "noteTarget": {
+    "body": {
+     "data": {
+      "noteTargets": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ noteTargets(first:3){ edges { node { id noteId targetCompanyId targetPersonId note { id } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"noteTargets\":{\"edges\":[]}}}"
+   },
+   "opportunity": {
+    "body": {
+     "data": {
+      "opportunities": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ opportunities(first:3){ edges { node { id companyId ownerId pointOfContactId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"opportunities\":{\"edges\":[]}}}"
+   },
+   "personRelationOnly": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:2){ edges { node { id name company { id name } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"name\":null,\"company\":null}}]}}}"
+   },
+   "personScalarFirst": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "companyId": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:2){ edges { node { id companyId company { id } name } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"companyId\":null,\"company\":null,\"name\":null}}]}}}"
+   },
+   "personWithCompany": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "companyId": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "jobTitle": "",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:2){ edges { node { id name companyId jobTitle company { id name } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"name\":null,\"companyId\":null,\"jobTitle\":\"\",\"company\":null}}]}}}"
+   },
+   "personWithoutCompany": {
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "company": null,
+          "companyId": null,
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "name": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "document": "{ people(first:60, filter:{companyId:{is:NULL}}){ edges { node { id name companyId company { id name } } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"name\":null,\"companyId\":null,\"company\":null}}]}}}"
+   },
+   "taskTarget": {
+    "body": {
+     "data": {
+      "taskTargets": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ taskTargets(first:3){ edges { node { id taskId targetCompanyId targetPersonId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"taskTargets\":{\"edges\":[]}}}"
+   },
+   "timelineActivityTargets": {
+    "body": {
+     "data": {
+      "timelineActivities": {
+       "edges": []
+      }
+     }
+    },
+    "document": "{ timelineActivities(first:5){ edges { node { id targetCompanyId targetNoteId targetPersonId workspaceMemberId } } } }",
+    "httpStatus": 200,
+    "rawBody": "{\"data\":{\"timelineActivities\":{\"edges\":[]}}}"
+   }
+  }
+ },
+ "measuredAt": "2026-12-02",
+ "nullability": {
+  "both": 73,
+  "extraOnPort": [],
+  "missingOnPort": [
+   "AgentChatThreadTarget.targetProbeId",
+   "Attachment.targetProbeId",
+   "NoteTarget.targetProbeId",
+   "TaskTarget.targetProbeId",
+   "TimelineActivity.targetProbeId"
+  ],
+  "typeMismatch": []
+ },
+ "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "rowCompare": {
+  "companyOwner": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "companies": {
+      "edges": [
+       {
+        "node": {
+         "accountOwnerId": "NoneType",
+         "id": "str",
+         "name": "str"
+        }
+       },
+       {
+        "node": {
+         "accountOwnerId": "NoneType",
+         "id": "str",
+         "name": "str"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "companies": {
+      "edges": [
+       {
+        "node": {
+         "accountOwnerId": "NoneType",
+         "id": "str",
+         "name": "str"
+        }
+       },
+       {
+        "node": {
+         "accountOwnerId": "NoneType",
+         "id": "str",
+         "name": "str"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "messageThreadTarget": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "messageThreadTargets": {
+      "edges": []
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "messageThreadTargets": {
+      "edges": []
+     }
+    }
+   }
+  },
+  "noteTarget": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "noteTargets": {
+      "edges": []
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "noteTargets": {
+      "edges": []
+     }
+    }
+   }
+  },
+  "opportunity": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "opportunities": {
+      "edges": []
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "opportunities": {
+      "edges": []
+     }
+    }
+   }
+  },
+  "personRelationOnly": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "id": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "id": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "personScalarFirst": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "companyId": "NoneType",
+         "id": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "companyId": "NoneType",
+         "id": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "personWithCompany": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "companyId": "NoneType",
+         "id": "str",
+         "jobTitle": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "companyId": "NoneType",
+         "id": "str",
+         "jobTitle": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "personWithoutCompany": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "companyId": "NoneType",
+         "id": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "company": "NoneType",
+         "companyId": "NoneType",
+         "id": "str",
+         "name": "NoneType"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "taskTarget": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "taskTargets": {
+      "edges": []
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "taskTargets": {
+      "edges": []
+     }
+    }
+   }
+  },
+  "timelineActivityTargets": {
+   "identicalAfterIdStripping": true,
+   "portShape": {
+    "data": {
+     "timelineActivities": {
+      "edges": []
+     }
+    }
+   },
+   "referenceShape": {
+    "data": {
+     "timelineActivities": {
+      "edges": []
+     }
+    }
+   }
+  }
+ },
+ "surfaces": {
+  "port": {
+   "cases": {
+    "AgentChatThread.assigneeId": {
+     "declared": true,
+     "relationField": "assignee",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentChatThread.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentChatThreadParticipant.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID!"
+    },
+    "AgentChatThreadParticipant.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID!"
+    },
+    "AgentChatThreadTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.targetProbeId": {
+     "declared": false,
+     "relationField": "targetProbe",
+     "relationFieldType": null,
+     "type": null
+    },
+    "AgentChatThreadTarget.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID!"
+    },
+    "AgentMessage.senderWorkspaceMemberId": {
+     "declared": true,
+     "relationField": "senderWorkspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentMessage.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID!"
+    },
+    "AgentMessage.turnId": {
+     "declared": true,
+     "relationField": "turn",
+     "relationFieldType": "AgentTurn",
+     "type": "ID"
+    },
+    "AgentMessagePart.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "AgentMessage",
+     "type": "ID!"
+    },
+    "AgentMessageReaction.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "AgentMessage",
+     "type": "ID!"
+    },
+    "AgentMessageReaction.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentTurn.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID"
+    },
+    "Attachment.targetAgentChatThreadId": {
+     "declared": true,
+     "relationField": "targetAgentChatThread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID"
+    },
+    "Attachment.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "Attachment.targetDashboardId": {
+     "declared": true,
+     "relationField": "targetDashboard",
+     "relationFieldType": "Dashboard",
+     "type": "ID"
+    },
+    "Attachment.targetMessageId": {
+     "declared": true,
+     "relationField": "targetMessage",
+     "relationFieldType": "Message",
+     "type": "ID"
+    },
+    "Attachment.targetNoteId": {
+     "declared": true,
+     "relationField": "targetNote",
+     "relationFieldType": "Note",
+     "type": "ID"
+    },
+    "Attachment.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "Attachment.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "Attachment.targetProbeId": {
+     "declared": false,
+     "relationField": "targetProbe",
+     "relationFieldType": null,
+     "type": null
+    },
+    "Attachment.targetTaskId": {
+     "declared": true,
+     "relationField": "targetTask",
+     "relationFieldType": "Task",
+     "type": "ID"
+    },
+    "Blocklist.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "CalendarChannelEventAssociation.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID!"
+    },
+    "CalendarEventParticipant.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID!"
+    },
+    "CalendarEventParticipant.personId": {
+     "declared": true,
+     "relationField": "person",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "CalendarEventParticipant.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "CalendarEventTarget.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID!"
+    },
+    "CalendarEventTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "CalendarEventTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "CalendarEventTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "CallRecording.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID"
+    },
+    "Company.accountOwnerId": {
+     "declared": true,
+     "relationField": "accountOwner",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "Message.messageCampaignId": {
+     "declared": true,
+     "relationField": "messageCampaign",
+     "relationFieldType": "MessageCampaign",
+     "type": "ID"
+    },
+    "Message.messageThreadId": {
+     "declared": true,
+     "relationField": "messageThread",
+     "relationFieldType": "MessageThread",
+     "type": "ID"
+    },
+    "MessageCampaign.listId": {
+     "declared": true,
+     "relationField": "list",
+     "relationFieldType": "MessageList",
+     "type": "ID"
+    },
+    "MessageChannelMessageAssociation.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "Message",
+     "type": "ID"
+    },
+    "MessageChannelMessageAssociation.messageThreadId": {
+     "declared": true,
+     "relationField": "messageThread",
+     "relationFieldType": "MessageThread",
+     "type": "ID"
+    },
+    "MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId": {
+     "declared": true,
+     "relationField": "messageChannelMessageAssociation",
+     "relationFieldType": "MessageChannelMessageAssociation",
+     "type": "ID!"
+    },
+    "MessageListMember.listId": {
+     "declared": true,
+     "relationField": "list",
+     "relationFieldType": "MessageList",
+     "type": "ID!"
+    },
+    "MessageListMember.personId": {
+     "declared": true,
+     "relationField": "person",
+     "relationFieldType": "Person",
+     "type": "ID!"
+    },
+    "MessageParticipant.messageCampaignId": {
+     "declared": true,
+     "relationField": "messageCampaign",
+     "relationFieldType": "MessageCampaign",
+     "type": "ID"
+    },
+    "MessageParticipant.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "Message",
+     "type": "ID!"
+    },
+    "MessageParticipant.personId": {
+     "declared": true,
+     "relationField": "person",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "MessageParticipant.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "MessageThreadTarget.messageThreadId": {
+     "declared": true,
+     "relationField": "messageThread",
+     "relationFieldType": "MessageThread",
+     "type": "ID!"
+    },
+    "MessageThreadTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "MessageThreadTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "MessageThreadTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "NoteTarget.noteId": {
+     "declared": true,
+     "relationField": "note",
+     "relationFieldType": "Note",
+     "type": "ID"
+    },
+    "NoteTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "NoteTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "NoteTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "NoteTarget.targetProbeId": {
+     "declared": false,
+     "relationField": "targetProbe",
+     "relationFieldType": null,
+     "type": null
+    },
+    "Opportunity.companyId": {
+     "declared": true,
+     "relationField": "company",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "Opportunity.ownerId": {
+     "declared": true,
+     "relationField": "owner",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "Opportunity.pointOfContactId": {
+     "declared": true,
+     "relationField": "pointOfContact",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "Person.companyId": {
+     "declared": true,
+     "relationField": "company",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "Task.assigneeId": {
+     "declared": true,
+     "relationField": "assignee",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "TaskTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "TaskTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "TaskTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "TaskTarget.targetProbeId": {
+     "declared": false,
+     "relationField": "targetProbe",
+     "relationFieldType": null,
+     "type": null
+    },
+    "TaskTarget.taskId": {
+     "declared": true,
+     "relationField": "task",
+     "relationFieldType": "Task",
+     "type": "ID"
+    },
+    "TimelineActivity.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "TimelineActivity.targetDashboardId": {
+     "declared": true,
+     "relationField": "targetDashboard",
+     "relationFieldType": "Dashboard",
+     "type": "ID"
+    },
+    "TimelineActivity.targetMessageCampaignId": {
+     "declared": true,
+     "relationField": "targetMessageCampaign",
+     "relationFieldType": "MessageCampaign",
+     "type": "ID"
+    },
+    "TimelineActivity.targetMessageListId": {
+     "declared": true,
+     "relationField": "targetMessageList",
+     "relationFieldType": "MessageList",
+     "type": "ID"
+    },
+    "TimelineActivity.targetNoteId": {
+     "declared": true,
+     "relationField": "targetNote",
+     "relationFieldType": "Note",
+     "type": "ID"
+    },
+    "TimelineActivity.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "TimelineActivity.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "TimelineActivity.targetProbeId": {
+     "declared": false,
+     "relationField": "targetProbe",
+     "relationFieldType": null,
+     "type": null
+    },
+    "TimelineActivity.targetTaskId": {
+     "declared": true,
+     "relationField": "targetTask",
+     "relationFieldType": "Task",
+     "type": "ID"
+    },
+    "TimelineActivity.targetWorkflowRunId": {
+     "declared": true,
+     "relationField": "targetWorkflowRun",
+     "relationFieldType": "WorkflowRun",
+     "type": "ID"
+    },
+    "TimelineActivity.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    }
+   },
+   "samples": {
+    "AgentChatThreadParticipant": {
+     "requested": {
+      "id": "UUID!",
+      "threadId": "ID!",
+      "workspaceMemberId": "ID!"
+     },
+     "scalarSiblings": {
+      "threadId": "ID!",
+      "workspaceMemberId": "ID!"
+     }
+    },
+    "Attachment": {
+     "requested": {
+      "id": "UUID!",
+      "targetAgentChatThreadId": "ID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID"
+     },
+     "scalarSiblings": {
+      "targetAgentChatThreadId": "ID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetTaskId": "ID"
+     }
+    },
+    "Company": {
+     "requested": {
+      "accountOwnerId": "ID",
+      "actors": null,
+      "createdBy": "Actor!",
+      "id": "UUID!",
+      "name": "String"
+     },
+     "scalarSiblings": {
+      "accountOwnerId": "ID"
+     }
+    },
+    "MessageChannelMessageAssociation": {
+     "requested": {
+      "id": "UUID!",
+      "messageId": "ID",
+      "messageThreadId": "ID"
+     },
+     "scalarSiblings": {
+      "messageChannelId": "UUID",
+      "messageExternalId": "String",
+      "messageId": "ID",
+      "messageThreadExternalId": "String",
+      "messageThreadId": "ID"
+     }
+    },
+    "MessageThreadTarget": {
+     "requested": {
+      "id": "UUID!",
+      "messageThreadId": "ID!",
+      "targetCompanyId": "ID",
+      "targetPersonId": "ID"
+     },
+     "scalarSiblings": {
+      "messageThreadId": "ID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     }
+    },
+    "NoteTarget": {
+     "requested": {
+      "id": "UUID!",
+      "noteId": "ID",
+      "targetCompanyId": "ID",
+      "targetPersonId": "ID"
+     },
+     "scalarSiblings": {
+      "noteId": "ID",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     }
+    },
+    "Opportunity": {
+     "requested": {
+      "companyId": "ID",
+      "id": "UUID!",
+      "ownerId": "ID",
+      "pointOfContactId": "ID"
+     },
+     "scalarSiblings": {
+      "companyId": "ID",
+      "ownerId": "ID",
+      "pointOfContactId": "ID"
+     }
+    },
+    "Person": {
+     "requested": {
+      "companyId": "ID",
+      "createdBy": "Actor!",
+      "id": "UUID!",
+      "jobTitle": "String",
+      "name": "FullName",
+      "updatedBy": "Actor!"
+     },
+     "scalarSiblings": {
+      "companyId": "ID"
+     }
+    },
+    "TaskTarget": {
+     "requested": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetPersonId": "ID",
+      "taskId": "ID"
+     },
+     "scalarSiblings": {
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "taskId": "ID"
+     }
+    },
+    "TimelineActivity": {
+     "requested": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetNoteId": "ID",
+      "workspaceMemberId": "ID"
+     },
+     "scalarSiblings": {
+      "linkedObjectMetadataId": "UUID",
+      "linkedRecordId": "UUID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageCampaignId": "ID",
+      "targetMessageListId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetTaskId": "ID",
+      "targetWorkflowRunId": "ID",
+      "timelineActivityTypeId": "UUID",
+      "workspaceMemberId": "ID"
+     }
+    }
+   },
+   "types": {
+    "AgentChatThread": {
+     "fieldCount": 36,
+     "httpStatus": 200,
+     "idScalars": {
+      "activeStreamId": "String",
+      "assigneeId": "ID",
+      "channelId": "UUID",
+      "directMessageFirstWorkspaceMemberId": "UUID",
+      "directMessageSecondWorkspaceMemberId": "UUID",
+      "id": "UUID!",
+      "lastMessageSenderWorkspaceMemberId": "UUID",
+      "pendingQuestionMessageId": "UUID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "AgentChatThreadParticipant": {
+     "fieldCount": 14,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "threadId": "ID!",
+      "workspaceMemberId": "ID!"
+     },
+     "introspectionErrors": null
+    },
+    "AgentChatThreadTarget": {
+     "fieldCount": 13,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "threadId": "ID!"
+     },
+     "introspectionErrors": null
+    },
+    "AgentMessage": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "agentId": "UUID",
+      "id": "UUID!",
+      "senderApplicationId": "UUID",
+      "senderWorkspaceMemberId": "ID",
+      "threadId": "ID!",
+      "turnId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "AgentMessagePart": {
+     "fieldCount": 28,
+     "httpStatus": 200,
+     "idScalars": {
+      "fileId": "UUID",
+      "id": "UUID!",
+      "messageId": "ID!",
+      "sourceDocumentSourceId": "String",
+      "sourceUrlSourceId": "String",
+      "toolCallId": "String"
+     },
+     "introspectionErrors": null
+    },
+    "AgentMessageReaction": {
+     "fieldCount": 10,
+     "httpStatus": 200,
+     "idScalars": {
+      "agentId": "UUID",
+      "id": "UUID!",
+      "messageId": "ID!",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "AgentTurn": {
+     "fieldCount": 20,
+     "httpStatus": 200,
+     "idScalars": {
+      "agentId": "UUID",
+      "id": "UUID!",
+      "modelId": "String",
+      "threadId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Attachment": {
+     "fieldCount": 29,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "targetAgentChatThreadId": "ID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetTaskId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Blocklist": {
+     "fieldCount": 12,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "CalendarChannelEventAssociation": {
+     "fieldCount": 13,
+     "httpStatus": 200,
+     "idScalars": {
+      "calendarChannelId": "UUID",
+      "calendarEventId": "ID!",
+      "eventExternalId": "String",
+      "id": "UUID!",
+      "recurringEventExternalId": "String"
+     },
+     "introspectionErrors": null
+    },
+    "CalendarEventParticipant": {
+     "fieldCount": 18,
+     "httpStatus": 200,
+     "idScalars": {
+      "calendarEventId": "ID!",
+      "id": "UUID!",
+      "personId": "ID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "CalendarEventTarget": {
+     "fieldCount": 19,
+     "httpStatus": 200,
+     "idScalars": {
+      "calendarEventId": "ID!",
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "CallRecording": {
+     "fieldCount": 22,
+     "httpStatus": 200,
+     "idScalars": {
+      "applicationId": "UUID",
+      "calendarEventId": "ID",
+      "externalBotId": "String",
+      "externalRecordingId": "String",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "Company": {
+     "fieldCount": 24,
+     "httpStatus": 200,
+     "idScalars": {
+      "accountOwnerId": "ID",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "Message": {
+     "fieldCount": 20,
+     "httpStatus": 200,
+     "idScalars": {
+      "headerMessageId": "String",
+      "id": "UUID!",
+      "messageCampaignId": "ID",
+      "messageThreadId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageCampaign": {
+     "fieldCount": 31,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "listId": "ID",
+      "unsubscribeTopicId": "UUID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageChannelMessageAssociation": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageChannelId": "UUID",
+      "messageExternalId": "String",
+      "messageId": "ID",
+      "messageThreadExternalId": "String",
+      "messageThreadId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageChannelMessageAssociationMessageFolder": {
+     "fieldCount": 11,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageChannelMessageAssociationId": "ID!",
+      "messageFolderId": "UUID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageListMember": {
+     "fieldCount": 12,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "listId": "ID!",
+      "personId": "ID!"
+     },
+     "introspectionErrors": null
+    },
+    "MessageParticipant": {
+     "fieldCount": 19,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageCampaignId": "ID",
+      "messageId": "ID!",
+      "personId": "ID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageThreadTarget": {
+     "fieldCount": 19,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageThreadId": "ID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "NoteTarget": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "noteId": "ID",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Opportunity": {
+     "fieldCount": 25,
+     "httpStatus": 200,
+     "idScalars": {
+      "companyId": "ID",
+      "id": "UUID!",
+      "ownerId": "ID",
+      "pointOfContactId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Person": {
+     "fieldCount": 28,
+     "httpStatus": 200,
+     "idScalars": {
+      "companyId": "ID",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "Task": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "assigneeId": "ID",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "TaskTarget": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "taskId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "TimelineActivity": {
+     "fieldCount": 36,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "linkedObjectMetadataId": "UUID",
+      "linkedRecordId": "UUID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageCampaignId": "ID",
+      "targetMessageListId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetTaskId": "ID",
+      "targetWorkflowRunId": "ID",
+      "timelineActivityTypeId": "UUID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    }
+   },
+   "url": "http://127.0.0.1:3100"
+  },
+  "reference": {
+   "cases": {
+    "AgentChatThread.assigneeId": {
+     "declared": true,
+     "relationField": "assignee",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentChatThread.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentChatThreadParticipant.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID!"
+    },
+    "AgentChatThreadParticipant.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID!"
+    },
+    "AgentChatThreadTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.targetProbeId": {
+     "declared": true,
+     "relationField": "targetProbe",
+     "relationFieldType": "Probe",
+     "type": "ID"
+    },
+    "AgentChatThreadTarget.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID!"
+    },
+    "AgentMessage.senderWorkspaceMemberId": {
+     "declared": true,
+     "relationField": "senderWorkspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentMessage.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID!"
+    },
+    "AgentMessage.turnId": {
+     "declared": true,
+     "relationField": "turn",
+     "relationFieldType": "AgentTurn",
+     "type": "ID"
+    },
+    "AgentMessagePart.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "AgentMessage",
+     "type": "ID!"
+    },
+    "AgentMessageReaction.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "AgentMessage",
+     "type": "ID!"
+    },
+    "AgentMessageReaction.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "AgentTurn.threadId": {
+     "declared": true,
+     "relationField": "thread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID"
+    },
+    "Attachment.targetAgentChatThreadId": {
+     "declared": true,
+     "relationField": "targetAgentChatThread",
+     "relationFieldType": "AgentChatThread",
+     "type": "ID"
+    },
+    "Attachment.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "Attachment.targetDashboardId": {
+     "declared": true,
+     "relationField": "targetDashboard",
+     "relationFieldType": "Dashboard",
+     "type": "ID"
+    },
+    "Attachment.targetMessageId": {
+     "declared": true,
+     "relationField": "targetMessage",
+     "relationFieldType": "Message",
+     "type": "ID"
+    },
+    "Attachment.targetNoteId": {
+     "declared": true,
+     "relationField": "targetNote",
+     "relationFieldType": "Note",
+     "type": "ID"
+    },
+    "Attachment.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "Attachment.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "Attachment.targetProbeId": {
+     "declared": true,
+     "relationField": "targetProbe",
+     "relationFieldType": "Probe",
+     "type": "ID"
+    },
+    "Attachment.targetTaskId": {
+     "declared": true,
+     "relationField": "targetTask",
+     "relationFieldType": "Task",
+     "type": "ID"
+    },
+    "Blocklist.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "CalendarChannelEventAssociation.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID!"
+    },
+    "CalendarEventParticipant.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID!"
+    },
+    "CalendarEventParticipant.personId": {
+     "declared": true,
+     "relationField": "person",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "CalendarEventParticipant.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "CalendarEventTarget.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID!"
+    },
+    "CalendarEventTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "CalendarEventTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "CalendarEventTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "CallRecording.calendarEventId": {
+     "declared": true,
+     "relationField": "calendarEvent",
+     "relationFieldType": "CalendarEvent",
+     "type": "ID"
+    },
+    "Company.accountOwnerId": {
+     "declared": true,
+     "relationField": "accountOwner",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "Message.messageCampaignId": {
+     "declared": true,
+     "relationField": "messageCampaign",
+     "relationFieldType": "MessageCampaign",
+     "type": "ID"
+    },
+    "Message.messageThreadId": {
+     "declared": true,
+     "relationField": "messageThread",
+     "relationFieldType": "MessageThread",
+     "type": "ID"
+    },
+    "MessageCampaign.listId": {
+     "declared": true,
+     "relationField": "list",
+     "relationFieldType": "MessageList",
+     "type": "ID"
+    },
+    "MessageChannelMessageAssociation.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "Message",
+     "type": "ID"
+    },
+    "MessageChannelMessageAssociation.messageThreadId": {
+     "declared": true,
+     "relationField": "messageThread",
+     "relationFieldType": "MessageThread",
+     "type": "ID"
+    },
+    "MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId": {
+     "declared": true,
+     "relationField": "messageChannelMessageAssociation",
+     "relationFieldType": "MessageChannelMessageAssociation",
+     "type": "ID!"
+    },
+    "MessageListMember.listId": {
+     "declared": true,
+     "relationField": "list",
+     "relationFieldType": "MessageList",
+     "type": "ID!"
+    },
+    "MessageListMember.personId": {
+     "declared": true,
+     "relationField": "person",
+     "relationFieldType": "Person",
+     "type": "ID!"
+    },
+    "MessageParticipant.messageCampaignId": {
+     "declared": true,
+     "relationField": "messageCampaign",
+     "relationFieldType": "MessageCampaign",
+     "type": "ID"
+    },
+    "MessageParticipant.messageId": {
+     "declared": true,
+     "relationField": "message",
+     "relationFieldType": "Message",
+     "type": "ID!"
+    },
+    "MessageParticipant.personId": {
+     "declared": true,
+     "relationField": "person",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "MessageParticipant.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "MessageThreadTarget.messageThreadId": {
+     "declared": true,
+     "relationField": "messageThread",
+     "relationFieldType": "MessageThread",
+     "type": "ID!"
+    },
+    "MessageThreadTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "MessageThreadTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "MessageThreadTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "NoteTarget.noteId": {
+     "declared": true,
+     "relationField": "note",
+     "relationFieldType": "Note",
+     "type": "ID"
+    },
+    "NoteTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "NoteTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "NoteTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "NoteTarget.targetProbeId": {
+     "declared": true,
+     "relationField": "targetProbe",
+     "relationFieldType": "Probe",
+     "type": "ID"
+    },
+    "Opportunity.companyId": {
+     "declared": true,
+     "relationField": "company",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "Opportunity.ownerId": {
+     "declared": true,
+     "relationField": "owner",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "Opportunity.pointOfContactId": {
+     "declared": true,
+     "relationField": "pointOfContact",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "Person.companyId": {
+     "declared": true,
+     "relationField": "company",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "Task.assigneeId": {
+     "declared": true,
+     "relationField": "assignee",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    },
+    "TaskTarget.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "TaskTarget.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "TaskTarget.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "TaskTarget.targetProbeId": {
+     "declared": true,
+     "relationField": "targetProbe",
+     "relationFieldType": "Probe",
+     "type": "ID"
+    },
+    "TaskTarget.taskId": {
+     "declared": true,
+     "relationField": "task",
+     "relationFieldType": "Task",
+     "type": "ID"
+    },
+    "TimelineActivity.targetCompanyId": {
+     "declared": true,
+     "relationField": "targetCompany",
+     "relationFieldType": "Company",
+     "type": "ID"
+    },
+    "TimelineActivity.targetDashboardId": {
+     "declared": true,
+     "relationField": "targetDashboard",
+     "relationFieldType": "Dashboard",
+     "type": "ID"
+    },
+    "TimelineActivity.targetMessageCampaignId": {
+     "declared": true,
+     "relationField": "targetMessageCampaign",
+     "relationFieldType": "MessageCampaign",
+     "type": "ID"
+    },
+    "TimelineActivity.targetMessageListId": {
+     "declared": true,
+     "relationField": "targetMessageList",
+     "relationFieldType": "MessageList",
+     "type": "ID"
+    },
+    "TimelineActivity.targetNoteId": {
+     "declared": true,
+     "relationField": "targetNote",
+     "relationFieldType": "Note",
+     "type": "ID"
+    },
+    "TimelineActivity.targetOpportunityId": {
+     "declared": true,
+     "relationField": "targetOpportunity",
+     "relationFieldType": "Opportunity",
+     "type": "ID"
+    },
+    "TimelineActivity.targetPersonId": {
+     "declared": true,
+     "relationField": "targetPerson",
+     "relationFieldType": "Person",
+     "type": "ID"
+    },
+    "TimelineActivity.targetProbeId": {
+     "declared": true,
+     "relationField": "targetProbe",
+     "relationFieldType": "Probe",
+     "type": "ID"
+    },
+    "TimelineActivity.targetTaskId": {
+     "declared": true,
+     "relationField": "targetTask",
+     "relationFieldType": "Task",
+     "type": "ID"
+    },
+    "TimelineActivity.targetWorkflowRunId": {
+     "declared": true,
+     "relationField": "targetWorkflowRun",
+     "relationFieldType": "WorkflowRun",
+     "type": "ID"
+    },
+    "TimelineActivity.workspaceMemberId": {
+     "declared": true,
+     "relationField": "workspaceMember",
+     "relationFieldType": "WorkspaceMember",
+     "type": "ID"
+    }
+   },
+   "samples": {
+    "AgentChatThreadParticipant": {
+     "requested": {
+      "id": "UUID!",
+      "threadId": "ID!",
+      "workspaceMemberId": "ID!"
+     },
+     "scalarSiblings": {
+      "threadId": "ID!",
+      "workspaceMemberId": "ID!"
+     }
+    },
+    "Attachment": {
+     "requested": {
+      "id": "UUID!",
+      "targetAgentChatThreadId": "ID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID"
+     },
+     "scalarSiblings": {
+      "targetAgentChatThreadId": "ID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "targetTaskId": "ID"
+     }
+    },
+    "Company": {
+     "requested": {
+      "accountOwnerId": "ID",
+      "actors": null,
+      "createdBy": "Actor!",
+      "id": "UUID!",
+      "name": "String"
+     },
+     "scalarSiblings": {
+      "accountOwnerId": "ID"
+     }
+    },
+    "MessageChannelMessageAssociation": {
+     "requested": {
+      "id": "UUID!",
+      "messageId": "ID",
+      "messageThreadId": "ID"
+     },
+     "scalarSiblings": {
+      "messageChannelId": "UUID",
+      "messageExternalId": "String",
+      "messageId": "ID",
+      "messageThreadExternalId": "String",
+      "messageThreadId": "ID"
+     }
+    },
+    "MessageThreadTarget": {
+     "requested": {
+      "id": "UUID!",
+      "messageThreadId": "ID!",
+      "targetCompanyId": "ID",
+      "targetPersonId": "ID"
+     },
+     "scalarSiblings": {
+      "messageThreadId": "ID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     }
+    },
+    "NoteTarget": {
+     "requested": {
+      "id": "UUID!",
+      "noteId": "ID",
+      "targetCompanyId": "ID",
+      "targetPersonId": "ID"
+     },
+     "scalarSiblings": {
+      "noteId": "ID",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID"
+     }
+    },
+    "Opportunity": {
+     "requested": {
+      "companyId": "ID",
+      "id": "UUID!",
+      "ownerId": "ID",
+      "pointOfContactId": "ID"
+     },
+     "scalarSiblings": {
+      "companyId": "ID",
+      "ownerId": "ID",
+      "pointOfContactId": "ID"
+     }
+    },
+    "Person": {
+     "requested": {
+      "companyId": "ID",
+      "createdBy": "Actor!",
+      "id": "UUID!",
+      "jobTitle": "String",
+      "name": "FullName",
+      "updatedBy": "Actor!"
+     },
+     "scalarSiblings": {
+      "companyId": "ID"
+     }
+    },
+    "TaskTarget": {
+     "requested": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetPersonId": "ID",
+      "taskId": "ID"
+     },
+     "scalarSiblings": {
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "taskId": "ID"
+     }
+    },
+    "TimelineActivity": {
+     "requested": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetNoteId": "ID",
+      "workspaceMemberId": "ID"
+     },
+     "scalarSiblings": {
+      "linkedObjectMetadataId": "UUID",
+      "linkedRecordId": "UUID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageCampaignId": "ID",
+      "targetMessageListId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "targetTaskId": "ID",
+      "targetWorkflowRunId": "ID",
+      "timelineActivityTypeId": "UUID",
+      "workspaceMemberId": "ID"
+     }
+    }
+   },
+   "types": {
+    "AgentChatThread": {
+     "fieldCount": 36,
+     "httpStatus": 200,
+     "idScalars": {
+      "activeStreamId": "String",
+      "assigneeId": "ID",
+      "channelId": "UUID",
+      "directMessageFirstWorkspaceMemberId": "UUID",
+      "directMessageSecondWorkspaceMemberId": "UUID",
+      "id": "UUID!",
+      "lastMessageSenderWorkspaceMemberId": "UUID",
+      "pendingQuestionMessageId": "UUID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "AgentChatThreadParticipant": {
+     "fieldCount": 14,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "threadId": "ID!",
+      "workspaceMemberId": "ID!"
+     },
+     "introspectionErrors": null
+    },
+    "AgentChatThreadTarget": {
+     "fieldCount": 14,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "threadId": "ID!"
+     },
+     "introspectionErrors": null
+    },
+    "AgentMessage": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "agentId": "UUID",
+      "id": "UUID!",
+      "senderApplicationId": "UUID",
+      "senderWorkspaceMemberId": "ID",
+      "threadId": "ID!",
+      "turnId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "AgentMessagePart": {
+     "fieldCount": 28,
+     "httpStatus": 200,
+     "idScalars": {
+      "fileId": "UUID",
+      "id": "UUID!",
+      "messageId": "ID!",
+      "sourceDocumentSourceId": "String",
+      "sourceUrlSourceId": "String",
+      "toolCallId": "String"
+     },
+     "introspectionErrors": null
+    },
+    "AgentMessageReaction": {
+     "fieldCount": 10,
+     "httpStatus": 200,
+     "idScalars": {
+      "agentId": "UUID",
+      "id": "UUID!",
+      "messageId": "ID!",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "AgentTurn": {
+     "fieldCount": 20,
+     "httpStatus": 200,
+     "idScalars": {
+      "agentId": "UUID",
+      "id": "UUID!",
+      "modelId": "String",
+      "threadId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Attachment": {
+     "fieldCount": 30,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "targetAgentChatThreadId": "ID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "targetTaskId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Blocklist": {
+     "fieldCount": 12,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "CalendarChannelEventAssociation": {
+     "fieldCount": 13,
+     "httpStatus": 200,
+     "idScalars": {
+      "calendarChannelId": "UUID!",
+      "calendarEventId": "ID!",
+      "eventExternalId": "String",
+      "id": "UUID!",
+      "recurringEventExternalId": "String"
+     },
+     "introspectionErrors": null
+    },
+    "CalendarEventParticipant": {
+     "fieldCount": 18,
+     "httpStatus": 200,
+     "idScalars": {
+      "calendarEventId": "ID!",
+      "id": "UUID!",
+      "personId": "ID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "CalendarEventTarget": {
+     "fieldCount": 18,
+     "httpStatus": 200,
+     "idScalars": {
+      "calendarEventId": "ID!",
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "CallRecording": {
+     "fieldCount": 22,
+     "httpStatus": 200,
+     "idScalars": {
+      "applicationId": "UUID",
+      "calendarEventId": "ID",
+      "externalBotId": "String",
+      "externalRecordingId": "String",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "Company": {
+     "fieldCount": 24,
+     "httpStatus": 200,
+     "idScalars": {
+      "accountOwnerId": "ID",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "Message": {
+     "fieldCount": 20,
+     "httpStatus": 200,
+     "idScalars": {
+      "headerMessageId": "String",
+      "id": "UUID!",
+      "messageCampaignId": "ID",
+      "messageThreadId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageCampaign": {
+     "fieldCount": 31,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "listId": "ID",
+      "unsubscribeTopicId": "UUID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageChannelMessageAssociation": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageChannelId": "UUID",
+      "messageExternalId": "String",
+      "messageId": "ID",
+      "messageThreadExternalId": "String",
+      "messageThreadId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageChannelMessageAssociationMessageFolder": {
+     "fieldCount": 11,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageChannelMessageAssociationId": "ID!",
+      "messageFolderId": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "MessageListMember": {
+     "fieldCount": 12,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "listId": "ID!",
+      "personId": "ID!"
+     },
+     "introspectionErrors": null
+    },
+    "MessageParticipant": {
+     "fieldCount": 19,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageCampaignId": "ID",
+      "messageId": "ID!",
+      "personId": "ID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "MessageThreadTarget": {
+     "fieldCount": 18,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "messageThreadId": "ID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "NoteTarget": {
+     "fieldCount": 18,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "noteId": "ID",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Opportunity": {
+     "fieldCount": 25,
+     "httpStatus": 200,
+     "idScalars": {
+      "companyId": "ID",
+      "id": "UUID!",
+      "ownerId": "ID",
+      "pointOfContactId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "Person": {
+     "fieldCount": 28,
+     "httpStatus": 200,
+     "idScalars": {
+      "companyId": "ID",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "Task": {
+     "fieldCount": 17,
+     "httpStatus": 200,
+     "idScalars": {
+      "assigneeId": "ID",
+      "id": "UUID!"
+     },
+     "introspectionErrors": null
+    },
+    "TaskTarget": {
+     "fieldCount": 18,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "targetCompanyId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "taskId": "ID"
+     },
+     "introspectionErrors": null
+    },
+    "TimelineActivity": {
+     "fieldCount": 37,
+     "httpStatus": 200,
+     "idScalars": {
+      "id": "UUID!",
+      "linkedObjectMetadataId": "UUID",
+      "linkedRecordId": "UUID",
+      "targetCompanyId": "ID",
+      "targetDashboardId": "ID",
+      "targetMessageCampaignId": "ID",
+      "targetMessageListId": "ID",
+      "targetNoteId": "ID",
+      "targetOpportunityId": "ID",
+      "targetPersonId": "ID",
+      "targetProbeId": "ID",
+      "targetTaskId": "ID",
+      "targetWorkflowRunId": "ID",
+      "timelineActivityTypeId": "UUID",
+      "workspaceMemberId": "ID"
+     },
+     "introspectionErrors": null
+    }
+   },
+   "url": "http://127.0.0.1:3001"
+  }
+ }
+}

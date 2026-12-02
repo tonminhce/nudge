@@ -10,7 +10,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::error::{AuthError, AuthResult};
-use super::jwt_service::TokenType;
 use super::middleware::AuthContext;
 use super::session;
 use super::tokens::{self, AuthProvider};
@@ -57,10 +56,6 @@ return count";
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/verify-email", post(verify_email_login_token))
-        .route(
-            "/auth/verify-email/workspace-agnostic-token",
-            post(verify_email_workspace_agnostic_token),
-        )
         .route(
             "/auth/resend-email-verification-token",
             post(resend_email_verification_token),
@@ -266,6 +261,7 @@ struct AppTokenRow {
     pub workspace_id: Option<Uuid>,
     #[sqlx(rename = "expiresAt")]
     pub expires_at: DateTime<Utc>,
+    #[allow(dead_code)]
     pub value: String,
     pub r#type: String,
     pub context: Option<Value>,
@@ -593,126 +589,6 @@ async fn verify_email_login_token(
         "user": {
             "id": user_id,
             "email": user_email,
-        },
-    })))
-}
-
-async fn verify_email_workspace_agnostic_token(
-    State(state): State<AppState>,
-    Json(input): Json<VerifyEmailInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let token_row =
-        validate_email_verification_token(&state, &input.email_verification_token, &input.email)
-            .await?;
-
-    let user_email = consume_email_verification_token(&state, &token_row, &input.email).await?;
-    let user_id = token_row.user_id;
-
-    let memberships: Vec<(Uuid, Option<String>, Option<String>, bool)> = sqlx::query_as(
-        "SELECT w.id, w.\"displayName\", w.subdomain, w.\"isPasswordAuthEnabled\" \
-         FROM core.\"workspace\" w \
-         JOIN core.\"userWorkspace\" uw ON uw.\"workspaceId\" = w.id \
-         WHERE uw.\"userId\" = $1 AND uw.\"deletedAt\" IS NULL \
-         AND w.\"deletedAt\" IS NULL AND w.\"workspaceDiscoverability\" != 'HIDDEN' \
-         ORDER BY w.\"createdAt\" ASC, w.id ASC",
-    )
-    .bind(user_id)
-    .fetch_all(&state.core_pool)
-    .await?;
-
-    let mut available_workspaces_for_sign_in = Vec::with_capacity(memberships.len());
-
-    for (workspace_id, display_name, subdomain, password_auth_enabled) in memberships {
-        let mut entry = json!({
-            "id": workspace_id,
-            "displayName": display_name,
-            "workspaceUrls": {
-                "subdomainUrl": subdomain_url(&state.config, subdomain.as_deref()),
-            },
-            "sso": [],
-        });
-
-        if password_auth_enabled {
-            let login_token = tokens::issue_login_token(
-                &state,
-                &user_email,
-                workspace_id,
-                AuthProvider::Password,
-            )
-            .await?;
-
-            entry["loginToken"] = Value::String(login_token);
-        }
-
-        available_workspaces_for_sign_in.push(entry);
-    }
-
-    let invitations: Vec<AppTokenRow> = sqlx::query_as(
-        "SELECT id, \"workspaceId\", \"expiresAt\", value, type, context \
-         FROM core.\"appToken\" \
-         WHERE type = ANY($1) AND \"deletedAt\" IS NULL AND \"expiresAt\" > now() \
-         AND lower(context->>'email') = lower($2)",
-    )
-    .bind(invitation_token_types())
-    .bind(&user_email)
-    .fetch_all(&state.core_pool)
-    .await?;
-
-    let mut available_workspaces_for_sign_up = Vec::with_capacity(invitations.len());
-
-    for invitation in invitations {
-        let workspace: Option<(Uuid, Option<String>, Option<String>)> = sqlx::query_as(
-            "SELECT id, \"displayName\", subdomain FROM core.\"workspace\" \
-             WHERE id = $1 AND \"deletedAt\" IS NULL",
-        )
-        .bind(invitation.workspace_id)
-        .fetch_optional(&state.core_pool)
-        .await?;
-
-        if let Some((workspace_id, display_name, subdomain)) = workspace {
-            available_workspaces_for_sign_up.push(json!({
-                "id": workspace_id,
-                "displayName": display_name,
-                "personalInviteToken": invitation.value,
-                "workspaceUrls": {
-                    "subdomainUrl": subdomain_url(&state.config, subdomain.as_deref()),
-                },
-                "sso": [],
-            }));
-        }
-    }
-
-    let access_token =
-        tokens::issue_workspace_agnostic_token(&state, user_id, AuthProvider::Password).await?;
-
-    let refresh_token = tokens::issue_refresh_token(
-        &state,
-        user_id,
-        None,
-        AuthProvider::Password,
-        TokenType::WorkspaceAgnostic,
-    )
-    .await?;
-
-    let access_expires_at = Utc::now()
-        + Duration::seconds(state.config.workspace_agnostic_token_expires_in_secs as i64);
-    let refresh_expires_at =
-        Utc::now() + Duration::seconds(state.config.refresh_token_expires_in_secs as i64);
-
-    Ok(Json(json!({
-        "availableWorkspaces": {
-            "availableWorkspacesForSignIn": available_workspaces_for_sign_in,
-            "availableWorkspacesForSignUp": available_workspaces_for_sign_up,
-        },
-        "tokens": {
-            "accessOrWorkspaceAgnosticToken": {
-                "token": access_token,
-                "expiresAt": access_expires_at.to_rfc3339(),
-            },
-            "refreshToken": {
-                "token": refresh_token,
-                "expiresAt": refresh_expires_at.to_rfc3339(),
-            },
         },
     })))
 }
