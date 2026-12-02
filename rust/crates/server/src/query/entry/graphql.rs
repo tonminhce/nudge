@@ -2575,6 +2575,9 @@ fn record_type_names(schema: &WorkspaceSchema) -> RecordTypeNames {
                 FieldMetadataType::Emails => Some(String::from("Emails")),
                 FieldMetadataType::Phones => Some(String::from("Phones")),
                 FieldMetadataType::Links => Some(String::from("Links")),
+                FieldMetadataType::Address => Some(String::from("Address")),
+                FieldMetadataType::Currency => Some(String::from("Currency")),
+                FieldMetadataType::RichText => Some(String::from("RichText")),
                 FieldMetadataType::Relation | FieldMetadataType::MorphRelation => field
                     .relation_target_object_metadata_id
                     .and_then(|target_id| {
@@ -4018,6 +4021,108 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         }));
     }
 
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "ActorContext",
+        "fields": [
+            field_entry("provider", scalar_type("String")),
+            field_entry("applicationId", scalar_type("String")),
+            field_entry("workflowId", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Actor",
+        "fields": [
+            field_entry("source", schema_type("ENUM", "ActorSourceEnum")),
+            field_entry("workspaceMemberId", scalar_type("UUID")),
+            field_entry("name", scalar_type("String")),
+            field_entry("context", named_type("ActorContext")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "FullName",
+        "fields": [
+            field_entry("firstName", scalar_type("String")),
+            field_entry("lastName", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "SecondaryLink",
+        "fields": [
+            field_entry("label", scalar_type("String")),
+            field_entry("url", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Links",
+        "fields": [
+            field_entry("primaryLinkLabel", scalar_type("String")),
+            field_entry("primaryLinkUrl", scalar_type("String")),
+            field_entry("secondaryLinks", list(named_type("SecondaryLink"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Emails",
+        "fields": [
+            field_entry("primaryEmail", scalar_type("String")),
+            field_entry("additionalEmails", list(scalar_type("String"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "AdditionalPhone",
+        "fields": [
+            field_entry("number", scalar_type("String")),
+            field_entry("callingCode", scalar_type("String")),
+            field_entry("countryCode", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Phones",
+        "fields": [
+            field_entry("primaryPhoneNumber", scalar_type("String")),
+            field_entry("primaryPhoneCountryCode", scalar_type("String")),
+            field_entry("primaryPhoneCallingCode", scalar_type("String")),
+            field_entry("additionalPhones", list(named_type("AdditionalPhone"))),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Address",
+        "fields": [
+            field_entry("addressStreet1", scalar_type("String")),
+            field_entry("addressStreet2", scalar_type("String")),
+            field_entry("addressCity", scalar_type("String")),
+            field_entry("addressPostcode", scalar_type("String")),
+            field_entry("addressState", scalar_type("String")),
+            field_entry("addressCountry", scalar_type("String")),
+            field_entry("addressLat", scalar_type("BigFloat")),
+            field_entry("addressLng", scalar_type("BigFloat")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "Currency",
+        "fields": [
+            field_entry("amountMicros", scalar_type("BigFloat")),
+            field_entry("currencyCode", scalar_type("String")),
+        ],
+    }));
+    specs.push(json!({
+        "kind": "OBJECT",
+        "name": "RichText",
+        "fields": [
+            field_entry("markdown", scalar_type("String")),
+            field_entry("tiptap", scalar_type("String")),
+        ],
+    }));
+
     let uuid_filter_fields = vec![
         input_value_entry("eq", scalar_type("UUID")),
         input_value_entry("gt", scalar_type("UUID")),
@@ -4582,7 +4687,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
 
     for object in schema.objects() {
         let type_name = pascal_case(&object.name_singular);
-        let mut fields = vec![field_entry("id", non_null(scalar_type("ID")))];
+        let mut fields = vec![field_entry("id", non_null(scalar_type("UUID")))];
 
         for field in schema.fields(&object.name_singular) {
             let output_type = match field.field_type {
@@ -4594,18 +4699,46 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                         .and_then(Value::as_str);
 
                     if relation_type == Some("ONE_TO_MANY") {
-                        let target = relation_target(schema, field);
-                        list(non_null(named_type(&format!("{target}Connection"))))
+                        named_type(&format!("{}Connection", relation_target(schema, field)))
                     } else {
                         named_type(&relation_target(schema, field))
                     }
                 }
-                FieldMetadataType::Uuid => non_null(scalar_type("ID")),
+                FieldMetadataType::Uuid => scalar_type("UUID"),
                 FieldMetadataType::Boolean => non_null(scalar_type("Boolean")),
-                FieldMetadataType::Number
-                | FieldMetadataType::Numeric
-                | FieldMetadataType::Rating
-                | FieldMetadataType::Position => scalar_type("Float"),
+                FieldMetadataType::Numeric => scalar_type("BigFloat"),
+                FieldMetadataType::MorphRelation => {
+                    let target = relation_target(schema, field);
+                    if target == "JSON" {
+                        scalar_type("JSON")
+                    } else {
+                        named_type(&target)
+                    }
+                }
+                FieldMetadataType::Number => {
+                    let data_type = field
+                        .settings
+                        .as_ref()
+                        .and_then(|settings| settings.get("dataType"))
+                        .and_then(Value::as_str);
+                    match data_type {
+                        Some("int") => scalar_type("Int"),
+                        Some("bigint") => scalar_type("BigFloat"),
+                        _ => scalar_type("Float"),
+                    }
+                }
+                FieldMetadataType::Rating => scalar_type("Float"),
+                FieldMetadataType::Position => scalar_type("Position"),
+                FieldMetadataType::TsVector => scalar_type("TSVector"),
+                FieldMetadataType::RawJson => scalar_type("JSON"),
+                FieldMetadataType::Actor => named_type("Actor"),
+                FieldMetadataType::FullName => named_type("FullName"),
+                FieldMetadataType::Links => named_type("Links"),
+                FieldMetadataType::Emails => named_type("Emails"),
+                FieldMetadataType::Phones => named_type("Phones"),
+                FieldMetadataType::Address => named_type("Address"),
+                FieldMetadataType::Currency => named_type("Currency"),
+                FieldMetadataType::RichText => named_type("RichText"),
                 FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
                     list(non_null(scalar_type("String")))
                 }
@@ -4791,15 +4924,15 @@ fn relation_target(
 
 fn graphql_scalar_name(field_type: FieldMetadataType) -> &'static str {
     match field_type {
-        FieldMetadataType::Uuid => "ID",
+        FieldMetadataType::Uuid => "UUID",
         FieldMetadataType::Boolean => "Boolean",
-        FieldMetadataType::Number
-        | FieldMetadataType::Numeric
-        | FieldMetadataType::Rating
-        | FieldMetadataType::Position => "Float",
+        FieldMetadataType::Numeric => "BigFloat",
+        FieldMetadataType::Number | FieldMetadataType::Rating => "Float",
+        FieldMetadataType::Position => "Position",
+        FieldMetadataType::TsVector => "TSVector",
         FieldMetadataType::Date => "Date",
         FieldMetadataType::DateTime => "DateTime",
-        FieldMetadataType::RawJson => "RawJson",
+        FieldMetadataType::RawJson => "JSON",
         _ => "String",
     }
 }
