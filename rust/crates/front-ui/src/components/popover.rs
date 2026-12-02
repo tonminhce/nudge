@@ -17,6 +17,7 @@ use crate::components::button::join_classes;
 use crate::components::next_dom_id;
 #[cfg(target_arch = "wasm32")]
 use crate::components::overlay_support::document;
+use crate::components::overlay_support::keyboard_key;
 use crate::components::overlay_support::overlay_portal;
 #[cfg(target_arch = "wasm32")]
 use crate::components::overlay_support::window;
@@ -24,7 +25,6 @@ use crate::components::overlay_support::window;
 use crate::components::overlay_support::{
     focus_first, is_top_overlay, next_overlay_id, push_overlay, remove_overlay, restore_focus,
 };
-use crate::components::overlay_support::keyboard_key;
 use crate::components::theme::{color_scheme_style, theme_class, ThemeState};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -375,17 +375,18 @@ pub fn Popover(
     let positioner_ref = NodeRef::<leptos::html::Div>::new();
     let content_ref = NodeRef::<leptos::html::Div>::new();
     #[cfg(target_arch = "wasm32")]
-    let trigger_element: Rc<dyn Fn() -> Option<HtmlElement>> = Rc::new(move || -> Option<HtmlElement> {
-        if native_button {
-            trigger_ref
-                .get_untracked()
-                .map(|trigger| trigger.unchecked_ref::<HtmlElement>().clone())
-        } else {
-            div_trigger_ref
-                .get_untracked()
-                .map(|trigger| trigger.unchecked_ref::<HtmlElement>().clone())
-        }
-    });
+    let trigger_element: Rc<dyn Fn() -> Option<HtmlElement>> =
+        Rc::new(move || -> Option<HtmlElement> {
+            if native_button {
+                trigger_ref
+                    .get_untracked()
+                    .map(|trigger| trigger.unchecked_ref::<HtmlElement>().clone())
+            } else {
+                div_trigger_ref
+                    .get_untracked()
+                    .map(|trigger| trigger.unchecked_ref::<HtmlElement>().clone())
+            }
+        });
     #[cfg(target_arch = "wasm32")]
     let previous_focus = RwSignal::new(None::<web_sys::Element>);
     #[cfg(target_arch = "wasm32")]
@@ -784,10 +785,7 @@ mod tests {
         .to_html();
         assert!(out.contains("class=\"t-popover profile-popover\""), "{out}");
         assert!(out.contains("data-state=\"open\""), "{out}");
-        assert!(
-            out.contains("class=\"t-popover-positioner\""),
-            "{out}"
-        );
+        assert!(out.contains("class=\"t-popover-positioner\""), "{out}");
         assert!(out.contains("type=\"button\""), "{out}");
         assert!(out.contains("aria-haspopup=\"dialog\""), "{out}");
         assert!(out.contains("aria-expanded=\"true\""), "{out}");
@@ -799,10 +797,7 @@ mod tests {
         assert!(out.contains("id=\"profile-popover-trigger\""), "{out}");
         assert!(out.contains("role=\"dialog\""), "{out}");
         assert!(out.contains("data-type=\"dialog\""), "{out}");
-        assert!(
-            out.contains("data-dropdown-content"),
-            "{out}"
-        );
+        assert!(out.contains("data-dropdown-content"), "{out}");
         assert!(
             out.contains("aria-labelledby=\"profile-popover-trigger\""),
             "{out}"
