@@ -1,3 +1,4 @@
+pub mod discovery;
 pub mod health;
 
 use std::path::Component;
@@ -48,6 +49,7 @@ pub fn router(state: AppState) -> Router {
         ))
         .fallback(not_found_fallback)
         .layer(CompressionLayer::new().br(true).gzip(true))
+        .merge(discovery::routes())
         .merge(crate::file::router())
         .with_state(state)
 }
