@@ -1,4 +1,5 @@
 pub mod connection_provider;
+pub mod discovery;
 pub mod health;
 pub mod oauth_server;
 pub mod provider_envelope;
@@ -55,6 +56,7 @@ pub fn router(state: AppState) -> Router {
         ))
         .fallback(not_found_fallback)
         .layer(CompressionLayer::new().br(true).gzip(true))
+        .merge(discovery::routes())
         .merge(crate::file::router())
         .with_state(state)
 }
