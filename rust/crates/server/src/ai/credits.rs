@@ -596,8 +596,9 @@ pub async fn build_counters(
         {
             continue;
         }
-        let is_workspace_credit =
-            limit.spender_type == "workspace" && limit.unit == "CREDIT" && limit.spender_id.is_none();
+        let is_workspace_credit = limit.spender_type == "workspace"
+            && limit.unit == "CREDIT"
+            && limit.spender_id.is_none();
 
         counters.push(QuotaCounter {
             kind: CounterKind::Limit,
@@ -692,7 +693,9 @@ fn internal(error: impl std::fmt::Display) -> GraphQlError {
     GraphQlError::internal(error.to_string())
 }
 
-async fn connection(client: &redis::Client) -> Result<redis::aio::MultiplexedConnection, GraphQlError> {
+async fn connection(
+    client: &redis::Client,
+) -> Result<redis::aio::MultiplexedConnection, GraphQlError> {
     client
         .get_multiplexed_async_connection()
         .await
@@ -705,7 +708,10 @@ async fn run_script(
     now: DateTime<Utc>,
     is_workspace_credits_fallback: bool,
 ) -> Result<DebitOutcome, GraphQlError> {
-    let amounts: Vec<Value> = counters.iter().map(|counter| json!(counter.amount)).collect();
+    let amounts: Vec<Value> = counters
+        .iter()
+        .map(|counter| json!(counter.amount))
+        .collect();
     let warm_values: Vec<Value> = counters.iter().map(|_| json!(0_i64)).collect();
     let warm_ttls: Vec<Value> = counters
         .iter()
@@ -841,7 +847,10 @@ pub fn blocking_counters(
             Some(counter) => counter,
             None => return std::cmp::Ordering::Equal,
         };
-        let by_priority = left_counter.kind.priority().cmp(&right_counter.kind.priority());
+        let by_priority = left_counter
+            .kind
+            .priority()
+            .cmp(&right_counter.kind.priority());
         if by_priority != std::cmp::Ordering::Equal {
             return by_priority;
         }
@@ -1020,7 +1029,12 @@ mod tests {
         }
     }
 
-    fn counter(kind: CounterKind, limit_value: i64, amount: i64, split: Option<SplitKind>) -> QuotaCounter {
+    fn counter(
+        kind: CounterKind,
+        limit_value: i64,
+        amount: i64,
+        split: Option<SplitKind>,
+    ) -> QuotaCounter {
         let now = Utc.with_ymd_and_hms(2026, 11, 30, 0, 0, 0).unwrap();
         QuotaCounter {
             kind,
@@ -1140,8 +1154,14 @@ mod tests {
     fn an_id_outside_the_registry_reports_the_provider_configuration_failure() {
         let error = credits_used_micro("openai/not-a-model", &usage(10, 10))
             .expect_err("unknown model must fail");
-        assert_eq!(error.code, crate::metadata::api::errors::INTERNAL_SERVER_ERROR);
-        assert_eq!(errors::ai_code(&error), Some(errors::API_KEY_NOT_CONFIGURED));
+        assert_eq!(
+            error.code,
+            crate::metadata::api::errors::INTERNAL_SERVER_ERROR
+        );
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::API_KEY_NOT_CONFIGURED)
+        );
         assert!(error.message.contains("not-a-model"));
         assert!(error.message.contains("not found in registry"));
     }
@@ -1176,10 +1196,7 @@ mod tests {
                 start.timestamp_millis()
             )
         );
-        assert_eq!(
-            physical_key(&key),
-            format!("{USAGE_LIMIT_NAMESPACE}:{key}")
-        );
+        assert_eq!(physical_key(&key), format!("{USAGE_LIMIT_NAMESPACE}:{key}"));
     }
 
     #[test]
@@ -1288,9 +1305,17 @@ mod tests {
         std::env::remove_var(ENV_USER_CREDITS_FALLBACK);
 
         let used = usage(1_000, 0);
-        assert_eq!(credits_used_micro("openai/gpt-4o-mini", &used).expect("priced"), 150);
+        assert_eq!(
+            credits_used_micro("openai/gpt-4o-mini", &used).expect("priced"),
+            150
+        );
         let first = decrement_and_check_available_credits(
-            &client, &pool, workspace, Some(user), "openai/gpt-4o-mini", &used,
+            &client,
+            &pool,
+            workspace,
+            Some(user),
+            "openai/gpt-4o-mini",
+            &used,
         )
         .await
         .expect("first debit");
@@ -1305,7 +1330,12 @@ mod tests {
         );
 
         let second = decrement_and_check_available_credits(
-            &client, &pool, workspace, Some(user), "openai/gpt-4o-mini", &used,
+            &client,
+            &pool,
+            workspace,
+            Some(user),
+            "openai/gpt-4o-mini",
+            &used,
         )
         .await
         .expect("second debit");

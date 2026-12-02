@@ -1,4 +1,5 @@
 pub mod access;
+pub mod chat;
 pub mod credits;
 pub mod errors;
 pub mod flags;
@@ -16,6 +17,11 @@ use crate::metadata::api::service::OperationContext;
 pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     match ctx.selection.name.as_str() {
         "chatThread" if ctx.is_query => thread::chat_thread(ctx).await,
+        "createChatThread" if !ctx.is_query => chat::create_chat_thread(ctx).await,
+        "openDirectMessage" if !ctx.is_query => chat::open_direct_message(ctx).await,
+        "sendChatMessage" if !ctx.is_query => chat::send_chat_message(ctx).await,
+        "retryChatMessage" if !ctx.is_query => chat::retry_chat_message(ctx).await,
+        "stopAgentChatStream" if !ctx.is_query => chat::stop_agent_chat_stream(ctx).await,
         name => Err(GraphQlError::validation(format!(
             "Cannot query field \"{name}\" on type."
         ))),

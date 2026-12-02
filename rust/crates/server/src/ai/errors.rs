@@ -391,10 +391,7 @@ pub fn merge_extensions(mut error: GraphQlError, extra: Value) -> GraphQlError {
         error.extensions = json!({});
     }
 
-    if let (Some(target), Some(source)) = (
-        error.extensions.as_object_mut(),
-        extra.as_object(),
-    ) {
+    if let (Some(target), Some(source)) = (error.extensions.as_object_mut(), extra.as_object()) {
         for (key, value) in source {
             target.insert(key.clone(), value.clone());
         }

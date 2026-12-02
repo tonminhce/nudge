@@ -107,6 +107,21 @@ pub async fn create_direct_message_thread(
     Ok(result.rows_affected() == 1)
 }
 
+pub async fn mark_thread_private(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+) -> Result<(), GraphQlError> {
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "UPDATE \"{schema}\".\"{THREAD_TABLE}\" SET \"_isPrivate\" = TRUE WHERE id = $1"
+    )))
+    .bind(thread_id)
+    .execute(pool)
+    .await
+    .map_err(internal)?;
+    Ok(())
+}
+
 pub async fn replace_owner_share(
     pool: &PgPool,
     schema: &str,
@@ -171,6 +186,7 @@ pub struct ThreadHead {
     pub channel_id: Option<Uuid>,
     pub is_assistant_participant: bool,
     pub writer_workspace_member_ids: Vec<Uuid>,
+    pub context_window_tokens: Option<i64>,
 }
 
 pub async fn read_thread_head(
@@ -182,7 +198,7 @@ pub async fn read_thread_head(
         "SELECT \"activeStreamId\", \"pendingQuestionMessageId\", \"deletedAt\", \
                 \"conversationType\"::text AS conversation_type, \"_isPrivate\", \
                 \"workspaceMemberId\", \"channelId\", \"isAssistantParticipant\", \
-                \"writerWorkspaceMemberIds\" \
+                \"writerWorkspaceMemberIds\", \"contextWindowTokens\"::text AS context_window_tokens \
          FROM \"{schema}\".\"{THREAD_TABLE}\" WHERE id = $1"
     )))
     .bind(thread_id)
@@ -224,7 +240,73 @@ pub async fn read_thread_head(
             .iter()
             .filter_map(|value| Uuid::parse_str(value).ok())
             .collect(),
+        context_window_tokens: row
+            .try_get::<Option<String>, _>("context_window_tokens")
+            .map_err(internal)?
+            .and_then(|value| value.trim().parse::<f64>().ok())
+            .map(|value| value.round() as i64),
     }))
+}
+
+pub async fn direct_message_pair_of(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+) -> Result<(Option<Uuid>, Option<Uuid>), GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT \"directMessageFirstWorkspaceMemberId\", \"directMessageSecondWorkspaceMemberId\" \
+         FROM \"{schema}\".\"{THREAD_TABLE}\" WHERE id = $1"
+    )))
+    .bind(thread_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    let Some(row) = row else {
+        return Ok((None, None));
+    };
+
+    Ok((
+        row.try_get::<Option<Uuid>, _>("directMessageFirstWorkspaceMemberId")
+            .map_err(internal)?,
+        row.try_get::<Option<Uuid>, _>("directMessageSecondWorkspaceMemberId")
+            .map_err(internal)?,
+    ))
+}
+
+pub async fn turn_status(
+    pool: &PgPool,
+    schema: &str,
+    turn_id: Uuid,
+) -> Result<Option<String>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT \"status\" FROM \"{schema}\".\"{TURN_TABLE}\" WHERE id = $1"
+    )))
+    .bind(turn_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    Ok(row
+        .map(|row| row.try_get::<String, _>("status").map_err(internal))
+        .transpose()?)
+}
+
+pub async fn turn_user_message_id(
+    pool: &PgPool,
+    schema: &str,
+    turn_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT id FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
+         WHERE \"turnId\" = $1 AND role = 'user' ORDER BY \"createdAt\" ASC LIMIT 1"
+    )))
+    .bind(turn_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    Ok(row.map(|(message_id,)| message_id))
 }
 
 pub async fn restore_thread(
@@ -575,8 +657,7 @@ pub async fn insert_queued_message(
     sender_workspace_member_id: Option<Uuid>,
     sender_application_id: Option<Uuid>,
 ) -> Result<(), GraphQlError> {
-    let mut columns =
-        String::from("id, \"threadId\", \"turnId\", role, \"agentId\", status");
+    let mut columns = String::from("id, \"threadId\", \"turnId\", role, \"agentId\", status");
     let mut values = String::from("$1, $2, NULL, $3, NULL, $4");
     let mut next = 5;
 
@@ -623,7 +704,9 @@ pub async fn message_processed_at(
     .await
     .map_err(internal)?;
 
-    Ok(row.and_then(|row| row.try_get::<Option<String>, _>("processed_at").ok()))
+    Ok(row
+        .and_then(|row| row.try_get::<Option<String>, _>("processed_at").ok())
+        .flatten())
 }
 
 pub async fn find_queued_message(
@@ -771,8 +854,14 @@ pub fn part_columns(part: &Value, order_index: usize) -> PartColumns {
             .map(str::to_string),
         tool_input: part.get("input").cloned(),
         tool_output: part.get("output").cloned(),
-        state: part.get("state").and_then(Value::as_str).map(str::to_string),
-        error_message: part.get("errorText").and_then(Value::as_str).map(str::to_string),
+        state: part
+            .get("state")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        error_message: part
+            .get("errorText")
+            .and_then(Value::as_str)
+            .map(str::to_string),
         file_id: part
             .get("fileId")
             .and_then(Value::as_str)
@@ -893,11 +982,18 @@ pub async fn message_parts(
         if let Some(text) = row
             .try_get::<Option<String>, _>("textContent")
             .map_err(internal)?
-            .or_else(|| row.try_get::<Option<String>, _>("reasoningContent").ok().flatten())
+            .or_else(|| {
+                row.try_get::<Option<String>, _>("reasoningContent")
+                    .ok()
+                    .flatten()
+            })
         {
             part["text"] = Value::String(text);
         }
-        if let Some(tool_name) = row.try_get::<Option<String>, _>("toolName").map_err(internal)? {
+        if let Some(tool_name) = row
+            .try_get::<Option<String>, _>("toolName")
+            .map_err(internal)?
+        {
             part["toolName"] = Value::String(tool_name);
         }
         if let Some(tool_call_id) = row
@@ -906,13 +1002,22 @@ pub async fn message_parts(
         {
             part["toolCallId"] = Value::String(tool_call_id);
         }
-        if let Some(input) = row.try_get::<Option<Value>, _>("toolInput").map_err(internal)? {
+        if let Some(input) = row
+            .try_get::<Option<Value>, _>("toolInput")
+            .map_err(internal)?
+        {
             part["input"] = input;
         }
-        if let Some(output) = row.try_get::<Option<Value>, _>("toolOutput").map_err(internal)? {
+        if let Some(output) = row
+            .try_get::<Option<Value>, _>("toolOutput")
+            .map_err(internal)?
+        {
             part["output"] = output;
         }
-        if let Some(state) = row.try_get::<Option<String>, _>("state").map_err(internal)? {
+        if let Some(state) = row
+            .try_get::<Option<String>, _>("state")
+            .map_err(internal)?
+        {
             part["state"] = Value::String(state);
         }
         if let Some(error) = row
@@ -1042,7 +1147,8 @@ pub async fn awaiting_answer_part(
     Ok(Some((
         row.try_get::<Uuid, _>("messageId").map_err(internal)?,
         row.try_get::<Uuid, _>("threadId").map_err(internal)?,
-        row.try_get::<Option<Value>, _>("toolInput").map_err(internal)?,
+        row.try_get::<Option<Value>, _>("toolInput")
+            .map_err(internal)?,
     )))
 }
 
@@ -1220,7 +1326,9 @@ pub async fn has_messages(
     }
 
     if excluded_turn_id.is_some() {
-        sql.push_str(&format!(" AND (\"turnId\" IS NULL OR \"turnId\" != ${next})"));
+        sql.push_str(&format!(
+            " AND (\"turnId\" IS NULL OR \"turnId\" != ${next})"
+        ));
     }
 
     let mut query = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(thread_id);
@@ -1233,7 +1341,7 @@ pub async fn has_messages(
         query = query.bind(turn_id);
     }
 
-    let row: Option<(i32,)> = query.fetch_optional(pool).await.map_err(internal)?;
+    let row = query.fetch_optional(pool).await.map_err(internal)?;
     Ok(row.is_some())
 }
 
@@ -1340,7 +1448,7 @@ pub async fn update_usage_totals(
     } else {
         String::new()
     };
-    let mut sql = format!(
+    let sql = format!(
         "WITH updated AS ( \
          UPDATE \"{schema}\".\"{THREAD_TABLE}\" SET \
              \"contextWindowTokens\" = $3, \"conversationSize\" = $4, \
@@ -1356,10 +1464,12 @@ pub async fn update_usage_totals(
         .bind(pending_question_message_id);
 
     if should_record_activity {
-        query = query.bind(last_message_text).bind(sender_workspace_member_id);
+        query = query
+            .bind(last_message_text)
+            .bind(sender_workspace_member_id);
     }
 
-    let row: Option<(Uuid,)> = query.fetch_optional(pool).await.map_err(internal)?;
+    let row = query.fetch_optional(pool).await.map_err(internal)?;
     Ok(row.is_some())
 }
 
@@ -1462,6 +1572,14 @@ pub async fn assistant_mode_for_workspace(
         .and_then(|row| row.try_get::<Option<String>, _>("mode").ok())
         .flatten();
 
+    if is_direct_message
+        && !crate::ai::flags::read_flags(pool, workspace_id)
+            .await?
+            .is_inbox_enabled
+    {
+        return Ok(ASSISTANT_MODE_NEVER.to_string());
+    }
+
     Ok(mode.unwrap_or_else(|| ASSISTANT_MODE_AUTOMATIC.to_string()))
 }
 
@@ -1529,7 +1647,10 @@ mod tests {
         assert_eq!(columns.order_index, 3.0);
         assert_eq!(columns.tool_input, Some(serde_json::json!({"q": 1})));
 
-        let reasoning = part_columns(&serde_json::json!({"type": "reasoning", "text": "think"}), 0);
+        let reasoning = part_columns(
+            &serde_json::json!({"type": "reasoning", "text": "think"}),
+            0,
+        );
         assert_eq!(reasoning.reasoning_content.as_deref(), Some("think"));
 
         assert!(is_skipped_part_type("data-compaction"));

@@ -1,0 +1,1544 @@
+use std::collections::HashSet;
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+
+use serde_json::{json, Value};
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::auth::middleware::AuthContext;
+use crate::metadata::api::errors::GraphQlError;
+use crate::metadata::api::service::OperationContext;
+use crate::state::AppState;
+
+use super::{access, credits, errors, flags, llm, step_loop, stream, thread, turns};
+
+pub const AGENT_CHAT_FILE_FOLDER: &str = "agent-chat";
+pub const FILE_STATUS_UPLOADED: &str = "UPLOADED";
+pub const QUEUE_DRAIN_LIMIT: usize = 8;
+pub const CHAT_SYSTEM_PROMPT: &str = "You are a helpful AI assistant integrated into Nudge, a CRM.";
+
+const ATTACHMENT_NOT_UPLOADED_PREFIX: &str = "Attachment ";
+const ATTACHMENT_NOT_UPLOADED_SUFFIX: &str =
+    " is not an uploaded agent-chat file in this workspace";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Audience {
+    AssistantChat,
+    DirectMessage,
+    Conversation,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReplyDecision {
+    Reply,
+    Skip,
+    AssistantChatReply,
+    Evaluate,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChannelArg {
+    Absent,
+    Null,
+    Id(Uuid),
+}
+
+impl ChannelArg {
+    pub fn is_defined(self) -> bool {
+        matches!(self, Self::Id(_))
+    }
+
+    pub fn is_provided(self) -> bool {
+        !matches!(self, Self::Absent)
+    }
+
+    pub fn id(self) -> Option<Uuid> {
+        match self {
+            Self::Id(channel_id) => Some(channel_id),
+            Self::Absent | Self::Null => None,
+        }
+    }
+}
+
+pub fn resolve_participation(
+    mode: &str,
+    audience: Audience,
+    is_assistant_participant: bool,
+    is_assistant_mentioned: bool,
+    is_initial_assistant_participant: Option<bool>,
+    is_initial_message: bool,
+) -> bool {
+    if audience == Audience::AssistantChat {
+        return true;
+    }
+
+    if mode == turns::ASSISTANT_MODE_NEVER {
+        return false;
+    }
+
+    if audience == Audience::DirectMessage {
+        if mode == turns::ASSISTANT_MODE_AUTOMATIC {
+            return true;
+        }
+
+        return is_initial_message && is_assistant_mentioned;
+    }
+
+    let selected = if is_initial_message {
+        is_initial_assistant_participant.unwrap_or(is_assistant_participant)
+    } else {
+        is_assistant_participant
+    };
+
+    selected || is_assistant_mentioned
+}
+
+pub fn resolve_reply_decision(
+    mode: &str,
+    audience: Audience,
+    is_assistant_participant: bool,
+    is_assistant_mentioned: bool,
+    is_reply_requested: bool,
+) -> ReplyDecision {
+    if audience == Audience::AssistantChat {
+        return ReplyDecision::AssistantChatReply;
+    }
+
+    if !is_reply_requested || mode == turns::ASSISTANT_MODE_NEVER {
+        return ReplyDecision::Skip;
+    }
+
+    if is_assistant_mentioned {
+        return ReplyDecision::Reply;
+    }
+
+    if mode == turns::ASSISTANT_MODE_MENTION_ONLY {
+        return ReplyDecision::Skip;
+    }
+
+    if resolve_participation(
+        mode,
+        audience,
+        is_assistant_participant,
+        is_assistant_mentioned,
+        None,
+        false,
+    ) {
+        ReplyDecision::Evaluate
+    } else {
+        ReplyDecision::Skip
+    }
+}
+
+pub fn should_generate_reply(
+    decision: ReplyDecision,
+    has_pending_question: bool,
+    is_inbox_enabled: bool,
+    is_direct_message: bool,
+) -> bool {
+    if !is_inbox_enabled && !is_direct_message {
+        return true;
+    }
+
+    match decision {
+        ReplyDecision::Reply | ReplyDecision::AssistantChatReply => true,
+        ReplyDecision::Skip => false,
+        ReplyDecision::Evaluate => has_pending_question,
+    }
+}
+
+pub fn audience_of(
+    conversation_type: &str,
+    owner_member_id: Option<Uuid>,
+    channel_id: Option<Uuid>,
+    is_uncommitted_thread: bool,
+    candidate_member_ids: &[Uuid],
+    is_shared_beyond_member: bool,
+    participant_count: usize,
+) -> Audience {
+    if conversation_type == turns::CONVERSATION_DIRECT_MESSAGE {
+        return Audience::DirectMessage;
+    }
+
+    if conversation_type != turns::CONVERSATION_STANDARD
+        || channel_id.is_some()
+        || owner_member_id.is_none()
+    {
+        return Audience::Conversation;
+    }
+
+    if is_uncommitted_thread {
+        let audience: HashSet<Uuid> = std::iter::once(owner_member_id.unwrap_or_else(Uuid::nil))
+            .chain(candidate_member_ids.iter().copied())
+            .collect();
+
+        return if audience.len() <= 1 {
+            Audience::AssistantChat
+        } else {
+            Audience::Conversation
+        };
+    }
+
+    if !is_shared_beyond_member && participant_count <= 1 {
+        Audience::AssistantChat
+    } else {
+        Audience::Conversation
+    }
+}
+
+pub fn is_addressed_within_pair(
+    pair: (Option<Uuid>, Option<Uuid>),
+    sender: Uuid,
+    addressed: &[Uuid],
+) -> bool {
+    [pair.0, pair.1]
+        .iter()
+        .flatten()
+        .any(|member_id| *member_id == sender || addressed.contains(member_id))
+}
+
+pub fn direct_message_recipients(pair: (Option<Uuid>, Option<Uuid>), sender: Uuid) -> Vec<Uuid> {
+    pair.0
+        .into_iter()
+        .chain(pair.1)
+        .filter(|member_id| *member_id != sender)
+        .collect()
+}
+
+pub fn should_validate_recipients(
+    is_initially_included: bool,
+    is_mentioned: bool,
+    channel: ChannelArg,
+    recipients: &[Uuid],
+    mentions: &[Uuid],
+) -> bool {
+    !is_initially_included
+        && !is_mentioned
+        && !channel.is_defined()
+        && (!recipients.is_empty() || !mentions.is_empty())
+}
+
+pub fn is_left_out_of_an_assistant_chat(
+    is_initial_message: bool,
+    is_initially_included: bool,
+    is_assistant_mentioned: bool,
+    has_requested_recipients: bool,
+    audience: Audience,
+) -> bool {
+    is_initial_message
+        && !is_initially_included
+        && !is_assistant_mentioned
+        && has_requested_recipients
+        && audience == Audience::AssistantChat
+}
+
+pub fn keeps_addressing(is_inbox_enabled: bool, is_direct_message: bool) -> bool {
+    is_inbox_enabled || is_direct_message
+}
+
+pub fn replay_recipients(
+    is_inbox_enabled: bool,
+    is_initial_message: bool,
+    is_direct_message: bool,
+    recipients: &[Uuid],
+) -> Vec<Uuid> {
+    if (is_inbox_enabled && is_initial_message) || is_direct_message {
+        recipients.to_vec()
+    } else {
+        Vec::new()
+    }
+}
+
+pub fn delivered_intersection(
+    eligible: &[Uuid],
+    requested: &[Uuid],
+    delivered: Option<usize>,
+) -> Vec<Uuid> {
+    let delivered = delivered.unwrap_or(requested.len());
+
+    if delivered == 0 {
+        return Vec::new();
+    }
+
+    let eligible: HashSet<Uuid> = eligible.iter().copied().collect();
+
+    access::dedup_preserving_order(requested)
+        .into_iter()
+        .filter(|member_id| eligible.contains(member_id))
+        .take(delivered)
+        .collect()
+}
+
+pub fn truncated_text(text: &str) -> String {
+    text.chars()
+        .take(turns::LAST_MESSAGE_TEXT_MAX_LENGTH)
+        .collect()
+}
+
+fn ids(values: &[Uuid]) -> Vec<String> {
+    values.iter().map(ToString::to_string).collect()
+}
+
+pub fn send_result(
+    message_id: Uuid,
+    queued: bool,
+    stream_id: Option<&str>,
+    mentions: &[Uuid],
+    recipients: &[Uuid],
+) -> Value {
+    json!({
+        "messageId": message_id.to_string(),
+        "queued": queued,
+        "streamId": stream_id,
+        "mentionedParticipantWorkspaceMemberIds": ids(mentions),
+        "recipientParticipantWorkspaceMemberIds": ids(recipients),
+    })
+}
+
+pub fn retry_result(message_id: Option<Uuid>, stream_id: Option<&str>) -> Value {
+    json!({
+        "messageId": message_id.map(|id| id.to_string()),
+        "queued": false,
+        "streamId": stream_id,
+        "mentionedParticipantWorkspaceMemberIds": Value::Null,
+        "recipientParticipantWorkspaceMemberIds": Value::Null,
+    })
+}
+
+fn argument<'a>(ctx: &'a OperationContext<'_>, name: &str) -> Option<&'a Value> {
+    ctx.selection
+        .arguments
+        .iter()
+        .find(|(argument, _)| argument == name)
+        .map(|(_, value)| value)
+}
+
+fn argument_bool(ctx: &OperationContext<'_>, name: &str, default: bool) -> bool {
+    argument(ctx, name)
+        .and_then(Value::as_bool)
+        .unwrap_or(default)
+}
+
+fn argument_uuid(ctx: &OperationContext<'_>, name: &str) -> Result<Uuid, GraphQlError> {
+    let raw = argument(ctx, name)
+        .and_then(Value::as_str)
+        .ok_or_else(|| GraphQlError::validation(format!("{name} must be a UUID string")))?;
+
+    Uuid::parse_str(raw)
+        .map_err(|_| GraphQlError::validation(format!("{name} must be a valid UUID")))
+}
+
+fn argument_uuid_list(ctx: &OperationContext<'_>, name: &str) -> Vec<Uuid> {
+    argument(ctx, name)
+        .and_then(Value::as_array)
+        .map(|values| {
+            values
+                .iter()
+                .filter_map(Value::as_str)
+                .filter_map(|value| Uuid::parse_str(value).ok())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn argument_json_list<'a>(ctx: &'a OperationContext<'_>, name: &str) -> Vec<&'a Value> {
+    argument(ctx, name)
+        .and_then(Value::as_array)
+        .map(|values| values.iter().collect())
+        .unwrap_or_default()
+}
+
+fn argument_text<'a>(ctx: &'a OperationContext<'_>, name: &str) -> Option<&'a str> {
+    argument(ctx, name).and_then(Value::as_str)
+}
+
+fn channel_argument(ctx: &OperationContext<'_>) -> Result<ChannelArg, GraphQlError> {
+    let Some(value) = argument(ctx, "channelId") else {
+        return Ok(ChannelArg::Absent);
+    };
+
+    if value.is_null() {
+        return Ok(ChannelArg::Null);
+    }
+
+    let raw = value
+        .as_str()
+        .ok_or_else(|| GraphQlError::validation("channelId must be a UUID string"))?;
+
+    Uuid::parse_str(raw)
+        .map(ChannelArg::Id)
+        .map_err(|_| GraphQlError::validation("channelId must be a valid UUID"))
+}
+
+pub struct Session<'a> {
+    pub state: &'a AppState,
+    pub pool: &'a PgPool,
+    pub redis: &'a redis::Client,
+    pub schema: String,
+    pub workspace_id: Uuid,
+    pub member_id: Uuid,
+    pub user_workspace_id: Option<Uuid>,
+    pub auth: &'a AuthContext,
+}
+
+fn session<'a>(ctx: &'a OperationContext<'a>) -> Result<Session<'a>, GraphQlError> {
+    let auth = ctx.auth.ok_or_else(errors::thread_not_found)?;
+    let member_id = auth
+        .workspace_member_id
+        .ok_or_else(errors::thread_not_found)?;
+
+    Ok(Session {
+        state: ctx.state,
+        pool: &ctx.state.core_pool,
+        redis: &ctx.state.redis,
+        schema: nudge_core::ids::workspace_schema_name(&ctx.workspace_id),
+        workspace_id: ctx.workspace_id,
+        member_id,
+        user_workspace_id: auth.user_workspace_id,
+        auth,
+    })
+}
+
+pub fn sender_application_id(auth: &AuthContext, actor_member_id: Uuid) -> Option<Uuid> {
+    let is_human_context = auth.api_key_id.is_none() && auth.application.is_none();
+
+    if is_human_context && auth.workspace_member_id == Some(actor_member_id) {
+        return None;
+    }
+
+    auth.application.as_ref().map(|app| app.application_id)
+}
+
+async fn attachment_parts(
+    s: &Session<'_>,
+    requested: &[&Value],
+) -> Result<Vec<Value>, GraphQlError> {
+    let mut parts = Vec::with_capacity(requested.len());
+
+    for attachment in requested {
+        let raw_id = attachment
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| errors::invalid_agent_input("Attachment id is required"))?;
+        let file_id = Uuid::parse_str(raw_id)
+            .map_err(|_| errors::invalid_agent_input(format!("{raw_id} is not a valid UUID")))?;
+        let row: Option<(String,)> = sqlx::query_as(
+            "SELECT \"mimeType\" FROM core.\"file\" \
+             WHERE id = $1 AND \"workspaceId\" = $2 AND path LIKE $3 \
+             AND \"mimeType\" IS NOT NULL AND \"deletedAt\" IS NULL \
+             AND status::text = $4",
+        )
+        .bind(file_id)
+        .bind(s.workspace_id)
+        .bind(format!("{AGENT_CHAT_FILE_FOLDER}/%"))
+        .bind(FILE_STATUS_UPLOADED)
+        .fetch_optional(s.pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+        let Some((media_type,)) = row else {
+            return Err(errors::invalid_agent_input(format!(
+                "{ATTACHMENT_NOT_UPLOADED_PREFIX}{file_id}{ATTACHMENT_NOT_UPLOADED_SUFFIX}"
+            )));
+        };
+
+        parts.push(json!({
+            "id": file_id.to_string(),
+            "filename": attachment.get("filename").cloned().unwrap_or(Value::Null),
+            "mediaType": media_type,
+        }));
+    }
+
+    Ok(parts)
+}
+
+fn assert_channel_supported(channel: ChannelArg) -> Result<(), GraphQlError> {
+    match channel.id() {
+        Some(_) => Err(errors::chat_channel_not_found()),
+        None => Ok(()),
+    }
+}
+
+async fn create_thread_row(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    channel: ChannelArg,
+) -> Result<(), GraphQlError> {
+    turns::create_thread(s.pool, &s.schema, thread_id, s.member_id, None, channel.id()).await?;
+    turns::mark_thread_private(s.pool, &s.schema, thread_id).await?;
+
+    if let Some(metadata_id) = access::thread_object_metadata_id(s.state, s.workspace_id).await? {
+        turns::replace_owner_share(s.pool, &s.schema, metadata_id, thread_id, s.member_id).await?;
+    }
+
+    turns::mark_participant_read(s.pool, &s.schema, thread_id, s.member_id).await?;
+
+    if channel.is_defined() {
+        return Ok(());
+    }
+
+    turns::set_assistant_participation(s.pool, &s.schema, thread_id, false, true).await?;
+
+    Ok(())
+}
+
+async fn assert_ai_flag(s: &Session<'_>) -> Result<(), GraphQlError> {
+    access::assert_caller_has_ai_flag(s.state, s.auth)
+        .await
+        .map_err(|_| errors::thread_not_found())
+}
+
+pub async fn create_chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let s = session(ctx)?;
+    assert_ai_flag(&s).await?;
+    let channel = channel_argument(ctx)?;
+
+    assert_channel_supported(channel)?;
+
+    let thread_id = Uuid::new_v4();
+    create_thread_row(&s, thread_id, channel).await?;
+
+    thread::thread_json(s.pool, &s.schema, thread_id)
+        .await?
+        .ok_or_else(errors::thread_not_found)
+}
+
+pub async fn open_direct_message(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let s = session(ctx)?;
+    assert_ai_flag(&s).await?;
+    let raw_peer = argument_text(ctx, "workspaceMemberId")
+        .ok_or_else(|| errors::invalid_agent_input(errors::DIRECT_MESSAGE_PAIR_REQUIRED_MESSAGE))?;
+    let peer = Uuid::parse_str(raw_peer)
+        .map_err(|_| errors::invalid_agent_input(errors::DIRECT_MESSAGE_PAIR_REQUIRED_MESSAGE))?;
+    let (first, second) = turns::direct_message_pair(s.member_id, peer);
+
+    if first == second {
+        return Err(errors::invalid_agent_input(
+            errors::DIRECT_MESSAGE_PAIR_DISTINCT_MESSAGE,
+        ));
+    }
+
+    let chat_flags = flags::read_flags(s.pool, s.workspace_id).await?;
+
+    if !chat_flags.is_inbox_enabled {
+        return Err(errors::thread_not_found());
+    }
+
+    for member_id in [first, second] {
+        if !turns::member_is_available(s.pool, &s.schema, s.workspace_id, member_id).await? {
+            return Err(errors::thread_not_found());
+        }
+    }
+
+    if !chat_flags.is_direct_message_identity_enabled {
+        return Err(errors::direct_message_upgrade_in_progress());
+    }
+
+    let thread_id =
+        match turns::find_direct_message_thread(s.pool, &s.schema, first, second).await? {
+            Some(existing) => existing,
+            None => {
+                let created = Uuid::new_v4();
+                let inserted = turns::create_direct_message_thread(
+                    s.pool,
+                    &s.schema,
+                    created,
+                    s.member_id,
+                    first,
+                    second,
+                )
+                .await?;
+
+                if inserted {
+                    created
+                } else {
+                    turns::find_direct_message_thread(s.pool, &s.schema, first, second)
+                        .await?
+                        .ok_or_else(errors::thread_not_found)?
+                }
+            }
+        };
+
+    turns::restore_thread(s.pool, &s.schema, thread_id).await?;
+
+    Ok(json!(thread_id.to_string()))
+}
+
+async fn eligible_participants(
+    s: &Session<'_>,
+    requested: &[Uuid],
+) -> Result<Vec<Uuid>, GraphQlError> {
+    let mut eligible = Vec::with_capacity(requested.len());
+
+    for member_id in requested {
+        if turns::member_is_available(s.pool, &s.schema, s.workspace_id, *member_id).await? {
+            eligible.push(*member_id);
+        }
+    }
+
+    Ok(eligible)
+}
+
+async fn deliver_to_inboxes(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    thread_member_id: Option<Uuid>,
+    mentions: &[Uuid],
+    recipients: &[Uuid],
+) -> Result<(Vec<Uuid>, Vec<Uuid>), GraphQlError> {
+    let participants = turns::participant_member_ids(s.pool, &s.schema, thread_id).await?;
+    let mut audience: Vec<Uuid> = vec![s.member_id];
+
+    audience.extend(thread_member_id);
+    audience.extend(participants.iter().copied());
+    audience.extend(recipients.iter().copied());
+    audience.extend(mentions.iter().copied());
+
+    let eligible = eligible_participants(s, &audience).await?;
+    let mentioned = delivered_intersection(&eligible, mentions, Some(mentions.len()));
+    let mentioned_set: HashSet<Uuid> = mentioned.iter().copied().collect();
+    let remaining: Vec<Uuid> = recipients
+        .iter()
+        .copied()
+        .filter(|member_id| !mentioned_set.contains(member_id))
+        .collect();
+    let recipient_ids = delivered_intersection(&eligible, &remaining, Some(remaining.len()));
+
+    Ok((mentioned, recipient_ids))
+}
+
+async fn publish(s: &Session<'_>, thread_id: Uuid, event: &Value, should_keep_catchup: bool) {
+    let _ = stream::publish(
+        s.redis,
+        s.workspace_id,
+        thread_id,
+        event,
+        should_keep_catchup,
+    )
+    .await;
+}
+
+fn stream_error_event(error: &GraphQlError) -> Value {
+    json!({
+        "type": "stream-error",
+        "code": errors::ai_code(error).unwrap_or(errors::THREAD_NOT_FOUND),
+        "message": error.message,
+    })
+}
+
+fn turn_error_json(error: &GraphQlError) -> Value {
+    json!({
+        "code": errors::ai_code(error).unwrap_or(errors::THREAD_NOT_FOUND),
+        "message": error.message,
+    })
+}
+
+async fn release_stream(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    stream_id: &str,
+    end_running_turn: Option<&str>,
+    turn_error: Option<&Value>,
+) -> Result<bool, GraphQlError> {
+    stream::release_stream_claim(
+        s.pool,
+        &s.schema,
+        thread_id,
+        stream_id,
+        end_running_turn,
+        turn_error,
+    )
+    .await
+}
+
+async fn history_messages(
+    s: &Session<'_>,
+    thread_id: Uuid,
+) -> Result<Vec<llm::ChatMessage>, GraphQlError> {
+    let history = turns::message_texts(s.pool, &s.schema, thread_id).await?;
+
+    Ok(history
+        .iter()
+        .filter(|(role, _)| role != turns::ROLE_SYSTEM)
+        .map(|(role, body)| {
+            llm::ChatMessage::new(
+                if role == turns::ROLE_ASSISTANT {
+                    "assistant"
+                } else {
+                    "user"
+                },
+                llm::MessageContent::Text(body.clone()),
+            )
+        })
+        .collect())
+}
+
+async fn run_reply_stream(
+    s: &Session<'_>,
+    provider: &dyn llm::LlmProvider,
+    thread_id: Uuid,
+    turn_id: Uuid,
+    stream_id: &str,
+    model_id: &str,
+) -> Result<step_loop::LoopOutcome, GraphQlError> {
+    let assistant_message_id = llm::assistant_message_id(stream_id);
+    let head = turns::read_thread_head(s.pool, &s.schema, thread_id)
+        .await?
+        .ok_or_else(errors::thread_not_found)?;
+
+    stream::start_stream_state(s.redis, thread_id, stream_id).await?;
+
+    let request = llm::ProviderRequest {
+        model_id: model_id.to_string(),
+        sdk_package: llm::AI_SDK_ANTHROPIC.to_string(),
+        system_prompt: CHAT_SYSTEM_PROMPT.to_string(),
+        context_messages: history_messages(s, thread_id).await?,
+        messages: Vec::new(),
+        tools: Vec::new(),
+        tool_choice: "auto",
+        prompt_cache_key: Some(thread_id.to_string()),
+        is_aborted: Arc::new(AtomicBool::new(false)),
+    };
+    let loop_ = step_loop::Loop {
+        provider,
+        redis: s.redis,
+        pool: s.pool,
+        billing: step_loop::Billing {
+            workspace_id: s.workspace_id,
+            user_workspace_id: s.user_workspace_id,
+            model_id,
+            operation_type: credits::AI_CHAT_TOKEN_OPERATION,
+        },
+        request,
+        assistant_message_id,
+        chat: Some(step_loop::ChatSink {
+            thread_id,
+            is_claimed: true,
+            workspace_member_id: Some(s.member_id),
+        }),
+        turn: Some(step_loop::TurnSink {
+            schema: s.schema.as_str(),
+            turn_id,
+        }),
+        agent_id: None,
+        is_built_in_assistant: true,
+        context_window_tokens: head.context_window_tokens,
+        offered_pausing_tool_names: None,
+        max_steps: step_loop::MAX_STEPS,
+        should_stop_after_step: None,
+    };
+    let outcome = loop_.run().await?;
+
+    turns::upsert_assistant_message(s.pool, &s.schema, assistant_message_id, thread_id, turn_id)
+        .await?;
+    turns::replace_message_parts(s.pool, &s.schema, assistant_message_id, &outcome.parts).await?;
+
+    let awaiting = turns::awaiting_answer_message_id(s.pool, &s.schema, thread_id).await?;
+
+    if let (true, Some(message_id)) = (outcome.is_paused, awaiting) {
+        turns::set_pending_question(s.pool, &s.schema, thread_id, message_id).await?;
+    }
+
+    turns::finish_turn(
+        s.pool,
+        &s.schema,
+        turn_id,
+        outcome.turn_status(),
+        outcome.turn_error().as_ref(),
+        Some(model_id),
+    )
+    .await?;
+
+    let usage = outcome.usage.clone();
+    let conversation_size = usage.input_tokens + usage.output_tokens;
+
+    turns::update_usage_totals(
+        s.pool,
+        &s.schema,
+        thread_id,
+        stream_id,
+        head.context_window_tokens,
+        conversation_size,
+        if outcome.is_paused { awaiting } else { None },
+        Some(&truncated_text(&outcome.text)),
+        Some(s.member_id),
+        false,
+    )
+    .await?;
+
+    let terminal = match outcome.stop_reason {
+        Some(credits::StopReason::WorkspaceAllowance) => {
+            json!({ "type": "credits-exhausted", "turnId": turn_id.to_string() })
+        }
+        _ => json!({
+            "type": "message-persisted",
+            "messageId": assistant_message_id.to_string(),
+            "turnId": turn_id.to_string(),
+        }),
+    };
+
+    publish(s, thread_id, &terminal, true).await;
+
+    if let Some(error) = outcome.stream_error.as_ref() {
+        release_stream(
+            s,
+            thread_id,
+            stream_id,
+            Some(turns::TURN_FAILED),
+            Some(&turn_error_json(error)),
+        )
+        .await?;
+        stream::reset_owned_stream_state(s.redis, thread_id, stream_id).await?;
+        stream::clear_heartbeat(s.redis, stream_id).await;
+        publish(s, thread_id, &stream_error_event(error), false).await;
+    } else {
+        release_stream(s, thread_id, stream_id, None, None).await?;
+        stream::reset_owned_stream_state(s.redis, thread_id, stream_id).await?;
+        stream::clear_heartbeat(s.redis, stream_id).await;
+    }
+
+    publish(s, thread_id, &json!({ "type": "queue-updated" }), false).await;
+
+    Ok(outcome)
+}
+
+async fn write_member_message(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    message_id: Uuid,
+    turn_id: Option<Uuid>,
+    placement: &str,
+    model_id: Option<&str>,
+    parts: &[Value],
+    text: &str,
+) -> Result<(), GraphQlError> {
+    if let Some(turn_id) = turn_id {
+        turns::insert_turn(
+            s.pool,
+            &s.schema,
+            turn_id,
+            Some(thread_id),
+            placement,
+            model_id,
+        )
+        .await?;
+    }
+
+    turns::insert_message(
+        s.pool,
+        &s.schema,
+        message_id,
+        thread_id,
+        turn_id,
+        turns::ROLE_USER,
+        None,
+        Some(s.member_id),
+        sender_application_id(s.auth, s.member_id),
+    )
+    .await?;
+    turns::insert_parts(s.pool, &s.schema, message_id, parts).await?;
+    turns::stamp_first_activity(s.pool, &s.schema, thread_id).await?;
+    turns::record_message_activity(s.pool, &s.schema, thread_id, Some(s.member_id), text).await?;
+
+    let event = if turn_id.is_some() && placement == turns::TURN_RUNNING {
+        json!({ "type": "message-persisted", "messageId": message_id.to_string() })
+    } else {
+        json!({ "type": "message-added", "messageId": message_id.to_string() })
+    };
+
+    publish(s, thread_id, &event, false).await;
+
+    Ok(())
+}
+
+async fn write_queued_message(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    message_id: Uuid,
+    parts: &[Value],
+) -> Result<(), GraphQlError> {
+    turns::insert_queued_message(
+        s.pool,
+        &s.schema,
+        message_id,
+        thread_id,
+        turns::ROLE_USER,
+        turns::MESSAGE_QUEUED,
+        Some(s.member_id),
+        sender_application_id(s.auth, s.member_id),
+    )
+    .await?;
+    turns::insert_parts(s.pool, &s.schema, message_id, parts).await?;
+    turns::stamp_first_activity(s.pool, &s.schema, thread_id).await?;
+
+    publish(s, thread_id, &json!({ "type": "queue-updated" }), false).await;
+
+    Ok(())
+}
+
+async fn claim_and_start_reply(
+    s: &Session<'_>,
+    provider: &dyn llm::LlmProvider,
+    thread_id: Uuid,
+    message_id: Uuid,
+    parts: &[Value],
+    model_id: &str,
+    text: &str,
+) -> Result<Option<Value>, GraphQlError> {
+    let stream_id = stream::new_stream_id();
+
+    if !stream::try_claim_stream(s.pool, &s.schema, thread_id, &stream_id).await? {
+        stream::clear_heartbeat(s.redis, &stream_id).await;
+        return Ok(None);
+    }
+
+    let turn_id = Uuid::new_v4();
+    write_member_message(
+        s,
+        thread_id,
+        message_id,
+        Some(turn_id),
+        turns::TURN_RUNNING,
+        Some(model_id),
+        parts,
+        text,
+    )
+    .await?;
+
+    let result = run_reply_stream(s, provider, thread_id, turn_id, &stream_id, model_id).await;
+
+    match result {
+        Ok(_) => Ok(Some(send_result(
+            message_id,
+            false,
+            Some(&stream_id),
+            &[],
+            &[],
+        ))),
+        Err(error) => {
+            let payload = turn_error_json(&error);
+            release_stream(
+                s,
+                thread_id,
+                &stream_id,
+                Some(turns::TURN_FAILED),
+                Some(&payload),
+            )
+            .await?;
+            stream::reset_owned_stream_state(s.redis, thread_id, &stream_id).await?;
+            stream::clear_heartbeat(s.redis, &stream_id).await;
+            publish(s, thread_id, &stream_error_event(&error), false).await;
+            Err(error)
+        }
+    }
+}
+
+async fn drain_queue(
+    s: &Session<'_>,
+    provider: &dyn llm::LlmProvider,
+    thread_id: Uuid,
+    model_id: &str,
+) -> Result<(), GraphQlError> {
+    for _ in 0..QUEUE_DRAIN_LIMIT {
+        let stream_id = stream::new_stream_id();
+
+        if !stream::try_claim_stream(s.pool, &s.schema, thread_id, &stream_id).await? {
+            stream::clear_heartbeat(s.redis, &stream_id).await;
+            return Ok(());
+        }
+
+        let Some(message_id) = turns::oldest_queued_message(s.pool, &s.schema, thread_id).await?
+        else {
+            release_stream(s, thread_id, &stream_id, None, None).await?;
+            stream::clear_heartbeat(s.redis, &stream_id).await;
+            return Ok(());
+        };
+
+        let turn_id = Uuid::new_v4();
+        turns::insert_turn(
+            s.pool,
+            &s.schema,
+            turn_id,
+            Some(thread_id),
+            turns::TURN_RUNNING,
+            Some(model_id),
+        )
+        .await?;
+
+        if !turns::promote_queued_message(s.pool, &s.schema, message_id, thread_id, turn_id).await?
+        {
+            turns::delete_turn(s.pool, &s.schema, turn_id).await?;
+            release_stream(s, thread_id, &stream_id, None, None).await?;
+            stream::clear_heartbeat(s.redis, &stream_id).await;
+            return Ok(());
+        }
+
+        publish(
+            s,
+            thread_id,
+            &json!({ "type": "message-persisted", "messageId": message_id.to_string() }),
+            false,
+        )
+        .await;
+
+        let result = run_reply_stream(s, provider, thread_id, turn_id, &stream_id, model_id).await;
+
+        if let Err(error) = result {
+            let payload = turn_error_json(&error);
+            release_stream(
+                s,
+                thread_id,
+                &stream_id,
+                Some(turns::TURN_FAILED),
+                Some(&payload),
+            )
+            .await?;
+            publish(s, thread_id, &stream_error_event(&error), false).await;
+            return Err(error);
+        }
+    }
+
+    Ok(())
+}
+
+async fn close_answered_question(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    message_id: Uuid,
+) -> Result<(), GraphQlError> {
+    if !turns::close_pending_question_claim(s.pool, &s.schema, thread_id, message_id, None).await? {
+        return Ok(());
+    }
+
+    turns::close_pausing_parts(s.pool, &s.schema, message_id).await?;
+    turns::end_waiting_turn(s.pool, &s.schema, message_id, turns::TURN_COMPLETED).await?;
+
+    Ok(())
+}
+
+async fn reap_dead_stream(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    active_stream_id: Option<&str>,
+) -> Result<bool, GraphQlError> {
+    let Some(active_stream_id) = active_stream_id.filter(|id| !id.is_empty()) else {
+        return Ok(false);
+    };
+
+    if stream::is_alive(s.redis, active_stream_id).await {
+        return Ok(false);
+    }
+
+    let payload = json!({
+        "code": errors::STREAM_INTERRUPTED,
+        "message": step_loop::AGENT_TURN_INTERRUPTED_ERROR,
+    });
+
+    stream::reset_owned_stream_state(s.redis, thread_id, active_stream_id).await?;
+
+    if !release_stream(
+        s,
+        thread_id,
+        active_stream_id,
+        Some(turns::TURN_FAILED),
+        Some(&payload),
+    )
+    .await?
+    {
+        return Ok(false);
+    }
+
+    stream::clear_heartbeat(s.redis, active_stream_id).await;
+    publish(
+        s,
+        thread_id,
+        &json!({
+            "type": "stream-error",
+            "code": errors::STREAM_INTERRUPTED,
+            "message": step_loop::AGENT_TURN_INTERRUPTED_ERROR,
+        }),
+        false,
+    )
+    .await;
+
+    Ok(true)
+}
+
+async fn preflight(s: &Session<'_>, model_id: Option<&str>) -> Result<String, GraphQlError> {
+    let model = llm::resolve_model(model_id)?;
+
+    credits::assert_ai_execution_allowed(s.redis, s.pool, s.workspace_id, s.user_workspace_id)
+        .await?;
+
+    Ok(model)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn send_chat_message(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let s = session(ctx)?;
+    assert_ai_flag(&s).await?;
+
+    let thread_id = argument_uuid(ctx, "threadId")?;
+    let message_id = argument_uuid(ctx, "messageId")?;
+    let text = argument_text(ctx, "text").unwrap_or_default().to_string();
+    let requested_model = argument_text(ctx, "modelId").map(ToString::to_string);
+    let channel = channel_argument(ctx)?;
+    let mentions = argument_uuid_list(ctx, "mentionedWorkspaceMemberIds");
+    let requested_recipients = argument_uuid_list(ctx, "recipientWorkspaceMemberIds");
+    let is_assistant_mentioned = argument_bool(ctx, "isAssistantMentioned", false);
+    let is_initially_included = argument_bool(ctx, "isAssistantParticipant", true);
+    let is_reply_requested = argument_bool(ctx, "shouldAssistantReply", true);
+    let requested_attachments = argument_json_list(ctx, "fileAttachments");
+    let provider = llm::provider_from_env();
+    let chat_flags = flags::read_flags(s.pool, s.workspace_id).await?;
+    let parts = turns::ui_parts(&text, &attachment_parts(&s, &requested_attachments).await?);
+    let validate_recipients = should_validate_recipients(
+        is_initially_included,
+        is_assistant_mentioned,
+        channel,
+        &requested_recipients,
+        &mentions,
+    );
+    let mut created_thread = false;
+
+    if !turns::thread_exists(s.pool, &s.schema, thread_id).await? {
+        assert_channel_supported(channel)?;
+
+        if validate_recipients {
+            let requested: Vec<Uuid> = requested_recipients
+                .iter()
+                .copied()
+                .chain(mentions.iter().copied())
+                .collect();
+
+            if eligible_participants(&s, &requested).await?.is_empty() {
+                return Err(errors::chat_recipients_cannot_reply());
+            }
+        }
+
+        create_thread_row(&s, thread_id, channel).await?;
+        created_thread = true;
+    }
+
+    let stored =
+        turns::find_member_message(s.pool, &s.schema, message_id, thread_id, s.member_id).await?;
+    let is_initial_message = !turns::has_messages(
+        s.pool,
+        &s.schema,
+        thread_id,
+        stored.is_some().then_some(message_id),
+        stored.as_ref().and_then(|probe| probe.turn_id),
+    )
+    .await?;
+
+    access::assert_thread_writable(s.state, s.auth, thread_id).await?;
+
+    let head = turns::read_thread_head(s.pool, &s.schema, thread_id)
+        .await?
+        .ok_or_else(errors::thread_not_found)?;
+    let is_direct_message = head.conversation_type == turns::CONVERSATION_DIRECT_MESSAGE;
+    let mut recipients = requested_recipients.clone();
+
+    if is_direct_message {
+        if !chat_flags.is_direct_message_identity_enabled {
+            return Err(errors::thread_not_found());
+        }
+
+        let pair = turns::direct_message_pair_of(s.pool, &s.schema, thread_id).await?;
+        let addressed: Vec<Uuid> = mentions
+            .iter()
+            .copied()
+            .chain(requested_recipients.iter().copied())
+            .collect();
+
+        if !is_addressed_within_pair(pair, s.member_id, &addressed) {
+            return Err(errors::thread_not_found());
+        }
+
+        if !requested_attachments.is_empty() || channel.is_defined() {
+            return Err(errors::invalid_agent_input(
+                errors::DIRECT_MESSAGE_NO_FILES_MESSAGE,
+            ));
+        }
+
+        recipients = direct_message_recipients(pair, s.member_id);
+    }
+
+    if is_initial_message && channel.is_provided() {
+        assert_channel_supported(channel)?;
+    }
+
+    let mode =
+        turns::assistant_mode_for_workspace(s.pool, s.workspace_id, is_direct_message).await?;
+    let is_shared = match access::thread_object_metadata_id(s.state, s.workspace_id).await? {
+        Some(metadata_id) => {
+            turns::is_shared_beyond_member(
+                s.pool,
+                &s.schema,
+                metadata_id,
+                thread_id,
+                head.workspace_member_id.unwrap_or(s.member_id),
+            )
+            .await?
+        }
+        None => false,
+    };
+    let participant_count = turns::participant_member_ids(s.pool, &s.schema, thread_id)
+        .await?
+        .len();
+    let audience = audience_of(
+        &head.conversation_type,
+        head.workspace_member_id,
+        head.channel_id,
+        created_thread,
+        &recipients,
+        is_shared,
+        participant_count,
+    );
+
+    if is_left_out_of_an_assistant_chat(
+        is_initial_message,
+        is_initially_included,
+        is_assistant_mentioned,
+        !recipients.is_empty(),
+        audience,
+    ) {
+        return Err(errors::chat_recipients_cannot_reply());
+    }
+
+    let is_assistant_participant = resolve_participation(
+        &mode,
+        audience,
+        head.is_assistant_participant,
+        is_assistant_mentioned,
+        Some(is_initially_included),
+        is_initial_message,
+    );
+    let decision = resolve_reply_decision(
+        &mode,
+        audience,
+        is_assistant_participant,
+        is_assistant_mentioned,
+        is_reply_requested,
+    );
+    let addressing_is_kept = keeps_addressing(chat_flags.is_inbox_enabled, is_direct_message);
+    let delivery_recipients = if created_thread || is_direct_message {
+        recipients.clone()
+    } else {
+        Vec::new()
+    };
+    let (mut delivered_mentions, mut delivered_recipients) = if addressing_is_kept {
+        deliver_to_inboxes(
+            &s,
+            thread_id,
+            head.workspace_member_id,
+            &mentions,
+            &delivery_recipients,
+        )
+        .await
+        .unwrap_or_default()
+    } else {
+        (Vec::new(), Vec::new())
+    };
+
+    if is_assistant_participant != head.is_assistant_participant {
+        turns::set_assistant_participation(
+            s.pool,
+            &s.schema,
+            thread_id,
+            head.is_assistant_participant,
+            is_assistant_participant,
+        )
+        .await?;
+    }
+
+    if let Some(stored) = stored.as_ref() {
+        let should_reply = should_generate_reply(
+            decision,
+            head.pending_question_message_id.is_some(),
+            chat_flags.is_inbox_enabled,
+            is_direct_message,
+        );
+        let replay_recipients = replay_recipients(
+            chat_flags.is_inbox_enabled,
+            is_initial_message,
+            is_direct_message,
+            &recipients,
+        );
+        let (replay_mentions, replay_participants) = deliver_to_inboxes(
+            &s,
+            thread_id,
+            head.workspace_member_id,
+            &mentions,
+            &replay_recipients,
+        )
+        .await
+        .unwrap_or_default();
+        let stored_result = send_result(
+            message_id,
+            stored.status == turns::MESSAGE_QUEUED,
+            head.active_stream_id.as_deref(),
+            &replay_mentions,
+            &replay_participants,
+        );
+        let turn_status = match stored.turn_id {
+            Some(turn_id) => turns::turn_status(s.pool, &s.schema, turn_id).await?,
+            None => None,
+        };
+
+        if turn_status.as_deref() == Some(turns::TURN_RUNNING)
+            && head
+                .active_stream_id
+                .as_deref()
+                .is_some_and(|id| !id.is_empty())
+        {
+            return Ok(stored_result);
+        }
+
+        if !is_initial_message
+            || turn_status.as_deref() != Some(turns::TURN_FAILED)
+            || !should_reply
+        {
+            return Ok(send_result(
+                message_id,
+                stored.status == turns::MESSAGE_QUEUED,
+                None,
+                &replay_mentions,
+                &replay_participants,
+            ));
+        }
+
+        let model = preflight(&s, requested_model.as_deref()).await?;
+        let turn_id = stored.turn_id.unwrap_or_else(Uuid::new_v4);
+        let restarted =
+            restart_failed_turn(&s, provider.as_ref(), thread_id, turn_id, &model).await?;
+
+        return Ok(send_result(
+            message_id,
+            stored.status == turns::MESSAGE_QUEUED,
+            restarted.as_deref(),
+            &replay_mentions,
+            &replay_participants,
+        ));
+    }
+
+    let should_reply = should_generate_reply(
+        decision,
+        head.pending_question_message_id.is_some(),
+        chat_flags.is_inbox_enabled,
+        is_direct_message,
+    );
+    if head.deleted_at.is_some() {
+        turns::restore_thread(s.pool, &s.schema, thread_id).await?;
+    }
+
+    let reaped = reap_dead_stream(&s, thread_id, head.active_stream_id.as_deref()).await?;
+    let mut active_stream_id = head.active_stream_id.clone();
+
+    if reaped {
+        active_stream_id = None;
+    }
+
+    let mut result;
+
+    if !should_reply {
+        write_member_message(
+            &s,
+            thread_id,
+            message_id,
+            Some(Uuid::new_v4()),
+            turns::TURN_COMPLETED,
+            requested_model.as_deref(),
+            &parts,
+            &text,
+        )
+        .await?;
+
+        result = send_result(
+            message_id,
+            false,
+            None,
+            &delivered_mentions,
+            &delivered_recipients,
+        );
+    } else {
+        let model = preflight(&s, requested_model.as_deref()).await?;
+
+        if turns::awaiting_answer_message_id(s.pool, &s.schema, thread_id)
+            .await?
+            .is_some()
+        {
+            return Err(errors::thread_awaiting_answer());
+        }
+
+        if let Some(message_id) = head.pending_question_message_id {
+            close_answered_question(&s, thread_id, message_id).await?;
+        }
+
+        let has_backlog = turns::has_queued_messages(s.pool, &s.schema, thread_id).await?
+            || active_stream_id.as_deref().is_some_and(|id| !id.is_empty());
+
+        if has_backlog {
+            write_queued_message(&s, thread_id, message_id, &parts).await?;
+            drain_queue(&s, provider.as_ref(), thread_id, &model).await?;
+
+            result = send_result(
+                message_id,
+                true,
+                None,
+                &delivered_mentions,
+                &delivered_recipients,
+            );
+        } else {
+            match claim_and_start_reply(
+                &s,
+                provider.as_ref(),
+                thread_id,
+                message_id,
+                &parts,
+                &model,
+                &text,
+            )
+            .await?
+            {
+                Some(started) => result = started,
+                None => {
+                    write_queued_message(&s, thread_id, message_id, &parts).await?;
+
+                    result = send_result(
+                        message_id,
+                        true,
+                        None,
+                        &delivered_mentions,
+                        &delivered_recipients,
+                    );
+                }
+            }
+        }
+    }
+
+    if !chat_flags.is_inbox_enabled && !is_direct_message {
+        let (second_mentions, second_recipients) =
+            deliver_to_inboxes(&s, thread_id, head.workspace_member_id, &mentions, &[])
+                .await
+                .unwrap_or_default();
+
+        delivered_mentions = second_mentions;
+        delivered_recipients = second_recipients;
+        result["mentionedParticipantWorkspaceMemberIds"] = json!(ids(&delivered_mentions));
+        result["recipientParticipantWorkspaceMemberIds"] = json!(ids(&delivered_recipients));
+    }
+
+    Ok(result)
+}
+
+const DEFAULT_FALLBACK_MODEL: &str = "claude-sonnet-4-5-20250929";
+
+async fn restart_failed_turn(
+    s: &Session<'_>,
+    provider: &dyn llm::LlmProvider,
+    thread_id: Uuid,
+    turn_id: Uuid,
+    model_id: &str,
+) -> Result<Option<String>, GraphQlError> {
+    let stream_id = stream::new_stream_id();
+
+    if !stream::try_claim_stream(s.pool, &s.schema, thread_id, &stream_id).await? {
+        stream::clear_heartbeat(s.redis, &stream_id).await;
+        return Ok(None);
+    }
+
+    stream::mark_claimed(s.redis, &stream_id).await?;
+
+    let claimed_turn = turns::turn_status(s.pool, &s.schema, turn_id).await?;
+
+    if claimed_turn.as_deref() != Some(turns::TURN_FAILED) {
+        release_stream(s, thread_id, &stream_id, None, None).await?;
+        stream::clear_heartbeat(s.redis, &stream_id).await;
+        return Err(errors::no_failed_turn_to_retry());
+    }
+
+    if !turns::mark_turn_running(s.pool, &s.schema, turn_id, &stream_id).await? {
+        release_stream(s, thread_id, &stream_id, None, None).await?;
+        stream::clear_heartbeat(s.redis, &stream_id).await;
+        return Err(errors::no_failed_turn_to_retry());
+    }
+
+    turns::delete_assistant_messages_for_turn(s.pool, &s.schema, thread_id, turn_id).await?;
+
+    stream::mark_running(s.redis, &stream_id).await?;
+    run_reply_stream(s, provider, thread_id, turn_id, &stream_id, model_id).await?;
+
+    Ok(Some(stream_id))
+}
+
+pub async fn retry_chat_message(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let s = session(ctx)?;
+    assert_ai_flag(&s).await?;
+    let thread_id = argument_uuid(ctx, "threadId")?;
+    let requested_model = argument_text(ctx, "modelId").map(ToString::to_string);
+    let provider = llm::provider_from_env();
+    let model = preflight(&s, requested_model.as_deref()).await?;
+
+    access::assert_thread_writable(s.state, s.auth, thread_id).await?;
+
+    let head = turns::read_thread_head(s.pool, &s.schema, thread_id)
+        .await?
+        .ok_or_else(errors::thread_not_found)?;
+
+    if head
+        .active_stream_id
+        .as_deref()
+        .is_some_and(|id| !id.is_empty())
+    {
+        return Err(errors::no_failed_turn_to_retry());
+    }
+
+    let Some((turn_id, status)) = turns::latest_turn(s.pool, &s.schema, thread_id).await? else {
+        return Err(errors::no_failed_turn_to_retry());
+    };
+
+    if status != turns::TURN_FAILED {
+        return Err(errors::no_failed_turn_to_retry());
+    }
+
+    let message_id = turns::turn_user_message_id(s.pool, &s.schema, turn_id).await?;
+    let restarted = restart_failed_turn(&s, provider.as_ref(), thread_id, turn_id, &model).await?;
+
+    match restarted {
+        Some(stream_id) => Ok(retry_result(message_id, Some(&stream_id))),
+        None => Err(errors::no_failed_turn_to_retry()),
+    }
+}
+
+pub async fn stop_agent_chat_stream(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let s = session(ctx)?;
+    assert_ai_flag(&s).await?;
+    let thread_id = argument_uuid(ctx, "threadId")?;
+
+    access::assert_thread_writable(s.state, s.auth, thread_id).await?;
+
+    let head = turns::read_thread_head(s.pool, &s.schema, thread_id)
+        .await?
+        .ok_or_else(errors::thread_not_found)?;
+    let Some(active_stream_id) = head.active_stream_id.filter(|id| !id.is_empty()) else {
+        return Ok(json!(true));
+    };
+
+    stream::cancel_stream(s.redis, thread_id, &active_stream_id).await?;
+
+    if release_stream(
+        &s,
+        thread_id,
+        &active_stream_id,
+        Some(turns::TURN_CANCELLED),
+        None,
+    )
+    .await?
+    {
+        stream::clear_heartbeat(s.redis, &active_stream_id).await;
+    }
+
+    Ok(json!(true))
+}

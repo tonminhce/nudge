@@ -25,10 +25,7 @@ pub async fn is_feature_enabled(
     Ok(row.map(|(value,)| value).unwrap_or(false))
 }
 
-pub async fn read_flags(
-    pool: &PgPool,
-    workspace_id: Uuid,
-) -> Result<ChatFlags, GraphQlError> {
+pub async fn read_flags(pool: &PgPool, workspace_id: Uuid) -> Result<ChatFlags, GraphQlError> {
     Ok(ChatFlags {
         is_inbox_enabled: is_feature_enabled(pool, workspace_id, IS_AI_CHAT_INBOX_ENABLED).await?,
         is_direct_message_identity_enabled: is_feature_enabled(
