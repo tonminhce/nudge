@@ -1531,11 +1531,11 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
         mk("anonymous-subscription-introspection", plane,
            "subscription { __schema { queryType { name } } }")
         mk("page-layout-create-bad-payload", plane,
-           "mutation{ createPageLayout(input:{}){ id } }" if plane == "metadata" else
-           "mutation{ createPerson(data:{}){ id } }")
+           "mutation{ createPageLayout { id } }" if plane == "metadata" else
+           "mutation{ createPerson { id } }")
         mk("page-layout-destroy-bad-payload", plane,
-           "mutation{ destroyPageLayout(input:{}){ id } }" if plane == "metadata" else
-           "mutation{ destroyPerson(id:\"%s\"){ id } }" % NULL_ID)
+           "mutation{ destroyPageLayout { id } }" if plane == "metadata" else
+           "mutation{ destroyPerson { id } }")
         mk("chart-data-missing-input", plane, "query{ barChartData{ data } }")
         mk("chart-data-non-numeric-aggregate", plane,
            'query{ barChartData(filter:{}, groupBy:[{field:"name",function:COUNT}]) { data } }')
