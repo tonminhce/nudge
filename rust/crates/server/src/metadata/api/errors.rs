@@ -51,6 +51,26 @@ impl GraphQlError {
         self
     }
 
+    pub fn with_user_friendly_message(mut self, message: &str) -> Self {
+        if !self.extensions.is_object() {
+            self.extensions = json!({});
+        }
+
+        if let Some(object) = self.extensions.as_object_mut() {
+            object.insert("userFriendlyMessage".to_string(), json!(message));
+        }
+
+        self
+    }
+
+    pub fn missing_argument(name: &str, type_label: &str) -> Self {
+        Self::user_input(format!(
+            "Missing required argument: \"{name}\" ({type_label})"
+        ))
+        .with_sub_code("INVALID_QUERY_INPUT")
+        .with_user_friendly_message("An error occurred.")
+    }
+
     pub fn validation(message: impl Into<String>) -> Self {
         Self::new(message, GRAPHQL_VALIDATION_FAILED)
     }
@@ -365,6 +385,40 @@ mod tests {
 
         assert_eq!(value["message"], json!("bad name"));
         assert_eq!(value["extensions"]["code"], json!("BAD_USER_INPUT"));
+    }
+
+    #[test]
+    fn missing_argument_matches_the_core_reference_envelope() {
+        let value = serde_json::to_value(GraphQlError::missing_argument("id", "UUID")).unwrap();
+
+        assert_eq!(
+            value["message"],
+            json!("Missing required argument: \"id\" (UUID)")
+        );
+        assert_eq!(value["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert_eq!(value["extensions"]["subCode"], json!("INVALID_QUERY_INPUT"));
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+
+        let mut keys: Vec<&str> = value["extensions"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(keys, vec!["code", "subCode", "userFriendlyMessage"]);
+    }
+
+    #[test]
+    fn with_user_friendly_message_stores_a_bare_string_not_an_object() {
+        let value =
+            serde_json::to_value(GraphQlError::user_input("x").with_user_friendly_message("Boom"))
+                .unwrap();
+
+        assert_eq!(value["extensions"]["userFriendlyMessage"], json!("Boom"));
     }
 
     #[test]
