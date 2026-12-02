@@ -22,6 +22,7 @@ pub struct ChatThreadRow {
     pub total_output_credits: i64,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub deleted_at: Option<DateTime<Utc>>,
 }
 
 pub fn chat_thread_json(row: &ChatThreadRow) -> Value {
@@ -39,7 +40,7 @@ pub fn chat_thread_json(row: &ChatThreadRow) -> Value {
         "totalOutputCredits": to_display_credits(row.total_output_credits),
         "createdAt": format_timestamp(row.created_at),
         "updatedAt": format_timestamp(row.updated_at),
-        "deletedAt": Value::Null,
+        "deletedAt": row.deleted_at.map(format_timestamp).unwrap_or(Value::Null),
     })
 }
 
@@ -66,16 +67,8 @@ fn argument_text<'a>(ctx: &'a OperationContext<'_>, name: &str) -> Option<&'a st
         .and_then(|(_, value)| value.as_str())
 }
 
-pub async fn chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let raw_id = argument_text(ctx, "id")
-        .ok_or_else(|| GraphQlError::validation("id argument must be a string"))?;
-    let thread_id =
-        Uuid::parse_str(raw_id).map_err(|_| GraphQlError::validation("id must be a valid UUID"))?;
-    let caller_auth = ctx.auth.ok_or_else(errors::thread_not_found)?;
-    let schema = nudge_core::ids::workspace_schema_name(&ctx.workspace_id);
-    super::access::assert_thread_readable(ctx.state, caller_auth, thread_id).await?;
-
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+fn thread_select(schema: &str) -> String {
+    format!(
         "SELECT t.id, t.title, t.\"isAssistantParticipant\", \
          t.\"totalCacheReadTokens\"::text AS total_cache_read_tokens, \
          t.\"totalInputTokens\"::text AS total_input_tokens, \
@@ -84,18 +77,29 @@ pub async fn chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
          t.\"conversationSize\"::text AS conversation_size, \
          t.\"totalInputCredits\"::text AS total_input_credits, \
          t.\"totalOutputCredits\"::text AS total_output_credits, \
-         t.\"createdAt\" AS created_at, t.\"updatedAt\" AS updated_at \
+         t.\"createdAt\" AS created_at, t.\"updatedAt\" AS updated_at, \
+         t.\"deletedAt\" AS deleted_at \
          FROM \"{schema}\".\"agentChatThread\" t \
-         WHERE t.id = $1 AND t.\"deletedAt\" IS NULL",
-    )))
-    .bind(thread_id)
-    .fetch_optional(&ctx.state.core_pool)
-    .await
-    .map_err(row_error)?;
+         WHERE t.id = $1",
+    )
+}
 
-    let row = row.ok_or_else(errors::thread_not_found)?;
+pub async fn load_thread(
+    pool: &sqlx::PgPool,
+    schema: &str,
+    thread_id: Uuid,
+) -> Result<Option<ChatThreadRow>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(thread_select(schema)))
+        .bind(thread_id)
+        .fetch_optional(pool)
+        .await
+        .map_err(row_error)?;
 
-    let thread = ChatThreadRow {
+    let Some(row) = row else {
+        return Ok(None);
+    };
+
+    Ok(Some(ChatThreadRow {
         id: row.try_get::<Uuid, _>("id").map_err(row_error)?,
         title: row
             .try_get::<Option<String>, _>("title")
@@ -144,14 +148,41 @@ pub async fn chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
         updated_at: row
             .try_get::<DateTime<Utc>, _>("updated_at")
             .map_err(row_error)?,
+        deleted_at: row
+            .try_get::<Option<DateTime<Utc>>, _>("deleted_at")
+            .map_err(row_error)?,
+    }))
+}
+
+pub async fn thread_json(
+    pool: &sqlx::PgPool,
+    schema: &str,
+    thread_id: Uuid,
+) -> Result<Option<Value>, GraphQlError> {
+    let Some(row) = load_thread(pool, schema, thread_id).await? else {
+        return Ok(None);
     };
 
-    Ok(chat_thread_json(&thread))
+    Ok(Some(chat_thread_json(&row)))
+}
+
+pub async fn chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let raw_id = argument_text(ctx, "id")
+        .ok_or_else(|| GraphQlError::validation("id argument must be a string"))?;
+    let thread_id =
+        Uuid::parse_str(raw_id).map_err(|_| GraphQlError::validation("id must be a valid UUID"))?;
+    let caller_auth = ctx.auth.ok_or_else(errors::thread_not_found)?;
+    let schema = nudge_core::ids::workspace_schema_name(&ctx.workspace_id);
+    super::access::assert_thread_readable(ctx.state, caller_auth, thread_id).await?;
+
+    thread_json(&ctx.state.core_pool, &schema, thread_id)
+        .await?
+        .ok_or_else(errors::thread_not_found)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_i64, parse_opt_i64, ChatThreadRow};
+    use super::{format_timestamp, parse_i64, parse_opt_i64, ChatThreadRow};
     use chrono::{TimeZone, Utc};
     use uuid::Uuid;
 
@@ -169,7 +200,20 @@ mod tests {
             total_output_credits: 250_000,
             created_at: Utc.timestamp_opt(1_700_000_000, 0).unwrap(),
             updated_at: Utc.timestamp_opt(1_700_000_000, 0).unwrap(),
+            deleted_at: None,
         }
+    }
+
+    #[test]
+    fn a_soft_deleted_thread_answers_with_its_deleted_at() {
+        let at = Utc.timestamp_opt(1_700_000_600, 0).unwrap();
+        let row = ChatThreadRow {
+            deleted_at: Some(at),
+            ..sample_row()
+        };
+        let value = super::chat_thread_json(&row);
+
+        assert_eq!(value["deletedAt"], format_timestamp(at));
     }
 
     #[test]

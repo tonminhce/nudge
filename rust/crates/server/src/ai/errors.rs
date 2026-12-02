@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::metadata::api::errors::GraphQlError;
 
@@ -384,6 +384,23 @@ pub fn user_credits_exhausted() -> GraphQlError {
         "User credits allowance exhausted for this period",
         "Your AI credits for this period are used up.",
     )
+}
+
+pub fn merge_extensions(mut error: GraphQlError, extra: Value) -> GraphQlError {
+    if !error.extensions.is_object() {
+        error.extensions = json!({});
+    }
+
+    if let (Some(target), Some(source)) = (
+        error.extensions.as_object_mut(),
+        extra.as_object(),
+    ) {
+        for (key, value) in source {
+            target.insert(key.clone(), value.clone());
+        }
+    }
+
+    error
 }
 
 pub fn ai_code(error: &GraphQlError) -> Option<&str> {

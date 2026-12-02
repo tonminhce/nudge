@@ -1,7 +1,12 @@
 pub mod access;
 pub mod credits;
 pub mod errors;
+pub mod flags;
+pub mod llm;
+pub mod step_loop;
+pub mod stream;
 pub mod thread;
+pub mod turns;
 
 use serde_json::Value;
 

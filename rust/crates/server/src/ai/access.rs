@@ -86,6 +86,21 @@ pub async fn assert_caller_has_ai_flag(
     }
 }
 
+pub async fn thread_object_metadata_id(
+    state: &AppState,
+    workspace_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let maps = load_flat_maps(state, workspace_id)
+        .await
+        .map_err(|error| GraphQlError::internal(error.message))?;
+
+    Ok(maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .get(AGENT_CHAT_THREAD_UNIVERSAL_IDENTIFIER)
+        .map(|object| object.id))
+}
+
 pub fn dedup_preserving_order(ids: &[Uuid]) -> Vec<Uuid> {
     let mut seen = BTreeSet::new();
     ids.iter()
