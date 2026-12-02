@@ -1,0 +1,17 @@
+{
+ "body": {
+  "data": {
+   "__typename": "Query",
+   "objects": {
+    "edges": [
+     {
+      "node": {
+       "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "status": 200
+}

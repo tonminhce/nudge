@@ -1,0 +1,13 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Cannot query field \"bogusZzz\" on type \"Object\"."
+   }
+  ]
+ },
+ "status": 200
+}

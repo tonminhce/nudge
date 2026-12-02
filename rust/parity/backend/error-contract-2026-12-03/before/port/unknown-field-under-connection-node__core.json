@@ -1,0 +1,17 @@
+{
+ "body": {
+  "data": {
+   "people": {
+    "edges": [
+     {
+      "node": {
+       "bogusZzz": null,
+       "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "status": 200
+}

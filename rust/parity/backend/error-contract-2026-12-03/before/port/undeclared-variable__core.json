@@ -1,0 +1,13 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Variable \"$undeclaredN\" is not defined."
+   }
+  ]
+ },
+ "status": 200
+}

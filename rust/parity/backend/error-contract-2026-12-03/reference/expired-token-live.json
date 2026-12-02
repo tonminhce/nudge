@@ -1,0 +1,234 @@
+{
+ "freshTokenAfterExpiry": {
+  "expired-token:core": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "UNAUTHENTICATED",
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       }
+      },
+      "message": "Token has expired."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token has expired.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "label": "fresh, past its own exp",
+   "status": 200
+  },
+  "expired-token:metadata": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "UNAUTHENTICATED",
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       }
+      },
+      "message": "Token has expired."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token has expired.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "label": "fresh, past its own exp",
+   "status": 200
+  }
+ },
+ "freshTokenBeforeExpiry": {
+  "expired-token:core": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 20,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"findManyPeople\" on type \"Query\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "label": "fresh, still valid",
+   "status": 200
+  },
+  "expired-token:metadata": {
+   "body": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "label": "fresh, still valid",
+   "status": 200
+  }
+ },
+ "freshTokenHeader": {
+  "alg": "ES256",
+  "kid": "804283cc-c19c-457d-8882-d8bd87c86f81",
+  "typ": "JWT"
+ },
+ "sameKid": false,
+ "staleTokenHeader": {
+  "alg": "ES256",
+  "kid": "32aded26-4fb7-46d5-bf47-ca237365622a",
+  "typ": "JWT"
+ },
+ "staleTokenNow": {
+  "expired-token:core": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "UNAUTHENTICATED",
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       }
+      },
+      "message": "Token invalid."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token invalid.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "label": "stale creds accessToken",
+   "status": 200
+  },
+  "expired-token:metadata": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "UNAUTHENTICATED",
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       }
+      },
+      "message": "Token invalid."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token invalid.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "label": "stale creds accessToken",
+   "status": 200
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": {
+      "id": "z+7x/s",
+      "message": "You must be authenticated to perform this action."
+     }
+    },
+    "message": "Token has expired."
+   }
+  ]
+ },
+ "status": 200
+}
