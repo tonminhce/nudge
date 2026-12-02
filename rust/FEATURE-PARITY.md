@@ -726,8 +726,9 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   `targetMessage` to be the redacted key too, and `nested.rs:68-75` looks the parent value up by the
   relation field name. Fix in product code (`fbb335b4`): `find_one.rs` keeps the requested name and only
   skips relations that have no join column, so the sibling rule and the nested loader both see the key
-  they expect. Measured in isolation: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
-  0 filtered out`. The OUTSIDER redaction rows in the same test were not touched and still pass.
+  they expect. Measured in isolation on a fresh seeded database (`/tmp/gate-leg-e-vis-isolated.log`):
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 1.19s`.
+  The OUTSIDER redaction rows in the same test were not touched and still pass.
 - Red 2 — `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`,
   panicking at `crates/server/src/webhook/service.rs:949` (`.expect("reading bounded retry attempt
   count")`, redis reply nil). The stated hypothesis (the retry branch reads the bounded-attempt key
