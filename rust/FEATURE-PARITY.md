@@ -1911,6 +1911,110 @@ Open tasks this measurement created:
   #170, #151, #152, #153, #154, #155, #140, #136, #109, #129 and #145 stay open with the same owners as at
   batch D.
 
+### Measured checkpoints (2026-12-03, batch F: the id seed lands, six lanes tasked, gate green and pushed)
+
+- Local `main` advanced twice past the pushed batch-E tip: `ccad256d` merges `feature/obj-field-naming`
+  (tip `848eea90` = `1290a73b` id seed + `ab531388` base merge + `848eea90` evidence/reproducers) and
+  `9d40ea05` folds two docs-only slices (`feature/error-contract` `d08d8150` README, and the branch audit
+  `802f2e48`). `origin/main` was still `be3c3e7b`, so batch F was unpushed pending its canonical gate.
+- Batch F canonical gate, run on `8652bad5` (log `/tmp/gate-f.log`, clippy `/tmp/gate-f-clippy.txt`,
+  harness `/tmp/gate-f-harness.txt`, 21:00:58Z–21:09:17Z): `cargo fmt --all --check` → `FMT_RC=0`;
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` → `CLIPPY_RC=0`, 21.75s, no warnings;
+  `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0`, 11 `test result:` lines totalling **2632 passed /
+  0 failed** (largest suite 1932, plus 381, 171, 143, 5). The gate tree's Rust sources never moved after
+  launch: `git diff --name-only f74592df..HEAD` touches only `FEATURE-PARITY.md` and three capture
+  artifacts, so the two enum-order folds ride the same verdict without invalidating it.
+- Checks made before landing the id seed, because the branch sat 18 commits behind: the lane's
+  `service.rs` blob `e79637fb` is identical at `ab531388` and `848eea90`, and main's blob `2219b912` is
+  unchanged from that merge base, so the merge cannot silently revert main (`git diff main <behind-ref>`
+  direction is what hides this). The removed `is_unique: false,` literal near `service.rs:2519` is
+  behavior-neutral: `UniversalFlatFieldMetadata::default()` is `FlatFieldMetadata::default()`, which sets
+  `is_unique: false` at `metadata/flat/field.rs:157`. Merge result vs `be3c3e7b`: 28 files, +21,329/−97,
+  deletions confined to `FEATURE-PARITY.md`, `UI_PARITY.md`, `service.rs` and `capture-obj-field-verify.py`.
+- NOT independently measured: the lane's `rows 420 → 163` was taken on its own base. The re-measure lane
+  (`78be08a0`) was redirected to run `rust/tools/api-surface-diff.py` against `ccad256d` and must report
+  both numbers side by side — a mismatch is the finding, not something to reconcile by hand. The seeded
+  field count is now nine (`service.rs:2353` `reserved_system_fields() -> [..; 8]`, assertions at
+  `:2952+` and `:5590+`).
+- Row #149 dispatched to a new lane (`484cff1e`, `feature/enum-select`, base `be3c3e7b`) owning
+  `query/entry/graphql.rs` exclusively — no other open branch touches `query/entry/`. Re-confirmed on the
+  current tree: the record-object `output_type` match spans `graphql.rs:4802-4855`, the catch-all
+  `_ => scalar_type(graphql_scalar_name(field.field_type))` is at `:4855`, and `graphql_scalar_name`
+  returns `"String"` at `:5052`. The line numbers in the enum-rich findings (`4751-4806`, `4990-5003`) had
+  drifted ~50 lines, and `record_enum_type_name` is `pub` at `schema.rs:990` with `declared_object_type`
+  at `graphql.rs:3999`. The lane is required to prove the runner both READS and FILTERS an enum-typed
+  field, and not to edit `schema.rs` if it cannot.
+- Revived lane caught and held: `feature/arg-order` reappeared at `5481881a` (+844 test-only lines in
+  `metadata/api/selection.rs`, `the_enum_value_registries_keep_the_reference_value_declaration_order`)
+  after its worktree was swept. Not merged — it owes the origin of the expected sequence (an authenticated
+  reference leg, not a stored or alphabetised list) and a demonstration that the pin actually fails if one
+  of the 88 enums is sorted. Both were delivered: the expectation comes from the authenticated
+  `includeDeprecated: true` leg captured in `enum-order-reference-live-2026-12-03.json`, and the lane
+  showed the pin red after sorting one enum's list. Its two artifact commits (`e070d20a`, `8dc24fc7`)
+  landed on main as `2cfcfe6b` and `8652bad5`; the source pin `5481881a` is deferred to batch G (#179),
+  since merging compiled source into a running gate invalidates the verdict stamped above.
+- Row #140 is now attributed to source rather than to the differ's wording. The reference declares
+  `GRID, VERTICAL_LIST, CANVAS` at `twenty-shared/src/types/page-layout/PageLayoutTabLayoutMode.ts:1-5`
+  (CANVAS last) and attaches the deprecation at
+  `twenty-server/src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:15-23`
+  (`valuesMap.CANVAS.deprecationReason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."`);
+  the same DTO declares `layoutMode` nullable with `defaultValue: GRID` at `:54-58`. The port already
+  accepts CANVAS on the write side — `metadata/api/page_layouts.rs:65` lists all three and `:588-593`
+  defaults to GRID — so the contract gap is the read side only: `ENUM_VALUES` at
+  `metadata/api/selection.rs:7807` declares `["GRID", "VERTICAL_LIST"]`. The port has no enum-VALUE
+  deprecation mechanism; `query/entry/graphql.rs:4041-4055` emits `isDeprecated`/`deprecationReason` for
+  INPUT_OBJECT fields through `schema::input_field_deprecation`, which is a different selector. #140
+  therefore stays open as two pieces: one registry entry (batch G), and the deprecation reason, which
+  first needs the instrument to keep what it already asks for —
+  `rust/tools/api-surface-diff.py:108` requests `enumValues(includeDeprecated: true)` and then keeps only
+  the names.
+- Working-tree-only work tasked to commit on its own branch: `event-delivery` `1e591d22` (13 paths, new
+  `events/bus.rs`, plus `events/lane_probe.rs` flagged as possible scaffolding that must not land; shared
+  wiring in `lib.rs`, `metadata/api.rs`, `Cargo.toml` to be itemised), `fe-stub-pages` `9ac57f5c`
+  (4 paths, `pages/` dir; census must separate a rendered page from a stub), `workflow-steps` `58257abf`
+  (5 paths; `Code`/`LogicFunction` stay out pending the JS-engine decision), `ai-runtime` `8430b413`
+  (dirty `ai/{access,chat,llm,step_loop}.rs`, +9,183 over main, row #171).
+- Row #167 landed as `rust/parity/BRANCH-AUDIT-2026-12-03.md`: 6 of 7 audited refs are LANDED-EQUIVALENT.
+  The only residue is `origin/feature/kanban-hardening-gpt`, which becomes #174
+  (`replaceViewFilters`/`replaceViewSorts`, needing the four-place registration at `metadata/api.rs:628`
+  and `:1167`, `operation_kind.rs:27`, `selection.rs:4034`/`4568`/`5390`), #175
+  (`createView(input.copyFromViewId)`, ref `views.rs:819`/`:935`/`:980`) and #176 (the front-app transport
+  switch, blocked by both, and it must move the test pins at `records.rs:2019-2020`/`:2134-2147`
+  deliberately). The ref's overlap-direction flip stays rejected: Twenty intersects the uneditable lists of
+  all update-granting rules, asserted at `query/runner/mutation.rs:1579-1581`.
+- #174/#175 withdrawn the same day, before any lane time was spent on them: the residue above is not
+  unlanded work, it is work the reference does not have. In `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`
+  `copyFromViewId`, `replaceViewFilters` and `replaceViewSorts` return nothing under `packages/`, and
+  `twenty-server/src` has no `duplicateView`/`copyView`/`viewDuplicate`. Twenty duplicates a view in the
+  browser instead — `views/hooks/useCreateViewFromCurrentView.ts` issues `createView` (client-generated `v4()`
+  id), then `createManyViewFields`, then `createViewFilterGroup`/`createViewFilter`/`createViewSort` in loops,
+  remapping old→new `viewFilterGroupId` recursively in `views/utils/duplicateViewFiltersAndViewFilterGroups.ts`,
+  with `shouldCopyFiltersAndSortsAndAggregate` gating which parts copy. Porting the invented roots would add
+  operations the reference lacks, i.e. divergence, not parity. #176 was rewritten from "switch the transport onto
+  the new roots" into the comparison that actually matters, and dispatched as lane `40e5b67a`
+  (`feature/view-copy-parity`, base `5352a360`, owning `front-app/src/records.rs` only — verified that
+  `fe-stub-pages` is dirty in `app.rs`/`pages.rs`/`pages/` and so does not collide). Four divergences are
+  already measured from source: `create_view_input` (`records.rs:1426-1438`) writes `isPrivate`, which appears
+  zero times in Twenty's view modules — the reference contract is `visibility: UNLISTED | WORKSPACE`, and the
+  port's own server already takes it (`metadata/api/service.rs:1483`); the same input omits `key`,
+  `anyFieldFilterValue` and the `calendarLayout: MONTH` a CALENDAR view gets; `copy_view_filter_step` (:1291)
+  drops `viewFilterGroupId`/`positionInViewFilterGroup` even though `VIEWS_SELECTION` (:44) reads them, so a
+  copied grouped filter loses its group and order; `view_copy_steps` (:1328) filters on `is_active` where the
+  reference filters on `viewType === TABLE || isCanonicalRecordField`
+  (`object-record/record-field/utils/isRecordFieldSupportedByViewType.ts:12`). The pin at `records.rs:1579`
+  asserts the divergent `isPrivate` and has to move with the behaviour, deliberately, not to satisfy a gate.
+- Housekeeping: removed `.worktrees/arg-order` (re-created by the revived lane),
+  `.worktrees/discovery-residuals`, `.worktrees/rest-metadata-crud`, `.worktrees/obj-field-naming`,
+  `.worktrees/error-contract`, `.worktrees/branch-audit` and their branches. `git branch -d` refuses a
+  branch that is merged to HEAD but ahead of its configured upstream, so each deletion was done only after
+  both `main..<branch>` and `main..origin/<branch>` counted 0 — never with a bare `-D`. Freed ~42 GiB of
+  dead cargo caches; `/tmp` available 128 → 149 GiB.
+- Open after this batch, unchanged owners: #136, #140, #145, #151, #152, #153, #154, #155, #156, #157,
+  #158, #159, #160, #162, #163, #164, #166, #168, #169, #170, #171, #173, #176, plus the
+  frontend/animation/behavior scope (#6, #25, #26, #29, #129). #167 is closed (the audit landed) and
+  #174/#175 are withdrawn as premise corrections, so the count moved by three in the honest direction:
+  two rows that looked like backend work became one frontend contract row.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
