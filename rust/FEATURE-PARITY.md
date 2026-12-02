@@ -709,6 +709,69 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
     between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:730`), which churns
     `UI_PARITY.md` rows unrelated to any change.
 
+### Measured checkpoints (2026-12-03, gate leg E — the two harness reds)
+
+- Leg base: branch `feature/gate-leg-e` off `539c954b`; the batch tip under test is `2e16523d`.
+  Canonical harness before this lane: `test result: FAILED. 1638 passed; 2 failed; 0 ignored;
+  0 measured; 0 filtered out; finished in 95.73s` (parent's complete serial leg, `/tmp/gate-probe3.log`).
+- Red 1 — `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`,
+  panicking at `crates/server/src/query/visibility.rs:3218` with `left: Null, right: String("<uuid>")`.
+  Root cause: the selection loop in `crates/server/src/query/runner/find_one.rs:107` used to rewrite a
+  caller-requested relation field
+  name into the relation's join column name before handing the selection to the runner. Since
+  `0afd99f7` introduced `relation_scalar_projection` (`base.rs:1141`, applied at `base.rs:1040`), a
+  join-column-named selection projects the column under the *requested* key, so the record came back as
+  `targetMessageId` and the `targetMessage` key the projection contract promises was absent. The
+  expectation is the correct side: the same test's OUTSIDER assertions at `visibility.rs:3242` require
+  `targetMessage` to be the redacted key too, and `nested.rs:68-75` looks the parent value up by the
+  relation field name. Fix in product code (`fbb335b4`): `find_one.rs` keeps the requested name and only
+  skips relations that have no join column, so the sibling rule and the nested loader both see the key
+  they expect. Measured in isolation: `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+  0 filtered out`. The OUTSIDER redaction rows in the same test were not touched and still pass.
+- Red 2 — `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`,
+  panicking at `crates/server/src/webhook/service.rs:949` (`.expect("reading bounded retry attempt
+  count")`, redis reply nil). The stated hypothesis (the retry branch reads the bounded-attempt key
+  before anything writes it) does not hold in the shipped scripts: `ENQUEUE_SCRIPT` (`queue.rs:25`)
+  writes `HSET {prefix}:attempts <id> 0`, `CLAIM_SCRIPT` (`queue.rs:33-53`) only `HINCRBY`s an existing
+  entry, `RELEASE_SCRIPT` (`queue.rs:55-70`) increments under the lease-token fence, and `HDEL attempts`
+  appears once, in `FINISH_SCRIPT` (`queue.rs:66-74`). `git log 0d57f7c0..HEAD -- crates/server/src/webhook`
+  is empty, so nothing in the module changed. The measured cause is harness topology: `d93687ef` added a
+  background `nudge-server` to `tools/test-workspace.sh`, and that server installs 4 in-process webhook
+  delivery workers (`service.rs:36`, `:539-566`, wired at `main.rs:47`) against **db 0** of the same
+  `TEST_REDIS_URL` the fixtures use. The fixture drives time with `now_ms = 0` (`service.rs:924`, `:931`),
+  so its lease lands in `due` at epoch+30s and is permanently overdue for a real-clock worker; the server
+  re-claims it and finishes it as `discarded` (missing subscription), which is the one path that deletes
+  the attempt entry. The fixture's own release stays fenced — the counter is removed by a *different*
+  consumer. A/B against `/private/tmp/nudge-gate-leg-e-target/debug/nudge-server` with the harness env
+  (`/tmp/gate-leg-e-ab.log`): no background consumer → `ok. 1 passed; 0 failed`; background server on db 0
+  → `FAILED`, `service.rs:949:22 … (response was nil)`; same server on db 1 → `ok. 1 passed; 0 failed`;
+  key census after the failing leg → 202 `nudge:webhook:delivery:v1:*` keys on db 0, 0 on db 1.
+- Deviation from "fix in product code", for the parent to accept or redirect: red 2 is an isolation
+  defect in the measurement leg, not a port behaviour defect, so the change is one line in
+  `tools/test-workspace.sh:156` giving the harness server its own redis database index
+  (`REDIS_URL=…/${redis_port}/1`, server log `tools/test-workspace.sh:152`). No product code, test, or
+  assertion was touched for this row, and the lane's own convention already forbids redis test families
+  from sharing a database (`DECISIONS.md:16`; the fixtures isolate themselves with
+  `isolated_queue_client` at `service.rs:673`, dbs 7/8/9, and a single repo-wide `FLUSHDB` at
+  `service.rs:1798`). Evidence: [parity/backend/webhook-queue-consumer-collision-2026-12-03.md](parity/backend/webhook-queue-consumer-collision-2026-12-03.md).
+  A separate (unmeasured here, so not changed) product-side question follows from the same topology: this
+  port has no standalone worker binary, so two server replicas already share these queue keys where
+  upstream runs one worker app.
+- Re-measured after both commits, canonical leg with the fixes in the tree
+  (`NUDGE_HARNESS_PORT_WAIT_STEPS=1 bash tools/test-workspace.sh`, `/tmp/gate-leg-e-harness.log`):
+  exit 0 and `test result: ok. 1631 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+  finished in 98.26s`, with the other targets `5 / 381 / 143 / 170 passed, 0 failed` and 0 ignored.
+  This lane totals 1631 tests at `539c954b` + these commits; the parent's batch tip `2e16523d` reports
+  1640, so the merged batch still needs one canonical leg of its own.
+- Cleanliness at this tip: `cargo fmt --check` → exit 0, empty output;
+  `cargo clippy -j 2 -p nudge-server --bins --tests` → exit 0, 0 warning/error lines, `Finished dev
+  profile … in 21.52s`; `cargo check -j 2 -p nudge-server --bins --tests` → exit 0, no warnings,
+  `Finished dev profile … in 53.84s`.
+- Stays open from this leg: the third row the parent listed first, `an_exhausted_bucket_still_delivers_
+  the_admitted_events_through_the_worker` (`service.rs:1448`, `left: 2, right: 60`), which passed in the
+  parent's complete leg and was not investigated per instruction — the same consumer collision explains
+  it, so it is expected to stay intermittent until the queue-consumer topology question above is settled.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
