@@ -1379,7 +1379,15 @@ Measured legs (all on the merged tree, `CARGO_TARGET_DIR=/private/tmp/nudge-job-
   tree with the name filter removed takes and fails a row named `ab-nameblind-foreign`
   (`failed`, `No worker registered for the ab-nameblind-foreign job`); the branch binary leaves the same
   row `waiting` with `worker=-`, while both still claim and complete `EmailSenderJob`, the name they
-  genuinely own.
+  genuinely own. The same pair run under the test leg: with the name-blind server live the leg is
+  `test result: FAILED. 84 passed; 1 failed` — the red row is the pre-existing
+  `per_queue_concurrency_holds_the_second_job_until_the_first_finishes` (`queue/tests.rs:792`, panicking
+  at `:860` because the server ate one of the two parked rows) — and with the branch server live it is
+  `test result: ok. 85 passed; 0 failed` with the sampler never seeing a stolen row.
+- Two probe faults worth repeating for the next reader of that file: a binary copied out of the target
+  dir before the rebuild silently predates the wiring (the first "isolated" census was that, caught by
+  grepping the binary for `the durable email handler is registered`), and the queue column holds
+  `registry.rs:92`'s strings, so a row inserted with `queue = 'email'` is invisible to every consumer.
 
 Open rows, measured rather than assumed:
 

@@ -48,6 +48,33 @@ difference is only the unowned name.
 The control binary was a throwaway build of the same tree with the predicate and its bind removed;
 `store.rs` was restored byte-identically afterwards (`cmp` clean, `git status` empty).
 
+Two traps this leg hit and how they showed up, because both produce a silent wrong answer:
+
+- The first "fixed" run measured nothing. The binary had been copied out of
+  `/private/tmp/nudge-job-queue-target/debug` before that target dir rebuilt, so it predated the wiring:
+  the census came back `waiting` for both rows, which reads exactly like isolation working. It was
+  caught by grepping the binary for the registration strings (`the durable email handler is registered`
+  absent, `email delivery worker installed` present) and by the server log not carrying either durable
+  registration line. Rebuilt, the same case behaves as the table above.
+- The queue column is not the enum name. `Queue::Email.as_str()` is `email-queue`
+  (`crates/server/src/queue/registry.rs:92`), so rows inserted with `queue = 'email'` are invisible to
+  every consumer and the first census looked like a dead worker.
+
+Both probe binaries and the live servers are gone after the run: `core."queueJob"` holds 0 rows and
+nothing listens on the probe ports.
+
+## Legs on the merged tree
+
+After the second merge (`fd2759f5`, main `86590ba8`) and the reconciliation merge (`30a6d6dd`, main
+`50b00833`, which brought the differ-fidelity tooling and this lane's own code back through
+`b821d500`):
+
+- `cargo fmt --all --check` → exit 0.
+- `cargo clippy -j 2 -p nudge-server --bins --tests -- -D warnings` → exit 0, 0 warning/error lines,
+  `Finished dev profile … in 24.08s`.
+- `cargo test -j 2 -p nudge-server --bins -- --test-threads=1 queue` → `test result: ok. 85 passed;
+  0 failed; 0 ignored; 0 measured; 1680 filtered out; finished in 13.75s`.
+
 ## Test leg against a live consumer
 
 Same pair of binaries, this time with the queue test leg running while the server is up, so the second
