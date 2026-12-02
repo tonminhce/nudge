@@ -45,7 +45,6 @@ use tokio::time::MissedTickBehavior;
 
 use crate::auth::error::AuthError;
 use crate::auth::error::{
-    AN_ERROR_OCCURRED_FRIENDLY_MESSAGE, AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID,
     AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE, AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
 };
 use crate::auth::middleware::parse_bearer_scheme;
@@ -90,12 +89,6 @@ impl GraphQlError {
                 },
             })),
             "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => Self::forbidden(message),
-            "INVALID_JWT_TOKEN_TYPE" => Self::forbidden(message).with_extensions(json!({
-                "userFriendlyMessage": {
-                    "id": AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID,
-                    "message": AN_ERROR_OCCURRED_FRIENDLY_MESSAGE,
-                },
-            })),
             "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => Self::unauthenticated(message),
             "INVALID_INPUT" => Self::user_input(message),
             _ => Self::internal(message),
@@ -927,20 +920,17 @@ mod tests {
     #[test]
     fn an_unverifiable_jwt_shape_carries_the_reference_error_occurred_descriptor() {
         let error =
-            GraphQlError::from_auth_error(&AuthError::invalid_jwt_token_type("Invalid token type"))
+            GraphQlError::from_auth_error(&AuthError::invalid_jwt_token_type("Token invalid."))
                 .to_json();
 
-        assert_eq!(error["message"], json!("Invalid token type"));
-        assert_eq!(error["extensions"]["code"], json!("FORBIDDEN"));
-        assert_eq!(
-            error["extensions"]["subCode"],
-            json!("INVALID_JWT_TOKEN_TYPE")
-        );
+        assert_eq!(error["message"], json!("Token invalid."));
+        assert_eq!(error["extensions"]["code"], json!("UNAUTHENTICATED"));
+        assert_eq!(error["extensions"]["subCode"], json!("UNAUTHENTICATED"));
         assert_eq!(
             error["extensions"]["userFriendlyMessage"],
             json!({
-                "id": "XyOToQ",
-                "message": "An error occurred.",
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action.",
             })
         );
     }

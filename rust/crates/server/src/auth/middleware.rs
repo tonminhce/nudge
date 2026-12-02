@@ -39,11 +39,11 @@ fn uuid_claim(payload: &Value, key: &str) -> AuthResult<Option<Uuid>> {
         return Ok(None);
     }
     let Some(text) = raw.as_str() else {
-        return Err(AuthError::invalid_jwt_token_type("Invalid token"));
+        return Err(AuthError::invalid_jwt_token_type("Token invalid."));
     };
     Uuid::parse_str(text)
         .map(Some)
-        .map_err(|_| AuthError::invalid_jwt_token_type("Invalid token"))
+        .map_err(|_| AuthError::invalid_jwt_token_type("Token invalid."))
 }
 
 fn first_uuid_claim(payload: &Value, keys: &[&str]) -> AuthResult<Option<Uuid>> {
@@ -67,7 +67,7 @@ fn parsed_token_type(payload: &Value) -> AuthResult<TokenType> {
         return Err(AuthError::unauthenticated("Token invalid."));
     };
 
-    TokenType::parse(&raw).ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token"))
+    TokenType::parse(&raw).ok_or_else(|| AuthError::invalid_jwt_token_type("Token invalid."))
 }
 
 fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
@@ -76,7 +76,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
     match token_type {
         TokenType::ApiKey => {
             let workspace_id = first_uuid_claim(payload, &["workspaceId", "sub"])?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
+                .ok_or_else(|| AuthError::invalid_jwt_token_type("Token invalid."))?;
 
             Ok(AuthContext {
                 token_type,
@@ -110,7 +110,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 .ok_or_else(|| AuthError::user_not_found("User not found"))?;
 
             let workspace_id = uuid_claim(payload, "workspaceId")?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
+                .ok_or_else(|| AuthError::invalid_jwt_token_type("Token invalid."))?;
 
             Ok(AuthContext {
                 token_type,
@@ -134,7 +134,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 .ok_or_else(AuthError::application_not_found)?;
 
             let workspace_id = uuid_claim(payload, "workspaceId")?
-                .ok_or_else(|| AuthError::invalid_jwt_token_type("Invalid token type"))?;
+                .ok_or_else(|| AuthError::invalid_jwt_token_type("Token invalid."))?;
 
             let application_authorization_id = match payload.get("applicationAuthorizationId") {
                 None => None,
@@ -166,7 +166,7 @@ fn parse_payload(payload: &Value) -> AuthResult<AuthContext> {
                 is_impersonating: false,
             })
         }
-        _ => Err(AuthError::invalid_jwt_token_type("Invalid token")),
+        _ => Err(AuthError::invalid_jwt_token_type("Token invalid.")),
     }
 }
 
@@ -535,7 +535,7 @@ mod tests {
         }))
         .expect_err("a payload without a workspace");
 
-        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
+        assert_eq!(error.code, "UNAUTHENTICATED");
     }
 
     #[test]
@@ -548,8 +548,8 @@ mod tests {
             }))
             .expect_err("a token type the guard does not serve");
 
-            assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
-            assert_eq!(error.messages, vec!["Invalid token".to_string()]);
+            assert_eq!(error.code, "UNAUTHENTICATED");
+            assert_eq!(error.messages, vec!["Token invalid.".to_string()]);
         }
     }
 
@@ -581,8 +581,8 @@ mod tests {
         }))
         .expect_err("a payload without a workspace");
 
-        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
-        assert_eq!(error.messages, vec!["Invalid token type".to_string()]);
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages, vec!["Token invalid.".to_string()]);
     }
 
     #[test]
@@ -736,9 +736,9 @@ mod tests {
             }))
             .expect_err("a malformed agentId claim");
 
-            assert_eq!(error.status, 403);
-            assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
-            assert_eq!(error.messages[0], "Invalid token");
+            assert_eq!(error.status, 401);
+            assert_eq!(error.code, "UNAUTHENTICATED");
+            assert_eq!(error.messages[0], "Token invalid.");
         }
 
         let context = parse_payload(&json!({
@@ -763,9 +763,9 @@ mod tests {
         }))
         .expect_err("a malformed userId claim");
 
-        assert_eq!(error.status, 403);
-        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
-        assert_eq!(error.messages[0], "Invalid token");
+        assert_eq!(error.status, 401);
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages[0], "Token invalid.");
 
         let null_user_id = parse_payload(&json!({
             "type": "APPLICATION_ACCESS",
