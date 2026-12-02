@@ -6624,5 +6624,87 @@ Gate legs on this tree, all against the restored content:
   `the_tab_strip_lists_every_tab_and_the_new_tab_action`.
 | Chart widgets were created without an aggregate field — CLOSED | `rust/crates/front-app/src/dashboard.rs` (`default_widget_configuration`, `chart_defaults_from_objects`, `chart_user_preferences`) | the reference's `buildDefaultBarChartConfiguration` takes the opportunity object's `amount` field as the aggregate and `stage` as the group-by (`useOpportunityDefaultChartConfig.ts`), plus the member's `timezone` and `firstDayOfTheWeek`; the port wrote empty ids and no timezone at all, so a new chart had nothing to plot. The port now derives the same ids from the opportunity metadata and the member preferences |
 | The widget picker has no Views or Front Components group — OPEN | `rust/crates/front-app/src/dashboard.rs` (`WIDGET_PICKER_ITEMS`, `picker_groups`) | the reference's picker has **four** groups in this order: Charts, Views, Other, Front Components (`SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:293-380`). The port has Charts and Other only; the chart items themselves match the reference's `GRAPH_TYPE_OPTIONS` (VERTICAL_BAR, HORIZONTAL_BAR, LINE, PIE, AGGREGATE) with the same labels. The missing **Views** group is the record-table layout options (`RECORD_TABLE_WIDGET_LAYOUT_OPTIONS`: Table / Kanban / List / Calendar with the view types `TABLE_WIDGET`, `KANBAN_WIDGET`, `LIST_WIDGET`, `CALENDAR_WIDGET`), each creating a draft view for the widget; the missing **Front Components** group lists the workspace's front components (the port already serves the `frontComponents` metadata root) |
-| Union members are flattened in the port — the port's OWN dashboard query is rejected by the reference | `rust/crates/front-app/src/dashboard.rs:46`, `rust/crates/server/src/metadata/api/selection.rs` | the port sends `position { __typename layoutMode row column index rowSpan columnSpan heightBehavior }`; the reference answers `Cannot query field "layoutMode" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetCanvasPosition", "PageLayoutWidgetGridPosition", or "PageLayoutWidgetVerticalListPosition"?` and the port answers `ok`. A union needs the members tabled with their own field lists, the validator needs the inline-fragment rule, and the client query needs the fragments | `rust/crates/server/src/metadata/api/selection.rs` (`PageLayoutWidgetPosition`, `WidgetConfiguration`) | the reference's `PageLayoutWidgetPosition` is a union of **3** members (`PageLayoutWidgetGridPosition` 5 fields, `PageLayoutWidgetVerticalListPosition` 3, `PageLayoutWidgetCanvasPosition` 1) and `WidgetConfiguration` of **25** members; the port tables each union as ONE type carrying every member's fields, so a member-only field is accepted on the wrong variant. The member lists are captured in `rust/parity/backend/reference-type-fields-2026-12-02.json` (`unions`) |
+| Union members were flattened in the port — the port's OWN dashboard query was rejected by the reference — CLOSED for the selection rule, the response shape is still open | `rust/crates/server/src/metadata/api/selection.rs` (`UNION_REGISTRY`, `validate_union_selection`), `rust/crates/front-app/src/dashboard.rs:47` | the port tabled each union as ONE type carrying every member's fields, so `position { column }` answered `ok` where the reference answers `Cannot query field "column" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"?`. The port now tables `PageLayoutWidgetPosition` (3 members) and `WidgetConfiguration` (29 members) with each member's own field list, keeps the inline fragment's type condition, answers a plain subfield on a union with the reference's wording and validates an inline fragment against that member, and sends the client query in the reference's inline-fragment form. Both sides were probed with the same 24 documents: 24/24 answers identical (`rust/parity/backend/union-selection-2026-12-02.json`). The member lists were measured from the reference (`__type(name: "…") { possibleTypes { name } }` plus a per-member field list), not from `rust/parity/backend/reference-type-fields-2026-12-02.json`, which carries no `unions` key |
+| A union-typed field answers with every selected member's field — OPEN | `rust/crates/server/src/metadata/api/service.rs:2168` (`project`) | the reference resolves a union to its member and returns only that member's fields, so a grid widget's `position` is `__typename`, `layoutMode`, `row`, `column`, `rowSpan`, `columnSpan`. The port projects the requested names onto the stored JSON, so the same answer carries `index: null` and `heightBehavior: null` as well. The projection is not union-aware: it would have to drop the fields whose type condition is not the member the value's `__typename` names |
+| The port serves `configuration` as a JSON leaf — OPEN | `rust/crates/server/src/metadata/api/service.rs:1681` (`page_layout_widget_dto`), `rust/crates/server/src/metadata/api/selection.rs:1220` | the reference's `WidgetConfiguration` is a union of 29 members and a field of that type must carry a selection: `Field "configuration" of type "WidgetConfiguration!" must have a selection of subfields. Did you mean "configuration { ... }"?`. The port answers the same JSON without a selection and the client keeps reading it as a leaf. The member field lists are tabled, so `configuration { ... on BarChartConfiguration { bar } }` already answers the reference's member wording; the missing piece is the sub-selection requirement and the member-shaped answer |
+| A fragment spread outside a union is validated against the parent type — OPEN | `rust/crates/server/src/metadata/api/selection.rs:3587` (`validate_union_selection`) | inside a union the port answers `Fragment cannot be spread here as objects of type "PageLayoutWidgetPosition" can never be of type "PageLayoutWidget".` like the reference. Outside a union the fragment's fields are still validated against the parent type, where the reference validates them against the fragment's own condition and rejects a spread onto an unrelated type |
+| The `Unknown type` suggestion list is drawn from the port's own type names — OPEN | `rust/crates/server/src/metadata/api/selection.rs:3166` (`known_type_names`) | the reference suggests from its 730 schema types; the port knows 169 of them, so a suggestion can miss names the reference offers. The port-only `Timestamp` and `Void` are excluded from the list (`PORT_ONLY_TYPE_NAMES`), and the three measured unknown-type documents answer identically |
 | `currentWorkspace` answers `null` — 61 reference fields to serve | `rust/crates/server/src/metadata/api/handlers.rs` (`current_user`) | the reference's `Workspace` type has 61 fields: **42** map one-to-one onto the port's `core."workspace"` columns, **19** are derived or related (`workspaceMembersCount`, `views`, `viewFields`, `viewFilters`, `viewFilterGroups`, `viewGroups`, `viewSorts`, `defaultRole`, `workspaceCustomApplication`, `featureFlags`, `billingSubscriptions`, `installedApplications`, `currentBillingSubscription`, `isTrialAvailable`, `billingCustomer`, `billingEntitlements`, `hasValidSignedEnterpriseKey`, `hasValidEnterpriseValidityToken`, `workspaceUrls`) |
+
+### Lane: metadata union selection (`feature/union-types`, 2026-12-02)
+
+The reference's `/metadata` schema has two unions and the port flattened each into one type, so
+the port accepted a member field read straight off the union and the port's own dashboard query
+was rejected upstream.
+
+What the port does now:
+
+- `rust/crates/server/src/metadata/api/graphql.rs:37` and `:98` — `FieldSelection.type_condition`
+  and `FragmentDefinition.type_condition` keep the `on <Type>` condition; `:589-604` stamps it on the
+  fields of an inline fragment, `:427` keeps it on a named fragment, `:1018-1051` carries it through
+  the spread expansion, `:1053` keeps two same-named fields apart when their conditions differ.
+- `rust/crates/server/src/metadata/api/selection.rs:1220` — `UNION_REGISTRY` tables
+  `PageLayoutWidgetPosition` (3 members) and `WidgetConfiguration` (29 members) with each member's
+  field list, measured from the reference's own introspection.
+- `rust/crates/server/src/metadata/api/selection.rs:3587` — `validate_union_selection` answers a
+  plain subfield on a union with the reference's inline-fragment suggestion and validates an inline
+  fragment against the member it names; `:3642` builds the suggestion (the members that carry the
+  field, alphabetical, five at most); `:3187` answers an unknown type condition.
+- `rust/crates/front-app/src/dashboard.rs:47` — the page layout query reads `position` through the
+  reference's three inline fragments; `:3135` pins that shape, `:3150` pins the geometry reader
+  against the answer the port sends.
+
+Both sides, the same 24 documents (`rust/tools/probe-union-selection.py`, capture
+`rust/parity/backend/union-selection-2026-12-02.json`):
+
+| document | reference | port |
+| --- | --- | --- |
+| `position-plain-column` | Cannot query field "column" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? | Cannot query field "column" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? |
+| `position-plain-layout-mode` | Cannot query field "layoutMode" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetCanvasPosition", "PageLayoutWidgetGridPosition", or "PageLayoutWidgetVerticalListPosition"? | Cannot query field "layoutMode" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetCanvasPosition", "PageLayoutWidgetGridPosition", or "PageLayoutWidgetVerticalListPosition"? |
+| `position-plain-row` | Cannot query field "row" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? | Cannot query field "row" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? |
+| `position-plain-row-span` | Cannot query field "rowSpan" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? | Cannot query field "rowSpan" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? |
+| `position-plain-column-span` | Cannot query field "columnSpan" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? | Cannot query field "columnSpan" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? |
+| `position-plain-index` | Cannot query field "index" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetVerticalListPosition"? | Cannot query field "index" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetVerticalListPosition"? |
+| `position-plain-height-behavior` | Cannot query field "heightBehavior" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetVerticalListPosition"? | Cannot query field "heightBehavior" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetVerticalListPosition"? |
+| `position-typename-only` | ok | ok |
+| `position-inline-grid` | ok | ok |
+| `position-inline-vertical-list` | ok | ok |
+| `position-inline-canvas` | ok | ok |
+| `position-inline-all-members` | ok | ok |
+| `position-inline-unknown-member-field` | Cannot query field "nope" on type "PageLayoutWidgetGridPosition". | Cannot query field "nope" on type "PageLayoutWidgetGridPosition". |
+| `position-inline-unknown-type` | Unknown type "Nope". Did you mean "Role"? | Unknown type "Nope". Did you mean "Role"? |
+| `position-inline-object-type` | Fragment cannot be spread here as objects of type "PageLayoutWidgetPosition" can never be of type "PageLayoutWidget". | Fragment cannot be spread here as objects of type "PageLayoutWidgetPosition" can never be of type "PageLayoutWidget". |
+| `position-inline-union-type` | Cannot query field "column" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? | Cannot query field "column" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"? |
+| `position-inline-mixed-members` | ok | ok |
+| `unknown-position-type` | Unknown type "Grid". Did you mean "ID" or "UUID"? | Unknown type "Grid". Did you mean "ID" or "UUID"? |
+| `unknown-position-long-type` | Unknown type "PageLayoutWidgetGrid". Did you mean "PageLayoutWidget", "PageLayoutWidgetPosition", "PageLayoutWidgetGridPosition", "PageLayoutTab", or "PageLayoutType"? | Unknown type "PageLayoutWidgetGrid". Did you mean "PageLayoutWidget", "PageLayoutWidgetPosition", "PageLayoutWidgetGridPosition", "PageLayoutTab", or "PageLayoutType"? |
+| `unknown-configuration-type` | Unknown type "NopeConfiguration". Did you mean "NotesConfiguration", "ChatConfiguration", "FilesConfiguration", "ViewConfiguration", or "FieldConfiguration"? | Unknown type "NopeConfiguration". Did you mean "NotesConfiguration", "ChatConfiguration", "FilesConfiguration", "ViewConfiguration", or "FieldConfiguration"? |
+| `configuration-plain-foo` | Cannot query field "foo" on type "WidgetConfiguration". | Cannot query field "foo" on type "WidgetConfiguration". |
+| `configuration-inline-member` | ok | ok |
+| `configuration-inline-bad-field` | Cannot query field "bar" on type "BarChartConfiguration". | Cannot query field "bar" on type "BarChartConfiguration". |
+| `position-named-fragment` | ok | ok |
+
+The reference leg ran against `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` with the read-only
+credentials; the port leg ran against a second server on `127.0.0.1:3170` built from this branch
+against a copy of the parity database. The reference's `WidgetConfiguration` carries **29** members,
+not the 25 the ledger row claimed, and the member field lists were read from the reference rather
+than from `rust/parity/backend/reference-type-fields-2026-12-02.json`, which has no `unions` key.
+
+Gate legs on this tree:
+
+- `cargo fmt --all --check` - exit 0.
+- `cargo build -j 2 -p nudge-server --tests` - exit 0.
+- `cargo test -j 2 -p nudge-server --bins metadata::api::selection` - 62 passed, 0 failed.
+- `cargo test -j 2 -p nudge-front-app --bins` - 361 passed, 0 failed.
+- The whole `nudge-server` test binary reports 1532 passed and 25 failed; every failure is a
+  database- or Redis-gated test (`NUDGE_TEST_DATABASE_URL` / `TEST_REDIS_URL` are not set in this
+  environment), unchanged by this lane.
+
+Open rows, with the file that owns them:
+
+- The projection is not union-aware: `rust/crates/server/src/metadata/api/service.rs:2168`.
+- `configuration` is served as a JSON leaf: `rust/crates/server/src/metadata/api/service.rs:1681`.
+- A fragment spread outside a union is validated against the parent type:
+  `rust/crates/server/src/metadata/api/selection.rs:3587`.
+- The `Unknown type` suggestion list is drawn from the port's 169 known names, the reference's
+  schema has 730: `rust/crates/server/src/metadata/api/selection.rs:3166`.
