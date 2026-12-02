@@ -1,0 +1,67 @@
+{
+  "route": "/rest/open-api/core",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/rest/open-api/core",
+    "status": 403,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "error": null,
+    "byte_length": 92,
+    "json": true,
+    "top_level_keys": [
+      "statusCode",
+      "messages",
+      "error"
+    ],
+    "key_shapes": {
+      "statusCode": "int",
+      "messages": "list",
+      "messages[0]": "str",
+      "error": "str"
+    },
+    "parsed": {
+      "statusCode": 403,
+      "messages": [
+        "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/rest/open-api/core",
+    "status": 403,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"statusCode\":403,\"error\":\"FORBIDDEN_EXCEPTION\",\"messages\":[\"Missing authentication token\"]}",
+    "error": null,
+    "byte_length": 92,
+    "json": true,
+    "top_level_keys": [
+      "statusCode",
+      "error",
+      "messages"
+    ],
+    "key_shapes": {
+      "statusCode": "int",
+      "error": "str",
+      "messages": "list",
+      "messages[0]": "str"
+    },
+    "parsed": {
+      "statusCode": 403,
+      "error": "FORBIDDEN_EXCEPTION",
+      "messages": [
+        "Missing authentication token"
+      ]
+    }
+  }
+}
