@@ -1990,3 +1990,21 @@ it a row rather than a guess.
      closed in code by `c1104788` (section 2c emits `enum-absent`, `enum-value-missing`,
      `enum-value-extra`, `enum-value-order` with a per-plane `coverage.enumValues` count); the row stays
      open until the next re-measure (task #138) puts live numbers behind it.
+
+## Provider / webhook / OAuth-server REST routes (lane `feature/provider-routes`, 2026-12-03)
+
+The API-surface differ listed 22 `route-missing` paths: 9 `/webhooks/*`, 8 `/auth/*`
+connection-provider endpoints, and 5 `/oauth/*` dynamic-registration/token-server routes.
+They are now registered in `crates/server/src/routes/{provider_webhooks,connection_provider,
+oauth_server}.rs` (mounted in `routes/mod.rs`). Every path was measured on both the read-only
+reference (`127.0.0.1:3001`) and this lane build (`127.0.0.1:3010`), unauthenticated and with a
+minted token, redirects disabled. Captures and the per-case verdict table live in
+[parity/backend/provider-routes-2026-12-03/](parity/backend/provider-routes-2026-12-03/README.md)
+— 32 cases, 0 status/envelope/header/redirect divergences after normalizing the config-dependent
+origin and workspace id. 22 unit tests pin the exact code each handler returns.
+
+Open rows (documented in that README): the framework-level malformed-JSON `400` body-parser text
+(V8-specific, common to every JSON route), the credential-gated success branches (Stripe event
+handling, Gmail/Graph notification persistence, SES allowlist matching, DCR `201` registration
+success — deliberately not probed to avoid writing a row to the read-only reference), and the
+deep `/auth/apps` authorize/callback branches that need a provisioned app connection.
