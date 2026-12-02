@@ -6746,8 +6746,10 @@ mod db_tests {
         )
         .await;
         assert!(
-            rejected.errors.iter().any(|error| error.message
-                == "Cannot query field \"timeZone\" on type \"User\"."),
+            rejected
+                .errors
+                .iter()
+                .any(|error| error.message == "Cannot query field \"timeZone\" on type \"User\"."),
             "the port must reject the names the reference rejects: {}",
             rejected.to_json()
         );
