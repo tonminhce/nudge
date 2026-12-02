@@ -64,6 +64,47 @@ pub fn is_awaiting_pausing_tool_output(output: Option<&Value>) -> bool {
     read_tool_call_status(output) == Some(TOOL_STATUS_PENDING)
 }
 
+pub const ASK_QUESTION_PENDING_MESSAGE: &str =
+    "Question presented to the user; awaiting their answer.";
+pub const REQUEST_FORM_PENDING_MESSAGE: &str = "Form presented to the user; awaiting their answer.";
+pub const PART_STATE_OUTPUT_AVAILABLE: &str = "output-available";
+
+pub fn pending_pausing_output(tool_name: &str, input: &Value) -> Option<Value> {
+    match tool_name {
+        ASK_QUESTION_TOOL_NAME => Some(json!({
+            "success": true,
+            "message": ASK_QUESTION_PENDING_MESSAGE,
+            "result": { "question": input, "status": TOOL_STATUS_PENDING },
+        })),
+        REQUEST_FORM_TOOL_NAME => Some(json!({
+            "success": true,
+            "message": REQUEST_FORM_PENDING_MESSAGE,
+            "result": { "status": TOOL_STATUS_PENDING },
+        })),
+        _ => None,
+    }
+}
+
+pub fn settle_paused_parts(parts: &mut [Value], awaiting: Option<&ToolCall>) -> usize {
+    let Some(call) = awaiting else {
+        return 0;
+    };
+    let Some(output) = pending_pausing_output(&call.tool_name, &call.input) else {
+        return 0;
+    };
+
+    for part in parts.iter_mut() {
+        if part.get("toolCallId").and_then(Value::as_str) == Some(call.tool_call_id.as_str()) {
+            part["output"] = output;
+            part["state"] = json!(PART_STATE_OUTPUT_AVAILABLE);
+
+            return 1;
+        }
+    }
+
+    0
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ToolCall {
     pub tool_call_id: String,
@@ -601,6 +642,10 @@ impl Loop<'_> {
 
         let awaiting = awaiting_call(&steps, self.offered_pausing_tool_names.as_deref());
         let is_paused = awaiting.is_some() && stop_reason.is_none();
+
+        if is_paused {
+            settle_paused_parts(&mut parts, awaiting.as_ref());
+        }
 
         Ok(LoopOutcome {
             parts,

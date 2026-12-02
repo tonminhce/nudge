@@ -384,7 +384,7 @@ pub struct Session<'a> {
     pub auth: &'a AuthContext,
 }
 
-fn session<'a>(ctx: &'a OperationContext<'a>) -> Result<Session<'a>, GraphQlError> {
+pub(crate) fn session<'a>(ctx: &'a OperationContext<'a>) -> Result<Session<'a>, GraphQlError> {
     let auth = ctx.auth.ok_or_else(errors::thread_not_found)?;
     let member_id = auth
         .workspace_member_id
@@ -618,7 +618,7 @@ async fn deliver_to_inboxes(
     Ok((mentioned, recipient_ids))
 }
 
-async fn publish(s: &Session<'_>, thread_id: Uuid, event: &Value, should_keep_catchup: bool) {
+pub(crate) async fn publish(s: &Session<'_>, thread_id: Uuid, event: &Value, should_keep_catchup: bool) {
     let _ = stream::publish(
         s.redis,
         s.workspace_id,
@@ -629,7 +629,7 @@ async fn publish(s: &Session<'_>, thread_id: Uuid, event: &Value, should_keep_ca
     .await;
 }
 
-fn stream_error_event(error: &GraphQlError) -> Value {
+pub(crate) fn stream_error_event(error: &GraphQlError) -> Value {
     json!({
         "type": "stream-error",
         "code": errors::ai_code(error).unwrap_or(errors::THREAD_NOT_FOUND),
@@ -637,14 +637,14 @@ fn stream_error_event(error: &GraphQlError) -> Value {
     })
 }
 
-fn turn_error_json(error: &GraphQlError) -> Value {
+pub(crate) fn turn_error_json(error: &GraphQlError) -> Value {
     json!({
         "code": errors::ai_code(error).unwrap_or(errors::THREAD_NOT_FOUND),
         "message": error.message,
     })
 }
 
-async fn release_stream(
+pub(crate) async fn release_stream(
     s: &Session<'_>,
     thread_id: Uuid,
     stream_id: &str,
@@ -684,7 +684,7 @@ async fn history_messages(
         .collect())
 }
 
-async fn run_reply_stream(
+pub(crate) async fn run_reply_stream(
     s: &Session<'_>,
     provider: &dyn llm::LlmProvider,
     thread_id: Uuid,
@@ -813,7 +813,7 @@ async fn run_reply_stream(
     Ok(outcome)
 }
 
-async fn write_member_message(
+pub(crate) async fn write_member_message(
     s: &Session<'_>,
     thread_id: Uuid,
     message_id: Uuid,
@@ -831,6 +831,7 @@ async fn write_member_message(
             Some(thread_id),
             placement,
             model_id,
+            turns::TurnActor::member(s.member_id),
         )
         .await?;
     }
@@ -973,6 +974,7 @@ async fn drain_queue(
             Some(thread_id),
             turns::TURN_RUNNING,
             Some(model_id),
+            turns::TurnActor::member(s.member_id),
         )
         .await?;
 
@@ -1027,7 +1029,7 @@ async fn close_answered_question(
     Ok(())
 }
 
-async fn reap_dead_stream(
+pub(crate) async fn reap_dead_stream(
     s: &Session<'_>,
     thread_id: Uuid,
     active_stream_id: Option<&str>,
@@ -1075,7 +1077,7 @@ async fn reap_dead_stream(
     Ok(true)
 }
 
-async fn preflight(s: &Session<'_>, model_id: Option<&str>) -> Result<String, GraphQlError> {
+pub(crate) async fn preflight(s: &Session<'_>, model_id: Option<&str>) -> Result<String, GraphQlError> {
     let model = llm::resolve_model(model_id)?;
 
     credits::assert_ai_execution_allowed(s.redis, s.pool, s.workspace_id, s.user_workspace_id)
@@ -3029,6 +3031,7 @@ mod db_tests {
             Some(thread_id),
             turns::TURN_RUNNING,
             Some("openai/gpt-4o-mini"),
+            turns::TurnActor::default(),
         )
         .await
         .expect("opens a running turn");
@@ -3143,6 +3146,7 @@ mod db_tests {
             Some(thread_id),
             turns::TURN_FAILED,
             Some("openai/gpt-4o-mini"),
+            turns::TurnActor::default(),
         )
         .await
         .expect("opens a failed turn");

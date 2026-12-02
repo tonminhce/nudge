@@ -746,6 +746,10 @@ async fn run_turn(
         spec.thread_id,
         turns::TURN_RUNNING,
         Some(spec.model_id),
+        turns::TurnActor {
+            workspace_member_id: c.member_id,
+            application_id: c.application_id,
+        },
     )
     .await?;
     record_run_input(c, spec).await?;

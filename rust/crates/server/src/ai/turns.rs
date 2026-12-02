@@ -383,6 +383,21 @@ pub async fn mark_participant_read(
     Ok(())
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TurnActor {
+    pub workspace_member_id: Option<Uuid>,
+    pub application_id: Option<Uuid>,
+}
+
+impl TurnActor {
+    pub fn member(workspace_member_id: Uuid) -> Self {
+        Self {
+            workspace_member_id: Some(workspace_member_id),
+            application_id: None,
+        }
+    }
+}
+
 pub async fn insert_turn(
     pool: &PgPool,
     schema: &str,
@@ -390,11 +405,16 @@ pub async fn insert_turn(
     thread_id: Option<Uuid>,
     status: &str,
     model_id: Option<&str>,
+    actor: TurnActor,
 ) -> Result<(), GraphQlError> {
+    let context = actor
+        .application_id
+        .map(|application_id| serde_json::json!({ "applicationId": application_id.to_string() }));
     sqlx::query(sqlx::AssertSqlSafe(format!(
         "INSERT INTO \"{schema}\".\"{TURN_TABLE}\" \
-         (id, \"threadId\", status, \"startedAt\", \"endedAt\", \"modelId\") \
-         VALUES ($1, $2, $3, now(), $4, $5)"
+         (id, \"threadId\", status, \"startedAt\", \"endedAt\", \"modelId\", \
+          \"createdByWorkspaceMemberId\", \"createdByContext\") \
+         VALUES ($1, $2, $3, now(), $4, $5, $6, $7::jsonb)"
     )))
     .bind(turn_id)
     .bind(thread_id)
@@ -405,10 +425,48 @@ pub async fn insert_turn(
         None
     })
     .bind(model_id)
+    .bind(actor.workspace_member_id)
+    .bind(context)
     .execute(pool)
     .await
     .map_err(internal)?;
     Ok(())
+}
+
+pub async fn latest_turn_opened_by(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+) -> Result<Option<(Option<Uuid>, Option<Uuid>)>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT \"createdByWorkspaceMemberId\", \"createdByContext\" \
+         FROM \"{schema}\".\"{TURN_TABLE}\" \
+         WHERE \"threadId\" = $1 AND \"deletedAt\" IS NULL \
+         ORDER BY \"createdAt\" DESC, \"id\" DESC LIMIT 1"
+    )))
+    .bind(thread_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    let Some(row) = row else {
+        return Ok(None);
+    };
+
+    let workspace_member_id = row
+        .try_get::<Option<Uuid>, _>("createdByWorkspaceMemberId")
+        .map_err(internal)?;
+    let application_id = row
+        .try_get::<Option<Value>, _>("createdByContext")
+        .map_err(internal)?
+        .and_then(|context| {
+            context
+                .get("applicationId")
+                .and_then(Value::as_str)
+                .and_then(|value| Uuid::parse_str(value).ok())
+        });
+
+    Ok(Some((workspace_member_id, application_id)))
 }
 
 pub async fn mark_turn_running(
@@ -1087,6 +1145,219 @@ pub async fn close_pending_question_claim(
     Ok(result.rows_affected() == 1)
 }
 
+#[derive(Clone, Debug)]
+pub struct ToolPartRow {
+    pub id: Uuid,
+    pub message_id: Uuid,
+    pub tool_name: Option<String>,
+    pub tool_input: Option<Value>,
+    pub tool_output: Option<Value>,
+}
+
+pub fn awaiting_part_filter(names: &[&str]) -> String {
+    let list = names
+        .iter()
+        .map(|name| format!("'{name}'"))
+        .collect::<Vec<_>>()
+        .join(", ");
+
+    format!("p.\"toolName\" IN ({list}) AND p.\"toolOutput\"->'result'->>'status' = 'pending'")
+}
+
+fn part_row(row: &sqlx::postgres::PgRow) -> Result<ToolPartRow, GraphQlError> {
+    Ok(ToolPartRow {
+        id: row.try_get::<Uuid, _>("id").map_err(internal)?,
+        message_id: row.try_get::<Uuid, _>("messageId").map_err(internal)?,
+        tool_name: row
+            .try_get::<Option<String>, _>("toolName")
+            .map_err(internal)?,
+        tool_input: row
+            .try_get::<Option<Value>, _>("toolInput")
+            .map_err(internal)?,
+        tool_output: row
+            .try_get::<Option<Value>, _>("toolOutput")
+            .map_err(internal)?,
+    })
+}
+
+pub async fn find_tool_part(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+    tool_call_id: &str,
+) -> Result<Option<ToolPartRow>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT p.id, p.\"messageId\", p.\"toolName\", p.\"toolInput\", p.\"toolOutput\" \
+         FROM \"{schema}\".\"{PART_TABLE}\" p \
+         JOIN \"{schema}\".\"{MESSAGE_TABLE}\" m ON m.id = p.\"messageId\" \
+         WHERE p.\"toolCallId\" = $1 AND m.\"threadId\" = $2 AND m.\"deletedAt\" IS NULL \
+           AND p.\"deletedAt\" IS NULL \
+         ORDER BY p.\"createdAt\" ASC, p.id ASC LIMIT 1"
+    )))
+    .bind(tool_call_id)
+    .bind(thread_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    let Some(row) = row else {
+        return Ok(None);
+    };
+
+    part_row(&row)
+        .map(Some)
+        .map_err(|error| error.into())
+}
+
+pub async fn awaiting_tool_parts(
+    pool: &PgPool,
+    schema: &str,
+    message_id: Uuid,
+) -> Result<Vec<ToolPartRow>, GraphQlError> {
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT p.id, p.\"messageId\", p.\"toolName\", p.\"toolInput\", p.\"toolOutput\" \
+         FROM \"{schema}\".\"{PART_TABLE}\" p \
+         WHERE p.\"messageId\" = $1 AND p.\"deletedAt\" IS NULL AND {} \
+         ORDER BY p.\"createdAt\" ASC, p.id ASC",
+        awaiting_part_filter(&crate::ai::step_loop::pausing_tool_names())
+    )))
+    .bind(message_id)
+    .fetch_all(pool)
+    .await
+    .map_err(internal)?;
+
+    rows.iter().map(part_row).collect()
+}
+
+pub async fn turn_prompt_sender_application_id(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+    turn_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT \"senderApplicationId\" FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
+         WHERE \"threadId\" = $1 AND \"turnId\" = $2 AND role = 'user' AND \"deletedAt\" IS NULL \
+         ORDER BY \"createdAt\" ASC, id ASC LIMIT 1"
+    )))
+    .bind(thread_id)
+    .bind(turn_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    let Some(row) = row else {
+        return Ok(None);
+    };
+
+    row.try_get::<Option<Uuid>, _>("senderApplicationId")
+        .map_err(internal)
+}
+
+pub async fn tool_call_message_turn_id(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+    message_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT \"turnId\" FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
+         WHERE id = $1 AND \"threadId\" = $2 AND role = 'assistant' AND \"deletedAt\" IS NULL"
+    )))
+    .bind(message_id)
+    .bind(thread_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    let Some(row) = row else {
+        return Ok(None);
+    };
+
+    row.try_get::<Option<Uuid>, _>("turnId").map_err(internal)
+}
+
+pub async fn claim_tool_call_answer(
+    pool: &PgPool,
+    schema: &str,
+    part_id: Uuid,
+    tool_output: &Value,
+) -> Result<bool, GraphQlError> {
+    let result = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "UPDATE \"{schema}\".\"{PART_TABLE}\" \
+         SET \"toolOutput\" = \"toolOutput\" || $2::jsonb, \"updatedAt\" = now() \
+         WHERE id = $1 AND \"toolOutput\"->'result'->>'status' = 'pending' RETURNING id"
+    )))
+    .bind(part_id)
+    .bind(tool_output)
+    .execute(pool)
+    .await
+    .map_err(internal)?;
+
+    Ok(result.rows_affected() == 1)
+}
+
+pub async fn record_tool_call_answer(
+    pool: &PgPool,
+    schema: &str,
+    part_id: Uuid,
+    tool_output: &Value,
+) -> Result<(), GraphQlError> {
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "UPDATE \"{schema}\".\"{PART_TABLE}\" \
+         SET \"toolOutput\" = $2::jsonb, state = 'output-available', \"updatedAt\" = now() \
+         WHERE id = $1"
+    )))
+    .bind(part_id)
+    .bind(tool_output)
+    .execute(pool)
+    .await
+    .map_err(internal)?;
+
+    Ok(())
+}
+
+pub async fn tool_part_output(
+    pool: &PgPool,
+    schema: &str,
+    part_id: Uuid,
+) -> Result<Option<Value>, GraphQlError> {
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT \"toolOutput\" FROM \"{schema}\".\"{PART_TABLE}\" WHERE id = $1"
+    )))
+    .bind(part_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    let Some(row) = row else {
+        return Ok(None);
+    };
+
+    row.try_get::<Option<Value>, _>("toolOutput")
+        .map_err(internal)
+}
+
+pub async fn close_pending_question(
+    pool: &PgPool,
+    schema: &str,
+    thread_id: Uuid,
+    message_id: Uuid,
+) -> Result<bool, GraphQlError> {
+    let result = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "UPDATE \"{schema}\".\"{THREAD_TABLE}\" \
+         SET \"pendingQuestionMessageId\" = NULL, \"updatedAt\" = now() \
+         WHERE id = $1 AND \"pendingQuestionMessageId\" = $2"
+    )))
+    .bind(thread_id)
+    .bind(message_id)
+    .execute(pool)
+    .await
+    .map_err(internal)?;
+
+    Ok(result.rows_affected() == 1)
+}
+
 pub async fn end_waiting_turn(
     pool: &PgPool,
     schema: &str,
@@ -1123,35 +1394,6 @@ pub async fn waiting_turn_for_thread(
     Ok(row.map(|(id,)| id))
 }
 
-pub async fn awaiting_answer_part(
-    pool: &PgPool,
-    schema: &str,
-    tool_call_id: &str,
-) -> Result<Option<(Uuid, Uuid, Option<Value>)>, GraphQlError> {
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT p.\"messageId\", m.\"threadId\", p.\"toolInput\" \
-         FROM \"{schema}\".\"{PART_TABLE}\" p \
-         JOIN \"{schema}\".\"{MESSAGE_TABLE}\" m ON m.id = p.\"messageId\" \
-         WHERE p.\"toolCallId\" = $1 AND p.state = 'awaiting-answer' AND m.\"deletedAt\" IS NULL \
-         ORDER BY p.\"createdAt\" DESC LIMIT 1"
-    )))
-    .bind(tool_call_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-
-    let Some(row) = row else {
-        return Ok(None);
-    };
-
-    Ok(Some((
-        row.try_get::<Uuid, _>("messageId").map_err(internal)?,
-        row.try_get::<Uuid, _>("threadId").map_err(internal)?,
-        row.try_get::<Option<Value>, _>("toolInput")
-            .map_err(internal)?,
-    )))
-}
-
 pub async fn awaiting_answer_message_id(
     pool: &PgPool,
     schema: &str,
@@ -1160,9 +1402,10 @@ pub async fn awaiting_answer_message_id(
     let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT p.\"messageId\" FROM \"{schema}\".\"{PART_TABLE}\" p \
          JOIN \"{schema}\".\"{MESSAGE_TABLE}\" m ON m.id = p.\"messageId\" \
-         WHERE m.\"threadId\" = $1 AND p.state = 'awaiting-answer' \
+         WHERE m.\"threadId\" = $1 AND {} \
            AND m.\"deletedAt\" IS NULL AND p.\"deletedAt\" IS NULL \
-         ORDER BY p.\"createdAt\" DESC LIMIT 1"
+         ORDER BY p.\"createdAt\" DESC LIMIT 1",
+        awaiting_part_filter(&crate::ai::step_loop::pausing_tool_names())
     )))
     .bind(thread_id)
     .fetch_optional(pool)

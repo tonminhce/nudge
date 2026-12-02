@@ -21,6 +21,7 @@ pub const FAILED_TURN_STATUS: &str = "failed";
 const CHUNKS_KEY_PREFIX: &str = "agent-chat-stream-chunks:";
 const OWNER_KEY_PREFIX: &str = "agent-chat-stream-owner:";
 const ALIVE_KEY_PREFIX: &str = "agent-chat-stream-alive:";
+const THREAD_TABLE: &str = "agentChatThread";
 const RESET_OWNED_STREAM_STATE_SCRIPT: &str = "if redis.call('GET', KEYS[2]) == ARGV[1] then\n  \
     return redis.call('DEL', KEYS[1], KEYS[2])\nend\nreturn 0";
 
@@ -284,6 +285,35 @@ pub async fn try_claim_stream(
     .await
     .map_err(internal)?;
     Ok(result.rows_affected() == 1)
+}
+
+pub fn claim_where_pending_question_sql(schema_name: &str) -> String {
+    format!(
+        "UPDATE \"{schema_name}\".\"{THREAD_TABLE}\" \
+         SET \"activeStreamId\" = $2, \"updatedAt\" = now() \
+         WHERE id = $1 AND \"activeStreamId\" IS NULL AND \"pendingQuestionMessageId\" = $3 \
+         RETURNING id"
+    )
+}
+
+pub async fn try_claim_stream_where_pending_question(
+    pool: &PgPool,
+    schema_name: &str,
+    thread_id: Uuid,
+    stream_id: &str,
+    message_id: Uuid,
+) -> Result<bool, GraphQlError> {
+    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(claim_where_pending_question_sql(
+        schema_name,
+    )))
+    .bind(thread_id)
+    .bind(stream_id)
+    .bind(message_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+
+    Ok(row.is_some())
 }
 
 pub async fn release_stream_claim(
