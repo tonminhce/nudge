@@ -12,6 +12,7 @@ mod app;
 mod auth;
 mod command_menu;
 mod dashboard;
+mod dashboard_widget_body;
 mod file_field;
 mod head;
 mod hotkeys;

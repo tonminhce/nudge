@@ -1,0 +1,13 @@
+[
+  { "do": "shot", "name": "card" },
+  {
+    "do": "eval",
+    "name": "front-component-body",
+    "expr": "(() => { const card = document.querySelector('.widget .dashboard-front-component'); if (!card) return { found: false, widgets: [...document.querySelectorAll('.widget[data-widget-id]')].length }; const box = el => { const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(1), y: +r.y.toFixed(1), width: +r.width.toFixed(1), height: +r.height.toFixed(1) }; }; const skeleton = card.querySelector('.dashboard-front-component-skeleton'); return { found: true, name: card.getAttribute('data-front-component'), label: card.innerText.trim(), cardBox: box(card), skeletonBox: skeleton ? box(skeleton) : null, skeletonClass: skeleton?.className ?? null }; })()"
+  },
+  {
+    "do": "probe",
+    "name": "front-component-card",
+    "find": "document.querySelector('.widget .dashboard-front-component')"
+  }
+]

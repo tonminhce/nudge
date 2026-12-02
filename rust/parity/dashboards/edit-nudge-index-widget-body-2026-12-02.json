@@ -1,0 +1,17 @@
+[
+  {
+    "route": "record-table-rows",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "json": "parity/dashboards/edit-nudge-record-table-rows-widget-body-2026-12-02.json"
+  },
+  {
+    "route": "front-component-body",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "json": "parity/dashboards/edit-nudge-front-component-body-widget-body-2026-12-02.json"
+  },
+  {
+    "route": "view-destroy",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "json": "parity/dashboards/edit-nudge-view-destroy-widget-body-2026-12-02.json"
+  }
+]

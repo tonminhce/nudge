@@ -1368,7 +1368,11 @@ fn record_table_header_cell(
     .into_any()
 }
 
-fn record_table_cell(field: FieldMetadata, record: Value, is_label_identifier: bool) -> AnyView {
+pub fn record_table_cell(
+    field: FieldMetadata,
+    record: Value,
+    is_label_identifier: bool,
+) -> AnyView {
     let value = record[field.name.as_str()].clone();
     let inner = match record_cell_content(&field, &value, &record, is_label_identifier) {
         CellContent::Text(text) => view! { <span>{text}</span> }.into_any(),

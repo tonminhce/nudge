@@ -6769,3 +6769,87 @@ Still open, with the owning site:
   `dashboard.rs:1062` only computes creations.
 - Add-tab direct-vs-dropdown behavior and widget/tab settings side panels remain task 5/10 work.
 - The reference UI leg remains source-derived because the read-only workspace has no dashboard.
+
+### Lane: dashboard widget bodies and the view lifecycle (2026-12-02, dashboard-record-table lane)
+
+Scope: the two card bodies the picker lane left empty (`widget_content` handled only rich text,
+graph and iframe) and the orphaned-view leak behind it. The reference workspace has no dashboard
+row, so the reference leg is the checked-out 2.61.0 source (`widgets/record-table/`,
+`widgets/front-component/`, `hooks/useCreatePendingRecordTableWidgetViews.ts`,
+`hooks/usePageLayoutAddTabStrategy.ts`); the port leg is the live bundle on `:3013` against the
+private `nudge_dash_edit` database.
+
+Port changes, all in `crates/front-app/`:
+
+- `src/dashboard_widget_body.rs` (new module, `src/main.rs:15`):
+  - `:118` `load_widget_content` reads the widget's `configuration.viewId` out of the workspace
+    metadata, resolves the object, the view's visible `viewFields`
+    (`front_core::record_fields::view_table_fields`), the view's filters and sorts
+    (`view_query::view_filter` / `view_order_by`) and loads the records.
+  - `:49` `widget_layout_for_view_type` maps the reference's widget view types
+    (`TABLE_WIDGET`, `KANBAN_WIDGET`, `LIST_WIDGET`, `CALENDAR_WIDGET`) onto the layouts
+    `useCreatePendingRecordTableWidgetViews` / `RecordTableWidgetRendererContent.tsx` render.
+  - `:233` `widget_table_grid` renders the grid: the header cells carry the field icon and label,
+    the rows reuse `record_index.rs:1371` `record_table_cell`, so the label-identifier cell is the
+    same chip the record index draws. The widget table drops the record-page chrome the reference
+    hides for a widget (`RecordTableWidgetStatesEffect.tsx`: drag column hidden, checkbox column
+    hidden, column headers read-only, empty state hidden).
+  - `:92` `widget_table_style` keeps the view's own column widths in the `--record-columns` tracks.
+  - `:282` `widget_layout_body` routes the other three layouts to the port's existing
+    `RecordListView`, `RecordCalendarView` and `RecordKanbanView`.
+  - `:408` `FrontComponentWidgetBody` renders the reference-shaped fallback.
+- `src/dashboard.rs`:
+  - `:3824` `widget_content` gained the `RECORD_TABLE` and `FRONT_COMPONENT` arms; `:3835`
+    `record_table_content` and `:3851` `front_component_content` build them.
+  - `:1095` `pending_view_destroys` collects the views the reference destroys: the view of a
+    removed widget and the previous view of a widget whose `viewId` changed.
+  - `:2171` `run_destroy_view` sends `mutation DestroyView`; `:2157` `is_missing_view_error`
+    treats the server's `NOT_FOUND` as "already gone", which is the port's equivalent of the
+    reference's `existingViewIds.has(viewId)` guard.
+  - `:2012` `save` destroys the orphaned views before it creates the new ones and before the bulk
+    layout mutation, the same order as `useCreatePendingRecordTableWidgetViews.ts`.
+- `src/record_index.rs:1371` `record_table_cell` is now `pub` so the widget body reuses it.
+- `assets/dashboard.css:246-298` the widget table's frame (the reference's
+  `StyledWidgetTableOutline`: 1px light border, `radius.sm`, flex column, clipped) and the
+  front-component fallback.
+
+Measured port leg (live bundle on `:3013`, private `nudge_dash_edit`):
+
+| measure | before | after |
+| --- | --- | --- |
+| record-table card body | empty (`widget_content` returned `<span />`) | 6 columns, 3 rows |
+| columns rendered | 0 | Name, Address, Domain Name, Annual Revenue, Linkedin, Account Owner (the view's 6 visible `viewField`s) |
+| rows rendered | 0 | 3 (the seeded Companies), first row `I / Initech / 9 Elm Street, Austin, USA / initech.test / USD / Initech` |
+| table geometry | n/a | card 344px wide, table 1086px (`scrollWidth` 1086 vs `clientWidth` 344), head 33px, body 65px, cell 180x33 |
+| front-component card body | empty | `Status Card` skeleton + name, `345.7 x 178` |
+| orphaned view after removing the widget | `Companies Table` (id `5f925839-…`) and its 15 `viewField` rows survived | view row gone, `viewField` count 0, `mutation DestroyView` sent |
+
+Artifacts: `parity/dashboards/edit-nudge-record-table-rows-widget-body-2026-12-02.json` (+ PNGs),
+`parity/dashboards/edit-nudge-front-component-body-widget-body-2026-12-02.json` (+ PNGs),
+`parity/dashboards/edit-nudge-view-destroy-widget-body-2026-12-02.json` (+ PNGs), the step files
+`parity/dashboards/widget-body-steps-*.json`, the routes file
+`parity/dashboards/widget-body-routes-2026-12-02.json` and the lane fixture seeder
+`tools/seed-lane-company-rows.py` (3 Company rows in the private database through the port's own
+core API; the reference database was not touched).
+
+Open rows, with the owning site:
+
+- The front-component bundle is not executed: the port's server serves no bundle route and the
+  client has no bundle loader, so the card shows the reference's skeleton fallback and the
+  component name (`dashboard_widget_body.rs:408`). The reference renders the component itself
+  (`FrontComponentWidgetRenderer.tsx`).
+- The reference's widget table is virtualized and its header is read-only but still a
+  `RecordTableHeader`; the port's widget header drops the drag cell, the checkbox cell and the
+  add-column button, and the widget body loads a single page of 20 rows
+  (`WIDGET_RECORD_LIMIT`) with no load-more.
+- The widget's kanban layout reuses the port's record-index board, which still allows dragging a
+  record between groups; the reference passes `isUIEditable` into `RecordBoardWidget`.
+- The add-tab dropdown is a RECORD_PAGE feature (`usePageLayoutAddTabStrategy.ts` returns
+  `'dropdown'` only for a record page with inactive tabs, `'direct'` for a dashboard). The port's
+  dashboard add-tab is already the direct variant, so no dropdown was ported; this closes the
+  add-tab half of the task-5 row above, and the remaining task-5 half (the widget/tab settings
+  side panel) is task 10 work.
+- The widget body loads once per mount; the port emits no metadata SSE event for a view change,
+  so a view edited elsewhere is not pushed into an open dashboard card (upstream re-renders the
+  widget from its metadata store).
+- The reference UI leg stays source-derived: the read-only reference workspace has no dashboard.

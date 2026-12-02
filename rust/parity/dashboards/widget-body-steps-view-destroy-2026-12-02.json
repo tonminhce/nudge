@@ -1,0 +1,36 @@
+[
+  {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1500
+  },
+  {
+    "do": "eval",
+    "name": "before-remove",
+    "expr": "(() => [...document.querySelectorAll('.widget[data-widget-id]')].map(w => ({ id: w.getAttribute('data-widget-id'), hasTable: Boolean(w.querySelector('.dashboard-record-table')), hasFront: Boolean(w.querySelector('.dashboard-front-component')) })))()"
+  },
+  {
+    "do": "clickSel",
+    "find": "(() => { const card = document.querySelector('.widget .dashboard-record-table')?.closest('.widget'); return card?.querySelector('.widget-card-remove button') ?? null; })()",
+    "wait": 1500
+  },
+  { "do": "shot", "name": "removed" },
+  {
+    "do": "eval",
+    "name": "after-remove",
+    "expr": "(() => [...document.querySelectorAll('.widget[data-widget-id]')].map(w => ({ id: w.getAttribute('data-widget-id'), hasTable: Boolean(w.querySelector('.dashboard-record-table')), hasFront: Boolean(w.querySelector('.dashboard-front-component')) })))()"
+  },
+  {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Save')",
+    "wait": 6000
+  },
+  { "do": "shot", "name": "saved" },
+  { "do": "reload", "wait": 7000 },
+  { "do": "shot", "name": "reloaded" },
+  {
+    "do": "eval",
+    "name": "after-reload",
+    "expr": "(() => ({ widgets: [...document.querySelectorAll('.widget[data-widget-id]')].map(w => ({ id: w.getAttribute('data-widget-id'), hasTable: Boolean(w.querySelector('.dashboard-record-table')), hasFront: Boolean(w.querySelector('.dashboard-front-component')) })), text: document.body.innerText.slice(0, 200) }))()"
+  }
+]

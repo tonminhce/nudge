@@ -1,0 +1,45 @@
+[
+  {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1500
+  },
+  {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.page-layout-grid-cell')].find(c => c.getAttribute('data-selectable-id') === 'cell-0-0')",
+    "wait": 1500
+  },
+  { "do": "shot", "name": "picker" },
+  {
+    "do": "eval",
+    "name": "picker-groups",
+    "expr": "(() => [...document.querySelectorAll('.dashboard-widget-picker-heading')].map(n => n.innerText.trim()))()"
+  },
+  {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-widget-picker .command-menu-item')].find(b => (b.textContent || '').trim() === 'Table')",
+    "wait": 2000
+  },
+  {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Save')",
+    "wait": 6000
+  },
+  { "do": "reload", "wait": 8000 },
+  { "do": "shot", "name": "rows" },
+  {
+    "do": "eval",
+    "name": "record-table-body",
+    "expr": "(() => { const card = document.querySelector('.widget .dashboard-record-table'); if (!card) return { found: false, widgets: [...document.querySelectorAll('.widget[data-widget-id]')].length }; const head = [...card.querySelectorAll('.record-table-head [role=columnheader]')].map(n => n.innerText.trim()); const rows = [...card.querySelectorAll('.record-table-body .record-table-row')].map(row => [...row.querySelectorAll('[role=cell]')].map(cell => cell.innerText.trim())); const box = el => { const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(1), y: +r.y.toFixed(1), width: +r.width.toFixed(1), height: +r.height.toFixed(1) }; }; return { found: true, head, rowCount: rows.length, rows, cardBox: box(card), headBox: card.querySelector('.record-table-head') ? box(card.querySelector('.record-table-head')) : null, bodyBox: card.querySelector('.record-table-body') ? box(card.querySelector('.record-table-body')) : null, tableBox: card.querySelector('.record-table') ? box(card.querySelector('.record-table')) : null, scrollWidth: card.scrollWidth, clientWidth: card.clientWidth, tableStyle: card.querySelector('.record-table')?.getAttribute('style') ?? null }; })()"
+  },
+  {
+    "do": "probe",
+    "name": "record-table-cell",
+    "find": "document.querySelector('.dashboard-record-table .record-table-body .record-table-row [role=cell]')"
+  },
+  {
+    "do": "probe",
+    "name": "record-table-head",
+    "find": "document.querySelector('.dashboard-record-table .record-table-head')"
+  }
+]
