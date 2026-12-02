@@ -420,30 +420,144 @@ fn argument<'a>(ctx: &'a OperationContext<'_>, name: &str) -> Option<&'a Value> 
         .map(|(_, value)| value)
 }
 
-fn argument_uuid(ctx: &OperationContext<'_>, name: &str) -> Result<Uuid, GraphQlError> {
-    let raw = argument(ctx, name)
-        .and_then(Value::as_str)
-        .ok_or_else(|| GraphQlError::validation(format!("{name} must be a UUID string")))?;
+#[derive(Clone, Debug, PartialEq)]
+pub struct AnswerInput {
+    pub thread_id: Uuid,
+    pub tool_call_id: String,
+    pub response: Value,
+    pub model_id: Option<String>,
+}
 
-    Uuid::parse_str(raw)
-        .map_err(|_| GraphQlError::validation(format!("{name} must be a valid UUID")))
+fn scalar_text<'a>(
+    input: &'a Value,
+    name: &str,
+    type_label: &str,
+) -> Result<&'a str, GraphQlError> {
+    match input.get(name) {
+        None => Err(GraphQlError::validation(format!(
+            "Field \"{}.{name}\" of required type \"{type_label}\" was not provided.",
+            errors::ANSWER_INPUT_TYPE
+        ))),
+        Some(Value::String(text)) => Ok(text.as_str()),
+        Some(Value::Null) => Err(GraphQlError::validation(format!(
+            "Expected value of type \"{type_label}\", found null."
+        ))),
+        Some(value) => Err(GraphQlError::validation(format!(
+            "String cannot represent a non string value: {value}"
+        ))),
+    }
+}
+
+fn scalar_json<'a>(input: &'a Value, name: &str) -> Result<&'a Value, GraphQlError> {
+    match input.get(name) {
+        None => Err(GraphQlError::validation(format!(
+            "Field \"{}.{name}\" of required type \"JSON!\" was not provided.",
+            errors::ANSWER_INPUT_TYPE
+        ))),
+        Some(Value::Null) => Err(GraphQlError::validation(
+            "Expected value of type \"JSON!\", found null.",
+        )),
+        Some(value) => Ok(value),
+    }
+}
+
+fn optional_scalar_text(input: &Value, name: &str) -> Result<Option<String>, GraphQlError> {
+    match input.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(text)) => Ok(Some(text.clone())),
+        Some(value) => Err(GraphQlError::validation(format!(
+            "String cannot represent a non string value: {value}"
+        ))),
+    }
+}
+
+pub fn answer_input_violations(
+    thread_raw: &str,
+    tool_call_raw: &str,
+    response: &Value,
+) -> Vec<&'static str> {
+    let mut violations = Vec::new();
+
+    if Uuid::parse_str(thread_raw).is_err() {
+        violations.push(errors::ANSWER_THREAD_ID_UUID_MESSAGE);
+    }
+    if tool_call_raw.is_empty() {
+        violations.push(errors::ANSWER_TOOL_CALL_ID_EMPTY_MESSAGE);
+    }
+    if !response.is_object() {
+        violations.push(errors::ANSWER_RESPONSE_OBJECT_MESSAGE);
+    }
+
+    violations
+}
+
+pub fn parse_answer_input(input: &Value) -> Result<AnswerInput, GraphQlError> {
+    let thread_raw = match input.get("threadId") {
+        None => Err(GraphQlError::validation(format!(
+            "Field \"{}.threadId\" of required type \"UUID!\" was not provided.",
+            errors::ANSWER_INPUT_TYPE
+        ))),
+        Some(Value::String(text)) => Ok(text.as_str()),
+        Some(Value::Null) => Err(GraphQlError::validation(
+            "Expected value of type \"UUID!\", found null.",
+        )),
+        Some(_) => Err(GraphQlError::validation(errors::ANSWER_UUID_SCALAR_MESSAGE)),
+    }?;
+    let tool_call_raw = scalar_text(input, "toolCallId", "String!")?;
+    let response = scalar_json(input, "response")?.clone();
+    let model_id = optional_scalar_text(input, "modelId")?;
+    let violations = answer_input_violations(thread_raw, tool_call_raw, &response);
+
+    if !violations.is_empty() {
+        return Err(errors::input_rejected(violations.join(", ")));
+    }
+
+    Ok(AnswerInput {
+        thread_id: Uuid::parse_str(thread_raw)
+            .map_err(|_| errors::input_rejected(errors::ANSWER_THREAD_ID_UUID_MESSAGE))?,
+        tool_call_id: tool_call_raw.to_string(),
+        response,
+        model_id,
+    })
+}
+
+pub fn read_answer_input(ctx: &OperationContext<'_>) -> Result<AnswerInput, GraphQlError> {
+    match argument(ctx, "input") {
+        None => match ctx
+            .selection
+            .arguments
+            .iter()
+            .find(|(name, _)| name != "input")
+        {
+            Some((name, _)) => Err(GraphQlError::validation(format!(
+                "Unknown argument \"{name}\" on field \"{}\".",
+                errors::ANSWER_FIELD_LABEL
+            ))),
+            None => Err(GraphQlError::validation(format!(
+                "Field \"answerToolCall\" argument \"input\" of type \"{}\" is required, but it was not provided.",
+                errors::ANSWER_INPUT_TYPE_LABEL
+            ))),
+        },
+        Some(value) if !value.is_object() => Err(GraphQlError::validation(format!(
+            "Expected value of type \"{}\", found {value}.",
+            errors::ANSWER_INPUT_TYPE_LABEL
+        ))),
+        Some(value) => parse_answer_input(value),
+    }
 }
 
 pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let s = chat::session(ctx)?;
-    let thread_id = argument_uuid(ctx, "threadId")?;
-    let tool_call_id = argument(ctx, "toolCallId")
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-        .ok_or_else(|| GraphQlError::validation("toolCallId must be a non-empty string"))?;
-    let response = argument(ctx, "response")
-        .filter(|value| value.is_object())
-        .cloned()
-        .ok_or_else(|| GraphQlError::validation("response must be an object"))?;
-    let requested_model = argument(ctx, "modelId").and_then(Value::as_str);
+    let AnswerInput {
+        thread_id,
+        tool_call_id,
+        response,
+        model_id,
+    } = read_answer_input(ctx)?;
+    let requested_model = model_id.as_deref();
 
     let head = turns::read_thread_head(s.pool, &s.schema, thread_id).await?;
-    let part = turns::find_tool_part(s.pool, &s.schema, thread_id, tool_call_id).await?;
+    let part = turns::find_tool_part(s.pool, &s.schema, thread_id, &tool_call_id).await?;
     let call = match (&head, &part) {
         (Some(head), Some(part)) => {
             parse_pausing_tool_call(part.tool_name.as_deref(), part.tool_input.as_ref()).map(
@@ -644,6 +758,8 @@ async fn authorize_tool_call_resolution(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const THREAD_ID: &str = "e0000000-0000-4000-8000-000000000000";
 
     fn question(option_count: usize, allow_multi_select: bool) -> Question {
         let options: Vec<Value> = (0..option_count)
@@ -1072,6 +1188,169 @@ mod tests {
         assert!(filter.contains("p.\"toolOutput\"->'result'->>'status' = 'pending'"));
     }
 
+    fn envelope(error: &GraphQlError) -> (String, String, Vec<String>) {
+        let value = serde_json::to_value(error).expect("a serializable error");
+
+        (
+            error.message.clone(),
+            value["extensions"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string(),
+            errors::extension_keys(error),
+        )
+    }
+
+    fn rejected(input: &Value) -> (String, String, Vec<String>) {
+        let error = parse_answer_input(input).expect_err("the input is refused");
+
+        envelope(&error)
+    }
+
+    fn friendly(code: &str) -> (String, Vec<String>) {
+        let error = errors::input_rejected(code);
+
+        (code.to_string(), errors::extension_keys(&error))
+    }
+
+    #[test]
+    fn the_answer_input_scalar_ladder_matches_the_measured_reference() {
+        let validation = ["code".to_string()].to_vec();
+
+        assert_eq!(
+            rejected(&json!({ "toolCallId": "tc-1", "response": {} })),
+            (
+                "Field \"AnswerToolCallInput.threadId\" of required type \"UUID!\" was not provided."
+                    .to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation.clone()
+            )
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": null, "toolCallId": "tc-1", "response": {} })),
+            (
+                "Expected value of type \"UUID!\", found null.".to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation.clone()
+            )
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": 5, "toolCallId": "tc-1", "response": {} })),
+            (
+                errors::ANSWER_UUID_SCALAR_MESSAGE.to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation.clone()
+            )
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": THREAD_ID, "toolCallId": 5, "response": {} })),
+            (
+                "String cannot represent a non string value: 5".to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation.clone()
+            )
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": THREAD_ID, "toolCallId": null, "response": {} })),
+            (
+                "Expected value of type \"String!\", found null.".to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation.clone()
+            )
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": THREAD_ID, "toolCallId": "tc-1", "response": null })),
+            (
+                "Expected value of type \"JSON!\", found null.".to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation.clone()
+            )
+        );
+        assert_eq!(
+            rejected(&json!({
+                "threadId": THREAD_ID, "toolCallId": "tc-1", "response": {}, "modelId": {}
+            })),
+            (
+                "String cannot represent a non string value: {}".to_string(),
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                validation
+            )
+        );
+    }
+
+    #[test]
+    fn the_answer_input_pipe_violations_join_in_declaration_order() {
+        let refused = rejected(&json!({
+            "threadId": "not-a-uuid", "toolCallId": "", "response": "plain"
+        }));
+
+        assert_eq!(
+            refused.0,
+            format!(
+                "{}, {}, {}",
+                errors::ANSWER_THREAD_ID_UUID_MESSAGE,
+                errors::ANSWER_TOOL_CALL_ID_EMPTY_MESSAGE,
+                errors::ANSWER_RESPONSE_OBJECT_MESSAGE
+            )
+        );
+        assert_eq!(refused.1, "BAD_USER_INPUT");
+        assert_eq!(
+            refused.2,
+            vec!["code".to_string(), "userFriendlyMessage".to_string()]
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": "", "toolCallId": "tc-1", "response": {} })).0,
+            errors::ANSWER_THREAD_ID_UUID_MESSAGE
+        );
+        assert_eq!(
+            rejected(&json!({ "threadId": THREAD_ID, "toolCallId": "tc-1", "response": [1] })).0,
+            errors::ANSWER_RESPONSE_OBJECT_MESSAGE
+        );
+        assert_eq!(
+            parse_answer_input(
+                &json!({ "threadId": THREAD_ID.to_uppercase(), "toolCallId": "tc-1", "response": {} })
+            )
+            .expect("an uppercase uuid is a uuid")
+            .thread_id
+            .to_string(),
+            THREAD_ID
+        );
+        assert_eq!(
+            parse_answer_input(&json!({
+                "threadId": THREAD_ID, "toolCallId": "tc-1", "response": {"freeText": "x"},
+                "modelId": "openai/gpt-4o-mini"
+            }))
+            .expect("a complete input"),
+            AnswerInput {
+                thread_id: Uuid::parse_str(THREAD_ID).expect("a lane uuid"),
+                tool_call_id: "tc-1".to_string(),
+                response: json!({ "freeText": "x" }),
+                model_id: Some("openai/gpt-4o-mini".to_string()),
+            }
+        );
+    }
+
+    #[test]
+    fn a_refused_answer_input_carries_the_bare_reference_envelope() {
+        let (message, keys) = friendly("threadId must be a UUID");
+
+        assert_eq!(message, "threadId must be a UUID");
+        assert_eq!(
+            keys,
+            vec!["code".to_string(), "userFriendlyMessage".to_string()]
+        );
+
+        let error = errors::input_rejected("threadId must be a UUID");
+        let value = serde_json::to_value(&error).expect("a serializable error");
+
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            Value::from("An error occurred.")
+        );
+        assert!(value["extensions"].get("subCode").is_none());
+        assert_eq!(error.code, crate::metadata::api::errors::BAD_USER_INPUT);
+    }
+
     fn keys_of(value: Value) -> Vec<String> {
         let Some(object) = value.as_object() else {
             return Vec::new();
@@ -1080,5 +1359,639 @@ mod tests {
         let mut keys: Vec<String> = object.keys().cloned().collect();
         keys.sort();
         keys
+    }
+}
+
+#[cfg(test)]
+mod live_tests {
+    use sqlx::Row;
+
+    use super::*;
+    use crate::auth::middleware::AuthContext;
+    use crate::metadata::api::graphql::{
+        parse_request, select_operation, GraphqlRequestBody, OperationKind,
+    };
+    use crate::query::runner::test_support::SeededWorkspace;
+    use crate::query::runner::test_support::{drop_workspace, seeded_workspace, DB_TEST_LOCK};
+
+    fn pin_mock_provider() {
+        std::env::set_var(llm::ENV_MODEL_IDS, "openai/gpt-4o-mini");
+        std::env::set_var(llm::ENV_DEFAULT_MODEL_ID, "openai/gpt-4o-mini");
+        std::env::remove_var(llm::ENV_BASE_URL);
+        std::env::remove_var(llm::ENV_API_KEY);
+    }
+
+    struct Ready {
+        auth: AuthContext,
+        member_id: Uuid,
+    }
+
+    async fn ready_caller(seeded: &SeededWorkspace) -> Ready {
+        let (role_id, application_id) = access::db_tests::fixture_role(seeded).await;
+        let object_id = access::db_tests::thread_object_id(seeded).await;
+        let caller = access::db_tests::seed_caller(seeded, role_id, application_id).await;
+        access::db_tests::grant_ai_flag(seeded, role_id, application_id).await;
+        access::db_tests::grant_object_operations(
+            seeded,
+            role_id,
+            application_id,
+            object_id,
+            true,
+            true,
+        )
+        .await;
+        access::db_tests::refresh_permissions(seeded);
+
+        Ready {
+            auth: access::db_tests::auth(seeded, &caller),
+            member_id: caller.workspace_member_id,
+        }
+    }
+
+    async fn run(
+        seeded: &SeededWorkspace,
+        auth: &AuthContext,
+        query: &str,
+    ) -> Result<Value, GraphQlError> {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parses the answer mutation");
+        let selected = select_operation(&request).expect("selects the answer operation");
+        let ctx = OperationContext {
+            state: &seeded.state,
+            workspace_id: seeded.workspace_id,
+            auth: Some(auth),
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: selected.kind == OperationKind::Query,
+        };
+
+        crate::ai::dispatch(&ctx).await
+    }
+
+    fn question_input(header: &str) -> Value {
+        json!({
+            "header": header,
+            "question": format!("{header} question"),
+            "options": [{"label": "Cold"}, {"label": "Hot", "isRecommended": true}],
+        })
+    }
+
+    fn paused_part(call_id: &str, header: &str) -> Value {
+        let input = question_input(header);
+        let output = step_loop::pending_pausing_output(step_loop::ASK_QUESTION_TOOL_NAME, &input)
+            .expect("ask_question has a pending output shape");
+
+        json!({
+            "type": format!("tool-{}", step_loop::ASK_QUESTION_TOOL_NAME),
+            "toolName": step_loop::ASK_QUESTION_TOOL_NAME,
+            "toolCallId": call_id,
+            "input": input,
+            "output": output,
+            "state": step_loop::PART_STATE_OUTPUT_AVAILABLE,
+        })
+    }
+
+    async fn pause_thread(
+        seeded: &SeededWorkspace,
+        member_id: Uuid,
+        thread_id: Uuid,
+        message_id: Uuid,
+        turn_id: Uuid,
+        calls: &[(&str, &str)],
+    ) {
+        let pool = &seeded.state.core_pool;
+        let schema = seeded.schema_name.as_str();
+        let parts: Vec<Value> = calls
+            .iter()
+            .map(|(call_id, header)| paused_part(call_id, header))
+            .collect();
+
+        turns::insert_turn(
+            pool,
+            schema,
+            turn_id,
+            Some(thread_id),
+            turns::TURN_WAITING_FOR_INPUT,
+            Some("openai/gpt-4o-mini"),
+            turns::TurnActor::member(member_id),
+        )
+        .await
+        .expect("opening a waiting turn");
+        turns::insert_message(
+            pool,
+            schema,
+            Uuid::new_v4(),
+            thread_id,
+            Some(turn_id),
+            turns::ROLE_USER,
+            Some(turns::MESSAGE_SENT),
+            Some(member_id),
+            None,
+        )
+        .await
+        .expect("the waiting turn was opened by a member prompt");
+        turns::insert_message(
+            pool,
+            schema,
+            message_id,
+            thread_id,
+            Some(turn_id),
+            turns::ROLE_ASSISTANT,
+            None,
+            None,
+            None,
+        )
+        .await
+        .expect("an assistant message holds the paused calls");
+        turns::insert_parts(pool, schema, message_id, &parts)
+            .await
+            .expect("two paused ask_question parts");
+        turns::set_pending_question(pool, schema, thread_id, message_id)
+            .await
+            .expect("the thread waits on that message");
+    }
+
+    async fn head(seeded: &SeededWorkspace, thread_id: Uuid) -> (Option<Uuid>, Option<String>) {
+        let row = turns::read_thread_head(&seeded.state.core_pool, &seeded.schema_name, thread_id)
+            .await
+            .expect("reading the thread head")
+            .expect("the thread row");
+
+        (row.pending_question_message_id, row.active_stream_id)
+    }
+
+    async fn claim_thread(seeded: &SeededWorkspace, thread_id: Uuid, stream_id: &str) {
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE \"{}\".\"{}\" SET \"activeStreamId\" = $2 WHERE id = $1",
+            seeded.schema_name,
+            turns::THREAD_TABLE
+        )))
+        .bind(thread_id)
+        .bind(stream_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("claiming the thread for a foreign stream");
+    }
+
+    async fn part_rows(
+        seeded: &SeededWorkspace,
+        message_id: Uuid,
+    ) -> Vec<(String, Option<String>)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT type, \"textContent\" AS text FROM \"{}\".\"{}\" \
+             WHERE \"messageId\" = $1 ORDER BY \"orderIndex\" ASC",
+            seeded.schema_name,
+            turns::PART_TABLE
+        )))
+        .bind(message_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reading the part rows");
+
+        rows.iter()
+            .map(|row| {
+                (
+                    row.try_get::<String, _>("type").expect("a part type"),
+                    row.try_get::<Option<String>, _>("text")
+                        .expect("a readable text column"),
+                )
+            })
+            .collect()
+    }
+
+    async fn answered_output(seeded: &SeededWorkspace, call_id: &str) -> Value {
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT \"toolOutput\" AS out, state FROM \"{}\".\"{}\" WHERE \"toolCallId\" = $1",
+            seeded.schema_name,
+            turns::PART_TABLE
+        )))
+        .bind(call_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("the answered part row");
+
+        assert_eq!(
+            row.try_get::<Option<String>, _>("state")
+                .expect("a readable state"),
+            Some(step_loop::PART_STATE_OUTPUT_AVAILABLE.to_string()),
+            "recording an answer leaves the part in output-available"
+        );
+
+        row.try_get::<Option<Value>, _>("out")
+            .expect("a readable output")
+            .expect("the answered tool output")
+    }
+
+    async fn turn_statuses(
+        seeded: &SeededWorkspace,
+        thread_id: Uuid,
+    ) -> Vec<(String, Option<Uuid>)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT t.status, m.id AS message_id FROM \"{}\".\"{}\" t \
+             LEFT JOIN \"{}\".\"{}\" m ON m.\"turnId\" = t.id \
+             WHERE t.\"threadId\" = $1 ORDER BY t.\"startedAt\" ASC, t.id ASC",
+            seeded.schema_name,
+            turns::TURN_TABLE,
+            seeded.schema_name,
+            turns::MESSAGE_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reading the turn rows");
+
+        rows.iter()
+            .map(|row| {
+                (
+                    row.try_get::<String, _>("status").expect("a turn status"),
+                    row.try_get::<Option<Uuid>, _>("message_id")
+                        .expect("a readable message id"),
+                )
+            })
+            .collect()
+    }
+
+    const ANSWER_ONE: &str = "selectedOptionIndices: [1]";
+    const ANSWER_ZERO: &str = "selectedOptionIndices: [0]";
+
+    fn answer_mutation(thread_id: Uuid, call_id: &str, answer_literal: &str) -> String {
+        format!(
+            "mutation {{ answerToolCall(input: {{threadId: \"{thread_id}\", toolCallId: \
+             \"{call_id}\", response: {{{answer_literal}}}}}) {{ streamId }} }}"
+        )
+    }
+
+    fn envelope(error: &GraphQlError) -> (String, Vec<String>) {
+        let value = serde_json::to_value(error).expect("a serializable error");
+
+        (
+            value["extensions"]["code"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string(),
+            errors::extension_keys(error),
+        )
+    }
+
+    fn friendly(error: &GraphQlError) -> String {
+        let value = serde_json::to_value(error).expect("a serializable error");
+
+        value["extensions"]["userFriendlyMessage"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string()
+    }
+
+    fn sorted_keys(value: &Value) -> Vec<String> {
+        let mut keys: Vec<String> = value
+            .as_object()
+            .map(|object| object.keys().cloned().collect())
+            .unwrap_or_default();
+        keys.sort();
+        keys
+    }
+
+    #[tokio::test]
+    async fn two_paused_ask_question_parts_answer_through_the_root_in_order() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded answer workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        let message_id = Uuid::new_v4();
+        let turn_id = Uuid::new_v4();
+        access::db_tests::insert_thread(&seeded, thread_id, Some(caller.member_id), false).await;
+        pause_thread(
+            &seeded,
+            caller.member_id,
+            thread_id,
+            message_id,
+            turn_id,
+            &[("call-1", "Tone"), ("call-2", "Channel")],
+        )
+        .await;
+
+        let first = run(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-1", ANSWER_ONE).as_str(),
+        )
+        .await
+        .expect("the first answer of a pair is accepted");
+
+        assert_eq!(
+            sorted_keys(&first),
+            vec!["streamId".to_string()],
+            "the answerToolCall result carries only streamId"
+        );
+        assert_eq!(
+            first["streamId"],
+            Value::Null,
+            "a paused call that still has an unanswered sibling starts no stream"
+        );
+
+        let answered = answered_output(&seeded, "call-1").await;
+
+        assert_eq!(
+            sorted_keys(&answered),
+            vec!["message", "result", "success"],
+            "the answered output keeps the reference three-key shape"
+        );
+        assert_eq!(answered["success"], Value::Bool(true));
+        assert_eq!(
+            answered["message"],
+            Value::from(ASK_QUESTION_ANSWERED_MESSAGE)
+        );
+        assert_eq!(
+            answered["result"]["status"],
+            Value::from(TOOL_STATUS_ANSWERED),
+            "the answered part reports the reference result status"
+        );
+        assert_eq!(
+            answered["result"]["answer"],
+            json!({ "selectedOptionIndices": [1] }),
+            "the answer round-trips in the selectedOptionIndices shape the reference sends back"
+        );
+        assert_eq!(
+            answered["result"]["question"],
+            question_input("Tone"),
+            "the answered output echoes the question the agent asked"
+        );
+        assert_eq!(
+            head(&seeded, thread_id).await,
+            (Some(message_id), None),
+            "one call left pending keeps the thread waiting on the same message"
+        );
+
+        let waiting_before = turn_statuses(&seeded, thread_id)
+            .await
+            .into_iter()
+            .find(|(_, owner)| *owner == Some(message_id))
+            .expect("the turn owning the paused message");
+
+        assert_eq!(
+            waiting_before.0,
+            turns::TURN_WAITING_FOR_INPUT,
+            "the turn only leaves waiting_for_input once the last call is answered"
+        );
+
+        let second = run(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-2", ANSWER_ZERO).as_str(),
+        )
+        .await
+        .expect("the last answer starts the continuation");
+
+        let stream_id = second["streamId"].as_str().unwrap_or_default().to_string();
+        assert!(
+            !stream_id.is_empty(),
+            "answering the last paused call returns the continuation stream id"
+        );
+        assert_eq!(
+            head(&seeded, thread_id).await,
+            (None, None),
+            "a drained continuation releases the pending question and the thread claim"
+        );
+
+        let waiting_after = turn_statuses(&seeded, thread_id)
+            .await
+            .into_iter()
+            .find(|(_, owner)| *owner == Some(message_id))
+            .expect("the turn owning the paused message");
+
+        assert_eq!(
+            waiting_after.0,
+            turns::TURN_COMPLETED,
+            "the last answer settles the turn the paused calls waited on"
+        );
+
+        let assistant_id = llm::assistant_message_id(stream_id.as_str());
+        assert_eq!(
+            part_rows(&seeded, assistant_id).await,
+            vec![("text".to_string(), Some("mock reply".to_string()))],
+            "the continuation runs through the provider seam and persists its text part"
+        );
+
+        let replay = run(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-1", ANSWER_ZERO).as_str(),
+        )
+        .await
+        .expect_err("an answered call is no longer pending");
+
+        assert_eq!(
+            replay.message, "This tool call is no longer waiting for an answer",
+            "build-tool-call-not-pending-exception.util.ts:8 is the wording a replayed answer hits"
+        );
+        assert_eq!(
+            errors::ai_code(&replay),
+            Some(errors::TOOL_CALL_NOT_PENDING),
+            "the refusal names TOOL_CALL_NOT_PENDING as its subCode"
+        );
+        assert_eq!(
+            envelope(&replay),
+            (
+                "BAD_USER_INPUT".to_string(),
+                vec!["code".to_string(), "subCode".to_string()]
+            ),
+            "not_pending carries the measured two-key envelope, no userFriendlyMessage"
+        );
+
+        let unknown = run(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-9", ANSWER_ZERO).as_str(),
+        )
+        .await
+        .expect_err("an unknown call id is not answerable");
+
+        assert_eq!(unknown.message, errors::TOOL_CALL_NOT_FOUND_MESSAGE);
+        assert_eq!(
+            errors::ai_code(&unknown),
+            Some(errors::TOOL_CALL_NOT_FOUND),
+            "the reference answers a missing call with the not-found contract"
+        );
+        assert_eq!(
+            envelope(&unknown),
+            (
+                "NOT_FOUND".to_string(),
+                vec![
+                    "code".to_string(),
+                    "subCode".to_string(),
+                    "userFriendlyMessage".to_string()
+                ]
+            )
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn an_answer_on_a_thread_claimed_by_a_live_stream_is_refused_as_busy() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url).await.expect("seeded busy workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        let message_id = Uuid::new_v4();
+        let turn_id = Uuid::new_v4();
+        let foreign_stream = "lane-live-stream";
+        access::db_tests::insert_thread(&seeded, thread_id, Some(caller.member_id), false).await;
+        pause_thread(
+            &seeded,
+            caller.member_id,
+            thread_id,
+            message_id,
+            turn_id,
+            &[("call-1", "Tone")],
+        )
+        .await;
+        claim_thread(&seeded, thread_id, foreign_stream).await;
+        stream::mark_claimed(&seeded.state.redis, foreign_stream)
+            .await
+            .expect("the foreign stream stays alive in redis");
+
+        let refused = run(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-1", ANSWER_ONE).as_str(),
+        )
+        .await
+        .expect_err("a live stream holds the thread claim");
+
+        assert_eq!(
+            refused.message, "The conversation is busy with another answer or response",
+            "tool-call-answer.service.ts:164 raises the claim-conflict message"
+        );
+        assert_eq!(
+            envelope(&refused),
+            (
+                "BAD_USER_INPUT".to_string(),
+                vec![
+                    "code".to_string(),
+                    "subCode".to_string(),
+                    "userFriendlyMessage".to_string()
+                ]
+            ),
+            "the busy refusal is a tool_call_not_pending build with the friendly text"
+        );
+        assert_eq!(
+            errors::ai_code(&refused),
+            Some(errors::TOOL_CALL_NOT_PENDING),
+            "the claim conflict keeps the not-pending subCode, tool-call-answer.service.ts:165"
+        );
+        assert_eq!(
+            friendly(&refused),
+            "This conversation is busy. Try again.",
+            "tool-call-answer.service.ts:166 pins the friendly wording"
+        );
+        assert_eq!(
+            head(&seeded, thread_id).await,
+            (Some(message_id), Some(foreign_stream.to_string())),
+            "a refused claim leaves both the pending question and the foreign stream untouched"
+        );
+        assert_eq!(
+            turn_statuses(&seeded, thread_id)
+                .await
+                .into_iter()
+                .find(|(_, owner)| *owner == Some(message_id))
+                .expect("the turn owning the paused message")
+                .0,
+            turns::TURN_WAITING_FOR_INPUT,
+            "the refusal never settles the waiting turn"
+        );
+
+        stream::clear_heartbeat(&seeded.state.redis, foreign_stream).await;
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn the_answer_root_reads_only_the_input_object() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded shape workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        access::db_tests::insert_thread(&seeded, thread_id, Some(caller.member_id), false).await;
+
+        let flat = run(
+            &seeded,
+            &caller.auth,
+            format!(
+                "mutation {{ answerToolCall(threadId: \"{thread_id}\", toolCallId: \"call-1\", \
+                 response: {{}}) {{ streamId }} }}"
+            )
+            .as_str(),
+        )
+        .await
+        .expect_err("the reference takes one input object, not flat arguments");
+
+        assert_eq!(
+            flat.message, "Unknown argument \"threadId\" on field \"Mutation.answerToolCall\".",
+            "graphql-js reports the first unknown argument before the missing required one"
+        );
+        assert_eq!(
+            envelope(&flat),
+            (
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                vec!["code".to_string()]
+            )
+        );
+
+        let absent = run(
+            &seeded,
+            &caller.auth,
+            "mutation { answerToolCall { streamId } }",
+        )
+        .await
+        .expect_err("input is required");
+
+        assert_eq!(
+            absent.message,
+            format!(
+                "Field \"answerToolCall\" argument \"input\" of type \"{}\" is required, but it was not provided.",
+                errors::ANSWER_INPUT_TYPE_LABEL
+            )
+        );
+        assert_eq!(
+            errors::extension_keys(&absent),
+            vec!["code".to_string()],
+            "a missing required argument carries no subCode"
+        );
+
+        let scalar = run(
+            &seeded,
+            &caller.auth,
+            "mutation { answerToolCall(input: \"x\") { streamId } }",
+        )
+        .await
+        .expect_err("a string is not an AnswerToolCallInput");
+
+        assert_eq!(
+            scalar.message,
+            "Expected value of type \"AnswerToolCallInput!\", found \"x\"."
+        );
+
+        drop_workspace(&seeded).await;
     }
 }

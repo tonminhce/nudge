@@ -92,6 +92,15 @@ pub const PERMISSION_DENIED_MESSAGE: &str =
     "Entity performing the request does not have permission";
 pub const PERMISSION_DENIED_FRIENDLY: &str = "User does not have permission.";
 
+pub const ANSWER_INPUT_TYPE: &str = "AnswerToolCallInput";
+pub const ANSWER_INPUT_TYPE_LABEL: &str = "AnswerToolCallInput!";
+pub const ANSWER_INPUT_REJECTED_FRIENDLY: &str = "An error occurred.";
+pub const ANSWER_UUID_SCALAR_MESSAGE: &str = "UUID must be a string";
+pub const ANSWER_THREAD_ID_UUID_MESSAGE: &str = "threadId must be a UUID";
+pub const ANSWER_TOOL_CALL_ID_EMPTY_MESSAGE: &str = "toolCallId should not be empty";
+pub const ANSWER_RESPONSE_OBJECT_MESSAGE: &str = "response must be an object";
+pub const ANSWER_FIELD_LABEL: &str = "Mutation.answerToolCall";
+
 pub fn answer_requires_permission_message(setting: &str) -> String {
     format!("Answering this request requires the {setting} permission")
 }
@@ -186,6 +195,10 @@ pub fn invalid_tool_call_output(message: impl Into<String>) -> GraphQlError {
         INVALID_TOOL_CALL_OUTPUT,
         "Invalid answer for this request.",
     )
+}
+
+pub fn input_rejected(message: impl Into<String>) -> GraphQlError {
+    GraphQlError::user_input(message).with_user_friendly_message(ANSWER_INPUT_REJECTED_FRIENDLY)
 }
 
 pub fn tool_call_not_pending(message: &str, friendly: &str) -> GraphQlError {
