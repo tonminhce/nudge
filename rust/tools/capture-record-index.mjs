@@ -68,8 +68,8 @@ const NUDGE_RULES = {
   headCellDrag: '.record-table-head .cell-drag',
   headCellCheckbox: '.record-table-head .cell-checkbox',
   headCellField: '.record-table-head .record-header-cell',
-  headCellAddColumn: '.record-table-head > [role=columnheader]:last-of-type',
-  headCellLastEmpty: null,
+  headCellAddColumn: '.record-table-head .header-cell.record-table-column-add-column-button',
+  headCellLastEmpty: '.record-table-head .header-cell.record-table-column-last-empty-column',
   rowCellDrag: '.record-table-row .cell-drag',
   rowCellCheckbox: '.record-table-row .cell-checkbox',
   rowCellField: '.record-table-row .record-table-cell',
@@ -239,7 +239,7 @@ try {
     put('headCellCheckbox', q(RULES.headCellCheckbox));
     putRow('headCellField', headCellAt);
     put('headCellAddColumn', q(RULES.headCellAddColumn));
-    put('headCellLastEmpty', isNudge ? null : q('.header-cell.record-table-column-last-empty-column'));
+    put('headCellLastEmpty', q(RULES.headCellLastEmpty));
 
     const rowDrag = q(RULES.rowCellDrag);
     const row0 = isNudge
@@ -278,7 +278,9 @@ try {
     const byText = (label, tags) => [...qa(tags)].filter((n) => ownText(n) === label).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] ?? null;
     const filterBtn = byText('Filter', 'button') ?? byText('Filter', '*')?.closest('button');
     put('filterButton', filterBtn);
-    put('sortButton', byText('Sort', 'button') ?? byText('Sort', '*')?.closest('button'));
+    const sortScope = (isNudge ? q(RULES.toolbarActions) : null) ?? document;
+    const sortAt = (tags) => [...sortScope.querySelectorAll(tags)].filter((n) => ownText(n) === 'Sort').sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] ?? null;
+    put('sortButton', sortAt('button') ?? sortAt('*')?.closest('button') ?? null);
     put('optionsButton', byText('Options', 'button') ?? byText('Options', '*')?.closest('button') ?? q('[aria-label="Options"]'));
     put('headLabel0', headCellAt(0) ? [...headCellAt(0).querySelectorAll('*')].filter((n) => ownText(n) === 'Name').sort((a, b) => a.children.length - b.children.length)[0] ?? null : null);
     const viewChipEl = [...qa('button,[role=button],div,span')].filter((n) => /^All/i.test((n.textContent ?? '').replace(/\\s+/g, ' ').trim()) && (n.textContent ?? '').length < 30 && n.getBoundingClientRect().width > 0).sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0] ?? null;

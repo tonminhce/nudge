@@ -188,15 +188,6 @@ enum RecordSort {
 }
 
 impl RecordSort {
-    fn parse(value: &str) -> Self {
-        match value {
-            "nameDesc" => Self::NameDesc,
-            "newest" => Self::Newest,
-            "oldest" => Self::Oldest,
-            _ => Self::NameAsc,
-        }
-    }
-
     fn sort_fields(self, object: &ObjectMetadata) -> Vec<RecordSortField> {
         let (field_name, direction) = match self {
             Self::NameAsc | Self::NameDesc => {
@@ -1184,7 +1175,12 @@ impl ColumnMenuState {
     }
 }
 
-fn column_menu_item(label: &str, value: String, icon: &'static str, separated: bool) -> MenuItemDef {
+fn column_menu_item(
+    label: &str,
+    value: String,
+    icon: &'static str,
+    separated: bool,
+) -> MenuItemDef {
     MenuItemDef {
         icon: Some(icon),
         accent: if separated { "separated" } else { "default" },
@@ -1201,7 +1197,11 @@ fn column_menu_items(
     let filterable = field_is_filterable(field);
     let sortable = field_is_sortable(field);
     let can_move = movable
-        && field.id == columns.get(index).map(|held| held.id.clone()).unwrap_or_default();
+        && field.id
+            == columns
+                .get(index)
+                .map(|held| held.id.clone())
+                .unwrap_or_default();
     let can_move_left = can_move && columns.get(1).is_some_and(|second| second.id != field.id);
     let can_move_right = can_move && columns.last().is_some_and(|last| last.id != field.id);
     let mut actions = Vec::new();
@@ -1220,7 +1220,11 @@ fn column_menu_items(
         ));
     }
     if can_move {
-        actions.push(("Hide", format!("{COLUMN_MENU_HIDE}:{}", field.id), "eye-off"));
+        actions.push((
+            "Hide",
+            format!("{COLUMN_MENU_HIDE}:{}", field.id),
+            "eye-off",
+        ));
     }
     let mut items = Vec::new();
     if filterable {
@@ -1240,9 +1244,14 @@ fn column_menu_items(
         ));
     }
     let separator = (filterable || sortable) && !actions.is_empty();
-    items.extend(actions.into_iter().enumerate().map(|(position, (label, value, icon))| {
-        column_menu_item(label, value, icon, separator && position == 0)
-    }));
+    items.extend(
+        actions
+            .into_iter()
+            .enumerate()
+            .map(|(position, (label, value, icon))| {
+                column_menu_item(label, value, icon, separator && position == 0)
+            }),
+    );
     items
 }
 
@@ -1287,9 +1296,8 @@ fn record_table_header_cell(
     let menu_open = menu.open;
     let menu_columns = menu.columns;
     let open_field_id = field.id.clone();
-    let is_open = Signal::derive(move || {
-        menu_open.get().as_deref() == Some(open_field_id.as_str())
-    });
+    let is_open =
+        Signal::derive(move || menu_open.get().as_deref() == Some(open_field_id.as_str()));
     let click_field_id = field.id.clone();
     let items_field = field.clone();
     let select_field = field.clone();
@@ -1545,6 +1553,209 @@ fn add_column_trigger() -> AnyView {
         </span>
     }
     .into_any()
+}
+
+const SORT_DIRECTION_ASC: &str = "ASC";
+const SORT_DIRECTION_DESC: &str = "DESC";
+
+#[derive(Clone, Copy)]
+struct SortPickerState {
+    open: RwSignal<bool>,
+    query: RwSignal<String>,
+    direction: RwSignal<&'static str>,
+    direction_open: RwSignal<bool>,
+    visible: Memo<Vec<FieldMetadata>>,
+    hidden: Memo<Vec<FieldMetadata>>,
+    on_pick: Callback<(String, &'static str)>,
+}
+
+fn sort_direction_label(direction: &str) -> &'static str {
+    if direction == SORT_DIRECTION_DESC {
+        "Descending"
+    } else {
+        "Ascending"
+    }
+}
+
+fn sort_options_match(field: &FieldMetadata, query: &str) -> bool {
+    query.trim().is_empty()
+        || field_label(field)
+            .to_lowercase()
+            .contains(&query.trim().to_lowercase())
+}
+
+fn sort_option(field: FieldMetadata, test_id: String, state: SortPickerState) -> AnyView {
+    let icon = field_icon(&field);
+    let field_id = field.id.clone();
+    view! {
+        <button
+            type="button"
+            class="record-sort-option"
+            data-color="neutral"
+            data-indicator="check"
+            data-dropdown-item=""
+            data-dropdown-option-item=""
+            aria-pressed="false"
+            data-testid=test_id
+            on:click=move |_| {
+                state
+                    .on_pick
+                    .run((field_id.clone(), state.direction.get_untracked()))
+            }
+        >
+            <span class="record-sort-option-icon" aria-hidden="true">
+                {icon.map(|markup| view! { <span inner_html=markup /> })}
+            </span>
+            <span class="record-sort-option-label">{field_label(&field).to_string()}</span>
+        </button>
+    }
+    .into_any()
+}
+
+fn sort_group(
+    title: &'static str,
+    prefix: &'static str,
+    fields: Vec<FieldMetadata>,
+    state: SortPickerState,
+) -> AnyView {
+    let options = fields
+        .into_iter()
+        .enumerate()
+        .map(|(index, field)| sort_option(field, format!("{prefix}-select-sort-{index}"), state))
+        .collect::<Vec<_>>();
+    view! {
+        <div class="record-sort-group" role="group">
+            <div class="record-sort-group-label">{title}</div>
+            {options}
+        </div>
+    }
+    .into_any()
+}
+
+fn record_sort_picker(state: SortPickerState) -> AnyView {
+    let query = state.query;
+    let direction_trigger = NodeRef::<leptos::html::Button>::new();
+    view! {
+        <div class="record-sort-header">
+            <button
+                type="button"
+                class="record-sort-close"
+                aria-label="Close"
+                data-variant="ghost"
+                data-color="neutral"
+                data-size="sm"
+                data-shape="square"
+                data-emphasis="standard"
+                data-icon-size="sm"
+                on:click=move |_| state.open.set(false)
+            >
+                <IconX size=14 stroke=IconStroke::Sm />
+            </button>
+            <div class="record-sort-title">"Sort"</div>
+        </div>
+        <div class="record-sort-direction-wrap">
+            <button
+                node_ref=direction_trigger
+                type="button"
+                class="record-sort-direction"
+                data-base-ui-click-trigger=""
+                aria-haspopup="dialog"
+                aria-expanded=move || if state.direction_open.get() { "true" } else { "false" }
+                on:click=move |_| state.direction_open.update(|open| *open = !*open)
+            >
+                <span>{move || sort_direction_label(state.direction.get())}</span>
+                <IconChevronDown size=14 stroke=IconStroke::Md />
+            </button>
+            <For
+                each=move || {
+                    let direction = state.direction.get();
+                    [vec![
+                        MenuItemDef {
+                            selected: direction == SORT_DIRECTION_ASC,
+                            ..MenuItemDef::with_value("Ascending", SORT_DIRECTION_ASC)
+                        },
+                        MenuItemDef {
+                            selected: direction == SORT_DIRECTION_DESC,
+                            ..MenuItemDef::with_value("Descending", SORT_DIRECTION_DESC)
+                        },
+                    ]]
+                }
+                key=|items| format!("{items:?}")
+                let(items)
+            >
+                <Menu
+                    class="record-sort-direction-menu"
+                    open=state.direction_open
+                    trigger_ref=direction_trigger
+                    aria_label="Direction"
+                    items=items
+                    on_close=move |_| state.direction_open.set(false)
+                    on_select=move |value| {
+                        state.direction.set(if value == SORT_DIRECTION_DESC {
+                            SORT_DIRECTION_DESC
+                        } else {
+                            SORT_DIRECTION_ASC
+                        });
+                        state.direction_open.set(false);
+                    }
+                />
+            </For>
+        </div>
+        <Separator orientation=SeparatorOrientation::Horizontal decorative=false />
+        <div class="record-sort-search">
+            <input
+                type="search"
+                class="record-sort-search-input"
+                autocomplete="off"
+                placeholder="Search fields"
+                aria-label="Search fields"
+                data-dropdown-search=""
+                data-variant="plain"
+                data-focus-ring="false"
+                bind:value=query
+            />
+        </div>
+        {move || {
+            let held = query.get();
+            let visible = state
+                .visible
+                .get()
+                .into_iter()
+                .filter(|field| sort_options_match(field, &held))
+                .collect::<Vec<_>>();
+            let hidden = state
+                .hidden
+                .get()
+                .into_iter()
+                .filter(|field| sort_options_match(field, &held))
+                .collect::<Vec<_>>();
+            if visible.is_empty() && hidden.is_empty() {
+                return view! { <div class="record-sort-empty">"No results" </div> }.into_any();
+            }
+            let separator =
+                view! { <Separator orientation=SeparatorOrientation::Horizontal decorative=false /> }
+                    .into_any();
+            let mut views = vec![separator];
+            if !visible.is_empty() {
+                views.push(sort_group("Visible fields", "visible", visible.clone(), state));
+            }
+            if !visible.is_empty() && !hidden.is_empty() {
+                views.push(
+                    view! { <Separator orientation=SeparatorOrientation::Horizontal decorative=false /> }
+                        .into_any(),
+                );
+            }
+            if !hidden.is_empty() {
+                views.push(sort_group("Hidden fields", "hidden", hidden, state));
+            }
+            views.into_any()
+        }}
+    }
+    .into_any()
+}
+
+fn record_sort_trigger() -> AnyView {
+    view! { <span class="record-sort-trigger-label">"Sort"</span> }.into_any()
 }
 
 fn record_table_head(
@@ -3589,6 +3800,59 @@ pub fn RecordIndexPage() -> impl IntoView {
         })
     };
 
+    let apply_sort = Callback::new(move |(field, direction): (FieldMetadata, &'static str)| {
+        let descending = direction == SORT_DIRECTION_DESC;
+        let label_field_id = metadata.get_untracked().and_then(|record_metadata| {
+            record_metadata
+                .objects
+                .first()
+                .and_then(|object| object.label_identifier_field())
+                .map(|label| label.id.clone())
+        });
+        if field.name == CREATED_AT_FIELD_NAME {
+            sort.set(Some(if descending {
+                RecordSort::Newest
+            } else {
+                RecordSort::Oldest
+            }));
+        } else if label_field_id.as_deref() == Some(field.id.as_str()) {
+            sort.set(Some(if descending {
+                RecordSort::NameDesc
+            } else {
+                RecordSort::NameAsc
+            }));
+        }
+        let Some(token) = auth.token.get_untracked() else {
+            return;
+        };
+        let Some(record_metadata) = metadata.get_untracked() else {
+            return;
+        };
+        let Some(view_id) = selected_view_id.get_untracked() else {
+            return;
+        };
+        let field_metadata_id = field.id.clone();
+        let view_metadata = record_metadata.view_metadata.clone();
+        let cache = metadata_cache_for_sort.get_value();
+        error.set(None);
+        leptos::task::spawn_local(async move {
+            match set_view_sort(
+                &token,
+                &view_id,
+                &field_metadata_id,
+                direction,
+                &view_metadata,
+            )
+            .await
+            {
+                Ok(()) => {
+                    cache.invalidate();
+                    revision.update(|revision| *revision += 1);
+                }
+                Err(message) => error.set(Some(message)),
+            }
+        });
+    });
     let column_menu = ColumnMenuState {
         open: RwSignal::new(None::<String>),
         columns,
@@ -3609,9 +3873,6 @@ pub fn RecordIndexPage() -> impl IntoView {
             show_filters.set(true);
         }),
         on_sort: Callback::new(move |field: FieldMetadata| {
-            let Some(token) = auth.token.get_untracked() else {
-                return;
-            };
             let Some(record_metadata) = metadata.get_untracked() else {
                 return;
             };
@@ -3624,31 +3885,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                 .into_iter()
                 .any(|held| held.field_metadata_id == field.id && held.direction == "DESC")
             {
-                "ASC"
+                SORT_DIRECTION_ASC
             } else {
-                "DESC"
+                SORT_DIRECTION_DESC
             };
-            let field_metadata_id = field.id.clone();
-            let view_metadata = record_metadata.view_metadata.clone();
-            let cache = metadata_cache_for_sort.get_value();
-            error.set(None);
-            leptos::task::spawn_local(async move {
-                match set_view_sort(
-                    &token,
-                    &view_id,
-                    &field_metadata_id,
-                    direction,
-                    &view_metadata,
-                )
-                .await
-                {
-                    Ok(()) => {
-                        cache.invalidate();
-                        revision.update(|revision| *revision += 1);
-                    }
-                    Err(message) => error.set(Some(message)),
-                }
-            });
+            apply_sort.run((field, direction));
         }),
         on_hide: Callback::new(move |field_id: String| {
             toggle_column.run(field_id);
@@ -3689,6 +3930,64 @@ pub fn RecordIndexPage() -> impl IntoView {
             toggle_column.run(field_id);
         }),
         on_customize: go_to_settings,
+    };
+    let sort_direction = RwSignal::new(SORT_DIRECTION_ASC);
+    let sort_direction_open = RwSignal::new(false);
+    let sort_query = RwSignal::new(String::new());
+    let sort_picker = SortPickerState {
+        open: show_sorts,
+        query: sort_query,
+        direction: sort_direction,
+        direction_open: sort_direction_open,
+        visible: Memo::new(move |_| {
+            columns
+                .get()
+                .into_iter()
+                .filter(field_is_sortable)
+                .collect::<Vec<_>>()
+        }),
+        hidden: Memo::new(move |_| {
+            let shown = columns
+                .get()
+                .into_iter()
+                .map(|field| field.id)
+                .collect::<HashSet<_>>();
+            let mut hidden = metadata
+                .get()
+                .and_then(|metadata| metadata.objects.first().cloned())
+                .map(|object| {
+                    object
+                        .fields_list
+                        .into_iter()
+                        .filter(|field| field_is_sortable(field) && !shown.contains(&field.id))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            hidden.sort_by(|left, right| {
+                field_label(left)
+                    .to_lowercase()
+                    .cmp(&field_label(right).to_lowercase())
+            });
+            hidden
+        }),
+        on_pick: Callback::new(move |(field_id, direction): (String, &'static str)| {
+            show_sorts.set(false);
+            let Some(object) = metadata
+                .get_untracked()
+                .and_then(|record_metadata| record_metadata.objects.first().cloned())
+            else {
+                return;
+            };
+            let Some(field) = object
+                .fields_list
+                .iter()
+                .find(|field| field.id == field_id)
+                .cloned()
+            else {
+                return;
+            };
+            apply_sort.run((field, direction));
+        }),
     };
 
     view! {
@@ -3779,70 +4078,6 @@ pub fn RecordIndexPage() -> impl IntoView {
                         "Cancel"
                     </button>
                 </form>
-            </Show>
-            <Show when=move || show_sorts.get() fallback=|| view! { <span /> }>
-                <div class="record-sort-bar">
-                        <select class="record-sort" on:change=move |event| {
-                            let value = event
-                                .target()
-                                .and_then(|target| target.dyn_into::<web_sys::HtmlSelectElement>().ok())
-                                .map(|select| select.value())
-                                .unwrap_or_default();
-                            let selected_sort = RecordSort::parse(&value);
-                            sort.set(Some(selected_sort));
-                            let Some(token) = auth.token.get_untracked() else {
-                                return;
-                            };
-                            let Some(record_metadata) = metadata.get_untracked() else {
-                                return;
-                            };
-                            let Some(view_id) = selected_view_id.get_untracked() else {
-                                return;
-                            };
-                            let Some(object) = record_metadata.objects.first().cloned() else {
-                                return;
-                            };
-                            let field_name = match selected_sort {
-                                RecordSort::Newest | RecordSort::Oldest => "createdAt",
-                                _ => object
-                                    .label_identifier_field()
-                                    .map(|field| field.name.as_str())
-                                    .unwrap_or("name"),
-                            };
-                            let Some(field) = object.fields_list.iter().find(|field| field.name == field_name) else {
-                                return;
-                            };
-                            let direction = match selected_sort {
-                                RecordSort::NameDesc | RecordSort::Newest => "DESC",
-                                _ => "ASC",
-                            };
-                            let field_metadata_id = field.id.clone();
-                            let view_metadata = record_metadata.view_metadata.clone();
-                            let cache = metadata_cache_for_sort.get_value();
-                            leptos::task::spawn_local(async move {
-                                match set_view_sort(
-                                    &token,
-                                    &view_id,
-                                    &field_metadata_id,
-                                    direction,
-                                    &view_metadata,
-                                )
-                                .await
-                                {
-                                    Ok(()) => {
-                                        cache.invalidate();
-                                        revision.update(|revision| *revision += 1);
-                                    }
-                                    Err(message) => error.set(Some(message)),
-                                }
-                            });
-                        }>
-                            <option value="nameAsc" selected=true>{move || format!("{} A-Z", label_name())}</option>
-                            <option value="nameDesc">{move || format!("{} Z-A", label_name())}</option>
-                            <option value="newest">"Newest first"</option>
-                            <option value="oldest">"Oldest first"</option>
-                        </select>
-                </div>
             </Show>
             <Show when=move || show_filters.get() fallback=|| view! { <span /> }>
                 <form class="record-filter-bar" on:submit=move |event| {
@@ -4000,9 +4235,23 @@ pub fn RecordIndexPage() -> impl IntoView {
                     <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || show_filters.get().then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
                         "Filter"
                     </button>
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_sorts.get() { "true" } else { "false" } data-active=move || show_sorts.get().then_some("") on:click=move |_| show_sorts.set(!show_sorts.get())>
-                        "Sort"
-                    </button>
+                    <Popover
+                        class="record-sort-popover"
+                        placement=PopoverPlacement::BottomEnd
+                        open=move || show_sorts.get()
+                        on_open_change=Callback::new(move |next: bool| {
+                            if next {
+                                sort_direction.set(SORT_DIRECTION_ASC);
+                                sort_direction_open.set(false);
+                            } else {
+                                sort_query.set(String::new());
+                                sort_direction_open.set(false);
+                            }
+                            show_sorts.set(next);
+                        })
+                        trigger=record_sort_trigger()
+                        content=ChildrenFn::to_children(move || record_sort_picker(sort_picker))
+                    />
                     <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-label="Options" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
                         "Options"
                     </button>
@@ -5357,10 +5606,7 @@ mod tests {
         assert_eq!(middle[3].value, "move-right:2");
         assert_eq!(middle[4].value, "hide:emails");
         assert_eq!(
-            middle
-                .iter()
-                .map(|item| item.accent)
-                .collect::<Vec<_>>(),
+            middle.iter().map(|item| item.accent).collect::<Vec<_>>(),
             vec!["default", "default", "separated", "default", "default"]
         );
         let second = column_menu_items(&city, 1, &columns, true);
@@ -5374,8 +5620,7 @@ mod tests {
         assert_eq!(second[1].accent, "separated");
         let last = column_menu_items(&address, 3, &columns, true);
         assert_eq!(
-            last
-                .iter()
+            last.iter()
                 .map(|item| item.label.as_str())
                 .collect::<Vec<_>>(),
             vec!["Filter", "Sort", "Move left", "Hide"]
@@ -5388,7 +5633,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["Filter", "Sort"]
         );
-        let single = column_menu_items(&city, 0, &[city.clone()], true);
+        let single = column_menu_items(&city, 0, std::slice::from_ref(&city), true);
         assert_eq!(
             single
                 .iter()
@@ -5488,30 +5733,18 @@ mod tests {
         let menu = ColumnMenuState {
             open: RwSignal::new(None::<String>),
             columns: RwSignal::new(columns),
-            on_filter: {
-                let events = events;
-                Callback::new(move |field: FieldMetadata| {
-                    events.update(|seen| seen.push(format!("filter:{}", field.id)));
-                })
-            },
-            on_sort: {
-                let events = events;
-                Callback::new(move |field: FieldMetadata| {
-                    events.update(|seen| seen.push(format!("sort:{}", field.id)));
-                })
-            },
-            on_hide: {
-                let events = events;
-                Callback::new(move |id: String| {
-                    events.update(|seen| seen.push(format!("hide:{id}")));
-                })
-            },
-            on_move: {
-                let events = events;
-                Callback::new(move |(index, offset): (usize, i32)| {
-                    events.update(|seen| seen.push(format!("move:({index},{offset})")));
-                })
-            },
+            on_filter: Callback::new(move |field: FieldMetadata| {
+                events.update(|seen| seen.push(format!("filter:{}", field.id)));
+            }),
+            on_sort: Callback::new(move |field: FieldMetadata| {
+                events.update(|seen| seen.push(format!("sort:{}", field.id)));
+            }),
+            on_hide: Callback::new(move |id: String| {
+                events.update(|seen| seen.push(format!("hide:{id}")));
+            }),
+            on_move: Callback::new(move |(index, offset): (usize, i32)| {
+                events.update(|seen| seen.push(format!("move:({index},{offset})")));
+            }),
         };
         (menu, events)
     }
@@ -5538,10 +5771,16 @@ mod tests {
             menu.open.set(Some(String::from("company")));
             select.run(String::from("move-right:1"));
             assert_eq!(menu.open.get_untracked().as_deref(), Some("company"));
-            assert_eq!(events.get_untracked().last(), Some(&String::from("move:(1,1)")));
+            assert_eq!(
+                events.get_untracked().last(),
+                Some(&String::from("move:(1,1)"))
+            );
             select.run(String::from("sort:company"));
             assert_eq!(menu.open.get_untracked(), None);
-            assert_eq!(events.get_untracked().last(), Some(&String::from("sort:company")));
+            assert_eq!(
+                events.get_untracked().last(),
+                Some(&String::from("sort:company"))
+            );
         });
     }
 
@@ -5554,14 +5793,8 @@ mod tests {
             open: RwSignal::new(false),
             query: RwSignal::new(String::new()),
             options: Memo::new(move |_| columns.clone()),
-            on_add: {
-                let added = added;
-                Callback::new(move |id: String| added.update(|seen| seen.push(id)))
-            },
-            on_customize: {
-                let customized = customized;
-                Callback::new(move |_: ()| customized.update(|count| *count += 1))
-            },
+            on_add: Callback::new(move |id: String| added.update(|seen| seen.push(id))),
+            on_customize: Callback::new(move |_: ()| customized.update(|count| *count += 1)),
         };
         (state, added, customized)
     }
@@ -5576,8 +5809,7 @@ mod tests {
                 metadata_field("tags", "RICH_TEXT"),
             ];
             let (state, _, _) = add_column_fixture(columns.clone());
-            let html = Memo::new(move |_| add_column_picker(state).to_html())
-                .get_untracked();
+            let html = Memo::new(move |_| add_column_picker(state).to_html()).get_untracked();
             let nodes = rendered_nodes(&html);
             let labels = nodes
                 .iter()
@@ -5591,18 +5823,16 @@ mod tests {
             assert!(html.contains("Customize fields"), "{html}");
             assert!(!html.contains("record-column-add-empty"), "{html}");
             state.query.set("cit".to_string());
-            let filtered = Memo::new(move |_| add_column_picker(state).to_html())
-                .get_untracked();
+            let filtered = Memo::new(move |_| add_column_picker(state).to_html()).get_untracked();
             assert!(filtered.contains(">city</span>"), "{filtered}");
             assert!(!filtered.contains(">tags</span>"), "{filtered}");
             state.query.set("nothing".to_string());
-            let empty = Memo::new(move |_| add_column_picker(state).to_html())
-                .get_untracked();
+            let empty = Memo::new(move |_| add_column_picker(state).to_html()).get_untracked();
             assert!(empty.contains("No results"), "{empty}");
             let (all_visible, _, _) = add_column_fixture(Vec::new());
             all_visible.query.set("nothing".to_string());
-            let none_left = Memo::new(move |_| add_column_picker(all_visible).to_html())
-                .get_untracked();
+            let none_left =
+                Memo::new(move |_| add_column_picker(all_visible).to_html()).get_untracked();
             assert!(
                 none_left.contains("All fields are already visible"),
                 "{none_left}"
@@ -5623,6 +5853,147 @@ mod tests {
             state.open.set(false);
             assert_eq!(customized.get_untracked(), 1);
             assert!(!state.open.get_untracked());
+        });
+    }
+
+    fn sort_picker_fixture(
+        visible: Vec<FieldMetadata>,
+        hidden: Vec<FieldMetadata>,
+    ) -> (SortPickerState, RwSignal<Vec<(String, &'static str)>>) {
+        let picked = RwSignal::new(Vec::<(String, &'static str)>::new());
+        let state = SortPickerState {
+            open: RwSignal::new(false),
+            query: RwSignal::new(String::new()),
+            direction: RwSignal::new(SORT_DIRECTION_ASC),
+            direction_open: RwSignal::new(false),
+            visible: Memo::new(move |_| visible.clone()),
+            hidden: Memo::new(move |_| hidden.clone()),
+            on_pick: Callback::new(move |pick: (String, &'static str)| {
+                picked.update(|seen| seen.push(pick));
+            }),
+        };
+        (state, picked)
+    }
+
+    #[test]
+    fn only_the_sortable_field_types_reach_the_sort_popup() {
+        let mut relation = metadata_field("company", "RELATION");
+        relation.relation = Some(RelationMetadata {
+            relation_type: String::from("MANY_TO_ONE"),
+            target_object_metadata: Box::new(company_metadata()),
+        });
+        let mut position = metadata_field("position", "NUMBER");
+        position.is_system = true;
+        let sortable = vec![
+            metadata_field("name", "FULL_NAME"),
+            metadata_field("city", "TEXT"),
+            metadata_field("createdAt", "DATE_TIME"),
+            relation.clone(),
+        ];
+        for field in &sortable {
+            assert!(field_is_sortable(field), "{} must sort", field.name);
+        }
+        let unsortable = vec![
+            metadata_field("tags", "RICH_TEXT"),
+            metadata_field("score", "VARCHAR"),
+            metadata_field("id", "UUID"),
+            position,
+        ];
+        for field in &unsortable {
+            assert!(!field_is_sortable(field), "{} must not sort", field.name);
+        }
+        assert_eq!(sort_direction_label(SORT_DIRECTION_ASC), "Ascending");
+        assert_eq!(sort_direction_label(SORT_DIRECTION_DESC), "Descending");
+    }
+
+    #[test]
+    fn the_sort_popup_groups_visible_fields_before_hidden_ones() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let visible = vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("city", "TEXT"),
+            ];
+            let hidden = vec![
+                metadata_field("createdAt", "DATE_TIME"),
+                metadata_field("salary", "NUMBER"),
+            ];
+            let (state, _) = sort_picker_fixture(visible, hidden);
+            let html = Memo::new(move |_| record_sort_picker(state).to_html()).get_untracked();
+            let nodes = rendered_nodes(&html);
+            let options = nodes
+                .iter()
+                .filter(|node| node.has_class("record-sort-option"))
+                .count();
+            assert_eq!(options, 4);
+            assert!(html.contains("aria-label=\"Close\""), "{html}");
+            assert!(html.contains("Ascending"), "{html}");
+            assert!(html.contains("Search fields"), "{html}");
+            assert!(html.contains("Visible fields"), "{html}");
+            assert!(html.contains("Hidden fields"), "{html}");
+            assert!(html.contains("visible-select-sort-0"), "{html}");
+            assert!(html.contains("hidden-select-sort-1"), "{html}");
+            let direction = nodes
+                .iter()
+                .find(|node| node.has_class("record-sort-direction"))
+                .expect("direction control");
+            assert_eq!(direction.tag, "button");
+            assert_eq!(direction.attribute("aria-haspopup"), Some("dialog"));
+            assert_eq!(direction.attribute("aria-expanded"), Some("false"));
+            state.query.set("cit".to_string());
+            let filtered = Memo::new(move |_| record_sort_picker(state).to_html()).get_untracked();
+            assert!(filtered.contains(">city</span>"), "{filtered}");
+            assert!(!filtered.contains(">name</span>"), "{filtered}");
+            assert!(!filtered.contains("Hidden fields"), "{filtered}");
+            state.query.set("nothing".to_string());
+            let empty = Memo::new(move |_| record_sort_picker(state).to_html()).get_untracked();
+            assert!(empty.contains("No results"), "{empty}");
+        });
+    }
+
+    #[test]
+    fn the_sort_popup_picks_the_field_with_the_selected_direction() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let (state, picked) = sort_picker_fixture(
+                vec![metadata_field("name", "FULL_NAME")],
+                vec![metadata_field("createdAt", "DATE_TIME")],
+            );
+            state
+                .on_pick
+                .run((String::from("name"), state.direction.get_untracked()));
+            state.direction.set(SORT_DIRECTION_DESC);
+            state
+                .on_pick
+                .run((String::from("createdAt"), state.direction.get_untracked()));
+            assert_eq!(
+                picked.get_untracked(),
+                vec![
+                    (String::from("name"), SORT_DIRECTION_ASC),
+                    (String::from("createdAt"), SORT_DIRECTION_DESC),
+                ]
+            );
+            state.open.set(true);
+            state.query.set(String::from("creat"));
+            let html = Memo::new(move |_| record_sort_picker(state).to_html()).get_untracked();
+            assert!(html.contains("Descending"), "{html}");
+            assert!(html.contains(">createdAt</span>"), "{html}");
+            assert!(!html.contains("Visible fields"), "{html}");
+        });
+    }
+
+    #[test]
+    fn the_sort_trigger_label_sits_inside_the_popover_button() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let html = Memo::new(move |_| record_sort_trigger().to_html()).get_untracked();
+            let nodes = rendered_nodes(&html);
+            let label = nodes
+                .iter()
+                .find(|node| node.has_class("record-sort-trigger-label"))
+                .expect("trigger label");
+            assert_eq!(label.tag, "span");
+            assert!(html.contains(">Sort</span>"), "{html}");
         });
     }
 

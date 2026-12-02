@@ -49,14 +49,6 @@
   cursor: not-allowed;
 }
 
-.record-sort-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--t-spacing-1);
-  padding: var(--t-spacing-3) var(--t-spacing-6);
-  border-bottom: 1px solid var(--t-color-gray5);
-}
-
 .record-table-head span.record-header-cell {
   display: block;
   box-sizing: border-box;
