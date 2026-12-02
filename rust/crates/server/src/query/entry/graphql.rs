@@ -50,6 +50,7 @@ use crate::query::cursor::encode_cursor_data;
 use crate::query::entry::workspace_cache;
 use crate::query::order::OrderByDirection;
 use crate::query::runner::accessible_record_ids;
+use crate::query::runner::aggregate;
 use crate::query::runner::aggregate::aggregate_result_name;
 use crate::query::runner::aggregate::Aggregate;
 use crate::query::runner::aggregate::AggregateOperation;
@@ -828,7 +829,11 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 &FindManyArgs {
                     filter: Some(Value::Object(single_entry("or", Value::Array(filters)))),
-                    selected_field_names: root_record_fields(schema, field, resolver),
+                    selected_field_names: root_record_fields(
+                        schema,
+                        node_selection(field),
+                        resolver,
+                    ),
                     ..Default::default()
                 },
                 false,
@@ -929,7 +934,11 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 &FindManyArgs {
                     filter: Some(Value::Object(single_entry("or", Value::Array(filters)))),
-                    selected_field_names: root_record_fields(schema, field, resolver),
+                    selected_field_names: root_record_fields(
+                        schema,
+                        node_selection(field),
+                        resolver,
+                    ),
                     ..Default::default()
                 },
                 false,
@@ -1072,6 +1081,31 @@ async fn find_many_root(
     resolver: &super::schema::RootResolver,
     workspace_id: Uuid,
 ) -> Result<Value, GraphQlError> {
+    let record_selection = field
+        .selection
+        .iter()
+        .find(|selection| selection.name == "edges")
+        .and_then(|edges| {
+            edges
+                .selection
+                .iter()
+                .find(|selection| selection.name == "node")
+        })
+        .map(|node| node.selection.as_slice())
+        .unwrap_or(&[]);
+    let requests_connection_aggregate = field
+        .selection
+        .iter()
+        .any(|selection| !PLAIN_CONNECTION_FIELDS.contains(&selection.name.as_str()));
+    let connection_aggregates = if requests_connection_aggregate {
+        selected_aggregates(
+            field,
+            &group_by_aggregate_candidates(schema, &resolver.object_name_singular),
+            &PLAIN_CONNECTION_FIELDS,
+        )
+    } else {
+        Vec::new()
+    };
     let mut args = FindManyArgs {
         filter: field.argument("filter").cloned(),
         order_by: field.argument("orderBy").cloned(),
@@ -1080,7 +1114,7 @@ async fn find_many_root(
         after: optional_string_arg(field, "after"),
         before: optional_string_arg(field, "before"),
         offset: field.argument("offset").and_then(Value::as_i64),
-        selected_field_names: root_record_fields(schema, field, resolver),
+        selected_field_names: root_record_fields(schema, record_selection, resolver),
         ..Default::default()
     };
 
@@ -1133,7 +1167,7 @@ async fn find_many_root(
             })
         })
         .collect::<Vec<_>>();
-    let connection = json!({
+    let mut connection = json!({
         "edges": edges,
         "pageInfo": {
             "startCursor": result.page_info.start_cursor,
@@ -1144,6 +1178,24 @@ async fn find_many_root(
         "totalCount": result.total_count,
         "__typename": format!("{object_type}Connection"),
     });
+
+    if !connection_aggregates.is_empty() {
+        let values = aggregate(
+            &state.core_pool,
+            runner_schema,
+            &resolver.object_name_singular,
+            args.filter.as_ref(),
+            false,
+            &connection_aggregates,
+        )
+        .await
+        .map_err(runner_graphql_error)?;
+        if let Some(map) = connection.as_object_mut() {
+            for value in values {
+                map.insert(value.name, value.value);
+            }
+        }
+    }
 
     Ok(project_connection(
         &connection,
@@ -1171,7 +1223,7 @@ pub(crate) async fn group_by_root(
             .expect("validated groupBy argument"),
     )?;
     let candidates = group_by_aggregate_candidates(schema, &resolver.object_name_singular);
-    let mut aggregates = selected_group_by_aggregates(field, &candidates)?;
+    let mut aggregates = selected_group_by_aggregates(field, &candidates);
     let order_by = parse_group_by_order(
         field.argument("orderBy"),
         &definitions,
@@ -1239,7 +1291,7 @@ pub(crate) async fn group_by_root(
     .map_err(runner_graphql_error)?;
     let group_limit = limit.unwrap_or(crate::query::runner::DEFAULT_NUMBER_OF_GROUPS_LIMIT);
     let selected_record_fields = if include_records {
-        root_record_fields(schema, &record_field, resolver)
+        root_record_fields(schema, node_selection(&record_field), resolver)
     } else {
         Vec::new()
     };
@@ -1693,22 +1745,7 @@ pub(crate) fn group_by_aggregate_candidates(
 ) -> Vec<Aggregate> {
     let mut aggregates = vec![Aggregate::total_count()];
     for field in schema.fields(object_name) {
-        if field.field_type == FieldMetadataType::Currency {
-            for operation in [
-                AggregateOperation::Min,
-                AggregateOperation::Max,
-                AggregateOperation::Average,
-                AggregateOperation::Sum,
-            ] {
-                aggregates.push(Aggregate {
-                    operation,
-                    field_name: Some(field.name.clone()),
-                    sub_field_name: Some(String::from("amountMicros")),
-                });
-            }
-            continue;
-        }
-        if !super::schema::is_group_by_aggregatable_field(field) {
+        if field.field_type == FieldMetadataType::Relation {
             continue;
         }
         for operation in [
@@ -1746,7 +1783,7 @@ pub(crate) fn group_by_aggregate_candidates(
                     });
                 }
             }
-            FieldMetadataType::Number | FieldMetadataType::Numeric => {
+            FieldMetadataType::Number => {
                 for operation in [
                     AggregateOperation::Min,
                     AggregateOperation::Max,
@@ -1773,43 +1810,66 @@ pub(crate) fn group_by_aggregate_candidates(
                     });
                 }
             }
+            FieldMetadataType::Currency => {
+                for operation in [
+                    AggregateOperation::Min,
+                    AggregateOperation::Max,
+                    AggregateOperation::Sum,
+                    AggregateOperation::Average,
+                ] {
+                    aggregates.push(Aggregate {
+                        operation,
+                        field_name: Some(field.name.clone()),
+                        sub_field_name: Some(String::from("amountMicros")),
+                    });
+                }
+            }
             _ => {}
         }
     }
     aggregates
 }
 
+fn selected_aggregates(
+    field: &FieldSelection,
+    candidates: &[Aggregate],
+    skipped: &[&str],
+) -> Vec<Aggregate> {
+    let mut selected = Vec::new();
+    for selection in &field.selection {
+        if skipped.contains(&selection.name.as_str()) {
+            continue;
+        }
+        if let Some(candidate) = candidates
+            .iter()
+            .find(|aggregate| aggregate_result_name(aggregate) == selection.name)
+        {
+            if !selected
+                .iter()
+                .any(|aggregate: &Aggregate| aggregate_result_name(aggregate) == selection.name)
+            {
+                selected.push(candidate.clone());
+            }
+        }
+    }
+    selected
+}
+
+const PLAIN_CONNECTION_FIELDS: [&str; 4] = ["edges", "pageInfo", "totalCount", "__typename"];
+
+const GROUP_BY_CONNECTION_FIELDS: [&str; 5] = [
+    "edges",
+    "pageInfo",
+    "groupByDimensionValues",
+    "__typename",
+    "totalCount",
+];
+
 fn selected_group_by_aggregates(
     field: &FieldSelection,
     candidates: &[Aggregate],
-) -> Result<Vec<Aggregate>, GraphQlError> {
-    let mut selected = Vec::new();
-    for selection in &field.selection {
-        if ["edges", "pageInfo", "groupByDimensionValues", "__typename"]
-            .contains(&selection.name.as_str())
-        {
-            continue;
-        }
-        if selection.name == "totalCount" {
-            continue;
-        }
-        let Some(candidate) = candidates
-            .iter()
-            .find(|aggregate| aggregate_result_name(aggregate) == selection.name)
-        else {
-            return Err(GraphQlError::user_input(format!(
-                "Cannot query field \"{}\" on GroupByConnection",
-                selection.name
-            )));
-        };
-        if !selected
-            .iter()
-            .any(|aggregate: &Aggregate| aggregate_result_name(aggregate) == selection.name)
-        {
-            selected.push(candidate.clone());
-        }
-    }
-    Ok(selected)
+) -> Vec<Aggregate> {
+    selected_aggregates(field, candidates, &GROUP_BY_CONNECTION_FIELDS)
 }
 
 pub(crate) fn parse_group_by_order(
@@ -2399,7 +2459,15 @@ fn project_connection(
             "__typename" => {
                 output.insert(key, Value::String(format!("{object_type}Connection")));
             }
-            _ => {}
+            _ => {
+                output.insert(
+                    key,
+                    connection
+                        .get(selection.name.as_str())
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                );
+            }
         }
     }
 
@@ -3039,13 +3107,13 @@ fn apply_file_preview_metadata(file: &mut Value, path: &str, url: String) {
 
 fn root_record_fields(
     schema: &WorkspaceSchema,
-    field: &FieldSelection,
+    node_selections: &[FieldSelection],
     resolver: &super::schema::RootResolver,
 ) -> Vec<String> {
     let metadata_fields = schema.fields(&resolver.object_name_singular);
     let mut names = Vec::new();
 
-    for selection in node_selection(field) {
+    for selection in node_selections {
         if selection.name == "__typename" || selection.name == "totalCount" {
             continue;
         }
@@ -4220,25 +4288,33 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 field_entry("cursor", non_null(scalar_type("String"))),
             ],
         }));
+        let mut connection_fields = vec![field_entry("totalCount", scalar_type("Int"))];
+        connection_fields.extend(
+            super::schema::group_by_aggregate_output_fields(schema.fields(&object.name_singular))
+                .into_iter()
+                .skip(1)
+                .map(|(name, scalar)| field_entry(&name, scalar_type(scalar))),
+        );
+        connection_fields.push(field_entry("edges", list(non_null(named_type(&edge_name)))));
+        connection_fields.push(field_entry("pageInfo", non_null(named_type("PageInfo"))));
         specs.push(json!({
             "kind": "OBJECT",
             "name": connection_name,
-            "fields": [
-                field_entry("edges", list(non_null(named_type(&edge_name)))),
-                field_entry("pageInfo", non_null(named_type("PageInfo"))),
-                field_entry("totalCount", scalar_type("Int")),
-            ],
+            "fields": connection_fields,
         }));
-        let mut group_by_fields = vec![
-            field_entry("edges", list(non_null(named_type(&edge_name)))),
-            field_entry("pageInfo", non_null(named_type("PageInfo"))),
-            field_entry("groupByDimensionValues", non_null(scalar_type("JSON"))),
-        ];
+        let mut group_by_fields = vec![field_entry("totalCount", scalar_type("Int"))];
         group_by_fields.extend(
             super::schema::group_by_aggregate_output_fields(schema.fields(&object.name_singular))
                 .into_iter()
+                .skip(1)
                 .map(|(name, scalar)| field_entry(&name, scalar_type(scalar))),
         );
+        group_by_fields.push(field_entry("edges", list(non_null(named_type(&edge_name)))));
+        group_by_fields.push(field_entry("pageInfo", non_null(named_type("PageInfo"))));
+        group_by_fields.push(field_entry(
+            "groupByDimensionValues",
+            non_null(scalar_type("JSON")),
+        ));
         specs.push(json!({
             "kind": "OBJECT",
             "name": format!("{type_name}GroupByConnection"),
@@ -6170,7 +6246,7 @@ mod tests {
     }
 
     #[test]
-    fn group_by_connection_only_accepts_aggregates_it_declares() {
+    fn group_by_connection_selections_skip_aggregates_they_do_not_declare() {
         let candidates = group_by_aggregate_candidates(&group_by_schema(), "message");
         assert!(!candidates.is_empty(), "text fields expose aggregates");
         assert!(candidates
@@ -6180,8 +6256,8 @@ mod tests {
         let mut field = group_by_field(vec![(String::from("groupBy"), json!([{"subject": true}]))]);
         field.selection = vec![group_by_selection("minSubject")];
         assert!(
-            selected_group_by_aggregates(&field, &candidates).is_err(),
-            "upstream restricts min/max to date-kind fields"
+            selected_group_by_aggregates(&field, &candidates).is_empty(),
+            "undeclared aggregates answer null like the reference instead of erroring"
         );
 
         field.selection = vec![
@@ -6192,8 +6268,7 @@ mod tests {
             group_by_selection("totalCount"),
             group_by_selection("__typename"),
         ];
-        let selected = selected_group_by_aggregates(&field, &candidates)
-            .expect("declared aggregate selection");
+        let selected = selected_group_by_aggregates(&field, &candidates);
         assert_eq!(selected.len(), 1);
         assert_eq!(
             aggregate_result_name(&selected[0]),
@@ -6367,7 +6442,7 @@ mod tests {
         );
 
         assert_eq!(
-            root_record_fields(&schema, &field, &resolver),
+            root_record_fields(&schema, node_selection(&field), &resolver),
             ["id", "domainNamePrimaryLinkUrl"]
         );
     }
@@ -8028,22 +8103,22 @@ mod tests {
         }
     }
 
-    async fn seeded_people(
+    async fn seeded_people_names(
         seeded: &crate::query::runner::test_support::SeededWorkspace,
-        count: usize,
+        names: &[(&str, &str)],
     ) {
         let schema = runner_schema(seeded).await;
         let shape = schema.object("person").expect("person").shape.clone();
-        let names = ["Ada", "Grace", "Alan", "Edsger", "Barbara", "Donald"];
         let rows = crate::query::repository::build_insert_rows(
             &shape,
-            &(0..count)
-                .map(|index| {
+            &names
+                .iter()
+                .map(|(first_name, last_name)| {
                     test_support::record(
                         &serde_json::to_string(&json!({
                             "name": {
-                                "firstName": names[index % names.len()],
-                                "lastName": "Lovelace"
+                                "firstName": first_name,
+                                "lastName": last_name
                             }
                         }))
                         .expect("person record json"),
@@ -8068,7 +8143,18 @@ mod tests {
             &rows.column_names,
         )
         .await;
-        assert_eq!(inserted.len(), count);
+        assert_eq!(inserted.len(), names.len());
+    }
+
+    async fn seeded_people(
+        seeded: &crate::query::runner::test_support::SeededWorkspace,
+        count: usize,
+    ) {
+        let first_names = ["Ada", "Grace", "Alan", "Edsger", "Barbara", "Donald"];
+        let names: Vec<(&str, &str)> = (0..count)
+            .map(|index| (first_names[index % first_names.len()], "Lovelace"))
+            .collect();
+        seeded_people_names(seeded, &names).await;
     }
 
     async fn seeded_connection_auth(
@@ -8267,6 +8353,118 @@ mod tests {
                 .expect("connection edges")
                 .len(),
             1
+        );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_root_connection_computes_aggregates_over_the_whole_filtered_set() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded connection aggregate workspace");
+        seeded_people_names(
+            &seeded,
+            &[
+                ("Ada", "Lovelace"),
+                ("Grace", "Hopper"),
+                ("Alan", "Turing"),
+                ("", ""),
+                ("", ""),
+                ("", ""),
+            ],
+        )
+        .await;
+        let auth = seeded_connection_auth(&seeded).await;
+
+        let aggregates = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount countEmptyName countNotEmptyName countUniqueValuesName percentageEmptyName percentageNotEmptyName } }",
+            "AggregatePeople",
+            &json!({}),
+        )
+        .await;
+        assert_eq!(aggregates["totalCount"], json!(6));
+        assert_eq!(aggregates["countEmptyName"], json!(3));
+        assert_eq!(aggregates["countNotEmptyName"], json!(3));
+        assert_eq!(aggregates["countUniqueValuesName"], json!(3));
+        assert_eq!(aggregates["percentageEmptyName"], json!(0.5));
+        assert_eq!(aggregates["percentageNotEmptyName"], json!(0.5));
+        assert!(aggregates.get("edges").is_none());
+
+        let paginated = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query PagedPeople($filter: PersonFilterInput) { people(filter: $filter first: 2) { totalCount countEmptyName countNotEmptyName edges { node { id } } pageInfo { hasNextPage } } }",
+            "PagedPeople",
+            &json!({}),
+        )
+        .await;
+        assert_eq!(
+            paginated["edges"]
+                .as_array()
+                .expect("paged connection edges")
+                .len(),
+            2,
+            "the page is limited while the aggregates are not"
+        );
+        assert_eq!(paginated["pageInfo"]["hasNextPage"], json!(true));
+        assert_eq!(paginated["totalCount"], json!(6));
+        assert_eq!(paginated["countEmptyName"], json!(3));
+        assert_eq!(paginated["countNotEmptyName"], json!(3));
+
+        let filter = json!({ "name": { "firstName": { "eq": "Ada" } } });
+        let filtered = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount countEmptyName countNotEmptyName countUniqueValuesName percentageEmptyName } }",
+            "AggregatePeople",
+            &filter,
+        )
+        .await;
+        assert_eq!(filtered["totalCount"], json!(1));
+        assert_eq!(filtered["countEmptyName"], json!(0));
+        assert_eq!(filtered["countNotEmptyName"], json!(1));
+        assert_eq!(filtered["countUniqueValuesName"], json!(1));
+        assert_eq!(filtered["percentageEmptyName"], json!(0));
+
+        let empty = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount countEmptyName countNotEmptyName percentageNotEmptyName } }",
+            "AggregatePeople",
+            &json!({ "name": { "firstName": { "eq": "Nobody" } } }),
+        )
+        .await;
+        assert_eq!(empty["totalCount"], json!(0));
+        assert_eq!(
+            empty["countEmptyName"],
+            json!(null),
+            "a set with no rows answers null aggregates like the reference"
+        );
+        assert_eq!(empty["countNotEmptyName"], json!(null));
+        assert_eq!(empty["percentageNotEmptyName"], json!(null));
+
+        let undeclared = run_root_connection_query(
+            &seeded,
+            &auth,
+            "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { countEmptyNoSuchField bogus } }",
+            "AggregatePeople",
+            &json!({}),
+        )
+        .await;
+        assert_eq!(
+            undeclared,
+            json!({ "countEmptyNoSuchField": null, "bogus": null }),
+            "names outside the aggregate set answer null like the reference instead of erroring"
         );
 
         test_support::drop_workspace(&seeded).await;

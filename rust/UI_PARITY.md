@@ -6713,6 +6713,125 @@ Open rows, with the file that owns them:
 - The `Unknown type` suggestion list is drawn from the port's 169 known names, the reference's
   schema has 730: `rust/crates/server/src/metadata/api/selection.rs:3166`.
 
+## Plain-connection aggregates (2026-12-02, `feature/connection-aggregates`)
+
+Measured before the change (`rust/parity/backend/connection-aggregates-before.json`, reference leg on
+`:3001`, port leg on `:3000`, same workspace fixture):
+
+| document | reference | port |
+| --- | --- | --- |
+| `people { totalCount countEmptyName countNotEmptyName }` | `{"countEmptyName":0,"countNotEmptyName":1,"totalCount":1}` | `Column "countEmptyName" does not exist on "person"` (`BAD_USER_INPUT`/`UNKNOWN_COLUMN`) |
+| `people { minCreatedAt maxCreatedAt }` | `{"maxCreatedAt":"2026-11-28T16:44:12.635Z","minCreatedAt":"2026-11-28T16:44:12.635Z"}` | `Column "minCreatedAt" does not exist on "person"` |
+| `people(first: 1) { totalCount countEmptyName countUniqueValuesName percentageEmptyName edges { node { id } } pageInfo { hasNextPage } }` | `countEmptyName 0`, `countUniqueValuesName 1`, `percentageEmptyName 0` beside one edge | the aggregate keys are absent from the response |
+| `people(filter: {jobTitle: {is: "Nobody"}}) { totalCount countNotEmptyName }` | `{"countNotEmptyName":null,"totalCount":0}` | error, same `UNKNOWN_COLUMN` |
+| `peopleGroupBy(groupBy: [name]) { totalCount countNotEmptyName }` | `[{"countNotEmptyName":1,"groupByDimensionValues":[null],"totalCount":1}]` | `Cannot query field "countNotEmptyName" on GroupByConnection` |
+| `__type(name: "PersonConnection") { fields { name } }` | 84 fields | 3 (`totalCount`, `edges`, `pageInfo`) |
+
+Upstream declares the aggregate set once and uses it for both connection types:
+`packages/twenty-server/src/engine/api/graphql/workspace-schema-builder/graphql-type-generators/object-types/connection-gql-object-type.generator.ts:52-88`
+puts `aggregatedFields` ahead of `edges`/`pageInfo`, and the find-many runner executes them on a clone
+of the query builder —
+`packages/twenty-server/src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts:75`
+(clone), `:145-146` (only the selected aggregates are added), `:183-185` (limit/offset land on the
+other builder), `:224-226` (`getRawOne`, skipped entirely when nothing was selected). So the aggregate
+sees the filter, the soft-delete condition and the role restrictions, but not the page window.
+
+The generator rule, `packages/twenty-server/src/engine/api/graphql/workspace-schema-builder/utils/get-available-aggregations-from-object-fields.util.ts`:
+RELATION is the only skipped kind (`:26`); every other field gets
+`countUniqueValues`/`countEmpty`/`countNotEmpty`/`percentageEmpty`/`percentageNotEmpty` (`:32-75`);
+DATE and DATE_TIME add `min`/`max` (`:77-93`); BOOLEAN adds `countTrue`/`countFalse` (`:96-111`);
+NUMBER adds min/max/avg/sum (`:114-146`); RATING adds min/max/avg (`:147-171`); CURRENCY adds
+`<Op><Field>AmountMicros` in min, max, sum, avg order (`:172-212`); `totalCount` seeds the accumulator
+(`:217-225`). NUMERIC is absent from the numeric switch, which the live schema confirms:
+`AgentTurnConnection` declares 106 fields and none of them is a `min`/`max`/`avg`/`sum` over the
+NUMERIC columns `cacheReadTokens` and `inputCredits`.
+
+Empty-vs-filled is `NULLIF(CONCAT(<subfields>), '')`, not `IS NULL`, and every count-family op is
+wrapped in `CASE WHEN COUNT(*) = 0 THEN NULL ELSE … END` so an empty set answers null —
+`packages/twenty-server/src/engine/api/common/utils/process-aggregate.helper.ts:74`
+with the ops at `:77-91` — and the concat lists per composite type come from
+`packages/twenty-server/src/engine/twenty-orm/utils/get-subfields-for-aggregate-operation.util.ts:12-40`
+(CURRENCY, FULL_NAME, ADDRESS, LINKS, MORPH_RELATION/ACTOR, EMAILS, PHONES, RICH_TEXT).
+
+What the branch carries:
+
+- `rust/crates/server/src/query/entry/schema.rs:317` — the plain `{Type}Connection` SDL block emits
+  `totalCount`, the generated aggregates, then `edges`/`pageInfo`; `:366` applies the same order to
+  `{Type}GroupByConnection`.
+- `rust/crates/server/src/query/entry/schema.rs:699` — `group_by_aggregate_output_fields` is the
+  upstream rule (only RELATION skipped, NUMERIC without the numeric family, currency ops in min/max/
+  sum/avg order). `is_group_by_aggregatable_field`, the port-only narrower predicate, is gone.
+- `rust/crates/server/src/query/entry/schema.rs:672` — `aggregate_sub_fields` mirrors the upstream
+  concat lists.
+- `rust/crates/server/src/query/runner/aggregate.rs:105` — `aggregate_columns` turns one aggregate
+  into its physical columns (composite → every `compute_composite_column_name`, each one run through
+  `mask_channel_restricted_sql_expression` under the parent field name) and returns the concat source
+  plus the numeric source; `:319` `aggregate_expression` builds every count-family op over
+  `NULLIF(CONCAT(…), '')` with the same `count(*) = 0 → NULL` guard. `masked_aggregate_field_expression` and
+  `aggregate_expression_with_field_expression` are gone.
+- `rust/crates/server/src/query/runner/group_by.rs:1069` and `:1077` — the group-by select list now
+  calls the same two helpers, so the two planes share one rule.
+- `rust/crates/server/src/query/entry/graphql.rs:1747` — `group_by_aggregate_candidates` expresses the
+  rule as `Aggregate`s, currency numeric ops keeping `subFieldForNumericOperation`; the NUMERIC arm is
+  dropped at `:1791`.
+- `rust/crates/server/src/query/entry/graphql.rs:1089` (node-only field list), `:1101` (does the
+  selection ask for anything beyond `edges`/`pageInfo`/`totalCount`) and `:1187` (the aggregate pass
+  over `args.filter`, merged into the connection map) — `find_many_root` computes the requested
+  aggregates the way the runner's clone does; `root_record_fields` at `:3113` takes the node slice so a
+  connection-level name can no longer reach the column builder.
+- `rust/crates/server/src/query/entry/graphql.rs:1838`/`:1863`/`:1865`/`:1873` — `selected_aggregates`
+  with a per-shape skip list, replacing the `Cannot query field … on GroupByConnection` error the port
+  raised; the reference's direct-execution path has no field validation on these roots and answers
+  `null`.
+- `rust/crates/server/src/query/entry/graphql.rs:2390` — `project_connection`'s final arm passes a
+  selected name with no computed value through as `null`.
+- `rust/crates/server/src/query/entry/graphql.rs:4296`/`:4310` — the two introspection specs list the
+  same names as the SDL blocks.
+
+Tests on this tree: `schema.rs:1009` (the generator rule, including the NUMERIC exclusion),
+`schema.rs:1135` (the plain connection SDL block), `schema.rs:1174` (the concat lists),
+`graphql.rs:6258` (an undeclared group-by name is skipped, not an error), `graphql.rs:8371` (DB: three
+named and three unnamed people → `countEmptyName 3`, `countNotEmptyName 3`, `countUniqueValuesName 3`,
+both percentages `0.5`; `first: 2` returns two edges and keeps the whole-set counts; a filter matching
+nothing → `totalCount 0` with null aggregates; `countEmptyNoSuchField` and `bogus` → null).
+
+Two-sided capture after the change, 16 documents
+(`rust/parity/backend/connection-aggregates-probe.py`,
+`rust/parity/backend/connection-aggregates-after.json`): the 13 value documents are byte-identical on
+both legs — `plain-aggregates`, `with-edges`, `filtered`, `aggregate-unknown-field`,
+`plain-unknown-field`, `record-field-on-connection`, `group-by`, `date-aggregates`, `composite-actor`,
+`composite-emails`, `numeric-family`, `currency-family`, `company-aggregates`. The
+`__type`/`numeric-type-declaration` legs compare name sets: `PersonConnection` 84 = 84,
+`PersonGroupByConnection` 85 = 85, `AgentTurnConnection` 106 = 106, `TaskConnection` 71 = 71,
+`CompanyConnection` 78 = 78, `WorkflowVersionConnection` untabled on both.
+
+Gate legs:
+
+- `cargo fmt --all --check` — exit 0.
+- `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` — exit 0.
+- `cargo build -j 2 -p nudge-server --tests` — exit 0.
+- `cargo test -j 2 -p nudge-server --manifest-path rust/Cargo.toml --bins -- --test-threads=1 root_connection`
+  — 2 passed, 0 failed (fresh DB on 127.0.0.1:5444 plus a dedicated redis, both torn down afterwards).
+- `cargo test … --bins -- --test-threads=1 query::entry::schema::tests` — 9 passed, 0 failed.
+- `cargo test … --bins` (whole server binary) — the last full run before the NUMERIC arm was dropped
+  reported 1562 passed and 1 failed; the failure was this lane's own SDL assertion.
+
+Open rows, with the file that owns them:
+
+- Aggregate field ORDER inside a connection type still differs: the name sets match, the reference
+  block starts with the `createdAt` fields and the port with `searchVector`, because the port iterates
+  `object.field_ids` in its own metadata-load order — `rust/crates/server/src/query/entry/schema.rs:78-85`.
+  A value probe is unaffected; an ordered introspection diff is.
+- A relation connection built inside a node (`rust/crates/server/src/query/entry/graphql.rs:2625-2655`)
+  and the `{singular}Duplicates` root (`:739` → `find_duplicates_root`) now declare the aggregate set
+  but answer `null` for every one of them: only `find_many_root` runs the aggregate pass, and no
+  reference leg was ever captured for those two roots, so the expected values are unmeasured.
+- MORPH_RELATION aggregates follow the upstream declaration rule, but the composite compute path at
+  `rust/crates/server/src/query/runner/aggregate.rs:105` has no two-sided capture for a morph field —
+  the reference parity workspace has no such field, and provisioning rows is out of bounds.
+- NUMBER/RATING/CURRENCY/BOOLEAN aggregate VALUES are pinned by port-side tests only. The reference
+  workspace holds one person, two companies and no opportunities, and no row carries a numeric value,
+  so `numeric-family` and `currency-family` compare two all-null answers.
 ### Dashboard picker groups and grid compaction (2026-12-02, dashboard-picker lane)
 
 Scope: dashboard task 5 is partial (picker groups and draft-view creation; add-tab dropdown still
