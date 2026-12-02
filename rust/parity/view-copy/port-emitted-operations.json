@@ -1,0 +1,128 @@
+{
+  "generatedBy": "cargo test -j 2 -p nudge-front-app --bins records::tests::the_emitted_copy_contract_matches_the_pinned_port_artifact -- --exact",
+  "referenceContract": "rust/parity/view-copy/reference-contract.json",
+  "fixture": "child_metadata()",
+  "createView": [
+    {
+      "viewType": "TABLE",
+      "inputKeys": [
+        "id",
+        "objectMetadataId",
+        "name",
+        "icon",
+        "type",
+        "key",
+        "anyFieldFilterValue",
+        "visibility"
+      ]
+    },
+    {
+      "viewType": "KANBAN",
+      "inputKeys": [
+        "id",
+        "objectMetadataId",
+        "name",
+        "icon",
+        "type",
+        "key",
+        "anyFieldFilterValue",
+        "visibility",
+        "mainGroupByFieldMetadataId"
+      ]
+    },
+    {
+      "viewType": "CALENDAR",
+      "inputKeys": [
+        "id",
+        "objectMetadataId",
+        "name",
+        "icon",
+        "type",
+        "key",
+        "anyFieldFilterValue",
+        "visibility",
+        "calendarLayout",
+        "calendarFieldMetadataId",
+        "calendarEndFieldMetadataId"
+      ]
+    }
+  ],
+  "copySteps": [
+    {
+      "operation": "createManyViewFields",
+      "argument": "inputs",
+      "inputKeys": [
+        "id",
+        "viewId",
+        "fieldMetadataId",
+        "isVisible",
+        "isCanonical",
+        "position",
+        "relationTargetFieldMetadataId",
+        "viewFieldGroupId",
+        "size"
+      ]
+    },
+    {
+      "operation": "createViewFilterGroup",
+      "argument": "input",
+      "inputKeys": [
+        "id",
+        "viewId",
+        "logicalOperator",
+        "positionInViewFilterGroup"
+      ]
+    },
+    {
+      "operation": "createViewFilterGroup",
+      "argument": "input",
+      "inputKeys": [
+        "id",
+        "viewId",
+        "logicalOperator",
+        "positionInViewFilterGroup",
+        "parentViewFilterGroupId"
+      ]
+    },
+    {
+      "operation": "createViewFilter",
+      "argument": "input",
+      "inputKeys": [
+        "id",
+        "viewId",
+        "fieldMetadataId",
+        "operand",
+        "value",
+        "subFieldName",
+        "relationTargetFieldMetadataId",
+        "viewFilterGroupId",
+        "positionInViewFilterGroup"
+      ]
+    },
+    {
+      "operation": "createViewFilter",
+      "argument": "input",
+      "inputKeys": [
+        "id",
+        "viewId",
+        "fieldMetadataId",
+        "operand",
+        "value",
+        "subFieldName",
+        "relationTargetFieldMetadataId"
+      ]
+    },
+    {
+      "operation": "createViewSort",
+      "argument": "input",
+      "inputKeys": [
+        "id",
+        "viewId",
+        "fieldMetadataId",
+        "direction",
+        "subFieldName",
+        "relationTargetFieldMetadataId"
+      ]
+    }
+  ]
+}
