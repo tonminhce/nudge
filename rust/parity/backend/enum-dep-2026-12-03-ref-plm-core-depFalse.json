@@ -1,0 +1,10 @@
+{
+ "plane": "core",
+ "includeDeprecated": false,
+ "status": 200,
+ "body": {
+  "data": {
+   "__type": null
+  }
+ }
+}

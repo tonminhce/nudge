@@ -1,0 +1,88 @@
+{
+ "plane": "metadata",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "status": 200,
+ "body": {
+  "data": {
+   "__type": {
+    "name": "__Type",
+    "fields": [
+     {
+      "name": "kind",
+      "args": []
+     },
+     {
+      "name": "name",
+      "args": []
+     },
+     {
+      "name": "description",
+      "args": []
+     },
+     {
+      "name": "specifiedByURL",
+      "args": []
+     },
+     {
+      "name": "fields",
+      "args": [
+       {
+        "name": "includeDeprecated",
+        "type": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        },
+        "defaultValue": "false"
+       }
+      ]
+     },
+     {
+      "name": "interfaces",
+      "args": []
+     },
+     {
+      "name": "possibleTypes",
+      "args": []
+     },
+     {
+      "name": "enumValues",
+      "args": [
+       {
+        "name": "includeDeprecated",
+        "type": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        },
+        "defaultValue": "false"
+       }
+      ]
+     },
+     {
+      "name": "inputFields",
+      "args": [
+       {
+        "name": "includeDeprecated",
+        "type": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        },
+        "defaultValue": "false"
+       }
+      ]
+     },
+     {
+      "name": "ofType",
+      "args": []
+     },
+     {
+      "name": "isOneOf",
+      "args": []
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,7623 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "__schema": {
+    "types": [
+     {
+      "kind": "OBJECT",
+      "name": "ApiKey",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "String",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationContentItem",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "Int",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "Float",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationContent",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationRegistrationSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ApplicationRegistrationSourceType",
+      "enumValues": [
+       {
+        "name": "NPM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TARBALL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LOCAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OAUTH_ONLY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BUNDLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationVariable",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "Boolean",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ApplicationVariableScope",
+      "enumValues": [
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Agent",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AuthToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationTokenPair",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FrontComponentWidgetAvailability",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "PageLayoutType",
+      "enumValues": [
+       {
+        "name": "RECORD_INDEX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_PAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DASHBOARD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STANDALONE_PAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_FORM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FrontComponent",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CommandMenuItem",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "EngineComponentKey",
+      "enumValues": [
+       {
+        "name": "NAVIGATE_TO_NEXT_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NAVIGATE_TO_PREVIOUS_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CREATE_NEW_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELETE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RESTORE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DESTROY_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ADD_TO_FAVORITES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "REMOVE_FROM_FAVORITES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXPORT_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPDATE_MULTIPLE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MERGE_MULTIPLE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MERGE_WITH_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IMPORT_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXPORT_VIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_DELETED_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CREATE_NEW_VIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HIDE_DELETED_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EDIT_RECORD_PAGE_LAYOUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EDIT_DASHBOARD_LAYOUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SAVE_DASHBOARD_LAYOUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CANCEL_DASHBOARD_LAYOUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DUPLICATE_DASHBOARD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DUPLICATE_MESSAGE_LIST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ADD_TO_MESSAGE_LIST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ADD_VIEW_TO_MESSAGE_LIST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ACTIVATE_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DEACTIVATE_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DISCARD_DRAFT_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TEST_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_ACTIVE_VERSION_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_RUNS_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_VERSIONS_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ADD_NODE_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TIDY_UP_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DUPLICATE_WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TOGGLE_WORKFLOW_VISIBILITY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_WORKFLOW_WORKFLOW_RUN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STOP_WORKFLOW_RUN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RETRY_WORKFLOW_RUN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_RUNS_WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_WORKFLOW_WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USE_AS_DRAFT_WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEE_VERSIONS_WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEARCH_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEARCH_RECORDS_FALLBACK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ASK_AI",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VIEW_PREVIOUS_AI_CHATS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NEW_AI_CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SHARE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MARK_AI_CHAT_AS_READ",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MARK_AI_CHAT_AS_UNREAD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MARK_AI_CHAT_AS_DONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "REOPEN_AI_CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SNOOZE_AI_CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUBSCRIBE_TO_AI_CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNSUBSCRIBE_FROM_AI_CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ASSIGN_AI_CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NAVIGATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TRIGGER_WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FRONT_COMPONENT_RENDERER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "REPLY_TO_EMAIL_THREAD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMPOSE_EMAIL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMPOSE_CAMPAIGN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEND_MESSAGE_CAMPAIGN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEND_MESSAGE_CAMPAIGN_TEST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CANCEL_MESSAGE_CAMPAIGN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DUPLICATE_MESSAGE_CAMPAIGN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL_BLOCK_SETTINGS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL_PAGE_STYLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_PEOPLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_COMPANIES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_DASHBOARDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_OPPORTUNITIES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_SETTINGS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_TASKS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_NOTES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_WORKFLOWS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GO_TO_RUNS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELETE_SINGLE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELETE_MULTIPLE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RESTORE_SINGLE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RESTORE_MULTIPLE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DESTROY_SINGLE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DESTROY_MULTIPLE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXPORT_FROM_RECORD_INDEX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXPORT_FROM_RECORD_SHOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXPORT_MULTIPLE_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "CommandMenuItemAvailabilityType",
+      "enumValues": [
+       {
+        "name": "GLOBAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GLOBAL_OBJECT_CONTEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_SELECTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FALLBACK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "UNION",
+      "name": "CommandMenuItemPayload",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PathCommandMenuItemPayload",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectMetadataCommandMenuItemPayload",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SettingsMenuItem",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "SettingsMenuItemScope",
+      "enumValues": [
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LogicFunction",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "LogicFunctionExecutionMode",
+      "enumValues": [
+       {
+        "name": "LIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PREBUILT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Object",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ObjectOpenRecordIn",
+      "enumValues": [
+       {
+        "name": "SIDE_PANEL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_PAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USER_CHOICE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CursorPaging",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "ConnectionCursor",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "FieldFilter",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UUIDFilterComparison",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "BooleanFieldComparison",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "IndexFilter",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FullName",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceMember",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "OpenRecordIn",
+      "enumValues": [
+       {
+        "name": "SIDE_PANEL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_PAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceMemberDateFormatEnum",
+      "enumValues": [
+       {
+        "name": "SYSTEM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MONTH_FIRST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DAY_FIRST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "YEAR_FIRST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceMemberTimeFormatEnum",
+      "enumValues": [
+       {
+        "name": "SYSTEM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HOUR_12",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HOUR_24",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceMemberNumberFormatEnum",
+      "enumValues": [
+       {
+        "name": "SYSTEM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMMAS_AND_DOT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SPACES_AND_COMMA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DOTS_AND_COMMA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APOSTROPHE_AND_DOT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FieldPermission",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RowLevelPermissionPredicateGroup",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "RowLevelPermissionPredicateGroupLogicalOperator",
+      "enumValues": [
+       {
+        "name": "AND",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RowLevelPermissionPredicate",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "RowLevelPermissionPredicateOperand",
+      "enumValues": [
+       {
+        "name": "IS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT_NULL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LESS_THAN_OR_EQUAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GREATER_THAN_OR_EQUAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_BEFORE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_AFTER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CONTAINS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DOES_NOT_CONTAIN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_RELATIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_IN_PAST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_IN_FUTURE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_TODAY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VECTOR_SEARCH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectPermission",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RolePermissionFlag",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RowLevelPermissionRule",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApiKeyForRole",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Role",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "IframeMediaPermission",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Application",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationMethodSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RowLevelRecordsPermissions",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectRecordsPermissions",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UserWorkspace",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "PermissionFlagType",
+      "enumValues": [
+       {
+        "name": "API_KEYS_AND_WEBHOOKS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKSPACE_MEMBERS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ROLES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DATA_MODEL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SECURITY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOWS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IMPERSONATE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SSO_BYPASS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APPLICATIONS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MARKETPLACE_APPS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LAYOUTS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BILLING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI_SETTINGS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VIEWS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPLOAD_FILE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DOWNLOAD_FILE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEND_EMAIL_TOOL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CREATE_CALENDAR_EVENT_TOOL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HTTP_REQUEST_TOOL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CODE_INTERPRETER_TOOL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IMPORT_CSV",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXPORT_CSV",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CONNECTED_ACCOUNTS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PROFILE_INFORMATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "READ_PRIVATE_CHANNELS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiChatAssistantProfile",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewField",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AggregateOperations",
+      "enumValues": [
+       {
+        "name": "MIN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MAX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AVG",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COUNT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COUNT_UNIQUE_VALUES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COUNT_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COUNT_NOT_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COUNT_TRUE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COUNT_FALSE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PERCENTAGE_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PERCENTAGE_NOT_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewFilterGroup",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewFilterGroupLogicalOperator",
+      "enumValues": [
+       {
+        "name": "AND",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NOT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewFilter",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewFilterOperand",
+      "enumValues": [
+       {
+        "name": "IS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT_NULL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LESS_THAN_OR_EQUAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GREATER_THAN_OR_EQUAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_BEFORE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_AFTER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CONTAINS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DOES_NOT_CONTAIN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT_EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_RELATIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_IN_PAST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_IN_FUTURE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_TODAY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VECTOR_SEARCH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewGroup",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewSort",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewSortDirection",
+      "enumValues": [
+       {
+        "name": "ASC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DESC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewFieldGroup",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "View",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewType",
+      "enumValues": [
+       {
+        "name": "TABLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "KANBAN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LIST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELDS_WIDGET",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TABLE_WIDGET",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "KANBAN_WIDGET",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LIST_WIDGET",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_WIDGET",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewKey",
+      "enumValues": [
+       {
+        "name": "INDEX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewOpenRecordIn",
+      "enumValues": [
+       {
+        "name": "SIDE_PANEL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_PAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewCalendarLayout",
+      "enumValues": [
+       {
+        "name": "DAY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WEEK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MONTH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "ViewVisibility",
+      "enumValues": [
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNLISTED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Workspace",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceDiscoverability",
+      "enumValues": [
+       {
+        "name": "PUBLIC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MEMBERS_AND_INVITEES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HIDDEN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceActivationStatus",
+      "enumValues": [
+       {
+        "name": "ONGOING_CREATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PENDING_CREATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CREATED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUSPENDED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "AiModelTier",
+      "enumValues": [
+       {
+        "name": "extraFast",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "fast",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "balanced",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "smart",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "extraSmart",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "AiChatAssistantMode",
+      "enumValues": [
+       {
+        "name": "NEVER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MENTION_ONLY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AUTOMATIC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "User",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "OnboardingStatus",
+      "enumValues": [
+       {
+        "name": "PLAN_REQUIRED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKSPACE_ACTIVATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PROFILE_CREATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SYNC_EMAIL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INVITE_TEAM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BOOK_CALL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMPLETED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "SCALAR",
+      "name": "JSONObject",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationRegistration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingSubscriptionSchedulePhaseItem",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingSubscriptionSchedulePhase",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingProductMetadata",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "BillingPlanKey",
+      "enumValues": [
+       {
+        "name": "PRO",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ENTERPRISE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PRO_V2",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ORGANIZATION_V2",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "BillingProductKey",
+      "enumValues": [
+       {
+        "name": "BASE_PRODUCT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RESOURCE_CREDIT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APPLICATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingPriceLicensed",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "SubscriptionInterval",
+      "enumValues": [
+       {
+        "name": "Month",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Year",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingProduct",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingLicensedProduct",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingSubscriptionItem",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingSubscription",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "SubscriptionStatus",
+      "enumValues": [
+       {
+        "name": "Active",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Canceled",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Incomplete",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IncompleteExpired",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PastDue",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Paused",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Trialing",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Unpaid",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "BillingSubscriptionCollectionMethod",
+      "enumValues": [
+       {
+        "name": "CHARGE_AUTOMATICALLY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEND_INVOICE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingCustomer",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "UserCreditsFallback",
+      "enumValues": [
+       {
+        "name": "WORKSPACE_CREDITS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STOP",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordPermissionsDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordSharingGrantDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "ID",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "RecordSharePrincipalType",
+      "enumValues": [
+       {
+        "name": "EVERYONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKSPACE_MEMBER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ROLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "RecordShareAccessLevel",
+      "enumValues": [
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "READ",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "READ_WRITE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FULL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "RecordShareRowCause",
+      "enumValues": [
+       {
+        "name": "OWNER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MANUAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RULE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APPLICATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordSharingRoleDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordSharingDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EnterpriseLicenseInfoDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EnterpriseSubscriptionStatusDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApprovedAccessDomain",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FileWithSignedUrl",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FileUploadTarget",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationAuthorization",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationConnectedMemberCount",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UserSession",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingEndTrialPeriod",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingResourceCreditUsage",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingPlan",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingPartnerCode",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingPaymentIntent",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingSession",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingUpdate",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "InviteSuggestion",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "OnboardingStepNavigation",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "OnboardingStepSuccess",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationConnectionProviderOAuthConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationConnectionProvider",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ConnectionProviderScope",
+      "enumValues": [
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LogicFunctionExecutionResult",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "LogicFunctionExecutionStatus",
+      "enumValues": [
+       {
+        "name": "IDLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUCCESS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ERROR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SdkClientChecksums",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CreditUsedItem",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "UsageResourceType",
+      "enumValues": [
+       {
+        "name": "ALL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APP",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STORAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "API",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LOGIC_FUNCTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WEBHOOK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "UsageOperationType",
+      "enumValues": [
+       {
+        "name": "ALL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI_CHAT_TOKEN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI_WORKFLOW_TOKEN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW_EXECUTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CODE_EXECUTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WEB_SEARCH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI_WORKFLOW_WEB_SEARCH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALL_RECORDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL_SEND",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_CAMPAIGN_SEND",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APP_OPERATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "API_REQUEST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WEBHOOK_CALL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STORAGE_FILE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_WRITE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUBSCRIPTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "VersionDistributionEntry",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationRegistrationStats",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ClaimableApplicationRegistration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CreateApplicationRegistration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RotateClientSecret",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationRegistrationVariable",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MarketplaceApp",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MarketplaceAppObject",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MarketplaceAppRoleObjectPermission",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MarketplaceAppRoleFieldPermission",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MarketplaceAppRole",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MarketplaceAppDetail",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GettingStartedStepDefinition",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "GettingStartedStepActionKey",
+      "enumValues": [
+       {
+        "name": "CONNECT_MAILBOX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IMPORT_DATA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CUSTOMIZE_DATA_MODEL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INSTALL_APP",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INVITE_TEAM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BOOK_CALL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HANDOVER_DEALS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FOLLOW_UP_DEALS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "GettingStartedStepKind",
+      "enumValues": [
+       {
+        "name": "CUSTOM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PROMPT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GettingStartedProgress",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicConnectionParametersOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "EmailConnectionSecurity",
+      "enumValues": [
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STARTTLS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SSL_TLS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicImapSmtpCaldavConnectionParameters",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ConnectedAccountPublicDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ConnectedAccountScope",
+      "enumValues": [
+       {
+        "name": "USER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationConnectedAccountDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceInvitation",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendInvitations",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageBreakdownItem",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageTimeSeries",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageUserDaily",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageAnalytics",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageLimitOperationDefinition",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "UsageUnit",
+      "enumValues": [
+       {
+        "name": "CREDIT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USER_CREDIT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TOKEN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INVOCATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MINUTE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MILLISECOND",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BYTE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FILE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "REQUEST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMPLEXITY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageQuotaOperatorOnlyScope",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageQuotaDefinition",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageQuotaDefinitions",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageQuotaWithConsumption",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "BigInt",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageQuotaScopeConsumption",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UsageLimit",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FeatureFlag",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "FeatureFlagKey",
+      "enumValues": [
+       {
+        "name": "IS_AI_CHAT_COMPONENT_BUILDER_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_RECORD_LEVEL_SHARING_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CALENDAR_EVENT_SHARED_ACROSS_CHANNELS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_AI_CHAT_INBOX_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_MCP_SERVERS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_RELATED_RECORD_PATHS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CHANNEL_VISIBILITY_RLS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_GETTING_STARTED_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_MESSAGE_ATTACHMENT_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_AI_DATA_POLICY_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CREATE_RECORDS_PERMISSION_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_ACCESS_GROUPS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_PRIVATE_RECORDS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_RECORD_GROUP_TABS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CALENDAR_INTERNAL_EVENTS_FILTER_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_LOOKUP_COLUMNS_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CALENDAR_RECURRING_EVENT_HORIZON_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_CUSTOMIZABLE_SIDEBAR_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_APPLICATION_PRICE_BILLING_ENABLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceUrls",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingTrialPeriod",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SSOIdentityProvider",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "IdentityProviderType",
+      "enumValues": [
+       {
+        "name": "OIDC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SAML",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "SSOIdentityProviderStatus",
+      "enumValues": [
+       {
+        "name": "Active",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Inactive",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Error",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AuthProviders",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AuthBypassProviders",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicWorkspaceData",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicWorkspaceDataSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "NativeModelCapabilities",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ClientAiModelConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ModelFamily",
+      "enumValues": [
+       {
+        "name": "GPT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CLAUDE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GEMINI",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MISTRAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GROK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ClientAiEvaluationModelConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ClientAiModelTierConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Billing",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Support",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "SupportDriver",
+      "enumValues": [
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FRONT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Sentry",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Captcha",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "CaptchaDriverType",
+      "enumValues": [
+       {
+        "name": "GOOGLE_RECAPTCHA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TURNSTILE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApiConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicFeatureFlagMetadata",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicFeatureFlag",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ClientConfigMaintenanceMode",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ClientConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationRecoveryCode",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ResendEmailVerificationToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SSOConnection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AvailableWorkspace",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AvailableWorkspaces",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DeletedWorkspaceMember",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationHealthCheckAction",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationHealthCheckResult",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ApplicationHealthStatus",
+      "enumValues": [
+       {
+        "name": "OK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUCCESS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INFO",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WARNING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ERROR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NEUTRAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNKNOWN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TriggerInstallApplicationJobResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TriggerInstallApplicationResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TriggerUninstallApplicationJobResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TriggerUninstallApplicationResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "JobStatus",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "JobState",
+      "enumValues": [
+       {
+        "name": "COMPLETED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WAITING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELAYED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PRIORITIZED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WAITING_CHILDREN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationCapabilityGrant",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceCompanyEnrichmentResult",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceCompanyEnrichmentOutcome",
+      "enumValues": [
+       {
+        "name": "matched",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "unavailable",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "transientError",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspacePersonEnrichmentOutcome",
+      "enumValues": [
+       {
+        "name": "matched",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "unavailable",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "transientError",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Field",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "FieldMetadataType",
+      "enumValues": [
+       {
+        "name": "ACTOR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ADDRESS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ARRAY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BOOLEAN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CURRENCY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DATE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DATE_TIME",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAILS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FILES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FULL_NAME",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LINKS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MORPH_RELATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MULTI_SELECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NUMBER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NUMERIC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PHONES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "POSITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RATING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RAW_JSON",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RELATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RICH_TEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SELECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TS_VECTOR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UUID",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageInfo",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FieldEdge",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FieldConnection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Relation",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "RelationType",
+      "enumValues": [
+       {
+        "name": "ONE_TO_MANY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MANY_TO_ONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TriggerUpgradeApplicationResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UpsertRowLevelPermissionRulesResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AccessGroupPropagationProgress",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "IndexField",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Index",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "IndexType",
+      "enumValues": [
+       {
+        "name": "BTREE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GIN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "IndexEdge",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectEdge",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectConnection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectFieldsConnection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectIndexMetadatasConnection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectRecordCount",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SearchField",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BillingEntitlement",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "BillingEntitlementKey",
+      "enumValues": [
+       {
+        "name": "SSO",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CUSTOM_DOMAIN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RLS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_SHARING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AUDIT_LOGS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USAGE_LIMIT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VALIDATION_RULES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CUSTOM_ROLES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DomainRecord",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DomainValidRecords",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiDataPolicy",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UserApplicationVariableValue",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberApplicationVariables",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DeleteTwoFactorAuthenticationMethod",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "InitiateTwoFactorAuthenticationProvisioning",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "VerifyTwoFactorAuthenticationMethod",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationBackupCodeStatus",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationBackupCodes",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationRecoveryStatus",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordExport",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "File",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationFileCompletionError",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CompleteApplicationFileUploadsResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationFileUploadTarget",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "FileFolder",
+      "enumValues": [
+       {
+        "name": "RecordExport",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CorePicture",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AgentChat",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BuiltLogicFunction",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BuiltFrontComponent",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PublicAsset",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Source",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FilesField",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Dependencies",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Workflow",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EmailAttachment",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EmailImage",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AppTarball",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GeneratedSdkClient",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Dpa",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WorkspaceDataExport",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationFileUploadError",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CreateApplicationFileUploadsResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DevelopmentApplication",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceMigration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationExportApplication",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationExportCoverageEntry",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ApplicationExportCoverageStatus",
+      "enumValues": [
+       {
+        "name": "EXPORTED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ENGINE_DERIVED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EXCLUDED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNSUPPORTED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FOREIGN_OWNED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationExportFile",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationExport",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoringActivityBucket",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoringLifecycleBucket",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoringCreditBucket",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoringIssue",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoringVersion",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoringFunction",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationMonitoring",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicApplicationRegistration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AppConnection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DeleteSso",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EditSso",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceNameAndId",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FindAvailableSSOIDP",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SetupSso",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AuthorizeApp",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AuthTokenPair",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AvailableWorkspacesAndAccessTokens",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EmailPasswordResetLink",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GetAuthorizationUrlForSSO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "InvalidatePassword",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceUrlsAndId",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SignUp",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TransientToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ValidatePasswordResetToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "VerifyEmailAndGetLoginToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SubdomainAvailabilityDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceCreationDefaultsDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationRecoveryCodeRedemption",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApiKeyToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AuthTokens",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LoginToken",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CheckUserExist",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceFromInviteHash",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceInviteHashValid",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicDomain",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "VerificationRecord",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EmailingDomain",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "EmailingDomainStatus",
+      "enumValues": [
+       {
+        "name": "PENDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VERIFIED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TEMPORARY_FAILURE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "EmailingDomainTenantStatus",
+      "enumValues": [
+       {
+        "name": "ACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PAUSED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SANDBOX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "UnsubscribeHostnameStatus",
+      "enumValues": [
+       {
+        "name": "PENDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AutocompleteResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Location",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PlaceDetailsResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GettingStartedWorkflowPreviewAction",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkflowActionType",
+      "enumValues": [
+       {
+        "name": "CODE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LOGIC_FUNCTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MCP_TOOL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEND_EMAIL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SEND_CHAT_MESSAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DRAFT_EMAIL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CREATE_CALENDAR_EVENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CREATE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPDATE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELETE_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPSERT_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIND_RECORDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PICK_RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FORM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FILTER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IF_ELSE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HTTP_REQUEST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AI_AGENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CLASSIFY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ITERATOR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMPTY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELAY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WAIT_FOR_EVENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GettingStartedWorkflowPreviewTrigger",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GettingStartedWorkflowPreview",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GettingStartedWorkflow",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageChannel",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageChannelVisibility",
+      "enumValues": [
+       {
+        "name": "METADATA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUBJECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SHARE_EVERYTHING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageChannelType",
+      "enumValues": [
+       {
+        "name": "EMAIL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SMS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL_GROUP",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APP",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageChannelContactAutoCreationPolicy",
+      "enumValues": [
+       {
+        "name": "SENT_AND_RECEIVED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageFolderImportPolicy",
+      "enumValues": [
+       {
+        "name": "ALL_FOLDERS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SELECTED_FOLDERS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageChannelPendingGroupEmailsAction",
+      "enumValues": [
+       {
+        "name": "GROUP_EMAILS_DELETION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GROUP_EMAILS_IMPORT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageChannelSyncStatus",
+      "enumValues": [
+       {
+        "name": "NOT_SYNCED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ONGOING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED_INSUFFICIENT_PERMISSIONS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED_UNKNOWN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageChannelSyncStage",
+      "enumValues": [
+       {
+        "name": "PENDING_CONFIGURATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_LIST_FETCH_PENDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_LIST_FETCH_SCHEDULED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_LIST_FETCH_ONGOING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGES_IMPORT_PENDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGES_IMPORT_SCHEDULED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGES_IMPORT_ONGOING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageFolder",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageFolderPendingSyncAction",
+      "enumValues": [
+       {
+        "name": "FOLDER_DELETION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FOLDER_IMPORT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "IngestedAppMessage",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "IngestAppMessagesOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendAppChannelMessageOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CreateEmailGroupChannelOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CampaignAudiencePreviewDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CancelMessageCampaignOutputDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageCampaignSendBlockerDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PreviewMessageCampaignSendOutputDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendEmailViaDomainOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendMessageCampaignOutputDTO",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DuplicatedMessageList",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TriggerAddPeopleToMessageListJobResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageSuppression",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageSuppressionReason",
+      "enumValues": [
+       {
+        "name": "BOUNCE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMPLAINT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNSUBSCRIBE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TRACKING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageSuppressionSource",
+      "enumValues": [
+       {
+        "name": "WEBHOOK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SYSTEM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageSuppressionList",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "UnsubscribeTopic",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "UnsubscribeTopicVisibility",
+      "enumValues": [
+       {
+        "name": "PUBLIC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PRIVATE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordIdentifier",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "NavigationMenuItem",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "NavigationMenuItemType",
+      "enumValues": [
+       {
+        "name": "VIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FOLDER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LINK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OBJECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PAGE_LAYOUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AGENT_CHAT_CHANNEL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NATIVE_PAGE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AGENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TAB",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SECTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ValidationRule",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Webhook",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ToolIndexEntry",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentMessagePart",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentMessageReactionSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentMessage",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiRunUsage",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GenerateResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RunAgentResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Skill",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LogicFunctionLogs",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ImapSmtpCaldavPublicConnectionParams",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ImapSmtpCaldavPublicConnectionParameters",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ConnectedImapSmtpCaldavAccount",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ImapSmtpCaldavConnectionSuccess",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Impersonate",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "StopImpersonation",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RatioAggregateConfig",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RichTextBody",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "GridPosition",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageLayoutWidget",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "WidgetType",
+      "enumValues": [
+       {
+        "name": "VIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IFRAME",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GRAPH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STANDALONE_RICH_TEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TIMELINE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TASKS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NOTES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FILES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAILS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD_RICH_TEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW_RUN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FRONT_COMPONENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_TABLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL_THREAD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALL_RECORDING_SUMMARY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALL_RECORDING_TRANSCRIPT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_CAMPAIGN_BODY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_CAMPAIGN_DETAILS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FORM_FIELD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CHAT_THREADS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "UNION",
+      "name": "PageLayoutWidgetPosition",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageLayoutWidgetGridPosition",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "PageLayoutTabLayoutMode",
+      "enumValues": [
+       {
+        "name": "GRID",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VERTICAL_LIST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CANVAS",
+        "isDeprecated": true,
+        "deprecationReason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageLayoutWidgetVerticalListPosition",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "PageLayoutWidgetVerticalListHeightBehavior",
+      "enumValues": [
+       {
+        "name": "FIT_CONTENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TAB_VIEWPORT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageLayoutWidgetCanvasPosition",
+      "enumValues": null
+     },
+     {
+      "kind": "UNION",
+      "name": "WidgetConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AggregateChartConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "WidgetConfigurationType",
+      "enumValues": [
+       {
+        "name": "AGGREGATE_CHART",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PIE_CHART",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BAR_CHART",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LINE_CHART",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IFRAME",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "STANDALONE_RICH_TEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELDS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TIMELINE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TASKS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NOTES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FILES",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAILS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD_RICH_TEXT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW_VERSION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WORKFLOW_RUN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FRONT_COMPONENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RECORD_TABLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EMAIL_THREAD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALL_RECORDING_SUMMARY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALL_RECORDING_TRANSCRIPT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_CAMPAIGN_BODY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MESSAGE_CAMPAIGN_DETAILS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FORM_FIELD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CHAT_THREADS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CHAT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "ChartNumberFormat",
+      "enumValues": [
+       {
+        "name": "SHORT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FULL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "StandaloneRichTextConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PieChartConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "ObjectRecordGroupByDateGranularity",
+      "enumValues": [
+       {
+        "name": "DAY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MONTH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "QUARTER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "YEAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WEEK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DAY_OF_THE_WEEK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MONTH_OF_THE_YEAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "QUARTER_OF_THE_YEAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "GraphOrderBy",
+      "enumValues": [
+       {
+        "name": "FIELD_ASC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD_DESC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD_POSITION_ASC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD_POSITION_DESC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VALUE_ASC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VALUE_DESC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MANUAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LineChartConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AxisNameDisplay",
+      "enumValues": [
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "X",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "Y",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BOTH",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "IframeConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BarChartConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "BarChartGroupMode",
+      "enumValues": [
+       {
+        "name": "STACKED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "GROUPED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "BarChartLayout",
+      "enumValues": [
+       {
+        "name": "VERTICAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "HORIZONTAL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CalendarConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FrontComponentConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EmailsConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EmailThreadConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CallRecordingSummaryConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CallRecordingTranscriptConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ChatThreadsConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ChatConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageCampaignBodyConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MessageCampaignDetailsConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FieldConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "FieldDisplayMode",
+      "enumValues": [
+       {
+        "name": "CARD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "EDITOR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TABLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FieldRichTextConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FieldsConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FormFieldConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "FilesConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "NotesConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TasksConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TimelineConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ViewConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordTableConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkflowConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkflowRunConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkflowVersionConfiguration",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageLayoutTab",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PageLayout",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectRecordEventProperties",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MetadataEvent",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "MetadataEventAction",
+      "enumValues": [
+       {
+        "name": "CREATED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPDATED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELETED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectRecordEvent",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "DatabaseEventAction",
+      "enumValues": [
+       {
+        "name": "CREATED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPDATED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DELETED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DESTROYED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "RESTORED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UPSERTED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ObjectRecordEventWithQueryIds",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EventSubscription",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiChatUsage",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiChatUserCreditsUsage",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatThread",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiSystemPromptSection",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AiSystemPromptPreview",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendChatMessageResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatChannel",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatChannelRole",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatChannelSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatChannelThreadIds",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatOpenThreadsSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatThreadParticipant",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ChatStreamError",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ChatStreamCatchupChunks",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentChatEvent",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendInboxMessageResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "StartWorkspaceSetupChatResult",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "WorkspaceSetupChatOutcome",
+      "enumValues": [
+       {
+        "name": "STARTED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ALREADY_STARTED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNAVAILABLE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Analytics",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EventLogRecord",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EventLogPageInfo",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EventLogQueryResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ChannelSyncSuccess",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CreateCalendarEventOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BarChartSeries",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "BarChartData",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LineChartDataPoint",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LineChartSeries",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "LineChartData",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PieChartDataItem",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PieChartData",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "DuplicatedDashboard",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "SendEmailOutput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RecordPermissionsResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentRun",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AgentTurnStatus",
+      "enumValues": [
+       {
+        "name": "RUNNING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "WAITING_FOR_INPUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "COMPLETED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CANCELLED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentDailyRunCount",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentRunInsights",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentRecentRun",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AgentRunSummary",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "WorkspaceAiStats",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EnqueueJobResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EnqueuedJob",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "EnqueueJobsResult",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "AppKeyValue",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AppKeyValueScope",
+      "enumValues": [
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SERVER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "ApplicationPreferences",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CalendarChannel",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "CalendarChannelSyncStatus",
+      "enumValues": [
+       {
+        "name": "NOT_SYNCED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ONGOING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ACTIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED_INSUFFICIENT_PERMISSIONS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED_UNKNOWN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "CalendarChannelSyncStage",
+      "enumValues": [
+       {
+        "name": "PENDING_CONFIGURATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_EVENT_LIST_FETCH_PENDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_EVENT_LIST_FETCH_SCHEDULED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_EVENT_LIST_FETCH_ONGOING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_EVENTS_IMPORT_PENDING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_EVENTS_IMPORT_SCHEDULED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CALENDAR_EVENTS_IMPORT_ONGOING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FAILED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "CalendarChannelVisibility",
+      "enumValues": [
+       {
+        "name": "METADATA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SHARE_EVERYTHING",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "CalendarChannelContactAutoCreationPolicy",
+      "enumValues": [
+       {
+        "name": "AS_PARTICIPANT_AND_ORGANIZER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AS_PARTICIPANT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "AS_ORGANIZER",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PublicCalendarChannel",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MetadataTranslation",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "MetadataTranslationProvenance",
+      "enumValues": [
+       {
+        "name": "WORKSPACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SHIPPED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INHERITED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TimelineActivityTypeEmitThrough",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TimelineActivityTypeEmit",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "TimelineActivityType",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "RelatedRecordPath",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "PermissionFlag",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "CollectionHash",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AllMetadataName",
+      "enumValues": [
+       {
+        "name": "fieldMetadata",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "fieldMetadataOption",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "objectMetadata",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "view",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "viewField",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "viewFieldGroup",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "viewGroup",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "viewSort",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "rowLevelPermissionPredicate",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "rowLevelPermissionPredicateGroup",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "rowLevelPermissionRule",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "viewFilterGroup",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "index",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "logicFunction",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "viewFilter",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "role",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "roleTarget",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "agent",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "skill",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "pageLayout",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "pageLayoutWidget",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "pageLayoutTab",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "commandMenuItem",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "navigationMenuItem",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "rolePermissionFlag",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "permissionFlag",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "objectPermission",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "fieldPermission",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "frontComponent",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "webhook",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "applicationVariable",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "connectionProvider",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "messagingProvider",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "mcpServer",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "searchFieldMetadata",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "timelineActivityType",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "settingsMenuItem",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "relatedRecordPath",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "validationRule",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "workflow",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "workflowVersion",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "agentChatChannel",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "agentChatChannelRole",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MinimalObjectMetadata",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MinimalView",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "MinimalMetadata",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "McpServerTool",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "McpServer",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Query",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RecordTargetInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "GetApiKeyInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UsageAnalyticsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UsageQuotaScopeInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AgentIdInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "PreviewMessageCampaignAudienceInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "PreviewMessageCampaignSendInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "FindMessageSuppressionsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ListAppMessageChannelsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ListAppMessageFoldersInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ObjectFilter",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "LogicFunctionIdInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ListAppConnectionsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AgentChatChannelThreadStatus",
+      "enumValues": [
+       {
+        "name": "OPEN",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SNOOZED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DONE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "AgentChatChannelAssignmentFilter",
+      "enumValues": [
+       {
+        "name": "ANY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ASSIGNED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNASSIGNED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ASSIGNED_TO_ME",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "ENUM",
+      "name": "AgentChatChannelThreadFilter",
+      "enumValues": [
+       {
+        "name": "ANY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NEEDS_INPUT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MENTIONED",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "MetadataTranslationsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EventLogQueryInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "EventLogTable",
+      "enumValues": [
+       {
+        "name": "WORKSPACE_EVENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "PAGEVIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OBJECT_EVENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "USAGE_EVENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "APPLICATION_LOG",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EventLogFiltersInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EventLogDateRangeInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EventLogFieldFilterInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "EventLogFilterOperand",
+      "enumValues": [
+       {
+        "name": "IS",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "IS_NOT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "PieChartDataInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "LineChartDataInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "BarChartDataInput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Mutation",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AddQuerySubscriptionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RemoveQueryFromEventStreamInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreatePageLayoutWidgetInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdatePageLayoutWidgetInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreatePageLayoutTabInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdatePageLayoutTabInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreatePageLayoutInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdatePageLayoutInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdatePageLayoutWithTabsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdatePageLayoutTabWithWidgetsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdatePageLayoutWidgetWithIdInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "MetadataTranslationOverrideInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertViewWidgetInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertViewWidgetViewSettingsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertViewWidgetViewFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertViewWidgetViewFilterInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertViewWidgetViewFilterGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertViewWidgetViewSortInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFieldInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteViewFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DestroyViewFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFieldGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFieldGroupInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewFieldGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteViewFieldGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DestroyViewFieldGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertFieldsWidgetInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertFieldsWidgetGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertFieldsWidgetFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RecordSharePrincipalInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateApiKeyInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateApiKeyInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RevokeApiKeyInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateUsageLimitInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateUsageLimitInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewFilterGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFilterGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewFilterInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFilterInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewFilterInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteViewFilterInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DestroyViewFilterInput",
+      "enumValues": null
+     },
+     {
+      "kind": "SCALAR",
+      "name": "Upload",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ConnectApplicationWithApiKeyInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateGettingStartedInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateApplicationRegistrationInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateApplicationRegistrationInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateApplicationRegistrationPayload",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateApplicationRegistrationVariableInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateApplicationRegistrationVariablePayload",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateApprovedAccessDomainInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteApprovedAccessDomainInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ValidateApprovedAccessDomainInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateFrontComponentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateFrontComponentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateFrontComponentInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateNavigationMenuItemInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateOneNavigationMenuItemInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateNavigationMenuItemInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateAgentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateAgentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RunAgentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RunAgentMessageInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "RunAgentMessageRole",
+      "enumValues": [
+       {
+        "name": "user",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "assistant",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RunAgentMessageAttachmentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RunAgentThreadInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "GenerateInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "StopGenerateInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendMessageCampaignInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CancelMessageCampaignInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendMessageCampaignTestInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "TriggerAddPeopleToMessageListJobInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateMessageSuppressionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateUnsubscribeTopicInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateUnsubscribeTopicInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMessageChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMessageChannelInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateEmailGroupChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateEmailGroupChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateAppMessageChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateAppMessageChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SyncAppMessageFoldersInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AppMessageFolderInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "IngestAppMessagesInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AppMessageInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AppMessageParticipantInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "MessageParticipantRole",
+      "enumValues": [
+       {
+        "name": "FROM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TO",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "CC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "BCC",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "REPLY_TO",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AppMessageAttachmentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "MarkAppChannelThreadAsReadInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendAppChannelMessageInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendAppChannelMessageEmailInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendAppChannelMessageAttachmentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateEmailingDomainInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateValidationRuleInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateValidationRuleInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateValidationRuleInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateOneFieldMetadataInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateOneFieldMetadataInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteOneFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewGroupInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteViewGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DestroyViewGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateOneObjectInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateObjectInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteOneObjectInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateOneObjectInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateObjectPayload",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateOneIndexInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateIndexInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateIndexFieldInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteOneIndexInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateRoleInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateRoleInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateRolePayload",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertObjectPermissionsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ObjectPermissionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertPermissionFlagsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertFieldPermissionsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "FieldPermissionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertRowLevelPermissionRulesInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RowLevelPermissionRuleInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RowLevelPermissionRulePredicateInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "RowLevelPermissionRulePredicateGroupInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateWebhookInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateWebhookInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateWebhookInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateViewSortInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewSortInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateViewSortInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteViewSortInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DestroyViewSortInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateSkillInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateSkillInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateLogicFunctionFromSourceInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ExecuteOneLogicFunctionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateLogicFunctionFromSourceInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateLogicFunctionFromSourceInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateCommandMenuItemInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateCommandMenuItemInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMessageFolderInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMessageFolderInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMessageFoldersInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateCalendarChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateCalendarChannelInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateMcpServerInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMcpServerInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMcpServerInputUpdates",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SetAppKeyValueInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EnqueueJobInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EnqueueJobsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EnqueueJobItemInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ReportAppConnectionAuthFailureInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "FileAttachmentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateAgentChatChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateAgentChatChannelInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AgentChatInboxAction",
+      "enumValues": [
+       {
+        "name": "READ",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNREAD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ARCHIVE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SNOOZE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MOVE_TO_INBOX",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUBSCRIBE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNSUBSCRIBE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendInboxMessageInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ArchiveInboxThreadInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "InboxThreadRecordInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpsertWebPushSubscriptionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateFocusedTabInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateInboxNotificationSettingsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateRelatedRecordPathInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateTimelineActivityTypeInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "GetAuthorizationUrlForSSOInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SignUpInNewWorkspaceInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateWorkspaceMemberSettingsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ActivateWorkspaceInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateWorkspaceInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AiChatAssistantProfileInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "AiDataPolicyInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateWorkspaceAllowedEmbeddingOriginsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateWorkspaceIframeMediaPermissionsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "TriggerUpgradeApplicationInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "GrantApplicationCapabilitiesInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "IframeMediaPermissionInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "TriggerInstallApplicationInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "TriggerUninstallApplicationInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "TriggerInstallApplicationJobInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "TriggerUninstallApplicationJobInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateApplicationInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SetupOIDCSsoInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SetupSAMLSsoInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "DeleteSsoInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EditSsoInput",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "AnalyticsType",
+      "enumValues": [
+       {
+        "name": "PAGEVIEW",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "TRACK",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "EmailAccountConnectionParameters",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ConnectionParametersInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateLabPublicFeatureFlagInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "ApplicationFileUploadRequestInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendEmailInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendEmailAttachmentInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "SendEmailTargetRecordInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateCalendarEventInput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "Subscription",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "LogicFunctionLogsInput",
+      "enumValues": null
+     },
+     {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateRecordExportInput",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "__Schema",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "__Type",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "__TypeKind",
+      "enumValues": [
+       {
+        "name": "SCALAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OBJECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INTERFACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ENUM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INPUT_OBJECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "LIST",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "NON_NULL",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     },
+     {
+      "kind": "OBJECT",
+      "name": "__Field",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "__InputValue",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "__EnumValue",
+      "enumValues": null
+     },
+     {
+      "kind": "OBJECT",
+      "name": "__Directive",
+      "enumValues": null
+     },
+     {
+      "kind": "ENUM",
+      "name": "__DirectiveLocation",
+      "enumValues": [
+       {
+        "name": "QUERY",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "MUTATION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SUBSCRIPTION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FRAGMENT_DEFINITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FRAGMENT_SPREAD",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INLINE_FRAGMENT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "VARIABLE_DEFINITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SCHEMA",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "SCALAR",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "OBJECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "FIELD_DEFINITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ARGUMENT_DEFINITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INTERFACE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "UNION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ENUM",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "ENUM_VALUE",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INPUT_OBJECT",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "INPUT_FIELD_DEFINITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       },
+       {
+        "name": "DIRECTIVE_DEFINITION",
+        "isDeprecated": false,
+        "deprecationReason": null
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
