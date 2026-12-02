@@ -276,12 +276,19 @@ try {
     put('footerCellText', footerCellAt(0)?.querySelector('div,span') ?? null);
 
     const byText = (label, tags) => [...qa(tags)].filter((n) => ownText(n) === label).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] ?? null;
-    const filterBtn = byText('Filter', 'button') ?? byText('Filter', '*')?.closest('button');
+    const toolbarScope = (isNudge ? q(RULES.toolbarActions) : null) ?? document;
+    const toolbarButton = (label) => {
+      const shown = (n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const narrow = (a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width;
+      const direct = [...toolbarScope.querySelectorAll('button')].filter((n) => ownText(n) === label && shown(n)).sort(narrow)[0] ?? null;
+      if (direct) return direct;
+      const inner = [...toolbarScope.querySelectorAll('*')].filter((n) => ownText(n) === label && shown(n)).sort(narrow)[0] ?? null;
+      return inner?.closest('button') ?? null;
+    };
+    const filterBtn = toolbarButton('Filter');
     put('filterButton', filterBtn);
-    const sortScope = (isNudge ? q(RULES.toolbarActions) : null) ?? document;
-    const sortAt = (tags) => [...sortScope.querySelectorAll(tags)].filter((n) => ownText(n) === 'Sort').sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] ?? null;
-    put('sortButton', sortAt('button') ?? sortAt('*')?.closest('button') ?? null);
-    put('optionsButton', byText('Options', 'button') ?? byText('Options', '*')?.closest('button') ?? q('[aria-label="Options"]'));
+    put('sortButton', toolbarButton('Sort'));
+    put('optionsButton', toolbarButton('Options') ?? byText('Options', 'button') ?? q('[aria-label="Options"]'));
     put('headLabel0', headCellAt(0) ? [...headCellAt(0).querySelectorAll('*')].filter((n) => ownText(n) === 'Name').sort((a, b) => a.children.length - b.children.length)[0] ?? null : null);
     const viewChipEl = [...qa('button,[role=button],div,span')].filter((n) => /^All/i.test((n.textContent ?? '').replace(/\\s+/g, ' ').trim()) && (n.textContent ?? '').length < 30 && n.getBoundingClientRect().width > 0).sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0] ?? null;
     put('viewChip', viewChipEl);

@@ -569,30 +569,6 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   display: contents;
 }
 
-.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger {
-  box-sizing: border-box;
-  display: inline-flex;
-  min-width: 0;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 var(--t-spacing-2);
-  border: 1px solid transparent;
-  border-radius: 16px;
-  color: var(--t-font-color-secondary);
-  background: transparent;
-  font-family: var(--t-font-family);
-  font-size: var(--t-font-size-md);
-  font-weight: var(--t-font-weight-regular);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.1s;
-}
-
-.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger:hover {
-  background: var(--t-background-tertiary);
-}
-
 .record-index-toolbar-actions .record-sort-popover[data-state="open"] > .t-popover-trigger {
   background: var(--t-background-transparent-medium);
 }

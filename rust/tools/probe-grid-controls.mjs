@@ -134,7 +134,7 @@ const result = { target: TARGET, origin: ORIGIN, route: ROUTE, capturedAt: new D
 const SURFACE_SEL = {
   headerRow: TARGET === 'nudge' ? 'document.querySelector(".record-table-head")' : '(document.querySelector(".header-cell.record-table-column-drag-and-drop") || { parentElement: null }).parentElement',
   fieldHeaderCell: TARGET === 'nudge' ? 'document.querySelectorAll(".record-header-cell")[1]' : 'document.querySelector(".record-table-column-field-1")',
-  addFieldCell: TARGET === 'nudge' ? 'document.querySelector(".record-table-head > :last-child")' : 'document.querySelector(".record-table-column-add-column-button")',
+  addFieldCell: TARGET === 'nudge' ? 'document.querySelector(".header-cell.record-table-column-add-column-button")' : 'document.querySelector(".record-table-column-add-column-button")',
   lastEmptyCell: 'document.querySelector(".record-table-column-last-empty-column")',
 };
 

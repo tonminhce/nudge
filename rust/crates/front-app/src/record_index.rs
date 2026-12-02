@@ -4233,27 +4233,25 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </div>
                 <div class="record-index-toolbar-actions">
                     <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || show_filters.get().then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
-                        "Filter"
+                        <span class="record-index-toolbar-button-label">"Filter"</span>
                     </button>
                     <Popover
                         class="record-sort-popover"
                         placement=PopoverPlacement::BottomEnd
                         open=move || show_sorts.get()
                         on_open_change=Callback::new(move |next: bool| {
-                            if next {
-                                sort_direction.set(SORT_DIRECTION_ASC);
-                                sort_direction_open.set(false);
-                            } else {
+                            sort_direction.set(SORT_DIRECTION_ASC);
+                            sort_direction_open.set(false);
+                            if !next {
                                 sort_query.set(String::new());
-                                sort_direction_open.set(false);
                             }
                             show_sorts.set(next);
                         })
                         trigger=record_sort_trigger()
                         content=ChildrenFn::to_children(move || record_sort_picker(sort_picker))
                     />
-                    <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-label="Options" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
-                        "Options"
+                    <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
+                        <span class="record-index-toolbar-button-label">"Options"</span>
                     </button>
                     <For
                         each=move || [column_choices.get()]
