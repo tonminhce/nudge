@@ -816,7 +816,9 @@ def render_ledger(artifact, ledger):
             (artifact.get("rest") or {}).get("portDeclared", 0),
             (artifact.get("rest") or {}).get("probed", 0)),
         "",
-        "Error battery: %d cases executed across both planes, %d differ."
+        "Error battery: %d cases executed across both planes, %d differ. Every mutation case in "
+        "the battery omits a required argument, so both sides reject it before persistence: an "
+        "accepted mutation would write rows into the read-only reference."
         % (battery.get("casesExecuted"), battery.get("casesWithAnyDifference")),
         "",
         "| surface | kind | family | reference | port | port file:line | rows | already known |",
