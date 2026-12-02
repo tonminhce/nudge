@@ -5851,6 +5851,79 @@ bin build reported them as dead code. Both now carry
     outside this lane's files and are not ported
     (`side-panel/pages/page-layout/components/{SidePanelPageLayoutWidgetSettings,SidePanelPageLayoutTabSettings,ChartSettings,ChartFiltersSettings}.tsx`).
 
+### Task 1-4 outcomes (2026-12-02, dashboard-open-tasks lane)
+
+Commits: `9141bcec` read order, `74172c6f`+`f0ce25a8` bulk reconciliation + union
+registration, `0f9cbc96` contract probe + captures, `9b6c00eb` tab route ownership,
+`785e5ea0` discriminator module move. Proving capture:
+`parity/dashboards/edit-nudge-tab-url-taburl4-2026-12-02.json` (+ `.png`), steps in
+`parity/dashboards/routes-tab-url-port-2026-12-02.json`, live server `:3010`, lane DB
+`nudge_dash_route_cap`, viewport 1440x900, theme light.
+
+1. CLOSED, differently from the landing point written above. `apply_widget_update`
+   (`crates/server/src/metadata/api/page_layouts.rs:906-963`) still writes `position` only,
+   and that is the reference shape: `gridPosition` is `WasRemovedInUpgrade`, derived at create
+   (`grid_position_of` bound in `insert_layout_widget`, `:1081`) and never rewritten by the
+   update path. The drag now survives the reload because the reader stopped depending on the
+   stale column (task 2). Measured: probe `03-after-drag` moves widget
+   `f821fcc5-1caa-5e52-978e-fdc02105d7d7` from cell `1/7` to `5/7`, `05-after-save` still
+   shows `1/7` in the pre-refetch DOM, and `06-reloaded-new-tab` renders `5/7` again after a
+   full reload. DB after the save:
+   `position = {"row":4,"column":6,"rowSpan":6,"columnSpan":6,"layoutMode":"GRID"}` while
+   `gridPosition` keeps the legacy `{"row":0,"column":6,...}` - the row CSS vars are
+   `--widget-row-start: 5` from `position`, so the port reads the canonical column.
+2. CLOSED. `PageLayoutWidgetPosition` is registered as a union with the three reference
+   members (`crates/server/src/metadata/api/selection.rs:691-695`, captured in
+   `parity/dashboards/reference-layouts-2026-12-02.json`), the widget projection answers
+   `position.__typename` (`crates/server/src/metadata/api/page_layout_position.rs:3-21`,
+   called at `crates/server/src/metadata/api/service.rs:1681`), and the client query selects
+   both shapes (`dashboard.rs:44`) and reads position-first
+   (`geometry_of`, `dashboard.rs:1511`). Wire + rows side:
+   `parity/dashboards/position-contract-reference-2026-12-02.json` vs
+   `position-contract-nudge-before-2026-12-02.json`
+   (`rust/tools/probe-widget-position-contract.py`).
+3. SERVER HALF CLOSED, CLIENT HALF OPEN. The bulk root now reconciles draft rows (tab/widget
+   insert, hard-delete vs deactivate) and orders widgets from `position`; pinned by the DB
+   test `bulk_page_layout_save_reconciles_draft_rows_and_orders_by_position`
+   (`crates/server/src/metadata/api/roles.rs`). Still open: `save()`
+   (`dashboard.rs:1246`) issues one mutation per operation through `run_layout_ops`
+   (`dashboard.rs:1334`) instead of the reference's single
+   `updatePageLayoutWithTabsAndWidgets` request, because the client draft ids are
+   `draft-tab-N`/`draft-widget-N` strings and `require_uuid` (`page_layouts.rs:189`) rejects
+   them; the port maps draft→server ids after each response (`dashboard.rs:1415-1423`) and
+   re-pins the route hash through that map (`dashboard.rs:1277-1281`). Needs uuidv4 draft ids
+   client-side plus a deterministic host path.
+4. CLOSED. View-mode tabs now own the URL exactly as the reference does: `select_tab`
+   (`dashboard.rs:952-961`) writes `#<tabId>` and returns early while `editing` is true
+   (`PageLayoutTabList.tsx:193-217`), `follow_route` (`dashboard.rs:976-997`) gives the hash
+   precedence over the initial tab and ignores an unknown id
+   (`PageLayoutTabListEffect.tsx:50-55`), `route_tab_id` reproduces `parseTabRouteHash`
+   (`dashboard.rs:773`), `add_tab` puts the new tab into the URL
+   (`dashboard.rs:999`, `usePageLayoutAddTabStrategy.onCreate`), `cancel` re-pins a stale
+   hash with `replace: true` (`dashboard.rs:915-950`,
+   `PageLayoutTabListEffect.tsx:70-93`), and the sink is wired to
+   `use_navigate`/`use_location` at `dashboard.rs:2168-2185`. Measured: `01-loaded` hash
+   `""` → `04-draft-tab-added` hash `#draft-tab-1` → `05-after-save` hash
+   `#c79bfe7e-6e1c-48a5-9552-561ad022390f` → `06-reloaded-new-tab` keeps `Untitled:true` →
+   `07-view-tab-clicked` (tab 1) hash `#7a7a0000-0000-4000-8000-000000000011` → `08` reload
+   keeps `Tab 1:true`. Host tests: `the_route_hash_keeps_only_the_tab_segment`,
+   `a_view_mode_tab_click_writes_the_tab_into_the_url`,
+   `a_route_hash_selects_the_tab_the_layout_arrives_under`,
+   `a_route_hash_absent_from_the_layout_falls_back_to_the_grid_tab`,
+   `cancelling_replaces_the_hash_of_a_discarded_tab` (`dashboard.rs:3762+`).
+   Reference leg is source-based, not a live capture: the reference workspace has no
+   dashboard rows (`parity/dashboards/edit-reference-ref-dash-list-reftabs-2026-12-02.json`,
+   body text "Add your first Dashboard", `0` rows) and this lane may not provision them.
+
+Merge hazard for the batch: the server half lives in three files whose hunks are inseparable
+(`api.rs` mod list, `service.rs` import + call site, `page_layout_position.rs`). The earlier
+merged TEST-target failure came from resolving `service.rs` toward main (function and call
+site dropped, `db_tests` assertion kept) - `git merge-tree --write-tree origin/main HEAD`
+now reports a clean tree, and the pin no longer lives behind CI's `--skip ::db_tests::`
+filter (`.github/workflows/ci.yml:30`). Note `cargo test -p nudge-server --lib` is not a
+valid leg at all: the crate declares only `[[bin]]` (`crates/server/Cargo.toml:9-11`), so the
+command errors `no library targets found in package 'nudge-server'`; use `--bins`.
+
 ## Record-index row chrome + scrollbar render (2026-12-02, record-visual-diff lane)
 
 Authenticated people and companies grids captured on both sides (same viewport 1440x900,

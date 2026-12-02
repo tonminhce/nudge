@@ -1,0 +1,98 @@
+[
+ {
+  "name": "tab-url",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "waitFor": "document.querySelectorAll('[role=tab]').length > 0",
+  "steps": [
+   {
+    "do": "eval",
+    "name": "01-loaded",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1800
+   },
+   {
+    "do": "eval",
+    "name": "02-edit-mode",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "hover",
+    "name": "hover-grip",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .widget"
+   },
+   {
+    "do": "wait",
+    "ms": 700
+   },
+   {
+    "do": "dragMouse",
+    "name": "drag-first",
+    "sel": ".react-grid-item:has(.widget .drag-handle) .drag-handle",
+    "dx": 200,
+    "dy": 240,
+    "frames": 10
+   },
+   {
+    "do": "wait",
+    "ms": 1200
+   },
+   {
+    "do": "eval",
+    "name": "03-after-drag",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "clickSel",
+    "sel": ".page-layout-tab-new .page-layout-tab",
+    "wait": 1500
+   },
+   {
+    "do": "eval",
+    "name": "04-draft-tab-added",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Save')",
+    "wait": 9000
+   },
+   {
+    "do": "eval",
+    "name": "05-after-save",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "reload",
+    "wait": 8000
+   },
+   {
+    "do": "eval",
+    "name": "06-reloaded-new-tab",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelectorAll('[role=tab]')[0]",
+    "wait": 1800
+   },
+   {
+    "do": "eval",
+    "name": "07-view-tab-clicked",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   },
+   {
+    "do": "reload",
+    "wait": 8000
+   },
+   {
+    "do": "eval",
+    "name": "08-reloaded-first-tab",
+    "expr": "({hash: location.hash, tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent || '').trim() + ':' + t.getAttribute('aria-selected')), cards: [...document.querySelectorAll('.react-grid-item')].slice(0, 12).map(c => ((c.querySelector('[data-widget-id]') || c).dataset.widgetId || '?') + ':' + getComputedStyle(c).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(c).getPropertyValue('--widget-column-start')), editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]'))})"
+   }
+  ]
+ }
+]
