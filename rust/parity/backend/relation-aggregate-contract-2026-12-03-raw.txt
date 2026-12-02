@@ -1,0 +1,92 @@
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/port-token-aggprobe.json
+totals {"reference": {"relationAggs": 260, "fkScalarAggs": 10, "scalarAggs": 390, "bareAggs": 0, "unmatchedAggs": 11}, "port": {"relationAggs": 240, "fkScalarAggs": 10, "scalarAggs": 395, "bareAggs": 0, "unmatchedAggs": 6}}
+reference Person PersonConnection rel 35 fk 0 sc 46 bare 0 unm 0 err None
+reference Person PersonGroupByConnection rel 35 fk 0 sc 46 bare 0 unm 0 err None
+reference Company CompanyConnection rel 30 fk 0 sc 41 bare 0 unm 3 err None
+reference Company CompanyGroupByConnection rel 30 fk 0 sc 41 bare 0 unm 3 err None
+reference TaskTarget TaskTargetConnection rel 30 fk 0 sc 36 bare 0 unm 0 err None
+reference TaskTarget TaskTargetGroupByConnection rel 30 fk 0 sc 36 bare 0 unm 0 err None
+reference NoteTarget NoteTargetConnection rel 30 fk 0 sc 36 bare 0 unm 0 err None
+reference NoteTarget NoteTargetGroupByConnection rel 30 fk 0 sc 36 bare 0 unm 0 err None
+reference WorkflowRun WorkflowRunConnection rel 10 fk 10 sc 72 bare 0 unm 5 err None
+port Person PersonConnection rel 35 fk 0 sc 46 bare 0 unm 0 err None
+port Person PersonGroupByConnection rel 35 fk 0 sc 46 bare 0 unm 0 err None
+port Company CompanyConnection rel 30 fk 0 sc 41 bare 0 unm 3 err None
+port Company CompanyGroupByConnection rel 30 fk 0 sc 41 bare 0 unm 3 err None
+port TaskTarget TaskTargetConnection rel 25 fk 0 sc 36 bare 0 unm 0 err None
+port TaskTarget TaskTargetGroupByConnection rel 25 fk 0 sc 36 bare 0 unm 0 err None
+port NoteTarget NoteTargetConnection rel 25 fk 0 sc 36 bare 0 unm 0 err None
+port NoteTarget NoteTargetGroupByConnection rel 25 fk 0 sc 36 bare 0 unm 0 err None
+port WorkflowRun WorkflowRunConnection rel 10 fk 10 sc 77 bare 0 unm 0 err None
+reference relation agg names: 70 ['countEmptyAddress', 'countEmptyAnnualRevenue', 'countEmptyAvatarFile', 'countEmptyCreatedBy', 'countEmptyDomainName', 'countEmptyEmails', 'countEmptyLinkedinLink', 'countEmptyName', 'countEmptyPhones', 'countEmptyTargetCompany', 'countEmptyTargetOpportunity', 'countEmptyTargetPerson', 'countEmptyTargetProbe', 'countEmptyUpdatedBy', 'countNotEmptyAddress', 'countNotEmptyAnnualRevenue', 'countNotEmptyAvatarFile', 'countNotEmptyCreatedBy', 'countNotEmptyDomainName', 'countNotEmptyEmails', 'countNotEmptyLinkedinLink', 'countNotEmptyName', 'countNotEmptyPhones', 'countNotEmptyTargetCompany']
+port relation agg names: 65 ['countEmptyAddress', 'countEmptyAnnualRevenue', 'countEmptyAvatarFile', 'countEmptyCreatedBy', 'countEmptyDomainName', 'countEmptyEmails', 'countEmptyLinkedinLink', 'countEmptyName', 'countEmptyPhones', 'countEmptyTargetCompany', 'countEmptyTargetOpportunity', 'countEmptyTargetPerson', 'countEmptyUpdatedBy', 'countNotEmptyAddress', 'countNotEmptyAnnualRevenue', 'countNotEmptyAvatarFile', 'countNotEmptyCreatedBy', 'countNotEmptyDomainName', 'countNotEmptyEmails', 'countNotEmptyLinkedinLink', 'countNotEmptyName', 'countNotEmptyPhones', 'countNotEmptyTargetCompany', 'countNotEmptyTargetOpportunity']
+=== probe2
+ref Probe fields 14 relations 7 | ProbeConnection fields 54 aggs 51 relAggs 10
+port Probe fields 2 relations 0 | ProbeConnection fields 8 aggs 5 relAggs 0
+  ref-only agg names: ['countEmptyCreatedAt', 'countEmptyCreatedBy', 'countEmptyDeletedAt', 'countEmptyId', 'countEmptyPosition', 'countEmptySearchVector', 'countEmptyUpdatedAt', 'countEmptyUpdatedBy', 'countNotEmptyCreatedAt', 'countNotEmptyCreatedBy', 'countNotEmptyDeletedAt', 'countNotEmptyId', 'countNotEmptyPosition', 'countNotEmptySearchVector', 'countNotEmptyUpdatedAt', 'countNotEmptyUpdatedBy', 'countUniqueValuesCreatedAt', 'countUniqueValuesCreatedBy', 'countUniqueValuesDeletedAt', 'countUniqueValuesId']
+  port-only agg names: []
+  ref relations: ['agentChatThreadTargets', 'attachments', 'createdBy', 'noteTargets', 'taskTargets', 'timelineActivities', 'updatedBy']
+ref Probe fields 14 relations 7 | ProbeGroupByConnection fields 55 aggs 51 relAggs 10
+port Probe fields 2 relations 0 | ProbeGroupByConnection fields 9 aggs 5 relAggs 0
+  ref-only agg names: ['countEmptyCreatedAt', 'countEmptyCreatedBy', 'countEmptyDeletedAt', 'countEmptyId', 'countEmptyPosition', 'countEmptySearchVector', 'countEmptyUpdatedAt', 'countEmptyUpdatedBy', 'countNotEmptyCreatedAt', 'countNotEmptyCreatedBy', 'countNotEmptyDeletedAt', 'countNotEmptyId', 'countNotEmptyPosition', 'countNotEmptySearchVector', 'countNotEmptyUpdatedAt', 'countNotEmptyUpdatedBy', 'countUniqueValuesCreatedAt', 'countUniqueValuesCreatedBy', 'countUniqueValuesDeletedAt', 'countUniqueValuesId']
+  port-only agg names: []
+  ref relations: ['agentChatThreadTargets', 'attachments', 'createdBy', 'noteTargets', 'taskTargets', 'timelineActivities', 'updatedBy']
+ref NoteTarget fields 18 relations 7 | NoteTargetConnection fields 69 aggs 66 relAggs 30
+port NoteTarget fields 16 relations 6 | NoteTargetConnection fields 64 aggs 61 relAggs 25
+  ref-only agg names: ['countEmptyTargetProbe', 'countNotEmptyTargetProbe', 'countUniqueValuesTargetProbe', 'percentageEmptyTargetProbe', 'percentageNotEmptyTargetProbe']
+  port-only agg names: []
+  ref relations: ['createdBy', 'note', 'targetCompany', 'targetOpportunity', 'targetPerson', 'targetProbe', 'updatedBy']
+ref WorkflowRun fields 18 relations 3 | WorkflowRunGroupByConnection fields 101 aggs 97 relAggs 10
+port WorkflowRun fields 18 relations 3 | WorkflowRunGroupByConnection fields 101 aggs 97 relAggs 10
+  ref-only agg names: []
+  port-only agg names: []
+  ref relations: ['createdBy', 'timelineActivities', 'updatedBy']
+=== schema.rs 1225-1245
+pub fn group_by_aggregate_output_fields(
+    fields: &[FlatFieldMetadata],
+) -> Vec<(String, &'static str)> {
+    let mut output = vec![(String::from("totalCount"), "Int")];
+
+    for field in fields {
+        if matches!(
+            core_relation_field_kind(field),
+            CoreRelationFieldKind::RelationColumn | CoreRelationFieldKind::MorphHead
+        ) {
+            continue;
+        }
+
+        let suffix = capitalize_first(&field.name);
+        for operation in [
+            "countUniqueValues",
+            "countEmpty",
+            "countNotEmpty",
+            "percentageEmpty",
+            "percentageNotEmpty",
+        ] {
+=== schema.rs 1700,1725
+                .map(|field| field.name.as_str())
+                .collect::<Vec<_>>(),
+            ["name", "jobTitle", "companyId", "createdAt"],
+            "the fixture carries the fields the declarations are derived from"
+        );
+        assert!(connection.contains("  totalCount: Int\n"));
+        assert!(connection.contains("  countEmptyName: Int\n"));
+        assert!(connection.contains("  countNotEmptyName: Int\n"));
+        assert!(connection.contains("  countUniqueValuesName: Int\n"));
+        assert!(connection.contains("  percentageEmptyName: Float\n"));
+        assert!(connection.contains("  percentageNotEmptyJobTitle: Float\n"));
+        assert!(connection.contains("  minCreatedAt: DateTime\n"));
+        assert!(
+            !connection.contains("countEmptyCompanyId"),
+            "relation fields stay out of the connection's aggregate set"
+        );
+        assert!(connection.trim_end().ends_with("  pageInfo: PageInfo!"));
+        assert!(
+            connection.find("totalCount").unwrap() < connection.find("countEmptyName").unwrap()
+        );
+        assert!(
+            connection.find("countEmptyName").unwrap() < connection.find("  edges:").unwrap(),
+            "edges come after the aggregate fields like the reference introspection order"
+        );
+    }
+
