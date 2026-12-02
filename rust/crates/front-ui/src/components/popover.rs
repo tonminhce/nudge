@@ -358,6 +358,8 @@ pub fn Popover(
     let side_offset = side_offset.unwrap_or(8.0);
     #[cfg(target_arch = "wasm32")]
     let align_offset = align_offset.unwrap_or(0.0);
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (placement, side_offset, align_offset);
     let root_class = join_classes(&[
         Some(POPOVER_CLASS),
         if class.is_empty() { None } else { Some(class) },

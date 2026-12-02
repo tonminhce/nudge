@@ -378,6 +378,24 @@ a deliberate architectural deviation, not as parity.
   per-type runners for the 23 factory cases, and pin each type's output contract from the runnable
   source and its unit tests (the reference database is read-only, so a step is never executed there),
   then close each row on port-executed runs.
+- Census re-run on the branch (2026-12-03, same instrument, executed inside
+  `.worktrees/workflow-executor`, artifact
+  `.worktrees/workflow-executor/rust/parity/workflow/workflow-executor-census-2026-12-02.json`):
+  `port step types with a dispatch site: 23/23` versus `2/23` on main `0f793d6e`, and the reference
+  legs unchanged (`WorkflowActionType` 23, `WorkflowRunStatusEnum` 7, trigger kinds
+  DATABASE_EVENT/MANUAL/CRON/WEBHOOK). Read that number with the instrument's own limit: the port/source
+  leg counts a type name appearing as a dispatch site, so the branch's per-type settings-validation
+  table satisfies it for all 23 without proving a runnable — the row "implement the concrete per-type
+  runners" stays open. The port/live leg was refused on both runs (`Connection refused`, no server on
+  the measured port), which is the same open row as the stale `:3000` build above.
+  Work list for the runner lanes, sized from the reference leg (`referenceDir`, production lines):
+  `record-crud` 1,196 covering CREATE_RECORD, UPDATE_RECORD, DELETE_RECORD, UPSERT_RECORD, FIND_RECORDS,
+  PICK_RECORD; `filter` 974 (FILTER); `iterator` 690 (ITERATOR); `mail-sender` 644 (SEND_EMAIL,
+  DRAFT_EMAIL); `ai-agent` 494 (AI_AGENT); `code` 464 (CODE); `mcp-tool` 433 (MCP_TOOL, and the only
+  directory also throwing `WorkflowVersionStepException`); `http-request` 392 (HTTP_REQUEST);
+  `delay` 274 (DELAY, the only directory also throwing `WorkflowRunException`); `if-else` 212 (IF_ELSE);
+  `classify` 189 (CLASSIFY, also throws `AiException`); `send-chat-message` 185; `logic-function` 146;
+  `create-calendar-event` 138; `wait-for-event` 116; `form` 78; `empty` 51.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
