@@ -114,7 +114,7 @@ a deliberate architectural deviation, not as parity.
     dataDerived=74 gaps=0`). The row count moved with the argument work before that: 65 rows before
     `metadata/api/selection.rs:5167 ARG_SPECS` declared the missing arguments, 109 after
     (`parity/backend/api-surface-diff-2026-12-03-args.json`) because a tabled root now reaches the
-    dispatcher under both kinds, and `rust/tools/api-surface-diff.py:1566
+    dispatcher under both kinds, and `rust/tools/api-surface-diff.py:1572
     probe_port_metadata_ops` counts any answer that is not `Cannot query field` as live.
   - 73 of the 133 `dto-field-missing` — the core DTOs do not DECLARE the scalar foreign-key sibling
     of each many-to-one relation (`{ __type(name: "Person") { fields { name } } }`: reference 28
@@ -133,14 +133,24 @@ a deliberate architectural deviation, not as parity.
     (`metadata/api/selection.rs:11565`) feeds `handlers.rs:3750 argument_value`, and
     `validate_arguments` (`metadata/api/selection.rs:12152`) keeps a defaulted argument omittable
     while it still type-checks. The row classes `arg-missing` / `arg-default` / `arg-required`
-    produce no rows: `/metadata` arguments 560/560 on a build of this branch measured on a second
-    instance (`http://127.0.0.1:3010`, its own token, `:3000` left untouched) in
+    produce no rows. Measured on a build of this branch on a second instance
+    (`http://127.0.0.1:3010`, its own token, `:3000` left untouched) in
     `parity/backend/api-surface-diff-2026-12-03-final.json` — rows 421, API divergences 347,
-    199 groups, against the 461 / 387 / 179 baseline in
-    `parity/backend/api-surface-diff-2026-12-02.json`. The behaviour is measured live on the port
+    199 groups, `/metadata` arguments 560/560 — against the 461 / 387 / 179 baseline in
+    `parity/backend/api-surface-diff-2026-12-02.json`. Re-measured on the merged tree (this lane in
+    `0030dd66`, the operation-kind gate in `401ffddb`, main tip `9b1c3e26`, the server crate byte-
+    identical to the build that served the probes) into
+    `parity/backend/api-surface-diff-2026-12-03-postbatch.json`: rows **308**, API divergences
+    **234**, 74 `data-derived`, 0 gaps, **79** groups, `/metadata` operations 477/477, arguments
+    **569/569**, DTO fields 3777/3777, DTO types 356/356; core plane unchanged at 520/534 operations,
+    1262/1262 arguments, 14779/14949 DTO fields, 520/520 types, and the error battery at 5 differing
+    cases of 40. The behaviour is measured live on the port
     and the reference side by side (`parity/backend/metadata-args-parity-final-2026-12-03.json`,
     `parity/backend/metadata-args-effects-final-2026-12-03.json`,
-    `parity/backend/metadata-args-port-final-2026-12-03.json`). The frontend `destroyView` document
+    `parity/backend/metadata-args-port-final-2026-12-03.json`; re-ran on the merged tree as
+    `metadata-args-port-postbatch-2026-12-03.json`,
+    `metadata-args-parity-postbatch-2026-12-03.json`,
+    `metadata-args-effects-postbatch-2026-12-03.json` with the same 45 / 9 / 32-of-32 verdicts). The frontend `destroyView` document
     was re-pointed at the reference shape `destroyView(id: String!)` (no `input:` wrapper, no
     subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. An unbounded
     `objects{}`/`fields{}` read now answers the declared default `{"first": 10}`, measured against
@@ -153,11 +163,23 @@ a deliberate architectural deviation, not as parity.
       port declares with two or more arguments, 42 match the reference declaration order and 45 do
       not; none of the 45 is among the 58 roots this lane tabled. The three that were
       (`exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`) are aligned and
-      pinned by `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The 45 belong to
-      roots tabled by earlier work and stay open, as does enum-value order.
-    - the denominator moves when the operation-kind gate lands: with `ROOT_KINDS` live the reference
-      leg enumerates 569 arguments, so 9 argument rows are expected to appear once
-      `feature/meta-op-kind` merges. Re-run `rust/tools/api-surface-diff.py` after that merge.
+      pinned by `newly_tabled_roots_keep_the_reference_argument_declaration_order`
+      (`metadata/api/selection.rs:12910`). The 45 belong to
+      roots tabled by earlier work and stay open, as does enum-value order. Re-measured on the
+      merged tree into `parity/backend/metadata-arg-order-postbatch-2026-12-03.json`: the same
+      87 comparable / 42 matching / 45 divergent, none of them a root this cluster tabled.
+    - the denominator moved with the operation-kind gate as predicted: `401ffddb` merged the
+      `ROOT_KINDS` dispatch gate (`crates/server/src/metadata/api/operation_kind.rs:3`,
+      `crates/server/src/metadata/api.rs:240`), the reference leg now enumerates 569 arguments
+      instead of 560, and the re-run holds **569/569** — the 9 extra arguments belong to roots this
+      cluster tabled, so no argument rows appeared (`parity/backend/api-surface-diff-2026-12-03-postbatch.json`,
+      `parity/backend/metadata-arg-order-postbatch-2026-12-03.json`).
+    - a required-argument rejection omits the reference's top-level `locations` member: the message,
+      HTTP status and `extensions.code` match, the error keys are `["extensions","message"]` against
+      the reference's `["extensions","locations","message"]` — recorded with its probes in
+      `rust/UI_PARITY.md:6261`. The location values come from the parsed document, which the
+      request layer (`crates/server/src/metadata/api/graphql.rs:109`) drops before the registry
+      validators run, so closing it needs that plumbing rather than a registry edit.
     - 8 of the 10 `ARG_DEFAULTS` roots (`agentRuns`, `appKeyValue`, `deleteAppKeyValue`,
       `exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`,
       `completeBookCallOnboardingStep`, `skipSyncEmailOnboardingStep`) resolve through the
@@ -172,11 +194,14 @@ a deliberate architectural deviation, not as parity.
       other three (`metadata/api/selection.rs:7626`, `:7635`, `:7752`), so those PORT-only cases
       need re-reading before that probe's output is used.
   - the REST leg now comes from route declarations, not from GET-probing every path
-    (`rust/tools/api-surface-diff.py:1857 run_rest_surface`, landed with main): it diffs the port's
+    (`rust/tools/api-surface-diff.py:1863 run_rest_surface`, landed with main): it diffs the port's
     `.route()` set against the pinned upstream controllers, and only records the probed status —
-    marking `(the SPA shell)` (`api-surface-diff.py:1925 is_spa_shell`) when the body is HTML — so an
-    SPA fallback no longer counts as a route. Measured on `:3010` with `NUDGE_FRONTEND_DIST` served:
-    `route-missing` 71, `route-extra` 41, with `rest_group_note` (`api-surface-diff.py:1918`)
+    marking `(the SPA shell)` (`api-surface-diff.py:1954 is_spa_shell`) when the body is HTML — so an
+    SPA fallback no longer counts as a route. Axum `{param}` and Nest `:param` now pair as the same
+    segment (`api-surface-diff.py:1962 normalize_route`, landed in `a848146a`), and the reference-only
+    leg carries a live GET probe (`77bdfcb4`). Measured on `:3010` with `NUDGE_FRONTEND_DIST` served
+    (`parity/backend/api-surface-diff-2026-12-03-postbatch.json`): `route-missing` 80,
+    `route-extra` 38, with `rest_group_note` (`api-surface-diff.py:1947`)
     attributing rows to the billing, MCP, AI-generate-text, webhook, OpenAPI, OAuth and
     metadata-alias todo clusters.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
@@ -756,12 +781,12 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
     `__Type.fields.args` or `enumValues` in schema order sees a different list. The differ compares
     arguments as a set, so no row counts this today.
   - Instrument notes: the `/metadata` legs now probe three operation kinds
-    (`rust/tools/api-surface-diff.py:1478`, `:1021`), which is what makes the 5 reference Subscription
+    (`rust/tools/api-surface-diff.py:1576`, `:188`), which is what makes the 5 reference Subscription
     roots visible and moved 9 arguments into the argument denominator (506/560 → 515/569); the REST
     leg depends on the probed instance serving `NUDGE_FRONTEND_DIST` — the same build measured
     `rest=58` (29 `route-missing`) with no dist and `rest=44` with it, so
     `parity/backend/opkind-recheck.sh` carries the dist; and the ledger's group examples rotate
-    between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:730`), which churns
+    between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:831`), which churns
     `UI_PARITY.md` rows unrelated to any change.
 
 ### Measured checkpoints (2026-12-03, batch B: four lane merges and their conflict decisions)
