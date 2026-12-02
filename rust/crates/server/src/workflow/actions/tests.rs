@@ -765,7 +765,7 @@ fn the_email_recipients_and_files_keep_the_reference_shapes() {
     );
     assert_accepted(&base);
 
-    let mut missing_recipients = without_reference(&base, "recipients");
+    let missing_recipients = without_reference(&base, "recipients");
     assert_names(
         &missing_recipients,
         "settings.input.recipients: Invalid input: expected object, received undefined",
