@@ -982,19 +982,21 @@ def render_ledger(artifact, ledger):
         "Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator "
         "on both sides, so no side gains a phantom root or DTO field. This run dropped %d name(s) on the "
         "reference `/metadata` leg, %d on reference core, %d on port core and %d from the port's `/metadata` "
-        "source registries. Root fields after/ before the exclusion: reference `/metadata` %d/ %d, reference "
-        "core %d/ %d, port `/metadata` served %d, port core %d/ %d." % (
+        "source registries. Root fields counted before the exclusion: reference `/metadata` %d (after: %d), "
+        "reference core %d (after: %d), port core %d (after: %d); the port's `/metadata` ops come from its "
+        "source registries, %d before and %d after." % (
             sum((meta.get("referenceMetadata") or {}).values()),
             sum((meta.get("referenceCore") or {}).values()),
             sum((meta.get("portCore") or {}).values()),
             sum((meta.get("portMetadataSource") or {}).values()),
-            sum((totals.get("referenceRoots") or {}).values()),
             raw.get("referenceMetadataRootFields", 0),
-            sum((totals.get("referenceCoreRoots") or {}).values()),
+            sum((totals.get("referenceRoots") or {}).values()),
             raw.get("referenceCoreRootFields", 0),
-            totals.get("portMetadataOpsServed", 0),
+            sum((totals.get("referenceCoreRoots") or {}).values()),
+            raw.get("portCoreRootFields", 0),
             sum((totals.get("portCoreRoots") or {}).values()),
-            raw.get("portCoreRootFields", 0)),
+            raw.get("portMetadataOps", 0),
+            totals.get("portMetadataOpsServed", 0)),
     ]
     battery = cov.get("errorBattery") or {}
     guard = battery.get("writeGuard") or {}
@@ -1082,21 +1084,35 @@ def render_ledger(artifact, ledger):
         "resolves a member type." % len(union_rows),
     ]
     order_rows = [r for r in rows if r["kind"] == "arg-order"]
-    named = sorted(r["case"].split("/")[0] for r in order_rows)
     if order_rows:
-        lines.append(
-            "- **argument declaration order** (%d rows): %s%s declare the reference's argument set in a "
-            "different order, so the set comparison used to pass them. Each row names the index where the "
-            "two lists first diverge; the divergence is open work, not a measurement artifact."
-            % (len(order_rows), ", ".join("`%s`" % name for name in named[:12]),
-               " (+%d more)" % (len(named) - 12) if len(named) > 12 else ""))
+        for plane, label in (("metadata/", "`/metadata` "), ("core/", "core `/graphql` ")):
+            plane_rows = sorted(
+                (r for r in order_rows if r["surface"].startswith(plane)),
+                key=lambda r: r["case"],
+            )
+            if not plane_rows:
+                continue
+            named = [r["case"].split("/")[0] for r in plane_rows]
+            lines.append(
+                "- **%sargument declaration order** (%d rows): %s%s declare the reference's argument set "
+                "in a different order, so the set comparison used to pass them. Each row names the index "
+                "where the two lists first diverge, and the divergence is open work in the port's own "
+                "declaration, not a measurement artifact."
+                % (label, len(plane_rows), ", ".join("`%s`" % name for name in named[:10]),
+                   " (+%d more)" % (len(named) - 10) if len(named) > 10 else ""))
     typename_rows = [r for r in rows if r["case"].startswith("typename-alongside-root-field")]
     if typename_rows:
+        tn_meta = [r for r in typename_rows if r["surface"] == "metadata/error"]
+        tn_core = [r for r in typename_rows if r["surface"] == "core/error"]
+        tn_answer = next((str(r["port"])[:80] for r in tn_meta if r["kind"] == "error-message"), "")
         lines.append(
-            "- **`__typename` counted as a root field** (%d rows): on `query { __typename objects(…) { … } }` "
-            "the reference excludes the meta field from its root-field count and validates the document, the "
-            "port rejects it as having more than one root field "
-            "(`rust/crates/server/src/metadata/api/graphql.rs:196`)." % len(typename_rows))
+            "- **`__typename` counted as a root field** (%d rows): on `/metadata` the reference validates "
+            "`query{ __typename objects(paging:{first:1}){…} }` and answers data while the port answers %s "
+            "— `rust/crates/server/src/metadata/api/graphql.rs:196` counts the meta field as a root field, "
+            "where graphql-js excludes it from the count (%d rows). On core `/graphql` both sides reject the "
+            "same document with the same message, so only the envelope differs (%d rows: %s)." % (
+                len(typename_rows), "`%s`" % tn_answer if tn_answer else "an error", len(tn_meta),
+                len(tn_core), ", ".join("`%s`" % r["case"].rsplit("/", 1)[1] for r in tn_core) or "-"))
     lines.append("")
     return "\n".join(lines) + "\n"
 
