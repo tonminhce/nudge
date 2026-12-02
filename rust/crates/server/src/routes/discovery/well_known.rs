@@ -18,6 +18,8 @@ use crate::state::AppState;
 const API_DOCS_URL: &str = "https://docs.twenty.com/developers/extend/api";
 const MCP_DOCS_URL: &str = "https://docs.twenty.com/user-guide/ai/capabilities/mcp";
 const FALLBACK_CLI_CLIENT_ID: &str = "00000000-0000-0000-0000-000000000000";
+const OAUTH_PROTECTED_RESOURCE_PATHS_ROOT: &str = "";
+const OAUTH_PROTECTED_RESOURCE_PATHS_MCP: &str = "/mcp";
 
 fn cli_client_id() -> String {
     env_optional("OAUTH_CLI_CLIENT_ID").unwrap_or_else(|| FALLBACK_CLI_CLIENT_ID.to_string())
@@ -146,7 +148,7 @@ pub(crate) async fn protected_resource(
         StatusCode::OK,
         &protected_resource_document(
             &base,
-            &format!("{base}/.well-known/oauth-protected-resource"),
+            &format!("{base}{OAUTH_PROTECTED_RESOURCE_PATHS_ROOT}"),
         ),
     )
 }
@@ -158,7 +160,10 @@ pub(crate) async fn protected_resource_mcp(
     let base = request_origin(&headers, &state.config.server_url);
     json_response(
         StatusCode::OK,
-        &protected_resource_document(&base, &format!("{base}/mcp")),
+        &protected_resource_document(
+            &base,
+            &format!("{base}{OAUTH_PROTECTED_RESOURCE_PATHS_MCP}"),
+        ),
     )
 }
 
@@ -220,15 +225,17 @@ mod tests {
 
     #[test]
     fn protected_resource_root_and_mcp_variant_differ_only_by_resource() {
+        assert_eq!(OAUTH_PROTECTED_RESOURCE_PATHS_ROOT, "");
+        assert_eq!(OAUTH_PROTECTED_RESOURCE_PATHS_MCP, "/mcp");
         let root = protected_resource_document(
             HOST,
-            &format!("{HOST}/.well-known/oauth-protected-resource"),
+            &format!("{HOST}{OAUTH_PROTECTED_RESOURCE_PATHS_ROOT}"),
         );
-        let mcp = protected_resource_document(HOST, &format!("{HOST}/mcp"));
-        assert_eq!(
-            root["resource"],
-            format!("{HOST}/.well-known/oauth-protected-resource")
+        let mcp = protected_resource_document(
+            HOST,
+            &format!("{HOST}{OAUTH_PROTECTED_RESOURCE_PATHS_MCP}"),
         );
+        assert_eq!(root["resource"], HOST);
         assert_eq!(mcp["resource"], format!("{HOST}/mcp"));
         assert_eq!(root["authorization_servers"][0], HOST);
         assert_eq!(root["bearer_methods_supported"][0], "header");

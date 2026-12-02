@@ -175,47 +175,49 @@ pub(crate) fn client_config_document(state: &AppState) -> Value {
         ),
     ]);
 
-    let onboarding = is_billing_enabled.then(|| {
-        let without_card = env_number::<i64>(
-            "BILLING_FREE_WORKFLOW_CREDITS_FOR_TRIAL_PERIOD_WITHOUT_CREDIT_CARD",
-            500_000,
-        );
-        let with_card = env_number::<i64>(
-            "BILLING_FREE_WORKFLOW_CREDITS_FOR_TRIAL_PERIOD_WITH_CREDIT_CARD",
-            2_500_000,
-        );
-        defined_object(vec![
-            (
-                "importContactsCreditsReward",
-                Some(display_credits(env_number(
-                    "ONBOARDING_IMPORT_CONTACTS_CREDITS_REWARD",
-                    1_000_000,
-                ))),
-            ),
-            (
-                "inviteTeamCreditsRewardPerUser",
-                Some(display_credits(env_number(
-                    "ONBOARDING_INVITE_TEAM_CREDITS_REWARD_PER_USER",
-                    500_000,
-                ))),
-            ),
-            (
-                "createProfileCreditsReward",
-                Some(display_credits(without_card)),
-            ),
-            (
-                "upgradeCreditsReward",
-                Some(display_credits((with_card - without_card).max(0))),
-            ),
-            (
-                "inviteTeamMaxInvites",
-                Some(json!(env_number::<i64>(
-                    "ONBOARDING_INVITE_TEAM_MAX_INVITES",
-                    5,
-                ))),
-            ),
-        ])
-    });
+    let onboarding = is_billing_enabled
+        .then(|| {
+            let without_card = env_number::<i64>(
+                "BILLING_FREE_WORKFLOW_CREDITS_FOR_TRIAL_PERIOD_WITHOUT_CREDIT_CARD",
+                500_000,
+            );
+            let with_card = env_number::<i64>(
+                "BILLING_FREE_WORKFLOW_CREDITS_FOR_TRIAL_PERIOD_WITH_CREDIT_CARD",
+                2_500_000,
+            );
+            defined_object(vec![
+                (
+                    "importContactsCreditsReward",
+                    Some(display_credits(env_number(
+                        "ONBOARDING_IMPORT_CONTACTS_CREDITS_REWARD",
+                        1_000_000,
+                    ))),
+                ),
+                (
+                    "inviteTeamCreditsRewardPerUser",
+                    Some(display_credits(env_number(
+                        "ONBOARDING_INVITE_TEAM_CREDITS_REWARD_PER_USER",
+                        500_000,
+                    ))),
+                ),
+                (
+                    "createProfileCreditsReward",
+                    Some(display_credits(without_card)),
+                ),
+                (
+                    "upgradeCreditsReward",
+                    Some(display_credits((with_card - without_card).max(0))),
+                ),
+                (
+                    "inviteTeamMaxInvites",
+                    Some(json!(env_number::<i64>(
+                        "ONBOARDING_INVITE_TEAM_MAX_INVITES",
+                        5,
+                    ))),
+                ),
+            ])
+        })
+        .unwrap_or(Value::Null);
 
     let can_manage_feature_flags = matches!(state.config.node_env, NodeEnv::Development)
         || is_billing_enabled
@@ -271,7 +273,7 @@ pub(crate) fn client_config_document(state: &AppState) -> Value {
                 ),
             })),
         ),
-        ("onboarding", onboarding),
+        ("onboarding", Some(onboarding)),
         (
             "isAttachmentPreviewEnabled",
             Some(json!(env_flag_or("IS_ATTACHMENT_PREVIEW_ENABLED", true))),
