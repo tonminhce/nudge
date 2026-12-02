@@ -91,7 +91,7 @@ fn metadata_collection_hash_key(workspace_id: Uuid, metadata_name: &str) -> Opti
     supported.then(|| format!("flat{}Maps:{workspace_id}:hash", capitalize(metadata_name)))
 }
 
-async fn rotate_updated_collection_hash(
+pub async fn rotate_updated_collection_hash(
     redis: &redis::Client,
     workspace_id: Uuid,
     metadata_name: &str,

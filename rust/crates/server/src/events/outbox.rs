@@ -1,4 +1,4 @@
-use std::sync::OnceLock;
+use std::sync::Mutex;
 
 use serde_json::json;
 use serde_json::Value;
@@ -386,10 +386,20 @@ pub async fn claim(
     limit: i64,
     lease_seconds: i32,
 ) -> Result<Vec<PendingEvent>, sqlx::Error> {
+    claim_with_grace(pool, limit, 0, lease_seconds).await
+}
+
+pub async fn claim_with_grace(
+    pool: &PgPool,
+    limit: i64,
+    grace_seconds: i32,
+    lease_seconds: i32,
+) -> Result<Vec<PendingEvent>, sqlx::Error> {
     let rows = sqlx::query_as::<_, PendingEventRow>(
         "WITH picked AS ( \
            SELECT id FROM core.\"databaseEvent\" \
            WHERE status = 'PENDING' AND \"availableAt\" <= now() \
+             AND \"createdAt\" <= now() - make_interval(secs => $3) \
            ORDER BY \"createdAt\" LIMIT $1 \
            FOR UPDATE SKIP LOCKED \
          ) \
@@ -404,6 +414,7 @@ pub async fn claim(
     )
     .bind(limit)
     .bind(lease_seconds)
+    .bind(grace_seconds)
     .fetch_all(pool)
     .await?;
     Ok(rows
@@ -626,15 +637,42 @@ async fn deliver_metadata(state: &crate::state::AppState, event: &PendingEvent) 
     )
     .await
     .unwrap_or_default();
+    let updated_collection_hash = match event.updated_collection_hash.as_deref() {
+        Some(hash) => Some(hash.to_string()),
+        None => match crate::metadata::api::events::rotate_updated_collection_hash(
+            &state.redis,
+            event.workspace_id,
+            metadata_name,
+        )
+        .await
+        {
+            Ok(hash) => hash,
+            Err(error) => {
+                tracing::warn!(
+                    workspace_id = %event.workspace_id,
+                    metadata_name,
+                    error = %error,
+                    "rotating the relayed metadata collection hash failed"
+                );
+                None
+            }
+        },
+    };
     let batch =
         crate::events::registry::MetadataEventBatch::new(event.workspace_id, metadata_name, events)
-            .with_updated_collection_hash(event.updated_collection_hash.as_deref());
+            .with_updated_collection_hash(updated_collection_hash.as_deref());
     state.event_streams.publish_metadata(&batch, &acl);
     true
 }
 
 pub async fn tick(state: &crate::state::AppState) -> Result<usize, sqlx::Error> {
-    let pending = claim(&state.core_pool, RELAY_BATCH_LIMIT, RELAY_LEASE_SECONDS).await?;
+    let pending = claim_with_grace(
+        &state.core_pool,
+        RELAY_BATCH_LIMIT,
+        RELAY_GRACE_SECONDS,
+        RELAY_LEASE_SECONDS,
+    )
+    .await?;
     let mut delivered = Vec::with_capacity(pending.len());
     for event in &pending {
         if deliver(state, event).await {
@@ -647,17 +685,23 @@ pub async fn tick(state: &crate::state::AppState) -> Result<usize, sqlx::Error> 
 
 struct RelayHandle {
     shutdown: watch::Sender<bool>,
-    finished: std::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
+    finished: tokio::task::JoinHandle<()>,
 }
 
-static RELAY: OnceLock<RelayHandle> = OnceLock::new();
+static RELAY: Mutex<Option<RelayHandle>> = Mutex::new(None);
 
 pub fn is_installed() -> bool {
-    RELAY.get().is_some()
+    RELAY.lock().is_ok_and(|guard| guard.is_some())
 }
 
 pub fn install_relay(state: crate::state::AppState) {
-    if tokio::runtime::Handle::try_current().is_err() || RELAY.get().is_some() {
+    if tokio::runtime::Handle::try_current().is_err() {
+        return;
+    }
+    let Ok(mut guard) = RELAY.lock() else {
+        return;
+    };
+    if guard.is_some() {
         return;
     }
     let (shutdown_tx, mut shutdown_rx) = watch::channel(false);
@@ -686,27 +730,21 @@ pub fn install_relay(state: crate::state::AppState) {
             }
         }
     });
-    let _ = RELAY.set(RelayHandle {
+    *guard = Some(RelayHandle {
         shutdown: shutdown_tx,
-        finished: std::sync::Mutex::new(Some(handle)),
+        finished: handle,
     });
 }
 
 pub const PURGE_EVERY_TICKS: u64 = 300;
 
 pub async fn shutdown_relay() {
-    let Some(handle) = RELAY.get() else {
+    let handle = RELAY.lock().ok().and_then(|mut guard| guard.take());
+    let Some(handle) = handle else {
         return;
     };
     let _ = handle.shutdown.send(true);
-    let joined = handle
-        .finished
-        .lock()
-        .ok()
-        .and_then(|mut guard| guard.take());
-    if let Some(joined) = joined {
-        let _ = tokio::time::timeout(std::time::Duration::from_secs(5), joined).await;
-    }
+    let _ = tokio::time::timeout(std::time::Duration::from_secs(5), handle.finished).await;
 }
 
 #[cfg(test)]
@@ -1233,5 +1271,365 @@ mod tests {
             .execute(&pool)
             .await
             .expect("cleaning the lane rows");
+    }
+
+    fn lane_auth(workspace_id: Uuid) -> crate::auth::middleware::AuthContext {
+        crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn company_reads(object_metadata_id: Uuid) -> crate::permissions::RoleRecordsPermissions {
+        let mut permissions = crate::permissions::RoleRecordsPermissions::default();
+        permissions.objects.insert(
+            object_metadata_id.to_string(),
+            crate::permissions::ObjectRecordsPermissions {
+                object_metadata_id: object_metadata_id.to_string(),
+                can_read_all_records: true,
+                ..Default::default()
+            },
+        );
+        permissions
+    }
+
+    async fn age_outbox_batch(pool: &sqlx::PgPool, batch_id: Uuid, seconds: i32) {
+        sqlx::query(
+            "UPDATE core.\"databaseEvent\" SET \"createdAt\" = now() - make_interval(secs => $2), \
+             \"availableAt\" = now() - make_interval(secs => $2) WHERE \"batchId\" = $1",
+        )
+        .bind(batch_id)
+        .bind(seconds)
+        .execute(pool)
+        .await
+        .expect("aging the outbox batch past the relay grace window");
+    }
+
+    async fn next_frame(
+        receiver: &mut tokio::sync::mpsc::UnboundedReceiver<Value>,
+        seconds: u64,
+    ) -> Value {
+        tokio::time::timeout(std::time::Duration::from_secs(seconds), receiver.recv())
+            .await
+            .expect("a frame reaches the subscriber")
+            .expect("the event stream stays open")
+    }
+
+    fn frame_record_action(frame: &Value) -> Option<&str> {
+        frame["objectRecordEventsWithQueryIds"][0]["objectRecordEvent"]["action"].as_str()
+    }
+
+    async fn subscribe_company_stream(
+        state: &crate::state::AppState,
+        workspace_id: Uuid,
+        object_metadata_id: Uuid,
+    ) -> (String, tokio::sync::mpsc::UnboundedReceiver<Value>) {
+        let auth = lane_auth(workspace_id);
+        let event_stream_id = format!("relay-{}", Uuid::new_v4().simple());
+        let receiver = state
+            .event_streams
+            .open(workspace_id, event_stream_id.clone(), &auth)
+            .expect("opening the relay lane event stream");
+        let signature = crate::events::record::RecordOperationSignature::parse(json!({
+            "objectNameSingular": "company",
+            "variables": {},
+            "fields": { "id": true, "name": true },
+        }))
+        .expect("company record operation signature");
+        assert!(
+            state.event_streams.add_query(
+                workspace_id,
+                &event_stream_id,
+                &auth,
+                String::from("relay-query"),
+                signature,
+                crate::events::record::RecordEventMask::from_records_permissions(&company_reads(
+                    object_metadata_id
+                )),
+            ),
+            "the relay lane subscriber registers a readable company query"
+        );
+        (event_stream_id, receiver)
+    }
+
+    #[tokio::test]
+    async fn the_installed_relay_delivers_a_pending_batch_once_and_survives_a_restart() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())
+        else {
+            eprintln!("skipping the relay loop test: NUDGE_TEST_DATABASE_URL is unset");
+            return;
+        };
+        let Some(seeded) = crate::query::runner::test_support::seeded_workspace(&url).await else {
+            eprintln!("skipping the relay loop test: the lane workspace did not seed");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let state = seeded.state.clone();
+        let schema = crate::query::runner::test_support::runner_schema(&seeded).await;
+        let object_metadata_id = schema
+            .object("company")
+            .expect("company object metadata")
+            .object
+            .id;
+        let (_event_stream_id, mut receiver) =
+            subscribe_company_stream(&state, seeded.workspace_id, object_metadata_id).await;
+
+        assert!(
+            !is_installed(),
+            "the relay only runs once a boot path installs it"
+        );
+        install_relay(state.clone());
+        assert!(
+            is_installed(),
+            "install_relay leaves a running relay behind"
+        );
+
+        let record_id = Uuid::new_v4().to_string();
+        let batch = lane_batch(seeded.workspace_id, object_metadata_id, &record_id);
+        let mut connection = state.core_pool.acquire().await.expect("lane connection");
+        insert(&mut connection, &batch)
+            .await
+            .expect("inserting the committed create batch");
+        drop(connection);
+        age_outbox_batch(&state.core_pool, batch.batch_id, RELAY_GRACE_SECONDS + 5).await;
+
+        let created = next_frame(&mut receiver, 30).await;
+        assert_eq!(frame_record_action(&created), Some(CREATED));
+        assert_eq!(
+            created["objectRecordEventsWithQueryIds"][0]["objectRecordEvent"]["recordId"],
+            record_id.as_str()
+        );
+
+        let repeated = tokio::time::timeout(
+            std::time::Duration::from_millis(RELAY_TICK_MS * 3),
+            receiver.recv(),
+        )
+        .await;
+        assert!(
+            repeated.is_err(),
+            "the dispatched batch reaches the subscriber once and its upserted row stays \
+             off the subscription plane, matching upstream handleUpsert in \
+             entity-events-to-db.listener.ts:83-93 which only enqueues agent triggers, got {repeated:?}"
+        );
+        assert_eq!(
+            count_pending(&state.core_pool, Some(seeded.workspace_id))
+                .await
+                .expect("counting the relayed workspace rows"),
+            0,
+            "the relay dispatches the whole batch, including the upserted row"
+        );
+
+        shutdown_relay().await;
+        assert!(
+            !is_installed(),
+            "shutdown_relay takes the handle out of the global slot"
+        );
+
+        let restart_record_id = Uuid::new_v4().to_string();
+        let restart = lane_batch(seeded.workspace_id, object_metadata_id, &restart_record_id);
+        let mut connection = state.core_pool.acquire().await.expect("lane connection");
+        insert(&mut connection, &restart)
+            .await
+            .expect("inserting the batch that outlives the relay");
+        drop(connection);
+        age_outbox_batch(&state.core_pool, restart.batch_id, RELAY_GRACE_SECONDS + 5).await;
+        assert_eq!(
+            count_pending(&state.core_pool, Some(seeded.workspace_id))
+                .await
+                .expect("counting the pending batch"),
+            2,
+            "a batch committed while the relay is down stays pending"
+        );
+
+        install_relay(state.clone());
+        let restarted = next_frame(&mut receiver, 30).await;
+        assert_eq!(
+            restarted["objectRecordEventsWithQueryIds"][0]["objectRecordEvent"]["recordId"],
+            restart_record_id.as_str(),
+            "the restarted relay reads the pending batch back"
+        );
+        assert_eq!(frame_record_action(&restarted), Some(CREATED));
+        let after_restart = tokio::time::timeout(
+            std::time::Duration::from_millis(RELAY_TICK_MS * 3),
+            receiver.recv(),
+        )
+        .await;
+        assert!(
+            after_restart.is_err(),
+            "the restarted relay delivers the recovered batch once, got {after_restart:?}"
+        );
+        assert_eq!(
+            count_pending(&state.core_pool, Some(seeded.workspace_id))
+                .await
+                .expect("counting the drained rows"),
+            0,
+            "the restarted relay dispatches what it delivered"
+        );
+
+        shutdown_relay().await;
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(seeded.workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the relay lane rows");
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_relayed_metadata_batch_carries_a_rotated_collection_hash() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())
+        else {
+            eprintln!("skipping the relay metadata test: NUDGE_TEST_DATABASE_URL is unset");
+            return;
+        };
+        let Some(redis_url) = crate::test_support::test_redis_url() else {
+            eprintln!("skipping the relay metadata test: TEST_REDIS_URL is unset");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        crate::workspace_migrations::ddl::test_support::migrate_core(&url)
+            .await
+            .expect("applying the core migrations");
+        let mut config = crate::query::runner::test_support::test_config(url.clone());
+        config.redis_url = redis_url;
+        let state = crate::state::AppState::connect(&config)
+            .await
+            .expect("connecting the relay metadata lane");
+        let workspace_id = Uuid::new_v4();
+        let auth = lane_auth(workspace_id);
+        let event_stream_id = format!("relay-meta-{}", Uuid::new_v4().simple());
+        let mut receiver = state
+            .event_streams
+            .open(workspace_id, event_stream_id.clone(), &auth)
+            .expect("opening the metadata relay lane event stream");
+
+        let record_id = Uuid::new_v4().to_string();
+        let batch = OutboxBatch::new(
+            workspace_id,
+            None,
+            vec![OutboxEventBatch::metadata(
+                "view",
+                MetadataEventType::Created,
+                vec![json!({
+                    "recordId": record_id,
+                    "properties": {
+                        "after": {
+                            "id": record_id,
+                            "name": "Relay view",
+                            "visibility": "WORKSPACE",
+                        },
+                    },
+                })],
+                None,
+            )],
+        );
+        let mut connection = state.core_pool.acquire().await.expect("lane connection");
+        insert(&mut connection, &batch)
+            .await
+            .expect("inserting the relayed metadata batch");
+        drop(connection);
+        assert_eq!(
+            batch.batches[0].updated_collection_hash, None,
+            "the merge-shaped metadata row lands without a collection hash"
+        );
+        age_outbox_batch(&state.core_pool, batch.batch_id, RELAY_GRACE_SECONDS + 5).await;
+
+        let delivered = tick(&state).await.expect("the relay tick drains the batch");
+        assert!(
+            delivered >= 1,
+            "the tick claims the aged metadata batch, got {delivered}"
+        );
+        let frame = next_frame(&mut receiver, 5).await;
+        let metadata_events = frame["metadataEvents"]
+            .as_array()
+            .expect("metadata events on the relayed frame");
+        assert_eq!(metadata_events.len(), 1, "the relayed view lands once");
+        let hash = metadata_events[0]["updatedCollectionHash"]
+            .as_str()
+            .expect("the relayed metadata frame carries a collection hash")
+            .to_string();
+        assert_eq!(
+            metadata_events[0]["type"].as_str(),
+            Some(MetadataEventType::Created.as_str())
+        );
+        let mut redis = state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("the relay lane redis");
+        let stored: String = redis::cmd("GET")
+            .arg(format!("flatViewMaps:{workspace_id}:hash"))
+            .query_async(&mut redis)
+            .await
+            .expect("the rotated token is readable from redis");
+        assert_eq!(
+            stored, hash,
+            "the frame token is the token the collection key now holds"
+        );
+        assert_eq!(
+            count_pending(&state.core_pool, Some(workspace_id))
+                .await
+                .expect("counting the relayed metadata rows"),
+            0
+        );
+
+        let second = OutboxBatch::new(
+            workspace_id,
+            None,
+            vec![OutboxEventBatch::metadata(
+                "view",
+                MetadataEventType::Updated,
+                vec![json!({
+                    "recordId": record_id,
+                    "properties": {
+                        "after": {
+                            "id": record_id,
+                            "name": "Renamed relay view",
+                            "visibility": "WORKSPACE",
+                        },
+                    },
+                })],
+                None,
+            )],
+        );
+        let mut connection = state.core_pool.acquire().await.expect("lane connection");
+        insert(&mut connection, &second)
+            .await
+            .expect("inserting the second metadata batch");
+        drop(connection);
+        age_outbox_batch(&state.core_pool, second.batch_id, RELAY_GRACE_SECONDS + 5).await;
+        tick(&state).await.expect("the second relay tick");
+        let second_frame = next_frame(&mut receiver, 5).await;
+        let second_hash = second_frame["metadataEvents"][0]["updatedCollectionHash"]
+            .as_str()
+            .expect("the second relayed frame carries a collection hash");
+        assert_ne!(
+            second_hash,
+            hash.as_str(),
+            "each relayed metadata batch rotates the collection token"
+        );
+
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the relay metadata rows");
     }
 }

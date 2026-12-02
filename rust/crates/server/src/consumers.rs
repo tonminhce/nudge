@@ -27,6 +27,8 @@ pub fn register_producers(state: &AppState, email_config: &EmailSendConfig) {
     );
 
     crate::workflow::install_workflow_trigger_dispatcher(state.clone(), false);
+
+    crate::events::outbox::install_relay(state.clone());
 }
 
 pub async fn start(state: &AppState, email_config: &EmailSendConfig) -> RunningConsumers {
@@ -101,4 +103,6 @@ pub async fn shutdown(running: RunningConsumers) {
     if crate::email::worker::shutdown().await {
         tracing::info!("the email delivery worker drained");
     }
+
+    crate::events::outbox::shutdown_relay().await;
 }
