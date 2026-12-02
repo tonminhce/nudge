@@ -1,4 +1,5 @@
 use front_core::client::BrowserGraphQLClient;
+use front_core::client::ClientError;
 use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
@@ -36,6 +37,8 @@ use std::collections::HashSet;
 use crate::app::server_url;
 use crate::app::spawn_scoped;
 use crate::app::AuthState;
+use crate::dashboard_widget_body::FrontComponentWidgetBody;
+use crate::dashboard_widget_body::RecordTableWidgetBody;
 use crate::head::PageTitle;
 #[cfg(target_arch = "wasm32")]
 use crate::record_empty_state::bind_dom_listener;
@@ -108,6 +111,8 @@ const VIEW_CALENDAR_WIDGET: &str = "CALENDAR_WIDGET";
 const FRONT_COMPONENTS_QUERY: &str = "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }";
 const CREATE_VIEW_MUTATION: &str =
     "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }";
+const DESTROY_VIEW_MUTATION: &str =
+    "mutation DestroyView($input: DestroyViewInput!) { destroyView(input: $input) { id } }";
 const GET_VIEW_FIELDS_QUERY: &str = "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }";
 const CREATE_VIEW_FIELDS_MUTATION: &str = "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }";
 const FRONT_COMPONENT_TILE_ICON: &str = "apps";
@@ -1087,6 +1092,44 @@ pub fn pending_view_creations(
     views
 }
 
+pub fn pending_view_destroys(draft: &[DashboardTab], persisted: &[DashboardTab]) -> Vec<String> {
+    let mut destroys = Vec::new();
+    let mut push = |view_id: &str| {
+        if !view_id.is_empty() && !destroys.iter().any(|existing| existing == view_id) {
+            destroys.push(view_id.to_string());
+        }
+    };
+    for widget in draft.iter().flat_map(|tab| tab.widgets.iter()) {
+        let Some(view_id) = widget_view_id(widget) else {
+            continue;
+        };
+        let persisted_view_id = persisted
+            .iter()
+            .flat_map(|tab| tab.widgets.iter())
+            .find(|other| other.id == widget.id)
+            .and_then(widget_view_id);
+        if let Some(persisted_view_id) = persisted_view_id {
+            if persisted_view_id != view_id {
+                push(persisted_view_id);
+            }
+        }
+    }
+    let draft_widget_ids: HashSet<&str> = draft
+        .iter()
+        .flat_map(|tab| tab.widgets.iter())
+        .map(|widget| widget.id.as_str())
+        .collect();
+    for widget in persisted.iter().flat_map(|tab| tab.widgets.iter()) {
+        if draft_widget_ids.contains(widget.id.as_str()) {
+            continue;
+        }
+        if let Some(view_id) = widget_view_id(widget) {
+            push(view_id);
+        }
+    }
+    destroys
+}
+
 pub fn front_components_in_picker(data: &Value) -> Vec<(String, String)> {
     data.get("frontComponents")
         .and_then(Value::as_array)
@@ -1966,6 +2009,7 @@ impl DashboardEditState {
             &draft,
         );
         let pending_views = pending_view_creations(&draft, &self.persisted.get_untracked());
+        let orphan_views = pending_view_destroys(&draft, &self.persisted.get_untracked());
         self.picker_open.set(false);
         self.dragged_area.set(None);
         self.selected_cell.set(None);
@@ -1974,6 +2018,12 @@ impl DashboardEditState {
         let state = self;
         let dispatch = async move {
             let mut outcome = Ok(());
+            for view_id in &orphan_views {
+                if let Err(error) = run_destroy_view(&token, view_id).await {
+                    outcome = Err(error);
+                    break;
+                }
+            }
             for view_draft in &pending_views {
                 if let Err(error) = run_create_view(&token, view_draft).await {
                     outcome = Err(error);
@@ -2102,6 +2152,39 @@ pub async fn run_front_components_query(token: &str) -> Result<Value, String> {
         )
         .await
         .map_err(|_| SAVE_ERROR_LABEL.to_string())
+}
+
+fn is_missing_view_error(error: &ClientError) -> bool {
+    match error {
+        ClientError::GraphQl(errors) => errors.iter().any(|error| {
+            error
+                .extensions
+                .as_ref()
+                .and_then(|extensions| extensions.get("code"))
+                .and_then(Value::as_str)
+                == Some("NOT_FOUND")
+        }),
+        _ => false,
+    }
+}
+
+async fn run_destroy_view(token: &str, view_id: &str) -> Result<(), String> {
+    let client = BrowserGraphQLClient::new();
+    match client
+        .execute_data(
+            &server_url(),
+            DESTROY_VIEW_MUTATION,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("DestroyView")
+                .variables(json!({ "input": { "id": view_id } }))
+                .bearer_token(token.to_string()),
+        )
+        .await
+    {
+        Ok(_) => Ok(()),
+        Err(error) if is_missing_view_error(&error) => Ok(()),
+        Err(error) => Err(error.to_string()),
+    }
 }
 
 async fn run_create_view(token: &str, draft: &ViewDraft) -> Result<(), String> {
@@ -3743,8 +3826,36 @@ fn widget_content(widget: &DashboardWidget) -> AnyView {
         RICH_TEXT_TYPE => rich_text_content(widget),
         GRAPH_TYPE => graph_content(widget),
         IFRAME_TYPE => iframe_content(widget),
+        RECORD_TABLE_TYPE => record_table_content(widget),
+        FRONT_COMPONENT_TYPE => front_component_content(widget),
         _ => view! { <span /> }.into_any(),
     }
+}
+
+fn record_table_content(widget: &DashboardWidget) -> AnyView {
+    let Some(view_id) = widget_view_id(widget) else {
+        return view! { <span /> }.into_any();
+    };
+    if widget.object_metadata_id.is_empty() {
+        return view! { <span /> }.into_any();
+    }
+    view! {
+        <RecordTableWidgetBody
+            object_metadata_id=widget.object_metadata_id.clone()
+            view_id=view_id.to_string()
+        />
+    }
+    .into_any()
+}
+
+fn front_component_content(widget: &DashboardWidget) -> AnyView {
+    let component_id = widget.configuration["frontComponentId"]
+        .as_str()
+        .unwrap_or_default();
+    if component_id.is_empty() {
+        return view! { <span /> }.into_any();
+    }
+    view! { <FrontComponentWidgetBody name=widget.title.clone() /> }.into_any()
 }
 
 fn rich_text_content(widget: &DashboardWidget) -> AnyView {
@@ -6159,5 +6270,81 @@ mod tests {
         assert_eq!(pending.len(), 1);
         assert_eq!(pending[0].input["id"], "view-1");
         assert_eq!(pending[0].fields.len(), 1);
+    }
+
+    #[test]
+    fn the_view_of_a_removed_widget_is_destroyed() {
+        let mut removed = widget(
+            "widget-1",
+            "People",
+            WidgetGeometry {
+                column: 0,
+                column_span: 6,
+                row: 0,
+                row_span: 6,
+            },
+        );
+        removed.widget_type = RECORD_TABLE_TYPE.to_string();
+        removed.configuration = json!({ "viewId": "view-1" });
+        let persisted = vec![tab("tab-1", "One", vec![removed.clone()])];
+        let draft = vec![tab("tab-1", "One", vec![])];
+        assert_eq!(pending_view_destroys(&draft, &persisted), vec!["view-1"]);
+    }
+
+    #[test]
+    fn the_previous_view_is_destroyed_when_the_widget_points_at_another_one() {
+        let mut changed = widget(
+            "widget-1",
+            "People",
+            WidgetGeometry {
+                column: 0,
+                column_span: 6,
+                row: 0,
+                row_span: 6,
+            },
+        );
+        changed.widget_type = RECORD_TABLE_TYPE.to_string();
+        changed.configuration = json!({ "viewId": "view-old" });
+        let persisted = vec![tab("tab-1", "One", vec![changed.clone()])];
+        changed.configuration = json!({ "viewId": "view-new" });
+        let draft = vec![tab("tab-1", "One", vec![changed])];
+        assert_eq!(pending_view_destroys(&draft, &persisted), vec!["view-old"]);
+    }
+
+    #[test]
+    fn an_unchanged_widget_keeps_its_view() {
+        let mut kept = widget(
+            "widget-1",
+            "People",
+            WidgetGeometry {
+                column: 0,
+                column_span: 6,
+                row: 0,
+                row_span: 6,
+            },
+        );
+        kept.widget_type = RECORD_TABLE_TYPE.to_string();
+        kept.configuration = json!({ "viewId": "view-1" });
+        let persisted = vec![tab("tab-1", "One", vec![kept.clone()])];
+        let draft = vec![tab("tab-1", "One", vec![kept])];
+        assert!(pending_view_destroys(&draft, &persisted).is_empty());
+    }
+
+    #[test]
+    fn a_widget_that_is_not_view_backed_never_destroys_a_view() {
+        let mut chart = widget(
+            "widget-1",
+            "Revenue",
+            WidgetGeometry {
+                column: 0,
+                column_span: 6,
+                row: 0,
+                row_span: 6,
+            },
+        );
+        chart.configuration = json!({ "configurationType": "BAR_CHART", "viewId": "view-1" });
+        let persisted = vec![tab("tab-1", "One", vec![chart])];
+        let draft = vec![tab("tab-1", "One", vec![])];
+        assert!(pending_view_destroys(&draft, &persisted).is_empty());
     }
 }

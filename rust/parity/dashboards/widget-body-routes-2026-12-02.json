@@ -1,0 +1,20 @@
+[
+  {
+    "name": "record-table-rows",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "settle": 7000,
+    "stepsFile": "parity/dashboards/widget-body-steps-rows-2026-12-02.json"
+  },
+  {
+    "name": "front-component-body",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "settle": 7000,
+    "stepsFile": "parity/dashboards/widget-body-steps-front-component-2026-12-02.json"
+  },
+  {
+    "name": "view-destroy",
+    "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000041",
+    "settle": 7000,
+    "stepsFile": "parity/dashboards/widget-body-steps-view-destroy-2026-12-02.json"
+  }
+]
