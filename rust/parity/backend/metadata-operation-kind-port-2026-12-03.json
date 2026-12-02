@@ -1,0 +1,539 @@
+{
+ "plane": "metadata",
+ "reference": "http://127.0.0.1:3011/metadata",
+ "referenceHost": "127.0.0.1:3011",
+ "readOnly": true,
+ "probes": {
+  "mutation-root-inside-query": {
+   "request": "query { createOneObject { id } }",
+   "note": "the port answers this; the reference declares createOneObject under Mutation only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "query-root-inside-mutation": {
+   "request": "mutation { getView { id } }",
+   "note": "the port answers this; the reference declares getView under Query only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "subscription-root-inside-query": {
+   "request": "query { onEventSubscription { eventStreamId } }",
+   "note": "the port answers this; the reference declares onEventSubscription under Subscription only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onEventSubscription\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "subscription-root-inside-mutation": {
+   "request": "mutation { exportRecords { id } }",
+   "note": "the port answers this; the reference declares exportRecords under Subscription only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"exportRecords\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "query-root-inside-subscription": {
+   "request": "subscription { getView { id } }",
+   "note": "the reference declares getView under Query only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "mutation-root-inside-subscription": {
+   "request": "subscription { createOneObject { id } }",
+   "note": "the reference declares createOneObject under Mutation only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-query-root-under-query": {
+   "request": "query { getView { id } }",
+   "note": "right kind, read-only root",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"getView\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-mutation-root-under-mutation": {
+   "request": "mutation { createOneObject { id } }",
+   "note": "right kind; the required data argument is omitted so validation rejects it before any write",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided.",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-subscription-root-under-subscription": {
+   "request": "subscription { onEventSubscription { eventStreamId } }",
+   "note": "right kind, no eventStreamId argument so it stops before the stream opens",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"onEventSubscription\" argument \"eventStreamId\" of type \"String!\" is required, but it was not provided.",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-event-logs-live": {
+   "request": "subscription { eventLogsLive { __typename } }",
+   "note": "the reference declares this subscription root, the port registers it as a stub only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"eventLogsLive\" argument \"table\" of type \"EventLogTable!\" is required, but it was not provided.",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-logic-function-logs": {
+   "request": "subscription { logicFunctionLogs { __typename } }",
+   "note": "same class as eventLogsLive",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"logicFunctionLogs\" argument \"input\" of type \"LogicFunctionLogsInput!\" is required, but it was not provided.",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-on-agent-chat-event": {
+   "request": "subscription { onAgentChatEvent { __typename } }",
+   "note": "same class as eventLogsLive",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot subscribe to field \"onAgentChatEvent\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "control-subscription-name-as-query-typename": {
+   "request": "query { __typename }",
+   "note": "baseline: a root that exists under every kind answers normally",
+   "httpStatus": 200,
+   "response": {
+    "data": {
+     "__typename": "Query"
+    }
+   }
+  },
+  "unknown-name-under-query": {
+   "request": "query { definitlyNotARootField { id } }",
+   "note": "baseline wording for a name the reference never declares",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"definitlyNotARootField\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "event-logs-live-inside-query": {
+   "request": "query { eventLogsLive { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "event-logs-live-inside-mutation": {
+   "request": "mutation { eventLogsLive { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "logic-function-logs-inside-query": {
+   "request": "query { logicFunctionLogs { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"logicFunctionLogs\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "logic-function-logs-inside-mutation": {
+   "request": "mutation { logicFunctionLogs { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"logicFunctionLogs\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-agent-chat-event-inside-query": {
+   "request": "query { onAgentChatEvent { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onAgentChatEvent\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-agent-chat-event-inside-mutation": {
+   "request": "mutation { onAgentChatEvent { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onAgentChatEvent\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "export-records-inside-query": {
+   "request": "query { exportRecords { id } }",
+   "note": "exportRecords is a Subscription root on the reference",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"exportRecords\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-event-subscription-inside-mutation": {
+   "request": "mutation { onEventSubscription { eventStreamId } }",
+   "note": "completes the wrong-kind pair for onEventSubscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onEventSubscription\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "object-root-inside-subscription": {
+   "request": "subscription { object { id } }",
+   "note": "a second Query root requested under Subscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"object\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "getPage-layout-inside-subscription": {
+   "request": "subscription { getPageLayout { id } }",
+   "note": "a page-layout Query root requested under Subscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getPageLayout\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-unknown-argument": {
+   "request": "mutation { getView(id: \"00000000-0000-0000-0000-000000000000\") { id } }",
+   "note": "two validation problems in one document: does the reference report only the placement or the placement plus the argument?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-missing-required-argument": {
+   "request": "query { createOneObject(input: {}) { id } }",
+   "note": "placement error alongside a required-argument error",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-unknown-field-in-selection": {
+   "request": "mutation { getView { definitlyNotAField } }",
+   "note": "placement error alongside an unknown sub-field error",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "unexpected-body-parameter": {
+   "request": "body {\"query\":\"query { __typename }\",\"note\":\"...\"}",
+   "note": "recorded incidentally: the reference validates the request body before the document",
+   "httpStatus": 200,
+   "response": {
+    "data": {
+     "__typename": "Query"
+    }
+   }
+  }
+ },
+ "note": "the port target answers no introspection on /metadata, so the kind table comes from the reference capture"
+}

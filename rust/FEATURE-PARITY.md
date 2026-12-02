@@ -103,12 +103,15 @@ a deliberate architectural deviation, not as parity.
 - Open clusters ranked by rows, each a single systematic fix (two of the three were independently
   re-proven with a live request on both sides; capture: `parity/backend/surface-claims-spotcheck-2026-12-02.json`,
   tool `rust/tools/spotcheck-surface-claims.py`):
-  - 65 `op-placement` — CONFIRMED live: `mutation { getView { id } }` answers
+  - 65 `op-placement` — CONFIRMED live on main: `mutation { getView { id } }` answers
     `Cannot query field "getView" on type "Mutation".` on the reference and
     `Field "getView" argument "id" of type "String!" is required, but it was not provided.` on the
-    port, i.e. the port validated the root as a Mutation field. `/metadata` must reject a root
-    selected under the wrong operation type; the kind belongs with the root registration in
-    `crates/server/src/metadata/api.rs` and `metadata/api/selection.rs`. Lane `feature/meta-op-kind`.
+    port, i.e. main validated the root as a Mutation field. The spotcheck capture predates the gate.
+    Lane `feature/meta-op-kind` records the root kind as registry data
+    (`crates/server/src/metadata/api/operation_kind.rs:3`) and gates the plane on it
+    (`crates/server/src/metadata/api.rs:240`); re-measured on that build the class holds 0 rows
+    (`parity/backend/api-surface-diff-2026-12-02-opkind.json`, `rows=393 apiDivergences=319
+    dataDerived=74 gaps=0`).
   - 73 of the 133 `dto-field-missing` — the core DTOs do not DECLARE the scalar foreign-key sibling
     of each many-to-one relation (`{ __type(name: "Person") { fields { name } } }`: reference 28
     fields including `companyId`, port 27 without it) even though the port's resolver already
@@ -166,16 +169,20 @@ a deliberate architectural deviation, not as parity.
   axum `.route()` strings under `crates/server/src` against `@Controller`/`@Get`/`@Post` decorators
   under the pinned `twenty-server` src, with `ApiPath` values, template literals and
   `{path: [...], version: …}` option objects resolved and `:param`/`*` handlers excluded. That gives
-  port 55, reference 62, 6 overlapping (`/auth/google`, `/auth/google/redirect`, `/auth/microsoft`,
+  port 52, reference 62, 6 overlapping (`/auth/google`, `/auth/google/redirect`, `/auth/microsoft`,
   `/auth/microsoft/redirect`, `/auth/oidc/callback`, `/healthz`), **56 reference-declared routes the
-  port does not register** and 49 port-declared routes upstream does not. The 56 group as
+  port does not register** and 46 port-declared routes upstream does not. The 56 group as
   `restAliases` 17 (`/rest/metadata/*`, `/rest/apiKeys`, `/rest/webhooks`, `/rest/sdk-client/metadata`,
   `/rest/ai/generate-text`), `webhooks` 9, `connectionProvider` 6, `providerApis` 5, `wellKnown` 5,
   `oauthAuthorizationServer` 4, `emailing` 3, `discovery` 3, `billing` 2, `openApi` 2. The port-only
-  direction is GET-probed against the read-only reference (no mutating verb is ever sent): 43 of the
-  49 answer 404 there, 4 answer the SPA shell, and `/graphql` answers 200 — it is mounted outside any
-  `@Controller`, so `api-surface-diff.py` now drops a `route-extra` row when the reference answers
-  non-404 and non-shell instead of trusting the decorator scan. The 43 real extras are the port's own
+  direction is GET-probed against the read-only reference (no mutating verb is ever sent): 40 of the
+  46 answer 404 there, 4 answer the SPA shell (`/` and the three templated `/auth/oidc/login/…`,
+  `/auth/saml/login/…`, `/auth/saml/metadata/…` paths, which cannot be probed literally), and 2 answer
+  something else — `/graphql` 200, mounted outside any `@Controller`, and the templated
+  `/file/{folder}/{id}` 403, which cannot be attributed to a route because the probe sends the braces
+  literally. `api-surface-diff.py` now
+  drops a `route-extra` row when the reference answers non-404 and non-shell instead of trusting the
+  decorator scan. The 40 real extras are the port's own
   REST auth surface (`/auth/sign-up`, `/auth/token`, `/auth/otp/*`, `/auth/workspace-invitations/*`):
   Twenty 2.61.0 has no REST auth routes at all — its 18 `/auth/*` routes are SSO redirects and auth is
   GraphQL on `/metadata` — so each row closes when the caller moves to the `/metadata` operation
@@ -190,6 +197,8 @@ a deliberate architectural deviation, not as parity.
   upstream controllers — is the row to work from, and `parity/backend/rest-routes-2026-12-02.json`
   carries the evidence. The census is kept as the reproducible declaration baseline; adopting the
   better collectors into `api-surface-diff.py` is an open task.
+    rows, 3 union rows, 1 introspection row. The 5 metadata `Subscription` roots counted here were
+    an artifact of the instrument probing two operation kinds; see the checkpoint below.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
@@ -429,6 +438,140 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   `parity/backend/api-surface-diff-2026-12-02.json` for the flagged rows and writes the artifact).
   Note `:3000` still runs the pre-batch binary, so the route table has to be re-measured after the
   batch build.
+### Measured checkpoints (2026-12-02 evening, /metadata operation-kind gate, 2026-12-03 fold)
+
+- `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3012
+  (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
+  `rows=310 apiDivergences=236 dataDerived=74 gaps=0`, artifacts
+  `parity/backend/api-surface-diff-2026-12-03-opkind.json` and the `UI_PARITY.md` generated ledger.
+  `op-placement` holds 0 rows, `metadata/Subscription` `op-missing` holds 0 rows, and the port
+  accepts 477/477 declared roots. Against the 393-row run below the fall comes from the merged
+  `feature/meta-args` argument contract: metadata arguments 515/569 → 569/569 (100.0%) and the error
+  battery from 8 differing cases to 4. `rest` is 44 rows (43 extra, 1 missing) once the probed
+  instance carries `NUDGE_FRONTEND_DIST`, `core` is unchanged at 225 DTO / 20 error / 20 operation rows.
+- First attempt at this number measured the wrong binary: `opkind-recheck.sh` started on 3010, which
+  the `feature/meta-args` instance already held, the branch build died on `binding 0.0.0.0:3010:
+  Address already in use`, the readiness probe passed because the foreign instance answered, and the
+  differ reported `op-placement 133` against a build without the gate. Both scripts now require the
+  port to be silent before starting and the recheck confirms its own process is alive
+  (`parity/backend/opkind-recheck.sh`, `parity/backend/opkind-port-capture.sh`).
+- Coverage from the same run: metadata plane 477/477 operations (100.0%), 569/569 arguments (100.0%),
+  DTO fields 3777/3777 and types 356/356 (100.0%); core plane unchanged at 520/534 operations,
+  1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
+- The 2026-12-02 run, kept because it is the one that closed the 65 rows:
+  `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3010
+  (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
+  `rows=393 apiDivergences=319 dataDerived=74 gaps=0`, 114 groups, artifacts
+  `parity/backend/api-surface-diff-2026-12-02-opkind.json` and `-opkind-ledger.md`. Against the
+  461-row run above the movement is: 65 `op-placement` rows → 0 (40 `metadata/Mutation`, 23
+  `metadata/Query`, 2 `metadata/Subscription`) and the 3 `metadata/Subscription` `op-missing` rows
+  → 0. No other class moved: `rest` is still 44 rows (43 extra, 1 missing), `core` still 225 DTO /
+  20 error / 20 operation rows, the error battery still answers 8 of 40 cases differently.
+- Coverage from that 2026-12-02 run: metadata plane 477/477 operations (100.0%, was 472/477), 515/569
+  arguments (90.5%, was 506/560), DTO fields 3777/3777 and types 356/356 (100.0%); core plane
+  unchanged at 520/534 operations, 1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
+- The reference contract, captured read-only into
+  `parity/backend/metadata-operation-kind-2026-12-02.json` (15 probes with the request text and the
+  verbatim response, plus the introspected kind table): HTTP 200, one error
+  `Cannot query field "<name>" on type "<Query|Mutation|Subscription>".`,
+  `extensions.code = GRAPHQL_VALIDATION_FAILED`, error keys in the order `message`, `locations`,
+  `extensions`, `locations[0]` on the root field offset, and no `userFriendlyMessage`/`subCode`.
+  The reference declares 477 root names — Query 163, Mutation 309, Subscription 5 — and
+  `namesDeclaredUnderSeveralKinds` is empty, so root → kind is a function, not a preference.
+- The placement error is the only error the reference reports when the same document is also wrong
+  another way: with an unknown argument, a missing required argument, or an unknown sub-field next to
+  the misplaced root it still answers one error, the placement one (probes
+  `misplaced-root-plus-unknown-argument`, `-missing-required-argument`,
+  `-unknown-field-in-selection`). That is why the gate sits before `selection::validate`
+  (`crates/server/src/metadata/api.rs:240` and `:248`).
+- The classification is registry data rather than a verb heuristic:
+  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (133 port-implemented
+  roots — 48 Query, 80 Mutation, 5 Subscription) and the generated `service::STUB_ROOTS`
+  (`crates/server/src/metadata/api/service.rs:9878`) supplies the rest, 477 names in total;
+  `root_kind` and `serves_root` are `operation_kind.rs:157` and `:169`. The names a verb guess gets
+  wrong are in the table on purpose: `validationRules` Query vs `createValidationRule` Mutation,
+  `getViewField` Query vs `deleteViewField` Mutation, `checkUserExists` Query, `trackAnalytics`
+  Mutation, `exportRecords` Subscription.
+- The five `Subscription` roots are carried by `ROOT_KINDS` itself, not only by the generated stubs
+  (`operation_kind.rs:142` `SUBSCRIPTION_ROOTS`), because the stub table declares them under Query;
+  `every_metadata_root_resolves_to_exactly_one_operation_kind` (`operation_kind.rs:179`) allows the
+  two tables to overlap on exactly those five names and requires the kinds to agree, and
+  `the_subscription_roots_answer_no_other_operation_kind` (`operation_kind.rs:220`) rejects each of
+  them under Query and under Mutation. Live reference order and signatures, from
+  `parity/backend/metadata-operation-kind-2026-12-02.json` (`referenceRootKinds.Subscription`,
+  `referenceSubscriptionRootArgs`, captured by `parity/backend/metadata-operation-kind-probe.py`
+  with an access token — the reference refuses `/metadata` introspection only for a credential-less
+  request, so the table is read from the reference and not from the port's registries):
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`. Same file, same request shape, on
+  the branch build: `parity/backend/metadata-operation-kind-port-2026-12-03.json`
+  (`parity/backend/opkind-port-capture.sh`).
+- Core plane: a `subscription` operation over `/graphql` refuses before any classification —
+  `crates/server/src/query/entry/graphql.rs:271` returns
+  `subscription_not_configured_response` (`:410`), whose body is
+  `Schema is not configured to execute subscription operation.` with `locations [{line: 1, column: 1}]`,
+  no `extensions` and no `data`; pinned by `core_subscription_answers_bare_not_configured_error_without_data`
+  (`graphql.rs:5278`). The reference answers the same for an authenticated caller
+  (`parity/backend/subscription-refusal-reference-2026-12-02.json`, `coreGraphqlSubscriptionType: null`).
+  The metadata plane is the opposite: `__schema.subscriptionType` there is `Subscription` with those
+  five fields, which is why the port's refusal is per plane.
+- Two-sided wording check: `parity/backend/metadata-operation-kind-port-2026-12-02.json` is the same
+  probe set run against the branch build (`parity/backend/opkind-port-capture.sh`). 11 of 18 probes
+  agree byte-for-byte, and every misplacement and baseline case is among them; the 7 that differ are
+  listed below and are not placement rows. Re-run on the merged build
+  (`parity/backend/metadata-operation-kind-port-2026-12-03.json`, 28 probes) 20 of 28 agree: every
+  misplaced-root case matches except `event-logs-live-inside-query`, and the other 7 differences are
+  the six right-kind controls (the port serves the root where the reference answers its own argument
+  or authorization error) and the request-body row.
+- Open rows from this measurement:
+  - `onAgentChatEvent` answers `Cannot subscribe to field "onAgentChatEvent".` on the port
+    (`crates/server/src/metadata/api.rs:302`) where the reference answers
+    `Entity performing the request does not have permission` with
+    `extensions {code: FORBIDDEN, subCode: PERMISSION_DENIED, userFriendlyMessage: {id: Sl1ElS}}`
+    and a `path` member.
+  - Required-argument rejections carry no `locations` on the port (`keys=["extensions","message"]`
+    vs the reference's `["extensions","locations","message"]`) while the message is byte-identical —
+    6 probes in the port artifact, produced by `metadata/api/graphql.rs:134` together with the
+    argument checks in `metadata/api/selection.rs` (the feature/meta-args lane owns that file).
+  - An unexpected parameter in the request body: the reference answers HTTP 400
+    `Unexpected parameter "note" in the request body.` with `extensions.code = BAD_REQUEST`; the port
+    ignores unknown body keys and executes (`crates/server/src/metadata/api.rs:133`,
+    `metadata/api/graphql.rs:109`).
+  - `ROOT_KINDS` is generated from the capture by `parity/backend/gen-root-kinds.py` and pinned by
+    `metadata/api.rs:1018` and `metadata/api/operation_kind.rs:166`, `:199`. A root registered
+    without a kind entry serves under no operation; the 477-name/disjointness pin is what surfaces it
+    at test time, so the table has to be regenerated whenever a root is added or a stub kind moves.
+  - The reference appends a did-you-mean clause to some misplaced-root rejections:
+    `query { eventLogsLive { __typename } }` answers
+    `Cannot query field "eventLogsLive" on type "Query". Did you mean "eventLogs"?`. The port answers
+    the plain sentence (`crates/server/src/metadata/api.rs:588`), pinned by
+    `event_logs_live_under_query_is_rejected_before_the_measured_suggestion_clause`
+    (`metadata/api.rs:1297`). Simulating graphql-js `suggestionList` over the reference's own 477
+    names gives 214 misplaced-root rejections that carry a clause and 54 where two candidates tie, so
+    reproducing the wording needs the per-kind candidate list kept in the reference's SDL order
+    (which `metadata-operation-kind-probe.py` now captures) plus the `floor(len * 0.4) + 1` threshold,
+    the 5-candidate cap and the `orList` comma form.
+  - Argument and enum ORDER on the subscription roots: the port's `ARG_SPECS` list
+    `eventLogsLive` as `fieldFilters, table` (`crates/server/src/metadata/api/selection.rs:7389`) and
+    `onAgentChatEvent` as `agentUniversalIdentifier, runId, threadId, threadKey` (`:7419`), where the
+    live introspection order is `table, fieldFilters` and
+    `threadId, agentUniversalIdentifier, threadKey, runId`; `ENUM_VALUES` lists `EventLogTable`
+    alphabetically (`:8291`) where the reference order is `WORKSPACE_EVENT, PAGEVIEW, OBJECT_EVENT,
+    USAGE_EVENT, APPLICATION_LOG`. Names, shapes and required flags match; the order came from the
+    alphabetized SDK `.graphql` file rather than the live schema, and a client that renders
+    `__Type.fields.args` or `enumValues` in schema order sees a different list. The differ compares
+    arguments as a set, so no row counts this today.
+  - Instrument notes: the `/metadata` legs now probe three operation kinds
+    (`rust/tools/api-surface-diff.py:1478`, `:1021`), which is what makes the 5 reference Subscription
+    roots visible and moved 9 arguments into the argument denominator (506/560 → 515/569); the REST
+    leg depends on the probed instance serving `NUDGE_FRONTEND_DIST` — the same build measured
+    `rest=58` (29 `route-missing`) with no dist and `rest=44` with it, so
+    `parity/backend/opkind-recheck.sh` carries the dist; and the ledger's group examples rotate
+    between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:730`), which churns
+    `UI_PARITY.md` rows unrelated to any change.
 
 ## A. Data model and metadata engine
 

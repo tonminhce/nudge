@@ -111,8 +111,10 @@ def main():
             "stripe and the large GET /open-api/* documents.",
             "The port-only leg is probed with GET only (the reference is never sent a mutating "
             "verb), so a path is counted as served when the reference answers something other than "
-            "404 and other than the SPA shell. /graphql, /metadata and /healthz are served by "
-            "mounts outside @Controller and are therefore not port-only gaps.",
+            "404 and other than the SPA shell. A templated path cannot be probed literally: the "
+            "braces go out as-is, so any served/shell answer for it says nothing about a route. "
+            "Measured 2026-12-02 the only non-404 non-shell answers were /graphql (200, mounted "
+            "outside any @Controller) and /file/{folder}/{id} (403, literal braces).",
         ],
     }
     out = os.path.join(os.path.dirname(HERE), "parity", "backend",

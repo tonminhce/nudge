@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-02T17:25:18+00:00",
+  "measured": "2026-12-02T17:28:38+00:00",
   "method": "route declarations: axum .route() strings under crates/server/src versus @Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath enum values and template literals resolved, {path: [...], version: ...} option objects read from the path value only, and :param/* routes excluded from both sides",
   "notes": [
     "A bare @Controller(ApiPath.X) contributes the enum value as its base; a template literal such as `${ApiPath.Auth}/apps` contributes only the resolved literal, so /auth/apps handlers do not also produce /auth routes.",
@@ -16,7 +16,7 @@
     "/auth/oidc/callback",
     "/healthz"
   ],
-  "portDeclared": 55,
+  "portDeclared": 52,
   "portOnly": [
     "/",
     "/auth/api-keys",
@@ -35,8 +35,6 @@
     "/auth/otp/provision",
     "/auth/otp/provision-user",
     "/auth/otp/recovery/generate",
-    "/auth/otp/recovery/revoke",
-    "/auth/otp/recovery/status",
     "/auth/otp/recovery/tokens",
     "/auth/otp/tokens",
     "/auth/otp/verify",
@@ -54,7 +52,6 @@
     "/auth/update-password-via-reset-token",
     "/auth/validate-password-reset-token",
     "/auth/verify-email",
-    "/auth/verify-email/workspace-agnostic-token",
     "/auth/workspace",
     "/auth/workspace-from-invite-hash",
     "/auth/workspace-invitations",
@@ -68,7 +65,7 @@
     "/graphql",
     "/rest"
   ],
-  "portOnlyCount": 49,
+  "portOnlyCount": 46,
   "portOnlyReferenceNotFound": [
     "/auth/api-keys",
     "/auth/api-keys/revoke",
@@ -85,8 +82,6 @@
     "/auth/otp/provision",
     "/auth/otp/provision-user",
     "/auth/otp/recovery/generate",
-    "/auth/otp/recovery/revoke",
-    "/auth/otp/recovery/status",
     "/auth/otp/recovery/tokens",
     "/auth/otp/tokens",
     "/auth/otp/verify",
@@ -102,7 +97,6 @@
     "/auth/update-password-via-reset-token",
     "/auth/validate-password-reset-token",
     "/auth/verify-email",
-    "/auth/verify-email/workspace-agnostic-token",
     "/auth/workspace",
     "/auth/workspace-from-invite-hash",
     "/auth/workspace-invitations",
