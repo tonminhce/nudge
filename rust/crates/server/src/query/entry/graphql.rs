@@ -6689,7 +6689,9 @@ mod tests {
                 "percentageNotEmpty",
             ] {
                 assert!(
-                    !names.iter().any(|name| name == &format!("{operation}Target")),
+                    !names
+                        .iter()
+                        .any(|name| name == &format!("{operation}Target")),
                     "{operation}Target is declared on the port only: {names:?}"
                 );
                 assert!(
@@ -6699,7 +6701,9 @@ mod tests {
                     "the morph child lost {operation}: {names:?}"
                 );
                 assert!(
-                    !names.iter().any(|name| name == &format!("{operation}Company")),
+                    !names
+                        .iter()
+                        .any(|name| name == &format!("{operation}Company")),
                     "a plain relation gained {operation}: {names:?}"
                 );
             }

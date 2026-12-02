@@ -317,10 +317,11 @@ def aggregate_leg(side, base, token, host):
     captured = {}
     for name in AGGREGATE_TYPES:
         document = '{ __type(name: "%s") { name fields { name } } }' % name
-        payload = post(base + "/graphql", token, host, document)
+        status, payload = post_json(base + "/graphql", token, host, document)
         node = (payload.get("data") or {}).get("__type")
         if not node:
             captured[name] = {
+                "status": status,
                 "error": (payload.get("errors") or [{}])[0].get("message", "no type"),
                 "fields": [],
                 "aggregates": [],
@@ -328,6 +329,7 @@ def aggregate_leg(side, base, token, host):
             continue
         fields = [field["name"] for field in node["fields"]]
         captured[name] = {
+            "status": status,
             "fieldCount": len(fields),
             "fields": fields,
             "aggregates": [
@@ -336,6 +338,12 @@ def aggregate_leg(side, base, token, host):
                 if field.startswith(AGGREGATE_OPERATIONS)
             ],
         }
+    errored = [name for name, entry in captured.items() if entry.get("error")]
+    if errored:
+        raise SystemExit(
+            "%s leg failed for %d/%d types: %s"
+            % (side, len(errored), len(AGGREGATE_TYPES), captured[errored[0]]["error"])
+        )
     return captured
 
 
@@ -423,9 +431,8 @@ def main():
     if both_legs:
         result["rowCompare"] = compare_rows(result)
         result["nullability"] = nullability_agreement(result, cases + fixture_cases)
-        if with_aggregates and result.get("aggregateLeg", {}).get("reference") and result[
-            "aggregateLeg", {}
-        ].get("port"):
+        legs = result.get("aggregateLeg") or {}
+        if with_aggregates and legs.get("reference") and legs.get("port"):
             result["aggregateCompare"] = aggregate_compare(result)
     with open(OUT, "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=1, sort_keys=True)

@@ -2893,7 +2893,7 @@ mod tests {
             Some("targetCompanyId")
         );
 
-        let names = group_by_aggregate_output_fields(&fields)
+        let names = group_by_aggregate_output_fields(fields)
             .into_iter()
             .map(|(name, _)| name)
             .collect::<Vec<_>>();
