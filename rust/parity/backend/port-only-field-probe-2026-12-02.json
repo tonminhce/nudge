@@ -1,0 +1,209 @@
+{
+ "capturedAt": "2026-12-02T06:31:18Z",
+ "cases": {
+  "Agent.isCustom": {
+   "query": "query { findManyApplications { agents { id isCustom } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "Application.defaultRoleId": {
+   "query": "query { findManyApplications { id defaultRoleId } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "ConnectedAccountPublicDTO.visibility": {
+   "query": "query { myConnectedAccounts { id visibility } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "FrontComponent.applicationTokenPair": {
+   "query": "query { findManyApplications { frontComponents { id applicationTokenPair { id } } } }",
+   "reference": {
+    "status": "error",
+    "message": "Cannot query field \"id\" on type \"ApplicationTokenPair\"."
+   },
+   "port": {
+    "status": "error",
+    "message": "Cannot query field \"id\" on type \"ApplicationTokenPair\"."
+   },
+   "identical": true
+  },
+  "NavigationMenuItem.folderId": {
+   "query": "query { navigationMenuItems { id folderId } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "Object.isUIReadOnly": {
+   "query": "query { objects { edges { node { id isUIReadOnly } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "Field.isUIReadOnly": {
+   "query": "query { objects { edges { node { fieldsList { id isUIReadOnly } } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "Index.isCustom": {
+   "query": "query { objects { edges { node { indexMetadataList { id isCustom } } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "PageLayoutTab.isOverridden": {
+   "query": "query { getPageLayouts { id tabs { id isOverridden } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "PageLayoutWidget.gridPosition": {
+   "query": "query { getPageLayouts { id tabs { widgets { id gridPosition { column } } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "PageLayoutWidget.isOverridden": {
+   "query": "query { getPageLayouts { id tabs { widgets { id isOverridden } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "View.isCustom": {
+   "query": "query { getViews { id isCustom } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "View.openRecordIn": {
+   "query": "query { getViews { id openRecordIn } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "ViewField.isOverridden": {
+   "query": "query { getViews { id viewFields { id isOverridden } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "ViewFieldGroup.isOverridden": {
+   "query": "query { getViews { id viewFieldGroups { id isOverridden } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "ObjectPermission.restrictedFields": {
+   "query": "query { objects { edges { node { id } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  },
+  "ObjectRecordsPermissions.restrictedFields": {
+   "query": "query { objects { edges { node { id } } } }",
+   "reference": {
+    "status": "ok",
+    "message": null
+   },
+   "port": {
+    "status": "ok",
+    "message": null
+   },
+   "identical": true
+  }
+ }
+}
