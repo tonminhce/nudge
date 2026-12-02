@@ -4958,7 +4958,10 @@ fn introspect_field(field: &Value, selections: &[FieldSelection]) -> Value {
                 .get("isDeprecated")
                 .cloned()
                 .unwrap_or(Value::Bool(false)),
-            "deprecationReason" => field.get("deprecationReason").cloned().unwrap_or(Value::Null),
+            "deprecationReason" => field
+                .get("deprecationReason")
+                .cloned()
+                .unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -4985,7 +4988,10 @@ fn introspect_input_value(value: &Value, selections: &[FieldSelection]) -> Value
                 .get("isDeprecated")
                 .cloned()
                 .unwrap_or(Value::Bool(false)),
-            "deprecationReason" => value.get("deprecationReason").cloned().unwrap_or(Value::Null),
+            "deprecationReason" => value
+                .get("deprecationReason")
+                .cloned()
+                .unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -5008,7 +5014,10 @@ fn introspect_enum_value(value: &Value, selections: &[FieldSelection]) -> Value 
                 .get("isDeprecated")
                 .cloned()
                 .unwrap_or(Value::Bool(false)),
-            "deprecationReason" => entry.get("deprecationReason").cloned().unwrap_or(Value::Null),
+            "deprecationReason" => entry
+                .get("deprecationReason")
+                .cloned()
+                .unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
