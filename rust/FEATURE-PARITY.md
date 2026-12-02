@@ -1505,6 +1505,59 @@ Open rows, measured rather than assumed:
   `20260101000400_core_database_event`. This leg worked in a fresh `nudge_lane_job_queue_v2`; the old
   database was left in place, not repaired.
 
+### Measured checkpoints (2026-12-03, the enum leg live — and the differ pointed at the wrong port until now)
+
+Artifact pair `parity/backend/api-surface-diff-2026-12-03-enum-leg{,-ledger}.{json,md}`; driver
+`NUDGE_PORT=3022 RUN_LABEL=2026-12-03-enum-leg bash rust/tools/differ-fidelity-run.sh`, which builds
+`rust/target/debug/nudge-server` from this tree, starts it on its own port, mints the port token for
+`http://localhost:3022` and re-mints the reference token immediately before the run. `rust/UI_PARITY.md`'s
+generated region is synced from this artifact. Rows 359 → 524, groups 129 → 210, `dataDerived` 74 → 0,
+`gaps` 0.
+
+**The enum leg the fidelity checkpoint asked for is now live and it is not empty.** Section 2c
+(`rust/tools/api-surface-diff.py:1469-1531`) compares each reference `ENUM` type's value list against the
+port's and reports `coverage.enumValues` (`:1649`): `/metadata` 37/110 enums declare the reference's values
+in the reference's order (73 rows), core `/graphql` 21/21 (0 rows) — so the divergence is confined to the
+`ENUM_VALUES` registry, parsed with its declaration lines at `:456-462`, and the port emits its values
+alphabetically exactly as it does its arguments. Two-sided proof for two of the rows: live reference
+`__type(name:"AgentChatChannelAssignmentFilter")` answers `ANY,ASSIGNED,UNASSIGNED,ASSIGNED_TO_ME` while
+`crates/server/src/metadata/api/selection.rs:8016` declares `ANY,ASSIGNED,ASSIGNED_TO_ME,UNASSIGNED`; the
+reference answers `AgentTurnStatus` as `RUNNING,WAITING_FOR_INPUT,COMPLETED,CANCELLED,FAILED` and the port's
+list is alphabetical. Determinism still holds over the new row set: `--determinism-check` reports
+9 permutations of 524 rows producing byte-identical ledger text and group json.
+
+**The previous snapshot measured a stale instance, and the denominators move when the current build is
+pointed at.** The fidelity artifact's own `port` block reads `http://127.0.0.1:3026/...` — an instance from
+an earlier lane — while this run serves main's binary on 3022. Three legs changed because of it: core roots
+`520/534` (97.4%) → `534/534` (100%), i.e. the 14 `op-missing` rows, all of the probe family, do not exist
+against this build; core arguments `1262` → `1296` declared; core DTO comparison widened from
+`14779/14949` (98.9%) to `14820/15226` (97.3%), mismatches 170 → 406, and `arg-order` 74 → 76 core rows.
+`dataDerived` fell to 0 for the same reason — `workspace_2190d9uoeg8tjf8kgv258ik1y._probe` exists in the
+parity database the instance served (the probe-fixtures replication), so the reference's probe-family
+objects are now present on both sides and no row can be excused as data-derived. Net: +73 enum rows and
++104 `dto-field-missing` rows from a comparison that sees more, against −14 rows genuinely closed. Coverage
+percentages went down or stayed flat; nothing here is a port fix.
+
+Open tasks this measurement created:
+
+- **72 `/metadata` enum value lists are in the port's order, not the reference's** — same file, same class
+  of fix as the 122 `arg-order` rows above (`ARG_SPECS` and `ENUM_VALUES` in
+  `crates/server/src/metadata/api/selection.rs`), so one owner has to do both; each row carries its
+  `file:line`. Task #139.
+- **`enum-value-missing` is a deprecation the port cannot express** — the one row is
+  `PageLayoutTabLayoutMode`: the reference answers `GRID,VERTICAL_LIST,CANVAS` with
+  `CANVAS isDeprecated: true, deprecationReason: "Use VERTICAL_LIST with TAB_VIEWPORT widget height
+  behavior."` (the default, non-deprecated view hides it). The differ requests
+  `enumValues(includeDeprecated: true)` (`:108`) but keeps only the names, so a deprecated-only value reads
+  as a plain omission, and nothing in the port declares enum-value deprecation at all. Task #140 covers
+  both the instrument gap (collect `isDeprecated`/`deprecationReason`) and the contract gap.
+- **re-measure after the two unmerged blocks land** — `feature/provider-routes` (22 REST route rows,
+  1 commit) and `feature/ai-runtime` (+1571 lines in `ai/access.rs`, `ai/errors.rs`, `ai/mod.rs`,
+  `ai/thread.rs`, 1 commit) are still outside main, so the current artifact does not describe them.
+- **the differ must be driven by its own script, not a hand-passed `PORT_ORIGIN`** — a run that points at
+  whatever port happens to be listening produces a plausible artifact with the wrong denominators, which
+  is exactly what the fidelity snapshot did.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
