@@ -1,7 +1,6 @@
 use serde_json::Map;
 use serde_json::Value;
 
-use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::flat::RelationType;
 use crate::query::cursor::build_cursor_data;
 use crate::query::cursor::build_cursor_page;
@@ -16,13 +15,10 @@ use crate::query::cursor::PageInfo;
 use crate::query::filter::model::CompiledFilter;
 use crate::query::filter::model::FilterSchema;
 use crate::query::filter::Suffixes;
-use crate::query::order::OrderByDirection;
 use crate::query::order::DEFAULT_ID_ORDER_BY_TIEBREAKER;
 use crate::query::repository::quote_identifier;
 
 use super::base::compile_runner_filter;
-use super::base::composite_column;
-use super::base::direction;
 use super::base::execute_json_rows;
 use super::base::order_expression;
 use super::base::render_select_list;
@@ -121,7 +117,12 @@ pub async fn find_many(
         &mut orders,
         &mut parameter_map,
     )?;
-    orders.push(id_order(model, alias)?);
+    if !orders
+        .iter()
+        .any(|order| order.spec.path.len() == 1 && order.spec.path[0] == "id")
+    {
+        orders.push(id_order(model, alias)?);
+    }
 
     let mut clauses;
 
@@ -633,185 +634,7 @@ pub(crate) fn collect_filter_relation_joins(
     Ok(())
 }
 
-pub fn parse_order_by(
-    schema: &RunnerSchema,
-    object_name: &str,
-    alias: &str,
-    order_by: Option<&Value>,
-    joins: &mut RelationJoins,
-) -> Result<Vec<ResolvedOrder>, RunnerError> {
-    let Some(value) = order_by else {
-        return Ok(Vec::new());
-    };
-
-    let entries = match value {
-        Value::Array(items) => items.iter().collect::<Vec<_>>(),
-        item => vec![item],
-    };
-    let mut orders = Vec::new();
-
-    for entry in entries {
-        parse_order_entry(
-            schema,
-            object_name,
-            alias,
-            entry,
-            &mut Vec::new(),
-            joins,
-            &mut orders,
-        )?;
-    }
-
-    Ok(orders)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn parse_order_entry(
-    schema: &RunnerSchema,
-    object_name: &str,
-    alias: &str,
-    value: &Value,
-    path: &mut Vec<String>,
-    joins: &mut RelationJoins,
-    orders: &mut Vec<ResolvedOrder>,
-) -> Result<(), RunnerError> {
-    let Some(entries) = value.as_object() else {
-        return Err(RunnerError::invalid_query("orderBy must be an object"));
-    };
-
-    for (key, value) in entries {
-        if let Some(parsed_direction) = value.as_str() {
-            let resolved = scalar_order(
-                schema,
-                object_name,
-                alias,
-                key,
-                direction(parsed_direction)?,
-                path,
-            )?;
-            orders.push(resolved);
-            continue;
-        }
-
-        match schema.lookup(object_name, key) {
-            Some(crate::query::filter::model::FilterKeyInfo::Relation { to_many, .. }) => {
-                if to_many {
-                    return Err(RunnerError::invalid_query(
-                        "only to-one relations are supported in orderBy",
-                    ));
-                }
-
-                add_to_one_join(schema, object_name, alias, key, joins)?;
-                path.push(key.clone());
-                parse_order_entry(
-                    schema,
-                    &schema.relation(object_name, key)?.2.object.name_singular,
-                    &format!("{alias}_{key}"),
-                    value,
-                    path,
-                    joins,
-                    orders,
-                )?;
-                path.pop();
-            }
-            Some(crate::query::filter::model::FilterKeyInfo::Composite { .. }) => {
-                path.push(key.clone());
-                parse_order_entry(schema, object_name, alias, value, path, joins, orders)?;
-                path.pop();
-            }
-            Some(_) => {
-                return Err(RunnerError::invalid_query(
-                    "orderBy leaf must be a direction",
-                ))
-            }
-            None => return Err(RunnerError::unknown_column(key, object_name)),
-        }
-    }
-
-    Ok(())
-}
-
-#[allow(clippy::too_many_arguments)]
-fn scalar_order(
-    schema: &RunnerSchema,
-    object_name: &str,
-    alias: &str,
-    key: &str,
-    parsed: OrderByDirection,
-    path: &mut [String],
-) -> Result<ResolvedOrder, RunnerError> {
-    let model = schema.object(object_name)?;
-    let mut column_name = key.to_string();
-    let mut field_type = FieldMetadataType::Text;
-    let mut nullable = true;
-    let mut kind = LeafKind::Scalar;
-
-    if let Some(column) = model.shape.column(key) {
-        if column.composite_parent_field_name.is_none() {
-            column_name = column.column_name.clone();
-            field_type = column.field_metadata_type;
-            nullable = model
-                .fields_by_name
-                .get(&column.field_name)
-                .map(|field| field.is_nullable)
-                .unwrap_or(true);
-        }
-    }
-
-    if path.len() > 1 {
-        kind = LeafKind::Relation;
-    }
-
-    if let Some(parent) = path.last().cloned() {
-        if let Some(parent_field) = model.fields_by_name.get(&parent) {
-            if crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
-                crate::workspace_migrations::runner::ddl_field_type(parent_field.field_type),
-            ) {
-                column_name = composite_column(model, &parent, key)?;
-                field_type = model
-                    .shape
-                    .column(&column_name)
-                    .map(|column| column.field_metadata_type)
-                    .unwrap_or_else(|| {
-                        model
-                            .fields_by_name
-                            .get(key)
-                            .map(|field| field.field_type)
-                            .unwrap_or(FieldMetadataType::Text)
-                    });
-                kind = LeafKind::Composite;
-                nullable = parent_field.is_nullable;
-            }
-        }
-    }
-
-    if let Some(field) = model.fields_by_name.get(key) {
-        if path.is_empty()
-            && crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
-                crate::workspace_migrations::runner::ddl_field_type(field.field_type),
-            )
-        {
-            return Err(RunnerError::unknown_sub_field(key, "", Vec::new()));
-        }
-    }
-
-    let mut leaf_path = path.to_owned();
-    leaf_path.push(key.to_string());
-    let expression = order_expression(model, alias, &column_name, field_type)?;
-    let order = crate::query::order::convert_order_by_to_find_options_order(parsed.as_str(), true)
-        .map_err(RunnerError::from_order)?;
-
-    Ok(ResolvedOrder {
-        spec: OrderByLeafSpec {
-            path: leaf_path,
-            direction: parsed,
-            kind,
-            can_field_hold_null_value: nullable,
-        },
-        expression,
-        order,
-    })
-}
+pub use crate::query::runner::order_arg::parse_order_by;
 
 pub(crate) fn id_order(
     model: &super::base::ObjectModel,

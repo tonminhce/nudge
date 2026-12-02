@@ -486,6 +486,7 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
             | "UNKNOWN_COLUMN"
             | "UNKNOWN_RELATION"
             | "UNKNOWN_SUB_FIELD"
+            | "FIELD_NOT_FOUND"
             | "INVALID_DIRECTION"
             | "LABEL_IDENTIFIER_FIELD_NOT_FOUND"
             | "OBJECT_METADATA_NOT_FOUND"

@@ -934,7 +934,12 @@ async fn group_by_internal(
             &mut record_orders,
             &mut parameter_map,
         )?;
-        record_orders.push(id_order(model, alias)?);
+        if !record_orders
+            .iter()
+            .any(|order| order.spec.path.len() == 1 && order.spec.path[0] == "id")
+        {
+            record_orders.push(id_order(model, alias)?);
+        }
     }
     attach_relation_join_access_conditions(
         pool,
