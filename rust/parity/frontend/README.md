@@ -1,4 +1,4 @@
-# Stub-page parity captures (`/workflows`, `/workflow/:id`, `/agents`, `/agent/:id`, onboarding)
+# Stub-page parity captures (`/workflows`, `/workflow/:id`, `/agents`, `/agent/:id`, onboarding, utility routes)
 
 Evidence for the lane that replaced the `<StubPage>` mounts with real pages. Every claim in the
 `FE stub routes` section of `rust/UI_PARITY.md` comes from a file in this directory: DOM tree,
@@ -13,6 +13,7 @@ computed styles, interactive nodes, wire requests and a PNG, per route, per them
 | `diff-stub-output.txt` | the numeric two-sided delta tables for clusters 1–2 (re-generated, do not hand-edit). |
 | `onboarding/diff-onboarding-{dark,light}.txt` | the same tables for the onboarding routes, 5 pairs per theme. |
 | `chat/`, `redirects/` | pre-existing captures from the earlier reference sweeps, kept because the extractor reads them too. |
+| `utility/` | the twelve utility routes both sides, plus the `StubPage` state kept as `nudge-before-*`. `utility/{reference,nudge}-routes.json` hold where each route actually landed (url / node count / title), written by `summarize-route-landings.py`. |
 | `<mode>-summary.json` | one sweep's route table (nodes / interactive / requests / title). The capture script overwrites it in `PARITY_OUT` on every run, so the copies here are the ones worth keeping. |
 
 ## Re-run
@@ -127,6 +128,42 @@ styled-components hashes on the reference side are matched to this lane's `onboa
 The `*-before-*` frames (`nudge-verify-email-before`, `nudge-reset-uuid-before`,
 `nudge-invite-hash-before`) are the `StubPage` state on the same URLs — kept so the before/after pair is
 measurable rather than asserted.
+
+## The utility cluster (`utility/`)
+
+These routes are gates, not pages: the sweep records where each one lands. `PARITY_OUT` is resolved
+against this directory (the script's own location), so `PARITY_OUT=utility` writes into `utility/`.
+
+```sh
+# 1. the eleven desktop cases, both sides, dark theme
+REF=http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+PARITY_MODE=reference PARITY_ORIGIN=$REF PARITY_TOKEN=/tmp/nudge-stub-ref-token.json \
+PARITY_CREDS=/tmp/nudge-ref-creds.json PARITY_OUT=utility PARITY_THEME=dark PARITY_SETTLE=6000 \
+PARITY_ROUTES_FILE=utility/routes-desktop.json node capture-stub-page.mjs
+PARITY_MODE=nudge PARITY_ORIGIN=http://127.0.0.1:3077 PARITY_TOKEN=/tmp/nudge-stub-port-token.json \
+PARITY_OUT=utility PARITY_THEME=dark PARITY_SETTLE=6000 \
+PARITY_ROUTES_FILE=utility/routes-desktop.json node capture-stub-page.mjs
+
+# 2. the mobile branch of /home (390x844) and the /page/:id pair with a real non-standalone layout id
+PARITY_MODE=reference ... PARITY_WIDTH=390 PARITY_HEIGHT=844 \
+PARITY_ROUTES_FILE=utility/routes-mobile.json node capture-stub-page.mjs
+PARITY_MODE=reference ... PARITY_ROUTES_FILE=utility/routes-page-layout-reference.json node capture-stub-page.mjs
+PARITY_MODE=nudge     ... PARITY_ROUTES_FILE=utility/routes-page-layout-port.json     node capture-stub-page.mjs
+
+# 3. where each route landed
+python3 summarize-route-landings.py utility reference
+python3 summarize-route-landings.py utility nudge
+python3 summarize-route-landings.py utility nudge-before   # the StubPage state
+```
+
+`utility/routes-page-layout-{reference,port}.json` point at layout ids read out of each database
+(read-only `select id, type from core."pageLayout" where type <> 'STANDALONE_PAGE' limit 1`; reference
+`670e5340-fa36-4334-a941-a2cc1b974bdc`, port `30139f19-2d1f-5b30-bf5e-01daaa0b99b2`) because neither
+workspace holds a `STANDALONE_PAGE` row, so the rendered branch cannot be paired from either side.
+
+The reference's onboarding-status fixture user is `COMPLETED`, which is why `/sync/emails`,
+`/invite-team`, `/book-call` and `/plan-required` leave the route on both sides; the in-step branch is
+pinned by tests in `rust/crates/front-app/src/pages/utility.rs` instead of a capture.
 
 ## What the captures can and cannot prove
 

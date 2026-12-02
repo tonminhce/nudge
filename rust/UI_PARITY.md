@@ -8017,3 +8017,162 @@ was rebuilt and re-captured after the last change, so the frames above come from
     (`onboarding/reference-{workspace-activation,create-profile,getting-started}*-*.json`) show the
     redirect, so a page built on them would be a guess. Left as stubs by design.
 
+### Cluster 4: the utility routes
+
+`rust/crates/front-app/src/pages/utility.rs` (new), mounted at `app.rs:302-306`, `app.rs:321-323`.
+Artifacts: `rust/parity/frontend/utility/` (`reference-*` = the read-only reference,
+`nudge-*` = this branch's build, `nudge-before-*` = the same routes on the `StubPage` mounts, inputs
+pinned in `utility/routes-desktop.json` and `utility/routes-mobile.json`, landings in
+`utility/{reference,nudge}-routes.json`).
+
+A fresh 12-route sweep of the reference - reproduced byte-for-byte the frames captured before this
+cluster was written - shows that for an onboarded workspace none of these nine routes is a content
+page: each is a gate that leaves the route. The port now runs the same gates off its own data instead
+of printing a placeholder.
+
+| route | component | reference lands | port lands | url match |
+| --- | --- | --- | --- | --- |
+| `/home` | `HomePage` `utility.rs:100` | `/objects/probes?viewId=…` (379) | `/objects/people` (830) | shape |
+| `/home` at 390×844 | `HomePage` | `/home` (76) | `/home` (157) | yes |
+| `/sync/emails` | `OnboardingStepGate` `utility.rs:124` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/invite-team` | `OnboardingStepGate` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/book-call` | `OnboardingStepGate` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/plan-required` | `OnboardingStepGate` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/authorize` | `AuthorizeGate` `utility.rs:159` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/authorize?clientId=…` | `AuthorizeGate` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/inbox` | `InboxRedirect` `utility.rs:112` | `/chat` (239) | `/chat` (154) | yes |
+| `/inbox/thread-0001` | `InboxRedirect` | `/chat/thread-0001` (239) | `/chat/thread-0001` (154) | yes |
+| `/page/<uuid>` (no such layout) | `PageLayoutGate` `utility.rs:170` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/page/<uuid>` (a real `DASHBOARD` layout) | `PageLayoutGate` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/dpa` | `StubPage` `app.rs:324` (unchanged) | `/settings/legal/dpa` (477) | `/dpa` (154) | open row 6 |
+
+Measured:
+
+- **The gates leave no frame behind.** The port's own baselines - a direct hit on `/objects/people`
+  (830 nodes, `nudge-people-baseline-*`) and on `/not-found` (155 nodes, `nudge-notfound-baseline-*`) -
+  are exactly the node counts every redirected route reports, so the transient `div.route-gate`
+  contributes 0 nodes to the landed page. Node-count differences against the reference on those rows
+  are the landed pages' own parity (people table 830 vs the reference's probes table 379; not-found
+  155 vs 982; chat 154 vs 239) and belong to those rows, not to this cluster.
+- **`/home` + the four steps**: 6 → 8 nodes-stub before, 830 after on the steps
+  (`nudge-before-{sync-emails,invite-team,book-call,plan-required}-dom.json` held 8 nodes; the stub
+  `/home` held 154). The step gate issues `CurrentUserOnboardingStatus` (`utility.rs:20`) on
+  `/metadata` and the port answers `{"data":{"currentUser":{"onboardingStatus":"COMPLETED"}}}` for the
+  fixture user, which is what releases it; the reference reads the same field through `GetCurrentUser`.
+  `step_gate_target` (`utility.rs:44`) keeps the user on the route when the status still equals the
+  step's own token (`SYNC_EMAIL`, `INVITE_TEAM`, `BOOK_CALL`, `PLAN_REQUIRED`).
+- **`/inbox/*rest`**: 154 → the same 154-node frame at `/chat` and `/chat/thread-0001` - the splat is
+  carried verbatim by `inbox_target` (`utility.rs:51`), so the tail survives; the chat page itself is
+  still a stub (`app.rs:320`, open row 7).
+- **`/page/:id`**: the port issues `GetPageLayout` and answers
+  `{"data":null,"errors":[{"message":"Page layout not found","extensions":{"subCode":"PAGE_LAYOUT_NOT_FOUND","code":"NOT_FOUND"}}]}`;
+  `standalone_page_layout_present` (`utility.rs:59`) treats the error branch and a `null` field alike
+  and additionally requires `type == "STANDALONE_PAGE"`, which is upstream's predicate
+  (`usePageChangeEffectNavigateLocation.ts:224-231`). Both captured cases therefore leave the route: the
+  unknown uuid (`page-id`) and a layout id that really exists on each side but is a `DASHBOARD`
+  (`page-dashboard`, reference `670e5340-fa36-4334-a941-a2cc1b974bdc`, port
+  `30139f19-2d1f-5b30-bf5e-01daaa0b99b2`, read with a read-only `select id, type from core."pageLayout"`),
+  where the reference resolves through `FindOnePageLayoutType` instead.
+- **`/authorize`**: the port has no client lookup (open row 4), so both captured cases resolve to
+  `/not-found`, which is what the reference renders for them.
+- **The four not-found landings were read as pictures, not only as node counts**
+  (`{reference,nudge}-{authorize,authorize-client,page-id,page-dashboard}.png`): both sides show the same
+  "Off the beaten path" page with the same three strings, but the reference renders it as an
+  `ErrorState` over a blurred backdrop with a 404 illustration and a filled button, while the port
+  renders the shared placeholder block. The measured numbers are open row 10; the route behaviour
+  (which URL the gate leaves you on) is identical.
+- Tests: 7 in `pages/utility.rs` (pure helpers plus two that read
+  `utility/reference-routes.json` through `include_str!` and pin the reference's landing paths:
+  `/objects/*` for the home and step routes, `/chat` + `/chat/thread-0001` for inbox, `/not-found` for
+  authorize with and without a client id and for both captured page layouts (an unknown id and a real
+  `DASHBOARD` one), `/settings/legal/dpa` for dpa, `/home` for the mobile viewport).
+- Legs: `cargo fmt --all --check` 0, `cargo clippy -j 2 -p nudge-front-app -p nudge-front-ui
+  --all-targets -- -D warnings` 0, `cargo check -j 2 --target wasm32-unknown-unknown -p nudge-front-app`
+  0 errors, `cargo test -j 2 -p nudge-front-app --bins` 410/410, `trunk build --release` 0.
+
+### Open tasks (cluster 4)
+
+1. **The redirect target is the port's static index, not a resolved default home page.**
+   `HomePage` (`utility.rs:100`) and `OnboardingStepGate` (`utility.rs:44`) navigate to `/`, which
+   `IndexRedirect` (`app.rs:353-355`, mounted at `app.rs:309`) sends to `/objects/people`; the reference
+   resolves `/` to `landingPath` (`usePageChangeEffectNavigateLocation.ts:207-208`), which came out as
+   `/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7` for the captured user, and can itself
+   return NotFound (`useDefaultHomePagePath.ts:121`) - a resolution the port does not have.
+   The port has no last-visited/default-object store, so the shape matches and the object does not.
+2. **The mobile home content is not ported and the mobile nav has no active state.** `home-mobile`
+   measures 76 nodes in the reference against 157 on the port at 390×844, and the two frames differ in
+   what they show: the reference renders `MultiWorkspaceDropdownButton` (workspace name + chevron) over a
+   `Workspace` section header and its object nav list (`MobileHomePage.tsx:45-61`), the port renders an
+   empty viewport under the same bottom pill. The pill itself is already ported and matches closely -
+   `layout.rs:1107-1120` with `record-table.css:13-60` - measured at 43.1×43.1, `border-radius: 50%`,
+   icon 21.5×21.5, colour `display-p3 0.482 0.482 0.482` on both sides, with the second button 1.0px
+   further right (x 66.6 vs 65.6). What is missing is the active tab's persistent circle: the reference's
+   home button carries `background: color(display-p3 1 1 1 / 0.102)` and the port's only background rule is
+   `:hover` (`record-table.css:50-51`), and its home button points at `/getting-started` (still a stub)
+   rather than at the mobile home. `Navigate` to the default home page on desktop
+   (`MobileHomePage.tsx:41-43`) is the branch this lane ported; the breakpoint comes from
+   `MobileMediaQuery.ts:4` + `MobileViewport.ts:3` and is pinned in `MOBILE_MEDIA_QUERY`
+   (`utility.rs:15`). Owned by `layout.rs`/`WorkspaceLayout` and `record-table.css`, outside this lane.
+3. **The four step screens themselves are unported** - upstream `SyncEmails`, `InviteTeam`, `BookCall`,
+   `ChooseYourPlan` under `OnboardingStepLayout` (`useCreateWorkspaceAppRouter.tsx:199-241`). Their
+   populated states need a user still inside the step; the port never produces `BOOK_CALL` or
+   `PLAN_REQUIRED` (`crates/server/src/metadata/api/selection.rs:8328`, `:8468-8471` declare the enum values; the producer ladder in `crates/server/src/auth/onboarding.rs:93-108` only ever yields `WORKSPACE_ACTIVATION`, `SYNC_EMAIL`, `PROFILE_CREATION`, `INVITE_TEAM`, `COMPLETED`), and
+   moving the reference user back a step would write to `twenty_ref`. The gates are therefore
+   two-sided only for the released branch; the in-step branch is pinned by tests.
+4. **The authorize consent screen is blocked server-side.** `crates/server/src` has no `getApiClient`
+   root at all (grepped), and `authorizeApp` is only a `STUB_ROOTS` entry
+   (`crates/server/src/metadata/api/service.rs:10499-10503`, list head `:9878`, arguments declared at
+   `crates/server/src/metadata/api/selection.rs:6060`) whose resolver answers
+   `{"__typename":"AuthorizeApp"}` through `stub_root_value`
+   (`crates/server/src/metadata/api/service.rs:11630-11645`, reached from
+   `crates/server/src/metadata/api/handlers.rs:254`). So no app can be identified and no consent can be
+   granted. Upstream reads
+   `client_id` falling back to `clientId` (`Authorize.tsx:175`) and navigates to NotFound when the
+   client cannot be resolved (`:198-207`) - the port cannot resolve any client, so `AuthorizeGate`
+   takes that branch for every request. Needs a server-side client registry read first.
+5. **A populated `/page/:id` cannot be paired from either side.** `twenty_ref` holds 22 `RECORD_PAGE`,
+   38 `RECORD_FORM` and 1 `DASHBOARD` layout and no `STANDALONE_PAGE` row; the port's own database holds
+   294 / 518 / 14 of the same three kinds and no `STANDALONE_PAGE` either (both counted with a read-only
+   `select type, count(*) from core."pageLayout" group by type`). Upstream sends any layout whose
+   `getPageLayout.type` is not `STANDALONE_PAGE` to NotFound
+   (`usePageChangeEffectNavigateLocation.ts:224-231`), which is the branch the paired dashboard-id
+   captures measure - both sides report `/not-found` - and the port has no standalone-page renderer to
+   reach: the read path `crates/server/src/metadata/api/page_layouts.rs:465-470` answers
+   `Page layout not found` from `:200-201`.
+6. **`/dpa` keeps its `StubPage` mount** at `app.rs:324`. The reference's own guard turns the route into
+   a settings path (`usePageChangeEffectNavigateLocation.ts:211-212` maps `/dpa` to
+   `SettingsPath.LegalDpa`), and the captured landing `/settings/legal/dpa` (477 nodes) follows
+   `GetDpaAgreements` and `GetDpaPreview`; neither root exists
+   on the port, and the settings plane has no `legal` section to route to
+   (`front-core/src/access_context.rs:172-183`, fallback key list `front-app/src/settings.rs:106-116`).
+7. **`/chat/*rest` is still a stub** at `app.rs:320`, so the inbox redirect lands on it (154 nodes vs
+   the reference's 239). The routing half of this pair is done; the chat surface is not.
+8. **`TrackAnalytics` is missing on the port** (same row as cluster 3 open row 4) - the reference fires
+   it on all twelve of these routes, the port never does.
+9. **The viewport check runs once.** `HomePage`'s effect (`utility.rs:102-105`) has no reactive
+   dependency, so a mobile visitor who resizes past 768px is not redirected; upstream `useIsMobile`
+   subscribes to the media query list.
+10. **The `/not-found` page the gates land on is not the reference's page.** Four of this cluster's
+    routes end there (`authorize`, `authorize?clientId=`, `page-id`, `page-dashboard`) and the frames
+    differ: headline 20.02px / weight 600 / line-height 30.03px at y 519.1 (reference) against 26px /
+    700 at y 417.5 (port); description 11.05px in the secondary colour (`display-p3 0.506`) against
+    13px at full strength (`0.922`); `Back to content` 13px / 600 inside a `MainButton` in a 200px
+    container against a bare `<a>` 13px / 400; and the reference's `AnimatedPlaceholder type="error404"`
+    images (`/images/placeholders/dark-background/404_bg.png` plus `dark-moving-image/404.png`) plus its
+    fixed blurred backdrop have no port counterpart. Upstream
+    `packages/twenty-front/src/pages/not-found/NotFound.tsx:21-34` (`StyledBackDrop`, `position: fixed`,
+    `backdrop-filter: blur.light`), `:60-66` (`StyledButtonContainer` + `NavigationButton`/`MainButton`),
+    `:69-71` (`BackgroundMockPage`). The port's side is the shared placeholder rule
+    `rust/crates/front-app/assets/style.css:500-501` and `NotFoundPage`
+    `rust/crates/front-app/src/pages.rs:744-754`, which is the app-wide fallback rather than one of this
+    lane's twenty routes, so it is left as it is.
+11. **The port's header wordmark paints over the page title.** Measured on the landed frames and on the
+    direct-hit baseline alike (`utility/nudge-people-baseline-styles.json`, so this is not produced by
+    any gate in this cluster): the port's `.header-logo` / `.header-logo-art` svg occupies
+    (232.0, 11.5, 84.0, 24.0) while its own `.record-title` occupies (233.0, 16.0, 63.1, 16.0) - the same
+    slot, 1.0px apart, so the two render on top of each other and the title reads as doubled glyphs in
+    `utility/nudge-{sync-emails,people-baseline}.png`. The reference has no wordmark in that band: its
+    page-title chip sits at (233.0, 15.5, 64.1, 16.0) and the header content starts at x 305.1. Owned by
+    `rust/crates/front-app/src/layout.rs:998-1001` with `rust/crates/front-app/assets/style.css:305-307`,
+    outside this lane.
+
