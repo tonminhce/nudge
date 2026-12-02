@@ -1617,6 +1617,55 @@ Open tasks this measurement created:
 - **`nudge-server` has no lib target** — `cargo test -p nudge-server --lib …` exits 101 with
   "no library targets found"; the module tests live in the binary, so the selector is `--bins`.
 
+### Measured checkpoints (2026-12-03, the differ could not see `any(...)` routes, so 11 discovery rows were false)
+
+- **the instrument bug, proven on `origin/main` `f06c4ab4` itself** — `collect_port_routes()` in
+  `rust/tools/api-surface-diff.py` decided a route existed only if its call region matched
+  `_PORT_VERB_RE` (`get|post|put|patch|delete|head|options|trace` followed by `(`). Axum's
+  `any(handler)` names no verb, so every such registration was skipped by `if not methods: continue`.
+  The whole discovery module is registered that way (`rust/crates/server/src/routes/discovery/mod.rs:37-55`).
+  Running the committed collector and the fixed one over the same tree: **75 port paths before, 86 after,
+  11 added, 0 lost, 0 method sets changed**. The added set is exactly
+  `/client-config`, `/open-api/core`, `/open-api/metadata`, `/app/billing/credits`, `/app/billing/charge`,
+  `/mcp`, `/.well-known/api-catalog`, `/.well-known/mcp/server-card.json`,
+  `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`,
+  `/.well-known/oauth-protected-resource/mcp` — the same 11 paths the REST leg reported as
+  `route-missing` with the wording "no .route() registers this path".
+- **fix shape**: the route regex now captures the routing combinator after the path literal
+  (`any`, `get`, `post`, `routing::get`, …), `any` expands to the eight Axum methods, and a path
+  containing `*` is skipped so the SPA catch-all `.route("/{*path}", any(…))`
+  (`query/entry/rest.rs:78`) does not appear as a port-only route — the reference collector already
+  skips wildcards, so both sides are now normalized the same way.
+- **new honesty field**: `rest.summary.unparsedRouteCalls` lists any file whose `.route(` sites exceed
+  the parsed calls, so an unparseable registration shape becomes a visible measurement gap instead of a
+  silent false row. On today's tree it holds one entry:
+  `rust/crates/server/src/routes/provider_webhooks.rs` 18 sites / 17 parsed — the site is
+  `.route(path, post(ses_inbound))` inside the test module at :295, a variable path, correctly unparseable.
+- **the `api-surface-diff-2026-12-03-postbatch` artifact is not a post-merge number** — it lives on
+  `feature/meta-args-recheck` (tip `26fa02d9`, parent `9b1c3e26`), and `origin/main` is **not** an
+  ancestor of that branch (`git merge-base --is-ancestor` says no): the branch was merged *into* main,
+  so its tip predates batch B, the discovery module and the REST metadata aliases. Its 308 rows /
+  234 apiDivergences / 118 REST rows (80 `route-missing` + 38 `route-extra`) therefore measure a tree
+  without those merges. Its GraphQL legs are still valid for that tree: `/metadata` ops 477/477,
+  args 569/569, DTO types 356/356, DTO fields 3777/3777; `core` args 1262/1262, DTO types 520/520,
+  ops 520/534, DTO fields 14779/14949 (170 mismatched).
+- **open task**: re-measure the whole surface on `f06c4ab4` with `rust/tools/differ-fidelity-run.sh`
+  (it builds its own instance on `NUDGE_PORT` with `NUDGE_FRONTEND_DIST`, never hand-pass `PORT_ORIGIN`)
+  and re-classify the REST legs with the fixed collector. Expected: the discovery cluster leaves
+  `route-missing`; the `/oauth/*`, `/webhooks/*`, `/auth/apps/*`, `/auth/google-apis*`,
+  `/auth/microsoft-apis*` rows leave with the batch-B merges; `/rest/metadata/*` stays until the
+  rest-metadata-crud lane (`feature/rest-metadata-crud`, ahead 2) lands; the 38 `route-extra` `/auth/*`
+  rows are port-only REST surface and need a two-sided decision (keep as additive surface with the
+  reference's GraphQL mutation equivalent recorded, or delete and re-point the port's own client) —
+  task #109 stays open.
+- **decision recorded for task #120**: `feature/auth-error-reconciled` (`3030ae47`, ahead 1, clean) is
+  **held, not merged**. Its reconciliation adds +359 lines to
+  `rust/crates/server/src/metadata/api/selection.rs` in the ARG_SPECS region that the arg-order lane
+  (tasks #133/#139, branch `feature/arg-order`) is rewriting at the same time; merging now guarantees a
+  conflict in the one file with a single allowed owner. Reconcile it after that lane's reorder lands —
+  the argument legs already measure 569/569 and 1262/1262 on the current registry, so the held branch
+  carries validation wording, not argument coverage.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
