@@ -32,6 +32,7 @@ pub struct ColumnShape {
     pub is_array: bool,
     pub is_enum_column: bool,
     pub empty_string_default: bool,
+    pub is_null_projection: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -74,7 +75,7 @@ fn is_morph_or_relation_field(field: &FlatFieldMetadata) -> bool {
     )
 }
 
-fn is_morph_relation_head(field: &FlatFieldMetadata) -> bool {
+pub fn is_morph_relation_head(field: &FlatFieldMetadata) -> bool {
     field.field_type == FieldMetadataType::MorphRelation
         && field.morph_id.map(|id| id.to_string()) == Some(field.universal_identifier.clone())
 }
@@ -189,6 +190,7 @@ pub fn build_workspace_table_shape(
                     is_array: false,
                     is_enum_column: false,
                     empty_string_default: field.field_type == FieldMetadataType::Text,
+                    is_null_projection: false,
                 });
             }
 
@@ -217,6 +219,7 @@ pub fn build_workspace_table_shape(
                     empty_string_default: property.field_type.as_str() == "TEXT"
                         && !(field.field_type == FieldMetadataType::Currency
                             && property.name == "currencyCode"),
+                    is_null_projection: false,
                 });
             }
 
@@ -232,6 +235,7 @@ pub fn build_workspace_table_shape(
             is_array: false,
             is_enum_column: enum_backed_field(field.field_type, field.options.as_ref()),
             empty_string_default: field.field_type == FieldMetadataType::Text,
+            is_null_projection: false,
         });
     }
 

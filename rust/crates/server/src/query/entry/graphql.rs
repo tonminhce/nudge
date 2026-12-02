@@ -61,9 +61,9 @@ use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
+use crate::query::runner::run_mutation_execution;
 use crate::query::runner::run_mutation_one;
-use crate::query::runner::run_mutation_one_with_snapshot;
-use crate::query::runner::run_mutation_with_snapshots;
+use crate::query::runner::run_mutation_one_snapshot_with_outbox;
 use crate::query::runner::search;
 use crate::query::runner::ActorContext;
 use crate::query::runner::CreateArgs;
@@ -268,6 +268,10 @@ async fn execute_graphql(
         Err(error) => return error_response(&parts.headers, &[error]),
     };
 
+    if selected.kind == OperationKind::Subscription {
+        return subscription_not_configured_response(&parts.headers);
+    }
+
     let classification = classify_root(&selected.field.name, schema);
 
     match classification {
@@ -399,6 +403,20 @@ fn error_response_for_key(
         StatusCode::OK,
         [(CONTENT_TYPE, "application/json")],
         Json(payload),
+    )
+        .into_response()
+}
+
+fn subscription_not_configured_response(_headers: &HeaderMap) -> Response {
+    (
+        StatusCode::OK,
+        [(CONTENT_TYPE, "application/json")],
+        Json(json!({
+            "errors": [{
+                "message": "Schema is not configured to execute subscription operation.",
+                "locations": [{ "line": 1, "column": 1 }],
+            }],
+        })),
     )
         .into_response()
 }
@@ -760,15 +778,19 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 "updated",
                 created.updated_snapshots,
+                None,
                 actor.as_ref(),
-            );
+            )
+            .await;
             super::record_events::publish_created_records(
                 state,
                 &runner_schema,
                 &resolver.object_name_singular,
                 created.created_records,
+                created.outbox.as_ref(),
                 actor.as_ref(),
-            );
+            )
+            .await;
 
             find_record(
                 state,
@@ -811,15 +833,19 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 "updated",
                 created.updated_snapshots,
+                None,
                 actor.as_ref(),
-            );
+            )
+            .await;
             super::record_events::publish_created_records(
                 state,
                 &runner_schema,
                 &resolver.object_name_singular,
                 created.created_records,
+                created.outbox.as_ref(),
                 actor.as_ref(),
-            );
+            )
+            .await;
             let ids = created.ids;
             let filters = ids.iter().map(|id| id_filter(*id)).collect::<Vec<_>>();
 
@@ -887,7 +913,7 @@ async fn execute_workspace(
                 .cloned()
                 .ok_or_else(|| GraphQlError::user_input("UpdateMany requires filter"))?;
             let data = required_object(field, "data")?;
-            let snapshots = run_mutation_with_snapshots(
+            let execution = run_mutation_execution(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -900,6 +926,7 @@ async fn execute_workspace(
             )
             .await
             .map_err(runner_graphql_error)?;
+            let snapshots = execution.snapshots;
             let updated_ids = snapshots
                 .iter()
                 .filter_map(|snapshot| {
@@ -918,8 +945,10 @@ async fn execute_workspace(
                 &resolver.object_name_singular,
                 "updated",
                 snapshots,
+                execution.outbox.as_ref(),
                 actor.as_ref(),
-            );
+            )
+            .await;
             if updated_ids.is_empty() {
                 return Ok(Value::Array(Vec::new()));
             }
@@ -966,7 +995,7 @@ async fn execute_workspace(
         ResolverMethod::DeleteOne => {
             let id = required_id(field)?;
 
-            let snapshot = run_mutation_one_with_snapshot(
+            let (snapshot, outbox) = run_mutation_one_snapshot_with_outbox(
                 &state.core_pool,
                 &runner_schema,
                 &resolver.object_name_singular,
@@ -997,6 +1026,7 @@ async fn execute_workspace(
                 runner_schema.as_ref(),
                 actor.as_ref(),
             );
+            super::record_events::mark_outbox(state, outbox.as_ref()).await;
 
             find_record(
                 state,
@@ -2925,7 +2955,7 @@ async fn mutate_existing_record(
     with_deleted: bool,
 ) -> Result<Value, GraphQlError> {
     let id = required_id(field)?;
-    let snapshot = run_mutation_one_with_snapshot(
+    let (snapshot, outbox) = run_mutation_one_snapshot_with_outbox(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -2960,6 +2990,7 @@ async fn mutate_existing_record(
             actor,
         );
     }
+    super::record_events::mark_outbox(state, outbox.as_ref()).await;
 
     find_record(
         state,
@@ -3013,7 +3044,7 @@ async fn bulk_filtered_root(
     } else {
         Vec::new()
     };
-    let snapshots = run_mutation_with_snapshots(
+    let execution = run_mutation_execution(
         &state.core_pool,
         runner_schema,
         &resolver.object_name_singular,
@@ -3026,6 +3057,7 @@ async fn bulk_filtered_root(
     )
     .await
     .map_err(runner_graphql_error)?;
+    let snapshots = execution.snapshots;
     let action = match kind {
         FilteredMutationKind::SoftDelete => "deleted",
         FilteredMutationKind::Destroy => "destroyed",
@@ -3038,8 +3070,10 @@ async fn bulk_filtered_root(
             &resolver.object_name_singular,
             action,
             snapshots,
+            execution.outbox.as_ref(),
             actor,
-        );
+        )
+        .await;
         return Ok(Value::Array(affected));
     }
     let affected_ids = snapshots
@@ -3061,8 +3095,10 @@ async fn bulk_filtered_root(
         &resolver.object_name_singular,
         action,
         snapshots,
+        execution.outbox.as_ref(),
         actor,
-    );
+    )
+    .await;
     if affected_ids.is_empty() {
         return Ok(Value::Array(Vec::new()));
     }
@@ -3395,7 +3431,7 @@ fn required_object(field: &FieldSelection, name: &str) -> Result<Map<String, Val
         .argument(name)
         .and_then(Value::as_object)
         .cloned()
-        .ok_or_else(|| GraphQlError::user_input(format!("{name} is required")))
+        .ok_or_else(|| GraphQlError::missing_argument(name, "object"))
 }
 
 fn required_id(field: &FieldSelection) -> Result<Uuid, GraphQlError> {
@@ -3403,7 +3439,7 @@ fn required_id(field: &FieldSelection) -> Result<Uuid, GraphQlError> {
         .argument("id")
         .and_then(Value::as_str)
         .and_then(|value| Uuid::parse_str(value).ok())
-        .ok_or_else(|| GraphQlError::user_input("id is required"))
+        .ok_or_else(|| GraphQlError::missing_argument("id", "UUID"))
 }
 
 fn optional_uuid_list_arg(
@@ -4706,7 +4742,10 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         let mut fields = vec![field_entry("id", non_null(scalar_type("UUID")))];
 
         for field in schema.fields(&object.name_singular) {
-            if field.name == "id" {
+            if field.name == "id"
+                || super::schema::core_relation_field_kind(field)
+                    == super::schema::CoreRelationFieldKind::MorphHead
+            {
                 continue;
             }
             let output_type = match field.field_type {
@@ -4767,6 +4806,12 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             };
 
             fields.push(field_entry(&field.name, output_type));
+        }
+
+        for (name, rendered) in
+            super::schema::relation_scalar_siblings(schema.fields(&object.name_singular))
+        {
+            fields.push(field_entry(&name, input_type_ref(rendered)));
         }
 
         specs.push(json!({
@@ -5204,6 +5249,81 @@ mod tests {
     use tokio::net::TcpListener;
     use tokio::sync::mpsc::UnboundedReceiver;
     use tokio::sync::oneshot;
+
+    fn field_without_args(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+            type_condition: None,
+        }
+    }
+
+    #[test]
+    fn required_id_reports_the_reference_missing_argument_envelope() {
+        let value =
+            serde_json::to_value(required_id(&field_without_args("destroyPerson")).unwrap_err())
+                .unwrap();
+
+        assert_eq!(
+            value["message"],
+            json!("Missing required argument: \"id\" (UUID)")
+        );
+        assert_eq!(value["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert_eq!(value["extensions"]["subCode"], json!("INVALID_QUERY_INPUT"));
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+    }
+
+    #[test]
+    fn required_object_reports_the_reference_missing_argument_envelope() {
+        let value = serde_json::to_value(
+            required_object(&field_without_args("createPerson"), "data").unwrap_err(),
+        )
+        .unwrap();
+
+        assert_eq!(
+            value["message"],
+            json!("Missing required argument: \"data\" (object)")
+        );
+        assert_eq!(value["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert_eq!(value["extensions"]["subCode"], json!("INVALID_QUERY_INPUT"));
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+    }
+
+    #[tokio::test]
+    async fn core_subscription_answers_bare_not_configured_error_without_data() {
+        let response = subscription_not_configured_response(&axum::http::HeaderMap::new());
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+
+        let bytes = axum::body::to_bytes(response.into_body(), 4096)
+            .await
+            .unwrap();
+        let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+
+        assert!(
+            body.get("data").is_none(),
+            "subscription error must omit data"
+        );
+        let first = &body["errors"][0];
+        assert_eq!(
+            first["message"],
+            json!("Schema is not configured to execute subscription operation.")
+        );
+        assert!(
+            first.get("extensions").is_none(),
+            "subscription error must not carry an extensions object"
+        );
+    }
 
     fn event_test_auth() -> AuthContext {
         AuthContext {
@@ -6337,6 +6457,317 @@ mod tests {
         assert_eq!(attachments["type"]["kind"], "LIST");
         assert_eq!(attachments["type"]["ofType"]["kind"], "OBJECT");
         assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
+    }
+
+    fn relation_sibling_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let target_id = Uuid::new_v4();
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let mut fields = Vec::new();
+        for (name, field_type, settings, is_nullable) in [
+            ("title", FieldMetadataType::Text, None, false),
+            (
+                "assignee",
+                FieldMetadataType::Relation,
+                Some(many_to_one()),
+                true,
+            ),
+            (
+                "thread",
+                FieldMetadataType::Relation,
+                Some(many_to_one()),
+                false,
+            ),
+            (
+                "comments",
+                FieldMetadataType::Relation,
+                Some(json!({"relationType": "ONE_TO_MANY"})),
+                true,
+            ),
+        ] {
+            fields.push(FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                workspace_id,
+                field_type,
+                name: name.to_string(),
+                label: name.to_string(),
+                settings,
+                is_nullable,
+                relation_target_object_metadata_id: Some(target_id),
+                ..Default::default()
+            });
+        }
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("task-object"),
+            name_singular: String::from("task"),
+            name_plural: String::from("tasks"),
+            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
+            ..Default::default()
+        };
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_declares_the_relation_scalar_siblings_of_an_object() {
+        let specs = schema_type_specs(&relation_sibling_schema());
+        let task = specs
+            .iter()
+            .find(|spec| spec["name"] == "Task")
+            .expect("Task type");
+        let fields = task["fields"].as_array().expect("task fields");
+        let sibling = |name: &str| fields.iter().find(|entry| entry["name"] == name);
+
+        assert_eq!(
+            sibling("assigneeId").expect("optional sibling")["type"]["kind"],
+            "SCALAR"
+        );
+        assert_eq!(
+            sibling("assigneeId").expect("optional sibling")["type"]["name"],
+            "ID"
+        );
+        assert_eq!(
+            sibling("threadId").expect("required sibling")["type"]["kind"],
+            "NON_NULL"
+        );
+        assert_eq!(
+            sibling("threadId").expect("required sibling")["type"]["ofType"]["name"],
+            "ID"
+        );
+        assert!(
+            sibling("commentsId").is_none(),
+            "a ONE_TO_MANY relation has no scalar sibling upstream"
+        );
+        assert!(
+            sibling("assignee").is_some(),
+            "the relation object field stays declared"
+        );
+    }
+
+    fn morph_head_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let company_id = Uuid::new_v4();
+        let person_id = Uuid::new_v4();
+        let opportunity_id = Uuid::new_v4();
+        let morph_id = Uuid::new_v4();
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let morph_children = ["targetCompany", "targetPerson", "targetOpportunity"];
+        let mut fields = Vec::new();
+
+        for (name, field_type, target) in [
+            ("company", FieldMetadataType::Relation, Some(company_id)),
+            ("target", FieldMetadataType::MorphRelation, None),
+            (
+                "targetCompany",
+                FieldMetadataType::MorphRelation,
+                Some(company_id),
+            ),
+            (
+                "targetPerson",
+                FieldMetadataType::MorphRelation,
+                Some(person_id),
+            ),
+            (
+                "targetOpportunity",
+                FieldMetadataType::MorphRelation,
+                Some(opportunity_id),
+            ),
+        ] {
+            let mut field = FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                workspace_id,
+                field_type,
+                name: name.to_string(),
+                label: name.to_string(),
+                settings: Some(many_to_one()),
+                relation_target_object_metadata_id: target,
+                ..Default::default()
+            };
+            if name == "target" {
+                field.universal_identifier = morph_id.to_string();
+                field.morph_id = Some(morph_id);
+            } else if morph_children.contains(&name) {
+                field.morph_id = Some(morph_id);
+            }
+            fields.push(field);
+        }
+
+        let mut company_name = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: company_id,
+            workspace_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("name"),
+            label: String::from("name"),
+            ..Default::default()
+        };
+        company_name.universal_identifier = company_name.id.to_string();
+        let mut person_name = company_name.clone();
+        person_name.id = Uuid::new_v4();
+        person_name.object_metadata_id = person_id;
+        person_name.universal_identifier = person_name.id.to_string();
+        let mut opportunity_name = company_name.clone();
+        opportunity_name.id = Uuid::new_v4();
+        opportunity_name.object_metadata_id = opportunity_id;
+        opportunity_name.universal_identifier = opportunity_name.id.to_string();
+
+        let objects = [
+            (
+                object_id,
+                "noteTarget",
+                "noteTargets",
+                fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+            ),
+            (
+                company_id,
+                "company",
+                "companies",
+                vec![company_name.id.to_string()],
+            ),
+            (
+                person_id,
+                "person",
+                "people",
+                vec![person_name.id.to_string()],
+            ),
+            (
+                opportunity_id,
+                "opportunity",
+                "opportunities",
+                vec![opportunity_name.id.to_string()],
+            ),
+        ];
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in fields
+            .iter()
+            .chain([&company_name, &person_name, &opportunity_name])
+        {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        for (id, name_singular, name_plural, field_ids) in objects {
+            let object = FlatObjectMetadata {
+                id,
+                workspace_id,
+                universal_identifier: format!("acs-{name_singular}"),
+                name_singular: String::from(name_singular),
+                name_plural: String::from(name_plural),
+                field_ids,
+                ..Default::default()
+            };
+            maps.object_metadata_maps.add(
+                object.id.to_string(),
+                object.clone(),
+                object.universal_identifier.clone(),
+                workspace_id.to_string(),
+            );
+        }
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_hides_the_morph_head_from_objects_and_connection_aggregates() {
+        let specs = schema_type_specs(&morph_head_schema());
+        let names_of = |type_name: &str| -> Vec<String> {
+            specs
+                .iter()
+                .find(|spec| spec["name"] == type_name)
+                .unwrap_or_else(|| panic!("{type_name} is not declared"))
+                .get("fields")
+                .and_then(Value::as_array)
+                .map(|entries| {
+                    entries
+                        .iter()
+                        .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let object = names_of("NoteTarget");
+        let connection = names_of("NoteTargetConnection");
+        let group_by = names_of("NoteTargetGroupByConnection");
+
+        assert!(
+            !object.iter().any(|name| name == "target"),
+            "the polymorphic head is declared on the port only: {object:?}"
+        );
+        assert!(
+            object.iter().any(|name| name == "targetCompany"),
+            "the morph child disappeared: {object:?}"
+        );
+        assert!(
+            object.iter().any(|name| name == "targetCompanyId"),
+            "the morph child lost its scalar sibling: {object:?}"
+        );
+        assert!(
+            !object.iter().any(|name| name == "targetId"),
+            "the polymorphic head gained a scalar sibling: {object:?}"
+        );
+        assert!(
+            object.iter().any(|name| name == "companyId"),
+            "the plain relation lost its scalar sibling: {object:?}"
+        );
+        for names in [&connection, &group_by] {
+            for operation in [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ] {
+                assert!(
+                    !names
+                        .iter()
+                        .any(|name| name == &format!("{operation}Target")),
+                    "{operation}Target is declared on the port only: {names:?}"
+                );
+                for child in ["TargetCompany", "TargetPerson", "TargetOpportunity"] {
+                    assert!(
+                        names
+                            .iter()
+                            .any(|name| name == &format!("{operation}{child}")),
+                        "the morph child lost {operation}{child}: {names:?}"
+                    );
+                }
+                assert!(
+                    !names
+                        .iter()
+                        .any(|name| name == &format!("{operation}Company")),
+                    "a plain relation gained {operation}: {names:?}"
+                );
+            }
+        }
     }
 
     fn single_composite_field_schema(field_type: FieldMetadataType) -> WorkspaceSchema {
@@ -9244,6 +9675,137 @@ mod tests {
             3
         );
         assert_eq!(connection["pageInfo"]["hasNextPage"], json!(false));
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn live_graphql_body(
+        state: &AppState,
+        auth: &AuthContext,
+        query: &str,
+    ) -> (StatusCode, Value) {
+        let mut request = Request::builder()
+            .method(Method::POST)
+            .uri("/")
+            .header(CONTENT_TYPE, "application/json")
+            .body(axum::body::Body::from(
+                json!({ "query": query }).to_string(),
+            ))
+            .expect("building the live core request");
+        request.extensions_mut().insert(auth.clone());
+
+        let response = execute_graphql(
+            state.clone(),
+            request,
+            GraphqlRequestBody {
+                query: None,
+                operation_name: None,
+                variables: None,
+                extensions: None,
+            },
+            RequestBodyKind::Http,
+        )
+        .await;
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), 512_000)
+            .await
+            .expect("reading the live core response");
+
+        (
+            status,
+            serde_json::from_slice(&bytes).expect("the live core response is json"),
+        )
+    }
+
+    fn live_field_names(body: &Value, type_name: &str) -> Vec<String> {
+        body["data"]["__type"]
+            .as_object()
+            .unwrap_or_else(|| panic!("introspecting {type_name} returned no type: {body}"));
+        body["data"]["__type"]["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("introspecting {type_name} returned no fields"))
+            .iter()
+            .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn the_live_core_entry_hides_the_morph_head_and_answers_the_reference_column_error() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded morph head workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        for type_name in ["NoteTargetConnection", "NoteTargetGroupByConnection"] {
+            let (status, body) = live_graphql_body(
+                &seeded.state,
+                &auth,
+                &format!("query {{ __type(name: \"{type_name}\") {{ name fields {{ name }} }} }}"),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(body["data"]["__type"]["name"], json!(type_name));
+            let names = live_field_names(&body, type_name);
+
+            assert!(
+                !names.iter().any(|name| name == "target"),
+                "the polymorphic head is published by the live server on {type_name}: {names:?}"
+            );
+            for operation in [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ] {
+                assert!(
+                    !names
+                        .iter()
+                        .any(|name| name == &format!("{operation}Target")),
+                    "the live server publishes {operation}Target on {type_name}: {names:?}"
+                );
+            }
+            for child in [
+                "countEmptyTargetPerson",
+                "countEmptyTargetCompany",
+                "countEmptyTargetOpportunity",
+            ] {
+                assert!(
+                    names.iter().any(|name| name == child),
+                    "the live server dropped {child} from {type_name}: {names:?}"
+                );
+            }
+        }
+
+        let (status, body) = live_graphql_body(
+            &seeded.state,
+            &auth,
+            "query { noteTargets { edges { node { id target } } } }",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["data"], json!({ "noteTargets": Value::Null }));
+        let first = &body["errors"][0];
+        assert_eq!(
+            first["message"],
+            json!("Column \"target\" does not exist on \"noteTarget\"")
+        );
+        assert_eq!(first["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert!(
+            first["extensions"].get("subCode").is_none(),
+            "the reference raises this error without a subCode: {first}"
+        );
+        assert_eq!(
+            first["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
 
         test_support::drop_workspace(&seeded).await;
     }

@@ -285,6 +285,86 @@ def string_literals(fragment):
     return re.findall(r'"([^"]*)"', fragment)
 
 
+def scan_rust_strings(text, index):
+    """Return (literal, next_index) for a Rust string starting at index, or (None, index)."""
+    raw_hash = text.startswith('r#"', index)
+    raw_plain = not raw_hash and text.startswith('r"', index)
+    if raw_hash:
+        end = text.find('"#', index + 3)
+        if end < 0:
+            return None, index
+        return text[index + 3:end], end + 2
+    if raw_plain:
+        end = text.find('"', index + 2)
+        if end < 0:
+            return None, index
+        return text[index + 2:end], end + 1
+    if text[index] != '"':
+        return None, index
+    offset = index + 1
+    while offset < len(text):
+        if text[offset] == "\\":
+            offset += 2
+            continue
+        if text[offset] == '"':
+            return text[index + 1:offset], offset + 1
+        offset += 1
+    return None, index
+
+
+def paren_tuples(text):
+    """Return [(payload, char_offset)] for the top-level parenthesised groups in text."""
+    out, depth, opened, index = [], 0, None, 0
+    while index < len(text):
+        if text[index] == '"':
+            index = scan_rust_strings(text, index)[1]
+            continue
+        if text[index] == "(":
+            depth += 1
+            if depth == 1:
+                opened = index
+            index += 1
+            continue
+        if text[index] == ")":
+            depth -= 1
+            if depth == 0 and opened is not None:
+                out.append((text[opened + 1:index], opened))
+                opened = None
+            index += 1
+            continue
+        index += 1
+    return out
+
+
+def rust_string_cells(fragment):
+    cursor = 0
+    cells = []
+    while cursor < len(fragment):
+        literal, cursor = scan_rust_strings(fragment, cursor)
+        if literal is None:
+            cursor += 1
+            continue
+        cells.append(literal)
+    return cells
+
+
+def arg_default_entries(body, start_line):
+    """Yield (root, [(arg, default_literal)], line) for the ARG_DEFAULTS table."""
+    for payload, offset in paren_tuples(body):
+        bracket = payload.find("&[")
+        if bracket < 0:
+            continue
+        heads = rust_string_cells(payload[:bracket])
+        pairs = []
+        for inner, _ in paren_tuples(payload[bracket:]):
+            cells = rust_string_cells(inner)
+            if len(cells) >= 2:
+                pairs.append((cells[0], cells[1]))
+        if heads and pairs:
+            yield heads[0], pairs, start_line + body[:offset].count("\n")
+
+
+
 def parse_port_metadata():
     text = load_source(SELECTION_RS)
     line_offset = {}
@@ -337,6 +417,15 @@ def parse_port_metadata():
                     "kind": {"E": "ENUM", "I": "INPUT"}.get(marker[:1]),
                 }
         arg_specs[op] = args
+
+    arg_default_lines = {}
+    defaults_body, defaults_line = const_block(
+        text, "const ARG_DEFAULTS: &[(&str, &[(&str, &str)])] = &")
+    for op, pairs, line in arg_default_entries(defaults_body, defaults_line):
+        arg_default_lines[op] = (SELECTION_RS, line)
+        for name, literal in pairs:
+            if name in arg_specs.get(op, {}):
+                arg_specs[op][name]["default"] = literal
 
     enum_values = {}
     for payload, line in lines_of("const ENUM_VALUES: &[(&str, &[&str])] = &", 2):
@@ -450,6 +539,7 @@ def parse_port_metadata():
         "registryLines": registry_lines,
         "rootFieldLines": root_field_lines,
         "argSpecLines": arg_spec_lines,
+        "argDefaultLines": arg_default_lines,
         "rootTypeLines": root_type_lines,
         "dispatch": {k: v for k, v in dispatch.items()},
         "enumValues": enum_values,
@@ -458,6 +548,7 @@ def parse_port_metadata():
             "ROOT_FIELDS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_FIELDS")),
             "ROOT_TYPE_TEXTS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_TYPE_TEXTS")),
             "ARG_SPECS": (SELECTION_RS, text_line(SELECTION_RS, "const ARG_SPECS")),
+            "ARG_DEFAULTS": (SELECTION_RS, text_line(SELECTION_RS, "const ARG_DEFAULTS")),
             "TYPE_REGISTRY": (SELECTION_RS, text_line(SELECTION_RS, "const TYPE_REGISTRY")),
             "INPUT_TYPES": (SELECTION_RS, text_line(SELECTION_RS, "const INPUT_TYPES")),
             "ENUM_VALUES": (SELECTION_RS, text_line(SELECTION_RS, "const ENUM_VALUES")),
@@ -810,12 +901,18 @@ def render_ledger(artifact, ledger):
     guard = battery.get("writeGuard") or {}
     lines += [
         "",
-        "REST surface: %d non-templated routes parsed from the pinned upstream controllers, "
-        "%d routes the port registers, %d paths probed with GET on both sides. Templated upstream "
-        "paths (`:id`, `*`) are skipped: a GET probe would have to invent identifiers." % (
+        "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
+        "path parameter), %d routes the port registers (%d templated), %d literal paths probed with "
+        "GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same "
+        "segment, so %d templated pairs count as parity without a probe; a GET probe on a templated "
+        "path would have to invent identifiers, so those rows are declaration-only. Upstream `*` "
+        "wildcard mounts are not named paths and stay out of both legs." % (
             (artifact.get("rest") or {}).get("referenceDeclared", 0),
+            (artifact.get("rest") or {}).get("referenceTemplated", 0),
             (artifact.get("rest") or {}).get("portDeclared", 0),
-            (artifact.get("rest") or {}).get("probed", 0)),
+            (artifact.get("rest") or {}).get("portTemplated", 0),
+            (artifact.get("rest") or {}).get("probed", 0),
+            len((artifact.get("rest") or {}).get("pairedTemplated", []))),
         "",
         "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
         "argument-less, which the tool enforces before it sends anything: a case carrying "
@@ -956,25 +1053,47 @@ def main():
     log("  accepted by the running port: %d/%d" % (len(live_port_ops), len(port_meta["ops"])))
 
     object_words = {}
-    for side, surface, token, host in (
-        ("reference", ref_meta, ref_token["token"], ref_host),
-        ("port", None, port_token["token"], None),
+    user_object_words = {}
+    for side, url, token, host in (
+        ("reference", ref_meta_url, ref_token["token"], ref_host),
+        ("port", port_meta_url, port_token["token"], None),
     ):
-        status, body = post(port_meta_url if side == "port" else ref_meta_url, token, host,
-                          "{ objects { edges { node { nameSingular namePlural } } } }")
-        words = set()
+        status, body = post(url, token, host,
+                            "{ objects(paging: { first: 500 }) { edges { node {"
+                            " nameSingular namePlural isSystem } } } }")
+        names = []
         for edge in (((body.get("data") or {}).get("objects") or {}).get("edges") or []):
             node = edge.get("node") or {}
-            for key in ("nameSingular", "namePlural"):
-                value = node.get(key)
-                if isinstance(value, str) and value:
-                    words.add(value.lower())
-        object_words[side] = words
+            names.append(tuple(
+                value.lower() for key in ("nameSingular", "namePlural")
+                if isinstance(value := node.get(key), str) and value
+            ) + (bool(node.get("isSystem")),))
+        object_words[side] = {w for entry in names for w in entry[:2]}
+        user_object_words[side] = {w for entry in names if not entry[2] for w in entry[:2]}
+        log("  %s objects=%d words=%d user words=%d" % (
+            side, len(names), len(object_words[side]), len(user_object_words[side])))
 
     derived_words = sorted(
         {w for w in (object_words["reference"] | object_words["port"]) if len(w) > 2},
         key=len, reverse=True,
     )
+
+    def one_sided_user_words(side):
+        other = "port" if side == "reference" else "reference"
+        return sorted(
+            {w for w in user_object_words[side] - object_words[other] if len(w) > 3},
+            key=len, reverse=True,
+        )
+
+    one_sided = {side: one_sided_user_words(side) for side in ("reference", "port")}
+
+    def one_sided_object(text):
+        tokens = {t.lower() for t in re.findall(r"[A-Z]+(?![a-z])|[A-Z][a-z]+|[a-z0-9]+", str(text))}
+        for side, words in one_sided.items():
+            for word in words:
+                if word in tokens:
+                    return word, side
+        return None
 
     def derived(name):
         low = name.lower()
@@ -990,62 +1109,78 @@ def main():
 
     log("diffing metadata operation surface ...")
     # ---- 1. operation surface: metadata plane --------------------------------
+    # The port dispatches /metadata on the root field name, and 65 of its live roots answer under
+    # both a query and a mutation operation. Comparing kind by kind therefore reported the same
+    # root twice: an extra under the kind the reference does not use, missing under the kind it
+    # does. Presence is compared by name; the operation-type placement is its own divergence.
+    ref_kind_of = {}
+    ref_ops = {}
     for kind in ("Query", "Mutation", "Subscription"):
-        ref_ops = ref_meta["roots"].get(kind, {})
-        port_ops = {
-            op: meta for op, meta in live_port_ops.items() if kind in meta["kindsLive"]
-        }
-        for op, meta in sorted(ref_ops.items()):
-            if op in port_ops:
-                continue
-            note = ("data-derived root: the object behind this op is not provisioned on the port workspace"
-                    if derived(op) else None)
-            add("metadata/%s" % kind, "missing-op", "reference declares %s: %s" % (op, meta["returnType"]),
-                "no counterpart served on /metadata",
-                line_for(port_meta["lines"]["unknown_root_fallthrough"], op, "op-missing", "metadata"),
-                "op-missing", note=note)
-        for op, meta in sorted(port_ops.items()):
-            if op in ref_ops:
-                continue
-            add("metadata/%s" % kind, "extra-op", "no reference counterpart",
-                "port serves %s: %s" % (op, meta.get("returnType")),
-                line_for(meta.get("declared"), op, "op-extra", "metadata"), "op-extra")
-        for op in sorted(set(ref_ops) & set(port_ops)):
-            ref_meta_op = ref_ops[op]
-            port_op = port_ops[op]
-            op_line = metadata_op_line(port_meta, op)
-            for arg, spec in sorted(ref_meta_op["args"].items()):
-                port_spec = (port_op.get("args") or {}).get(arg)
-                if port_spec is None:
-                    add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
-                        "declared %s%s" % (spec["type"], " default=" + spec["default"] if spec.get("default") else ""),
-                        "not accepted by the port",
-                        op_line, "arg-missing")
-                    continue
-                if (spec["type"] or "") != (port_spec["type"] or ""):
-                    add("metadata/%s" % kind, "%s/arg:%s/type" % (op, arg),
-                        spec["type"], port_spec["type"],
-                        op_line, "arg-type")
-                if bool(spec["required"]) != bool(port_spec["required"]):
-                    add("metadata/%s" % kind, "%s/arg:%s/required" % (op, arg),
-                        "required=%s" % spec["required"], "required=%s" % port_spec["required"],
-                        op_line, "arg-required")
-                if spec.get("default") and not port_spec.get("default"):
-                    add("metadata/%s" % kind, "%s/arg:%s/default" % (op, arg),
-                        "defaultValue=%s" % spec["default"], "no default declared",
-                        op_line, "arg-default")
-            for arg in sorted(set((port_op.get("args") or {})) - set(ref_meta_op["args"])):
+        for op, meta in ref_meta["roots"].get(kind, {}).items():
+            ref_kind_of.setdefault(op, kind)
+            ref_ops.setdefault(op, meta)
+    for op, meta in sorted(ref_ops.items()):
+        if op in live_port_ops:
+            continue
+        kind = ref_kind_of[op]
+        note = ("data-derived root: the object behind this op is not provisioned on the port workspace"
+                if derived(op) else None)
+        add("metadata/%s" % kind, "missing-op:%s" % op, "reference declares %s: %s" % (op, meta["returnType"]),
+            "no counterpart served on /metadata",
+            line_for(port_meta["lines"]["unknown_root_fallthrough"], op, "op-missing", "metadata"),
+            "op-missing", note=note)
+    for op, meta in sorted(live_port_ops.items()):
+        if op in ref_ops:
+            continue
+        kinds = "/".join(meta["kindsLive"]) or "unclassified"
+        add("metadata/%s" % kinds, "extra-op:%s" % op, "no reference counterpart",
+            "port serves %s: %s" % (op, meta.get("returnType")),
+            line_for(meta.get("declared"), op, "op-extra", "metadata"), "op-extra")
+    for op in sorted(set(ref_ops) & set(live_port_ops)):
+        ref_meta_op = ref_ops[op]
+        port_op = live_port_ops[op]
+        kind = ref_kind_of[op]
+        port_kinds = set(port_op["kindsLive"])
+        if port_kinds != {kind}:
+            extra_kinds = sorted(port_kinds - {kind})
+            add("metadata/%s" % kind, "placement-op:%s" % op,
+                "reference answers %s under %s only" % (op, kind),
+                "port also answers it under %s" % " + ".join(extra_kinds) if extra_kinds
+                else "port answers it under %s" % " + ".join(sorted(port_kinds)),
+                metadata_op_line(port_meta, op), "op-placement")
+        op_line = metadata_op_line(port_meta, op)
+        for arg, spec in sorted(ref_meta_op["args"].items()):
+            port_spec = (port_op.get("args") or {}).get(arg)
+            if port_spec is None:
                 add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
-                    "not part of the reference signature",
-                    "accepted as %s" % port_op["args"][arg]["type"],
-                    op_line, "arg-extra")
-            if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
-                ref_named = ref_meta_op["returnNamedType"]
-                port_named = port_op.get("returnNamedType")
-                if ref_named and port_named and ref_named != port_named:
-                    add("metadata/%s" % kind, "%s/returnType" % op, ref_meta_op["returnType"],
-                        port_op.get("returnType"),
-                        line_for(port_meta["rootTypeLines"].get(op), op, "return-type", "metadata"), "return-type")
+                    "declared %s%s" % (spec["type"], " default=" + spec["default"] if spec.get("default") else ""),
+                    "not accepted by the port",
+                    op_line, "arg-missing")
+                continue
+            if (spec["type"] or "") != (port_spec["type"] or ""):
+                add("metadata/%s" % kind, "%s/arg:%s/type" % (op, arg),
+                    spec["type"], port_spec["type"],
+                    op_line, "arg-type")
+            if bool(spec["required"]) != bool(port_spec["required"]):
+                add("metadata/%s" % kind, "%s/arg:%s/required" % (op, arg),
+                    "required=%s" % spec["required"], "required=%s" % port_spec["required"],
+                    op_line, "arg-required")
+            if spec.get("default") and not port_spec.get("default"):
+                add("metadata/%s" % kind, "%s/arg:%s/default" % (op, arg),
+                    "defaultValue=%s" % spec["default"], "no default declared",
+                    op_line, "arg-default")
+        for arg in sorted(set((port_op.get("args") or {})) - set(ref_meta_op["args"])):
+            add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
+                "not part of the reference signature",
+                "accepted as %s" % port_op["args"][arg]["type"],
+                op_line, "arg-extra")
+        if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
+            ref_named = ref_meta_op["returnNamedType"]
+            port_named = port_op.get("returnNamedType")
+            if ref_named and port_named and ref_named != port_named:
+                add("metadata/%s" % kind, "%s/returnType" % op, ref_meta_op["returnType"],
+                    port_op.get("returnType"),
+                    line_for(port_meta["rootTypeLines"].get(op), op, "return-type", "metadata"), "return-type")
 
     log("  rows so far %d; diffing metadata DTO field sets ..." % len(rows))
     # ---- 2. DTO field sets on the metadata plane ----------------------------
@@ -1241,6 +1376,20 @@ def main():
         "writeGuard": dict(WRITE_GUARD),
     }
 
+    workspace_data_rows = 0
+    for row in rows:
+        note = row.get("note") or ""
+        if note.startswith(("data-derived", "measurement gap")):
+            continue
+        hit = one_sided_object(" ".join((
+            str(row.get("case") or ""), str(row.get("reference") or ""), str(row.get("port") or ""))))
+        if hit:
+            row["note"] = ("data-derived: '%s' is a user object in the %s workspace fixture, "
+                           "not a product surface" % hit)
+            workspace_data_rows += 1
+    log("one-sided user objects: reference=%s port=%s rows reclassified=%d" % (
+        one_sided["reference"], one_sided["port"], workspace_data_rows))
+
     counts = {}
     surface_counts = {}
     family_counts = {}
@@ -1267,6 +1416,8 @@ def main():
             "dataDerived": sum(1 for r in rows if is_data(r)),
             "measurementGaps": sum(1 for r in rows if is_gap(r)),
             "groups": len(ledger),
+            "workspaceDataRows": workspace_data_rows,
+            "oneSidedUserObjects": one_sided,
             "byKind": counts,
             "bySurface": surface_counts,
             "byFamily": family_counts,
@@ -1277,6 +1428,7 @@ def main():
         },
         "portMetadataRegistries": {
             "ROOT_FIELDS": len(port_meta["ops"]),
+            "ARG_DEFAULTS": len(port_meta["argDefaultLines"]),
             "TYPE_REGISTRY": len(port_meta["typeRegistry"]),
             "INPUT_TYPES": len(port_meta["inputLines"]),
             "ENUM_VALUES": len(port_meta["enumValues"]),
@@ -1421,7 +1573,7 @@ def probe_port_metadata_ops(port_meta, url, token):
     ops = OrderedDict()
     for op, meta in port_meta["ops"].items():
         kinds = []
-        for kind in ("Query", "Mutation"):
+        for kind in ("Query", "Mutation", "Subscription"):
             query = "%s { %s { __typename } }" % (kind.lower(), op)
             status, body = post(url, token, None, query)
             msg = ((body.get("errors") or [{}])[0].get("message") or "")
@@ -1714,52 +1866,127 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
     port_routes = collect_port_routes()
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    served_outside_controllers = []
     probed = 0
+    paired_templated = []
     for path in sorted(set(port_routes) | set(ref_routes)):
-        if "{" in path:
+        if path in ("/", ""):
             continue
-        probed += 1
-        status, _ = get(ref_origin + path, ref_host)
-        port_status, _ = get(PORT_ORIGIN + path, None)
-        exists_ref = status not in (404, 0)
-        exists_port = port_status not in (404, 0)
-        if exists_port and not exists_ref:
-            entry = port_routes.get(path) or {}
+        in_port = path in port_routes
+        if in_port == (path in ref_routes):
+            if "{}" in path:
+                paired_templated.append(path)
+            continue
+        if "{}" in path:
+            entry = (port_routes if in_port else ref_routes)[path]
+            declared = entry.get("declared", path)
+            if in_port:
+                add("rest", "extra-route:%s" % declared,
+                    "no upstream controller declares this path (templated, never probed)",
+                    "port registers %s (%s)" % (declared, ",".join(sorted(entry["methods"]))),
+                    entry["line"], "route-extra")
+            else:
+                add("rest", "missing-route:%s" % declared,
+                    "declared by %s (templated, never probed)" % entry.get("file", "upstream"),
+                    "no .route() registers this path (declaration comparison only)",
+                    ANCHORS["routes"], "route-missing",
+                    known=rest_group_note(path))
+            continue
+        if in_port:
+            status, body = get(ref_origin + path, ref_host)
+            probed += 1
+            entry = port_routes[path]
+            if status != 404 and not is_spa_shell(body):
+                served_outside_controllers.append({"path": path, "http": status})
+                continue
             add("rest", "extra-route:%s" % path,
-                "http %s on the reference, no upstream controller" % status,
-                "port registers %s (%s)" % (path, ",".join(sorted(entry.get("methods", ()) or ()))),
-                entry.get("line") or line_for(None, path.strip("/").split("/")[-1], "route-extra", "rest"),
-                "route-extra",
+                "http %s for GET on the reference, no upstream controller declares it"
+                % status,
+                "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
+                entry["line"], "route-extra",
                 known="the port's /auth/impersonate* routes have no reference counterpart"
                 if path in known_extra else None)
-        elif exists_ref and not exists_port:
-            entry = ref_routes.get(path) or {}
+        else:
+            entry = ref_routes[path]
+            status, _ = get(ref_origin + path, ref_host)
+            port_status, port_body = get(PORT_ORIGIN + path, None)
+            probed += 1
             add("rest", "missing-route:%s" % path,
                 "http %s on the reference (%s)" % (status, entry.get("file", "upstream controller")),
-                "no .route() registers this path (probed http %s on the port)" % port_status,
-                ANCHORS["routes"], "route-missing")
-    return rest_summary(port_routes, ref_routes, probed)
+                "no .route() registers this path (probed http %s%s on the port)"
+                % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
+                ANCHORS["routes"], "route-missing",
+                known=rest_group_note(path))
+    return rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+                        paired_templated)
+
+
+SPA_SHELL_MARKERS = ("<!doctype html", "<html")
+
+REST_TODO_GROUPS = (
+    ("/app/billing", "billing is a tracked todo cluster"),
+    ("/app/charge", "billing is a tracked todo cluster"),
+    ("/app/credits", "billing is a tracked todo cluster"),
+    ("/mcp", "the MCP server surface is a tracked todo cluster"),
+    ("/rest/ai/", "the AI generate-text surface is a tracked todo cluster"),
+    ("/rest/generate-text", "the AI generate-text surface is a tracked todo cluster"),
+    ("/webhooks/google", "connected-account sync webhooks are a tracked todo cluster"),
+    ("/webhooks/microsoft", "connected-account sync webhooks are a tracked todo cluster"),
+    ("/webhooks/messaging", "messaging webhooks are a tracked todo cluster"),
+    ("/webhooks/stripe", "billing is a tracked todo cluster"),
+    ("/cloudflare", "custom hostname provisioning is a tracked todo cluster"),
+    ("/rest/metadata/", "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported"),
+    ("/rest/apiKeys", "api-key REST aliases for the GraphQL apiKey mutations"),
+    ("/rest/metadata", "sdk-client REST alias"),
+    ("/open-api", "the OpenAPI document endpoints are a tracked todo cluster"),
+    ("/oauth/", "the OAuth 2.0 authorization-server endpoints for installed apps"),
+    ("/emailing", "the port exposes emailing unsubscribe under /rest/v1 instead of /emailing"),
+)
+
+
+def rest_group_note(path):
+    for prefix, reason in REST_TODO_GROUPS:
+        if path.startswith(prefix):
+            return reason
+    return None
+
+
+def is_spa_shell(body):
+    head = (body or "").lstrip().lower()
+    return head.startswith(SPA_SHELL_MARKERS)
+
+
+_PARAM_SEGMENT_RE = re.compile(r"(?<=/)(?::\w+|\{[^/}]*\})")
+
+
+def normalize_route(path):
+    return _PARAM_SEGMENT_RE.sub("{}", path)
+
+
+_PORT_ROUTE_RE = re.compile(r'\.route\(\s*"([^"]+)"')
+_PORT_VERB_RE = re.compile(r"\b(get|post|put|patch|delete|head|options|trace)\s*\(")
 
 
 def collect_port_routes():
     out = {}
-    line_re = re.compile(r'\.route\("([^"]+)"')
-    method_re = re.compile(r"\b(get|post|put|delete|patch|any)\(")
-    for source_path in INDEX_FILES + sorted(
-        glob.glob(os.path.join(SERVER_SRC, "main.rs"))
-    ):
+    for source_path in sorted(glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True)):
         try:
             source = load_source(source_path)
         except OSError:
             continue
+        if ".route(" not in source:
+            continue
         short = rel(source_path)
-        for lineno, chunk in enumerate(source.splitlines(), start=1):
-            path = line_re.search(chunk)
-            if not path:
+        calls = [(match.group(1), match.start()) for match in _PORT_ROUTE_RE.finditer(source)]
+        for index, (path, start) in enumerate(calls):
+            end = calls[index + 1][1] if index + 1 < len(calls) else start + 600
+            methods = sorted(set(_PORT_VERB_RE.findall(source[start:end])))
+            if not methods:
                 continue
-            methods = method_re.findall(chunk) or ["?"]
-            entry = out.setdefault(path.group(1), {"line": "%s:%s" % (short, lineno),
-                                                  "methods": set()})
+            entry = out.setdefault(normalize_route(path),
+                                   {"line": "%s:%s" % (short,
+                                                       source[:start].count("\n") + 1),
+                                    "methods": set(), "declared": path})
             entry["methods"].update(methods)
     return out
 
@@ -1772,6 +1999,9 @@ _GLOBAL_PREFIX_RE = re.compile(r"setGlobalPrefix\(\s*['\"]([^'\"]+)['\"]")
 _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
+_API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
+_PATH_OPTION_RE = re.compile(r"\bpath\s*:\s*")
+_OPTION_KEY_AFTER_RE = re.compile(r",\s*\w+\s*:")
 
 
 def upstream_api_paths():
@@ -1792,11 +2022,52 @@ def resolve_template(text, api_paths):
     return re.sub(r"\$\{([^}]+)\}", substitute, text)
 
 
+def decorator_path_argument(args):
+    text = (args or "").strip()
+    match = _PATH_OPTION_RE.search(text)
+    if not match:
+        return text
+    rest = text[match.end():]
+    if rest.lstrip().startswith("["):
+        depth = 0
+        for index, char in enumerate(rest):
+            if char == "[":
+                depth += 1
+            elif char == "]":
+                depth -= 1
+                if depth == 0:
+                    return rest[:index + 1]
+        return rest
+    return _OPTION_KEY_AFTER_RE.split(rest, 1)[0]
+
+
+def decorator_bases(args, api_paths):
+    text = decorator_path_argument(args)
+    if not text:
+        return [""]
+    bases = []
+    for literal in _DECORATOR_STRING_RE.finditer(text):
+        value = resolve_template(
+            next(group for group in literal.groups() if group is not None), api_paths)
+        if value and "\x00" not in value:
+            bases.append(value.strip("/"))
+    if bases:
+        return bases
+    for name in _API_PATH_REF_RE.findall(text):
+        value = api_paths.get(name)
+        if value:
+            bases.append(value.strip("/"))
+    return bases
+
+
 def decorator_path(args, api_paths):
+    args = decorator_path_argument(args)
     literal = _DECORATOR_STRING_RE.search(args or "")
     if not literal:
         if (args or "").strip():
-            return None
+            refs = [api_paths.get(name) for name in _API_PATH_REF_RE.findall(args)]
+            refs = [ref for ref in refs if ref]
+            return refs[0].strip("/") if refs else None
         return ""
     value = next(group for group in literal.groups() if group is not None)
     return resolve_template(value, api_paths)
@@ -1824,32 +2095,36 @@ def collect_reference_routes():
         controller = _CONTROLLER_DEC_RE.search(source)
         if not controller:
             continue
-        bases = []
-        for literal in _DECORATOR_STRING_RE.finditer(controller.group(1)):
-            value = resolve_template(
-                next(group for group in literal.groups() if group is not None), api_paths)
-            if value and "\x00" not in value:
-                bases.append(value.strip("/"))
+        bases = decorator_bases(controller.group(1), api_paths)
+        if not bases:
+            continue
         short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
         for verb, args in _HTTP_VERB_DEC_RE.findall(source):
             sub = decorator_path(args, api_paths)
             if sub is None or "\x00" in sub:
                 continue
             for base in bases or [""]:
-                path = "/" + "/".join(
+                raw = "/" + "/".join(
                     part for part in (prefix.strip("/"), base, sub.strip("/")) if part)
-                path = re.sub(r"/+", "/", path)
-                if path in ("/", ""):
+                raw = re.sub(r"/+", "/", raw)
+                if raw in ("/", "") or "*" in raw:
                     continue
+                path = normalize_route(raw)
                 entry = out.setdefault(path, {"file": short, "methods": set(),
-                                              "templated": bool(re.search(r"[:*]", path))})
+                                              "templated": "{}" in path,
+                                              "declared": raw})
                 entry["methods"].add(verb.lower())
-    return {path: entry for path, entry in out.items() if not entry["templated"]}
+    return out
 
 
-def rest_summary(port_routes, ref_routes, probed):
+def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+                 paired_templated):
     return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
+            "portTemplated": sum(1 for e in port_routes.values() if "{}" in e.get("declared", "")),
+            "referenceTemplated": sum(1 for e in ref_routes.values() if e.get("templated")),
+            "pairedTemplated": sorted(paired_templated),
             "probed": probed,
+            "referenceServesOutsideControllers": sorted(entry["path"] for entry in served_outside_controllers),
             "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}
 
 

@@ -1,3 +1,4 @@
+mod ai;
 mod api_rate_limit;
 mod auth;
 mod db;

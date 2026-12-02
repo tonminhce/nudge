@@ -43,6 +43,1259 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 - Auth surface checkpoint: the exact upstream Inter 400/500/600 font files are bundled. `parity/ui/welcome-reference.json`, `welcome-nudge.json` and `welcome-diff.json` are regenerated with the strict harness; full auth-surface parity remains open.
 - UI evidence: reference/Nudge auth captures are in `parity/auth/`; live People-table and record-show captures are in `parity/people-index/` and `parity/record-show/`. The reusable DOM/style/icon/animation harness is `tools/ui-parity-harness.mjs`; it records all attributes plus selector/tolerance/ignore metadata, and `tools/ui-parity-harness.test.mjs` covers strict diff behavior. Evidence under `parity/ui/` is not a full-parity certificate.
 
+### Database schema equivalence (2026-12-02, measured, closes the migration row)
+
+`rust/tools/core-schema-diff.py` compares `information_schema` on the live reference database
+(`twenty_ref`) and the live port database (`nudge_ui_parity`), with `--identity` so column defaults
+are compared byte for byte rather than normalised:
+
+- `core` tables: reference 83, port 81. The 2 absent on the port are `_typeorm_migrations` and
+  `_typeorm_generated_columns_and_materialized_views` — TypeORM's own bookkeeping, which has no
+  Rust counterpart. The port has **zero** extra `core` tables.
+- `core` columns: reference 1229, port 1220. All 9 differences are the columns of those two ORM
+  tables. Over the 1220 shared columns: **0** type mismatches, **0** nullability mismatches,
+  **0** default mismatches (raw text, both directions).
+- Enum types across `core`+`public`: 57 on each side, **0** missing, **0** extra, **0** label or
+  label-order differences. `public` table count: 1 vs 1.
+- Evidence: `rust/parity/backend/core-schema-columns-2026-12-02.json`; the tool exits non-zero if
+  any of those counters becomes non-zero, so it can be re-run after every batch.
+
+Open consequence for the current batch: a lane that adds a table breaks the zero-extra property and
+must be recorded here. The event-outbox lane (`b20e184c`) introduces `core."databaseEvent"`
+(`crates/server/migrations/core/20260101000400_core_database_event.sql`, 18 columns). The reference
+has no event-, queue- or outbox-named table in `core` (measured over its 83-table list), and upstream
+2.61.0 emits `DatabaseEvent` in-process (`twenty-server/src/engine/workspace-event-emitter/`) instead
+of persisting it. Decision to record at merge: keep the table as port-side durability only if it is
+not reachable from `/graphql` or `/metadata` (the differ must show no new rows for it), and list it as
+a deliberate architectural deviation, not as parity.
+
+### Measured checkpoints (2026-12-02, api-surface re-measure on the rebuilt reference)
+
+- `rust/tools/api-surface-diff.py` ran end-to-end against the live reference (`twenty-ref`,
+  :3001) and the port (:3000): 461 rows, 387 product divergences, 74 rows tagged `data-derived`,
+  179 groups, artifacts `parity/backend/api-surface-diff-2026-12-02.json` and `-ledger.md`, and
+  `UI_PARITY.md` re-synced from it. Row classes: 133 `dto-field-missing` and 77 `dto-field-extra`
+  (both on core), 65 `op-placement` and 52 `arg-missing` / 15 `arg-default` / 2 `arg-required`
+  (metadata), 43 `route-extra`, 17 `op-missing`, 15 `dto-field-type`, 30 error-battery rows over
+  40 executed cases (8 differ), 2 `union-*`, 1 `introspection`, 1 `route-missing`, 6 `op-extra`.
+- Two instrument corrections were needed before these numbers mean anything, and both changed the
+  reading of the ledger rather than the coverage:
+  - The object-name fetch was unpaged (`{ objects { … } }` answers 10 rows), so custom objects in a
+    workspace were invisible to the fixture filter. The reference parity workspace carries a
+    user-created object `probe`, and Twenty leaks its columns into the standard types
+    (`Attachment.targetProbeId`, the `countEmpty/percentageEmpty…TargetProbe` aggregate family),
+    which was measured as 74 product rows. The fetch now pages 500 and captures `isSystem`, the
+    instrument derives the one-sided *user* object words per side, tokenizes each row
+    (camelCase-aware, so `targetProbeId` yields `probe`) and tags it; `totals.workspaceDataRows`
+    and `totals.oneSidedUserObjects` make the exclusion auditable. Removing the `probe` object from
+    the reference workspace is a reference write and still needs explicit approval, so until then
+    these 74 rows stay `data-derived` and out of `apiDivergences`.
+  - The metadata plane was diffed kind-by-kind, but the port dispatches `/metadata` on the root
+    field name, so 65 roots answer under a query *and* a mutation. Every one of those roots was
+    counted twice: an `op-extra` under the kind the reference does not use, and an `op-missing`
+    under the kind it does. The plane is now compared by root name, with the operation-type
+    placement as its own row class. Consequence: the port has **zero** port-only metadata roots
+    (67 `op-extra` rows collapsed to 0), and the real divergence is one dispatch-level defect
+    worth 65 rows.
+- Coverage from the same run: metadata plane 472/477 operations (99.0%), 506/560 arguments
+  (90.4%), DTO fields and types 100%; core plane 520/534 operations (97.4%), 1262/1262 arguments
+  (100%), 13903/14949 DTO fields (93.0%), 520/520 types (100%).
+- Open clusters ranked by rows, each a single systematic fix (two of the three were independently
+  re-proven with a live request on both sides; capture: `parity/backend/surface-claims-spotcheck-2026-12-02.json`,
+  tool `rust/tools/spotcheck-surface-claims.py`):
+  - `op-placement` on `/metadata` — CONFIRMED live: `mutation { getView { id } }` answered
+    `Cannot query field "getView" on type "Mutation".` on the reference and
+    `Field "getView" argument "id" of type "String!" is required, but it was not provided.` on the
+    port, i.e. the port validated the root as a Mutation field. Closed by lane `feature/meta-op-kind`,
+    merged in `401ffddb`: the root kind is registry data
+    (`crates/server/src/metadata/api/operation_kind.rs:3`) and the plane is gated on it
+    (`crates/server/src/metadata/api.rs:240`); re-measured on that build the class holds 0 rows
+    (`parity/backend/api-surface-diff-2026-12-02-opkind.json`, `rows=393 apiDivergences=319
+    dataDerived=74 gaps=0`). The row count moved with the argument work before that: 65 rows before
+    `metadata/api/selection.rs:5167 ARG_SPECS` declared the missing arguments, 109 after
+    (`parity/backend/api-surface-diff-2026-12-03-args.json`) because a tabled root now reaches the
+    dispatcher under both kinds, and `rust/tools/api-surface-diff.py:1566
+    probe_port_metadata_ops` counts any answer that is not `Cannot query field` as live.
+  - 73 of the 133 `dto-field-missing` — the core DTOs do not DECLARE the scalar foreign-key sibling
+    of each many-to-one relation (`{ __type(name: "Person") { fields { name } } }`: reference 28
+    fields including `companyId`, port 27 without it) even though the port's resolver already
+    answers it: `{ people { edges { node { id companyId } } } }` returns
+    `{"id":"bc41a498-…","companyId":null}` byte-identically on both sides. So this is a
+    contract-declaration gap (introspection-driven clients cannot see the field), not a data gap.
+    Lane `feature/core-fk-scalar`. The remaining 60 are the `probe` fixture rows above. This cluster
+    is re-measured in the "core scalar foreign-key siblings" checkpoint below.
+  - metadata argument shape — 52 `arg-missing` / 15 `arg-default` / 2 `arg-required` rows against the
+    reference contract; an argument that is accepted but ignored does not close a row. The registry
+    side landed in `d5eca20d`: `ARG_SPECS` carries the
+    argument specs introspection captured for 58 roots / 78 arguments
+    (`parity/backend/metadata-args-2026-12-02.json`), `metadata/api/selection.rs:7762 ARG_DEFAULTS`
+    carries 10 roots / 17 declared defaults, `argument_default()`
+    (`metadata/api/selection.rs:11565`) feeds `handlers.rs:3750 argument_value`, and
+    `validate_arguments` (`metadata/api/selection.rs:12152`) keeps a defaulted argument omittable
+    while it still type-checks. The row classes `arg-missing` / `arg-default` / `arg-required`
+    produce no rows: `/metadata` arguments 560/560 on a build of this branch measured on a second
+    instance (`http://127.0.0.1:3010`, its own token, `:3000` left untouched) in
+    `parity/backend/api-surface-diff-2026-12-03-final.json` — rows 421, API divergences 347,
+    199 groups, against the 461 / 387 / 179 baseline in
+    `parity/backend/api-surface-diff-2026-12-02.json`. The behaviour is measured live on the port
+    and the reference side by side (`parity/backend/metadata-args-parity-final-2026-12-03.json`,
+    `parity/backend/metadata-args-effects-final-2026-12-03.json`,
+    `parity/backend/metadata-args-port-final-2026-12-03.json`). The frontend `destroyView` document
+    was re-pointed at the reference shape `destroyView(id: String!)` (no `input:` wrapper, no
+    subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. An unbounded
+    `objects{}`/`fields{}` read now answers the declared default `{"first": 10}`, measured against
+    the reference's 10 on the same workspace. Still open around this cluster:
+    - argument and enum-value ORDER is not measured by the differ: it compares arguments as a set,
+      while the reference's live introspection order is the contract
+      (`parity/backend/metadata-args-2026-12-02.json`). Handed from lane `feature/meta-op-kind` and
+      measured by `rust/tools/measure-metadata-arg-order.py` into
+      `parity/backend/metadata-arg-order-final-2026-12-03.json`: of the 87 `/metadata` roots the
+      port declares with two or more arguments, 42 match the reference declaration order and 45 do
+      not; none of the 45 is among the 58 roots this lane tabled. The three that were
+      (`exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`) are aligned and
+      pinned by `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The 45 belong to
+      roots tabled by earlier work and stay open, as does enum-value order.
+    - the denominator moves when the operation-kind gate lands: with `ROOT_KINDS` live the reference
+      leg enumerates 569 arguments, so 9 argument rows are expected to appear once
+      `feature/meta-op-kind` merges. Re-run `rust/tools/api-surface-diff.py` after that merge.
+    - 8 of the 10 `ARG_DEFAULTS` roots (`agentRuns`, `appKeyValue`, `deleteAppKeyValue`,
+      `exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`,
+      `completeBookCallOnboardingStep`, `skipSyncEmailOnboardingStep`) resolve through the
+      349-entry `STUB_ROOTS` table (`crates/server/src/metadata/api/service.rs:9878`, dispatched by
+      `crates/server/src/metadata/api/handlers.rs:253` into `handlers.rs:274 stub_root`), so they
+      declare the reference's argument defaults but no resolver reads the value — their behaviour
+      against a real request is unproven.
+    - `rust/tools/validation-probe-rest.py` still carries `destroyView` `valid_input` and
+      `destroyViewField` / `destroyViewFilter` / `destroyViewSort` `valid_id` cases written against
+      the port's earlier shapes. The registry declares `destroyView(id: String!)`
+      (`metadata/api/selection.rs:7592`) and `input: DestroyView{Field,Filter,Sort}Input!` for the
+      other three (`metadata/api/selection.rs:7626`, `:7635`, `:7752`), so those PORT-only cases
+      need re-reading before that probe's output is used.
+  - the REST leg now comes from route declarations, not from GET-probing every path
+    (`rust/tools/api-surface-diff.py:1857 run_rest_surface`, landed with main): it diffs the port's
+    `.route()` set against the pinned upstream controllers, and only records the probed status —
+    marking `(the SPA shell)` (`api-surface-diff.py:1925 is_spa_shell`) when the body is HTML — so an
+    SPA fallback no longer counts as a route. Measured on `:3010` with `NUDGE_FRONTEND_DIST` served:
+    `route-missing` 71, `route-extra` 41, with `rest_group_note` (`api-surface-diff.py:1918`)
+    attributing rows to the billing, MCP, AI-generate-text, webhook, OpenAPI, OAuth and
+    metadata-alias todo clusters.
+  - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
+    enum-flattened-to-string columns).
+  - 40 `route-extra` on REST (the normalized census of 2026-12-02; 6 of the 46 were `:param`/`{param}` spelling artifacts), 20 core operation rows (`probe` CRUD is 14 of them; the meta-args leg counted the same class before the operation-kind gate as 17 `op-missing` + 6 `op-extra`), ~31 error-battery rows (6 of them the meta-args leg recorded as answers that differ rather than rows absent), 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+  - 28 reference-only REST routes proven live by GET on the reference (2026-12-03 leg of
+    `rust/tools/rest-route-census.py`): 10 with no port route at all — `/client-config`,
+    `/open-api/{core,metadata}`, the 5 `/.well-known/*` discovery documents,
+    `/auth/apps/client-metadata.json`, `GET /mcp`, `/app/billing/credits` — and 18 `/rest/*` metadata
+    aliases that match only at the auth guard. Details and upstream file:line in the census bullets
+    below; the 21 `Cannot GET` answers are POST-only handlers and close as method artifacts.
+  - New row, measured 2026-12-02 on `/metadata`: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
+    answers `Operation "query" has more than one root field.` on the port
+    (`crates/server/src/metadata/api/graphql.rs:196` counts `__typename` as a root field) while the
+    reference validates the document and stops at its auth guard (`Missing authentication token`).
+    graphql-js excludes introspection meta-fields from the root-field count. The core plane matches
+    (`query{ __typename people(first:1){…} }` → `Authentication required` on both sides), so the fix
+    is metadata-entry-local: exclude `__typename` from `operation.fields.len()` and keep projecting it.
+  - New cluster, measured 2026-12-02 on the reference: the whole `/auth/apps` connection-provider
+    route family is absent from the port (`grep -rn '\.route("/auth' crates/server/src` → 34 lines,
+    none under `/auth/apps`; merge point `crates/server/src/auth/routes.rs:21-34`). Four rows the
+    differ already counts as `missing-route` (`parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6591-6615`)
+    now carry their reference contract in `parity/backend/auth-apps-routes-2026-12-02.json`:
+    `GET /auth/apps/client-metadata.json` → 200, `Cache-Control: public, max-age=3600`, and that key
+    order `client_id, client_name, client_uri, logo_uri, software_id, software_version, redirect_uris,
+    grant_types, response_types, token_endpoint_auth_method`; the three callbacks answer 302 to
+    `<front>/settings/app-preferences?errorMessage=Authentication error: …` with the missing-parameter
+    wording (`Missing required query parameters: applicationId, providerName, transientToken`,
+    `OAuth callback is missing the \`code\` or \`state\` query parameter`, `Custom connection callback
+    is missing the \`state\` query parameter`). Upstream: `connection-provider-oauth.controller.ts:40,62,78,192`
+    and `connection-provider-custom.controller.ts:36,45,81`. `logo_uri` follows the front URL in
+    upstream (`build-oauth-discovery-client-metadata.util.ts:18`); the reference instance answers the
+    server origin only because its front-base config is unset. Not ported at all: the OAuth/custom
+    authorization-handshake state machine behind `authorize` and both `callback` handlers, so the
+    row closes with the route shapes plus a two-sided capture of each redirect, not with the client
+    metadata document alone.
+- New census, measured 2026-12-02 by `rust/tools/rest-route-census.py` (artifact
+  `parity/backend/rest-route-surface-2026-12-02.json`): both legs come from route *declarations* —
+  axum `.route()` strings under `crates/server/src` against `@Controller`/`@Get`/`@Post` decorators
+  under the pinned `twenty-server` src, with `ApiPath` values, template literals and
+  `{path: [...], version: …}` option objects resolved. A path segment carrying a value is compared
+  by *position*, not by spelling: axum writes `{param}` and Nest writes `:param`, and both normalize
+  to `{}`, so the two spellings pair instead of producing two false rows. Upstream `*` wildcard
+  mounts are not named paths and stay out of both legs. That gives port 52, reference 93, **12
+  overlapping** (`/auth/google`, `/auth/google/redirect`, `/auth/microsoft`, `/auth/microsoft/redirect`,
+  `/auth/oidc/callback`, `/auth/oidc/login/{}`, `/auth/saml/callback/{}`, `/auth/saml/login/{}`,
+  `/auth/saml/metadata/{}`, `/file-upload/{}`, `/file/{}/{}`, `/healthz`), **81 reference-declared
+  routes the port does not register** (25 of them templated) and 40 port-declared routes upstream
+  does not (none templated). The 81 group as
+  `restAliases` 38 (`/rest/metadata/*`, `/rest/apiKeys`, `/rest/apiKeys/{}`, `/rest/webhooks/{}`,
+  `/rest/dashboards/{}/duplicate`, `/rest/sdk-client/{}/{}`, `/rest/ai/generate-text`,
+  `/rest/ai-front-components/drafts/{}`), `webhooks` 10, `connectionProvider` 6, `providerApis` 5,
+  `wellKnown` 5, `oauthAuthorizationServer` 5, `emailing` 5, `discovery` 3, `billing` 2, `openApi` 2.
+  The port-only direction is GET-probed against the read-only reference (no mutating verb is ever
+  sent, and a templated path is never probed because it would need invented identifiers): 38 of the
+  40 answer 404 there, 1 answers the SPA shell (`/`, the catch-all in
+  `crates/server/src/routes/mod.rs:55-84`), and 1 answers something else — `/graphql` 200, which is
+  mounted outside any `@Controller`. `api-surface-diff.py` now
+  drops a `route-extra` row when the reference answers non-404 and non-shell instead of trusting the
+  decorator scan, and records the 6 templated pairs as declaration-only parity rows in
+  `restSummary.pairedTemplated` rather than as gaps. The 40 real extras are the port's own
+  REST auth surface (`/auth/sign-up`, `/auth/token`, `/auth/otp/*`, `/auth/workspace-invitations/*`):
+  Twenty 2.61.0 has no REST auth routes at all — its 18 `/auth/*` routes are SSO redirects and auth is
+  GraphQL on `/metadata` — so each row closes when the caller moves to the `/metadata` operation
+  (`crates/front-app/src/auth.rs:357,369,397` are the only product callers) or the route is deleted,
+  not when a probe happens to 404.
+- Census reconciliation (2026-12-02, the earlier premise corrected by measurement): the census bullet
+  above previously claimed the differ under-counted the port leg and over-counted the reference leg.
+  That is falsified on the same source: the differ's collector finds 62 reference routes and the lane's
+  separate collector `rust/tools/reference-rest-surface.py` finds 60 under its own rules, so the differ
+  was not blind to routes — its return filter dropped every upstream `:param` route while the port leg
+  kept its `{param}` routes. The asymmetry, not a count gap, produced the 6 false `route-extra` rows
+  (`/auth/oidc/login/…`, `/auth/saml/login/…`, `/auth/saml/metadata/…`, `/auth/saml/callback/…`,
+  `/file-upload/…`, `/file/…`). Both collectors now normalize a parameter segment to `{}`, so the legs
+  are symmetric: port 52 declared with 6 templated, reference 93 declared with 31 templated. Set
+  algebra between the two reference collectors: the lane's 98 paths are 9 wildcard mounts (`/rest/*path`
+  and its 5 sub-paths, `/rest/batch/*path`, `/s/*path`, `/public-assets/:workspaceId/:applicationId/*path`,
+  `/files/application-registrations/:applicationRegistrationId/*path`) plus 89 named routes; the differ
+  covers those same 89 and adds the 4 paths that live in a `{path: [...]}` alias array the lane reads only
+  as its first element (`/rest/metadata/apiKeys`, `/rest/metadata/apiKeys/{}`, `/rest/metadata/webhooks` and
+  `/rest/metadata/webhooks/{}`), while excluding wildcards because a `*` mount is not a nameable path and
+  cannot be paired or probed. 93 = 98 - 9 + 4. Adopting the lane's collectors is therefore closed as
+  unnecessary: the differ counts the same named routes, keeps the alias-array routes, and is the leg that
+  also probes the live reference. The per-route verdict in *REST route superset (2026-12-02, live re-probe)*
+  — 9 parity, 37 retained port-only, 3 deleted, 14 misfiled POST-only upstream controllers — remains the
+  row to work from, with `parity/backend/rest-routes-2026-12-02.json` as its evidence.
+- Reference-only routes now have a live leg (2026-12-03, same artifact
+  `parity/backend/rest-route-surface-2026-12-02.json`, written 2026-12-02T17:42Z):
+  `rust/tools/rest-route-census.py` GET-probes the reference-only direction on the read-only reference
+  instead of leaving it declaration-only. Of the 81 reference-only paths, 25 are templated and stay
+  declaration-only, 7 are token/authorization-code exchanges and are deliberately **not** sent (`/emailing/unsubscribe`,
+  `/application-registration-claim/github/callback`, `/auth/apps/callback`, `/auth/apps/custom/callback`,
+  `/auth/oauth-propagator/callback`, `/auth/{google,microsoft}-apis/get-access-token` — listed in
+  `TOKEN_EXCHANGE_GETS`; a request there is a state transition even when a malformed one would be
+  rejected), leaving 49 probed: **28 are live routes**, 21 answer Nest `Cannot GET`/404 because the
+  handler is POST-only (`/oauth/*`, `/webhooks/*`, `/apps/connections/*`, `/cloudflare/*`,
+  `/emailing/unsubscribe/{all,preferences}`, `/app/billing/charge`) or is a browser redirect that a
+  bare GET does not reach (`/auth/apps/authorize`, `/auth/{google,microsoft}-apis`) — those rows are
+  method/alias artifacts, not missing endpoints.
+- The 28 live rows split into two very different defects, measured on both sides:
+  - **18 `/rest/*` aliases already agree on the unauthenticated body.** `GET /rest/metadata/objects`,
+    `/rest/apiKeys`, `/rest/webhooks` give `{"statusCode":403,"messages":["Missing authentication
+    token"],"error":"FORBIDDEN_EXCEPTION"}` on the reference and the same three fields in a different
+    key order on the port. That agreement is the auth guard firing first on both sides, not contract
+    equality: the port mounts `/rest` as one catch-all (`crates/server/src/query/entry/rest.rs:78`,
+    `/{*path}` behind `routes/mod.rs:38-44`), so an authenticated `/rest/metadata/objects` is resolved
+    as *record* `objects` of an object literally named `metadata`, while the reference routes it to the
+    metadata controllers (`engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts`,
+    `.../field-metadata/...`, the 5 `view*` controllers, `.../page-layout{,-tab,-widget}/...`,
+    `.../webhook/...`, `engine/core-modules/api-key/controllers/api-key.controller.ts`,
+    `engine/core-modules/sdk-client/controllers/sdk-client.controller.ts`,
+    `engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts`). The row
+    closes with a metadata-CRUD REST layer (or a reserved-segment rule that refuses an object named
+    `metadata`), not with the 403.
+  - **10 routes the port does not mount at all** — port 404 vs reference 200/403/405, measured on
+    :3000 and :3001 in the same pass: `/client-config` (ref 200 with the full client-config document,
+    `engine/core-modules/client-config/client-config.controller.ts:14`), `/open-api/core` and
+    `/open-api/metadata` (ref 200 OpenAPI 3.1.1 documents, also aliased as `/rest/open-api/*`,
+    `engine/core-modules/open-api/open-api.controller.ts:23,34`), the five discovery documents
+    `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`,
+    `/.well-known/oauth-protected-resource/mcp`
+    (`engine/core-modules/application/application-oauth/controllers/oauth-discovery.controller.ts:24,68,79`)
+    and `/.well-known/api-catalog`, `/.well-known/mcp/server-card.json`
+    (`engine/core-modules/well-known/controllers/well-known.controller.ts:21,37`),
+    `/auth/apps/client-metadata.json` (`.../connection-provider/connection-provider-oauth.controller.ts:62`),
+    `GET /mcp` (ref 405 with a JSON-RPC body: `HTTP method GET is not allowed. This MCP endpoint only
+    accepts POST requests.`, `engine/api/mcp/controllers/mcp-core.controller.ts`) and
+    `/app/billing/credits` (ref 403, `engine/core-modules/billing/app-billing/app-billing.controller.ts:71`).
+    The port's 404 bodies are the Nest-shaped fallback in `crates/server/src/routes/mod.rs:55-70`
+    because this instance runs without `NUDGE_FRONTEND_DIST`; with a dist the same paths answer the SPA
+    shell, which is why the census classifies by body shape rather than status alone.
+- The census re-ran on `1b7acb6f` at 18:19Z (`rust/parity/backend/rest-route-surface-2026-12-02.json`)
+  and the split is now `port 53 / ref 93 / overlap 13 / refOnly 80 / portOnly 40`. The largest single
+  cluster among the 80 is `restAliases`: 38 routes, all under `/rest`. The method sets come from the
+  decorator parse, so the shape is exact: every collection is `GET` + `POST`, every `{id}` item is
+  `GET` + `PATCH` + `DELETE`, and only two items add `PUT` (`/rest/metadata/fields/{}` and
+  `/rest/metadata/objects/{}`). That is 17 metadata entities (`apiKeys`, `fields`, `objects`,
+  `pageLayouts`, `pageLayoutTabs`, `pageLayoutWidgets`, `views`, `viewFields`, `viewFilters`,
+  `viewFilterGroups`, `viewGroups`, `viewSorts`, `webhooks`) plus `/rest/apiKeys`, `/rest/webhooks`,
+  `/rest/sdk-client/metadata`, `/rest/sdk-client/{}/{}`, `/rest/ai/generate-text`,
+  `/rest/ai-front-components/drafts/{}`, `.../drafts/{}/preview-error`, `/rest/front-components/{}`,
+  `/rest/front-component-shared-dependencies/{}` and `/rest/dashboards/{}/duplicate`.
+- Two lanes in the ownership map below produced nothing, and the record here corrects that so nobody
+  reads their session ids as commits: `bdeb060a-0f33-5a3d-aab9-7d58169c7ec5` and
+  `70c70bfb-1ae9-5329-a417-781f0af3a3d5` are Qoder *session* uuids, not object names — `git cat-file`
+  on their 8-char prefixes fails with "Not a valid object name" for that reason. Their branches
+  (`feature/rest-metadata`, `feature/api-surface-recheck`, and `feature/meta-args-recheck`) all still
+  point at main's ancestor `9b1c3e26` with zero unique commits and clean worktrees. So the
+  `/rest/metadata` layer is not "awaiting review", it is unimplemented, and the API-surface
+  re-measure is not a lane deliverable — it is the post-batch gate leg (`#99`). The REST block is
+  handed to `.worktrees/rest-metadata-crud` with the reference's own contract as the source:
+  `GET /open-api/metadata` answers 200 without credentials and returns the OpenAPI 3.1.1 document for
+  exactly these routes, so the DTO/argument shapes come from that capture rather than from any write
+  against the read-only reference.
+- Gate leg D (2026-12-02, `/tmp/gate-harness-d-raw.log`): the canonical harness on the batch-A merge
+  measured 1618 passed / 13 failed. Every failure carries the same database error, not a logic
+  difference: `column "actorSource" of relation "databaseEvent" does not exist`, raised from the outbox
+  write in `crates/server/src/events/outbox.rs:186` and reached through 13 record-mutation tests
+  (`query::entry::graphql::tests::bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+  and 12 others, list in the log). Cause: commit `b20e184c` added the column to the INSERT and the
+  read-back projection (`outbox.rs:247,310`) but no migration ever declared it, and `b20e184c` is not an
+  ancestor of the last green harness stamp `d90b7f39`, so no gate ran over it — the batch-A merges did not
+  introduce it. Fix forward: `crates/server/migrations/core/20260101000500_core_database_event_actor_source.sql`
+  adds `"actorSource" character varying` (nullable, matching `Option<&str>` and the four values the reader
+  maps at `outbox.rs:247-253`: MANUAL, API, APPLICATION, AGENT) as a NEW migration rather than editing
+  `20260101000400_core_database_event.sql`, because sqlx refuses a modified already-applied migration.
+  Proven on a scratch database before the gate re-run: applying the 6 core migrations in order yields the
+  column, and the exact INSERT column list from `outbox.rs:184-187` writes and reads back
+  `actorSource=AGENT` (script `/tmp/prove-actor-source.sh`). Upstream 2.61.0 has no `core.databaseEvent`
+  table at all — measured read-only against the reference: `core` holds 83 tables, none named like an event
+  table — so the outbox shape is the port's own durability design and this row closes on the port's internal
+  consistency plus the harness, not on a two-sided capture.
+- Gate leg E (2026-12-03, `/tmp/gate-e-harness.log` then `/tmp/gate-e-rerun3.log`, HEAD `8c8c6604`):
+  fmt 0 / clippy 0, harness 1628 passed / 3 failed, re-run 1629 passed / 2 failed. The migration fix
+  closed all 13 `actorSource` rows from leg D. The re-run discriminates the three:
+  `webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`
+  passed the second time (it asserts a bucket value at `crates/server/src/webhook/service.rs:1448`,
+  left 2 / right 60) so that red is timing under concurrent lane gates rather than product code.
+  Two failures reproduced in both runs and stay open:
+  `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`
+  at `crates/server/src/query/visibility.rs:3218` (an owner-visible attachment's `targetMessage`
+  relation column reads `Null` although the fixture seeded the message id) and
+  `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  at `crates/server/src/webhook/service.rs:949` (`HGET {prefix}:attempts` returns nil, so the bounded
+  retry path never wrote the attempt count). Both assertions stand; the work is the relation-column
+  projection and the attempts-hash write.
+- Signed introspection on `/metadata` (measured 2026-12-03 against the running port at
+  `http://127.0.0.1:3000`, token re-minted with `rust/tools/mint-port-token.py`, workspace
+  `225e7928-…`): the reference answers `{ __type(name:"WorkflowActionType") { name enumValues { name } } }`
+  and `{ __schema { queryType { name } } }` with data for a bearer token; the port answers both with
+  `GRAPHQL_VALIDATION_FAILED` / `GraphQL introspection has been disabled, but the requested query
+  contained the field "<x>".`, and the body is the same with the bearer header removed. The validator
+  already models the signed case (`introspection_errors` at
+  `crates/server/src/metadata/api/selection.rs:12408`, asserted as empty for a signed caller at
+  `selection.rs:14036` and `selection.rs:14100`, commit `b7c862c0`), so what is unproven is which layer
+  decides "signed" on the HTTP path — the listening process started 00:11 while the binary on disk is
+  00:40, so a stale build is not ruled out. Open task: restart :3000 from the merged build, re-send the
+  two queries, then either close the row or fix the caller classification.
+- Workflow executor census (2026-12-03, `rust/tools/workflow-executor-census.py`, artifacts
+  `rust/parity/workflow/workflow-executor-census-2026-12-02.json` and
+  `rust/parity/workflow/reference-workflow-schema-2026-12-03.json`): the reference serves
+  `WorkflowActionType` on `/metadata` with exactly 23 members in the order CODE, LOGIC_FUNCTION,
+  MCP_TOOL, SEND_EMAIL, SEND_CHAT_MESSAGE, DRAFT_EMAIL, CREATE_CALENDAR_EVENT, CREATE_RECORD,
+  UPDATE_RECORD, DELETE_RECORD, UPSERT_RECORD, FIND_RECORDS, PICK_RECORD, FORM, FILTER, IF_ELSE,
+  HTTP_REQUEST, AI_AGENT, CLASSIFY, ITERATOR, EMPTY, DELAY, WAIT_FOR_EVENT, and `WorkflowRunStatusEnum`
+  on core `/graphql` with 7 (NOT_STARTED, RUNNING, COMPLETED, FAILED, ENQUEUED, STOPPING, STOPPED).
+  Trigger kinds are the 4 in `modules/workflow/workflow-trigger/types/workflow-trigger.type.ts:9-14`
+  (DATABASE_EVENT, MANUAL, CRON, WEBHOOK). One switch resolves every step type —
+  `modules/workflow/workflow-executor/factories/workflow-action.factory.ts:64-108` — over 19 runnable
+  directories (~10,014 production lines) with 37 orchestration utils under `workflow-executor/utils`,
+  and `/metadata` puts the enum in the served API through
+  `GettingStartedWorkflowPreviewAction.type: WorkflowActionType!`.
+  Main's tree names 2 of the 23 types anywhere under `crates/server/src/workflow` (`FORM`, `EMPTY`) and
+  executes none: `workflow/dispatcher.rs` enqueues a run with `WORKFLOW_RUN_STATUS_ENQUEUED`
+  (`workflow/repository.rs:13`) and nothing advances the steps. The unmerged `feature/workflow-actions`
+  branch (tip `d1667e92`, 5 commits over main, 62 behind, +9,890 lines) carries the enum
+  (`workflow/actions/action_type.rs:6-30`), per-type settings validation in `actions/settings.rs`
+  (2,240 lines), executor error codes in `actions/error.rs`, the run machine in `runner/machine.rs`
+  (814) / `runner/state.rs` (972) / `runner/execute.rs` (441, `StepActionRunner` seam at line 25) and
+  variable resolution over the upstream context-path grammar (`variable/path.rs` 398,
+  `variable/template.rs` 202). Open rows: land that branch on current main, implement the concrete
+  per-type runners for the 23 factory cases, and pin each type's output contract from the runnable
+  source and its unit tests (the reference database is read-only, so a step is never executed there),
+  then close each row on port-executed runs.
+- Census re-run on the branch (2026-12-03, same instrument, executed inside
+  `.worktrees/workflow-executor`, artifact
+  `.worktrees/workflow-executor/rust/parity/workflow/workflow-executor-census-2026-12-02.json`):
+  `port step types with a dispatch site: 23/23` versus `2/23` on main `0f793d6e`, and the reference
+  legs unchanged (`WorkflowActionType` 23, `WorkflowRunStatusEnum` 7, trigger kinds
+  DATABASE_EVENT/MANUAL/CRON/WEBHOOK). Read that number with the instrument's own limit: the port/source
+  leg counts a type name appearing as a dispatch site, so the branch's per-type settings-validation
+  table satisfies it for all 23 without proving a runnable — the row "implement the concrete per-type
+  runners" stays open. The port/live leg was refused on both runs (`Connection refused`, no server on
+  the measured port), which is the same open row as the stale `:3000` build above.
+  Work list for the runner lanes, sized from the reference leg (`referenceDir`, production lines):
+  `record-crud` 1,196 covering CREATE_RECORD, UPDATE_RECORD, DELETE_RECORD, UPSERT_RECORD, FIND_RECORDS,
+  PICK_RECORD; `filter` 974 (FILTER); `iterator` 690 (ITERATOR); `mail-sender` 644 (SEND_EMAIL,
+  DRAFT_EMAIL); `ai-agent` 494 (AI_AGENT); `code` 464 (CODE); `mcp-tool` 433 (MCP_TOOL, and the only
+  directory also throwing `WorkflowVersionStepException`); `http-request` 392 (HTTP_REQUEST);
+  `delay` 274 (DELAY, the only directory also throwing `WorkflowRunException`); `if-else` 212 (IF_ELSE);
+  `classify` 189 (CLASSIFY, also throws `AiException`); `send-chat-message` 185; `logic-function` 146;
+  `create-calendar-event` 138; `wait-for-event` 116; `form` 78; `empty` 51.
+- Error-contract lane (2026-12-02, `feature/error-contract`, capture
+  `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
+  extension builder in `crates/server/src/metadata/api/errors.rs` now emits
+  `userFriendlyMessage` and the reference missing-argument envelope via
+  `GraphQlError::missing_argument`, and `crates/server/src/query/entry/graphql.rs` routes
+  `required_id`/`required_object` through it and refuses subscriptions the way the reference does.
+  Closed on core `/graphql`: `missing-required-argument` (`id` → `Missing required argument: "id"
+  (UUID)` + subCode `INVALID_QUERY_INPUT` + `An error occurred.`), `page-layout-create-bad-payload`
+  (`data` → `(object)`), `page-layout-destroy-bad-payload` (`id` → `(UUID)`),
+  `anonymous-subscription-introspection` (bare `Schema is not configured to execute subscription
+  operation.`, no data, no `extensions`; the port already advertises `subscriptionType: null`).
+  Still open, intentionally not faked:
+  - metadata `null-in-non-null-variable` and `literal-in-variable-position` (11 battery rows): the
+    port serves data instead of erroring because `/metadata` does not detect a null supplied to a
+    non-null variable nor an unused declared variable. Detection lives in
+    `crates/server/src/metadata/api/selection.rs::validate` (the `coercion` set) and
+    `response_status`, both owned by the metadata lane, not this one. `response_status` already
+    returns 400 when `coerce` is true, so the metadata fix is to push
+    `GraphQlError::user_input("Variable \"$n\" of non-null type \"Int!\" must not be null.")` with
+    `coerce = true` and a new `GraphQlError::with_http_status(400)` plus
+    `.with_user_friendly_message("An error occurred.")` (add alongside its call site), and to emit
+    `GraphQlError::validation("Variable \"$n\" is never used.")` for the unused-variable case.
+  - `unknown-field-under-connection-node:core` (5 rows) — implemented this block, no longer a
+    divergence. A selected name absent from the object's metadata now projects as `null` while the
+    rest of the selection still resolves, matching the reference (`people{edges{node{id bogusZzz}}}`
+    → `data.people.edges[0].node = { id, bogusZzz: null }`, no `errors`). The null-projection column
+    is built in `select_columns` (`crates/server/src/query/runner/base.rs:1087`, marker
+    `ColumnShape::is_null_projection` at `crates/server/src/query/repository/table_shape.rs:35`) and
+    rendered as a literal `NULL AS "…"` in `render_select_list`
+    (`crates/server/src/query/runner/base.rs:1201`), so it never references a physical column.
+    Preserved distinction: a name that IS in metadata but has no physical column still returns
+    UNKNOWN_COLUMN (`crates/server/src/query/runner/base.rs:1087`). Upstream basis: the reference's
+    direct-execution skips validation and shapes the null at response time
+    (`graphql-format-result-from-selected-fields.util.ts:156`), never adding an unknown name to the
+    SELECT (`common-selected-fields.parser.ts:87-153`), while a metadata field missing its column
+    throws (`build-select-statement.util.ts:322-327`). Measured on the live reference: a deeper
+    unknown object (`node { companyX { id } }`) also returns `companyX: null`; unknown names in
+    `filter`/`orderBy` still error (`INVALID_ARGS_FILTER` / `FIELD_NOT_FOUND`), so the null applies
+    only to selection projection.
+  - `undeclared-variable:core` (message only): the reference has no `findManyPeople` on `Query`, so
+    `errors[0]` is `Cannot query field "findManyPeople" on type "Query".`; the port intentionally
+    serves `findManyPeople` as a core alias, so `errors[0]` is the undeclared-variable error.
+    code/extensionKeys already match.
+  - the 3 `union-*` rows and 1 `introspection-surface` row are `metadata/api/selection.rs`
+    `TYPE_REGISTRY` gaps, outside this lane.
+- What moved since the morning run of the same instrument: metadata operations 26.8% → 99.0%
+  (349 raw agent-domain roots registered), core arguments 90.5% → 100%, metadata arguments
+  88.4% → 90.4%, core DTO field-shape diffs 330 → 15. The shape rule that produced the last two
+  is in the registry, not the SDL: a `TYPE_REGISTRY` entry contributes nothing unless its root is
+  also listed in `ROOT_FIELDS`, and a generated stub registry must not shadow a root the port
+  implements (`crates/server/src/metadata/api.rs:247`, `:462`).
+- Reference reproduction note, because a rebuilt container cannot sign tokens until this is done:
+  the surviving `core."signingKey"` row carried `enc:v2:08141e27:…`, and `08141e27` is the
+  sha256-prefix of a raw key derived from the previous `APP_SECRET`
+  (`twenty-2610/packages/twenty-server/src/engine/core-modules/secret-encryption/utils/resolve-encryption-keys-or-throw.util.ts`
+  takes `ENCRYPTION_KEY` when set, otherwise `APP_SECRET`; `compute-encryption-key-id.util.ts`
+  hashes it). None of the recoverable secret candidates produced that key id, so
+  `getCurrentSigningKey` returned null and `jwt-wrapper.service.ts:56` raised
+  `No active signing key available to sign asymmetric token`. Deleting that single row (approved
+  as a one-row exception to the read-only rule) makes `jwt-key-manager.service.ts` generate and
+  persist a fresh EC P-256 pair under the current secret, after which
+  `rust/tools/mint-reference-token.py` mints a working token. Consequence: previously encrypted
+  column secrets are unreadable, which does not affect wire/DTO/UI measurement.
+
+### Measured checkpoints (2026-12-02, core scalar foreign-key siblings)
+
+- The core DTOs derive one scalar sibling per many-to-one relation from relation metadata rather
+  than a name list: `crates/server/src/query/entry/schema.rs:958` (`relation_scalar_sibling` — the
+  sibling name is `compute_relation_join_column_name`, `crates/server/src/metadata/names.rs:147`,
+  and the type is `ID` or `ID!` from the field's own `is_nullable`) with the already-declared
+  collision filter at `schema.rs:977`. It is wired into the SDL object block at `schema.rs:369`
+  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4794`.
+- Declaring the sibling is not enough for the value to come back: the runner keys each record by the
+  column's registered `field_name`, and a many-to-one join column is registered under the *relation*
+  name, so a document selecting `companyId` read an absent key. Measured live: the pre-change build
+  (`:3000`) answers `{"companyId":null,"company":{"id":"52e4691d-…"}}` for a person that owns that
+  company, while this branch answers
+  `{"companyId":"52e4691d-d8a5-4b12-928d-7356d6e5fef3","company":{"id":"52e4691d-…"}}` for the same
+  document. The re-key happens on the record, not in the select list:
+  `crates/server/src/query/runner/base.rs:1130` (`project_requested_join_columns`, composite children
+  excluded) called after `format_result_rows` at `query/runner/find_one.rs:143`,
+  `query/runner/find_many.rs:339` and `query/runner/nested.rs:109`/`:212`. It keys off the caller's
+  requested names, so `find_one`'s own relation injection (`query/runner/find_one.rs:107`) keeps
+  projecting an injected join column under the relation name — the contract pinned by
+  `a_to_one_relation_name_still_projects_its_join_column` and asserted by the channel-visibility DB
+  test at `query/visibility.rs:3218` — and a document that selects both names gets both keys. The
+  generated SQL is unchanged, pinned by
+  `a_requested_join_column_re_keys_the_record_without_changing_the_selection`. The morph-head
+  predicate is shared with the DDL builder, now `pub` at
+  `crates/server/src/query/repository/table_shape.rs:77`.
+- The `__type` field-count oracle, measured on the pre-change build (`:3000`) against the reference
+  and re-measured on this branch (`:3100`): `Person` 27 → 28 of 28, `Opportunity` 22 → 25 of 25,
+  `TimelineActivity` 26 → 36 of 37, `NoteTarget` 13 → 17 of 18, `Attachment` 21 → 29 of 30. The three
+  short types are short by exactly the `targetProbe`/`targetProbeId` pair of the fixture `probe`
+  object, and each of them also carries a port-only `target` field that is already counted in
+  `dto-field-extra`; no relation-scalar name is missing on any of the five. Superseded by the
+  2026-12-03 checkpoint below: with the head gone the same `__type` documents read `Person` 28 of
+  28, `Opportunity` 25 of 25, `CalendarEventTarget` 18 of 18, `MessageThreadTarget` 18 of 18,
+  `TimelineActivity` 35 of 37, `NoteTarget` 16 of 18, `Attachment` 28 of 30.
+- Reference type strings for all 73 cases are captured in `parity/backend/core-fk-scalar-2026-12-02.json`
+  (`tools/capture-core-fk-scalar.py --side both`): 59 `ID`, 14 `ID!`, the non-null set being
+  `AgentChatThreadParticipant.threadId`/`.workspaceMemberId`, `AgentChatThreadTarget.threadId`,
+  `AgentMessage.threadId`, `AgentMessagePart.messageId`, `AgentMessageReaction.messageId`,
+  `CalendarChannelEventAssociation.calendarEventId`, `CalendarEventParticipant.calendarEventId`,
+  `CalendarEventTarget.calendarEventId`,
+  `MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId`,
+  `MessageListMember.listId`/`.personId`, `MessageParticipant.messageId`,
+  `MessageThreadTarget.messageThreadId`. Both legs declare 73/73 with 0 type mismatches and 0
+  port-only siblings, and no `probe`-shaped sibling appears on either side.
+- Unlinked-relation behaviour was measured, not assumed: the reference answers
+  `{"id":"…","companyId":null,"jobTitle":"","company":null}` for a person with no company — `null`
+  for the join column even though its optional `Text` columns are stored as `''`. `information_schema`
+  in `twenty_ref` reports every core join column as `uuid / nullable YES / no default`, and the 10
+  captured documents are `identicalAfterIdStripping: true` in the artifact's `rowCompare`.
+- The same instrument re-measured against this branch (port on `:3100` over the harness DB):
+  `rows=388 apiDivergences=314 dataDerived=74 gaps=0`, core coverage 14779/14949 DTO fields (98.9%)
+  where the 461-row checkpoint above read 13903/14949 (93.0%). One row class moved —
+  `core/dto dto-field-missing` 133 → 60 — and the 60 left are the `probe` fixture rows above (5
+  `…targetProbeId` plus the `TargetProbe` aggregate family). `dto-field-extra` is unchanged at 77
+  and no new class appeared.
+- Open rows from this checkpoint:
+  - Field order is not parity: the siblings append at the end of each object block/spec while the
+    reference interleaves them in its scalar block — measured `Person.companyId` is index 8 of 28
+    on the reference and 27 of 28 on the port (`schema.rs:369`, `query/entry/graphql.rs:4794`). The
+    differ compares field *sets*, so the ledger cannot see this.
+  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:958`),
+    while the reference's SQL join columns are all nullable `uuid` and its `/metadata` reports
+    `isNullable: true` for every relation field — the reference's non-nullness is asserted at its
+    ORM DTO layer, so a workspace with different metadata nullability drifts.
+  - Reference *populated* sibling values are uncaptured: the parity workspace has no rows in
+    `noteTarget`/`taskTarget`/`messageThreadTarget`/`timelineActivity` and no person with a company,
+    and the other reference workspaces hold populated join columns but no credential usable under the
+    read-only rule. Populated ids are measured on the port only.
+  - Multi-root core queries still answer `Operation "query" has more than one root field.`
+    (`crates/server/src/metadata/api/graphql.rs:198`) where the reference returns both roots —
+    already tracked at `UI_PARITY.md:4957`.
+
+### Measured checkpoints (2026-12-03, the polymorphic morph head)
+
+- One classifier now serves both directions of the relation rule:
+  `crates/server/src/query/entry/schema.rs:944` (`core_relation_field_kind`, enum at `:937`) maps a
+  field to `NotRelation` / `RelationColumn` / `MorphChild` / `MorphHead`, and `MorphHead` is the
+  predicate the workspace DDL builder already uses, made `pub` at
+  `crates/server/src/query/repository/table_shape.rs:77` (`field_type == MorphRelation` and
+  `morph_id == universalIdentifier`; a head also carries no `relationTargetObjectMetadataId`). Its
+  consumers are the SDL object block (`schema.rs:318`, head field skipped), the scalar-sibling rule
+  (`schema.rs:958`, siblings for `RelationColumn` and `MorphChild` only, `ONE_TO_MANY` excluded,
+  wired at `:369`), the aggregate rule (`schema.rs:1225`, skip test at `:1233`, called for the
+  connection at `:379`, the order-by-with-group-by aggregate input at `:406` and the
+  `…GroupByConnection` at `:475`) and the live core introspection specs
+  (`crates/server/src/query/entry/graphql.rs:4726`-`:4729` for objects, `:4794` for siblings,
+  `:4817`/`:4831`/`:4872` for the aggregate specs).
+- Reference behaviour was measured, not inferred, with one
+  `{ __type(name: "X") { name fields { name } } }` document against both sides (reference `:3001`
+  with the `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` Host header, this build on `:3100`); the
+  30 type pairs are stored in `parity/backend/core-fk-scalar-2026-12-02.json` under
+  `aggregateLeg`/`aggregateCompare` and re-capturable with
+  `tools/capture-core-fk-scalar.py --aggregates`. Three shapes, three different answers: a morph
+  **child** keeps both its scalar sibling and the aggregate family (`countEmptyTargetCompany`,
+  `countEmptyTargetPerson`, `countEmptyTargetOpportunity` are present on both sides), a morph
+  **head** keeps neither and is not declared at all (`target` absent from `NoteTarget`, `TaskTarget`,
+  `TimelineActivity`, `Attachment`, `MessageThreadTarget`, `CalendarEventTarget`,
+  `AgentChatThreadTarget` and from their connections), and a **plain** relation keeps the scalar
+  sibling and no aggregate family (`countEmptyCompanyId` absent on both sides).
+- Consequence for the 77 `dto-field-extra` rows: on this build `aggregateCompare` reports
+  `aggregateExtrasOnPort` and `fieldExtrasOnPort` empty for all 30 types, with 50 reference-side
+  aggregate names still absent on the port — every one of them `…TargetProbe`, i.e. the fixture
+  `probe` object already counted under `dataDerived` — and 60 reference-only object/connection
+  field names, the same 50 plus the 10 `targetProbe`/`targetProbeId` pairs of the five types whose
+  fixture workspace holds a `probe` target. Controls are unmoved: `PersonConnection` 84 fields / 75
+  aggregates on both sides, `PersonGroupByConnection` 85/85, `CompanyConnection` 78/78,
+  `CompanyGroupByConnection` 79/79, `OpportunityConnection` 75/75, `MessageThreadTargetConnection`
+  78/78, `CalendarEventTargetConnection` 78/78.
+- No resolution code changed with the head suppression, and the record reads were re-captured on
+  this build with the same document set (`tools/capture-core-fk-scalar.py --side both --aggregates`,
+  port `:3100`): all 10 entries of the artifact's `rowCompare` are `identicalAfterIdStripping: true`,
+  the port declares 73 of the 78 sibling cases (the 5 absent are `…targetProbeId`), the reference
+  declares 78 of 78.
+- Head queries still fail on both sides but with different wording, an equality the field-set
+  comparison cannot see. Measured on this build with
+  `query { noteTargets { edges { node { id target } } } }`: the port answers HTTP 200
+  `Unknown relation "target"` (`crates/server/src/query/runner/mod.rs:173`, `extensions.code =
+  BAD_USER_INPUT`, `subCode = UNKNOWN_RELATION`) and the reference answers HTTP 200
+  `Column "target" does not exist on "noteTarget"` (`BAD_USER_INPUT`, no `subCode`). Neither side
+  rejects the selection at validation, so hiding the head from the declared surface does not turn
+  it into `Cannot query field` on either plane — the reference raises its error from the ORM layer
+  while still not publishing the field in `__type`.
+- Pins added for the rule: `the_relation_classifier_splits_heads_from_children_and_plain_relations`
+  (`schema.rs:2858`, fixture `morph_target_fixture_schema` at `:2767`),
+  `the_morph_head_stays_out_of_the_core_sdl_declarations` (`schema.rs:2925`) and
+  `introspection_hides_the_morph_head_from_objects_and_connection_aggregates`
+  (`graphql.rs:6646`, fixture `morph_head_schema` at `:6549`).
+- Cross-reference for the same cluster from the metadata-row side: `UI_PARITY.md:7486`-region
+  ("77 rows are a port over-declaration — real work") records the read-only SQL over the fixture
+  workspace showing the `target` row carrying `relationTargetObjectMetadataId = NULL` while
+  `targetCompany`/`targetPerson`/`targetProbe` carry concrete ids, that upstream builds those child
+  rows in `build-system-relation-flat-field-metadatas-for-object.util.ts:80`, and that
+  `isSystemSideEffect` is true on all four rows so it is not the hiding flag. Its open task at
+  `UI_PARITY.md:7536` asks for the reference error wording on a `target` selection
+  (`Column "target" does not exist on "noteTarget"`, `code: BAD_USER_INPUT`, HTTP 200), which the
+  port still does not produce, and asks that the `target` rows in
+  `crates/server/src/metadata/definitions.rs` stay — this checkpoint removes neither.
+- Duplicate work, for whoever integrates: the same 77 rows were implemented independently by a
+  parallel session on the local branch `feature/morph-publication` (off `0afd99f7`, never merged)
+  with the head test spelled as `MorphRelation` with `relation_target_object_metadata_id: None`
+  rather than through `table_shape.rs:77`. Same distinction, two code paths — only one of the two
+  should reach `main`.
+- Re-measured with the differ on the merged tip (`parity/backend/corefk-recheck.sh`, this build
+  served on `:3100` with `NUDGE_FRONTEND_DIST` pointing at `crates/front-app/dist`):
+  `rows=237 apiDivergences=163 dataDerived=74`, collapsed into 82 groups, in
+  `parity/backend/api-surface-diff-2026-12-03.json`. `dto-field-extra` contributes no row at all
+  now (it was 77), and the remaining `core/dto dto-field-missing` count is 60, all `probe`-fixture.
+  Coverage reads `/metadata` 477/477 operations, 569/569 arguments, 3777/3777 DTO fields, 356/356
+  DTO types, and core `/graphql` 520/534 operations, 1262/1262 arguments, 14779/14949 DTO fields
+  (98.9%), 520/520 types; the error battery has 6 differing cases.
+- Open rows from this checkpoint:
+  - `{Type}OrderByWithGroupByAggregateInput` diverges in both directions. The port puts the
+    morph-child aggregate family in that input (15 names per morph-target type; measured
+    `NoteTargetOrderByWithGroupByAggregateInput` port 62 / reference 57,
+    `MessageThreadTarget…` and `CalendarEventTarget…` port 76 / reference 69) while the reference
+    puts the relation dimension pairs there instead, for morph and plain relations alike
+    (`Person…` port 82 / reference 84, missing `company`/`companyId`; `Company…` port 76 / 78,
+    missing `accountOwner`/`accountOwnerId`; `Opportunity…` port 73 / 79, missing
+    `owner`/`ownerId`, `pointOfContact`/`pointOfContactId`, `company`/`companyId`). Sites:
+    `schema.rs:406`, `crates/server/src/query/entry/graphql.rs:4872`.
+  - The head still contributes its join-column name to the filter and order-by inputs, which the
+    classifier does not cover: `NoteTargetFilterInput` carries a port-only `targetId`
+    (`schema.rs:658`, inside `group_by_filter_input_fields` at `:636`) and
+    `NoteTargetOrderByInput` likewise (`schema.rs:719`, inside `order_by_input_fields` at `:705`);
+    measured reference-side, both inputs have the `<child>Id` names and no `targetId`
+    (`NoteTargetFilterInput` port 20 / reference 21, `NoteTargetOrderByInput` port 17 / 18, the
+    reference's surplus being the fixture `targetProbe`/`targetProbeId`). No code in `crates/`
+    supplies a `targetId` filter today — the name only appears in the two negative assertions
+    `schema.rs:2951` and `query/repository/table_shape.rs:594` — and the differ does not descend
+    into input types, so this cluster is invisible to its rows.
+  - `{Type}GroupByInput` differs only by fixture names: reference-only `targetProbe` on
+    `NoteTargetGroupByInput` (port 8 / reference 9).
+  - Field order, the `ID!` provenance, the uncaptured reference-side populated values and the
+    multi-root rejection carry over unchanged from the 2026-12-02 checkpoint above.
+  - Instrument attribution for the other movements in the same re-measure: the 109
+    `metadata/*/op-placement` rows and the metadata argument families go to zero because
+    `feature/meta-op-kind` and `feature/meta-args` merged into `main` between the two runs, and the
+    `rest` leg moved with them (`route-missing` 56 → 81, `route-extra` 41 → 38) on a build whose
+    only rest-relevant change is `main`'s segment-position pairing of `{param}` against `:param`
+    (`a848146a`) — this instance does serve `NUDGE_FRONTEND_DIST`, so the shell-config caveat in
+    `UI_PARITY.md`'s open-rows table (`crates/server/src/routes/mod.rs:24`, 81 + 38 rows) is the
+    remaining question on that leg, not this checkpoint's files.
+
+### REST route superset (2026-12-02, live re-probe)
+
+The api-surface ledger reported 43 `route-extra` rows on surface `rest`. Re-derived from the
+router source and the upstream controller tree, the real numbers are: the branch base registered
+**49 `/auth/*` routes** (`rust/tools/port-route-surface.py`, which reads multi-line `.route(`
+calls the differ's line-based regex misses) and the 2.61.0 reference serves **18 `/auth/*` routes
+in total**, all of them SSO redirects — Twenty's auth contract is GraphQL on `/metadata`
+(`engine/core-modules/auth/auth.resolver.ts`), not REST, so every other `/auth` route is a port
+invention. Verdict on the 43 rows: **14 are not routes at all**, **3 are removed** on this branch,
+**9 are exact parity** with an upstream controller, **37 are port-only and retained** because the
+caller cannot be moved yet, **0 callers migrated**. Full per-route record:
+`rust/parity/backend/rest-routes-2026-12-02.json`.
+
+- Instrument corrections, all three of which changed the reading rather than the coverage:
+  - `rust/tools/api-surface-diff.py:1810` collects port registrations with a single-line
+    `.route("` regex, so 10 of the 49 `/auth` routes were never compared and the superset was
+    under-counted. `rust/tools/port-route-surface.py` replaces it with a `re.S` pattern and
+    reports 49 on the base / 46 on this branch.
+  - `rust/tools/api-surface-diff.py:1776-1779` probes the reference with **GET only** and treats
+    any non-404 as served. `crates/server/src/routes/mod.rs:55-84` answers an extension-less GET
+    with the SPA shell, so these 14 flagged paths look port-served but register nothing:
+    `/app/billing/charge`, `/apps/connections/get`, `/apps/connections/list`,
+    `/cloudflare/custom-hostname-webhooks`, `/emailing/unsubscribe/all`,
+    `/emailing/unsubscribe/preferences`, `/webhooks/google/calendar`, `/webhooks/google/messaging`,
+    `/webhooks/messaging/resend`, `/webhooks/messaging/ses/inbound`,
+    `/webhooks/messaging/ses/outbound`, `/webhooks/microsoft/calendar`,
+    `/webhooks/microsoft/messaging`, `/webhooks/stripe`. Each is a **POST-only upstream
+    controller the port does not implement**, so the same defect moves them from `route-extra` to
+    `rest-route-missing`, where the ledger recorded 1 row.
+  - `rust/tools/reference-rest-surface.py` (added on this branch) resolves a bare
+    `@Controller(ApiPath.X)` argument and `{param}`/`:param` spellings, which is why the parsed
+    reference surface goes 69 → 98 routes and why `/auth/oidc/*` and `/auth/saml/*` are now seen
+    as parity instead of port-only extras.
+- Reference probing stayed GET/HEAD only; no `twenty_ref` row was written. The reference token was
+  re-minted with `rust/tools/mint-reference-token.py` and never printed.
+- Removed (zero callers in `rust/crates`, `rust/tools`, `rust/parity`; route, handler and the
+  helpers only they used went with them):
+  - `POST /auth/otp/recovery/revoke` (base `crates/server/src/auth/two_factor.rs:1958`) — handler
+    `recovery_revoke` plus `revoke_recovery_code_for_target`.
+  - `GET /auth/otp/recovery/status` (base `crates/server/src/auth/two_factor.rs:1959`) — handler
+    `recovery_status_route`, the `recovery_status` service function and the now-orphaned
+    `RecoveryStatusQuery` DTO.
+  - `POST /auth/verify-email/workspace-agnostic-token` (base
+    `crates/server/src/auth/account_tokens.rs:60`) — handler `verify_email_workspace_agnostic_token`
+    and the unused `jwt_service::TokenType` import. `AppTokenRow.value` stays in the struct under
+    `#[allow(dead_code)]` because
+    `invitation_json_exposes_the_upstream_fields_without_the_token_value` asserts that field is
+    never serialized; no test assertion was weakened or removed for a route this lane deleted.
+- The whole port has three product-side REST auth callers, all in
+  `crates/front-app/src/auth.rs`: `:357` `/auth/check-user`, `:369` `/auth/sign-up`,
+  `:397` `/auth/email-password-reset-link`. Every other hit is the measurement harness
+  (`rust/tools/*.py`, `rust/tools/parity/e2e-battery.mjs`, `rust/parity/e2e-capture/*.mjs`), which
+  drives these routes as its auth legs.
+- Retained, with the operation the reference actually uses, the port's own status for that
+  operation, and how many instrument sites still call the REST route:
+
+| REST route (port) | reference operation | reference site | port status | port site | instrument callers |
+| --- | --- | --- | --- | --- | --- |
+| `POST /auth/token` | `renewToken` | `auth.resolver.ts:1138` | stub | `metadata/api/service.rs:11070` | 31 |
+| `POST /auth/workspace` | none (2.61.0 creates the workspace inside `signUp`) | — | — | — | 39 |
+| `POST /auth/login-token` | `getLoginTokenFromCredentials` | `auth.resolver.ts:248` | implemented | `metadata/api/handlers.rs:1392` | 28 |
+| `POST /auth/tokens` | `getAuthTokensFromLoginToken` | `auth.resolver.ts:857` | implemented | `metadata/api/handlers.rs:1388` | 22 |
+| `GET /auth/me` | `currentUser` | `user.resolver.ts:149` | implemented | `metadata/api/handlers.rs:249` | 21 |
+| `POST /auth/sign-up` | `signUp` | `auth.resolver.ts:547` | stub | `metadata/api/service.rs:11250` | 21 |
+| `POST /auth/workspace-invitations` | `sendInvitations` | `workspace-invitation.resolver.ts:146` | stub | `metadata/api/service.rs:11200` | 14 |
+| `POST /auth/impersonate` | `impersonate` | `impersonation.resolver.ts:58` | stub | `metadata/api/service.rs:10985` | 12 |
+| `GET /auth/roles` | none for this payload (the port reads `core.role` id/label; `getRoles` returns the metadata role shape) | `role.resolver.ts:101` | — | — | 9 |
+| `POST /auth/verify-email` | `verifyEmailAndGetLoginToken` | `auth.resolver.ts:333` | stub | `metadata/api/service.rs:11580` | 6 |
+| `POST /auth/stop-impersonation` | `stopImpersonation` | `impersonation.resolver.ts:94` | stub | `metadata/api/service.rs:11295` | 6 |
+| `POST /auth/otp/recovery/tokens` | `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` | `auth.resolver.ts:491` | stub | `metadata/api/service.rs:10960` | 5 |
+| `POST /auth/otp/tokens` | `getAuthTokensFromOTP` | `auth.resolver.ts:444` | stub | `metadata/api/service.rs:10950` | 5 |
+| `POST /auth/email-password-reset-link` | `emailPasswordResetLink` | `auth.resolver.ts:1246` | stub | `metadata/api/service.rs:10880` | 6 |
+| `POST /auth/api-keys` | `createApiKey` | `api-key.resolver.ts:77` | stub | `metadata/api/service.rs:10590` | 7 |
+| `POST /auth/api-keys/token` | `generateApiKeyToken` | `auth.resolver.ts:1203` | stub | `metadata/api/service.rs:10915` | 5 |
+| `POST /auth/update-password-via-reset-token` | `updatePasswordViaResetToken` | `auth.resolver.ts:1275` | stub | `metadata/api/service.rs:11480` | 5 |
+| `POST /auth/validate-password-reset-token` | `validatePasswordResetToken` | `auth.resolver.ts:1291` | stub | `metadata/api/service.rs:10440` | 5 |
+| `GET /auth/otp/backup-codes/status` | `twoFactorAuthenticationBackupCodeStatus` | `two-factor-authentication.resolver.ts:313` | stub | `metadata/api/service.rs:10405` | 4 |
+| `POST /auth/otp/provision` | `initiateOTPProvisioning` | `two-factor-authentication.resolver.ts:110` | stub | `metadata/api/service.rs:10995` | 5 |
+| `POST /auth/check-user` | `checkUserExists` | `auth.resolver.ts:205` | implemented, shape differs | `metadata/api/handlers.rs:1391` | 5 |
+| `POST /auth/impersonation/tokens` | `getAuthTokensFromLoginToken` | `auth.resolver.ts:857` | implemented | `metadata/api/handlers.rs:1388` | 4 |
+| `POST /auth/sso/exchange-token` | `getAuthTokensFromSSOExchangeToken` | `auth.resolver.ts:925` | stub | `metadata/api/service.rs:10955` | 4 |
+| `POST /auth/otp/verify` | `verifyTwoFactorAuthenticationMethodForAuthenticatedUser` | `two-factor-authentication.resolver.ts:282` | stub | `metadata/api/service.rs:11595` | 3 |
+| `POST /auth/api-keys/revoke` | `revokeApiKey` | `api-key.resolver.ts:122` | stub | `metadata/api/service.rs:11130` | 2 |
+| `POST /auth/sign-out` | `signOut` | `auth.resolver.ts:1158` | stub | `metadata/api/service.rs:11245` | 3 |
+| `POST /auth/otp/backup-codes` | `generateTwoFactorAuthenticationBackupCodes` | `two-factor-authentication.resolver.ts:327` | stub | `metadata/api/service.rs:10935` | 2 |
+| `POST /auth/otp/method/delete` | `deleteTwoFactorAuthenticationMethod` | `two-factor-authentication.resolver.ts:234` | stub | `metadata/api/service.rs:10825` | 2 |
+| `POST /auth/otp/provision-user` | `initiateOTPProvisioningForAuthenticatedUser` | `two-factor-authentication.resolver.ts:199` | stub | `metadata/api/service.rs:11000` | 2 |
+| `POST /auth/otp/recovery/generate` | `generateTwoFactorAuthenticationRecoveryCode` | `two-factor-authentication.resolver.ts:379` | stub | `metadata/api/service.rs:10940` | 2 |
+| `POST /auth/resend-email-verification-token` | `resendEmailVerificationToken` | `email-verification.resolver.ts:33` | stub | `metadata/api/service.rs:11085` | 3 |
+| `POST /auth/workspace/activate` | `activateWorkspace` | `workspace.resolver.ts:159` | stub | `metadata/api/service.rs:10460` | 3 |
+| `POST /auth/workspace-from-invite-hash` | `findWorkspaceFromInviteHash` | `auth.resolver.ts:237` | stub | `metadata/api/service.rs:10165` | 3 |
+| `POST /auth/workspace-invitations/accept` | `signUpInWorkspace` | `auth.resolver.ts:612` | stub | `metadata/api/service.rs:11260` | 7 |
+| `POST /auth/workspace-invitations/delete` | `deleteWorkspaceInvitation` | `workspace-invitation.resolver.ts:82` | stub | `metadata/api/service.rs:10850` | 3 |
+| `POST /auth/workspace-invitations/resend` | `resendWorkspaceInvitation` | `workspace-invitation.resolver.ts:94` | stub | `metadata/api/service.rs:11090` | 2 |
+| `POST /auth/workspace-invite-hash-valid` | `checkWorkspaceInviteHashIsValid` | `auth.resolver.ts:227` | stub | `metadata/api/service.rs:10030` | 3 |
+
+  `stub` means the port declares the root in `metadata/api/service.rs` `STUB_ROOTS` and answers a
+  fabricated value, so pointing a caller at it turns a working REST flow into a fake one. Every
+  stub row therefore has the same open task first: implement the `/metadata` operation for real,
+  then move the callers and delete the route. Rows marked `implemented` need no server work, only
+  the caller move.
+- Open tasks this lane can not close inside its file ownership:
+  1. `POST /auth/check-user` → `checkUserExists` is the one product caller that is otherwise
+     ready. Measured on the port (`:3000`): REST answers `200 {"exists": false}` for
+     `"not-an-email"` and for `""`, while `POST /metadata` answers
+     `BAD_USER_INPUT`/`subCode INVALID_INPUT` "Email is not a valid email address" and
+     `BAD_USER_INPUT` "email is required" for the same inputs. 2.61.0's `EmailAndCaptchaInput`
+     carries `@IsString()`/`@IsNotEmpty()` only and `auth.service.ts:522` resolves the answer with a
+     repository lookup, so a malformed address yields `exists: false` rather than an error. The
+     reference was not POSTed (read-only rule), so that side is source evidence, not a capture.
+     Owner: the metadata lane, in `crates/server/src/metadata/api/handlers.rs` `check_user_exists`
+     (:1707) — normalise first and return the false shape instead of mapping the error; after that
+     `crates/front-app/src/auth.rs:357` moves to the `Endpoint::Metadata` document it already uses
+     for `signIn` (`:405-455`) and the route goes.
+  2. `GET /auth/me`, `POST /auth/login-token`, `POST /auth/tokens`,
+     `POST /auth/impersonation/tokens`: the GraphQL operations are implemented, so the remaining
+     work is the harness. 21/28/22/4 sites across `rust/tools/auth-e2e.sh`,
+     `rust/tools/*.py` and `rust/tools/parity/e2e-battery.mjs` post these routes to establish a
+     session, and the REST bodies are flat where the GraphQL bodies nest under `data`, so the move
+     is a harness rewrite best done in one pass by whoever owns the e2e legs — not mid-batch.
+  3. `POST /auth/workspace` and `GET /auth/roles` have no 2.61.0 counterpart at all. `/auth/workspace`
+     creates a workspace row for an already-authenticated creator
+     (`crates/server/src/auth/workspace_lifecycle.rs:915`), which upstream only ever does inside
+     `signUp`; `/auth/roles` returns `{id,label}` from `core.role`
+     (`crates/server/src/auth/routes.rs:192`, `crates/server/src/auth/api_keys.rs:300`) for the
+     api-key role picker, while upstream's `getRoles` returns the metadata role shape. Both need a
+     decision (port the upstream flow, or accept a documented superset) before the routes can go.
+- Reference `/auth/*` routes the port does **not** serve (measured gaps, outside the flagged
+  superset): `/auth/apps/authorize`, `/auth/apps/callback`, `/auth/apps/client-metadata.json`,
+  `/auth/apps/custom/callback`, `/auth/google-apis`, `/auth/google-apis/get-access-token`,
+  `/auth/microsoft-apis`, `/auth/microsoft-apis/get-access-token`,
+  `/auth/oauth-propagator/callback` — the application-connection and token-fetch legs.
+- Reproduce: `python3 rust/tools/port-route-surface.py /tmp/port-routes.json`,
+  `python3 rust/tools/reference-rest-surface.py`, then
+  `python3 rust/tools/build-rest-route-artifact.py` (it reads
+  `parity/backend/api-surface-diff-2026-12-02.json` for the flagged rows and writes the artifact).
+  Note `:3000` still runs the pre-batch binary, so the route table has to be re-measured after the
+  batch build.
+### Measured checkpoints (2026-12-02 evening, /metadata operation-kind gate, 2026-12-03 fold)
+
+- `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3012
+  (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
+  `rows=310 apiDivergences=236 dataDerived=74 gaps=0`, artifacts
+  `parity/backend/api-surface-diff-2026-12-03-opkind.json` and the `UI_PARITY.md` generated ledger.
+  `op-placement` holds 0 rows, `metadata/Subscription` `op-missing` holds 0 rows, and the port
+  accepts 477/477 declared roots. Against the 393-row run below the fall comes from the merged
+  `feature/meta-args` argument contract: metadata arguments 515/569 → 569/569 (100.0%) and the error
+  battery from 8 differing cases to 4. `rest` is 44 rows (43 extra, 1 missing) once the probed
+  instance carries `NUDGE_FRONTEND_DIST`, `core` is unchanged at 225 DTO / 20 error / 20 operation rows.
+- First attempt at this number measured the wrong binary: `opkind-recheck.sh` started on 3010, which
+  the `feature/meta-args` instance already held, the branch build died on `binding 0.0.0.0:3010:
+  Address already in use`, the readiness probe passed because the foreign instance answered, and the
+  differ reported `op-placement 133` against a build without the gate. Both scripts now require the
+  port to be silent before starting and the recheck confirms its own process is alive
+  (`parity/backend/opkind-recheck.sh`, `parity/backend/opkind-port-capture.sh`).
+- Coverage from the same run: metadata plane 477/477 operations (100.0%), 569/569 arguments (100.0%),
+  DTO fields 3777/3777 and types 356/356 (100.0%); core plane unchanged at 520/534 operations,
+  1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
+- The 2026-12-02 run, kept because it is the one that closed the 65 rows:
+  `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3010
+  (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
+  `rows=393 apiDivergences=319 dataDerived=74 gaps=0`, 114 groups, artifacts
+  `parity/backend/api-surface-diff-2026-12-02-opkind.json` and `-opkind-ledger.md`. Against the
+  461-row run above the movement is: 65 `op-placement` rows → 0 (40 `metadata/Mutation`, 23
+  `metadata/Query`, 2 `metadata/Subscription`) and the 3 `metadata/Subscription` `op-missing` rows
+  → 0. No other class moved: `rest` is still 44 rows (43 extra, 1 missing), `core` still 225 DTO /
+  20 error / 20 operation rows, the error battery still answers 8 of 40 cases differently.
+- Coverage from that 2026-12-02 run: metadata plane 477/477 operations (100.0%, was 472/477), 515/569
+  arguments (90.5%, was 506/560), DTO fields 3777/3777 and types 356/356 (100.0%); core plane
+  unchanged at 520/534 operations, 1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
+- The reference contract, captured read-only into
+  `parity/backend/metadata-operation-kind-2026-12-02.json` (15 probes with the request text and the
+  verbatim response, plus the introspected kind table): HTTP 200, one error
+  `Cannot query field "<name>" on type "<Query|Mutation|Subscription>".`,
+  `extensions.code = GRAPHQL_VALIDATION_FAILED`, error keys in the order `message`, `locations`,
+  `extensions`, `locations[0]` on the root field offset, and no `userFriendlyMessage`/`subCode`.
+  The reference declares 477 root names — Query 163, Mutation 309, Subscription 5 — and
+  `namesDeclaredUnderSeveralKinds` is empty, so root → kind is a function, not a preference.
+- The placement error is the only error the reference reports when the same document is also wrong
+  another way: with an unknown argument, a missing required argument, or an unknown sub-field next to
+  the misplaced root it still answers one error, the placement one (probes
+  `misplaced-root-plus-unknown-argument`, `-missing-required-argument`,
+  `-unknown-field-in-selection`). That is why the gate sits before `selection::validate`
+  (`crates/server/src/metadata/api.rs:240` and `:248`).
+- The classification is registry data rather than a verb heuristic:
+  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (133 port-implemented
+  roots — 48 Query, 80 Mutation, 5 Subscription) and the generated `service::STUB_ROOTS`
+  (`crates/server/src/metadata/api/service.rs:9878`) supplies the rest, 477 names in total;
+  `root_kind` and `serves_root` are `operation_kind.rs:157` and `:169`. The names a verb guess gets
+  wrong are in the table on purpose: `validationRules` Query vs `createValidationRule` Mutation,
+  `getViewField` Query vs `deleteViewField` Mutation, `checkUserExists` Query, `trackAnalytics`
+  Mutation, `exportRecords` Subscription.
+- The five `Subscription` roots are carried by `ROOT_KINDS` itself, not only by the generated stubs
+  (`operation_kind.rs:142` `SUBSCRIPTION_ROOTS`), because the stub table declares them under Query;
+  `every_metadata_root_resolves_to_exactly_one_operation_kind` (`operation_kind.rs:179`) allows the
+  two tables to overlap on exactly those five names and requires the kinds to agree, and
+  `the_subscription_roots_answer_no_other_operation_kind` (`operation_kind.rs:220`) rejects each of
+  them under Query and under Mutation. Live reference order and signatures, from
+  `parity/backend/metadata-operation-kind-2026-12-02.json` (`referenceRootKinds.Subscription`,
+  `referenceSubscriptionRootArgs`, captured by `parity/backend/metadata-operation-kind-probe.py`
+  with an access token — the reference refuses `/metadata` introspection only for a credential-less
+  request, so the table is read from the reference and not from the port's registries):
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`. Same file, same request shape, on
+  the branch build: `parity/backend/metadata-operation-kind-port-2026-12-03.json`
+  (`parity/backend/opkind-port-capture.sh`).
+- Core plane: a `subscription` operation over `/graphql` refuses before any classification —
+  `crates/server/src/query/entry/graphql.rs:271` returns
+  `subscription_not_configured_response` (`:410`), whose body is
+  `Schema is not configured to execute subscription operation.` with `locations [{line: 1, column: 1}]`,
+  no `extensions` and no `data`; pinned by `core_subscription_answers_bare_not_configured_error_without_data`
+  (`graphql.rs:5278`). The reference answers the same for an authenticated caller
+  (`parity/backend/subscription-refusal-reference-2026-12-02.json`, `coreGraphqlSubscriptionType: null`).
+  The metadata plane is the opposite: `__schema.subscriptionType` there is `Subscription` with those
+  five fields, which is why the port's refusal is per plane.
+- Two-sided wording check: `parity/backend/metadata-operation-kind-port-2026-12-02.json` is the same
+  probe set run against the branch build (`parity/backend/opkind-port-capture.sh`). 11 of 18 probes
+  agree byte-for-byte, and every misplacement and baseline case is among them; the 7 that differ are
+  listed below and are not placement rows. Re-run on the merged build
+  (`parity/backend/metadata-operation-kind-port-2026-12-03.json`, 28 probes) 20 of 28 agree: every
+  misplaced-root case matches except `event-logs-live-inside-query`, and the other 7 differences are
+  the six right-kind controls (the port serves the root where the reference answers its own argument
+  or authorization error) and the request-body row.
+- Open rows from this measurement:
+  - `onAgentChatEvent` answers `Cannot subscribe to field "onAgentChatEvent".` on the port
+    (`crates/server/src/metadata/api.rs:302`) where the reference answers
+    `Entity performing the request does not have permission` with
+    `extensions {code: FORBIDDEN, subCode: PERMISSION_DENIED, userFriendlyMessage: {id: Sl1ElS}}`
+    and a `path` member.
+  - Required-argument rejections carry no `locations` on the port (`keys=["extensions","message"]`
+    vs the reference's `["extensions","locations","message"]`) while the message is byte-identical —
+    6 probes in the port artifact, produced by `metadata/api/graphql.rs:134` together with the
+    argument checks in `metadata/api/selection.rs` (the feature/meta-args lane owns that file).
+  - An unexpected parameter in the request body: the reference answers HTTP 400
+    `Unexpected parameter "note" in the request body.` with `extensions.code = BAD_REQUEST`; the port
+    ignores unknown body keys and executes (`crates/server/src/metadata/api.rs:133`,
+    `metadata/api/graphql.rs:109`).
+  - `ROOT_KINDS` is generated from the capture by `parity/backend/gen-root-kinds.py` and pinned by
+    `metadata/api.rs:1018` and `metadata/api/operation_kind.rs:166`, `:199`. A root registered
+    without a kind entry serves under no operation; the 477-name/disjointness pin is what surfaces it
+    at test time, so the table has to be regenerated whenever a root is added or a stub kind moves.
+  - The reference appends a did-you-mean clause to some misplaced-root rejections:
+    `query { eventLogsLive { __typename } }` answers
+    `Cannot query field "eventLogsLive" on type "Query". Did you mean "eventLogs"?`. The port answers
+    the plain sentence (`crates/server/src/metadata/api.rs:588`), pinned by
+    `event_logs_live_under_query_is_rejected_before_the_measured_suggestion_clause`
+    (`metadata/api.rs:1297`). Simulating graphql-js `suggestionList` over the reference's own 477
+    names gives 214 misplaced-root rejections that carry a clause and 54 where two candidates tie, so
+    reproducing the wording needs the per-kind candidate list kept in the reference's SDL order
+    (which `metadata-operation-kind-probe.py` now captures) plus the `floor(len * 0.4) + 1` threshold,
+    the 5-candidate cap and the `orList` comma form.
+  - Argument and enum ORDER on the subscription roots: the port's `ARG_SPECS` list
+    `eventLogsLive` as `fieldFilters, table` (`crates/server/src/metadata/api/selection.rs:7389`) and
+    `onAgentChatEvent` as `agentUniversalIdentifier, runId, threadId, threadKey` (`:7419`), where the
+    live introspection order is `table, fieldFilters` and
+    `threadId, agentUniversalIdentifier, threadKey, runId`; `ENUM_VALUES` lists `EventLogTable`
+    alphabetically (`:8291`) where the reference order is `WORKSPACE_EVENT, PAGEVIEW, OBJECT_EVENT,
+    USAGE_EVENT, APPLICATION_LOG`. Names, shapes and required flags match; the order came from the
+    alphabetized SDK `.graphql` file rather than the live schema, and a client that renders
+    `__Type.fields.args` or `enumValues` in schema order sees a different list. The differ compares
+    arguments as a set, so no row counts this today.
+  - Instrument notes: the `/metadata` legs now probe three operation kinds
+    (`rust/tools/api-surface-diff.py:1478`, `:1021`), which is what makes the 5 reference Subscription
+    roots visible and moved 9 arguments into the argument denominator (506/560 → 515/569); the REST
+    leg depends on the probed instance serving `NUDGE_FRONTEND_DIST` — the same build measured
+    `rest=58` (29 `route-missing`) with no dist and `rest=44` with it, so
+    `parity/backend/opkind-recheck.sh` carries the dist; and the ledger's group examples rotate
+    between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:730`), which churns
+    `UI_PARITY.md` rows unrelated to any change.
+
+### Measured checkpoints (2026-12-03, batch B: four lane merges and their conflict decisions)
+
+- Merged into main: `feature/error-contract` (caa7b1ac, metadata-absent selection names project as
+  null), `feature/event-outbox` (002b8241, create-path / metadata-migration / workspace-migration
+  event rows written atomically to the outbox), `feature/meta-args` (as merge `0030dd66`, three root
+  argument declarations aligned with the reference declaration order plus the
+  `rust/tools/measure-metadata-arg-order.py` instrument), `feature/auth-error` (as merge `854d3fb`).
+- `metadata/api/selection.rs` conflicted in 11 hunks against the just-merged argument work. Every
+  disputed registry key already exists on main — `git show main:rust/crates/server/src/metadata/api/selection.rs`
+  counts 1 occurrence each of `createViewFieldGroup`, `createViewFilterGroup`, `createViewGroup`,
+  `updateViewFieldGroup`, `updateViewFilterGroup`, `updateViewGroup`, `updateNavigationMenuItem`,
+  `validationRulesReadingField`, `destroyViewFilterGroup`, `deleteOneRole`, and 2 each of
+  `navigationMenuItem`, `webhook` — so the conflict was formatting (multi-line vs single-line table
+  entries) and main's `ARG_SPECS`/`ARG_DEFAULTS` table was kept.
+  - OPEN: the branch's `validate_arguments` default-handling hunks (its side of
+    `metadata/api/selection.rs:12743` and `:12768`, which read `default.is_none()` and
+    `position_compatible(&declared, type_ref, default…)` were not taken; main keeps
+    `arg_default_text()` (`metadata/api/selection.rs:11565`, landed in d5eca20d). The argument
+    register/validation legs therefore have to be re-measured on the merged build before any
+    argument row is read from this batch; the branch's own legs were measured against an instance
+    built from `feature/auth-error` (`RUN_DATE=2026-12-03`, `2026-12-03-after-mine`, commands in the
+    `## Argument surface + error contract` section of `rust/UI_PARITY.md`).
+  - OPEN: `rust/UI_PARITY.md`'s generated api-surface table stayed at the `2026-12-03-opkind` stamp
+    (the branch's `2026-12-03-final` run predates the operation-kind gate), so the table does not yet
+    carry this batch.
+- `auth/routes.rs` came from the branch: it registers `GET /auth/apps/client-metadata.json`
+  (`rust/crates/server/src/auth/routes.rs:32`) with `client_metadata_document()` and two contract
+  tests, which closes one of the ten "no port route at all" rows in
+  `rust/tools/rest-route-census.py`. Nine remain (`/client-config`, `/open-api/core`,
+  `/open-api/metadata`, the five `/.well-known/*` documents, `GET /mcp`, `/app/billing/credits`).
+- `feature/discovery-routes` was found fully merged at `77bdfcb4` with a clean worktree; the worktree
+  and branch were removed. `feature/morph-publication` is also merged at its tip but its worktree
+  holds uncommitted `query/entry/graphql.rs`, `query/entry/schema.rs` and four
+  `rust/parity/backend/morph-publication-*` artifacts, so it was left in place.
+- `feature/workflow-actions` still holds uncommitted step-executor work in
+  `.worktrees/workflow-actions` (`workflow/executor.rs`, `workflow/actions/exec.rs`,
+  `workflow/actions/live.rs`, 2,077 lines, plus 52 lines of wiring in `queue.rs`, `dispatcher.rs`,
+  `runner/machine.rs`), with a live writer against a tip that has not moved since `d1667e92`. The
+  block is left to that writer; a duplicate lane was stopped rather than have two implementations of
+  the same 23 factory cases.
+
+### Measured checkpoints (2026-12-03, batch C: three merges, the merged projection composition, and the clippy inventory that blocks the push)
+
+- Merged into main this batch: `7ce87dc8` (`feature/core-fk-scalar` — morph head reads answer
+  Column-does-not-exist, the join column re-keys at the record, the core DTO gates the polymorphic
+  head), `827fa9b9` (`feature/gate-leg-e` — findOne keeps the requested relation field name, harness
+  server gets its own redis database index), `304acf66` (`feature/discovery-routes` captures).
+  Main sits at `304acf66` with 73 commits over `origin/main`, **unpushed** — the gate is red on
+  clippy, see below.
+- Conflict decision, `rust/UI_PARITY.md`: the four conflicted hunks sit entirely inside the
+  tool-generated `<!-- BEGIN GENERATED api-surface-diff -->` region, which
+  `rust/tools/api-surface-diff.py` rewrites wholesale, so UNION is not a valid resolution there — one
+  coherent snapshot had to win. The lane's block (91 lines, "measured 2026-12-03": `/metadata` 477/477
+  ops · 569/569 args · 3777/3777 DTO · 356/356 types; core `/graphql` 520/534 · 1262/1262 ·
+  14779/14949 · 520/520; REST leg 93 routes parsed / 52 port routes / 95 literal paths probed) was
+  taken over main's 179 lines because it measures the code being merged — its core DTO count moved
+  13903 → 14779, which is the 73-row group this batch closes. Prose was added after the END marker
+  stating the block is **not** a measurement of the merged tree. Re-measurement stays open (#99, #104).
+- Conflict decision, `rust/FEATURE-PARITY.md`: one hunk (markers had drifted to 943/1155/1219) and it
+  is prose, so it was UNION-resolved: main's batch-B closing line and the lane's gate-leg-E closure
+  both kept. All three marker kinds were grepped before staging; nothing was left staged.
+- The semantic risk in this batch was two lanes editing the same findOne projection path in opposite
+  directions: gate-leg-E makes `find_one.rs` keep the *requested relation field name*, core-fk-scalar
+  adds `project_requested_join_columns` (`query/runner/base.rs:1154`), which re-keys a record value to
+  the *join column name*. Read together they compose — the helper skips columns whose
+  `column_name == field_name`, skips composite children, and skips names absent from the caller's
+  `requested` list, after asserting `shape.relation(field).join_column_name == Some(column_name)` —
+  but reading is not measuring. Measured on the merged tree, fresh seeded database, `--bins`,
+  `--test-threads=1`:
+  - `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`
+    → `test result: ok. 1 passed; 0 failed; 1723 filtered out` (`VIS_RC=0`).
+  - filter `query::runner::` → `test result: ok. 133 passed; 0 failed; 1591 filtered out; 13.08s` (`RUNNER_RC=0`).
+  - filter `morph` → `test result: ok. 10 passed; 0 failed; 1714 filtered out; 0.95s` (`MORPH_RC=0`).
+  - filter `join_column` → `test result: ok. 12 passed; 0 failed; 1712 filtered out; 0.02s` (`JOIN_RC=0`).
+  Whole log: `/tmp/merged-runner.log`. These are filtered legs, not the canonical harness run — the
+  batch still owes one `bash rust/tools/test-workspace.sh` leg of its own (#98).
+- Gate status that keeps the batch unpushed: `cargo clippy -j 2 --workspace --all-targets -- -D warnings`
+  on main is RED with **45 errors**, all inside `crates/server/src/workflow/` (the count is clippy's own
+  "due to 45 previous errors" summary line, not the number of `^error` text lines). The inventory is
+  recorded in the workflow lane's `415ae181`. `.worktrees/workflow-executor` is fixing them now; its
+  working tree at the time of this entry holds 16 files, 102 insertions / 320 deletions, uncommitted.
+  - Reviewed its `workflow/actions/settings.rs` diff for the "never delete ported surface to silence a
+    lint" rule: the 320 deletions are a parameter-object refactor, not removed validation. Every
+    deleted `check_input_object(... &["objectName","objectRecord"], ...)` key list and strict/nullable
+    flag survives inside `ShapeRules { strict, known }` and `ArrayBounds { min, max }` (e.g.
+    `settings.rs:585` CreateRecord `strict: true, known: ["objectName","objectRecord"]`, `:593`
+    UpdateRecord `strict: false, known: ["objectName","objectRecord","objectRecordId","fieldsToUpdate"]`,
+    `:599` DeleteRecord), and `#![allow(dead_code)]` was added at `settings.rs:1` rather than dropping
+    the unused helpers. File is 2014 lines.
+  - OPEN risk on that same fix, to check before merging it: the refactor collapsed multi-line calls into
+    single lines well over rustfmt's width (e.g. the `check_array_of_objects` calls carrying the
+    8-key `recordFilters` list), so `cargo fmt --all --check` is expected to fail on the lane's tree
+    until `rustfmt` is run — the same shape as the `29b2880a` "formatted popover.rs" step in the
+    ui-behavior closure above. Measure it, do not assume the clippy fix also fixed fmt.
+- Frontend surface still stubbed on main, measured by grep rather than remembered: 20 `<StubPage>`
+  route mounts remain, `front-app/src/app.rs:284-293` (`/verify-email`, `/reset-password/:token`,
+  `/invite/:hash`, `/workspace-activation`, `/create/profile`, `/sync/emails`, `/invite-team`,
+  `/book-call`, `/plan-required`, `/authorize`) and `:302-311` (`/getting-started`, `/workflows`,
+  `/workflow/:id`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`, `/home`, `/page/:id`,
+  `/dpa`); `StubPage` is defined at `front-app/src/pages.rs:726`. This is the block handed to the next
+  lane, with `app.rs` ownership declared exclusive — three earlier lanes (#121, #122, #123) produced
+  zero commits and zero file changes while all of them needed the same mount table.
+
+### Live lane ownership map (2026-12-03, after batch B)
+
+Writers measured by file mtime against the repository clock; nothing here is a verdict about the work.
+
+Closed since this map was written, worktrees and branches removed the same turn:
+`.worktrees/ui-behavior` (popover rewrite merged as `0f793d6e`, after `29b2880a` formatted
+`popover.rs`, `front-app/src/layout.rs` and `front-app/src/record_index.rs`, then
+`cargo clippy -j 2 -p nudge-front-ui -p nudge-front-app --all-targets -- -D warnings` = 0 and
+`cargo check -j 2 --target wasm32-unknown-unknown` for both crates = 0) and `.worktrees/ai-agents`
+(merged plus the `registration-patch.txt` seams applied by hand: `mod ai;` at `main.rs:1` and
+`"chatThread" if ctx.is_query => crate::ai::dispatch(ctx)` at `metadata/api/handlers.rs:253`).
+`.worktrees/core-fk-scalar` is no longer holding uncommitted work: the idle morph-head slice was
+salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and that branch now carries
+14 commits over main awaiting reconciliation with `feature/morph-publication` on
+`query/entry/graphql.rs`.
+
+- `.worktrees/workflow-actions` — active writer (its `workflow/actions/exec.rs` had been written 19
+  seconds before this note was taken). Uncommitted: `workflow/actions/exec.rs` (1,157 lines),
+  `workflow/actions/live.rs` (565), `workflow/executor.rs` (365) untracked, plus modified
+  `workflow/actions/{email_document,mod}.rs`, `workflow/dispatcher.rs`, `workflow/queue.rs`,
+  `workflow/mod.rs`, `workflow/runner/machine.rs`, `workflow/variable/resolve.rs`. Nobody else may
+  edit those paths. Tracked as an open task: commit that slice on `feature/workflow-actions`, then
+  merge it together with `feature/workflow-executor` and re-run
+  `rust/tools/workflow-executor-census.py` on the merged build.
+- `feature/workflow-executor` merged into main as `6464d093` at 18:22Z: 20 files, +9,890 lines,
+  purely additive (no deletions anywhere in the diff), and the six `//` hits in its added lines are
+  all inside string literals (`https://example.com/...` in test fixtures), so the branch adds no
+  comments. Zero conflict markers after the merge. Its tip `a005b925` is itself a merge of
+  `feature/workflow-actions` at `d1667e92` (`git merge-base --is-ancestor` confirms WA sits inside
+  WE), so merging WE carried the committed part of the workflow-actions lane too — nobody should
+  expect a second merge of that branch to add source files until its lane commits the executor
+  slice still sitting uncommitted in `.worktrees/workflow-actions`.
+- Two legs ran against the merged main (`/tmp/pre-gate.log`): `cargo fmt --all --check` = 0, and
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` = 101 with **45 errors, all inside the
+  newly merged `crates/server/src/workflow/`** — the branch went in without that leg. They split into
+  a dead-code class (items phrased `is never used` / `is never constructed`, because no caller
+  advances the steps yet: `actions/action_type.rs:157`, `actions/error.rs:3,6,15,25,58`,
+  `actions/settings.rs:143`, `repository.rs:434,446,453,498,535`, `runner/execute.rs:70,277`,
+  `runner/machine.rs:54,241,266,321`, `runner/state.rs:661`, `runner/status.rs:12,31,65,85`,
+  `variable/path.rs:396`, `variable/template.rs:187,198`, `variable/value.rs:12,135`) and a style
+  class (`too_many_arguments` at `actions/settings.rs:1047,1099`, explicit auto-deref at
+  `actions/settings.rs:1586,1594`, `useless format!` at `actions/tests.rs:1620`,
+  `large_enum_variant` at `runner/execute.rs:44`, three manual `iter().any`, one collapsible `if` at
+  `runner/machine.rs:391`, a `needless_range_loop` at `runner/tests.rs:897`, two let-else at
+  `variable/path.rs:104,147`, a `matches!` at `variable/value.rs:21`, two `type_complexity` at
+  `variable/tests.rs:190,466`). The dead-code half is the crate's known state for modules ported
+  ahead of their caller — `webhook/mod.rs:1` and the twelve `workspace_migrations/` files carry a
+  module-level `#![allow(dead_code)]` for exactly that reason, 64 such sites exist — so the fix is
+  that idiom plus honest style repairs, not a synthetic caller. Handed back to the authoring lane
+  (session b5a9c3a7-a180-576e-a656-7cadba921d4e) on `feature/workflow-executor`, with
+  `dispatcher.rs`/`queue.rs`/`executor.rs`/`actions/exec.rs`/`actions/live.rs` excluded because the
+  workflow-actions lane holds uncommitted work there. Main stays unpushed until that leg is 0.
+- The census re-ran on the merged build (same artifact path, rewritten): `action types 23, reference
+  factory cases 23`, `trigger kinds: DATABASE_EVENT, MANUAL, CRON, WEBHOOK`, and
+  `port step types with a dispatch site: 23/23` with `missing:` empty — against 2/23 before the
+  merge. Both live legs of that run refused the connection (`[Errno 61]` on `/metadata` and
+  `/graphql`) because nothing is listening on :3000 right now, so the served-enum side of the row is
+  still unproven; the reference leg measured `WorkflowActionType: 23` and `WorkflowRunStatusEnum: 7`.
+- `.worktrees/workflow-executor` — lane (session b5a9c3a7-a180-576e-a656-7cadba921d4e) that produced
+  the 9,890-line settings/variable/status-machine branch, now merged; its worktree holds only a
+  re-measured `rust/parity/workflow/workflow-executor-census-2026-12-02.json` as dirt, so the census
+  re-run on the merged build is still open.
+- `.worktrees/core-fk-scalar` — active writer (its `query/entry/graphql.rs` had been written 4
+  seconds before this note; `query/runner/base.rs` and `query/runner/mod.rs` also dirty).
+- `.worktrees/gate-leg-e` — lane (session 98015f36-00f5-533e-af23-8d6732fdaca4) on
+  `query/visibility.rs` and `webhook/service.rs`. Its intermediate finding: the
+  `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  panic at `webhook/service.rs:949` does not reproduce when that test runs alone, so the failure is
+  a suite-ordering/state effect, not only the attempts-hash write.
+- `.worktrees/morph-publication` — idle dirt (~30 minutes at this note): `query/entry/graphql.rs`,
+  `query/entry/schema.rs`, `rust/UI_PARITY.md`, and untracked
+  `rust/parity/backend/morph-publication-{before,after}-2026-12-03.json`,
+  `morph-publication-probe.py`, `api-surface-diff-2026-12-03-before{,-ledger}.json,.md`. Its
+  `graphql.rs` overlaps the core-fk-scalar writer, so the two must be reconciled before either
+  merges.
+- `.worktrees/job-queue` — idle dirt (~68 minutes at this note): `email/service.rs`,
+  `email/worker.rs`, `main.rs`, `queue/worker.rs`, `webhook/dispatch.rs`, `webhook/service.rs`. Its
+  `webhook/service.rs` edit overlaps the gate-leg-e lane; salvage after that lane lands.
+- `.worktrees/rest-metadata` (session bdeb060a-0f33-5a3d-aab9-7d58169c7ec5) was granted
+  `query/entry/rest.rs`, `routes/mod.rs` and a new `rest_metadata` module, and never committed: the
+  branch sits at `9b1c3e26`, the worktree is clean, so the grant is void and re-issued to
+  `.worktrees/rest-metadata-crud`.
+- `.worktrees/rest-metadata-crud` (session 09d24539-cdf8-5db1-a45f-6899ac654c3b, branched from
+  `731d2cdb`) owns `crates/server/src/rest_metadata/**`, `crates/server/src/query/entry/rest.rs` and
+  the `/rest` mount block in `routes/mod.rs`; its contract comes from the credential-less
+  `GET /open-api/metadata` document plus the upstream controllers, because writes against the
+  reference are forbidden.
+- The gate-leg-e worktree carries an uncommitted change to the canonical script itself:
+  `rust/tools/test-workspace.sh` points the harness server at `redis://127.0.0.1:${redis_port}/1`
+  instead of the tests' database, on the grounds that the server's own webhook delivery workers claim
+  the queue entries the webhook fixtures drive. That is a plausible isolation fix (db index 1 is
+  inside the `<= 15` rule), but it edits the gate, so I required the difference to be measured — the
+  test re-run under both configs, both `test result:` lines in the report — before I take it, and the
+  isolation must not stand in for the product-side answer to why the attempt-count key read back nil.
+- `.worktrees/api-surface-recheck` (session 70c70bfb-1ae9-5329-a417-781f0af3a3d5) was granted
+  `rust/tools/api-surface-diff.py` and the generated block in `rust/UI_PARITY.md`; likewise zero
+  commits at `9b1c3e26`, grant void — the re-measure now runs as a gate leg on main, not a lane.
+- `.worktrees/ui-behavior` (session 27571673-d445-5666-a10e-46ee7decdba2) owns
+  `front-ui/src/components/{popover,menu,select,tooltip}.rs`, `gallery.rs`,
+  `front-app/src/{layout,record_index}.rs` and the two front-app css assets.
+- `.worktrees/ai-agents` (session 2ff1aa73-b9e2-58d3-a9e3-e9442a5d65ce) owns the AI module, the
+  workspace-shape files its two commits already touch, and
+  `rust/parity/backend/ai-surface-2026-12-03/`.
+- `feature/auth-error-reconciled` (3030ae47) is an unreconciled alternative resolution of the same
+  auth-error work: against merge base 401ffddb it carries `metadata/api/selection.rs` +359,
+  `auth/routes.rs` +117 and `rust/UI_PARITY.md` +106. Batch B's merge (854d3fb) resolved the
+  conflict the other way, so before any argument row is read from this batch, compare 3030ae47's
+  `validate_arguments` hunks with main's `arg_default_text` path.
+- `.worktrees/discovery-routes` — active writer, untracked by the previous map: branch
+  `feature/discovery-routes` (2553c077, one commit ahead of main) carries the discovery-route
+  capture set under `rust/parity/backend/discovery-routes-2026-12-03/` (16 files, +2,036:
+  `client-config.json`, `app-billing-credits.json`, `app-billing-charge-port-methods.json`,
+  `auth-apps-client-metadata.json`, `mcp-get.json`, `open-api-{core,metadata}.json`,
+  `rest-open-api-{core,metadata}.json`, the four `/.well-known/*` bodies, `summary.txt`) plus
+  `rust/tools/discovery-routes-capture.py`. Uncommitted as of 18:07Z: a new
+  `rust/crates/server/src/routes/discovery/` module (`mod.rs` 4,999 bytes written 18:06Z,
+  `client_config.rs` 11,419 bytes written 18:07Z) and a re-measured
+  `rust/parity/backend/rest-route-surface-2026-12-02.json` (+4/-17). That new module collides with
+  the rest-metadata lane's `routes/mod.rs` ownership — whichever lands second must reconcile.
+- `.worktrees/fe-route-census` (session 431f836a-d29b-59f6-afc1-c3af2b39d8fa, branched from
+  9da1d6a1) owns `rust/tools/fe-route-census.py` and `rust/parity/frontend/`; the reference leg reads
+  `packages/twenty-shared/src/types/AppPath.ts` (the enum is in `twenty-shared`, not `twenty-front`).
+- `.worktrees/fe-workflows` (session e289508b-ecd3-5ac9-a6cb-bfe03195f88d, branched from 98cdb927)
+  owns the `/workflows` and `/workflow/:id` views — `app.rs:303-304` plus a new
+  `front-app/src/workflow/` module and `rust/parity/frontend/workflows/`.
+- `.worktrees/fe-onboarding` (session 2dfd1105-8d95-50ef-ac37-f7122882ddf1, branched from 98cdb927)
+  owns the ten onboarding/auth-adjacent routes — `app.rs:284-292` and `:302` plus a new
+  `front-app/src/onboarding/` module and `rust/parity/frontend/onboarding/`. It is forbidden from
+  `front-app/src/auth.rs` and from `front-ui/src/**`.
+- The three frontend lanes touch `app.rs` at disjoint line ranges, and each appends its own dated
+  heading at the end of `rust/UI_PARITY.md`, so the router merges by union; the capture directories
+  are disjoint by name.
+- Batch B gate legs on main: `cargo fmt --all --check` returned 0 once a stray 0-byte untracked
+  `rust/crates/server/src/lib.rs` (created 00:39 local, no process held it) was removed — that empty
+  file was the only fmt diff and also made cargo auto-detect a lib target for `nudge-server`;
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` finished with no warnings; the
+  `bash rust/tools/test-workspace.sh` leg runs centrally on main and the push waits for it.
+- Batch B harness leg, measured: the leg (log `/tmp/gate-h.log`) was cut short while still in
+  `workflow::repository::db_tests` — no `test result:` line — after recording three reds:
+  `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`,
+  `webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`,
+  `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`.
+  Attribution by log comparison: the same three names failed in the gate-leg-e run captured in
+  `/tmp/gate-e-harness.log`, and rows 1 and 3 again in `/tmp/gate-e-rerun3.log` and
+  `/tmp/gate-workspace.log`, all of which predate batch B. Only `be4f05d6` touched
+  `query/visibility.rs` between 0563dfab and this batch, and it added `type_condition: None` to four
+  `db_tests` fixtures. So these are the pre-existing main reds assigned to the gate-leg-e lane, not
+  batch regressions, and the batch push is blocked on that lane.
+- Harness gotcha recorded for the next reader: `rust/tools/test-workspace.sh` ends with a hardcoded
+  `cargo test --workspace -- --test-threads=1`, so extra arguments handed to the script are dropped
+  silently and the caller gets a full serial suite run instead of the intended subset. To run one
+  test in isolation, export `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`
+  (`redis://127.0.0.1:6380/15`) and `NUDGE_REQUIRE_REDIS_TESTS=1` yourself and call
+  `cargo test -j 2 -p nudge-server --lib -- <name> --exact`.
+- Batch B harness leg, completed (log `/tmp/gate-probe3.log`, exit 101):
+  `test result: FAILED. 1638 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in
+  95.73s`. The stable count is two, not three —
+  `webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`
+  passed in this full serial leg, so its appearance in the killed `/tmp/gate-h.log` was contention
+  inside a truncated run rather than a defect. The two remaining rows carry their measured panics:
+  `channel_visibility_masks_database_queries_and_injects_find_one_relation_columns` fails at
+  `crates/server/src/query/visibility.rs:3218` with `left: Null` against
+  `right: String("dcd75ed8-b52a-4fbe-91c6-f5d8266c242b")` — the FindOneArgs over the attachment
+  object selects `name` plus the relation scalar `targetMessage` and the relation column is missing
+  from the projected SELECT — and `process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  fails at `crates/server/src/webhook/service.rs:949` with `Response type not convertible to
+  numeric. (response was nil)` — the retry branch reads the bounded-attempt counter before the
+  first-failure write puts it there. Both panics were handed to the gate-leg-e lane (session
+  `98015f36-00f5-533e-af23-8d6732fdaca4`) as product-code fixes; batch B stays unpushed until they
+  go green.
+### Measured checkpoints (2026-12-03, gate leg E — the two harness reds)
+
+- Leg base: branch `feature/gate-leg-e` off `539c954b`; the batch tip under test is `2e16523d`.
+  Canonical harness before this lane: `test result: FAILED. 1638 passed; 2 failed; 0 ignored;
+  0 measured; 0 filtered out; finished in 95.73s` (parent's complete serial leg, `/tmp/gate-probe3.log`).
+- Red 1 — `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`,
+  panicking at `crates/server/src/query/visibility.rs:3218` with `left: Null, right: String("<uuid>")`.
+  Root cause: the selection loop in `crates/server/src/query/runner/find_one.rs:107` used to rewrite a
+  caller-requested relation field
+  name into the relation's join column name before handing the selection to the runner. Since
+  `0afd99f7` introduced `relation_scalar_projection` (`base.rs:1141`, applied at `base.rs:1040`), a
+  join-column-named selection projects the column under the *requested* key, so the record came back as
+  `targetMessageId` and the `targetMessage` key the projection contract promises was absent. The
+  expectation is the correct side: the same test's OUTSIDER assertions at `visibility.rs:3242` require
+  `targetMessage` to be the redacted key too, and `nested.rs:68-75` looks the parent value up by the
+  relation field name. Fix in product code (`fbb335b4`): `find_one.rs` keeps the requested name and only
+  skips relations that have no join column, so the sibling rule and the nested loader both see the key
+  they expect. Measured in isolation on a fresh seeded database (`/tmp/gate-leg-e-vis-isolated.log`):
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 1.19s`.
+  The OUTSIDER redaction rows in the same test were not touched and still pass.
+  Scope proof that only product code moved: `git diff --name-only 539c954b..HEAD -- rust/crates/**`
+  lists `crates/server/src/query/runner/find_one.rs` and nothing else, so
+  `crates/server/src/query/visibility.rs` — which holds both assertions — is byte-identical to the
+  batch base, and no `#[ignore]` or attribute was added.
+- Red 2 — `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`,
+  panicking at `crates/server/src/webhook/service.rs:949` (`.expect("reading bounded retry attempt
+  count")`, redis reply nil). The stated hypothesis (the retry branch reads the bounded-attempt key
+  before anything writes it) does not hold in the shipped scripts: `ENQUEUE_SCRIPT` (`queue.rs:25`)
+  writes `HSET {prefix}:attempts <id> 0`, `CLAIM_SCRIPT` (`queue.rs:33-53`) only `HINCRBY`s an existing
+  entry, `RELEASE_SCRIPT` (`queue.rs:55-70`) increments under the lease-token fence, and `HDEL attempts`
+  appears once, in `FINISH_SCRIPT` (`queue.rs:66-74`). `git log 0d57f7c0..HEAD -- crates/server/src/webhook`
+  is empty, so nothing in the module changed. The measured cause is harness topology: `d93687ef` added a
+  background `nudge-server` to `tools/test-workspace.sh`, and that server installs 4 in-process webhook
+  delivery workers (`service.rs:36`, `:539-566`, wired at `main.rs:47`) against **db 0** of the same
+  `TEST_REDIS_URL` the fixtures use. The fixture drives time with `now_ms = 0` (`service.rs:924`, `:931`),
+  so its lease lands in `due` at epoch+30s and is permanently overdue for a real-clock worker; the server
+  re-claims it and finishes it as `discarded` (missing subscription), which is the one path that deletes
+  the attempt entry. The fixture's own release stays fenced — the counter is removed by a *different*
+  consumer. A/B against `/private/tmp/nudge-gate-leg-e-target/debug/nudge-server` with the harness env
+  (`/tmp/gate-leg-e-ab.log`): no background consumer → `ok. 1 passed; 0 failed`; background server on db 0
+  → `FAILED`, `service.rs:949:22 … (response was nil)`; same server on db 1 → `ok. 1 passed; 0 failed`;
+  key census after the failing leg → 202 `nudge:webhook:delivery:v1:*` keys on db 0, 0 on db 1.
+- Deviation from "fix in product code", for the parent to accept or redirect: red 2 is an isolation
+  defect in the measurement leg, not a port behaviour defect, so the change is one line in
+  `tools/test-workspace.sh:156` giving the harness server its own redis database index
+  (`REDIS_URL=…/${redis_port}/1`, server log `tools/test-workspace.sh:152`). No product code, test, or
+  assertion was touched for this row, and the lane's own convention already forbids redis test families
+  from sharing a database (`DECISIONS.md:16`; the fixtures isolate themselves with
+  `isolated_queue_client` at `service.rs:673`, dbs 7/8/9, and a single repo-wide `FLUSHDB` at
+  `service.rs:1798`). Evidence: [parity/backend/webhook-queue-consumer-collision-2026-12-03.md](parity/backend/webhook-queue-consumer-collision-2026-12-03.md).
+  A separate (unmeasured here, so not changed) product-side question follows from the same topology: this
+  port has no standalone worker binary, so two server replicas already share these queue keys where
+  upstream runs one worker app.
+- Re-measured after both commits, canonical leg with the fixes in the tree
+  (`NUDGE_HARNESS_PORT_WAIT_STEPS=1 bash tools/test-workspace.sh`, `/tmp/gate-leg-e-harness.log`):
+  exit 0 and `test result: ok. 1631 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+  finished in 98.26s`, with the other targets `5 / 381 / 143 / 170 passed, 0 failed` and 0 ignored.
+  This lane totals 1631 tests at `539c954b` + these commits; the parent's batch tip `2e16523d` reports
+  1640, so the merged batch still needs one canonical leg of its own.
+- Cleanliness at this tip: `cargo fmt --check` → exit 0, empty output;
+  `cargo clippy -j 2 -p nudge-server --bins --tests` → exit 0, 0 warning/error lines, `Finished dev
+  profile … in 21.52s`; `cargo check -j 2 -p nudge-server --bins --tests` → exit 0, no warnings,
+  `Finished dev profile … in 53.84s`.
+- Stays open from this leg, measured rather than assumed: the row the review asked to A/B,
+  `an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`, is green in *both*
+  harness-server configurations — shared database 0 (`/tmp/gl2-case-a.log`) and its own database 1
+  (`/tmp/gl2-case-b.log`) each give `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+  1630 filtered out; finished in 0.84s` and `… finished in 0.57s`, with `webhook dispatcher installed`
+  in both server logs, so the four competing workers were live. The assertion at `service.rs:1448`
+  counts the jobs the *test* claimed, so the batch leg's `left: 2, right: 60` still reads as another
+  consumer taking 58 claims; on an idle machine this fixture wins the claim race itself, which is why
+  the row is intermittent instead of deterministic. The isolation removes the competing consumer, it
+  does not make the row reproducible in either configuration.
+- Behaviour row, stated explicitly rather than designed around: two live consumers on one redis
+  keyspace do act on entries the other wrote. That part is measured on the deterministic fixture — the
+  harness server re-claimed a job `process_claimed_retries…` had enqueued and leased, and its finish
+  path deleted that job's attempts field (`queue.rs:66`, the only writer). The lease fence
+  (`queue.rs:58`) keeps the queue itself correct per entry; there is no per-consumer namespacing of
+  the queue keys. `tools/test-workspace.sh` no longer creates that second consumer, but the underlying
+  shape is untouched: this port has one binary and no worker app (`main.rs:47` installs the workers),
+  so two server replicas sharing one redis share these queues where upstream runs the consumers in the
+  worker app. Splitting that topology is a design row for the parent.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
@@ -103,7 +1356,7 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 | Email verification and password reset | **done** | 2 | hashed tokens, upstream error matrix, 3/15 min reset throttle, `PASSWORD_CHANGED` revocations |
 | Browser email/password auth flow | **part** | 5 | Existing/new email branching, reference-matched second step, validation, password visibility and reset notice are implemented; SSO/2FA screens and full account-recovery UI remain |
 | Role, object, field and row level permission enforcement | **part** | 2→4 | P1–P3 plus transactional update RLS, upstream relative-date ranges, feature-gated relation-hop RLS and company access-group materialization landed; predicate values follow the upstream view-filter stringification, so a literal-value group only matches Select/Uuid/Relation fields as it does upstream. `recordShare` writes, the `_isPrivate` state machine, the access-group propagation pipeline and non-company group materialization are `@license Enterprise` in 2.61.0 (`research/permissions.md` §0, §8 D0) and stay out of scope. VERIFIED 2026-11-29 against the live reference: a criteria-limited role filters the collection read identically on both servers, and a rule without usable criteria denies the collection read on both servers with `FORBIDDEN` / `PERMISSION_DENIED`. |
-| Channel visibility (message/calendar field redaction) | **done** | 4→6 | Apache code in 2.61.0, not an RLS rule: `common-record-visibility.service.ts:16` runs from `common-base-query-runner.service.ts:283-306` on every record-runner result and rewrites `message.subject/text/attachments` (`apply-messages-visibility-restrictions.service.ts:63-79`), `attachment.name/fullPath/file` (`apply-attachments-visibility-restrictions.service.ts:100-110`), `calendarEvent.title/description` (`apply-calendar-events-visibility-restrictions.service.ts:63-74`) and `timelineActivity.properties` to the `FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED` sentinel, recursing through relation fields (`collect-records-by-object-name-singular.util.ts:52-95`). Ownership is `connectedAccount.userWorkspaceId` for users and `applicationId` for applications, and `SUBJECT` never unlocks calendar events (`apply-messages-visibility-restrictions.service.ts:158-196`, `apply-calendar-events-visibility-restrictions.service.ts:130-145`); no `RBAC_ADMIN`/`RBAC_DEVELOPER` gate exists anywhere in the 2.61.0 source for these rules. Nudge's port (`crates/server/src/query/visibility.rs`) is wired into `query/runner/find_many.rs:325` and `query/runner/find_one.rs:124`, reached from both the GraphQL and REST entries; the association SQL resolves relation join columns (`visibility.rs:505`) and casts the workspace parameter (`visibility.rs:569`), both of which 500'd before this lane. Measured on 3008 against the 3001 oracle over a seeded channel (METADATA, then SUBJECT, then SHARE_EVERYTHING, then the owner's own userWorkspace): 16 of 20 read shapes match field for field; the four diffs are the same shape every round — `messageThread { messages { subject text } }`, where the reference answers `{"id": null, "subject": null, "text": null}` and Nudge answers the redacted row list. `query/runner/merge.rs:118` and `query/runner/duplicates.rs:62` opt out via `skip_channel_visibility`, and `group_by` is unwired, while 2.61.0 does restrict those results (`common-find-duplicates-query-runner.service.ts:233`, `common-group-by-query-runner.service.ts:191`); `query/runner/search.rs:39-50` keeps its own object list. |
+| Channel visibility (message/calendar field redaction) | **done** | 4→6 | AGPL-3.0 code in 2.61.0, not an RLS rule: `common-record-visibility.service.ts:16` runs from `common-base-query-runner.service.ts:283-306` on every record-runner result and rewrites `message.subject/text/attachments` (`apply-messages-visibility-restrictions.service.ts:63-79`), `attachment.name/fullPath/file` (`apply-attachments-visibility-restrictions.service.ts:100-110`), `calendarEvent.title/description` (`apply-calendar-events-visibility-restrictions.service.ts:63-74`) and `timelineActivity.properties` to the `FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED` sentinel, recursing through relation fields (`collect-records-by-object-name-singular.util.ts:52-95`). Ownership is `connectedAccount.userWorkspaceId` for users and `applicationId` for applications, and `SUBJECT` never unlocks calendar events (`apply-messages-visibility-restrictions.service.ts:158-196`, `apply-calendar-events-visibility-restrictions.service.ts:130-145`); no `RBAC_ADMIN`/`RBAC_DEVELOPER` gate exists anywhere in the 2.61.0 source for these rules. Nudge's port (`crates/server/src/query/visibility.rs`) is wired into `query/runner/find_many.rs:325` and `query/runner/find_one.rs:124`, reached from both the GraphQL and REST entries; the association SQL resolves relation join columns (`visibility.rs:505`) and casts the workspace parameter (`visibility.rs:569`), both of which 500'd before this lane. Measured on 3008 against the 3001 oracle over a seeded channel (METADATA, then SUBJECT, then SHARE_EVERYTHING, then the owner's own userWorkspace): 16 of 20 read shapes match field for field; the four diffs are the same shape every round — `messageThread { messages { subject text } }`, where the reference answers `{"id": null, "subject": null, "text": null}` and Nudge answers the redacted row list. `query/runner/merge.rs:118` and `query/runner/duplicates.rs:62` opt out via `skip_channel_visibility`, and `group_by` is unwired, while 2.61.0 does restrict those results (`common-find-duplicates-query-runner.service.ts:233`, `common-group-by-query-runner.service.ts:191`); `query/runner/search.rs:39-50` keeps its own object list. |
 | Permission-table DDL gate | **done** | 3→4 | `standard_objects.rs:477` gates `permissions::create_permission_tables` on `IS_PERMISSION_TABLES_ENABLED` read from `core."featureFlag"` and the process environment (defaulting to true when unset to match 2.61 defaults). `TOOL_PERMISSION_FLAGS` in `permissions/model.rs:43` synced to the complete 12-flag set, reconciling the 8-flag divergence (15 reference flags vs 23 Nudge flags). Access-group reads extended to non-company objects when their rules exist (`permissions/access_group.rs:281`, `query/runner/rls.rs:88`). |
 
 ## D. Web interface (Leptos)
@@ -138,10 +1391,10 @@ the live reference in the browser.
 
 | Feature | Status | Wave | Notes |
 |---|---|---|---|
-| Job queue | todo | 7 | 29 queues upstream; a Rust native queue replaces BullMQ (ADR-007) |
-| Workflow engine: 23 action types, 4 trigger kinds | todo | 7 | 35k LOC upstream |
+| Job queue | **part** | 7 | 29 queues upstream; a Rust native queue replaces BullMQ (ADR-007). In flight on `feature/job-queue` (worktree `.worktrees/job-queue`, uncommitted as of 2026-12-02): `crates/server/src/queue/` (`mod.rs`, `job.rs`, `store.rs`, `worker.rs`, `registry.rs`, `backoff.rs`, `error.rs`, `tests.rs`), migration `rust/crates/server/migrations/core/20260101000400_core_queue_job.sql` and `mod queue;` at `crates/server/src/main.rs:10`. Nothing merged and no gate run on it yet, so no parity statement; the lane still owes the per-queue registry against upstream's 29 queues and the `queue.job-changed` emitter call site. |
+| Workflow engine: 23 action types, 4 trigger kinds | **part** | 7 | 35k LOC upstream. In flight on `feature/workflow-actions` (tips `4e63751f` action types + step statuses + executor error codes, `ee23e940` variable resolution with the upstream context path grammar), with `crates/server/src/workflow/actions/email_document.rs` still untracked and not declared by the actions module. Not merged, not gated, no capture — measured 2026-12-03 by `rust/tools/workflow-executor-census.py`: the reference name is `WorkflowActionType` (23 members, live `/metadata` order) with 4 trigger kinds, main executes 0 of the 23. See the workflow executor census bullet above for the anchors. |
 | Variable resolution (Handlebars compatible) | todo | 7 | must be ported literally |
-| Event system and the transactional outbox | **part** | 7 | Measured against 2.61.0: the engine registers 17 `@OnEvent` handlers in 5 files, and the *decision* logic behind two of them is ported and unit-tested in `crates/server/src/events/` — `metadata-events-to-db.listener.ts` (3 handlers) coverage is `gate.rs` broadcast resolution (permission-flag gate, recipient lists, gated property picking, morph-relation head collapse) plus `acl.rs` role→flag grants, and `queue-job-event.listener.ts` (1 handler) coverage is `payload.rs` (`bullMQToJobStateEnum`, progress percentage, the queue-job chunk). Nothing runs them yet: `publish_metadata`, `publish_queue_job` and `load_permission_flag_acl` have no callers outside tests, because the emitter (`WorkspaceEventEmitter.emitDatabaseBatchEvent` / `computeEventName`), the `metadata.<name>.<type>` raise from workspace migrations, the `updatedCollectionHash` read from the workspace cache, the field-metadata and navigation-menu-item enrichment and the queue that carries `QUEUE_JOB_CHANGED_EVENT` are all unported. The remaining 13 listeners are `todo`: 7 in `access-group-sync.listener.ts` (permissions lane, section B), 3 in `agent-chat-channel-role-access.listener.ts`, 3 in `webhook-subscription-workspace-activation.listener.ts`. The transactional outbox itself, the per-node Redis event bus and the workflow database-event trigger matching (`computeTriggerEventNamesMatchingEvent`, `filterEventsMatchingDatabaseEventTrigger`, `database-event-trigger-condition.service`) are not ported — `grep -rn "database_event" crates/server/src` is empty. |
+| Event system and the transactional outbox | **part** | 7 | Measured against 2.61.0: the engine registers 17 `@OnEvent` handlers in 5 files. Per-handler verdict, corrected by the `event-outbox` lane on 2026-12-02 — **3** `metadata.<name>.<type>` handlers (`metadata-events-to-db.listener.ts:26,33,40`): decision logic ported in `crates/server/src/events/` (`gate.rs` broadcast resolution: permission-flag gate, recipient lists, gated property picking, morph-relation head collapse; `acl.rs` role→flag grants) and **reached from production** at `metadata/api/events.rs:204` (`publish_metadata` + `spawn_metadata_event_delivery`), so the earlier "no callers" reading was wrong; an SSE endpoint also exists (`metadata/api.rs::event_subscription_response`). **7** in `access-group-sync.listener.ts` — that file is `/* @license Enterprise */` at line 1 and the two services it imports are also [ENT], so they are deliberately out of the Apache-shaped port surface. **1** `queue.job-changed` (`queue-job-event.listener.ts:25`): still genuinely dead — `publish_queue_job` has no call site because the queue that carries `QUEUE_JOB_CHANGED_EVENT` is unported (row above). **3** workspace lifecycle (`webhook-subscription-workspace-activation.listener.ts:27,34,41`): the port never raises `workspace.suspended`, `workspace.softDeleted` or `workspace.reactivated`. **3** `metadata.role.*` (`agent-chat-channel-role-access.listener.ts:32,37,42`): blocked by a shape gap — upstream carries `properties.diff` on `updated` (`metadata-event.type.ts`) while the port builds only `{before, after}` (`events/gate.rs:44`), so the predicate `'canAccessAllAgentChatChannels' in properties.diff` has nothing to read; adding `diff` and `updatedFields` to the metadata event is the prerequisite. The transactional outbox is now on the main line (`b20e184c`, merged in this batch): `crates/server/src/events/outbox.rs` (732 lines) plus migration `rust/crates/server/migrations/core/20260101000400_core_database_event.sql`, the `query/entry/record_events.rs` emitter boundary and the `query/runner/mutation.rs` wiring, so a record mutation writes its event row in the same transaction as the row change. Lane-measured, 2026-12-02: `cargo fmt --all --check` clean, `cargo check -j 2 -p nudge-server --bins` clean, `cargo test -p nudge-server --bins -- events::` 68 passed / 0 failed on the lane database `nudge_lane_outbox` with Redis DB 7. No capture was taken, so nothing here is a parity claim. Open, in order: (a) the create path — `create_many_with_event_snapshots` reads its after-image *after* commit, so a bulk create is not covered by the transaction; (b) the `metadata.<name>.<type>` raise from `workspace_migrations/runner.rs`; (c) a DB round-trip test mutation → outbox row → SSE frame, which is what proves the new migration actually applies; (d) `publish_queue_job` and the per-node Redis event bus; (e) the field-metadata and navigation-menu-item enrichment and the `updatedCollectionHash` workspace-cache read; (f) workflow database-event trigger matching (`computeTriggerEventNamesMatchingEvent`, `filterEventsMatchingDatabaseEventTrigger`, `database-event-trigger-condition.service`). |
 | Email sending over SMTP, with the upstream templates | **part** | 6 | `crates/server/src/email/` (config, sender, smtp, templates, service) is on the main line. 14 of the 17 `twenty-emails` templates are ported as fixture skeletons (`BillingSubscriptionRenewing`, `BillingTrialConverting`, `BillingTrialEnding` remain) and cover 21 canonical variant/argument pairs. Byte parity is measured, not assumed: `tools/email-template-parity.cjs` renders every variant through the reference container's own built `twenty-emails` package (`docker cp tools/email-template-parity.cjs twenty-ref:/tmp/ && docker exec twenty-ref TZ=UTC node /tmp/email-template-parity.cjs`) and prints `key/html-sha256/text-sha256`; all 42 of those hashes are the `golden_hashes()` table in `templates.rs`, and `canonical_renders_match_upstream_sha256` checks every row (it used to assert inside the loop and stop at row 1, so 20 variants were unvalidated). Two real divergences came out of that measurement and are fixed: the verification plain-text body carried the HTML-escaped link (`&amp;` in `toPlainText` output), and the retry backoff grew with jitter instead of shrinking — `backoff_delay_millis` now mirrors BullMQ's compiled formula (`/app/node_modules/bullmq/dist/cjs/classes/backoffs.js`), so a delay lands in `[base/2, base]`. Two deviations are deliberate and measured: 11 of the 17 templates are sent through `renderEmail(..., { pretty: true })` upstream, and Nudge sends the un-beautified markup instead (the reference image's own pre-beautify bytes — content equal modulo whitespace and the beautifier's attribute lower-casing, ~35% smaller on the wire; the beautifier reflows text nodes at a print width, so a static fixture cannot reproduce its output for arbitrary input); and `locale` only reaches the `lang` attribute — `en`/`fr`/`ar` all render the source English strings in the v2.61.0 image, so the English fixtures hold for every locale. All four transactional flows enqueue real sends: `auth/account_tokens.rs:822` (verification, issued by `issue_verification_email`, whose template locale now comes from `core.user.locale`; sign-up reaches the same helper through `send_verification_email_if_required` at `auth/service.rs:296`), `:1085` (reset, whose `duration` comes from `format_duration_long`, mirroring `ms` 2.1.3 `fmtLong`/`plural` — one largest unit, `Math.round`, plural only at `abs >= n * 1.5`, bare `999 ms` below a second — checked against the reference image's own `ms` output), `:1271` (password changed) and `:1552` (invitation, the one flow whose `From:` header differs: `build_invitation_from_header` composes `<sender first last> (via Nudge) <EMAIL_FROM_ADDRESS>` the way `workspace-invitation.service.ts:406` does upstream, so `deliver_with_from` / `queue_transactional_email_with_from` carry an explicit from). The auth handlers stopped logging the verification, reset and invitation links; with `EMAIL_DRIVER=LOGGER` the body still reaches the console through the driver, which is where a developer reads it. `email/service.rs::an_invitation_over_smtp_carries_the_sender_from_header` exercises queue → send → build → SMTP session against a local fake server and asserts `MAIL FROM`, `RCPT TO`, the sender `From:` header, the subject and the quoted-printable-encoded link. A live round trip through the running server is driven by `tools/email-flow-e2e.py` against `tools/smtp-sink.py` (a threaded SMTP listener on `127.0.0.1:2525`, frames appended to `SMTP_SINK_LOG`): HTTP → handler → template → SMTP wire, then each captured frame is split on the MIME boundary, QP-decoded, and its token re-hashed against the non-revoked `core."appToken"` row. With `EMAIL_VERIFICATION_REQUIRED=1` it asserts sign-up leaves `isEmailVerified` false (the 2.61.0 column default, `sign-in-up.service.js:84`), queues the verification mail, and makes `/auth/login-token` answer `403 EMAIL_NOT_VERIFIED` before any login token is issued (`auth/service.rs:374`, same position as `checkIsEmailVerified` in `auth.service.js:204`, after the password assertion), while `/auth/verify-email` with the emailed token flips the flag; with the flag off it asserts resend answers `400 EMAIL_VERIFICATION_NOT_REQUIRED` and sign-up queues nothing. Both runs also cover the reset link (subject, the `valid for the next 5 minutes` copy, token hash), `passwordHash` rotation, the password-changed mail, single-use plus replay rejection on `PASSWORD_RESET_TOKEN`, login with the new password, the invitation sender `From:` header, and the absence of any emailed token in the server log. Still open: the three billing templates; the brand strings, where Nudge keeps `Welcome to Nudge: Please Confirm Your Email`, `(via Nudge)` and `Join your team on Nudge` against upstream `... Twenty ...` (`workspace-invitation.service.ts:401`, `email-verification.service.ts:100`) — a product decision, not a port defect; durability, since upstream queues to BullMQ `email-queue` (`message-queue.constants.ts:12`) while Nudge spawns the task in-process, so a crash between enqueue and delivery drops the mail; and the workspace logo, which `logoFileId`-based signing never reaches in the Nudge schema, so invitations render the name-only variant |
 | Outbound webhooks with the HMAC signature | **part** | 6 | `crates/server/src/webhook/` is on the main line: `install_webhook_dispatcher` runs from `main.rs:43` (sharing the metadata and permission caches) and `events/registry.rs:382` spawns record-event batches through it. Record batches are filtered per webhook role before enqueue, mirroring `CallWebhookJobsJob` (`webhook/service.rs:233-279`, `webhook/dispatch.rs:435-512`): role comes from `core."roleTarget"`, one readable/masked set is computed per distinct role, a webhook without a role or without resolved permissions gets nothing, and the queue only receives readable events. The token is still taken per claim (`webhook/service.rs:376-398`) instead of slicing the batch at the queue boundary as `webhook-rate-limit.service.ts:34-49` does, which defers an over-budget event rather than dropping it; see the rate-limit admission bullet in `KNOWN_ISSUES.md`. Byte-for-byte signature and payload parity against the reference container is still unmeasured (open task: live delivery into a local sink) |
 | File storage: local disk and S3 | **part** | 6 | signed local core-picture/files-field download supports workspace/folder binding, expiry policy, safe paths, MIME, cache and ranges, and the upload side is verified end to end: `createFileUpload` returns the upstream `FileUploadTarget`, the signed `PUT /file-upload/{id}` accepts the bytes and `completeFileUpload` returns the signed file URL; the remaining work on the upload lane runs on `worktree-agent-general-purpose-d8d950a3` against `packages/twenty-server/src/engine/file-storage/` and `file-upload/` — `grep -rn upload crates/server/src` was empty before it started. S3, remote files and Files ownership guards remain |
@@ -149,9 +1402,83 @@ the live reference in the browser.
 | Calendar sync: Google, Microsoft, CalDAV | todo | 7 | |
 | Contact auto creation and participant matching | todo | 7 | |
 | Timeline activities | todo | 6 | |
-| AI agents, chat and tools | todo | 7 | |
+| AI agents, chat and tools | **part** | 7 | Contract measured 48/48 (args 100%, DTO 47/48); every root was a StubRoot; `chatThread` behaviour shipped on the lane branch, live two-sided proof blocked by the reference AI entitlement — see `### AI agents, chat and tools (2026-12-02)` |
 | MCP server | todo | 7 | |
 | Logic functions and the app runtime | todo | 7 | needs a JavaScript runtime in Rust |
+
+### AI agents, chat and tools (2026-12-02)
+
+Measured with `rust/tools/ai-agent-parity.py` (reuses the `api-surface-diff.py`
+two-sided machinery: authenticated reference `/metadata` introspection of the
+v2.61.0 `@MetadataResolver` AI roots + the port's Rust registries + a live
+acceptance probe of the running port). Artifacts: `rust/parity/ai/upstream-contract-2026-12-02.json`
+(49 ops with reference arg/DTO shapes and upstream `file:line`) and
+`rust/parity/ai/port-surface-2026-12-02.json`. Reference traffic was introspection
+and arg-less read probes only — no mutations, no writes.
+
+Counts (`port-surface.counts`, 48 `/metadata` AI ops considered):
+`referenceDeclared 48/48`, `portDeclared 48/48`, `argsExact 48/48`,
+`dtoFieldsExact 47/48`. So the port's `/metadata` AI **contract** is complete —
+every root, argument name/type/default and DTO field the reference declares is
+declared identically. That is shape, not behaviour.
+
+Behaviour was **zero**: all 48 roots fall through to the `StubRoot` arm at
+`metadata/api/handlers.rs:253` (`name if stub_root(name).is_some() => stub_root(ctx)`)
+and return `stub_root_value(return_type)` (empty/null/default) — `service.rs:9878`
+`STUB_ROOTS`. A grep of `handlers.rs`/`menus.rs`/`events.rs`/`views.rs` for any real
+dispatch arm on the AI op names returns nothing. The live read probes confirm it:
+of 19 arg-less Query ops probed as `{ op { __typename } }`, 13 "resolve" on the port
+only as null stubs, and just **3** resolve on the reference with the parity
+credential — the rest answer `FORBIDDEN` because the AI roots are gated on
+`PermissionFlagType.AI` (`ai-chat-usage.resolver.ts:32`, `ai-workspace-stats.resolver.ts:27`),
+an entitlement the read-only parity workspace credential does not carry.
+
+This lane ships real behaviour for **one** root, `chatThread`
+(`agent-chat.resolver.ts:86`, returns the `AgentChatThread` DTO):
+`crates/server/src/ai/thread.rs::chat_thread` reads the port's own
+`"{schema}"."agentChatThread"` (columns at `standard_objects/definitions.rs:835`)
+under an owner-or-participant predicate joined through
+`agentChatThreadParticipant` (`:1136`), and `chat_thread_json` maps the 13 DTO
+fields, converting the `NUMERIC` credit columns to display credits via
+`ai/credits.rs::to_display_credits` (`internal / 1_000_000`, mirroring
+`core-modules/usage/utils/to-display-credits.util.ts:4` and
+`InternalCreditsPerDisplayCredit.ts:1`). Wired through
+`rust/parity/ai/registration-patch.txt` (`main.rs` `mod ai;` + a `handlers.rs`
+arm ahead of the stub fall-through). Verified: `cargo check -p nudge-server --bins`
+green; the pure mapper is unit-tested (`dto_reports_credits_in_display_units`
+asserts `1_500_000 → 1.5`, `dto_keeps_nullable_fields_null`, `dto_tags_the_agent_chat_thread_typename`,
+`numeric_text_parses_through_float_scale`). **Not live-verified two-sided**: the
+reference `FORBIDDEN`s the read, and `:3000` runs main's build (the lane must not
+restart it), so the new wiring is proven to compile and the mapping proven by unit
+test, but no reference value sits next to a port value — the behaviour row stays open.
+
+Open rows (all still declared-stub, with the blocking reason):
+- `chatThread` access predicate: the reference runs
+  `assertOperationAllowedForCallerOrThrow` over the record-permission grant model
+  (`agent-chat-sharing.service.ts:167,173`); the port approximates with
+  owner-or-participant. Full grant model open.
+- Agent **runtime** roots — `sendChatMessage`, `retryChatMessage`,
+  `stopAgentChatStream`, `createChatThread`, `openDirectMessage`, `runAgent`,
+  `generate`, `stopGenerate`, `answerToolCall` (core `/graphql`,
+  `tool-call-answer.resolver.ts:60`), `onAgentChatEvent` subscription: need the
+  LangGraph agent loop, LLM providers, Redis stream publishing and billing/credit
+  deduction, none of which exist on the port; the reference is READ-ONLY and these
+  persist, so no two-sided capture is possible.
+- **Entitlement-blocked reads** — the 11 `agentChatChannel*` ops, `agentChat*`
+  inbox/reaction/participant/history ops (`chatMessages`,
+  `chatStreamCatchupChunks`), `aiChatUsage`, `aiChatUserCreditsUsage`,
+  `findWorkspaceAiStats`, `getAiSystemPromptPreview`, `startWorkspaceSetupChat`:
+  the reference `FORBIDDEN`s them for the parity credential, so the contract is
+  captured but behaviour is unprovable here.
+- **Tool provider** — `getToolIndex`, `getToolInputSchema`
+  (`tool-index.resolver.ts:70,89`): dominated by workspace-data-derived
+  `DATABASE_CRUD` tools (measured `getToolIndex` = 394 tools, ~303 derived from
+  rows), i.e. data-dependent rather than a fixed contract; not implemented.
+- `DTO 47/48`: one return type's field set diverges (recorded per-row in the
+  port-surface artifact).
+
+Owner: ai-agents lane produced the instrument, artifacts, `src/ai/` module and
+`registration-patch.txt`; main integration applies the patch and runs the gate.
 
 ## F. Platform and operations
 
@@ -182,3 +1509,62 @@ the live reference in the browser.
 
 The upstream is roughly 1.8M lines across 25,000 files. A faithful port is a multi-session
 program; the waves in [MAP.md](MAP.md) are ordered so that every wave leaves a usable server.
+
+## What is left, in order (re-scored 2026-12-03, batch C)
+
+The numbered list above was written 2026-11-28 and no longer describes the tree: everything it calls
+"awaiting independent verification" in item 5 is merged (`file-upload`, `validation`,
+`rls-criteria-deny`, `titles-favicon`), and items 6–7 are largely landed. This section is the current
+ordering, from the worktree audit and the merges in this batch; each row names the evidence that makes
+it a row rather than a guess.
+
+1. **The batch gate itself.** `cargo clippy -j 2 --workspace --all-targets -- -D warnings` is RED on
+   main with 45 errors, all under `crates/server/src/workflow/`, so the 74 commits over
+   `origin/main` stay unpushed and no canonical `bash rust/tools/test-workspace.sh` leg has been run
+   against this tree. `.worktrees/workflow-executor` holds the fix (16 files, fmt-clean); its clippy
+   leg is the gate. Nothing else below can be *stamped* until this closes.
+2. **Frontend: 20 routes still render `StubPage`** — `front-app/src/app.rs:284-293` and `:302-311`
+   (`StubPage` at `pages.rs:726`): the onboarding/auth chain (`/verify-email`,
+   `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`, `/create/profile`), the
+   automation surfaces (`/workflows`, `/workflow/:id`, `/agents`, `/agent/:id`, `/chat/*rest`), and
+   the account set (`/sync/emails`, `/invite-team`, `/book-call`, `/plan-required`, `/authorize`,
+   `/getting-started`, `/home`, `/page/:id`, `/inbox/*rest`, `/dpa`). Handed to a dedicated lane with
+   exclusive `app.rs` ownership, because three lanes previously needed that one mount table and
+   produced zero commits.
+3. **REST surface: 38 `restAliases` routes with no `/rest/metadata` CRUD plane** (in flight), plus the
+   `routes/discovery/` module that exists only as uncommitted files in
+   `.worktrees/discovery-routes` (its captures merged at `304acf66`, its handler did not) and the
+   `/app/billing` cluster. `routes/mod.rs` is the union point for both, so they must land in order,
+   not in parallel.
+4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
+   (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
+   skills surfaces have no measured parity capture.
+5. **Queue topology** (`webhook-queue-consumer-collision-2026-12-03.md`): the port runs its consumers
+   inside the API server and shares one redis keyspace, so two replicas claim each other's jobs. The
+   harness isolation merged at `827fa9b9` removes only the test harness's second consumer. The durable
+   Postgres-claim queue that would answer this is uncommitted in `.worktrees/job-queue` (now a lane of
+   its own). Related: `workflow-actions` still holds its uncommitted executor slice, and
+   `morph-publication` its uncommitted entry-layer half.
+6. **Metadata argument order and `__typename`**: three roots' argument declaration order came from the
+   alphabetized SDK file rather than the live schema, and the differ compares arguments as a SET, so
+   placement divergence is invisible to its rows; `__typename` still inflates the `/metadata` root
+   count. Both are instrument rows — fix the instrument, then re-measure (the merged re-measure was
+   blocked once already by an expired reference token, which is why the token legs are re-minted per
+   run).
+7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
+   `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
+   against an instance built from main with `RUN_LABEL=2026-12-03-merged`
+   (`rust/parity/backend/opkind-recheck.sh`, artifacts
+   `api-surface-diff-2026-12-03-merged{,-ledger}.{json,md}`): `/metadata` ops 477/477, args 569/569,
+   DTO fields 3777/3777, DTO types 356/356; core `/graphql` ops 520/534 (97.4%), args 1262/1262, DTO
+   fields 14779/14949 (98.9%), DTO types 520/520. Rows went 237 → **231** in 77 groups
+   (`route-missing 80`, `dto-field-missing 60`, `route-extra 38`, `dto-field-type 15`,
+   `op-missing 14`, `op-extra 6`, the 13 error-battery rows, `union-absent 1`, `union-unvalidated 2`,
+   `introspection 1`), with `apiDivergences=157` and `dataDerived=74`, gaps 0. The reference leg had
+   to be re-minted first (`mint-reference-token.py`, `signIn` only — the stored token had expired
+   mid-batch, which is what killed the first attempt at its very first leg). Note for anyone reading
+   the row counts: the differ reported
+   `one-sided user objects: reference=['probes','probe'] port=[] rows reclassified=61` — those are
+   custom objects an earlier mutation battery persisted in the reference's parity workspace, and the
+   instrument reclassifies their rows as data-derived rather than counting them as port gaps.
+   Any future merge still owes its own run before its numbers are quoted.

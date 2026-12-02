@@ -1,0 +1,121 @@
+{
+  "route": "/app/billing/credits",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/app/billing/credits",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "cache_control": null,
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "error": null,
+    "byte_length": 69,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Forbidden resource",
+      "error": "Forbidden",
+      "statusCode": 403
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/app/billing/credits",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /app/billing/credits\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 82,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /app/billing/credits",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "method_probes": [
+      {
+        "method": "PUT",
+        "url": "http://127.0.0.1:3000/app/billing/credits",
+        "status": 404,
+        "content_type": "application/json",
+        "cache_control": null,
+        "vary": "accept-encoding",
+        "allow": null,
+        "content_encoding": null,
+        "body": "{\"message\":\"Cannot PUT /app/billing/credits\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "error": null,
+        "byte_length": 82,
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot PUT /app/billing/credits",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      },
+      {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:3000/app/billing/credits",
+        "status": 404,
+        "content_type": "application/json",
+        "cache_control": null,
+        "vary": "accept-encoding",
+        "allow": null,
+        "content_encoding": null,
+        "body": "{\"message\":\"Cannot DELETE /app/billing/credits\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "error": null,
+        "byte_length": 85,
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot DELETE /app/billing/credits",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    ]
+  }
+}

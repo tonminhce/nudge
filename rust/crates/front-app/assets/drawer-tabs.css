@@ -119,44 +119,47 @@
     height: var(--t-spacing-12);
     min-width: 0;
     padding: 0 var(--t-spacing-2);
+    user-select: none;
   }
 
   .drawer-header .t-popover {
-    flex-shrink: 1;
+    display: flex;
+    flex: 1 1 auto;
     min-width: 0;
+    position: static;
   }
 
   .drawer-header .t-popover-trigger {
-    align-items: center;
-    color: inherit;
-    cursor: pointer;
-    display: flex;
-    font: inherit;
+    display: block;
+    flex: 0 1 auto;
     padding: 0;
-    text-align: start;
   }
 
   .drawer-header .workspace-switcher {
     align-items: center;
     border: 1px solid transparent;
     border-radius: var(--t-border-radius-md);
+    box-sizing: border-box;
     color: var(--t-font-color-primary);
+    cursor: pointer;
     display: flex;
     flex-shrink: 1;
     gap: var(--t-spacing-2);
     height: var(--t-spacing-7);
+    max-width: 100%;
     min-width: 0;
-    padding: 3px;
+    padding: calc(var(--t-spacing-1) - 1px);
+    width: fit-content;
   }
 
-  .drawer-header .workspace-switcher:hover,
-  .drawer-header .t-popover[data-state="open"] .workspace-switcher {
+  .drawer-header .workspace-switcher:hover {
     background: var(--t-background-transparent-lighter);
     border-color: var(--t-border-color-medium);
   }
 
   .workspace-switcher-label {
-    flex-shrink: 1;
+    flex: 1 1 auto;
+    font-weight: var(--t-font-weight-medium);
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -279,8 +282,11 @@
   }
 
   .workspace-shell.is-rail .workspace-switcher {
+    gap: 0;
+    height: 32px;
     justify-content: center;
-    padding: 3px;
+    padding: calc(var(--t-spacing-2) - 1px);
+    width: 32px;
   }
 
   .workspace-shell.is-rail .drawer-tab-switcher {
@@ -372,8 +378,6 @@
 
 .t-popover-content.workspace-switcher-popover {
   gap: 0;
-  margin-left: 5px;
-  margin-top: -39px;
   min-width: 0;
   overflow: auto;
   padding: 0;

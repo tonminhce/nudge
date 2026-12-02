@@ -5168,8 +5168,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "objects",
         &[
-            ("paging", "CursorPaging!", false, "I:CursorPaging"),
-            ("filter", "ObjectFilter!", false, "I:ObjectFilter"),
+            ("paging", "CursorPaging!", true, "I:CursorPaging"),
+            ("filter", "ObjectFilter!", true, "I:ObjectFilter"),
         ],
     ),
     (
@@ -5702,12 +5702,12 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "exportApplication",
         &[
+            ("universalIdentifier", "UUID!", true, ""),
             ("shouldIncludeDependencies", "Boolean", false, ""),
+            ("shouldIncludeSourceFiles", "Boolean", false, ""),
+            ("shouldIncludeSourceDependencies", "Boolean", false, ""),
             ("shouldIncludeLogicFunctionSources", "Boolean", false, ""),
             ("shouldIncludePublicAssets", "Boolean", false, ""),
-            ("shouldIncludeSourceDependencies", "Boolean", false, ""),
-            ("shouldIncludeSourceFiles", "Boolean", false, ""),
-            ("universalIdentifier", "UUID!", true, ""),
         ],
     ),
     (
@@ -6088,13 +6088,13 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "checkoutSession",
         &[
-            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             (
                 "recurringInterval",
                 "SubscriptionInterval!",
                 true,
                 "E:SubscriptionInterval",
             ),
+            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             ("requirePaymentMethod", "Boolean!", true, ""),
             ("successUrlPath", "String", false, ""),
         ],
@@ -6329,16 +6329,16 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "createSubscriptionPaymentIntent",
         &[
-            ("idempotencyKey", "String!", true, ""),
-            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             (
                 "recurringInterval",
                 "SubscriptionInterval!",
                 true,
                 "E:SubscriptionInterval",
             ),
+            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             ("requirePaymentMethod", "Boolean!", true, ""),
             ("successUrlPath", "String", false, ""),
+            ("idempotencyKey", "String!", true, ""),
         ],
     ),
     (
@@ -7428,6 +7428,369 @@ const ARG_SPECS: &[ArgSet] = &[
         "onEventSubscription",
         &[("eventStreamId", "String!", true, "")],
     ),
+    ("commandMenuItem", &[("id", "UUID!", true, "")]),
+    ("navigationMenuItem", &[("id", "UUID!", true, "")]),
+    ("getRole", &[("id", "UUID!", true, "")]),
+    ("webhook", &[("id", "UUID!", true, "")]),
+    (
+        "fields",
+        &[
+            ("paging", "CursorPaging!", true, "I:CursorPaging"),
+            ("filter", "FieldFilter!", true, "I:FieldFilter"),
+        ],
+    ),
+    (
+        "validationRules",
+        &[("objectMetadataId", "UUID!", true, "")],
+    ),
+    (
+        "validationRulesReadingField",
+        &[("fieldMetadataId", "UUID!", true, "")],
+    ),
+    (
+        "createCommandMenuItem",
+        &[(
+            "input",
+            "CreateCommandMenuItemInput!",
+            true,
+            "I:CreateCommandMenuItemInput",
+        )],
+    ),
+    (
+        "updateCommandMenuItem",
+        &[(
+            "input",
+            "UpdateCommandMenuItemInput!",
+            true,
+            "I:UpdateCommandMenuItemInput",
+        )],
+    ),
+    ("deleteCommandMenuItem", &[("id", "UUID!", true, "")]),
+    ("resetCommandMenuItem", &[("id", "UUID!", true, "")]),
+    (
+        "createNavigationMenuItem",
+        &[(
+            "input",
+            "CreateNavigationMenuItemInput!",
+            true,
+            "I:CreateNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "createManyNavigationMenuItems",
+        &[(
+            "inputs",
+            "[CreateNavigationMenuItemInput!]!",
+            true,
+            "I:CreateNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "updateNavigationMenuItem",
+        &[(
+            "input",
+            "UpdateOneNavigationMenuItemInput!",
+            true,
+            "I:UpdateOneNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "updateManyNavigationMenuItems",
+        &[(
+            "inputs",
+            "[UpdateOneNavigationMenuItemInput!]!",
+            true,
+            "I:UpdateOneNavigationMenuItemInput",
+        )],
+    ),
+    ("deleteNavigationMenuItem", &[("id", "UUID!", true, "")]),
+    (
+        "deleteManyNavigationMenuItems",
+        &[("ids", "[UUID!]!", true, "")],
+    ),
+    (
+        "createOneRole",
+        &[(
+            "createRoleInput",
+            "CreateRoleInput!",
+            true,
+            "I:CreateRoleInput",
+        )],
+    ),
+    (
+        "updateOneRole",
+        &[(
+            "updateRoleInput",
+            "UpdateRoleInput!",
+            true,
+            "I:UpdateRoleInput",
+        )],
+    ),
+    ("deleteOneRole", &[("roleId", "UUID!", true, "")]),
+    (
+        "updateWorkspaceMemberRole",
+        &[
+            ("workspaceMemberId", "UUID!", true, ""),
+            ("roleId", "UUID!", true, ""),
+        ],
+    ),
+    (
+        "updateWorkspaceMemberSettings",
+        &[(
+            "input",
+            "UpdateWorkspaceMemberSettingsInput!",
+            true,
+            "I:UpdateWorkspaceMemberSettingsInput",
+        )],
+    ),
+    (
+        "upsertObjectPermissions",
+        &[(
+            "upsertObjectPermissionsInput",
+            "UpsertObjectPermissionsInput!",
+            true,
+            "I:UpsertObjectPermissionsInput",
+        )],
+    ),
+    (
+        "upsertFieldPermissions",
+        &[(
+            "upsertFieldPermissionsInput",
+            "UpsertFieldPermissionsInput!",
+            true,
+            "I:UpsertFieldPermissionsInput",
+        )],
+    ),
+    (
+        "upsertPermissionFlags",
+        &[(
+            "upsertPermissionFlagsInput",
+            "UpsertPermissionFlagsInput!",
+            true,
+            "I:UpsertPermissionFlagsInput",
+        )],
+    ),
+    (
+        "upsertRowLevelPermissionRules",
+        &[(
+            "input",
+            "UpsertRowLevelPermissionRulesInput!",
+            true,
+            "I:UpsertRowLevelPermissionRulesInput",
+        )],
+    ),
+    (
+        "updateManyObjects",
+        &[(
+            "inputs",
+            "[UpdateOneObjectInput!]!",
+            true,
+            "I:UpdateOneObjectInput",
+        )],
+    ),
+    ("deleteView", &[("id", "String!", true, "")]),
+    ("destroyView", &[("id", "String!", true, "")]),
+    (
+        "createViewFilterGroup",
+        &[(
+            "input",
+            "CreateViewFilterGroupInput!",
+            true,
+            "I:CreateViewFilterGroupInput",
+        )],
+    ),
+    (
+        "updateViewFilterGroup",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdateViewFilterGroupInput!",
+                true,
+                "I:UpdateViewFilterGroupInput",
+            ),
+        ],
+    ),
+    ("deleteViewFilterGroup", &[("id", "String!", true, "")]),
+    ("destroyViewFilterGroup", &[("id", "String!", true, "")]),
+    (
+        "deleteViewFilter",
+        &[(
+            "input",
+            "DeleteViewFilterInput!",
+            true,
+            "I:DeleteViewFilterInput",
+        )],
+    ),
+    (
+        "destroyViewFilter",
+        &[(
+            "input",
+            "DestroyViewFilterInput!",
+            true,
+            "I:DestroyViewFilterInput",
+        )],
+    ),
+    (
+        "destroyViewField",
+        &[(
+            "input",
+            "DestroyViewFieldInput!",
+            true,
+            "I:DestroyViewFieldInput",
+        )],
+    ),
+    (
+        "createViewGroup",
+        &[(
+            "input",
+            "CreateViewGroupInput!",
+            true,
+            "I:CreateViewGroupInput",
+        )],
+    ),
+    (
+        "createManyViewGroups",
+        &[(
+            "inputs",
+            "[CreateViewGroupInput!]!",
+            true,
+            "I:CreateViewGroupInput",
+        )],
+    ),
+    (
+        "updateViewGroup",
+        &[(
+            "input",
+            "UpdateViewGroupInput!",
+            true,
+            "I:UpdateViewGroupInput",
+        )],
+    ),
+    (
+        "updateManyViewGroups",
+        &[(
+            "inputs",
+            "[UpdateViewGroupInput!]!",
+            true,
+            "I:UpdateViewGroupInput",
+        )],
+    ),
+    (
+        "deleteViewGroup",
+        &[(
+            "input",
+            "DeleteViewGroupInput!",
+            true,
+            "I:DeleteViewGroupInput",
+        )],
+    ),
+    (
+        "destroyViewGroup",
+        &[(
+            "input",
+            "DestroyViewGroupInput!",
+            true,
+            "I:DestroyViewGroupInput",
+        )],
+    ),
+    (
+        "createViewFieldGroup",
+        &[(
+            "input",
+            "CreateViewFieldGroupInput!",
+            true,
+            "I:CreateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "createManyViewFieldGroups",
+        &[(
+            "inputs",
+            "[CreateViewFieldGroupInput!]!",
+            true,
+            "I:CreateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "updateViewFieldGroup",
+        &[(
+            "input",
+            "UpdateViewFieldGroupInput!",
+            true,
+            "I:UpdateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "deleteViewFieldGroup",
+        &[(
+            "input",
+            "DeleteViewFieldGroupInput!",
+            true,
+            "I:DeleteViewFieldGroupInput",
+        )],
+    ),
+    (
+        "destroyViewFieldGroup",
+        &[(
+            "input",
+            "DestroyViewFieldGroupInput!",
+            true,
+            "I:DestroyViewFieldGroupInput",
+        )],
+    ),
+    (
+        "deleteViewSort",
+        &[(
+            "input",
+            "DeleteViewSortInput!",
+            true,
+            "I:DeleteViewSortInput",
+        )],
+    ),
+    (
+        "destroyViewSort",
+        &[(
+            "input",
+            "DestroyViewSortInput!",
+            true,
+            "I:DestroyViewSortInput",
+        )],
+    ),
+];
+
+const ARG_DEFAULTS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "objects",
+        &[("filter", "{}"), ("paging", r#"{"first": 10}"#)],
+    ),
+    (
+        "fields",
+        &[("filter", "{}"), ("paging", r#"{"first": 10}"#)],
+    ),
+    ("agentRuns", &[("limit", "100")]),
+    ("appKeyValue", &[("scope", r#""WORKSPACE""#)]),
+    ("deleteAppKeyValue", &[("scope", r#""WORKSPACE""#)]),
+    (
+        "exportApplication",
+        &[
+            ("shouldIncludeDependencies", "false"),
+            ("shouldIncludeLogicFunctionSources", "false"),
+            ("shouldIncludePublicAssets", "false"),
+            ("shouldIncludeSourceDependencies", "false"),
+            ("shouldIncludeSourceFiles", "false"),
+        ],
+    ),
+    ("checkoutSession", &[("requirePaymentMethod", "true")]),
+    (
+        "createSubscriptionPaymentIntent",
+        &[("requirePaymentMethod", "true")],
+    ),
+    (
+        "completeBookCallOnboardingStep",
+        &[("hasBookedCall", "false"), ("isAutoSkipped", "false")],
+    ),
+    ("skipSyncEmailOnboardingStep", &[("isAutoSkipped", "false")]),
 ];
 
 const ENUM_VALUES: &[(&str, &[&str])] = &[
@@ -11188,6 +11551,21 @@ fn is_required(type_ref: &str) -> bool {
     type_ref.ends_with('!')
 }
 
+fn arg_default_text(root: &str, arg: &str) -> Option<&'static str> {
+    ARG_DEFAULTS
+        .iter()
+        .find(|(name, _)| *name == root)
+        .and_then(|(_, args)| {
+            args.iter()
+                .find(|(name, _)| *name == arg)
+                .map(|(_, text)| *text)
+        })
+}
+
+pub fn argument_default(root: &str, arg: &str) -> Option<Value> {
+    arg_default_text(root, arg).and_then(|text| serde_json::from_str(text).ok())
+}
+
 fn variable_argument(raw: &str, argument: &str) -> Option<String> {
     let bytes = raw.as_bytes();
     let mut search = 0;
@@ -11804,7 +12182,7 @@ fn validate_arguments(
         let from_var = variable.is_some();
 
         let Some(value) = field.argument(arg) else {
-            if *required {
+            if *required && arg_default_text(&field.name, arg).is_none() {
                 outcome.errors.push(GraphQlError::validation(format!(
                     "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
                     field.name
@@ -11825,7 +12203,9 @@ fn validate_arguments(
 
         if let Some(name) = &variable {
             if let Some(declared) = declared_type(raw, name) {
-                if !position_compatible(&declared, type_ref, is_required(type_ref) && !*required) {
+                let position_has_default = arg_default_text(&field.name, arg).is_some();
+
+                if !position_compatible(&declared, type_ref, position_has_default) {
                     outcome.errors.push(GraphQlError::validation(format!(
                         "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
                     )));
@@ -12284,10 +12664,297 @@ mod tests {
         assert!(is_validated_root("getViews"));
         assert!(is_validated_root("getPageLayoutTabs"));
         assert!(is_validated_root("deleteWebhook"));
+        assert!(is_validated_root("destroyView"));
+        assert!(is_validated_root("upsertPermissionFlags"));
         assert!(!is_validated_root("views"));
         assert!(!is_validated_root("viewFields"));
         assert!(!is_validated_root("commandMenuItems"));
-        assert!(!is_validated_root("destroyView"));
+    }
+
+    #[test]
+    fn every_declared_default_names_a_tabled_argument() {
+        for (root, args) in ARG_DEFAULTS {
+            let (_, specs) = ARG_SPECS
+                .iter()
+                .find(|(name, _)| *name == *root)
+                .unwrap_or_else(|| panic!("{root} declares defaults but no argument specs"));
+            for (arg, _) in *args {
+                assert!(
+                    specs.iter().any(|(name, ..)| *name == *arg),
+                    "{root}.{arg} has a default but no argument spec"
+                );
+            }
+        }
+        assert!(ARG_SPECS
+            .iter()
+            .any(|(name, _)| *name == "webhook" || *name == "createOneRole"));
+    }
+
+    #[test]
+    fn declared_argument_defaults_are_the_values_the_reference_omits() {
+        assert_eq!(
+            argument_default("objects", "paging"),
+            Some(json!({ "first": 10 }))
+        );
+        assert_eq!(argument_default("objects", "filter"), Some(json!({})));
+        assert_eq!(
+            argument_default("fields", "paging"),
+            Some(json!({ "first": 10 }))
+        );
+        assert_eq!(argument_default("agentRuns", "limit"), Some(json!(100)));
+        assert_eq!(
+            argument_default("appKeyValue", "scope"),
+            Some(json!("WORKSPACE"))
+        );
+        assert_eq!(
+            argument_default("deleteAppKeyValue", "scope"),
+            Some(json!("WORKSPACE"))
+        );
+        assert_eq!(
+            argument_default("exportApplication", "shouldIncludeSourceFiles"),
+            Some(json!(false))
+        );
+        assert_eq!(
+            argument_default("checkoutSession", "requirePaymentMethod"),
+            Some(json!(true))
+        );
+        assert_eq!(
+            argument_default("completeBookCallOnboardingStep", "hasBookedCall"),
+            Some(json!(false))
+        );
+        assert_eq!(
+            argument_default("skipSyncEmailOnboardingStep", "isAutoSkipped"),
+            Some(json!(false))
+        );
+        assert_eq!(argument_default("getRole", "id"), None);
+        assert_eq!(argument_default("objects", "nope"), None);
+    }
+
+    #[test]
+    fn defaulted_arguments_stay_omittable_and_still_type_check() {
+        for query in [
+            "query{ objects{ edges{ node{ id } } } }",
+            "query{ fields{ edges{ node{ id } } } }",
+            "query{ objects(paging:{first:1}, filter:{}){ edges{ node{ id } } } }",
+            "query{ fields(paging:{first:1}, filter:{}){ edges{ node{ id } } } }",
+        ] {
+            let (codes, coerce) = codes_and_coercion(query, json!({}));
+            assert!(codes.is_empty(), "{query} -> {codes:?}");
+            assert!(!coerce, "{query}");
+        }
+
+        assert_eq!(
+            messages(
+                "query{ objects(paging:5){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Expected value of type \"CursorPaging!\", found 5."]
+        );
+        assert_eq!(
+            messages(
+                "query{ objects(filter:{nope:1}){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Field \"nope\" is not defined by type \"ObjectFilter\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ fields(filter:null){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Expected value of type \"FieldFilter!\", found null."]
+        );
+        assert_eq!(
+            messages("mutation{ deleteView(id:5) }", json!({})),
+            vec!["String cannot represent a non string value: 5"]
+        );
+        assert_eq!(
+            messages(
+                "mutation D($id: UUID!){ deleteView(id:$id) }",
+                json!({ "id": "00000000-0000-0000-0000-000000000000" })
+            ),
+            vec!["Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\"."]
+        );
+    }
+
+    #[test]
+    fn missing_required_metadata_arguments_answer_the_reference_wording() {
+        let cases = [
+            (
+                "query{ getRole{ id } }",
+                "Field \"getRole\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "query{ webhook{ url } }",
+                "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "query{ commandMenuItem{ id } }",
+                "Field \"commandMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "query{ navigationMenuItem{ id } }",
+                "Field \"navigationMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "query{ validationRules{ id } }",
+                "Field \"validationRules\" argument \"objectMetadataId\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "query{ validationRulesReadingField{ id } }",
+                "Field \"validationRulesReadingField\" argument \"fieldMetadataId\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ deleteOneRole{ id } }",
+                "Field \"deleteOneRole\" argument \"roleId\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ createOneRole{ id } }",
+                "Field \"createOneRole\" argument \"createRoleInput\" of type \"CreateRoleInput!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ updateOneRole{ id } }",
+                "Field \"updateOneRole\" argument \"updateRoleInput\" of type \"UpdateRoleInput!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ updateWorkspaceMemberRole{ id } }",
+                "Field \"updateWorkspaceMemberRole\" argument \"workspaceMemberId\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ updateWorkspaceMemberRole{ id } }",
+                "Field \"updateWorkspaceMemberRole\" argument \"roleId\" of type \"UUID!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ updateManyObjects{ id } }",
+                "Field \"updateManyObjects\" argument \"inputs\" of type \"[UpdateOneObjectInput!]!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ upsertPermissionFlags{ id } }",
+                "Field \"upsertPermissionFlags\" argument \"upsertPermissionFlagsInput\" of type \"UpsertPermissionFlagsInput!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ createViewGroup{ id } }",
+                "Field \"createViewGroup\" argument \"input\" of type \"CreateViewGroupInput!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ deleteView{ id } }",
+                "Field \"deleteView\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ destroyView{ id } }",
+                "Field \"destroyView\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ deleteViewFilterGroup{ id } }",
+                "Field \"deleteViewFilterGroup\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ updateViewFilterGroup{ id } }",
+                "Field \"updateViewFilterGroup\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+            ),
+            (
+                "mutation{ updateViewFilterGroup{ id } }",
+                "Field \"updateViewFilterGroup\" argument \"input\" of type \"UpdateViewFilterGroupInput!\" is required, but it was not provided.",
+            ),
+        ];
+        for (query, expected) in cases {
+            let errors = messages(query, json!({}));
+            assert!(
+                errors.contains(&expected.to_string()),
+                "{query} answered {errors:?}, expected {expected:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unknown_arguments_on_newly_tabled_roots_are_reported_with_the_reference_text() {
+        let errors = hidden_messages("query{ getRole(nope:1){ id } }", json!({}));
+        assert!(
+            errors.contains(&"Unknown argument \"nope\" on field \"Query.getRole\".".to_string()),
+            "{errors:?}"
+        );
+        assert!(
+            errors.contains(
+                &"Field \"getRole\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                    .to_string()
+            ),
+            "{errors:?}"
+        );
+        assert_eq!(
+            messages(
+                "query{ fields(nonsense:1){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Unknown argument \"nonsense\" on field \"Query.fields\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ objects(nonsense:1){ edges{ node{ id } } } }",
+                json!({})
+            ),
+            vec!["Unknown argument \"nonsense\" on field \"Query.objects\"."]
+        );
+        assert_eq!(
+            messages(
+                "mutation{ createOneRole(createRoleInput:{nope:1}){ id } }",
+                json!({})
+            ),
+            vec![
+                "Field \"CreateRoleInput.label\" of required type \"String!\" was not provided.",
+                "Field \"nope\" is not defined by type \"CreateRoleInput\".",
+            ]
+        );
+    }
+
+    #[test]
+    fn newly_tabled_roots_keep_the_reference_argument_declaration_order() {
+        let expected: &[(&str, &[&str])] = &[
+            ("objects", &["paging", "filter"]),
+            ("fields", &["paging", "filter"]),
+            (
+                "exportApplication",
+                &[
+                    "universalIdentifier",
+                    "shouldIncludeDependencies",
+                    "shouldIncludeSourceFiles",
+                    "shouldIncludeSourceDependencies",
+                    "shouldIncludeLogicFunctionSources",
+                    "shouldIncludePublicAssets",
+                ],
+            ),
+            (
+                "checkoutSession",
+                &[
+                    "recurringInterval",
+                    "plan",
+                    "requirePaymentMethod",
+                    "successUrlPath",
+                ],
+            ),
+            (
+                "createSubscriptionPaymentIntent",
+                &[
+                    "recurringInterval",
+                    "plan",
+                    "requirePaymentMethod",
+                    "successUrlPath",
+                    "idempotencyKey",
+                ],
+            ),
+            (
+                "updateWorkspaceMemberRole",
+                &["workspaceMemberId", "roleId"],
+            ),
+        ];
+
+        for (root, names) in expected {
+            let (_, specs) = ARG_SPECS
+                .iter()
+                .find(|(name, _)| name == root)
+                .unwrap_or_else(|| panic!("{root} has no argument specs"));
+            let declared: Vec<&str> = specs.iter().map(|(name, ..)| *name).collect();
+            assert_eq!(declared, names.to_vec(), "{root} argument order drifted");
+        }
     }
 
     #[test]

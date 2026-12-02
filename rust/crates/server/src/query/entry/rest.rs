@@ -41,7 +41,7 @@ use crate::query::runner::find_one;
 use crate::query::runner::find_one::FindOneArgs;
 use crate::query::runner::group_by_with_options;
 use crate::query::runner::merge_many;
-use crate::query::runner::require_filtered_mutation_with_snapshots;
+use crate::query::runner::require_filtered_mutation_execution;
 use crate::query::runner::run_mutation;
 use crate::query::runner::run_mutation_one;
 use crate::query::runner::ActorContext;
@@ -419,15 +419,19 @@ pub(super) async fn dispatch_rest(
             &object,
             "updated",
             created.updated_snapshots,
+            None,
             Some(&actor),
-        );
+        )
+        .await;
         super::record_events::publish_created_records(
             state,
             runner_schema,
             &object,
             created.created_records,
+            created.outbox.as_ref(),
             Some(&actor),
-        );
+        )
+        .await;
         let ids = created.ids;
         let mut records = records_by_ids(state, runner_schema, &object, &ids, false, &[]).await?;
         shape_rest_records(runner_schema, &object, &mut records, None, &[]);
@@ -763,7 +767,7 @@ pub(super) async fn dispatch_rest(
                 .get("data")
                 .cloned()
                 .ok_or_else(|| RestError::bad_request("updateMany requires data"))?;
-            let snapshots = require_filtered_mutation_with_snapshots(
+            let execution = require_filtered_mutation_execution(
                 &state.core_pool,
                 runner_schema,
                 object,
@@ -776,14 +780,17 @@ pub(super) async fn dispatch_rest(
             )
             .await
             .map_err(rest_runner_error)?;
+            let snapshots = execution.snapshots;
             super::record_events::publish_mutation_snapshots(
                 state,
                 runner_schema,
                 object,
                 "updated",
                 snapshots,
+                execution.outbox.as_ref(),
                 Some(&actor),
-            );
+            )
+            .await;
             let mut records = find_many(
                 &state.core_pool,
                 runner_schema,

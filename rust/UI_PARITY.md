@@ -90,6 +90,45 @@ button background and the focus outline change; object-hue icons keep their hue.
   the audited routes. Upstream gates `:hover` behind `@media (hover:hover)`; the
   port applies it unconditionally (no pointer-side difference, verified live).
 
+## Stub routes in the port's router (2026-12-03, measured on main 9da1d6a1)
+
+The port's `<Routes>` table declares these paths, so the SPA does not 404 on them, but each one
+mounts `StubPage` (a title-only placeholder) instead of the reference's page. Counted directly from
+`rust/crates/front-app/src/app.rs:284-311`; the reference's own onboarding-state→path mapping is
+exercised in `packages/twenty-front/src/modules/app/hooks/__tests__/usePageChangeEffectNavigateLocation.test.ts:200-215`
+and its `/workflows`, `/agents`, `/inbox`, `/chat` routes in
+`packages/twenty-front/src/modules/context-store/components/__tests__/RouteContextStoreProvider.test.tsx:220-279`.
+
+| port route | placeholder | port file:line | open task |
+| --- | --- | --- | --- |
+| `/verify-email` | `StubPage "Verify email"` | `rust/crates/front-app/src/app.rs:284` | port the verify-email page (form + resend + status) |
+| `/reset-password/:token` | `StubPage "Reset password"` | `rust/crates/front-app/src/app.rs:285` | port the reset-password form and its token-error states |
+| `/invite/:hash` | `StubPage "Join workspace"` | `rust/crates/front-app/src/app.rs:286` | port the invite join page |
+| `/workspace-activation` | `StubPage "Activate workspace"` | `rust/crates/front-app/src/app.rs:287` | port the workspace-activation onboarding step |
+| `/create/profile` | `StubPage "Create profile"` | `rust/crates/front-app/src/app.rs:288` | port the profile-creation onboarding step |
+| `/sync/emails` | `StubPage "Sync emails"` | `rust/crates/front-app/src/app.rs:289` | port the email-sync onboarding step |
+| `/invite-team` | `StubPage "Invite team"` | `rust/crates/front-app/src/app.rs:290` | port the invite-team onboarding step |
+| `/book-call` | `StubPage "Book a call"` | `rust/crates/front-app/src/app.rs:291` | port the book-a-call page |
+| `/plan-required` | `StubPage "Plan required"` | `rust/crates/front-app/src/app.rs:292` | port the plan-required gate |
+| `/authorize` | `StubPage "Authorize"` | `rust/crates/front-app/src/app.rs:293` | port the OAuth consent screen (pairs with the `/auth/apps/authorize` server row) |
+| `/getting-started` | `StubPage "Getting started"` | `rust/crates/front-app/src/app.rs:302` | port the guided setup page |
+| `/workflows` | `StubPage "Workflows"` | `rust/crates/front-app/src/app.rs:303` | port the workflow list page (cards, filters, create) |
+| `/workflow/:id` | `StubPage "Workflow"` | `rust/crates/front-app/src/app.rs:304` | port the workflow editor (step canvas, 23 action types, 4 trigger kinds, Handlebars variable picker) |
+| `/agents` | `StubPage "Agents"` | `rust/crates/front-app/src/app.rs:305` | port the agents list page |
+| `/agent/:id` | `StubPage "Agent"` | `rust/crates/front-app/src/app.rs:306` | port the agent detail/run page |
+| `/chat/*rest` | `StubPage "Chat"` | `rust/crates/front-app/src/app.rs:307` | port the chat surface |
+| `/inbox/*rest` | `StubPage "Inbox"` | `rust/crates/front-app/src/app.rs:308` | port the inbox surface (thread list, triage, thread detail) |
+| `/home` | `StubPage "Home"` | `rust/crates/front-app/src/app.rs:309` | port the home page (page-layout customisation) |
+| `/page/:id` | `StubPage "Page"` | `rust/crates/front-app/src/app.rs:310` | port a custom page view |
+| `/dpa` | `StubPage "Data processing"` | `rust/crates/front-app/src/app.rs:311` | port the data-processing-agreement page |
+
+Real pages already mounted: `/welcome` (`AuthPage`), `/objects/:plural`, `/objects/:plural/:id`
+(`RecordIndexPage`), `/object/dashboard/:id` (`DashboardPage`), `/object/:singular/:id`
+(`RecordShowPage`), `/settings/*rest` (`SettingsPage`), `/gallery`. The catch-all
+`path!("*rest")` renders `NotFoundPage`, so an unmigrated reference path is indistinguishable from a
+404 by URL alone — `rust/tools/fe-route-census.py` (lane `feature/fe-route-census`) measures the
+declaration set and the live DOM per route.
+
 ## Remaining UI units
 
 ### U1: production overlays and navigation
@@ -2784,8 +2823,11 @@ validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
    Closed by `feature/server-auth-surface` (`694af8a`, `9b070cc`, `97a60ca`).
 7. `isPrivate` is declared in the port's `CreateViewInput`/`UpdateViewInput`
    (`selection.rs:1494`, `:1884`) and rejected by the reference.
-8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port; the reference answers
-   `GraphQL introspection has been disabled…` unauthenticated.
+8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port, which answers
+   `GraphQL introspection has been disabled…` in both credential states; the reference answers that
+   only to a credential-less request and gives a token holder the full schema
+   (`parity/backend/subscription-refusal-reference-2026-12-02.json`,
+   `parity/backend/metadata-operation-kind-2026-12-02.json`).
 
 **Gates.**
 
@@ -6238,97 +6280,169 @@ Measured against the live reference; full artifact and derivation in
 | `PageLayoutWidget.gridPosition` is read by the dashboard lane | `crates/front-app/src/dashboard.rs:41`, `:1439` | the reference exposes `position` only; removing the port extra needs the dashboard query re-pointed |
 | `core."user"` carried six preference columns the reference does not have — CLOSED | `rust/crates/server/migrations/core/20260101000300_core_user_preference_columns.sql` | the reference's `core."user"` has 13 columns and none of them is a preference column; the port now drops `timeZone`/`dateFormat`/`timeFormat`/`numberFormat`/`colorScheme`/`uiScale` in a follow-up migration (the applied migration stays in place so the sqlx history stays valid), and the `the_current_user_dto_carries_the_user_preferences` test asserts the columns are gone |
 | `currentUser` list resolvers — 4 of 6 CLOSED by the member/workspace lists | `rust/crates/server/src/metadata/api/handlers.rs` (`workspace_member_rows`, `user_workspace_rows`), `rust/parity/backend/user-lists-capture-2026-12-02.json` | `workspaceMembers` (16 reference keys incl. per-member `roles`), `deletedWorkspaceMembers` (5), `userWorkspaces` and `workspaces` (the 8 scalar `UserWorkspace` fields) now answer the reference's shapes; the two-sided capture records the identical key sets. The nested heavy fields of `UserWorkspace` match too: the reference answers **null** for `permissionFlags`, `objectRecordsPermissions`, `isImpersonating` and `twoFactorAuthenticationMethodSummary` on the list, and so does the port (the keys stay unset). `availableWorkspaces` is closed too (the sign-in list with the reference's empty `personalInviteToken`/`inviteHash`/`logo`/`sso` and the `WorkspaceUrls` origin). Only `currentWorkspace` still answers null |
+## /metadata operation-kind gate (2026-12-02 evening, `feature/meta-op-kind`)
+
+The reference restricts every one of its 477 `/metadata` root names to a single operation kind, and
+the port dispatched on the name alone. Two-sided captures:
+`rust/parity/backend/metadata-operation-kind-2026-12-02.json` (reference, read-only, `rust/parity/backend/metadata-operation-kind-probe.py`)
+and `rust/parity/backend/metadata-operation-kind-port-2026-12-02.json` (branch build on :3010,
+`rust/parity/backend/opkind-port-capture.sh`). The gate is `crates/server/src/metadata/api.rs:240`;
+the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure recipe
+`rust/parity/backend/opkind-recheck.sh`. Measured reference wording for a misplaced root: HTTP 200,
+`Cannot query field "<name>" on type "<Query|Mutation|Subscription>".`,
+`extensions.code = GRAPHQL_VALIDATION_FAILED`, keys `message`/`locations`/`extensions`.
+
+### Open rows this measurement produced
+
+| Row | Where | Note |
+| --- | --- | --- |
+| `onAgentChatEvent` answers the port's subscription-support wording | `crates/server/src/metadata/api.rs:302` | the reference answers `Entity performing the request does not have permission` with `extensions {code: FORBIDDEN, subCode: PERMISSION_DENIED, userFriendlyMessage: {id: "Sl1ElS", message: "User does not have permission."}}` plus a `path` member, i.e. the root exists and reaches an authorization check the port has no counterpart for |
+| required-argument rejections carry no `locations` | `crates/server/src/metadata/api/graphql.rs:134`, `crates/server/src/metadata/api/selection.rs` (feature/meta-args owns this file) | 6 probes: message byte-identical to the reference, error keys `["extensions","message"]` vs `["extensions","locations","message"]` |
+| an unexpected parameter in the request body is ignored | `crates/server/src/metadata/api.rs:133`, `crates/server/src/metadata/api/graphql.rs:109` | the reference answers HTTP 400 `Unexpected parameter "note" in the request body.` with `extensions.code = BAD_REQUEST`; the port deserializes `GraphqlRequestBody` leniently and executes the document |
+| `ROOT_KINDS` has to be regenerated when a root moves | `rust/parity/backend/gen-root-kinds.py`, pins at `crates/server/src/metadata/api.rs:1018` and `crates/server/src/metadata/api/operation_kind.rs:166`, `:199` | the table is capture-derived, not hand-written: a root added to the registry without a kind row answers under no operation, and the 477-name/disjointness pin is the signal |
+| REST leg of the differ depends on the probed instance's config | `rust/tools/api-surface-diff.py:1772`, `rust/parity/backend/opkind-recheck.sh` | the same branch build measured `rest=58` (29 `route-missing`) when served without `NUDGE_FRONTEND_DIST` and `rest=44` (1) with it — an instance without the app shell turns every shell path into a missing route |
+| the differ's ledger group examples rotate between runs | `rust/tools/api-surface-diff.py:730` | `distinctReference`/`distinctPort` accumulate into an unordered set capped at 50, so the printed example for a group (e.g. `ID` vs `ID!`, `WorkflowRunStatusEnum` vs `TaskStatusEnum`) changes with hash order and churns rows in the generated table below |
+| a misplaced root gets no did-you-mean clause on the port | `crates/server/src/metadata/api.rs:588` | the reference appends one to 214 of the misplaced-root combinations, e.g. `query { eventLogsLive { __typename } }` → `… Did you mean "eventLogs"?`; 54 of those combinations tie between two candidates and graphql-js orders ties by the schema's own field order, so the clause needs the SDL-order candidate list that `parity/backend/metadata-operation-kind-probe.py` now captures |
+| subscription argument and enum order follows the alphabetized SDK file, not the live schema | `crates/server/src/metadata/api/selection.rs:7389`, `:7419`, `:8291` | the reference order is `eventLogsLive(table, fieldFilters)`, `onAgentChatEvent(threadId, agentUniversalIdentifier, threadKey, runId)` and `EventLogTable = WORKSPACE_EVENT, PAGEVIEW, OBJECT_EVENT, USAGE_EVENT, APPLICATION_LOG`; names, shapes and required flags already match and the differ compares arguments as a set, so it reports no row |
+| `/metadata` introspection differs by plane and by credential | `crates/server/src/metadata/api/selection.rs:12028`, `crates/server/src/query/entry/graphql.rs:4093` | the reference refuses `__schema`/`__type` only for a credential-less request and serves the full schema to a token holder (`Subscription` with five roots on `/metadata`, `subscriptionType: null` on core `/graphql`); the port answers `GraphQL introspection has been disabled.` on `/metadata` in both states |
+
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-02-agent-roots, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-merged, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **472** (472 API divergences, 0 data-derived), collapsed into **170 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json`.
+Rows: **231** (157 API divergences, 74 data-derived), collapsed into **77 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-merged.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
 | plane | operations | arguments | DTO fields | DTO types |
 | --- | --- | --- | --- | --- |
-| `/metadata` | 472/477 (99.0%) | 506/560 (90.4%) | 3756/3756 (100.0%) | 351/351 (100.0%) |
-| core `/graphql` | 520/534 (97.4%) | 1262/1262 (100.0%) | 13903/14949 (93.0%) | 520/520 (100.0%) |
+| `/metadata` | 477/477 (100.0%) | 569/569 (100.0%) | 3777/3777 (100.0%) | 356/356 (100.0%) |
+| core `/graphql` | 520/534 (97.4%) | 1262/1262 (100.0%) | 14779/14949 (98.9%) | 520/520 (100.0%) |
 
-REST surface: 59 non-templated routes parsed from the pinned upstream controllers, 39 routes the port registers, 91 paths probed with GET on both sides. Templated upstream paths (`:id`, `*`) are skipped: a GET probe would have to invent identifiers.
+REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 53 routes the port registers (0 templated), 94 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 6 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
-Error battery: 40 cases executed across both planes, 8 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 0→0 on the port).
+Error battery: 40 cases executed across both planes, 5 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/dto | dto-field-missing | object-fk-id-scalar | reference declares ID (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:318` | 78 |  |
-| core/dto | dto-field-extra | dto-field-extra | no such field on AttachmentGroupByConnection (14 distinct) | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 70 |  |
-| rest | route-missing | rest-route-missing | http 200 on the reference (upstream controller) (17 distinct | no .route() registers this path (probed http 404 on the port | `rust/crates/server/src/routes/mod.rs:24` | 29 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:464` | 25 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:369` | 25 |  |
-| core/Mutation | op-missing | root-op-missing | reference declares Probe (2 distinct) | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 11 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared CreateCommandMenuItemInput! (8 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:224` | 10 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared CreateRoleInput! (8 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:237` | 10 |  |
-| core/dto | dto-field-extra | dto-field-extra | no such field on MessageThreadTarget (7 distinct) | declared by the port | `rust/crates/server/src/metadata/api/selection.rs:5958` | 7 |  |
-| core/dto | dto-field-missing | object-field | reference declares Probe | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:254` | 5 |  |
-| core/error | error-message | error-message | Missing required argument: "id" (UUID) (4 distinct) | id is required (4 distinct) | `rust/crates/server/src/metadata/api/errors.rs:116` | 5 |  |
-| metadata/Query | arg-default | argument-arg-default | defaultValue=false | no default declared | `rust/crates/server/src/metadata/api/selection.rs:5702` | 5 |  |
-| metadata/Subscription | op-missing | root-op-missing | reference declares eventLogsLive: [EventLogRecord!] (5 disti | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:255` | 5 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | CallRecordingStatusEnum! (4 distinct) | String | `rust/crates/server/src/metadata/api/selection.rs:1212` | 4 |  |
-| core/error | error-extensionKeys | error-extensionKeys | [] (2 distinct) | ["code", "subCode", "userFriendlyMessage"] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:116` | 4 |  |
-| core/error | error-subCode | error-subCode | null (2 distinct) | UNKNOWN_COLUMN (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:116` | 4 |  |
-| core/error | error-userFriendlyMessage | error-userFriendlyMessage | null (2 distinct) | An error occurred. (2 distinct) | `rust/crates/server/src/metadata/api/menus.rs:310` | 4 |  |
-| metadata/Mutation | arg-default | argument-arg-default | defaultValue=false | no default declared | `rust/crates/server/src/metadata/api/selection.rs:6114` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared String! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:158` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewFieldGroupInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:188` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewFilterInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:167` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared String! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:172` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewGroupInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:180` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewSortInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:192` | 2 |  |
-| metadata/Mutation | arg-missing | argument-arg-missing | declared String! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:171` | 2 |  |
-| metadata/Mutation | op-extra | root-op-extra | no reference counterpart | port serves validationRules:  (2 distinct) | `rust/crates/server/src/metadata/api/handlers.rs:134` | 2 |  |
-| metadata/Query | arg-default | argument-arg-default | defaultValue={} (2 distinct) | no default declared | `rust/crates/server/src/metadata/api/selection.rs:5168` | 2 |  |
-| metadata/Query | arg-missing | argument-arg-missing | declared UUID! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:224` | 2 |  |
-| metadata/Query | arg-missing | argument-arg-missing | declared FieldFilter! default={} (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:141` | 2 |  |
-| metadata/Query | arg-missing | argument-arg-missing | declared UUID! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:134` | 2 |  |
-| metadata/Query | arg-required | argument-arg-required | required=True | required=False | `rust/crates/server/src/metadata/api/selection.rs:5168` | 2 |  |
+| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:24` | 80 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 25 | data-derived |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 25 | data-derived |
+| core/Mutation | op-missing | root-op-missing | reference declares Probe (2 distinct) | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 11 | data-derived |
+| core/dto | dto-field-missing | object-field | reference declares Probe | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:254` | 5 | data-derived |
+| core/dto | dto-field-missing | object-fk-id-scalar | reference declares ID | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:318` | 5 | data-derived |
+| core/dto | dto-field-type | enum-flattened-to-string | CallRecordingStatusEnum! (4 distinct) | String | `rust/crates/server/src/metadata/api/events.rs:509` | 4 |  |
+| metadata/error | error-message | error-message | Token invalid. (3 distinct) | Token has expired. (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 3 |  |
+| core/error | error-message | error-message | Token invalid. (2 distinct) | Token has expired. (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 2 |  |
 | metadata/error | error-code | error-code | BAD_USER_INPUT (2 distinct) | null | `rust/crates/server/src/metadata/api/errors.rs:9` | 2 |  |
-| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "http", "userFriendlyMessage"] (2 distinct) | [] | `rust/crates/server/src/metadata/api/errors.rs:116` | 2 |  |
-| metadata/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/errors.rs:116` | 2 |  |
-| metadata/error | error-message | error-message | Variable "$n" of non-null type "Int!" must not be null. (2 d |  | `rust/crates/server/src/metadata/api/errors.rs:116` | 2 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3515` | 1 |  |
+| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "http", "userFriendlyMessage"] (2 distinct) | [] | `rust/crates/server/src/metadata/api/errors.rs:136` | 2 |  |
+| metadata/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/errors.rs:136` | 2 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3551` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4260` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4289` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4205` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| core/Query | op-missing | root-op-missing | reference declares Probe | not served | `rust/crates/server/src/metadata/api/handlers.rs:5289` | 1 |  |
-| core/Query | op-missing | root-op-missing | reference declares ProbeConnection | not served | `rust/crates/server/src/metadata/api/handlers.rs:5290` | 1 |  |
-| core/Query | op-missing | root-op-missing | reference declares [ProbeGroupByConnection!] | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | OpportunityStageEnum! | String | `rust/crates/server/src/metadata/api/service.rs:5560` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | BlocklistScopeEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:443` | 1 |  |
+| core/Query | op-missing | root-op-missing | reference declares Probe | not served | `rust/crates/server/src/metadata/api/handlers.rs:5402` | 1 | data-derived |
+| core/Query | op-missing | root-op-missing | reference declares ProbeConnection | not served | `rust/crates/server/src/metadata/api/handlers.rs:5403` | 1 | data-derived |
+| core/Query | op-missing | root-op-missing | reference declares [ProbeGroupByConnection!] | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 1 | data-derived |
 | core/dto | dto-field-type | enum-flattened-to-string | CallRecordingRecordingRequestStatusEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:5432` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | CalendarEventParticipantResponseStatusEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:4825` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | MessageChannelMessageAssociationDirectionEnum! | String | `rust/crates/server/src/metadata/api/selection.rs:871` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | AttachmentFileCategoryEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:3120` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberDateFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2056` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberNumberFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2058` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberTimeFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2057` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | AgentChatThreadConversationTypeEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:131` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberDateFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2057` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberNumberFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2059` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberTimeFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2058` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | BlocklistScopeEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:443` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | MessageParticipantRoleEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:25` | 1 |  |
-| core/error | error-code | error-code | null | BAD_USER_INPUT | `rust/crates/server/src/metadata/api/errors.rs:11` | 1 |  |
-| core/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/errors.rs:116` | 1 |  |
-| core/error | error-message | error-message |  | Column "bogusZzz" does not exist on "person" | `rust/crates/server/src/metadata/api/selection.rs:12667` | 1 |  |
-| metadata/Mutation | arg-default | argument-arg-default | defaultValue=true | no default declared | `rust/crates/server/src/metadata/api/selection.rs:6088` | 1 |  |
-| metadata/Mutation | arg-default | argument-arg-default | defaultValue=true | no default declared | `rust/crates/server/src/metadata/api/selection.rs:6329` | 1 |  |
-| (remaining groups) | mixed | mixed | 110 further single-row divergences listed per row in the artifact | | | 110 | |
+| core/dto | dto-field-type | enum-flattened-to-string | AttachmentFileCategoryEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:3120` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | MessageChannelMessageAssociationDirectionEnum! | String | `rust/crates/server/src/metadata/api/selection.rs:871` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | CalendarEventParticipantResponseStatusEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:4825` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | OpportunityStageEnum! | String | `rust/crates/server/src/metadata/api/service.rs:5560` | 1 |  |
+| metadata/dto | union-absent | union-absent | reference declares UNION with possibleTypes PathCommandMenuI | no TYPE_REGISTRY entry, so a selection under the union canno | `rust/crates/server/src/metadata/api/selection.rs:34` | 1 | the union types whose selections are still unvalidated |
+| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:695` | 1 | the union types whose selections are still unvalidated |
+| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:882` | 1 | the union types whose selections are still unvalidated |
+| metadata/error | error-http | error-http | 400 | 200 | `rust/crates/server/src/metadata/api/selection.rs:12514` | 1 |  |
+| metadata/error | error-httpExtension | error-httpExtension | {"status": 400} | null | `rust/crates/server/src/query/entry/graphql.rs:183` | 1 |  |
+| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | An error occurred. | null | `rust/crates/server/src/metadata/api/errors.rs:60` | 1 |  |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12239` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/api-keys (post) | `rust/crates/server/src/auth/routes.rs:29` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/api-keys/revoke (post) | `rust/crates/server/src/auth/routes.rs:31` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/api-keys/token (post) | `rust/crates/server/src/auth/routes.rs:30` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/check-user (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/me (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1850` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/backup-codes/status (get) | `rust/crates/server/src/auth/two_factor.rs:1851` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/method/delete (post) | `rust/crates/server/src/auth/two_factor.rs:1852` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1845` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/provision-user (post) | `rust/crates/server/src/auth/two_factor.rs:1846` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1853` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1849` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1848` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1847` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/roles (get) | `rust/crates/server/src/auth/routes.rs:28` | 1 |  |
+| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:26` | 1 |  |
+| (remaining groups) | mixed | mixed | 17 further single-row divergences listed per row in the artifact | | | 17 | |
 
 Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
-- **port-only REST routes** (29 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/stop-impersonation` have no upstream controller, registered at `rust/crates/server/src/auth/workspace_lifecycle.rs:1577-1579`.
+- **port-only REST routes** (38 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/stop-impersonation` have no upstream controller, registered at `rust/crates/server/src/auth/workspace_lifecycle.rs:1577-1579`.
 - **unvalidated unions** (3 rows): `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and `CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the unknown type condition while the port reports a field error against the union itself, i.e. it never resolves a member type.
 <!-- END GENERATED api-surface-diff -->
+
+The block above is the core-fk-scalar lane's own run (2026-12-03, artifact
+`rust/parity/backend/api-surface-diff-2026-12-03.json`), kept because its core `/graphql` DTO leg
+measures the morph-head fields this merge brings in: 13,903/14,949 (93.0%) on main before the merge,
+14,779/14,949 (98.9%) after, and the 73-row `object-fk-id-scalar` group drops out of the ledger. It
+is **not** a measurement of the merged tree: the workflow-executor, popover and AI-agent merges landed
+on main after the lane branched, so `rust/tools/api-surface-diff.py` has to be re-run against a port
+built from this tree before any coverage number here is quoted. The two REST legs disagree for the
+same reason the ledger rows do — the differ's `route-extra` wording changed between the runs, and
+main's `/app/billing` extra rows come from routes the lane's build does not register.
+
+### Rows the capture at 2026-12-02 predates (committed, not yet re-measured)
+
+- `core/error | error-message` (5 rows) and the companion
+  `error-extensionKeys` / `error-subCode` / `error-userFriendlyMessage` rows (4 + 4 + 4): the core
+  `/graphql` required-argument path now builds the reference envelope through
+  `GraphQlError::missing_argument` (`rust/crates/server/src/metadata/api/errors.rs:66`), called from
+  `required_object` (`rust/crates/server/src/query/entry/graphql.rs:3416`) and `required_id`
+  (`rust/crates/server/src/query/entry/graphql.rs:3424`). Envelope shape is pinned by
+  `errors.rs:391`, `graphql.rs:5240` and `graphql.rs:5258`. These rows stay open until
+  `rust/tools/api-surface-diff.py` is re-run against a port built from this tree — the battery is
+  the only two-sided evidence.
+- `metadata/Subscription | op-missing` (3 rows) is untouched by this work. Measured 2026-12-02 16:44Z:
+  the reference's `/metadata` plane declares five Subscription roots —
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`
+  (`rust/parity/backend/subscription-refusal-reference-2026-12-02.json`). `/metadata` also rejects an
+  unknown root with `Cannot query field "X" on type "Subscription".` and `EventLogRecord` has no `id`
+  field (its seven fields are `event: String!`, `timestamp: DateTime!`, `userId`, `recordId`,
+  `objectMetadataId: String`, `properties: JSON`, `isCustom: Boolean`); `EventLogTable` is
+  `WORKSPACE_EVENT | PAGEVIEW | OBJECT_EVENT | USAGE_EVENT | APPLICATION_LOG`.
+  What changed instead is the core plane's refusal shape. The core schema has no Subscription root
+  (`__schema.subscriptionType` answers `null`), and the reference's answer to a subscription over
+  `/graphql` is now captured rather than inferred: HTTP 200, `application/json; charset=utf-8`, body
+  `{"errors":[{"message":"Schema is not configured to execute subscription operation.","locations":[{"line":1,"column":1}]}]}`
+  with no `extensions` and no `data` key (`rust/crates/server/src/query/entry/graphql.rs:272`, body at
+  `:410`, pinned by `graphql.rs:5278`) — byte-identical to the capture. Ordering matches too: core
+  answers the auth guard before validation (`Authentication required` / `UNAUTHENTICATED` with
+  `subCode` and the `userFriendlyMessage` object), `/metadata` validates first and its introspection
+  is disabled only for credential-less requests, served to a valid access token.
+  Open: whether the port serves all five `/metadata` roots with those argument shapes on the
+  WebSocket (the differ's HTTP leg cannot reach a stream), and whether it projects `EventLogRecord`
+  without an `id`.
 
 ### Reference write incident during the first battery (2026-12-02)
 
@@ -7409,3 +7523,213 @@ Gates on this branch: `cargo fmt --all --check` clean, `cargo clippy -j 2 --work
 -- -D warnings` clean, `cargo build -j 2 -p nudge-server --tests` clean,
 `bash rust/tools/test-workspace.sh` 2276 passed / 0 failed.
 
+## The join-object `target` cluster, split by provenance (2026-12-02)
+
+150 of the differ's 461 rows are the seven record-join types (`NoteTarget`, `TaskTarget`,
+`Attachment`, `TimelineActivity`, `MessageThreadTarget`, `CalendarEventTarget`,
+`AgentChatThreadTarget`) and their connections. They are two different problems printed side by
+side, and each half is now measured with a live request behind it — not the introspection snapshot
+alone, because the `port-only-field-probe` correction above showed that snapshot omits queryable
+names.
+
+### 77 rows are a port over-declaration — real work
+
+`rust/tools/reference-target-relation-probe.py` →
+`rust/parity/backend/reference-target-relations-2026-12-02.json`:
+
+- **`target` is not queryable on the reference.** `query { noteTargets { edges { node { id target {
+  __typename } } } } }` answers HTTP 200 with `Column "target" does not exist on "noteTarget"`,
+  `code: BAD_USER_INPUT`. `joinTypesWithATargetField: []` across all seven types.
+- **No aggregate over a bare `target` is declared either.** `connectionTypesWithTargetAggregate:
+  []`: the reference's `NoteTargetConnection` declares `countEmptyTargetCompany`,
+  `countEmptyTargetOpportunity`, `countEmptyTargetPerson` (and `countEmptyTargetProbe`, see below)
+  with the matching `countNotEmpty*`, `countUniqueValues*`, `percentageEmpty*`, `percentageNotEmpty*`
+  — never `countEmptyTarget`. The 70 `dto-field-extra` rows are exactly those five names over the 14
+  Connection/GroupByConnection types.
+- **The reference still models the relation.** Read-only SQL (`SELECT DISTINCT` over
+  `core."fieldMetadata"` joined to `core."objectMetadata"`) returns `target | isSystem=false |
+  MORPH_RELATION` for all seven join objects. The reference keeps the morph component in metadata
+  and hides it at the API layer.
+
+- **The reference still models the relation, and the discriminator is measured.** Read-only SQL over
+  the fixture workspace `146e25fe-b7ca-4e0d-8e59-2c51e63d27e2` for `noteTargets`:
+
+  | fieldMetadata row | `relationTargetObjectMetadataId` | `isSystemSideEffect` | type |
+  | --- | --- | --- | --- |
+  | `target` | **NULL** | true | MORPH_RELATION |
+  | `targetCompany` | `104186ab-334c-4834-9f20-02fecd86a734` | true | MORPH_RELATION |
+  | `targetPerson` | `28e267a8-4be9-43e4-9556-aa3fe4a6f171` | true | MORPH_RELATION |
+  | `targetProbe` | `bbf1f80d-8042-4328-a986-8454ac75f6ee` | true | MORPH_RELATION |
+
+  So the rule is not a per-object exception: upstream publishes a `MORPH_RELATION` field only when
+  the row carries a concrete relation target — the parent polymorphic row has no target object, so
+  it never becomes a GraphQL field. Upstream creates those per-child rows in
+  `packages/twenty-server/src/engine/metadata-modules/object-metadata/utils/build-system-relation-flat-field-metadatas-for-object.util.ts:80`
+  (`target${capitalize(nameSingular)}`). `isSystemSideEffect` is **not** the hiding flag — it is
+  true on all four rows, and elsewhere it drives manifest-sync deletion inference
+  (`twenty-server/src/database/commands/upgrade-version-command/2-21/…-backfill-system-field-is-system-side-effect.command.ts:35`).
+
+The port publishes what the reference hides. The seven declarations are
+`rust/crates/server/src/standard_objects/definitions.rs:1332`, `:3406`, `:5250`, `:10534`, `:11160`,
+`:13269`, `:13867` (each `name: "target"`, `field_type: "MORPH_RELATION"`,
+`label: "Related to"`), sitting next to `targetCompany`, `targetPerson`, `targetOpportunity` — seven
+of each — which the reference does expose. The aggregate names are then generated by the generic
+builder at `rust/crates/server/src/query/entry/schema.rs:254`.
+
+One caution for whoever reads the group table: the `selection.rs:5958` line printed for the 7 bare
+`target` rows is not a declaration. `line_for()` falls back to an indexed occurrence of the field
+name (`rust/tools/api-surface-diff.py:620-630`), and the first hit for `target` is `recordSharing`'s
+argument row. For `dto-field-extra`/`dto-field-missing` rows the file:line is a name match unless a
+parsed declaration entry is available, so the definitions.rs lines above are the authoritative ones.
+
+Open task: apply the measured rule where the port turns field metadata into API fields — publish a
+`MORPH_RELATION` only when it has a concrete relation target object, which drops `target` and its
+five aggregate names from the seven join types and their 14 connection types while the enumerated
+`target<Child>` / `target<Child>Id` names stay. Pin it with a test that selects `target` on
+`noteTargets` and asserts the reference wording — message `Column "target" does not exist on
+"noteTarget"`, `code: BAD_USER_INPUT`, HTTP 200. Do not delete the `target` declarations in
+`definitions.rs`: the row is what the per-child relations and the runner join on, and the reference
+keeps it in metadata too.
+
+### 61 rows are reference-workspace customization — not product surface
+
+`targetProbe`, `targetProbeId` and their five aggregate names are 60 of the 133 `dto-field-missing`
+rows over 10 connection types, plus `missing-op:probesGroupBy`. They come from data in the
+reference's own workspace, not from Twenty:
+
+- `core."objectMetadata"`: `probes`, `isSystem=false`, `isRemote=false`,
+  `applicationId=a9a498ba-1890-4c8f-9899-fcbd305fe99d` — not the Standard application.
+- `core."fieldMetadata"`: `targetProbe` (`MORPH_RELATION`, `isSystem=false`) on
+  `agentChatThreadTargets`, `attachments`, `noteTargets`, `taskTargets`, `timelineActivities`.
+- `targetProbe` occurs in 0 files under `twenty-v2.61.0/packages` (node_modules excluded), and the
+  string `"Probe"` occurs in 0 `.ts` files there.
+
+No lane implements them. The `op-missing` rows in the same cluster carry the same provenance, and
+measured against the artifact they are the whole of two clusters: `core/Mutation | op-missing` is
+**11 rows and all 11 are `*Probe*`** (`createProbe`, `createProbes`, `deleteProbe`, `deleteProbes`,
+`destroyProbe`, `destroyProbes`, `mergeProbes`, `restoreProbe`, `restoreProbes`, `updateProbe`,
+`updateProbes`), and `core/Query | op-missing` is **3 rows and all 3 are `probe`, `probes`,
+`probesGroupBy`**. They are already annotated `data-derived` by the differ: record roots come from
+each workspace's own object metadata, so the port would serve them if its fixture declared the
+object. That makes **74 of the 461 rows reference-workspace data rather than missing product
+surface** (60 dto + 14 op), leaving the `target` over-declaration as the only real work in this
+cluster. What stays open beside it is ordinary surface those rows happen to sit next to —
+`workspaceMemberId`, `targetCompanyId`, `targetOpportunityId`, `targetPersonId`, `messageId` as
+connection-level FK-id scalars, owned by the core DTO scalar foreign-key lane.
+
+Open task, for the instrument rather than the product: `rust/tools/api-surface-diff.py` should skip
+reference objects whose `objectMetadata` row is `isSystem=false` **and** whose `applicationId` is
+not the Standard application, so a fixture customization cannot be booked as missing product
+surface. `isSystem=false` on its own is not a usable predicate — measured here, that filter matched
+`companies` under the Standard application and produced 2,540 duplicated rows before `SELECT
+DISTINCT` plus the application predicate fixed it. The edit goes in after `feature/meta-op-kind`
+merges; that lane is editing the same file now.
+
+## Argument surface + error contract (`feature/auth-error`, 2026-12-03)
+
+Two instrument legs from the same script copy (`rust/tools/api-surface-diff.py` at this branch's base),
+`OUT_DIR=/tmp/auth-error-surface`: before `api-surface-diff-2026-12-02-before.json` (captured 2026-12-02
+23:15) vs after `api-surface-diff-2026-12-03-after.json` (captured 2026-12-03 00:10).
+
+- `/metadata` args coverage 506/560 (90.4%) → 560/560 (100.0%).
+- `arg-missing` 52 → 0 rows; `arg-required` 2 → 0 rows; total rows 465 → 413.
+- `/metadata` ops stay 472/477 and that leg still reported `error battery: 8 cases differ` because it
+  probes the port instance on `127.0.0.1:3000`, which runs a build from before this branch.
+- Third leg `api-surface-diff-2026-12-03-after-mine.json` (captured 2026-12-03 00:15,
+  `PORT_ORIGIN=http://127.0.0.1:3117`, an instance built from this branch against a scratch database):
+  `error battery: 6 cases differ`, and the 11 metadata error rows
+  (`null-in-non-null-variable:metadata` 7, `literal-in-variable-position:metadata` 4) are absent, as is the
+  `missing-route:/auth/apps/client-metadata.json` row. That leg is not comparable on the route and
+  operation counts (28 `route-missing`, 119 `op-extra`) because the scratch instance has no
+  `NUDGE_FRONTEND_DIST` and a freshly signed-up workspace with no custom objects.
+
+Registers this lane added: 49 operations / 52 arguments appended to `ARG_SPECS`
+(`rust/crates/server/src/metadata/api/selection.rs:7431-7759`), the `objects` entry's `filter`/`paging`
+requiredness flipped at `rust/crates/server/src/metadata/api/selection.rs:5168-5174`, declared defaults in
+`ARG_DEFAULTS` (`rust/crates/server/src/metadata/api/selection.rs:7762`, read through
+`argument_default` at `rust/crates/server/src/metadata/api/selection.rs:12324`), default-aware argument
+validation plus the variable-definition scan at
+`rust/crates/server/src/metadata/api/selection.rs:11915`, coercion errors carrying the reference's
+extensions at `rust/crates/server/src/metadata/api/selection.rs:11815`, the execution-side default
+fallback at `rust/crates/server/src/metadata/api/handlers.rs:3750-3757`, and the OAuth client-metadata
+document at `rust/crates/server/src/auth/routes.rs:269-307`.
+
+### Open tasks
+
+1. **The 17 `arg-default` rows cannot close from the registry.** The differ hardcodes `"default": None`
+   for every port argument (`rust/tools/api-surface-diff.py:336`) and its args-coverage test compares only
+   type and requiredness (`rust/tools/api-surface-diff.py:1376-1381`), so a default declared in
+   `ARG_DEFAULTS` is invisible to the instrument. The row count also moved 15 → 17 because
+   `fields/arg:filter` and `fields/arg:paging` were previously swallowed by their op's `arg-missing` row.
+   Task: parse `const ARG_DEFAULTS` the way `const ARG_SPECS` is parsed and count `default` in coverage.
+2. **13 of the 17 defaults are registry-level only.** `objects` and `fields` are port handlers that read
+   `paging`/`filter` (`rust/crates/server/src/metadata/api/handlers.rs:3599-3642`), so their defaults
+   change the wire answer — measured: a bare `fields` returns 10 edges and `paging:{first: 2}` returns 2
+   on both sides. `agentRuns/limit`, `appKeyValue/scope`, `deleteAppKeyValue/scope`, the five
+   `exportApplication/shouldInclude*`, `checkoutSession/requirePaymentMethod`,
+   `createSubscriptionPaymentIntent/requirePaymentMethod`,
+   `completeBookCallOnboardingStep/{hasBookedCall,isAutoSkipped}` and
+   `skipSyncEmailOnboardingStep/isAutoSkipped` have no handler in `handlers.rs`; they resolve through the
+   stub table (`rust/crates/server/src/metadata/api/service.rs:11627`) whose responder
+   (`rust/crates/server/src/metadata/api/service.rs:11631`) returns a shape-derived constant and ignores
+   arguments entirely. Task: give those roots real resolvers before claiming their defaults take effect.
+3. **`ARG_SPECS` is keyed by operation name only, so a mutation root answers in query position.**
+   Measured 2026-12-03: `query { destroyView }` — the reference answers
+   `Cannot query field "destroyView" on type "Query". Did you mean "getView"?` while the port answers
+   `Field "destroyView" argument "id" of type "String!" is required, but it was not provided.` The
+   operation-kind split lives in `ROOT_FIELDS` / `TYPE_REGISTRY`
+   (`rust/crates/server/src/metadata/api/selection.rs`), which this lane may not edit. Task: make the
+   validated-root lookup kind-aware so query/mutation placement is checked before argument validation.
+4. **A declared object type missing from `OBJECT_FIELD_TYPES` hides the leaf rule.** Measured 2026-12-03:
+   `query { getRole(id: "...", bogus: 1) }` — the reference emits two errors (the missing selection set
+   `Field "getRole" of type "Role!" must have a selection of subfields. Did you mean "getRole { ... }"?`
+   plus `Unknown argument "bogus" on field "Query.getRole".`), the port emits only the second. Task: add
+   `Role` (and re-check the other 48 ops registered by this lane) to `OBJECT_FIELD_TYPES`
+   (`rust/crates/server/src/metadata/api/selection.rs`, the table the leaf rule reads).
+5. **18 core-plane (`/graphql`) error rows are outside this lane's files.**
+   `missing-required-argument:core` and the two `page-layout-*-bad-payload:core` cases: the port answers
+   `"{name} is required"` (`rust/crates/server/src/query/entry/graphql.rs:3398` and
+   `rust/crates/server/src/query/entry/graphql.rs:3406`) where the reference answers
+   `Missing required argument: "id" (UUID)` with `subCode: INVALID_QUERY_INPUT`,
+   `userFriendlyMessage: "An error occurred."` and no `data`.
+   `unknown-field-under-connection-node:core`: the port answers
+   `BAD_USER_INPUT` + `subCode: UNKNOWN_COLUMN` from
+   `rust/crates/server/src/query/repository/mod.rs:70-71` and
+   `rust/crates/server/src/query/runner/mod.rs:179-180` where the reference answers a plain validation
+   error with an empty extension set. `undeclared-variable:core` and
+   `anonymous-subscription-introspection:core`: the reference's parse/validation layer wins
+   (`Cannot query field "findManyPeople" on type "Query".` and
+   `Schema is not configured to execute subscription operation.`) before the port's own checks run.
+6. **The `introspection` row.** The reference serves `__schema`/`__type` on `/metadata` to an
+   authenticated caller (730 types measured 2026-12-02) while the port refuses both roots there; core
+   keeps its own `__schema` branch at `rust/crates/server/src/query/entry/graphql.rs:4962`. Closing this
+   needs introspection wired into the `/metadata` schema surface, which is not a registry edit.
+7. **5 metadata `op-missing` rows** (ops 472/477) need `ROOT_FIELDS` / `TYPE_REGISTRY` / `STUB_ROOTS`
+   changes, which this lane is not allowed to touch.
+8. **`union-unvalidated` (2) and `union-absent` (1)** stay with the rich-type-shape work: they are union
+   declarations, not arguments.
+
+### Reproduce
+
+```sh
+python3 rust/tools/reference-target-relation-probe.py
+python3 rust/tools/reference-subscription-probe.py
+```
+
+Both need a live reference token file (`REF_TOKEN_FILE`, default `/tmp/sub-ref-token.json`) minted
+through `renewToken(appToken:)` on `/metadata`; neither script stores credential values in the
+artifact, and neither sends a mutation.
+
+```sh
+# registers + validation legs, measured against the running fixture instance
+REF_TOKEN_FILE=/tmp/auth-error-ref-token.json PORT_TOKEN_FILE=/tmp/auth-error-port-token.json \
+  OUT_DIR=/tmp/auth-error-surface RUN_DATE=2026-12-03 \
+  UI_PARITY_MD=/tmp/auth-error-surface/UI_PARITY-after.md python3 rust/tools/api-surface-diff.py
+
+# error-contract legs, measured against an instance built from this branch
+python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/auth-error-ref-token.json
+# boot this branch's binary against a scratch database, then /auth/sign-up for a workspace token
+CARGO_TARGET_DIR=/tmp/nudge-auth-error-target cargo build -j 2 -p nudge-server --bin nudge-server
+PORT_ORIGIN=http://127.0.0.1:3117 PORT_TOKEN_FILE=/tmp/auth-error-mine-token.json \
+  OUT_DIR=/tmp/auth-error-surface RUN_DATE=2026-12-03-after-mine python3 rust/tools/api-surface-diff.py
+```

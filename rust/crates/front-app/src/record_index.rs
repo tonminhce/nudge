@@ -45,11 +45,11 @@ use front_ui::components::MenuItemDef;
 use front_ui::components::MenuPlacement;
 use front_ui::components::Modal;
 use front_ui::components::Popover;
-use front_ui::components::PopoverPlacement;
 use front_ui::components::Separator;
 use front_ui::components::SeparatorOrientation;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
+use front_ui::components::{PopoverKind, PopoverPlacement};
 use front_ui::icons::color::object_icon_color;
 use front_ui::icons::color::GRAY8;
 use front_ui::icons::icon_def;
@@ -4241,6 +4241,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                     </button>
                     <Popover
                         class="record-sort-popover"
+                        kind=PopoverKind::Picker
                         placement=PopoverPlacement::BottomEnd
                         open=move || show_sorts.get()
                         on_open_change=Callback::new(move |next: bool| {
