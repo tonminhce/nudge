@@ -1558,6 +1558,24 @@ Open tasks this measurement created:
   whatever port happens to be listening produces a plausible artifact with the wrong denominators, which
   is exactly what the fidelity snapshot did.
 
+- **the 164 `dto-field-missing` rows are all probe-shaped, and they split into a missing fixture half and a
+  thin custom-object DTO** — 104 rows name the `Probe` object itself (`Probe.createdAt`, `Probe.createdBy`,
+  `Probe.deletedAt`, `Probe.attachments`, `Probe.noteTargets`, `Probe.agentChatThreadTargets` plus the
+  `Probe`/`ProbeConnection`/`ProbeGroupByConnection` shapes) and 60 name real standard objects the reference
+  workspace extends with a custom relation to it (`AgentChatThreadTarget.targetProbe` and
+  `.targetProbeId`, and the count/percentage family on `AgentChatThreadTarget`, `Attachment`, `NoteTarget`,
+  `TaskTarget`, `TimelineActivity` connections and their `GroupBy` connections). The port's parity database
+  has the object table (`workspace_2190d9uoeg8tjf8kgv258ik1y._probe`) but not the reference's custom fields
+  pointing at it, so `rust/tools/seed-parity-fixture.py` still owes that half (task #132). Anchors:
+  `query/entry/schema.rs:254` relation object, `:318` foreign-key scalar, `:377`/`:472` aggregate family —
+  the same rules the connection-aggregates lane installed, reached through a custom field.
+- **the REST leg's two route clusters are one anchor each** — 80 `route-missing` rows all report
+  `crates/server/src/routes/mod.rs:24` (the SPA catch-all is the only thing answering those 80 upstream
+  paths) and 38 `route-extra` rows are port-only registrations concentrated in `auth/routes.rs:21-31`,
+  `auth/account_tokens.rs:63` and `auth/workspace_lifecycle.rs:1577-1578`. The first cluster belongs to the
+  stub-page work (task #129) and `/app/billing` (task #109); the second needs a per-path decision on
+  whether the port keeps an endpoint the reference does not expose.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
