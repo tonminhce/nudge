@@ -7793,6 +7793,14 @@ const ARG_DEFAULTS: &[(&str, &[(&str, &str)])] = &[
     ("skipSyncEmailOnboardingStep", &[("isAutoSkipped", "false")]),
 ];
 
+const ENUM_VALUE_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    (
+        "PageLayoutTabLayoutMode",
+        "CANVAS",
+        "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
+    ),
+];
+
 const ENUM_VALUES: &[(&str, &[&str])] = &[
     (
         "PageLayoutType",
@@ -11711,6 +11719,34 @@ fn enum_values_of(enum_name: &str) -> &'static [&'static str] {
         .unwrap_or_default()
 }
 
+fn enum_value_deprecation(enum_name: &str, value: &str) -> Option<&'static str> {
+    ENUM_VALUE_DEPRECATIONS
+        .iter()
+        .find(|(name, entry, _)| *name == enum_name && *entry == value)
+        .map(|(_, _, reason)| *reason)
+}
+
+fn enum_values_view(enum_name: &str, include_deprecated: bool) -> Vec<&'static str> {
+    enum_values_of(enum_name)
+        .iter()
+        .filter(|value| include_deprecated || enum_value_deprecation(enum_name, value).is_none())
+        .copied()
+        .collect()
+}
+
+fn enum_value_projection(
+    enum_name: &str,
+    include_deprecated: bool,
+) -> Vec<(&'static str, bool, Option<&'static str>)> {
+    enum_values_view(enum_name, include_deprecated)
+        .into_iter()
+        .map(|value| {
+            let reason = enum_value_deprecation(enum_name, value);
+            (value, reason.is_some(), reason)
+        })
+        .collect()
+}
+
 fn enum_suggestion(word: &str, enum_name: &str) -> String {
     let threshold = word.chars().count() * 2 / 5 + 1;
     let mut matches: Vec<(usize, &str)> = enum_values_of(enum_name)
@@ -14038,6 +14074,69 @@ mod tests {
                 declared.to_vec(),
                 "{enum_name} value order drifted"
             );
+        }
+    }
+
+    #[test]
+    fn the_enum_value_deprecation_registry_holds_only_the_reference_deprecated_value() {
+        let reason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.";
+        assert_eq!(
+            ENUM_VALUE_DEPRECATIONS,
+            &[("PageLayoutTabLayoutMode", "CANVAS", reason)]
+        );
+        assert_eq!(
+            enum_value_deprecation("PageLayoutTabLayoutMode", "CANVAS"),
+            Some(reason)
+        );
+    }
+
+    #[test]
+    fn enum_values_view_hides_the_deprecated_value_until_include_deprecated() {
+        let reason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.";
+        assert_eq!(
+            enum_values_view("PageLayoutTabLayoutMode", false),
+            vec!["GRID", "VERTICAL_LIST"]
+        );
+        assert_eq!(
+            enum_values_view("PageLayoutTabLayoutMode", true),
+            vec!["GRID", "VERTICAL_LIST", "CANVAS"]
+        );
+        assert_eq!(
+            enum_value_projection("PageLayoutTabLayoutMode", false),
+            vec![("GRID", false, None), ("VERTICAL_LIST", false, None)]
+        );
+        assert_eq!(
+            enum_value_projection("PageLayoutTabLayoutMode", true),
+            vec![
+                ("GRID", false, None),
+                ("VERTICAL_LIST", false, None),
+                ("CANVAS", true, Some(reason)),
+            ]
+        );
+    }
+
+    #[test]
+    fn no_other_registry_enum_declares_a_deprecated_value() {
+        for (enum_name, values) in ENUM_VALUES {
+            assert_eq!(
+                enum_values_view(enum_name, true).as_slice(),
+                *values,
+                "{enum_name} include-deprecated view drifted from the registry"
+            );
+            if *enum_name == "PageLayoutTabLayoutMode" {
+                continue;
+            }
+            assert_eq!(
+                enum_values_view(enum_name, false).as_slice(),
+                *values,
+                "{enum_name} default view must equal the registry"
+            );
+            for value in *values {
+                assert!(
+                    enum_value_deprecation(enum_name, value).is_none(),
+                    "{enum_name}.{value} unexpectedly deprecated"
+                );
+            }
         }
     }
 
