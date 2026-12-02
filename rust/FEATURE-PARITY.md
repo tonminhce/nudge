@@ -1543,6 +1543,18 @@ it a row rather than a guess.
    `/tmp/gate-clippy.log`, `/tmp/gate-harness.log`. This item no longer holds the push; the items
    below are the open work, and every one of them still needs its own two-sided capture.
 
+   **Second gate on this batch — `HARNESS_RC=0` against `fdd1cf34` (2026-12-03).** The tree gated is the
+   differ-fidelity merge `867795c1`, the durable job-queue merge `b821d500`, the ledger fold `50b00833`
+   and `fdd1cf34` (the webhook dispatcher fallback in `crates/server/src/webhook/service.rs:610`,
+   `:641`). Legs: `cargo fmt --all --check` → `FMT_RC=0`;
+   `cargo clippy -j 2 --workspace --all-targets -- -D warnings` → `CLIPPY_RC=0`;
+   `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0` with 8 binaries reporting
+   **2465 passed / 0 failed** (5, 381, 143, 0, 171, 0, 1765, 0). The first leg of this same batch was red
+   in `nudge_server` at 1764 passed / 1 failed, and the row that moved is
+   `query::entry::graphql::tests::bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+   — no test file changed between the two runs, only the product code that stopped dropping the batch. Raw
+   legs in `/tmp/gate3.log`, `/tmp/gate3-clippy.log`, `/tmp/gate3-harness.log`.
+
    **Re-measured after the merge** (`rust/parity/backend/api-surface-diff-2026-12-03.json`, port
    instance `:3000` restarted on the merged binary, PID 83099, against the read-only reference
    `:3001`). `/metadata` is now at the ceiling: operations 472/477 (99.0 %) → **477/477 (100 %)**,
