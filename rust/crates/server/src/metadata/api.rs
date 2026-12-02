@@ -8,6 +8,7 @@ pub mod graphql;
 pub mod handlers;
 pub mod input;
 pub mod menus;
+pub mod page_layout_position;
 pub mod page_layouts;
 pub mod roles;
 pub mod selection;
