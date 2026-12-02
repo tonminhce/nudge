@@ -1,0 +1,328 @@
+{
+ "capturedAt": "2026-12-03T00:03:54+0700",
+ "origin": "http://127.0.0.1:3041",
+ "workspaceId": "73e12807-d449-4f71-a9ec-332509847b43",
+ "streamOpen": [
+  [
+   200,
+   "text/event-stream"
+  ]
+ ],
+ "objectCount": 37,
+ "mutations": {
+  "createView": {
+   "data": {
+    "createView": {
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Shape view",
+     "visibility": "UNLISTED",
+     "updatedAt": "2026-12-02T17:03:28.106Z"
+    }
+   }
+  },
+  "updateView": {
+   "data": {
+    "updateView": {
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Renamed view",
+     "icon": "IconTable",
+     "updatedAt": "2026-12-02T17:03:30.132Z"
+    }
+   }
+  },
+  "updateViewUnchanged": {
+   "data": {
+    "updateView": {
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Renamed view",
+     "updatedAt": "2026-12-02T17:03:32.177Z"
+    }
+   }
+  },
+  "destroyView": {
+   "data": {
+    "destroyView": true
+   }
+  }
+ },
+ "metadataEvents": [
+  {
+   "metadataName": "view",
+   "type": "created",
+   "recordId": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+   "properties": {
+    "after": {
+     "__typename": "View",
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Shape view",
+     "key": null,
+     "objectMetadataId": "321de966-04f8-46cf-bed0-374e8fe3701f",
+     "position": 0.0,
+     "type": "TABLE",
+     "icon": "IconList",
+     "visibility": "UNLISTED",
+     "isCompact": false,
+     "openRecordIn": "SIDE_PANEL",
+     "kanbanAggregateOperation": null,
+     "kanbanAggregateOperationFieldMetadataId": null,
+     "anyFieldFilterValue": null,
+     "calendarLayout": null,
+     "calendarFieldMetadataId": null,
+     "calendarEndFieldMetadataId": null,
+     "mainGroupByFieldMetadataId": null,
+     "shouldHideEmptyGroups": false,
+     "shouldDisplayGroupsAsTabs": false,
+     "kanbanColumnWidth": null,
+     "groupLoadLimit": 8,
+     "isActive": true,
+     "universalIdentifier": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "applicationId": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "applicationUniversalIdentifier": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "createdByUserWorkspaceId": "d7ca18dc-71df-4665-9654-55c7b137c2c3",
+     "overrides": null,
+     "createdAt": "2026-12-02T17:03:28.106Z",
+     "updatedAt": "2026-12-02T17:03:28.106Z",
+     "viewGroups": []
+    }
+   },
+   "updatedCollectionHash": "c2da849f-b231-4c08-8d97-e90cabcfa805"
+  },
+  {
+   "metadataName": "view",
+   "type": "updated",
+   "recordId": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+   "properties": {
+    "updatedFields": [
+     "icon",
+     "name"
+    ],
+    "diff": {
+     "icon": {
+      "before": "IconList",
+      "after": "IconTable"
+     },
+     "name": {
+      "before": "Shape view",
+      "after": "Renamed view"
+     }
+    },
+    "before": {
+     "__typename": "View",
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Shape view",
+     "key": null,
+     "objectMetadataId": "321de966-04f8-46cf-bed0-374e8fe3701f",
+     "position": 0.0,
+     "type": "TABLE",
+     "icon": "IconList",
+     "visibility": "UNLISTED",
+     "isCompact": false,
+     "openRecordIn": "SIDE_PANEL",
+     "kanbanAggregateOperation": null,
+     "kanbanAggregateOperationFieldMetadataId": null,
+     "anyFieldFilterValue": null,
+     "calendarLayout": null,
+     "calendarFieldMetadataId": null,
+     "calendarEndFieldMetadataId": null,
+     "mainGroupByFieldMetadataId": null,
+     "shouldHideEmptyGroups": false,
+     "shouldDisplayGroupsAsTabs": false,
+     "kanbanColumnWidth": null,
+     "groupLoadLimit": 8,
+     "isActive": true,
+     "universalIdentifier": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "applicationId": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "applicationUniversalIdentifier": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "createdByUserWorkspaceId": "d7ca18dc-71df-4665-9654-55c7b137c2c3",
+     "overrides": null,
+     "createdAt": "2026-12-02T17:03:28.106Z",
+     "updatedAt": "2026-12-02T17:03:28.106Z",
+     "viewGroups": []
+    },
+    "after": {
+     "__typename": "View",
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Renamed view",
+     "key": null,
+     "objectMetadataId": "321de966-04f8-46cf-bed0-374e8fe3701f",
+     "position": 0.0,
+     "type": "TABLE",
+     "icon": "IconTable",
+     "visibility": "UNLISTED",
+     "isCompact": false,
+     "openRecordIn": "SIDE_PANEL",
+     "kanbanAggregateOperation": null,
+     "kanbanAggregateOperationFieldMetadataId": null,
+     "anyFieldFilterValue": null,
+     "calendarLayout": null,
+     "calendarFieldMetadataId": null,
+     "calendarEndFieldMetadataId": null,
+     "mainGroupByFieldMetadataId": null,
+     "shouldHideEmptyGroups": false,
+     "shouldDisplayGroupsAsTabs": false,
+     "kanbanColumnWidth": null,
+     "groupLoadLimit": 8,
+     "isActive": true,
+     "universalIdentifier": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "applicationId": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "applicationUniversalIdentifier": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "createdByUserWorkspaceId": "d7ca18dc-71df-4665-9654-55c7b137c2c3",
+     "overrides": null,
+     "createdAt": "2026-12-02T17:03:28.106Z",
+     "updatedAt": "2026-12-02T17:03:30.132Z",
+     "viewGroups": []
+    }
+   },
+   "updatedCollectionHash": "07362ad8-32db-43a9-a6b3-f60545026392"
+  },
+  {
+   "metadataName": "view",
+   "type": "updated",
+   "recordId": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+   "properties": {
+    "updatedFields": [],
+    "diff": {},
+    "before": {
+     "__typename": "View",
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Renamed view",
+     "key": null,
+     "objectMetadataId": "321de966-04f8-46cf-bed0-374e8fe3701f",
+     "position": 0.0,
+     "type": "TABLE",
+     "icon": "IconTable",
+     "visibility": "UNLISTED",
+     "isCompact": false,
+     "openRecordIn": "SIDE_PANEL",
+     "kanbanAggregateOperation": null,
+     "kanbanAggregateOperationFieldMetadataId": null,
+     "anyFieldFilterValue": null,
+     "calendarLayout": null,
+     "calendarFieldMetadataId": null,
+     "calendarEndFieldMetadataId": null,
+     "mainGroupByFieldMetadataId": null,
+     "shouldHideEmptyGroups": false,
+     "shouldDisplayGroupsAsTabs": false,
+     "kanbanColumnWidth": null,
+     "groupLoadLimit": 8,
+     "isActive": true,
+     "universalIdentifier": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "applicationId": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "applicationUniversalIdentifier": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "createdByUserWorkspaceId": "d7ca18dc-71df-4665-9654-55c7b137c2c3",
+     "overrides": null,
+     "createdAt": "2026-12-02T17:03:28.106Z",
+     "updatedAt": "2026-12-02T17:03:30.132Z",
+     "viewGroups": []
+    },
+    "after": {
+     "__typename": "View",
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Renamed view",
+     "key": null,
+     "objectMetadataId": "321de966-04f8-46cf-bed0-374e8fe3701f",
+     "position": 0.0,
+     "type": "TABLE",
+     "icon": "IconTable",
+     "visibility": "UNLISTED",
+     "isCompact": false,
+     "openRecordIn": "SIDE_PANEL",
+     "kanbanAggregateOperation": null,
+     "kanbanAggregateOperationFieldMetadataId": null,
+     "anyFieldFilterValue": null,
+     "calendarLayout": null,
+     "calendarFieldMetadataId": null,
+     "calendarEndFieldMetadataId": null,
+     "mainGroupByFieldMetadataId": null,
+     "shouldHideEmptyGroups": false,
+     "shouldDisplayGroupsAsTabs": false,
+     "kanbanColumnWidth": null,
+     "groupLoadLimit": 8,
+     "isActive": true,
+     "universalIdentifier": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "applicationId": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "applicationUniversalIdentifier": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "createdByUserWorkspaceId": "d7ca18dc-71df-4665-9654-55c7b137c2c3",
+     "overrides": null,
+     "createdAt": "2026-12-02T17:03:28.106Z",
+     "updatedAt": "2026-12-02T17:03:32.177Z",
+     "viewGroups": []
+    }
+   },
+   "updatedCollectionHash": "8321835c-1630-46cf-a12b-9eb676b17335"
+  },
+  {
+   "metadataName": "view",
+   "type": "deleted",
+   "recordId": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+   "properties": {
+    "before": {
+     "__typename": "View",
+     "id": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "name": "Renamed view",
+     "key": null,
+     "objectMetadataId": "321de966-04f8-46cf-bed0-374e8fe3701f",
+     "position": 0.0,
+     "type": "TABLE",
+     "icon": "IconTable",
+     "visibility": "UNLISTED",
+     "isCompact": false,
+     "openRecordIn": "SIDE_PANEL",
+     "kanbanAggregateOperation": null,
+     "kanbanAggregateOperationFieldMetadataId": null,
+     "anyFieldFilterValue": null,
+     "calendarLayout": null,
+     "calendarFieldMetadataId": null,
+     "calendarEndFieldMetadataId": null,
+     "mainGroupByFieldMetadataId": null,
+     "shouldHideEmptyGroups": false,
+     "shouldDisplayGroupsAsTabs": false,
+     "kanbanColumnWidth": null,
+     "groupLoadLimit": 8,
+     "isActive": true,
+     "universalIdentifier": "d2c6a67c-50e5-4576-ac3f-9f4f169e28e8",
+     "applicationId": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "applicationUniversalIdentifier": "6464d6e4-e2c4-4031-980c-0f836b974b0a",
+     "createdByUserWorkspaceId": "d7ca18dc-71df-4665-9654-55c7b137c2c3",
+     "overrides": null,
+     "createdAt": "2026-12-02T17:03:28.106Z",
+     "updatedAt": "2026-12-02T17:03:32.177Z"
+    }
+   },
+   "updatedCollectionHash": "1bfcb9ee-b047-4f35-8dbc-55e7c0ceb6b8"
+  }
+ ],
+ "propertyKeyOrder": [
+  [
+   "after"
+  ],
+  [
+   "updatedFields",
+   "diff",
+   "before",
+   "after"
+  ],
+  [
+   "updatedFields",
+   "diff",
+   "before",
+   "after"
+  ],
+  [
+   "before"
+  ]
+ ],
+ "frames": [
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-meta-event-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[],\"queueJobEvents\":[]}}}",
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-meta-event-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[{\"metadataName\":\"view\",\"type\":\"created\",\"recordId\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"properties\":{\"after\":{\"__typename\":\"View\",\"id\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"name\":\"Shape view\",\"key\":null,\"objectMetadataId\":\"321de966-04f8-46cf-bed0-374e8fe3701f\",\"position\":0.0,\"type\":\"TABLE\",\"icon\":\"IconList\",\"visibility\":\"UNLISTED\",\"isCompact\":false,\"openRecordIn\":\"SIDE_PANEL\",\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"anyFieldFilterValue\":null,\"calendarLayout\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"isActive\":true,\"universalIdentifier\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"applicationId\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"applicationUniversalIdentifier\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"createdByUserWorkspaceId\":\"d7ca18dc-71df-4665-9654-55c7b137c2c3\",\"overrides\":null,\"createdAt\":\"2026-12-02T17:03:28.106Z\",\"updatedAt\":\"2026-12-02T17:03:28.106Z\",\"viewGroups\":[]}},\"updatedCollectionHash\":\"c2da849f-b231-4c08-8d97-e90cabcfa805\"}],\"queueJobEvents\":[]}}}",
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-meta-event-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[{\"metadataName\":\"view\",\"type\":\"updated\",\"recordId\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"properties\":{\"updatedFields\":[\"icon\",\"name\"],\"diff\":{\"icon\":{\"before\":\"IconList\",\"after\":\"IconTable\"},\"name\":{\"before\":\"Shape view\",\"after\":\"Renamed view\"}},\"before\":{\"__typename\":\"View\",\"id\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"name\":\"Shape view\",\"key\":null,\"objectMetadataId\":\"321de966-04f8-46cf-bed0-374e8fe3701f\",\"position\":0.0,\"type\":\"TABLE\",\"icon\":\"IconList\",\"visibility\":\"UNLISTED\",\"isCompact\":false,\"openRecordIn\":\"SIDE_PANEL\",\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"anyFieldFilterValue\":null,\"calendarLayout\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"isActive\":true,\"universalIdentifier\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"applicationId\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"applicationUniversalIdentifier\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"createdByUserWorkspaceId\":\"d7ca18dc-71df-4665-9654-55c7b137c2c3\",\"overrides\":null,\"createdAt\":\"2026-12-02T17:03:28.106Z\",\"updatedAt\":\"2026-12-02T17:03:28.106Z\",\"viewGroups\":[]},\"after\":{\"__typename\":\"View\",\"id\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"name\":\"Renamed view\",\"key\":null,\"objectMetadataId\":\"321de966-04f8-46cf-bed0-374e8fe3701f\",\"position\":0.0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"UNLISTED\",\"isCompact\":false,\"openRecordIn\":\"SIDE_PANEL\",\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"anyFieldFilterValue\":null,\"calendarLayout\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"isActive\":true,\"universalIdentifier\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"applicationId\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"applicationUniversalIdentifier\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"createdByUserWorkspaceId\":\"d7ca18dc-71df-4665-9654-55c7b137c2c3\",\"overrides\":null,\"createdAt\":\"2026-12-02T17:03:28.106Z\",\"updatedAt\":\"2026-12-02T17:03:30.132Z\",\"viewGroups\":[]}},\"updatedCollectionHash\":\"07362ad8-32db-43a9-a6b3-f60545026392\"}],\"queueJobEvents\":[]}}}",
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-meta-event-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[{\"metadataName\":\"view\",\"type\":\"updated\",\"recordId\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"properties\":{\"updatedFields\":[],\"diff\":{},\"before\":{\"__typename\":\"View\",\"id\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"name\":\"Renamed view\",\"key\":null,\"objectMetadataId\":\"321de966-04f8-46cf-bed0-374e8fe3701f\",\"position\":0.0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"UNLISTED\",\"isCompact\":false,\"openRecordIn\":\"SIDE_PANEL\",\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"anyFieldFilterValue\":null,\"calendarLayout\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"isActive\":true,\"universalIdentifier\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"applicationId\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"applicationUniversalIdentifier\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"createdByUserWorkspaceId\":\"d7ca18dc-71df-4665-9654-55c7b137c2c3\",\"overrides\":null,\"createdAt\":\"2026-12-02T17:03:28.106Z\",\"updatedAt\":\"2026-12-02T17:03:30.132Z\",\"viewGroups\":[]},\"after\":{\"__typename\":\"View\",\"id\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"name\":\"Renamed view\",\"key\":null,\"objectMetadataId\":\"321de966-04f8-46cf-bed0-374e8fe3701f\",\"position\":0.0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"UNLISTED\",\"isCompact\":false,\"openRecordIn\":\"SIDE_PANEL\",\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"anyFieldFilterValue\":null,\"calendarLayout\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"isActive\":true,\"universalIdentifier\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"applicationId\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"applicationUniversalIdentifier\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"createdByUserWorkspaceId\":\"d7ca18dc-71df-4665-9654-55c7b137c2c3\",\"overrides\":null,\"createdAt\":\"2026-12-02T17:03:28.106Z\",\"updatedAt\":\"2026-12-02T17:03:32.177Z\",\"viewGroups\":[]}},\"updatedCollectionHash\":\"8321835c-1630-46cf-a12b-9eb676b17335\"}],\"queueJobEvents\":[]}}}",
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-meta-event-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[{\"metadataName\":\"view\",\"type\":\"deleted\",\"recordId\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"properties\":{\"before\":{\"__typename\":\"View\",\"id\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"name\":\"Renamed view\",\"key\":null,\"objectMetadataId\":\"321de966-04f8-46cf-bed0-374e8fe3701f\",\"position\":0.0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"UNLISTED\",\"isCompact\":false,\"openRecordIn\":\"SIDE_PANEL\",\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"anyFieldFilterValue\":null,\"calendarLayout\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"isActive\":true,\"universalIdentifier\":\"d2c6a67c-50e5-4576-ac3f-9f4f169e28e8\",\"applicationId\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"applicationUniversalIdentifier\":\"6464d6e4-e2c4-4031-980c-0f836b974b0a\",\"createdByUserWorkspaceId\":\"d7ca18dc-71df-4665-9654-55c7b137c2c3\",\"overrides\":null,\"createdAt\":\"2026-12-02T17:03:28.106Z\",\"updatedAt\":\"2026-12-02T17:03:32.177Z\"}},\"updatedCollectionHash\":\"1bfcb9ee-b047-4f35-8dbc-55e7c0ceb6b8\"}],\"queueJobEvents\":[]}}}",
+  "event: next"
+ ]
+}

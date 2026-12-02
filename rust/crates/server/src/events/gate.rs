@@ -40,6 +40,8 @@ pub fn compute_metadata_event_name(metadata_name: &str, event_type: MetadataEven
     format!("metadata.{metadata_name}.{}", event_type.as_str())
 }
 
+const METADATA_BOOKKEEPING_KEYS: &[&str] = &["__typename", "createdAt", "updatedAt", "deletedAt"];
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct MetadataBroadcastEvent {
     pub event_type: MetadataEventType,
@@ -58,6 +60,67 @@ impl MetadataBroadcastEvent {
             record_id: record_id.into(),
             properties,
         }
+    }
+}
+
+pub fn metadata_update_diff(before: &Value, after: &Value) -> (Vec<Value>, Value) {
+    let mut keys = before
+        .as_object()
+        .map(|object| object.keys().cloned().collect::<Vec<_>>())
+        .unwrap_or_default();
+    if let Some(after) = after.as_object() {
+        keys.extend(after.keys().cloned());
+    }
+    keys.sort();
+    keys.dedup();
+
+    let mut updated_fields = Vec::new();
+    let mut diff = Map::new();
+
+    for key in keys {
+        if METADATA_BOOKKEEPING_KEYS.contains(&key.as_str()) {
+            continue;
+        }
+        let old = before.get(&key).unwrap_or(&Value::Null);
+        let new = after.get(&key).unwrap_or(&Value::Null);
+        if old == new {
+            continue;
+        }
+        updated_fields.push(Value::String(key.clone()));
+        diff.insert(key, json!({ "before": old, "after": new }));
+    }
+
+    (updated_fields, Value::Object(diff))
+}
+
+pub fn with_metadata_update_diff(event: &MetadataBroadcastEvent) -> MetadataBroadcastEvent {
+    let Some(properties) = event.properties.as_object() else {
+        return event.clone();
+    };
+    if event.event_type != MetadataEventType::Updated || properties.contains_key("diff") {
+        return event.clone();
+    }
+    let Some(before) = properties.get("before").filter(|record| !record.is_null()) else {
+        return event.clone();
+    };
+    let Some(after) = properties.get("after").filter(|record| !record.is_null()) else {
+        return event.clone();
+    };
+
+    let (updated_fields, diff) = metadata_update_diff(before, after);
+    let mut enriched = Map::new();
+    enriched.insert(String::from("updatedFields"), Value::Array(updated_fields));
+    enriched.insert(String::from("diff"), diff);
+    for (key, value) in properties {
+        if key != "updatedFields" && key != "diff" {
+            enriched.insert(key.clone(), value.clone());
+        }
+    }
+
+    MetadataBroadcastEvent {
+        event_type: event.event_type,
+        record_id: event.record_id.clone(),
+        properties: Value::Object(enriched),
     }
 }
 
@@ -999,5 +1062,152 @@ mod tests {
             Some(MetadataEventType::Deleted)
         );
         assert_eq!(MetadataEventType::parse("restored"), None);
+    }
+
+    #[test]
+    fn the_metadata_update_diff_lists_every_changed_property_once() {
+        let before = json!({
+            "id": "role-1",
+            "label": "Admin",
+            "description": "Full access",
+            "canAccessAllAgentChatChannels": false,
+            "isRestricted": false,
+        });
+        let after = json!({
+            "id": "role-1",
+            "label": "Owner",
+            "canAccessAllAgentChatChannels": true,
+            "isRestricted": false,
+            "defaultRoleId": "role-2",
+        });
+
+        let (updated_fields, diff) = metadata_update_diff(&before, &after);
+
+        assert_eq!(
+            updated_fields,
+            vec![
+                Value::String(String::from("canAccessAllAgentChatChannels")),
+                Value::String(String::from("defaultRoleId")),
+                Value::String(String::from("description")),
+                Value::String(String::from("label")),
+            ]
+        );
+        assert_eq!(
+            diff,
+            json!({
+                "canAccessAllAgentChatChannels": { "before": false, "after": true },
+                "defaultRoleId": { "before": null, "after": "role-2" },
+                "description": { "before": "Full access", "after": null },
+                "label": { "before": "Admin", "after": "Owner" },
+            })
+        );
+        assert!(diff.get("id").is_none());
+        assert!(diff.get("isRestricted").is_none());
+    }
+
+    #[test]
+    fn an_unchanged_metadata_update_diffs_to_empty_lists() {
+        let role =
+            json!({ "id": "role-1", "label": "Admin", "canAccessAllAgentChatChannels": true });
+
+        let (updated_fields, diff) = metadata_update_diff(&role, &role);
+
+        assert!(updated_fields.is_empty());
+        assert_eq!(diff, json!({}));
+    }
+
+    #[test]
+    fn the_metadata_diff_skips_the_columns_the_server_writes_itself() {
+        let before = json!({
+            "id": "view-1",
+            "name": "Shape view",
+            "__typename": "View",
+            "createdAt": "2026-12-01T00:00:00.000Z",
+            "updatedAt": "2026-12-01T00:00:00.000Z",
+            "deletedAt": null,
+        });
+        let after = json!({
+            "id": "view-1",
+            "name": "Renamed view",
+            "__typename": "View",
+            "createdAt": "2026-12-01T00:00:00.000Z",
+            "updatedAt": "2026-12-02T00:00:00.000Z",
+            "deletedAt": null,
+        });
+
+        let (updated_fields, diff) = metadata_update_diff(&before, &after);
+
+        assert_eq!(updated_fields, vec![Value::String(String::from("name"))]);
+        assert_eq!(
+            diff,
+            json!({ "name": { "before": "Shape view", "after": "Renamed view" } })
+        );
+    }
+
+    #[test]
+    fn update_events_gain_the_upstream_property_keys_and_order() {
+        let event = MetadataBroadcastEvent::new(
+            MetadataEventType::Updated,
+            "role-1",
+            json!({
+                "before": { "label": "Admin", "canAccessAllAgentChatChannels": false },
+                "after": { "label": "Admin", "canAccessAllAgentChatChannels": true },
+            }),
+        );
+
+        let enriched = with_metadata_update_diff(&event);
+        let serialized =
+            serde_json::to_string(&enriched.properties).expect("serializable properties");
+
+        assert_eq!(
+            enriched.properties,
+            json!({
+                "updatedFields": ["canAccessAllAgentChatChannels"],
+                "diff": { "canAccessAllAgentChatChannels": { "before": false, "after": true } },
+                "before": { "label": "Admin", "canAccessAllAgentChatChannels": false },
+                "after": { "label": "Admin", "canAccessAllAgentChatChannels": true },
+            })
+        );
+        assert!(serialized.starts_with("{\"updatedFields\""));
+        assert!(serialized.contains("\"diff\":"));
+        assert!(serialized.find("\"updatedFields\"") < serialized.find("\"diff\""));
+        assert!(serialized.find("\"diff\"") < serialized.find("\"before\""));
+        assert!(serialized.find("\"before\"") < serialized.find("\"after\""));
+        assert_eq!(event.record_id, enriched.record_id);
+        assert_eq!(event.event_type, enriched.event_type);
+    }
+
+    #[test]
+    fn events_that_already_carry_a_diff_or_are_not_updates_are_left_alone() {
+        let authored = MetadataBroadcastEvent::new(
+            MetadataEventType::Updated,
+            "view-1",
+            json!({
+                "updatedFields": ["name"],
+                "diff": { "name": { "before": "a", "after": "b" } },
+                "before": { "name": "a", "visibility": "WORKSPACE" },
+                "after": { "name": "b", "visibility": "UNLISTED" },
+            }),
+        );
+        let created = MetadataBroadcastEvent::new(
+            MetadataEventType::Created,
+            "view-1",
+            json!({ "after": { "name": "b" } }),
+        );
+        let deleted = MetadataBroadcastEvent::new(
+            MetadataEventType::Deleted,
+            "view-1",
+            json!({ "before": { "name": "a" } }),
+        );
+        let after_only = MetadataBroadcastEvent::new(
+            MetadataEventType::Updated,
+            "object-1",
+            json!({ "after": { "nameSingular": "note" } }),
+        );
+
+        assert_eq!(with_metadata_update_diff(&authored), authored);
+        assert_eq!(with_metadata_update_diff(&created), created);
+        assert_eq!(with_metadata_update_diff(&deleted), deleted);
+        assert_eq!(with_metadata_update_diff(&after_only), after_only);
     }
 }

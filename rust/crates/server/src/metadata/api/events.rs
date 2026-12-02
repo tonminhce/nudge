@@ -6,7 +6,8 @@ use uuid::Uuid;
 use crate::events::acl::load_permission_flag_acl;
 use crate::events::constants::is_view_child_metadata_name;
 use crate::events::gate::{
-    resolve_broadcast_events, MetadataBroadcastContext, MetadataBroadcastEvent, MetadataEventType,
+    resolve_broadcast_events, with_metadata_update_diff, MetadataBroadcastContext,
+    MetadataBroadcastEvent, MetadataEventType,
 };
 use crate::events::registry::MetadataEventBatch;
 use crate::metadata::names::capitalize;
@@ -257,15 +258,23 @@ fn metadata_event_batch<'a>(
     parent_views: Option<&'a HashMap<String, Value>>,
     updated_collection_hash: Option<&'a str>,
 ) -> MetadataEventBatch<'a> {
-    MetadataEventBatch::new(workspace_id, metadata_name, events)
-        .with_context(MetadataBroadcastContext::workspace_wide().with_parent_views(parent_views))
-        .with_updated_collection_hash(updated_collection_hash)
+    MetadataEventBatch::new(
+        workspace_id,
+        metadata_name,
+        events
+            .into_iter()
+            .map(|event| with_metadata_update_diff(&event))
+            .collect::<Vec<_>>(),
+    )
+    .with_context(MetadataBroadcastContext::workspace_wide().with_parent_views(parent_views))
+    .with_updated_collection_hash(updated_collection_hash)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::events::payload::metadata_event_json;
+    use crate::events::role_access::channel_grants_rewrite_is_needed;
 
     fn assert_uuid_v4(token: &str) {
         assert_eq!(
@@ -430,6 +439,94 @@ mod tests {
         assert_eq!(
             metadata_collection_hash_key(workspace_id, "agent").as_deref(),
             Some(format!("flatAgentMaps:{workspace_id}:hash").as_str())
+        );
+    }
+
+    #[test]
+    fn a_role_update_publishes_the_upstream_diff_for_the_sse_and_webhook_copies() {
+        let before = json!({
+            "id": "role-1",
+            "label": "Admin",
+            "canAccessAllAgentChatChannels": false,
+        });
+        let after = json!({
+            "id": "role-1",
+            "label": "Admin",
+            "canAccessAllAgentChatChannels": true,
+        });
+        let hash = Uuid::new_v4().to_string();
+        let batch = metadata_event_batch(
+            Uuid::new_v4(),
+            "role",
+            vec![MetadataBroadcastEvent::new(
+                MetadataEventType::Updated,
+                "role-1",
+                json!({ "before": before, "after": after }),
+            )],
+            None,
+            Some(&hash),
+        );
+        let resolved = resolve_broadcast_events(
+            batch.metadata_name,
+            &batch.events,
+            &batch.context,
+            batch.updated_collection_hash,
+        );
+        let frame = metadata_event_json(&resolved[0]);
+        let webhook_body = json!({
+            "metadataName": batch.metadata_name,
+            "type": batch.events[0].event_type.as_str(),
+            "recordId": batch.events[0].record_id,
+            "properties": batch.events[0].properties,
+        });
+
+        assert_eq!(
+            frame["properties"]["updatedFields"],
+            json!(["canAccessAllAgentChatChannels"])
+        );
+        assert_eq!(
+            frame["properties"]["diff"]["canAccessAllAgentChatChannels"],
+            json!({ "before": false, "after": true })
+        );
+        assert_eq!(frame["type"], "updated");
+        assert_eq!(
+            webhook_body["properties"]["diff"]["canAccessAllAgentChatChannels"]["after"],
+            json!(true)
+        );
+        assert!(channel_grants_rewrite_is_needed(&batch.events));
+    }
+
+    #[test]
+    fn a_gated_workflow_update_broadcast_keeps_the_picker_keys_without_the_diff() {
+        let hash = Uuid::new_v4().to_string();
+        let batch = metadata_event_batch(
+            Uuid::new_v4(),
+            "workflow",
+            vec![MetadataBroadcastEvent::new(
+                MetadataEventType::Updated,
+                "workflow-1",
+                json!({
+                    "before": { "id": "workflow-1", "name": "first", "status": "ACTIVE" },
+                    "after": { "id": "workflow-1", "name": "second", "status": "ACTIVE" },
+                }),
+            )],
+            None,
+            Some(&hash),
+        );
+        let resolved = resolve_broadcast_events(
+            batch.metadata_name,
+            &batch.events,
+            &batch.context,
+            batch.updated_collection_hash,
+        );
+
+        assert_eq!(
+            resolved[0].properties,
+            json!({
+                "updatedFields": ["name"],
+                "before": { "id": "workflow-1" },
+                "after": { "id": "workflow-1" },
+            })
         );
     }
 }
