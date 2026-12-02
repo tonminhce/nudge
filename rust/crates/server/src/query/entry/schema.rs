@@ -17,8 +17,11 @@ pub enum ResolverMethod {
     UpdateOne,
     UpdateMany,
     DeleteOne,
+    DeleteMany,
     DestroyOne,
+    DestroyMany,
     RestoreOne,
+    RestoreMany,
     GroupBy,
     MergeMany,
 }
@@ -41,8 +44,11 @@ impl ResolverMethod {
             Self::UpdateOne => "updateOne",
             Self::UpdateMany => "updateMany",
             Self::DeleteOne => "deleteOne",
+            Self::DeleteMany => "deleteMany",
             Self::DestroyOne => "destroyOne",
+            Self::DestroyMany => "destroyMany",
             Self::RestoreOne => "restoreOne",
+            Self::RestoreMany => "restoreMany",
             Self::GroupBy => "groupBy",
             Self::MergeMany => "mergeMany",
         }
@@ -112,12 +118,28 @@ impl WorkspaceSchema {
                     format!("delete{}", pascal_case(&object.name_singular)),
                 ),
                 (
+                    ResolverMethod::DeleteMany,
+                    format!("delete{}", pascal_case(&object.name_plural)),
+                ),
+                (
                     ResolverMethod::DestroyOne,
                     format!("destroy{}", pascal_case(&object.name_singular)),
                 ),
                 (
+                    ResolverMethod::DestroyMany,
+                    format!("destroy{}", pascal_case(&object.name_plural)),
+                ),
+                (
                     ResolverMethod::RestoreOne,
                     format!("restore{}", pascal_case(&object.name_singular)),
+                ),
+                (
+                    ResolverMethod::RestoreMany,
+                    format!("restore{}", pascal_case(&object.name_plural)),
+                ),
+                (
+                    ResolverMethod::UpdateMany,
+                    format!("update{}", pascal_case(&object.name_plural)),
                 ),
                 (
                     ResolverMethod::GroupBy,
@@ -213,10 +235,14 @@ impl WorkspaceSchema {
                     format!("create{}", pascal_case(&object.name_singular)),
                     format!("create{}", pascal_case(&object.name_plural)),
                     format!("update{}", pascal_case(&object.name_singular)),
+                    format!("update{}", pascal_case(&object.name_plural)),
                     format!("updateMany{}", pascal_case(&object.name_plural)),
                     format!("delete{}", pascal_case(&object.name_singular)),
+                    format!("delete{}", pascal_case(&object.name_plural)),
                     format!("destroy{}", pascal_case(&object.name_singular)),
+                    format!("destroy{}", pascal_case(&object.name_plural)),
                     format!("restore{}", pascal_case(&object.name_singular)),
+                    format!("restore{}", pascal_case(&object.name_plural)),
                     format!("merge{}", pascal_case(&object.name_plural)),
                 ]
             })
@@ -239,6 +265,20 @@ impl WorkspaceSchema {
         sdl.push_str("enum OrderByDirection {\n  AscNullsFirst\n  AscNullsLast\n  DescNullsFirst\n  DescNullsLast\n}\n\n");
         sdl.push_str("input GroupByDateGranularityInput {\n  granularity: DateGranularityEnum\n  weekStartDay: FirstDayOfTheWeek\n  timeZone: String\n}\n\n");
         sdl.push_str("input OrderByDateGranularityInput {\n  orderBy: OrderByDirection\n  granularity: DateGranularityEnum\n}\n\n");
+        sdl.push_str("scalar Date\nscalar BigFloat\nscalar TSVector\nscalar Position\n\n");
+        sdl.push_str("enum RecordShareAccessLevel {\n  NONE\n  READ\n  READ_WRITE\n  FULL\n}\n\n");
+        sdl.push_str("input ShareWithInput {\n  accessLevel: RecordShareAccessLevel!\n  everyone: Boolean\n  roleId: UUID\n  workspaceMemberId: UUID\n}\n\n");
+        sdl.push_str("input FileItemInput {\n  fileId: UUID!\n  label: String!\n}\n\n");
+        sdl.push_str("input SecondaryLinkInput {\n  label: String\n  url: String\n}\n\n");
+        sdl.push_str("input AdditionalPhoneInput {\n  callingCode: String\n  countryCode: String\n  number: String\n}\n\n");
+        sdl.push_str("input ActorContextInput {\n  provider: String\n}\n\n");
+        let actor_source_options =
+            crate::workspace_migrations::column_defs::composite_types::FIELD_ACTOR_SOURCE_OPTIONS;
+        sdl.push_str("enum ActorSourceEnum {\n");
+        for option in actor_source_options {
+            sdl.push_str(&format!("  {option}\n"));
+        }
+        sdl.push_str("}\n\n");
         for field_type in group_by_composite_types(self) {
             let type_name = composite_type_name(field_type);
             let group_by_fields = composite_group_by_input_fields(field_type);
@@ -253,8 +293,17 @@ impl WorkspaceSchema {
                 sdl.push_str(&format!("  {name}: {field_type}\n"));
             }
             sdl.push_str("}\n\n");
+            for kind in [RecordInputKind::Create, RecordInputKind::Update] {
+                let input_name = format!("{type_name}{}Input", kind.suffix());
+                sdl.push_str(&format!("input {input_name} {{\n"));
+                for (name, rendered) in composite_input_fields(field_type, kind) {
+                    sdl.push_str(&format!("  {name}: {rendered}\n"));
+                }
+                sdl.push_str("}\n\n");
+            }
         }
 
+        let relation_targets = relation_target_names(self);
         for object in &self.objects {
             let type_name = pascal_case(&object.name_singular);
             let connection_name = format!("{type_name}Connection");
@@ -363,6 +412,52 @@ impl WorkspaceSchema {
                 sdl.push_str(&format!("  {field_name}: {field_type}\n"));
             }
             sdl.push_str("}\n\n");
+            for field in self.fields(&object.name_singular) {
+                if field.field_type == FieldMetadataType::Select {
+                    sdl.push_str(&format!(
+                        "enum {} {{\n",
+                        record_enum_type_name(&object.name_singular, &field.name)
+                    ));
+                    for value in record_enum_options(field) {
+                        sdl.push_str(&format!("  {value}\n"));
+                    }
+                    sdl.push_str("}\n\n");
+                }
+                if field.is_unique && is_composite_input_type(field.field_type) {
+                    let where_input_name =
+                        record_composite_where_input_name(&object.name_singular, &field.name);
+                    sdl.push_str(&format!("input {where_input_name} {{\n"));
+                    for (name, rendered) in composite_where_input_fields(field.field_type) {
+                        sdl.push_str(&format!("  {name}: {rendered}\n"));
+                    }
+                    sdl.push_str("}\n\n");
+                }
+            }
+            for kind in [RecordInputKind::Create, RecordInputKind::Update] {
+                let input_name = format!("{type_name}{}Input", kind.suffix());
+                sdl.push_str(&format!("input {input_name} {{\n"));
+                for (name, rendered) in record_input_fields(self, &object.name_singular, kind) {
+                    sdl.push_str(&format!("  {name}: {rendered}\n"));
+                }
+                sdl.push_str("}\n\n");
+            }
+            if relation_targets.contains(&type_name) {
+                sdl.push_str(&format!("input {type_name}RelationInput {{\n"));
+                for (name, rendered) in record_relation_input_fields(&object.name_singular) {
+                    sdl.push_str(&format!("  {name}: {rendered}\n"));
+                }
+                sdl.push_str("}\n\n");
+                sdl.push_str(&format!("input {type_name}ConnectInput {{\n"));
+                for (name, rendered) in record_connect_input_fields(&object.name_singular) {
+                    sdl.push_str(&format!("  {name}: {rendered}\n"));
+                }
+                sdl.push_str("}\n\n");
+                sdl.push_str(&format!("input {type_name}WhereUniqueInput {{\n"));
+                for (name, rendered) in record_where_unique_fields(self, &object.name_singular) {
+                    sdl.push_str(&format!("  {name}: {rendered}\n"));
+                }
+                sdl.push_str("}\n\n");
+            }
             sdl.push_str(&format!("type {group_by_connection_name} {{\n"));
             sdl.push_str("  totalCount: Int\n");
             for (aggregate_name, aggregate_type) in
@@ -391,18 +486,20 @@ impl WorkspaceSchema {
             let plural_camel = camel_case(&object.name_plural);
             let singular_camel = camel_case(&object.name_singular);
 
+            let filter_input = format!("{type_name}FilterInput");
+            let order_input = format!("{type_name}OrderByInput");
             sdl.push_str(&format!(
-                "  {plural_camel}(first: Int, last: Int, offset: Int, before: String, after: String, filter: JSON, orderBy: [JSON!]): {connection_name}!\n"
+                "  {plural_camel}(first: Int, last: Int, offset: Int, before: String, after: String, filter: {filter_input}, orderBy: [{order_input}]): {connection_name}!\n"
             ));
             sdl.push_str(&format!(
-                "  {singular_camel}(filter: JSON!): {type_name}!\n"
+                "  {singular_camel}(filter: {filter_input}!): {type_name}!\n"
             ));
             let group_by_input_name = format!("{type_name}GroupByInput");
             let group_by_connection_name = format!("{type_name}GroupByConnection");
             let group_order_type = format!("{type_name}OrderByWithGroupByInput");
-            let record_order_type = format!("{type_name}OrderByInput");
+            let record_order_type = order_input;
             sdl.push_str(&format!(
-                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: {type_name}FilterInput, orderBy: [{group_order_type}!], orderByForRecords: [{record_order_type}!], viewId: UUID, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
+                "  {plural_camel}GroupBy(groupBy: [{group_by_input_name}!]!, filter: {type_name}FilterInput, orderBy: [{group_order_type}], orderByForRecords: [{record_order_type}], viewId: UUID, limit: Int, offsetForRecords: Int): [{group_by_connection_name}!]!\n"
             ));
             if object.duplicate_criteria.is_some() {
                 sdl.push_str(&format!(
@@ -421,17 +518,33 @@ impl WorkspaceSchema {
             let singular = pascal_case(&object.name_singular);
             let plural = pascal_case(&object.name_plural);
 
-            for prefix in ["create", "update", "delete", "destroy", "restore"] {
+            let filter_input = format!("{type_name}FilterInput");
+            let create_input = format!("{type_name}CreateInput");
+            let update_input = format!("{type_name}UpdateInput");
+
+            sdl.push_str(&format!(
+                "  create{singular}(data: {create_input}!, shareWith: [ShareWithInput!], upsert: Boolean): {type_name}!\n"
+            ));
+            sdl.push_str(&format!(
+                "  update{singular}(id: UUID!, data: {update_input}!): {type_name}!\n"
+            ));
+            for prefix in ["delete", "destroy", "restore"] {
                 let name = format!("{prefix}{singular}");
 
+                sdl.push_str(&format!("  {name}(id: UUID!): {type_name}!\n"));
+                let bulk_name = format!("{prefix}{plural}");
+
                 sdl.push_str(&format!(
-                    "  {name}(data: JSON, upsert: Boolean, id: ID): {type_name}!\n"
+                    "  {bulk_name}(filter: {filter_input}!): [{type_name}!]\n"
                 ));
             }
 
             let name = format!("create{plural}");
             sdl.push_str(&format!(
-                "  {name}(data: [JSON!]!, upsert: Boolean): [{type_name}!]!\n"
+                "  {name}(data: [{create_input}!]!, shareWith: [ShareWithInput!], upsert: Boolean): [{type_name}!]!\n"
+            ));
+            sdl.push_str(&format!(
+                "  update{plural}(data: {update_input}!, filter: {filter_input}!): [{type_name}!]\n"
             ));
             sdl.push_str(&format!(
                 "  updateMany{plural}(filter: JSON!, data: JSON!): [{type_name}!]!\n"
@@ -669,6 +782,334 @@ pub fn composite_type_name(field_type: FieldMetadataType) -> String {
     pascal_case(&field_type.as_str().to_ascii_lowercase())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordInputKind {
+    Create,
+    Update,
+}
+
+impl RecordInputKind {
+    pub fn suffix(self) -> &'static str {
+        match self {
+            RecordInputKind::Create => "Create",
+            RecordInputKind::Update => "Update",
+        }
+    }
+}
+
+fn input_scalar(field_type: FieldMetadataType) -> Option<&'static str> {
+    use crate::metadata::flat::FieldMetadataType::*;
+
+    match field_type {
+        Uuid => Some("UUID"),
+        Text => Some("String"),
+        DateTime => Some("DateTime"),
+        Date => Some("Date"),
+        Boolean => Some("Boolean"),
+        Numeric => Some("BigFloat"),
+        RawJson => Some("JSON"),
+        Array | MultiSelect => Some("[String]"),
+        TsVector => Some("TSVector"),
+        Rating => Some("Float"),
+        Files => Some("[FileItemInput]"),
+        Position => Some("Position"),
+        _ => None,
+    }
+}
+
+fn number_input_scalar(field: &FlatFieldMetadata) -> &'static str {
+    let decimals = field
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("decimalPlaces"))
+        .and_then(serde_json::Value::as_i64);
+
+    if decimals == Some(0) {
+        "Int"
+    } else {
+        "Float"
+    }
+}
+
+pub fn composite_input_fields(
+    field_type: FieldMetadataType,
+    kind: RecordInputKind,
+) -> Vec<(String, String)> {
+    let measured: &[(&str, &str)] = match field_type {
+        FieldMetadataType::Links => &[
+            ("primaryLinkLabel", "String"),
+            ("primaryLinkUrl", "String"),
+            ("secondaryLinks", "[SecondaryLinkInput!]"),
+        ],
+        FieldMetadataType::Currency => &[("amountMicros", "BigFloat"), ("currencyCode", "String")],
+        FieldMetadataType::FullName => &[("firstName", "String"), ("lastName", "String")],
+        FieldMetadataType::Address => &[
+            ("addressCity", "String"),
+            ("addressCountry", "String"),
+            ("addressLat", "BigFloat"),
+            ("addressLng", "BigFloat"),
+            ("addressPostcode", "String"),
+            ("addressState", "String"),
+            ("addressStreet1", "String"),
+            ("addressStreet2", "String"),
+        ],
+        FieldMetadataType::Actor => &[
+            ("context", "ActorContextInput"),
+            ("source", "ActorSourceEnum"),
+        ],
+        FieldMetadataType::Emails => &[
+            ("additionalEmails", "[String!]"),
+            ("primaryEmail", "String"),
+        ],
+        FieldMetadataType::Phones => &[
+            ("additionalPhones", "[AdditionalPhoneInput!]"),
+            ("primaryPhoneCallingCode", "String"),
+            ("primaryPhoneCountryCode", "String"),
+            ("primaryPhoneNumber", "String"),
+        ],
+        FieldMetadataType::RichText => &[
+            ("blocknote", "String"),
+            ("markdown", "String"),
+            ("tiptap", "String"),
+        ],
+        _ => &[],
+    };
+
+    let mut fields = measured
+        .iter()
+        .map(|(name, rendered)| {
+            let required = matches!(kind, RecordInputKind::Create)
+                && field_type == FieldMetadataType::Actor
+                && *name == "source";
+            (
+                String::from(*name),
+                if required {
+                    format!("{rendered}!")
+                } else {
+                    String::from(*rendered)
+                },
+            )
+        })
+        .collect::<Vec<_>>();
+    fields.sort_by(|left, right| left.0.cmp(&right.0));
+    fields
+}
+
+fn is_relation_like(field: &FlatFieldMetadata) -> bool {
+    match field.field_type {
+        FieldMetadataType::Relation => true,
+        FieldMetadataType::MorphRelation => field.relation_target_object_metadata_id.is_some(),
+        _ => false,
+    }
+}
+
+fn relation_input_direction(field: &FlatFieldMetadata) -> Option<&str> {
+    field
+        .settings
+        .as_ref()
+        .and_then(|settings| settings.get("relationType"))
+        .and_then(serde_json::Value::as_str)
+}
+
+fn relation_target_name(schema: &WorkspaceSchema, field: &FlatFieldMetadata) -> String {
+    field
+        .relation_target_object_metadata_id
+        .and_then(|target_id| schema.objects.iter().find(|object| object.id == target_id))
+        .map(|object| pascal_case(&object.name_singular))
+        .unwrap_or_else(|| String::from("JSON"))
+}
+
+pub fn record_enum_type_name(object_name: &str, field_name: &str) -> String {
+    format!(
+        "{}{}Enum",
+        pascal_case(object_name),
+        capitalize_first(field_name)
+    )
+}
+
+pub fn record_composite_where_input_name(object_name: &str, field_name: &str) -> String {
+    format!(
+        "{}{}WhereInput",
+        pascal_case(object_name),
+        capitalize_first(field_name)
+    )
+}
+
+pub fn is_composite_input_type(field_type: FieldMetadataType) -> bool {
+    crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
+        crate::workspace_migrations::runner::ddl_field_type(field_type),
+    )
+}
+
+pub fn record_input_fields(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+    kind: RecordInputKind,
+) -> Vec<(String, String)> {
+    let names = schema
+        .fields(object_name)
+        .iter()
+        .map(|field| field.name.clone())
+        .collect::<std::collections::HashSet<_>>();
+    let mut fields: Vec<(String, String)> = Vec::new();
+
+    for field in schema.fields(object_name) {
+        if field.name == "id" {
+            fields.push((String::from("id"), String::from("ID")));
+            continue;
+        }
+
+        match field.field_type {
+            _ if is_relation_like(field) => {
+                if relation_input_direction(field) == Some("ONE_TO_MANY") {
+                    continue;
+                }
+                let target = relation_target_name(schema, field);
+                fields.push((field.name.clone(), format!("{target}RelationInput")));
+                let foreign_key = format!("{}Id", field.name);
+                if !names.contains(&foreign_key) {
+                    fields.push((foreign_key, String::from("ID")));
+                }
+            }
+            FieldMetadataType::MorphRelation => continue,
+            FieldMetadataType::Select => {
+                let base = record_enum_type_name(object_name, &field.name);
+                fields.push((field.name.clone(), qualify(&base, field, kind)));
+            }
+            FieldMetadataType::Number => {
+                let base = number_input_scalar(field);
+                fields.push((field.name.clone(), qualify(base, field, kind)));
+            }
+            field_type if is_composite_input_type(field_type) => {
+                let composite = composite_type_name(field_type);
+                let base = format!("{}{}Input", composite, kind.suffix());
+                fields.push((field.name.clone(), qualify(&base, field, kind)));
+            }
+            field_type => {
+                let base = input_scalar(field_type).unwrap_or("String");
+                fields.push((field.name.clone(), qualify(base, field, kind)));
+            }
+        }
+    }
+
+    fields.sort_by(|left, right| left.0.cmp(&right.0));
+    fields.dedup_by(|left, right| left.0 == right.0);
+    fields
+}
+
+fn qualify(base: &str, field: &FlatFieldMetadata, kind: RecordInputKind) -> String {
+    let required = matches!(kind, RecordInputKind::Create)
+        && !field.is_nullable
+        && field.default_value.is_none();
+    if required {
+        format!("{base}!")
+    } else {
+        String::from(base)
+    }
+}
+
+pub fn composite_where_input_fields(field_type: FieldMetadataType) -> Vec<(String, String)> {
+    crate::workspace_migrations::column_defs::composite_types::composite_properties(
+        crate::workspace_migrations::runner::ddl_field_type(field_type),
+    )
+    .iter()
+    .filter(|property| property.is_included_in_unique_constraint)
+    .map(|property| {
+        let property_type = FieldMetadataType::parse(property.field_type.as_str())
+            .unwrap_or(FieldMetadataType::Text);
+        let base = input_scalar(property_type).unwrap_or("String");
+        (String::from(property.name), String::from(base))
+    })
+    .collect()
+}
+
+pub fn record_where_unique_fields(
+    schema: &WorkspaceSchema,
+    object_name: &str,
+) -> Vec<(String, String)> {
+    let mut fields: Vec<(String, String)> = vec![(String::from("id"), String::from("ID"))];
+
+    for field in schema.fields(object_name) {
+        if !field.is_unique {
+            continue;
+        }
+        if is_relation_like(field) {
+            fields.push((field.name.clone(), String::from("ID")));
+            continue;
+        }
+        if field.field_type == FieldMetadataType::MorphRelation {
+            continue;
+        }
+        if is_composite_input_type(field.field_type) {
+            fields.push((
+                field.name.clone(),
+                record_composite_where_input_name(object_name, &field.name),
+            ));
+            continue;
+        }
+        let base = input_scalar(field.field_type).unwrap_or("String");
+        fields.push((field.name.clone(), String::from(base)));
+    }
+
+    fields.sort_by(|left, right| left.0.cmp(&right.0));
+    fields.dedup_by(|left, right| left.0 == right.0);
+    fields
+}
+
+pub fn relation_target_names(schema: &WorkspaceSchema) -> Vec<String> {
+    let mut targets = schema
+        .objects
+        .iter()
+        .flat_map(|object| schema.fields(&object.name_singular))
+        .filter(|field| is_relation_like(field))
+        .map(|field| relation_target_name(schema, field))
+        .filter(|target| target != "JSON")
+        .collect::<Vec<_>>();
+    targets.sort();
+    targets.dedup();
+    targets
+}
+
+pub fn record_relation_input_fields(object_name: &str) -> Vec<(String, String)> {
+    let type_name = pascal_case(object_name);
+
+    vec![
+        (String::from("connect"), format!("{type_name}ConnectInput")),
+        (String::from("create"), format!("{type_name}CreateInput")),
+        (String::from("disconnect"), String::from("Boolean")),
+    ]
+}
+
+pub fn record_connect_input_fields(object_name: &str) -> Vec<(String, String)> {
+    vec![(
+        String::from("where"),
+        format!("{}WhereUniqueInput", pascal_case(object_name)),
+    )]
+}
+
+pub fn record_enum_options(field: &FlatFieldMetadata) -> Vec<String> {
+    let mut options = field
+        .options
+        .as_ref()
+        .and_then(serde_json::Value::as_array)
+        .map(|entries| {
+            entries
+                .iter()
+                .filter_map(|entry| {
+                    let value = entry.get("value").and_then(serde_json::Value::as_str)?;
+                    let position = entry
+                        .get("position")
+                        .and_then(serde_json::Value::as_i64)
+                        .unwrap_or(i64::MAX);
+                    Some((position, String::from(value)))
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    options.sort_by_key(|(position, value)| (*position, value.clone()));
+    options.into_iter().map(|(_, value)| value).collect()
+}
+
 pub fn aggregate_sub_fields(field_type: FieldMetadataType) -> Option<&'static [&'static str]> {
     match field_type {
         FieldMetadataType::Currency => Some(&["amountMicros", "currencyCode"]),
@@ -860,9 +1301,13 @@ mod tests {
             ("createPeople", ResolverMethod::CreateMany),
             ("updatePerson", ResolverMethod::UpdateOne),
             ("updateManyPeople", ResolverMethod::UpdateMany),
+            ("updatePeople", ResolverMethod::UpdateMany),
             ("deletePerson", ResolverMethod::DeleteOne),
+            ("deletePeople", ResolverMethod::DeleteMany),
             ("destroyPerson", ResolverMethod::DestroyOne),
+            ("destroyPeople", ResolverMethod::DestroyMany),
             ("restorePerson", ResolverMethod::RestoreOne),
+            ("restorePeople", ResolverMethod::RestoreMany),
             ("peopleGroupBy", ResolverMethod::GroupBy),
             ("mergePeople", ResolverMethod::MergeMany),
         ] {
@@ -946,14 +1391,23 @@ mod tests {
         assert!(sdl.contains("input PersonGroupByInput {"));
         assert!(sdl.contains("type PersonGroupByConnection {"));
         assert!(sdl.contains("groupByDimensionValues: JSON!"));
-        assert!(sdl.contains("people(first: Int"));
-        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!, filter: PersonFilterInput, orderBy: [PersonOrderByWithGroupByInput!], orderByForRecords: [PersonOrderByInput!], viewId: UUID, limit: Int, offsetForRecords: Int): [PersonGroupByConnection!]!"));
+        assert!(sdl.contains("peopleGroupBy(groupBy: [PersonGroupByInput!]!, filter: PersonFilterInput, orderBy: [PersonOrderByWithGroupByInput], orderByForRecords: [PersonOrderByInput], viewId: UUID, limit: Int, offsetForRecords: Int): [PersonGroupByConnection!]!"));
+        assert!(sdl.contains("people(first: Int, last: Int, offset: Int, before: String, after: String, filter: PersonFilterInput, orderBy: [PersonOrderByInput]): PersonConnection!"));
         assert!(
             !sdl.contains("includeRecords"),
             "upstream publishes includeRecords only in the direct-execution argument allowlist"
         );
-        assert!(sdl.contains("person(filter: JSON!"));
+        assert!(sdl.contains("person(filter: PersonFilterInput!)"));
         assert!(sdl.contains("updateManyPeople(filter: JSON!, data: JSON!): [Person!]!"));
+        assert!(sdl.contains(
+            "updatePeople(data: PersonUpdateInput!, filter: PersonFilterInput!): [Person!]"
+        ));
+        assert!(sdl.contains("deletePeople(filter: PersonFilterInput!): [Person!]"));
+        assert!(sdl.contains("destroyPeople(filter: PersonFilterInput!): [Person!]"));
+        assert!(sdl.contains("restorePeople(filter: PersonFilterInput!): [Person!]"));
+        assert!(sdl.contains("deletePerson(id: UUID!): Person!"));
+        assert!(sdl.contains("destroyPerson(id: UUID!): Person!"));
+        assert!(sdl.contains("restorePerson(id: UUID!): Person!"));
         assert!(sdl.contains(
             "personDuplicates(ids: [UUID], data: [PersonCreateInput]): [PersonConnection!]"
         ));
@@ -971,10 +1425,21 @@ mod tests {
         assert!(sdl.contains("enum FilterIs"));
         assert!(sdl.contains("search(searchInput: String!, limit: Int!"));
         assert!(sdl.contains("filter: ObjectRecordFilterInput"));
-        assert!(sdl.contains("createPerson(data: JSON"));
+        assert!(sdl.contains("createPerson(data: PersonCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): Person!"));
+        assert!(sdl.contains("createPeople(data: [PersonCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [Person!]!"));
+        assert!(sdl.contains("updatePerson(id: UUID!, data: PersonUpdateInput!): Person!"));
         assert!(schema_with_person()
             .query_root_fields()
             .contains(&String::from("peopleGroupBy")));
+        let mutations = schema_with_person().mutation_root_fields();
+        for root in [
+            "deletePeople",
+            "destroyPeople",
+            "restorePeople",
+            "updatePeople",
+        ] {
+            assert!(mutations.iter().any(|field| field == root), "{root}");
+        }
     }
 
     #[test]
@@ -1190,5 +1655,769 @@ mod tests {
         );
         assert_eq!(aggregate_sub_fields(FieldMetadataType::Text), None);
         assert_eq!(aggregate_sub_fields(FieldMetadataType::Relation), None);
+    }
+
+    type FieldSpec = (
+        &'static str,
+        FieldMetadataType,
+        Option<serde_json::Value>,
+        bool,
+        bool,
+        Option<uuid::Uuid>,
+        Option<serde_json::Value>,
+    );
+
+    fn input_contract_schema() -> WorkspaceSchema {
+        let workspace_id = uuid::Uuid::from_u128(7);
+        let person_id = uuid::Uuid::from_u128(1);
+        let company_id = uuid::Uuid::from_u128(2);
+        let task_id = uuid::Uuid::from_u128(3);
+        let note_target_id = uuid::Uuid::from_u128(4);
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let status_options = json!([
+            {"value": "DONE", "position": 2},
+            {"value": "TODO", "position": 0},
+            {"value": "IN_PROGRESS", "position": 1},
+        ]);
+
+        let plan: Vec<(uuid::Uuid, &str, &str, Vec<FieldSpec>)> = vec![
+            (
+                person_id,
+                "person",
+                "people",
+                vec![
+                    (
+                        "id",
+                        FieldMetadataType::Uuid,
+                        None,
+                        false,
+                        true,
+                        None,
+                        Some(json!("uuid")),
+                    ),
+                    (
+                        "avatarUrl",
+                        FieldMetadataType::Text,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "avatarFile",
+                        FieldMetadataType::Files,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "jobTitle",
+                        FieldMetadataType::Text,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "name",
+                        FieldMetadataType::FullName,
+                        None,
+                        false,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "emails",
+                        FieldMetadataType::Emails,
+                        None,
+                        true,
+                        true,
+                        None,
+                        None,
+                    ),
+                    (
+                        "phones",
+                        FieldMetadataType::Phones,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "linkedinLink",
+                        FieldMetadataType::Links,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "position",
+                        FieldMetadataType::Position,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "searchVector",
+                        FieldMetadataType::TsVector,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "createdAt",
+                        FieldMetadataType::DateTime,
+                        None,
+                        false,
+                        false,
+                        None,
+                        Some(json!("now")),
+                    ),
+                    (
+                        "updatedAt",
+                        FieldMetadataType::DateTime,
+                        None,
+                        false,
+                        false,
+                        None,
+                        Some(json!("now")),
+                    ),
+                    (
+                        "deletedAt",
+                        FieldMetadataType::DateTime,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "createdBy",
+                        FieldMetadataType::Actor,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "updatedBy",
+                        FieldMetadataType::Actor,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "company",
+                        FieldMetadataType::Relation,
+                        Some(many_to_one()),
+                        true,
+                        false,
+                        Some(company_id),
+                        None,
+                    ),
+                ],
+            ),
+            (
+                company_id,
+                "company",
+                "companies",
+                vec![
+                    (
+                        "id",
+                        FieldMetadataType::Uuid,
+                        None,
+                        false,
+                        true,
+                        None,
+                        Some(json!("uuid")),
+                    ),
+                    (
+                        "name",
+                        FieldMetadataType::Text,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "domainName",
+                        FieldMetadataType::Links,
+                        None,
+                        true,
+                        true,
+                        None,
+                        None,
+                    ),
+                    (
+                        "address",
+                        FieldMetadataType::Address,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "annualRevenue",
+                        FieldMetadataType::Currency,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "headcount",
+                        FieldMetadataType::Number,
+                        Some(json!({"decimalPlaces": 0})),
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "size",
+                        FieldMetadataType::Number,
+                        Some(json!({"decimalPlaces": 2})),
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "position",
+                        FieldMetadataType::Position,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "searchVector",
+                        FieldMetadataType::TsVector,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "createdAt",
+                        FieldMetadataType::DateTime,
+                        None,
+                        false,
+                        false,
+                        None,
+                        Some(json!("now")),
+                    ),
+                    (
+                        "updatedAt",
+                        FieldMetadataType::DateTime,
+                        None,
+                        false,
+                        false,
+                        None,
+                        Some(json!("now")),
+                    ),
+                    (
+                        "deletedAt",
+                        FieldMetadataType::DateTime,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "createdBy",
+                        FieldMetadataType::Actor,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "updatedBy",
+                        FieldMetadataType::Actor,
+                        None,
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "people",
+                        FieldMetadataType::Relation,
+                        Some(json!({"relationType": "ONE_TO_MANY"})),
+                        true,
+                        false,
+                        Some(person_id),
+                        None,
+                    ),
+                ],
+            ),
+            (
+                task_id,
+                "task",
+                "tasks",
+                vec![
+                    (
+                        "id",
+                        FieldMetadataType::Uuid,
+                        None,
+                        false,
+                        true,
+                        None,
+                        Some(json!("uuid")),
+                    ),
+                    (
+                        "title",
+                        FieldMetadataType::Text,
+                        None,
+                        false,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "status",
+                        FieldMetadataType::Select,
+                        None,
+                        false,
+                        false,
+                        None,
+                        Some(json!("\"TODO\"")),
+                    ),
+                    (
+                        "sourceRecordId",
+                        FieldMetadataType::Uuid,
+                        None,
+                        false,
+                        false,
+                        None,
+                        None,
+                    ),
+                ],
+            ),
+            (
+                note_target_id,
+                "noteTarget",
+                "noteTargets",
+                vec![
+                    (
+                        "id",
+                        FieldMetadataType::Uuid,
+                        None,
+                        false,
+                        true,
+                        None,
+                        Some(json!("uuid")),
+                    ),
+                    (
+                        "target",
+                        FieldMetadataType::MorphRelation,
+                        Some(many_to_one()),
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "targetPerson",
+                        FieldMetadataType::MorphRelation,
+                        Some(many_to_one()),
+                        true,
+                        true,
+                        Some(person_id),
+                        None,
+                    ),
+                    (
+                        "targetCompany",
+                        FieldMetadataType::MorphRelation,
+                        Some(many_to_one()),
+                        true,
+                        true,
+                        Some(company_id),
+                        None,
+                    ),
+                    (
+                        "targetTask",
+                        FieldMetadataType::MorphRelation,
+                        Some(many_to_one()),
+                        true,
+                        false,
+                        Some(task_id),
+                        None,
+                    ),
+                ],
+            ),
+        ];
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for (object_id, name_singular, name_plural, specs) in &plan {
+            let mut field_ids = Vec::new();
+            for (name, field_type, settings, is_nullable, is_unique, target, default_value) in specs
+            {
+                let mut field = field_named(name, *field_type, false);
+                field.id = uuid::Uuid::new_v4();
+                field.object_metadata_id = *object_id;
+                field.workspace_id = workspace_id;
+                field.is_nullable = *is_nullable;
+                field.is_unique = *is_unique;
+                field.settings = settings.clone();
+                field.default_value = default_value.clone();
+                field.relation_target_object_metadata_id = *target;
+                if *name == "status" {
+                    field.options = Some(status_options.clone());
+                }
+                maps.field_metadata_maps.add(
+                    field.id.to_string(),
+                    field.clone(),
+                    field.id.to_string(),
+                    workspace_id.to_string(),
+                );
+                field_ids.push(field.id.to_string());
+            }
+            let object = FlatObjectMetadata {
+                id: *object_id,
+                workspace_id,
+                universal_identifier: format!("acs-{name_singular}"),
+                name_singular: String::from(*name_singular),
+                name_plural: String::from(*name_plural),
+                field_ids,
+                ..FlatObjectMetadata::default()
+            };
+            maps.object_metadata_maps.add(
+                object.id.to_string(),
+                object.clone(),
+                object.universal_identifier.clone(),
+                workspace_id.to_string(),
+            );
+        }
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn record_create_inputs_match_the_measured_reference_field_types() {
+        let schema = input_contract_schema();
+
+        assert_eq!(
+            record_input_fields(&schema, "person", RecordInputKind::Create),
+            vec![
+                (String::from("avatarFile"), String::from("[FileItemInput]")),
+                (String::from("avatarUrl"), String::from("String")),
+                (
+                    String::from("company"),
+                    String::from("CompanyRelationInput")
+                ),
+                (String::from("companyId"), String::from("ID")),
+                (String::from("createdAt"), String::from("DateTime")),
+                (String::from("createdBy"), String::from("ActorCreateInput")),
+                (String::from("deletedAt"), String::from("DateTime")),
+                (String::from("emails"), String::from("EmailsCreateInput")),
+                (String::from("id"), String::from("ID")),
+                (String::from("jobTitle"), String::from("String")),
+                (
+                    String::from("linkedinLink"),
+                    String::from("LinksCreateInput")
+                ),
+                (String::from("name"), String::from("FullNameCreateInput!")),
+                (String::from("phones"), String::from("PhonesCreateInput")),
+                (String::from("position"), String::from("Position")),
+                (String::from("searchVector"), String::from("TSVector")),
+                (String::from("updatedAt"), String::from("DateTime")),
+                (String::from("updatedBy"), String::from("ActorCreateInput")),
+            ]
+        );
+
+        assert_eq!(
+            record_input_fields(&schema, "company", RecordInputKind::Create),
+            vec![
+                (String::from("address"), String::from("AddressCreateInput")),
+                (
+                    String::from("annualRevenue"),
+                    String::from("CurrencyCreateInput")
+                ),
+                (String::from("createdAt"), String::from("DateTime")),
+                (String::from("createdBy"), String::from("ActorCreateInput")),
+                (String::from("deletedAt"), String::from("DateTime")),
+                (String::from("domainName"), String::from("LinksCreateInput")),
+                (String::from("headcount"), String::from("Int")),
+                (String::from("id"), String::from("ID")),
+                (String::from("name"), String::from("String")),
+                (String::from("position"), String::from("Position")),
+                (String::from("searchVector"), String::from("TSVector")),
+                (String::from("size"), String::from("Float")),
+                (String::from("updatedAt"), String::from("DateTime")),
+                (String::from("updatedBy"), String::from("ActorCreateInput")),
+            ]
+        );
+
+        assert_eq!(
+            record_input_fields(&schema, "task", RecordInputKind::Create),
+            vec![
+                (String::from("id"), String::from("ID")),
+                (String::from("sourceRecordId"), String::from("UUID!")),
+                (String::from("status"), String::from("TaskStatusEnum")),
+                (String::from("title"), String::from("String!")),
+            ]
+        );
+        assert_eq!(
+            record_input_fields(&schema, "task", RecordInputKind::Update),
+            vec![
+                (String::from("id"), String::from("ID")),
+                (String::from("sourceRecordId"), String::from("UUID")),
+                (String::from("status"), String::from("TaskStatusEnum")),
+                (String::from("title"), String::from("String")),
+            ]
+        );
+        assert_eq!(
+            record_enum_options(
+                schema
+                    .fields("task")
+                    .iter()
+                    .find(|field| field.name == "status")
+                    .expect("status field"),
+            ),
+            vec![
+                String::from("TODO"),
+                String::from("IN_PROGRESS"),
+                String::from("DONE"),
+            ]
+        );
+    }
+
+    #[test]
+    fn record_update_inputs_drop_the_create_nullability_and_retarget_composites() {
+        let schema = input_contract_schema();
+        let create = record_input_fields(&schema, "person", RecordInputKind::Create);
+        let update = record_input_fields(&schema, "person", RecordInputKind::Update);
+
+        assert_eq!(
+            update
+                .iter()
+                .map(|(name, _)| name.clone())
+                .collect::<Vec<_>>(),
+            create
+                .iter()
+                .map(|(name, _)| name.clone())
+                .collect::<Vec<_>>()
+        );
+        assert!(
+            update.iter().all(|(_, rendered)| !rendered.ends_with('!')),
+            "{update:?}"
+        );
+        assert!(update.contains(&(String::from("name"), String::from("FullNameUpdateInput"))));
+        assert!(update.contains(&(String::from("createdBy"), String::from("ActorUpdateInput"))));
+    }
+
+    #[test]
+    fn composite_and_relation_input_families_match_the_measured_reference_shapes() {
+        let schema = input_contract_schema();
+
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::Actor, RecordInputKind::Create),
+            vec![
+                (String::from("context"), String::from("ActorContextInput")),
+                (String::from("source"), String::from("ActorSourceEnum!")),
+            ]
+        );
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::Actor, RecordInputKind::Update),
+            vec![
+                (String::from("context"), String::from("ActorContextInput")),
+                (String::from("source"), String::from("ActorSourceEnum")),
+            ]
+        );
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::Emails, RecordInputKind::Create),
+            vec![
+                (String::from("additionalEmails"), String::from("[String!]")),
+                (String::from("primaryEmail"), String::from("String")),
+            ]
+        );
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::Links, RecordInputKind::Create),
+            vec![
+                (String::from("primaryLinkLabel"), String::from("String")),
+                (String::from("primaryLinkUrl"), String::from("String")),
+                (
+                    String::from("secondaryLinks"),
+                    String::from("[SecondaryLinkInput!]")
+                ),
+            ]
+        );
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::Currency, RecordInputKind::Create),
+            vec![
+                (String::from("amountMicros"), String::from("BigFloat")),
+                (String::from("currencyCode"), String::from("String")),
+            ]
+        );
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::Phones, RecordInputKind::Create),
+            vec![
+                (
+                    String::from("additionalPhones"),
+                    String::from("[AdditionalPhoneInput!]")
+                ),
+                (
+                    String::from("primaryPhoneCallingCode"),
+                    String::from("String")
+                ),
+                (
+                    String::from("primaryPhoneCountryCode"),
+                    String::from("String")
+                ),
+                (String::from("primaryPhoneNumber"), String::from("String")),
+            ]
+        );
+        assert_eq!(
+            composite_input_fields(FieldMetadataType::RichText, RecordInputKind::Create),
+            vec![
+                (String::from("blocknote"), String::from("String")),
+                (String::from("markdown"), String::from("String")),
+                (String::from("tiptap"), String::from("String")),
+            ]
+        );
+        assert_eq!(
+            composite_where_input_fields(FieldMetadataType::Emails),
+            vec![(String::from("primaryEmail"), String::from("String"))]
+        );
+        assert_eq!(
+            record_where_unique_fields(&schema, "person"),
+            vec![
+                (
+                    String::from("emails"),
+                    String::from("PersonEmailsWhereInput")
+                ),
+                (String::from("id"), String::from("ID")),
+            ]
+        );
+        assert_eq!(
+            record_where_unique_fields(&schema, "company"),
+            vec![
+                (
+                    String::from("domainName"),
+                    String::from("CompanyDomainNameWhereInput")
+                ),
+                (String::from("id"), String::from("ID")),
+            ]
+        );
+        assert_eq!(
+            record_relation_input_fields("person"),
+            vec![
+                (String::from("connect"), String::from("PersonConnectInput")),
+                (String::from("create"), String::from("PersonCreateInput")),
+                (String::from("disconnect"), String::from("Boolean")),
+            ]
+        );
+        assert_eq!(
+            record_connect_input_fields("person"),
+            vec![(
+                String::from("where"),
+                String::from("PersonWhereUniqueInput")
+            )]
+        );
+        assert_eq!(
+            record_input_fields(&schema, "noteTarget", RecordInputKind::Create),
+            vec![
+                (String::from("id"), String::from("ID")),
+                (
+                    String::from("targetCompany"),
+                    String::from("CompanyRelationInput")
+                ),
+                (String::from("targetCompanyId"), String::from("ID")),
+                (
+                    String::from("targetPerson"),
+                    String::from("PersonRelationInput")
+                ),
+                (String::from("targetPersonId"), String::from("ID")),
+                (String::from("targetTask"), String::from("TaskRelationInput")),
+                (String::from("targetTaskId"), String::from("ID")),
+            ]
+        );
+        assert_eq!(
+            record_where_unique_fields(&schema, "noteTarget"),
+            vec![
+                (String::from("id"), String::from("ID")),
+                (String::from("targetCompany"), String::from("ID")),
+                (String::from("targetPerson"), String::from("ID")),
+            ]
+        );
+        assert_eq!(
+            relation_target_names(&schema),
+            vec![
+                String::from("Company"),
+                String::from("Person"),
+                String::from("Task")
+            ]
+        );
+    }
+
+    #[test]
+    fn sdl_declares_the_measured_input_families() {
+        let sdl = input_contract_schema().sdl();
+
+        for declaration in [
+            "input ShareWithInput {\n  accessLevel: RecordShareAccessLevel!\n  everyone: Boolean\n  roleId: UUID\n  workspaceMemberId: UUID\n}",
+            "enum RecordShareAccessLevel {\n  NONE\n  READ\n  READ_WRITE\n  FULL\n}",
+            "input FileItemInput {\n  fileId: UUID!\n  label: String!\n}",
+            "input SecondaryLinkInput {\n  label: String\n  url: String\n}",
+            "input AdditionalPhoneInput {\n  callingCode: String\n  countryCode: String\n  number: String\n}",
+            "input ActorContextInput {\n  provider: String\n}",
+            "scalar BigFloat",
+            "scalar TSVector",
+            "scalar Position",
+            "input ActorCreateInput {\n  context: ActorContextInput\n  source: ActorSourceEnum!\n}",
+            "input ActorUpdateInput {\n  context: ActorContextInput\n  source: ActorSourceEnum\n}",
+            "input PersonCreateInput {\n  avatarFile: [FileItemInput]",
+            "  company: CompanyRelationInput\n  companyId: ID\n",
+            "  name: FullNameCreateInput!\n",
+            "input PersonUpdateInput {\n  avatarFile: [FileItemInput]",
+            "  name: FullNameUpdateInput\n",
+            "input PersonRelationInput {\n  connect: PersonConnectInput\n  create: PersonCreateInput\n  disconnect: Boolean\n}",
+            "input PersonConnectInput {\n  where: PersonWhereUniqueInput\n}",
+            "input PersonWhereUniqueInput {\n  emails: PersonEmailsWhereInput\n  id: ID\n}",
+            "input PersonEmailsWhereInput {\n  primaryEmail: String\n}",
+            "enum TaskStatusEnum {\n  TODO\n  IN_PROGRESS\n  DONE\n}",
+            "enum ActorSourceEnum {\n  EMAIL\n  CALENDAR\n  WORKFLOW\n  AGENT\n  API\n  IMPORT\n  MANUAL\n  SYSTEM\n  WEBHOOK\n  APPLICATION\n}",
+        ] {
+            assert!(sdl.contains(declaration), "missing SDL: {declaration}");
+        }
+        assert!(sdl.contains("input CompanyCreateInput"));
+        assert!(
+            sdl.contains("input TaskCreateInput {\n  id: ID\n  sourceRecordId: UUID!\n  status: TaskStatusEnum\n  title: String!\n}"),
+            "{sdl}"
+        );
+        assert!(
+            sdl.contains("input TaskUpdateInput {\n  id: ID\n  sourceRecordId: UUID\n  status: TaskStatusEnum\n  title: String\n}"),
+            "{sdl}"
+        );
+        assert!(sdl.contains("input TaskRelationInput"));
+        assert!(sdl.contains("input TaskWhereUniqueInput"));
+        assert!(
+            sdl.contains("input NoteTargetCreateInput {\n  id: ID\n  targetCompany: CompanyRelationInput\n  targetCompanyId: ID\n  targetPerson: PersonRelationInput\n  targetPersonId: ID\n  targetTask: TaskRelationInput\n  targetTaskId: ID\n}"),
+            "{sdl}"
+        );
     }
 }
