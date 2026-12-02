@@ -143,6 +143,24 @@ a deliberate architectural deviation, not as parity.
     graphql-js excludes introspection meta-fields from the root-field count. The core plane matches
     (`query{ __typename people(first:1){…} }` → `Authentication required` on both sides), so the fix
     is metadata-entry-local: exclude `__typename` from `operation.fields.len()` and keep projecting it.
+  - New cluster, measured 2026-12-02 on the reference: the whole `/auth/apps` connection-provider
+    route family is absent from the port (`grep -rn '\.route("/auth' crates/server/src` → 34 lines,
+    none under `/auth/apps`; merge point `crates/server/src/auth/routes.rs:21-34`). Four rows the
+    differ already counts as `missing-route` (`parity/backend/api-surface-diff-2026-12-02-agent-roots.json:6591-6615`)
+    now carry their reference contract in `parity/backend/auth-apps-routes-2026-12-02.json`:
+    `GET /auth/apps/client-metadata.json` → 200, `Cache-Control: public, max-age=3600`, and that key
+    order `client_id, client_name, client_uri, logo_uri, software_id, software_version, redirect_uris,
+    grant_types, response_types, token_endpoint_auth_method`; the three callbacks answer 302 to
+    `<front>/settings/app-preferences?errorMessage=Authentication error: …` with the missing-parameter
+    wording (`Missing required query parameters: applicationId, providerName, transientToken`,
+    `OAuth callback is missing the \`code\` or \`state\` query parameter`, `Custom connection callback
+    is missing the \`state\` query parameter`). Upstream: `connection-provider-oauth.controller.ts:40,62,78,192`
+    and `connection-provider-custom.controller.ts:36,45,81`. `logo_uri` follows the front URL in
+    upstream (`build-oauth-discovery-client-metadata.util.ts:18`); the reference instance answers the
+    server origin only because its front-base config is unset. Not ported at all: the OAuth/custom
+    authorization-handshake state machine behind `authorize` and both `callback` handlers, so the
+    row closes with the route shapes plus a two-sided capture of each redirect, not with the client
+    metadata document alone.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
