@@ -6500,10 +6500,7 @@ const ARG_SPECS: &[ArgSet] = &[
     ),
     (
         "generateTwoFactorAuthenticationRecoveryCode",
-        &[
-            ("userId", "UUID!", true, ""),
-            ("otp", "String", false, ""),
-        ],
+        &[("userId", "UUID!", true, ""), ("otp", "String", false, "")],
     ),
     (
         "getAuthTokensFromLoginToken",
