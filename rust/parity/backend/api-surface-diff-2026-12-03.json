@@ -1,6 +1,11 @@
 {
  "coverage": {
   "core": {
+   "argOrder": {
+    "pct": 71.6,
+    "portMatches": 187,
+    "referenceDeclared": 261
+   },
    "args": {
     "pct": 100.0,
     "portMatches": 1262,
@@ -17,6 +22,7 @@
     "referenceDeclared": 520
    },
    "mismatched": {
+    "argOrder": 74,
     "args": 0,
     "dtoFields": 170
    },
@@ -28,25 +34,30 @@
   },
   "errorBattery": {
    "byField": {
-    "code": 3,
-    "extensionKeys": 3,
-    "hasData": 2,
+    "code": 7,
+    "extensionKeys": 8,
+    "hasData": 3,
     "http": 1,
     "httpExtension": 1,
-    "message": 6,
-    "subCode": 1,
-    "userFriendlyMessage": 2
+    "message": 10,
+    "subCode": 4,
+    "userFriendlyMessage": 4
    },
-   "casesExecuted": 40,
-   "casesWithAnyDifference": 6,
+   "casesExecuted": 42,
+   "casesWithAnyDifference": 11,
    "writeGuard": {
-    "portAfter": 1,
-    "portBefore": 1,
+    "portAfter": null,
+    "portBefore": null,
     "referenceAfter": 1,
     "referenceBefore": 1
    }
   },
   "metadata": {
+   "argOrder": {
+    "pct": 47.8,
+    "portMatches": 44,
+    "referenceDeclared": 92
+   },
    "args": {
     "pct": 100.0,
     "portMatches": 569,
@@ -63,6 +74,7 @@
     "referenceDeclared": 356
    },
    "mismatched": {
+    "argOrder": 48,
     "args": 0,
     "dtoFields": 0
    },
@@ -75,10 +87,10 @@
  },
  "ledger": [
   {
-   "count": 81,
+   "count": 80,
    "dataDerived": false,
    "distinctPortCount": 4,
-   "distinctReferenceCount": 50,
+   "distinctReferenceCount": 58,
    "example": "missing-route:/.well-known/api-catalog",
    "examples": [
     "missing-route:/.well-known/api-catalog",
@@ -87,12 +99,32 @@
    ],
    "family": "rest-route-missing",
    "kind": "route-missing",
-   "known": null,
+   "known": "billing is a tracked todo cluster",
    "note": null,
    "port": "no .route() registers this path (probed http 200 (the SPA shell) on th (4 distinct)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
-   "reference": "http 200 on the reference (src/engine/core-modules/well-known/controll (50 distinct)",
+   "reference": "http 200 on the reference (src/engine/core-modules/well-known/controll (58 distinct)",
    "surface": "rest"
+  },
+  {
+   "count": 74,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "createAgentChatThread/argOrder",
+   "examples": [
+    "createAgentChatThread/argOrder",
+    "createAgentChatThreadParticipant/argOrder",
+    "createAgentChatThreadParticipants/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
   },
   {
    "count": 25,
@@ -119,11 +151,11 @@
    "dataDerived": true,
    "distinctPortCount": 1,
    "distinctReferenceCount": 2,
-   "example": "AttachmentGroupByConnection.countEmptyTargetProbe",
+   "example": "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
    "examples": [
-    "AttachmentGroupByConnection.countEmptyTargetProbe",
-    "AttachmentGroupByConnection.countNotEmptyTargetProbe",
-    "AttachmentGroupByConnection.countUniqueValuesTargetProbe"
+    "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
+    "AgentChatThreadTargetGroupByConnection.countNotEmptyTargetProbe",
+    "AgentChatThreadTargetGroupByConnection.countUniqueValuesTargetProbe"
    ],
    "family": "connection-aggregate-family",
    "kind": "dto-field-missing",
@@ -155,15 +187,35 @@
    "surface": "core/Mutation"
   },
   {
+   "count": 6,
+   "dataDerived": false,
+   "distinctPortCount": 3,
+   "distinctReferenceCount": 5,
+   "example": "expired-token:core/message",
+   "examples": [
+    "expired-token:core/message",
+    "missing-required-argument:core/message",
+    "page-layout-create-bad-payload:core/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "Token has expired. (3 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Token invalid. (5 distinct)",
+   "surface": "core/error"
+  },
+  {
    "count": 5,
    "dataDerived": true,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "Attachment.targetProbe",
+   "example": "AgentChatThreadTarget.targetProbe",
    "examples": [
+    "AgentChatThreadTarget.targetProbe",
     "Attachment.targetProbe",
-    "TaskTarget.targetProbe",
-    "AgentChatThreadTarget.targetProbe"
+    "NoteTarget.targetProbe"
    ],
    "family": "object-field",
    "kind": "dto-field-missing",
@@ -179,11 +231,11 @@
    "dataDerived": true,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "Attachment.targetProbeId",
+   "example": "AgentChatThreadTarget.targetProbeId",
    "examples": [
+    "AgentChatThreadTarget.targetProbeId",
     "Attachment.targetProbeId",
-    "TaskTarget.targetProbeId",
-    "AgentChatThreadTarget.targetProbeId"
+    "NoteTarget.targetProbeId"
    ],
    "family": "object-fk-id-scalar",
    "kind": "dto-field-missing",
@@ -193,6 +245,26 @@
    "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
    "reference": "reference declares ID",
    "surface": "core/dto"
+  },
+  {
+   "count": 5,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 3,
+   "example": "missing-required-argument:core/extensionKeys",
+   "examples": [
+    "missing-required-argument:core/extensionKeys",
+    "page-layout-create-bad-payload:core/extensionKeys",
+    "page-layout-destroy-bad-payload:core/extensionKeys"
+   ],
+   "family": "error-extensionKeys",
+   "kind": "error-extensionKeys",
+   "known": null,
+   "note": null,
+   "port": "[\"code\"] (2 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\", \"subCode\", \"userFriendlyMessage\"] (3 distinct)",
+   "surface": "core/error"
   },
   {
    "count": 4,
@@ -215,6 +287,126 @@
    "surface": "core/dto"
   },
   {
+   "count": 4,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "missing-required-argument:core/code",
+   "examples": [
+    "missing-required-argument:core/code",
+    "page-layout-create-bad-payload:core/code",
+    "page-layout-destroy-bad-payload:core/code"
+   ],
+   "family": "error-code",
+   "kind": "error-code",
+   "known": null,
+   "note": null,
+   "port": "INTERNAL_SERVER_ERROR",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:15",
+   "reference": "BAD_USER_INPUT (2 distinct)",
+   "surface": "core/error"
+  },
+  {
+   "count": 4,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 2,
+   "example": "missing-required-argument:core/subCode",
+   "examples": [
+    "missing-required-argument:core/subCode",
+    "page-layout-create-bad-payload:core/subCode",
+    "page-layout-destroy-bad-payload:core/subCode"
+   ],
+   "family": "error-subCode",
+   "kind": "error-subCode",
+   "known": null,
+   "note": null,
+   "port": "null (2 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "INVALID_QUERY_INPUT (2 distinct)",
+   "surface": "core/error"
+  },
+  {
+   "count": 3,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-required-argument:core/userFriendlyMessage",
+   "examples": [
+    "missing-required-argument:core/userFriendlyMessage",
+    "page-layout-create-bad-payload:core/userFriendlyMessage",
+    "page-layout-destroy-bad-payload:core/userFriendlyMessage"
+   ],
+   "family": "error-userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "known": null,
+   "note": null,
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "An error occurred.",
+   "surface": "core/error"
+  },
+  {
+   "count": 3,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 3,
+   "example": "literal-in-variable-position:metadata/code",
+   "examples": [
+    "literal-in-variable-position:metadata/code",
+    "null-in-non-null-variable:metadata/code",
+    "typename-alongside-root-field:metadata/code"
+   ],
+   "family": "error-code",
+   "kind": "error-code",
+   "known": null,
+   "note": null,
+   "port": "null (2 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+   "reference": "GRAPHQL_VALIDATION_FAILED (3 distinct)",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 3,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 3,
+   "example": "literal-in-variable-position:metadata/extensionKeys",
+   "examples": [
+    "literal-in-variable-position:metadata/extensionKeys",
+    "null-in-non-null-variable:metadata/extensionKeys",
+    "typename-alongside-root-field:metadata/extensionKeys"
+   ],
+   "family": "error-extensionKeys",
+   "kind": "error-extensionKeys",
+   "known": null,
+   "note": null,
+   "port": "[] (2 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\"] (3 distinct)",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 3,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 2,
+   "example": "literal-in-variable-position:metadata/hasData",
+   "examples": [
+    "literal-in-variable-position:metadata/hasData",
+    "null-in-non-null-variable:metadata/hasData",
+    "typename-alongside-root-field:metadata/hasData"
+   ],
+   "family": "error-hasData",
+   "kind": "error-hasData",
+   "known": null,
+   "note": null,
+   "port": "true (2 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "false (2 distinct)",
+   "surface": "metadata/error"
+  },
+  {
    "count": 3,
    "dataDerived": false,
    "distinctPortCount": 2,
@@ -222,8 +414,8 @@
    "example": "expired-token:metadata/message",
    "examples": [
     "expired-token:metadata/message",
-    "null-in-non-null-variable:metadata/message",
-    "literal-in-variable-position:metadata/message"
+    "literal-in-variable-position:metadata/message",
+    "null-in-non-null-variable:metadata/message"
    ],
    "family": "error-message",
    "kind": "error-message",
@@ -233,100 +425,6 @@
    "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
    "reference": "Token invalid. (3 distinct)",
    "surface": "metadata/error"
-  },
-  {
-   "count": 2,
-   "dataDerived": false,
-   "distinctPortCount": 2,
-   "distinctReferenceCount": 2,
-   "example": "expired-token:core/message",
-   "examples": [
-    "expired-token:core/message",
-    "undeclared-variable:core/message"
-   ],
-   "family": "error-message",
-   "kind": "error-message",
-   "known": null,
-   "note": null,
-   "port": "Token has expired. (2 distinct)",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
-   "reference": "Token invalid. (2 distinct)",
-   "surface": "core/error"
-  },
-  {
-   "count": 2,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 2,
-   "example": "null-in-non-null-variable:metadata/code",
-   "examples": [
-    "null-in-non-null-variable:metadata/code",
-    "literal-in-variable-position:metadata/code"
-   ],
-   "family": "error-code",
-   "kind": "error-code",
-   "known": null,
-   "note": null,
-   "port": "null",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
-   "reference": "BAD_USER_INPUT (2 distinct)",
-   "surface": "metadata/error"
-  },
-  {
-   "count": 2,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 2,
-   "example": "null-in-non-null-variable:metadata/extensionKeys",
-   "examples": [
-    "null-in-non-null-variable:metadata/extensionKeys",
-    "literal-in-variable-position:metadata/extensionKeys"
-   ],
-   "family": "error-extensionKeys",
-   "kind": "error-extensionKeys",
-   "known": null,
-   "note": null,
-   "port": "[]",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
-   "reference": "[\"code\", \"http\", \"userFriendlyMessage\"] (2 distinct)",
-   "surface": "metadata/error"
-  },
-  {
-   "count": 2,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "null-in-non-null-variable:metadata/hasData",
-   "examples": [
-    "null-in-non-null-variable:metadata/hasData",
-    "literal-in-variable-position:metadata/hasData"
-   ],
-   "family": "error-hasData",
-   "kind": "error-hasData",
-   "known": null,
-   "note": null,
-   "port": "true",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
-   "reference": "false",
-   "surface": "metadata/error"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-op:abortFileUpload",
-   "examples": [
-    "extra-op:abortFileUpload"
-   ],
-   "family": "root-op-extra",
-   "kind": "op-extra",
-   "known": null,
-   "note": null,
-   "port": "port serves Boolean!",
-   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3533",
-   "reference": "no reference counterpart",
-   "surface": "core/Mutation"
   },
   {
    "count": 1,
@@ -361,6 +459,24 @@
    "note": null,
    "port": "port serves FileUploadTarget!",
    "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4289",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:abortFileUpload",
+   "examples": [
+    "extra-op:abortFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3551",
    "reference": "no reference counterpart",
    "surface": "core/Mutation"
   },
@@ -432,7 +548,7 @@
    "known": null,
    "note": "data-derived: the record roots are generated from the workspace's own object metadata",
    "port": "not served",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5401",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5402",
    "reference": "reference declares Probe",
    "surface": "core/Query"
   },
@@ -450,7 +566,7 @@
    "known": null,
    "note": "data-derived: the record roots are generated from the workspace's own object metadata",
    "port": "not served",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5402",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5403",
    "reference": "reference declares ProbeConnection",
    "surface": "core/Query"
   },
@@ -495,17 +611,17 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "CallRecording.recordingRequestStatus/type",
+   "example": "Blocklist.scope/type",
    "examples": [
-    "CallRecording.recordingRequestStatus/type"
+    "Blocklist.scope/type"
    ],
    "family": "enum-flattened-to-string",
    "kind": "dto-field-type",
    "known": null,
    "note": null,
    "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
-   "reference": "CallRecordingRecordingRequestStatusEnum!",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
+   "reference": "BlocklistScopeEnum!",
    "surface": "core/dto"
   },
   {
@@ -513,17 +629,53 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "AgentChatThread.conversationType/type",
+   "example": "WorkspaceMember.dateFormat/type",
    "examples": [
-    "AgentChatThread.conversationType/type"
+    "WorkspaceMember.dateFormat/type"
    ],
    "family": "enum-flattened-to-string",
    "kind": "dto-field-type",
    "known": null,
    "note": null,
    "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
-   "reference": "AgentChatThreadConversationTypeEnum!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
+   "reference": "WorkspaceMemberDateFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "WorkspaceMember.timeFormat/type",
+   "examples": [
+    "WorkspaceMember.timeFormat/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
+   "reference": "WorkspaceMemberTimeFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "WorkspaceMember.numberFormat/type",
+   "examples": [
+    "WorkspaceMember.numberFormat/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2059",
+   "reference": "WorkspaceMemberNumberFormatEnum!",
    "surface": "core/dto"
   },
   {
@@ -549,42 +701,6 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "Attachment.fileCategory/type",
-   "examples": [
-    "Attachment.fileCategory/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
-   "reference": "AttachmentFileCategoryEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "Blocklist.scope/type",
-   "examples": [
-    "Blocklist.scope/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
-   "reference": "BlocklistScopeEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
    "example": "Opportunity.stage/type",
    "examples": [
     "Opportunity.stage/type"
@@ -596,6 +712,42 @@
    "port": "String",
    "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
    "reference": "OpportunityStageEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "AgentChatThread.conversationType/type",
+   "examples": [
+    "AgentChatThread.conversationType/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
+   "reference": "AgentChatThreadConversationTypeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Attachment.fileCategory/type",
+   "examples": [
+    "Attachment.fileCategory/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
+   "reference": "AttachmentFileCategoryEnum!",
    "surface": "core/dto"
   },
   {
@@ -621,17 +773,17 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "WorkspaceMember.dateFormat/type",
+   "example": "CallRecording.recordingRequestStatus/type",
    "examples": [
-    "WorkspaceMember.dateFormat/type"
+    "CallRecording.recordingRequestStatus/type"
    ],
    "family": "enum-flattened-to-string",
    "kind": "dto-field-type",
    "known": null,
    "note": null,
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2056",
-   "reference": "WorkspaceMemberDateFormatEnum!",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
+   "reference": "CallRecordingRecordingRequestStatusEnum!",
    "surface": "core/dto"
   },
   {
@@ -639,126 +791,864 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "WorkspaceMember.numberFormat/type",
+   "example": "trackAnalytics/argOrder",
    "examples": [
-    "WorkspaceMember.numberFormat/type"
+    "trackAnalytics/argOrder"
    ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
-   "reference": "WorkspaceMemberNumberFormatEnum!",
-   "surface": "core/dto"
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "type,event,name,properties",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5194",
+   "reference": "type,name,event,properties",
+   "surface": "metadata/Mutation"
   },
   {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "WorkspaceMember.timeFormat/type",
+   "example": "addAgentChatMessageReaction/argOrder",
    "examples": [
-    "WorkspaceMember.timeFormat/type"
+    "addAgentChatMessageReaction/argOrder"
    ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
-   "reference": "WorkspaceMemberTimeFormatEnum!",
-   "surface": "core/dto"
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "emoji,messageId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6001",
+   "reference": "messageId,emoji",
+   "surface": "metadata/Mutation"
   },
   {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "unknown-field-under-connection-node:core/code",
+   "example": "assignAgentChatThread/argOrder",
    "examples": [
-    "unknown-field-under-connection-node:core/code"
+    "assignAgentChatThread/argOrder"
    ],
-   "family": "error-code",
-   "kind": "error-code",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "BAD_USER_INPUT",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:11",
-   "reference": "null",
-   "surface": "core/error"
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "assigneeWorkspaceMemberId,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6029",
+   "reference": "threadId,assigneeWorkspaceMemberId",
+   "surface": "metadata/Mutation"
   },
   {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "unknown-field-under-connection-node:core/extensionKeys",
+   "example": "authorizeApp/argOrder",
    "examples": [
-    "unknown-field-under-connection-node:core/extensionKeys"
+    "authorizeApp/argOrder"
    ],
-   "family": "error-extensionKeys",
-   "kind": "error-extensionKeys",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
-   "reference": "[]",
-   "surface": "core/error"
+   "note": "declaration order differs from index 2; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "clientId,codeChallenge,issuer,redirectUrl,resource,scope,state",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6059",
+   "reference": "clientId,codeChallenge,redirectUrl,state,scope,issuer,resource",
+   "surface": "metadata/Mutation"
   },
   {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "unknown-field-under-connection-node:core/message",
+   "example": "completeNewWorkspaceLogoUpload/argOrder",
    "examples": [
-    "unknown-field-under-connection-node:core/message"
+    "completeNewWorkspaceLogoUpload/argOrder"
    ],
-   "family": "error-message",
-   "kind": "error-message",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "Column \"bogusZzz\" does not exist on \"person\"",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:13283",
-   "reference": "",
-   "surface": "core/error"
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fileId,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6122",
+   "reference": "workspaceId,fileId",
+   "surface": "metadata/Mutation"
   },
   {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "unknown-field-under-connection-node:core/subCode",
+   "example": "createDevelopmentApplication/argOrder",
    "examples": [
-    "unknown-field-under-connection-node:core/subCode"
+    "createDevelopmentApplication/argOrder"
    ],
-   "family": "error-subCode",
-   "kind": "error-subCode",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "UNKNOWN_COLUMN",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
-   "reference": "null",
-   "surface": "core/error"
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "name,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6209",
+   "reference": "universalIdentifier,name",
+   "surface": "metadata/Mutation"
   },
   {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "unknown-field-under-connection-node:core/userFriendlyMessage",
+   "example": "createFileUpload/argOrder",
    "examples": [
-    "unknown-field-under-connection-node:core/userFriendlyMessage"
+    "createFileUpload/argOrder"
    ],
-   "family": "error-userFriendlyMessage",
-   "kind": "error-userFriendlyMessage",
+   "family": "argument-order",
+   "kind": "arg-order",
    "known": null,
-   "note": null,
-   "port": "An error occurred.",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
-   "reference": "null",
-   "surface": "core/error"
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fieldMetadataId,fieldMetadataUniversalIdentifier,fileFolder,filename,size",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6234",
+   "reference": "filename,size,fileFolder,fieldMetadataId,fieldMetadataUniversalIdentifier",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "createNewWorkspaceLogoUpload/argOrder",
+   "examples": [
+    "createNewWorkspaceLogoUpload/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "filename,size,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6271",
+   "reference": "workspaceId,filename,size",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "createObjectEvent/argOrder",
+   "examples": [
+    "createObjectEvent/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "event,objectMetadataId,properties,recordId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6283",
+   "reference": "event,recordId,objectMetadataId,properties",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "createPublicDomain/argOrder",
+   "examples": [
+    "createPublicDomain/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "applicationId,domain",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6305",
+   "reference": "domain,applicationId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "emailPasswordResetLink/argOrder",
+   "examples": [
+    "emailPasswordResetLink/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6453",
+   "reference": "email,workspaceId,captchaToken",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "generateTwoFactorAuthenticationRecoveryCode/argOrder",
+   "examples": [
+    "generateTwoFactorAuthenticationRecoveryCode/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "otp,userId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6501",
+   "reference": "userId,otp",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "getAuthTokensFromOTP/argOrder",
+   "examples": [
+    "getAuthTokensFromOTP/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,loginToken,origin,otp",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6512",
+   "reference": "otp,loginToken,captchaToken,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode/argOrder",
+   "examples": [
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,loginToken,origin,recoveryCode",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6525",
+   "reference": "recoveryCode,loginToken,captchaToken,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "getLoginTokenFromCredentials/argOrder",
+   "examples": [
+    "getLoginTokenFromCredentials/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,locale,origin,password,verifyEmailRedirectPath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6543",
+   "reference": "email,password,captchaToken,locale,verifyEmailRedirectPath,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "moveAgentChatThreadToChannel/argOrder",
+   "examples": [
+    "moveAgentChatThreadToChannel/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "channelId,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6615",
+   "reference": "threadId,channelId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "removeAgentChatMessageReaction/argOrder",
+   "examples": [
+    "removeAgentChatMessageReaction/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "emoji,messageId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6637",
+   "reference": "messageId,emoji",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "removeRecordShare/argOrder",
+   "examples": [
+    "removeRecordShare/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "principal,target",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6644",
+   "reference": "target,principal",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "resendEmailVerificationToken/argOrder",
+   "examples": [
+    "resendEmailVerificationToken/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "affiliatePartnerName,email,origin",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6675",
+   "reference": "email,affiliatePartnerName,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "retryChatMessage/argOrder",
+   "examples": [
+    "retryChatMessage/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "modelId,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6698",
+   "reference": "threadId,modelId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "saveImapSmtpCaldavAccount/argOrder",
+   "examples": [
+    "saveImapSmtpCaldavAccount/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "connectionParameters,handle,id",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6739",
+   "reference": "handle,connectionParameters,id",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "sendChatMessage/argOrder",
+   "examples": [
+    "sendChatMessage/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "browsingContext,channelId,fileAttachments,isAssistantMentioned,isAssistantParticipant,mentionedWorkspaceMemberIds,messageId,modelId,recipientWorkspaceMemberIds,shouldAssistantReply,text,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6761",
+   "reference": "threadId,text,messageId,browsingContext,modelId,fileAttachments,mentionedWorkspaceMemberIds,channelId,shouldAssistantReply,isAssistantParticipant,isAssistantMentioned,recipientWorkspaceMemberIds",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "setRecordPrivate/argOrder",
+   "examples": [
+    "setRecordPrivate/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "isPrivate,target",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6838",
+   "reference": "target,isPrivate",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "setRecordShare/argOrder",
+   "examples": [
+    "setRecordShare/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "accessLevel,principal,target",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6845",
+   "reference": "target,principal,accessLevel",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "signUp/argOrder",
+   "examples": [
+    "signUp/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "affiliatePartnerName,captchaToken,email,locale,password,verifyEmailRedirectPath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6868",
+   "reference": "email,password,captchaToken,locale,verifyEmailRedirectPath,affiliatePartnerName",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "signUpInWorkspace/argOrder",
+   "examples": [
+    "signUpInWorkspace/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,locale,password,verifyEmailRedirectPath,workspaceId,workspaceInviteHash,workspacePersonalInviteToken",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6888",
+   "reference": "email,password,workspaceId,workspaceInviteHash,workspacePersonalInviteToken,captchaToken,locale,verifyEmailRedirectPath",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "snoozeAgentChatThreadInChannel/argOrder",
+   "examples": [
+    "snoozeAgentChatThreadInChannel/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "snoozedUntil,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6905",
+   "reference": "threadId,snoozedUntil",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "syncApplication/argOrder",
+   "examples": [
+    "syncApplication/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "dryRun,inferDeletionFromMissingEntities,manifest",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6943",
+   "reference": "manifest,dryRun,inferDeletionFromMissingEntities",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "updateAgentChatThreadInboxState/argOrder",
+   "examples": [
+    "updateAgentChatThreadInboxState/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "action,snoozedUntil,threadIds",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7030",
+   "reference": "threadIds,action,snoozedUntil",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "updateOneApplicationVariable/argOrder",
+   "examples": [
+    "updateOneApplicationVariable/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "applicationId,key,value",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7197",
+   "reference": "key,value,applicationId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "updatePasswordViaResetToken/argOrder",
+   "examples": [
+    "updatePasswordViaResetToken/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "newPassword,passwordResetToken",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7214",
+   "reference": "passwordResetToken,newPassword",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "uploadApplicationFile/argOrder",
+   "examples": [
+    "uploadApplicationFile/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "applicationUniversalIdentifier,file,fileFolder,filePath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7302",
+   "reference": "file,applicationUniversalIdentifier,fileFolder,filePath",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "uploadFilesFieldFileByUniversalIdentifier/argOrder",
+   "examples": [
+    "uploadFilesFieldFileByUniversalIdentifier/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fieldMetadataUniversalIdentifier,file",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7311",
+   "reference": "file,fieldMetadataUniversalIdentifier",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "uploadNewWorkspaceLogo/argOrder",
+   "examples": [
+    "uploadNewWorkspaceLogo/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "file,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7318",
+   "reference": "workspaceId,file",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "verifyEmailAndGetLoginToken/argOrder",
+   "examples": [
+    "verifyEmailAndGetLoginToken/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,emailVerificationToken,origin",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7366",
+   "reference": "emailVerificationToken,email,captchaToken,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "verifyEmailAndGetWorkspaceAgnosticToken/argOrder",
+   "examples": [
+    "verifyEmailAndGetWorkspaceAgnosticToken/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,emailVerificationToken",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7375",
+   "reference": "emailVerificationToken,email,captchaToken",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "agentChatChannelThreadIds/argOrder",
+   "examples": [
+    "agentChatChannelThreadIds/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "after,assignment,channelId,filter,first,status",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5547",
+   "reference": "channelId,status,assignment,filter,first,after",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "billingPortalSession/argOrder",
+   "examples": [
+    "billingPortalSession/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "forPaymentMethodUpdate,returnUrlPath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5651",
+   "reference": "returnUrlPath,forPaymentMethodUpdate",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "chatMessages/argOrder",
+   "examples": [
+    "chatMessages/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "agentUniversalIdentifier,threadId,threadKey",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5663",
+   "reference": "threadId,agentUniversalIdentifier,threadKey",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "chatStreamCatchupChunks/argOrder",
+   "examples": [
+    "chatStreamCatchupChunks/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "agentUniversalIdentifier,threadId,threadKey",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5671",
+   "reference": "threadId,agentUniversalIdentifier,threadKey",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "findApplicationRegistrationMonitoring/argOrder",
+   "examples": [
+    "findApplicationRegistrationMonitoring/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "id,periodEnd,periodStart",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5721",
+   "reference": "id,periodStart,periodEnd",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "findApplicationRegistrationStats/argOrder",
+   "examples": [
+    "findApplicationRegistrationStats/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "id,periodEnd,periodStart",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5729",
+   "reference": "id,periodStart,periodEnd",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "findInstallApplicationJobStatus/argOrder",
+   "examples": [
+    "findInstallApplicationJobStatus/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "jobId,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5748",
+   "reference": "universalIdentifier,jobId",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "findUninstallApplicationJobStatus/argOrder",
+   "examples": [
+    "findUninstallApplicationJobStatus/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "jobId,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5790",
+   "reference": "universalIdentifier,jobId",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "findUpgradeApplicationJobStatus/argOrder",
+   "examples": [
+    "findUpgradeApplicationJobStatus/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "jobId,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5797",
+   "reference": "universalIdentifier,jobId",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "getAutoCompleteAddress/argOrder",
+   "examples": [
+    "getAutoCompleteAddress/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "address,country,isFieldCity,token",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5821",
+   "reference": "address,token,country,isFieldCity",
+   "surface": "metadata/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "eventLogsLive/argOrder",
+   "examples": [
+    "eventLogsLive/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fieldFilters,table",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7388",
+   "reference": "table,fieldFilters",
+   "surface": "metadata/Subscription"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "onAgentChatEvent/argOrder",
+   "examples": [
+    "onAgentChatEvent/argOrder"
+   ],
+   "family": "argument-order",
+   "kind": "arg-order",
+   "known": null,
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "agentUniversalIdentifier,runId,threadId,threadKey",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7418",
+   "reference": "threadId,agentUniversalIdentifier,threadKey,runId",
+   "surface": "metadata/Subscription"
   },
   {
    "count": 1,
@@ -855,6 +1745,24 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
+   "example": "typename-alongside-root-field:metadata/message",
+   "examples": [
+    "typename-alongside-root-field:metadata/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "Operation \"query\" has more than one root field.",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:912",
+   "reference": "",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
    "example": "null-in-non-null-variable:metadata/userFriendlyMessage",
    "examples": [
     "null-in-non-null-variable:metadata/userFriendlyMessage"
@@ -891,16 +1799,16 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/api-keys",
+   "example": "extra-route:/rest",
    "examples": [
-    "extra-route:/auth/api-keys"
+    "extra-route:/rest"
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
    "known": null,
    "note": null,
-   "port": "port registers /auth/api-keys (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "port": "port registers /rest (get)",
+   "portFileLine": "rust/crates/server/src/api_rate_limit/middleware.rs:244",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -909,16 +1817,16 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/api-keys/revoke",
+   "example": "extra-route:/auth/verify-email",
    "examples": [
-    "extra-route:/auth/api-keys/revoke"
+    "extra-route:/auth/verify-email"
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
    "known": null,
    "note": null,
-   "port": "port registers /auth/api-keys/revoke (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -927,34 +1835,16 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/api-keys/token",
+   "example": "extra-route:/auth/resend-email-verification-token",
    "examples": [
-    "extra-route:/auth/api-keys/token"
+    "extra-route:/auth/resend-email-verification-token"
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
    "known": null,
    "note": null,
-   "port": "port registers /auth/api-keys/token (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/check-user",
-   "examples": [
-    "extra-route:/auth/check-user"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/check-user (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -981,16 +1871,16 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/impersonate",
+   "example": "extra-route:/auth/validate-password-reset-token",
    "examples": [
-    "extra-route:/auth/impersonate"
+    "extra-route:/auth/validate-password-reset-token"
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "known": null,
    "note": null,
-   "port": "port registers /auth/impersonate (post)",
-   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -999,16 +1889,160 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/impersonation/tokens",
+   "example": "extra-route:/auth/update-password-via-reset-token",
    "examples": [
-    "extra-route:/auth/impersonation/tokens"
+    "extra-route:/auth/update-password-via-reset-token"
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "known": null,
    "note": null,
-   "port": "port registers /auth/impersonation/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations",
+   "examples": [
+    "extra-route:/auth/workspace-invitations"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/resend",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/resend"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/delete",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/delete"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/accept",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/accept"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invite-hash-valid",
+   "examples": [
+    "extra-route:/auth/workspace-invite-hash-valid"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-from-invite-hash",
+   "examples": [
+    "extra-route:/auth/workspace-from-invite-hash"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/check-user",
+   "examples": [
+    "extra-route:/auth/check-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-up",
+   "examples": [
+    "extra-route:/auth/sign-up"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -1035,6 +2069,60 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/tokens",
+   "examples": [
+    "extra-route:/auth/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/token",
+   "examples": [
+    "extra-route:/auth/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-out",
+   "examples": [
+    "extra-route:/auth/sign-out"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
    "example": "extra-route:/auth/me",
    "examples": [
     "extra-route:/auth/me"
@@ -1045,6 +2133,186 @@
    "note": null,
    "port": "port registers /auth/me (get)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/roles",
+   "examples": [
+    "extra-route:/auth/roles"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys",
+   "examples": [
+    "extra-route:/auth/api-keys"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/token",
+   "examples": [
+    "extra-route:/auth/api-keys/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/revoke",
+   "examples": [
+    "extra-route:/auth/api-keys/revoke"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sso/exchange-token",
+   "examples": [
+    "extra-route:/auth/sso/exchange-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision",
+   "examples": [
+    "extra-route:/auth/otp/provision"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision-user",
+   "examples": [
+    "extra-route:/auth/otp/provision-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/verify",
+   "examples": [
+    "extra-route:/auth/otp/verify"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/tokens",
+   "examples": [
+    "extra-route:/auth/otp/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/tokens",
+   "examples": [
+    "extra-route:/auth/otp/recovery/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -1107,42 +2375,6 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/provision",
-   "examples": [
-    "extra-route:/auth/otp/provision"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/provision (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/provision-user",
-   "examples": [
-    "extra-route:/auth/otp/provision-user"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/provision-user (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
    "example": "extra-route:/auth/otp/recovery/generate",
    "examples": [
     "extra-route:/auth/otp/recovery/generate"
@@ -1153,258 +2385,6 @@
    "note": null,
    "port": "port registers /auth/otp/recovery/generate (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/recovery/tokens",
-   "examples": [
-    "extra-route:/auth/otp/recovery/tokens"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/recovery/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/tokens",
-   "examples": [
-    "extra-route:/auth/otp/tokens"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/verify",
-   "examples": [
-    "extra-route:/auth/otp/verify"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/verify (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/resend-email-verification-token",
-   "examples": [
-    "extra-route:/auth/resend-email-verification-token"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/resend-email-verification-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/roles",
-   "examples": [
-    "extra-route:/auth/roles"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/roles (get)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/sign-out",
-   "examples": [
-    "extra-route:/auth/sign-out"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/sign-out (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/sign-up",
-   "examples": [
-    "extra-route:/auth/sign-up"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/sign-up (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/sso/exchange-token",
-   "examples": [
-    "extra-route:/auth/sso/exchange-token"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/sso/exchange-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/stop-impersonation",
-   "examples": [
-    "extra-route:/auth/stop-impersonation"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": "the port's /auth/impersonate* routes have no reference counterpart",
-   "note": null,
-   "port": "port registers /auth/stop-impersonation (post)",
-   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/token",
-   "examples": [
-    "extra-route:/auth/token"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/token (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/tokens",
-   "examples": [
-    "extra-route:/auth/tokens"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/update-password-via-reset-token",
-   "examples": [
-    "extra-route:/auth/update-password-via-reset-token"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/update-password-via-reset-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/validate-password-reset-token",
-   "examples": [
-    "extra-route:/auth/validate-password-reset-token"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/validate-password-reset-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/verify-email",
-   "examples": [
-    "extra-route:/auth/verify-email"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/verify-email (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -1431,114 +2411,6 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/workspace-from-invite-hash",
-   "examples": [
-    "extra-route:/auth/workspace-from-invite-hash"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/workspace-from-invite-hash (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/workspace-invitations",
-   "examples": [
-    "extra-route:/auth/workspace-invitations"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/workspace-invitations (get,post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/workspace-invitations/accept",
-   "examples": [
-    "extra-route:/auth/workspace-invitations/accept"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/workspace-invitations/accept (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/workspace-invitations/delete",
-   "examples": [
-    "extra-route:/auth/workspace-invitations/delete"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/workspace-invitations/delete (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/workspace-invitations/resend",
-   "examples": [
-    "extra-route:/auth/workspace-invitations/resend"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/workspace-invitations/resend (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/workspace-invite-hash-valid",
-   "examples": [
-    "extra-route:/auth/workspace-invite-hash-valid"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/workspace-invite-hash-valid (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
    "example": "extra-route:/auth/workspace/activate",
    "examples": [
     "extra-route:/auth/workspace/activate"
@@ -1557,24 +2429,60 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "extra-route:/rest",
+   "example": "extra-route:/auth/impersonate",
    "examples": [
-    "extra-route:/rest"
+    "extra-route:/auth/impersonate"
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
    "note": null,
-   "port": "port registers /rest (get)",
-   "portFileLine": "rust/crates/server/src/api_rate_limit/middleware.rs:244",
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonation/tokens",
+   "examples": [
+    "extra-route:/auth/impersonation/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/stop-impersonation",
+   "examples": [
+    "extra-route:/auth/stop-impersonation"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   }
  ],
  "measuredAt": "2026-12-03",
  "port": {
-  "core": "http://127.0.0.1:3100/graphql",
-  "metadata": "http://127.0.0.1:3100/metadata"
+  "core": "http://127.0.0.1:3000/graphql",
+  "metadata": "http://127.0.0.1:3000/metadata"
  },
  "portMetadataRegistries": {
   "ARG_DEFAULTS": 10,
@@ -1582,7 +2490,7 @@
   "INPUT_TYPES": 225,
   "ROOT_FIELDS": 477,
   "TYPE_REGISTRY": 246,
-  "dispatchArms": 125
+  "dispatchArms": 126
  },
  "reference": {
   "core": "http://127.0.0.1:3001/graphql",
@@ -1597,9 +2505,9 @@
    "/file-upload/{}",
    "/file/{}/{}"
   ],
-  "portDeclared": 52,
+  "portDeclared": 53,
   "portTemplated": 0,
-  "probed": 95,
+  "probed": 94,
   "referenceDeclared": 93,
   "referencePrefixes": [
    ".well-known",
@@ -1629,6 +2537,438 @@
    "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12239",
    "reference": "__schema + __type available to an authenticated caller",
    "surface": "port/metadata"
+  },
+  {
+   "case": "addAgentChatMessageReaction/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "emoji,messageId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6001",
+   "reference": "messageId,emoji",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "agentChatChannelThreadIds/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "after,assignment,channelId,filter,first,status",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5547",
+   "reference": "channelId,status,assignment,filter,first,after",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "assignAgentChatThread/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "assigneeWorkspaceMemberId,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6029",
+   "reference": "threadId,assigneeWorkspaceMemberId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "authorizeApp/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 2; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "clientId,codeChallenge,issuer,redirectUrl,resource,scope,state",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6059",
+   "reference": "clientId,codeChallenge,redirectUrl,state,scope,issuer,resource",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "billingPortalSession/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "forPaymentMethodUpdate,returnUrlPath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5651",
+   "reference": "returnUrlPath,forPaymentMethodUpdate",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "chatMessages/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "agentUniversalIdentifier,threadId,threadKey",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5663",
+   "reference": "threadId,agentUniversalIdentifier,threadKey",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "chatStreamCatchupChunks/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "agentUniversalIdentifier,threadId,threadKey",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5671",
+   "reference": "threadId,agentUniversalIdentifier,threadKey",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "completeNewWorkspaceLogoUpload/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fileId,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6122",
+   "reference": "workspaceId,fileId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "createDevelopmentApplication/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "name,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6209",
+   "reference": "universalIdentifier,name",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "createFileUpload/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fieldMetadataId,fieldMetadataUniversalIdentifier,fileFolder,filename,size",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6234",
+   "reference": "filename,size,fileFolder,fieldMetadataId,fieldMetadataUniversalIdentifier",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "createNewWorkspaceLogoUpload/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "filename,size,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6271",
+   "reference": "workspaceId,filename,size",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "createObjectEvent/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "event,objectMetadataId,properties,recordId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6283",
+   "reference": "event,recordId,objectMetadataId,properties",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "createPublicDomain/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "applicationId,domain",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6305",
+   "reference": "domain,applicationId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "emailPasswordResetLink/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6453",
+   "reference": "email,workspaceId,captchaToken",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "eventLogsLive/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fieldFilters,table",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7388",
+   "reference": "table,fieldFilters",
+   "surface": "metadata/Subscription"
+  },
+  {
+   "case": "findApplicationRegistrationMonitoring/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "id,periodEnd,periodStart",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5721",
+   "reference": "id,periodStart,periodEnd",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "findApplicationRegistrationStats/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "id,periodEnd,periodStart",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5729",
+   "reference": "id,periodStart,periodEnd",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "findInstallApplicationJobStatus/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "jobId,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5748",
+   "reference": "universalIdentifier,jobId",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "findUninstallApplicationJobStatus/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "jobId,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5790",
+   "reference": "universalIdentifier,jobId",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "findUpgradeApplicationJobStatus/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "jobId,universalIdentifier",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5797",
+   "reference": "universalIdentifier,jobId",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "generateTwoFactorAuthenticationRecoveryCode/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "otp,userId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6501",
+   "reference": "userId,otp",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "getAuthTokensFromOTP/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,loginToken,origin,otp",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6512",
+   "reference": "otp,loginToken,captchaToken,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,loginToken,origin,recoveryCode",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6525",
+   "reference": "recoveryCode,loginToken,captchaToken,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "getAutoCompleteAddress/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "address,country,isFieldCity,token",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5821",
+   "reference": "address,token,country,isFieldCity",
+   "surface": "metadata/Query"
+  },
+  {
+   "case": "getLoginTokenFromCredentials/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,locale,origin,password,verifyEmailRedirectPath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6543",
+   "reference": "email,password,captchaToken,locale,verifyEmailRedirectPath,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "moveAgentChatThreadToChannel/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "channelId,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6615",
+   "reference": "threadId,channelId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "onAgentChatEvent/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "agentUniversalIdentifier,runId,threadId,threadKey",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7418",
+   "reference": "threadId,agentUniversalIdentifier,threadKey,runId",
+   "surface": "metadata/Subscription"
+  },
+  {
+   "case": "removeAgentChatMessageReaction/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "emoji,messageId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6637",
+   "reference": "messageId,emoji",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "removeRecordShare/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "principal,target",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6644",
+   "reference": "target,principal",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "resendEmailVerificationToken/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "affiliatePartnerName,email,origin",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6675",
+   "reference": "email,affiliatePartnerName,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "retryChatMessage/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "modelId,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6698",
+   "reference": "threadId,modelId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "saveImapSmtpCaldavAccount/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "connectionParameters,handle,id",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6739",
+   "reference": "handle,connectionParameters,id",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "sendChatMessage/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "browsingContext,channelId,fileAttachments,isAssistantMentioned,isAssistantParticipant,mentionedWorkspaceMemberIds,messageId,modelId,recipientWorkspaceMemberIds,shouldAssistantReply,text,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6761",
+   "reference": "threadId,text,messageId,browsingContext,modelId,fileAttachments,mentionedWorkspaceMemberIds,channelId,shouldAssistantReply,isAssistantParticipant,isAssistantMentioned,recipientWorkspaceMemberIds",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "setRecordPrivate/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "isPrivate,target",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6838",
+   "reference": "target,isPrivate",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "setRecordShare/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "accessLevel,principal,target",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6845",
+   "reference": "target,principal,accessLevel",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "signUp/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "affiliatePartnerName,captchaToken,email,locale,password,verifyEmailRedirectPath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6868",
+   "reference": "email,password,captchaToken,locale,verifyEmailRedirectPath,affiliatePartnerName",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "signUpInWorkspace/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,locale,password,verifyEmailRedirectPath,workspaceId,workspaceInviteHash,workspacePersonalInviteToken",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6888",
+   "reference": "email,password,workspaceId,workspaceInviteHash,workspacePersonalInviteToken,captchaToken,locale,verifyEmailRedirectPath",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "snoozeAgentChatThreadInChannel/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "snoozedUntil,threadId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6905",
+   "reference": "threadId,snoozedUntil",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "syncApplication/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "dryRun,inferDeletionFromMissingEntities,manifest",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6943",
+   "reference": "manifest,dryRun,inferDeletionFromMissingEntities",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "trackAnalytics/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "type,event,name,properties",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5194",
+   "reference": "type,name,event,properties",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "updateAgentChatThreadInboxState/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "action,snoozedUntil,threadIds",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7030",
+   "reference": "threadIds,action,snoozedUntil",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "updateOneApplicationVariable/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "applicationId,key,value",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7197",
+   "reference": "key,value,applicationId",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "updatePasswordViaResetToken/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "newPassword,passwordResetToken",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7214",
+   "reference": "passwordResetToken,newPassword",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "uploadApplicationFile/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "applicationUniversalIdentifier,file,fileFolder,filePath",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7302",
+   "reference": "file,applicationUniversalIdentifier,fileFolder,filePath",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "uploadFilesFieldFileByUniversalIdentifier/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "fieldMetadataUniversalIdentifier,file",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7311",
+   "reference": "file,fieldMetadataUniversalIdentifier",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "uploadNewWorkspaceLogo/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "file,workspaceId",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7318",
+   "reference": "workspaceId,file",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "verifyEmailAndGetLoginToken/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,emailVerificationToken,origin",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7366",
+   "reference": "emailVerificationToken,email,captchaToken,origin",
+   "surface": "metadata/Mutation"
+  },
+  {
+   "case": "verifyEmailAndGetWorkspaceAgnosticToken/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 0; the reference leg is live introspection order, the port leg is ARG_SPECS source order (the port serves no introspection on /metadata)",
+   "port": "captchaToken,email,emailVerificationToken",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7375",
+   "reference": "emailVerificationToken,email,captchaToken",
+   "surface": "metadata/Mutation"
   },
   {
    "case": "union:CommandMenuItemPayload",
@@ -1662,7 +3002,7 @@
    "kind": "op-missing",
    "note": "data-derived: the record roots are generated from the workspace's own object metadata",
    "port": "not served",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5401",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5402",
    "reference": "reference declares Probe",
    "surface": "core/Query"
   },
@@ -1671,7 +3011,7 @@
    "kind": "op-missing",
    "note": "data-derived: the record roots are generated from the workspace's own object metadata",
    "port": "not served",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5402",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5403",
    "reference": "reference declares ProbeConnection",
    "surface": "core/Query"
   },
@@ -1811,7 +3151,7 @@
    "case": "extra-op:abortFileUpload",
    "kind": "op-extra",
    "port": "port serves Boolean!",
-   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3533",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3551",
    "reference": "no reference counterpart",
    "surface": "core/Mutation"
   },
@@ -1832,11 +3172,695 @@
    "surface": "core/Mutation"
   },
   {
-   "case": "MessageParticipant.role/type",
+   "case": "createAgentChatThread/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentChatThreadParticipant/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentChatThreadParticipants/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentChatThreadTarget/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentChatThreadTargets/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentChatThreads/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentMessage/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentMessagePart/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentMessageParts/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentMessageReaction/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentMessageReactions/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentMessages/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentTurn/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAgentTurns/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAttachment/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createAttachments/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createBlocklist/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createBlocklists/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarChannelEventAssociation/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarChannelEventAssociations/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarEvent/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarEventParticipant/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarEventParticipants/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarEventTarget/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarEventTargets/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCalendarEvents/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCallRecording/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCallRecordings/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCampaignDeliveries/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCampaignDelivery/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCompanies/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createCompany/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createDashboard/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createDashboards/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessage/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageCampaign/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageCampaigns/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageChannelMessageAssociation/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageChannelMessageAssociationMessageFolder/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageChannelMessageAssociationMessageFolders/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageChannelMessageAssociations/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageList/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageListMember/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageListMembers/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageLists/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageParticipant/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageParticipants/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageSuppression/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageSuppressions/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageThread/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageThreadTarget/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageThreadTargets/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessageThreads/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createMessages/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createNote/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createNoteTarget/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createNoteTargets/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createNotes/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createOpportunities/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createOpportunity/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createPeople/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createPerson/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createShortLink/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createShortLinks/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createTask/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createTaskTarget/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createTaskTargets/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createTasks/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createTimelineActivities/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createTimelineActivity/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createWorkflowRun/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createWorkflowRuns/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createWorkspaceMember/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "createWorkspaceMembers/argOrder",
+   "kind": "arg-order",
+   "note": "declaration order differs from index 1; both legs are live introspection order",
+   "port": "data,shareWith,upsert",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:561",
+   "reference": "data,upsert,shareWith",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "AgentChatThread.conversationType/type",
    "kind": "dto-field-type",
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
-   "reference": "MessageParticipantRoleEnum!",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
+   "reference": "AgentChatThreadConversationTypeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
    "surface": "core/dto"
   },
   {
@@ -1885,19 +3909,74 @@
    "surface": "core/dto"
   },
   {
-   "case": "CallRecording.recordingRequestStatus/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
-   "reference": "CallRecordingRecordingRequestStatusEnum!",
+   "case": "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
    "surface": "core/dto"
   },
   {
-   "case": "CallRecording.status/type",
+   "case": "AgentChatThreadTargetGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.fileCategory/type",
    "kind": "dto-field-type",
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
-   "reference": "CallRecordingStatusEnum!",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
+   "reference": "AttachmentFileCategoryEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
    "surface": "core/dto"
   },
   {
@@ -1943,56 +4022,6 @@
    "port": "absent from the port type",
    "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "MessageCampaign.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
-   "reference": "MessageCampaignStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThread.conversationType/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
-   "reference": "AgentChatThreadConversationTypeEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "MessageChannelMessageAssociation.direction/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
-   "reference": "MessageChannelMessageAssociationDirectionEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "Attachment.fileCategory/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
-   "reference": "AttachmentFileCategoryEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "Attachment.targetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
-   "reference": "reference declares Probe",
-   "surface": "core/dto"
-  },
-  {
-   "case": "Attachment.targetProbeId",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
-   "reference": "reference declares ID",
    "surface": "core/dto"
   },
   {
@@ -2049,6 +4078,178 @@
    "surface": "core/dto"
   },
   {
+   "case": "CalendarEventParticipant.responseStatus/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:4825",
+   "reference": "CalendarEventParticipantResponseStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.recordingRequestStatus/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
+   "reference": "CallRecordingRecordingRequestStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "CallRecordingStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageCampaign.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "MessageCampaignStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageChannelMessageAssociation.direction/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
+   "reference": "MessageChannelMessageAssociationDirectionEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageParticipant.role/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
+   "reference": "MessageParticipantRoleEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Opportunity.stage/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
+   "reference": "OpportunityStageEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Task.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "TaskStatusEnum",
+   "surface": "core/dto"
+  },
+  {
    "case": "TaskTarget.targetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
@@ -2067,73 +4268,47 @@
    "surface": "core/dto"
   },
   {
-   "case": "Opportunity.stage/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
-   "reference": "OpportunityStageEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTarget.targetProbe",
+   "case": "TaskTargetConnection.countEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
-   "reference": "reference declares Probe",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTarget.targetProbeId",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
-   "reference": "reference declares ID",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Int",
    "surface": "core/dto"
   },
   {
-   "case": "AgentChatThreadTargetGroupByConnection.countNotEmptyTargetProbe",
+   "case": "TaskTargetConnection.countNotEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Int",
    "surface": "core/dto"
   },
   {
-   "case": "AgentChatThreadTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "case": "TaskTargetConnection.countUniqueValuesTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Int",
    "surface": "core/dto"
   },
   {
-   "case": "AgentChatThreadTargetGroupByConnection.percentageEmptyTargetProbe",
+   "case": "TaskTargetConnection.percentageEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Float",
    "surface": "core/dto"
   },
   {
-   "case": "AgentChatThreadTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "case": "TaskTargetConnection.percentageNotEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Float",
    "surface": "core/dto"
   },
@@ -2183,7 +4358,7 @@
    "surface": "core/dto"
   },
   {
-   "case": "TaskTargetConnection.countEmptyTargetProbe",
+   "case": "TimelineActivityConnection.countEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -2192,7 +4367,7 @@
    "surface": "core/dto"
   },
   {
-   "case": "TaskTargetConnection.countNotEmptyTargetProbe",
+   "case": "TimelineActivityConnection.countNotEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -2201,7 +4376,7 @@
    "surface": "core/dto"
   },
   {
-   "case": "TaskTargetConnection.countUniqueValuesTargetProbe",
+   "case": "TimelineActivityConnection.countUniqueValuesTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -2210,7 +4385,7 @@
    "surface": "core/dto"
   },
   {
-   "case": "TaskTargetConnection.percentageEmptyTargetProbe",
+   "case": "TimelineActivityConnection.percentageEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -2219,7 +4394,7 @@
    "surface": "core/dto"
   },
   {
-   "case": "TaskTargetConnection.percentageNotEmptyTargetProbe",
+   "case": "TimelineActivityConnection.percentageNotEmptyTargetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -2273,162 +4448,6 @@
    "surface": "core/dto"
   },
   {
-   "case": "NoteTargetConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "CalendarEventParticipant.responseStatus/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:4825",
-   "reference": "CalendarEventParticipantResponseStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTarget.targetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
-   "reference": "reference declares Probe",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTarget.targetProbeId",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
-   "reference": "reference declares ID",
-   "surface": "core/dto"
-  },
-  {
-   "case": "Task.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
-   "reference": "TaskStatusEnum",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkflowRun.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
-   "reference": "WorkflowRunStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkspaceMember.dateFormat/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2056",
-   "reference": "WorkspaceMemberDateFormatEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkspaceMember.numberFormat/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
-   "reference": "WorkspaceMemberNumberFormatEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkspaceMember.timeFormat/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
-   "reference": "WorkspaceMemberTimeFormatEnum!",
-   "surface": "core/dto"
-  },
-  {
    "case": "TimelineActivity.targetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
@@ -2447,48 +4466,35 @@
    "surface": "core/dto"
   },
   {
-   "case": "NoteTargetGroupByConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
+   "case": "WorkflowRun.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "WorkflowRunStatusEnum!",
    "surface": "core/dto"
   },
   {
-   "case": "NoteTargetGroupByConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
+   "case": "WorkspaceMember.dateFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
+   "reference": "WorkspaceMemberDateFormatEnum!",
    "surface": "core/dto"
   },
   {
-   "case": "NoteTargetGroupByConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
+   "case": "WorkspaceMember.numberFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2059",
+   "reference": "WorkspaceMemberNumberFormatEnum!",
    "surface": "core/dto"
   },
   {
-   "case": "NoteTargetGroupByConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetGroupByConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
+   "case": "WorkspaceMember.timeFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
+   "reference": "WorkspaceMemberTimeFormatEnum!",
    "surface": "core/dto"
   },
   {
@@ -2588,6 +4594,38 @@
    "surface": "metadata/error"
   },
   {
+   "case": "typename-alongside-root-field:metadata/code",
+   "kind": "error-code",
+   "port": "GRAPHQL_VALIDATION_FAILED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "typename-alongside-root-field:metadata/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[]",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "typename-alongside-root-field:metadata/hasData",
+   "kind": "error-hasData",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "typename-alongside-root-field:metadata/message",
+   "kind": "error-message",
+   "port": "Operation \"query\" has more than one root field.",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:912",
+   "reference": "",
+   "surface": "metadata/error"
+  },
+  {
    "case": "expired-token:core/message",
    "kind": "error-message",
    "port": "Token has expired.",
@@ -2598,41 +4636,65 @@
   {
    "case": "unknown-field-under-connection-node:core/code",
    "kind": "error-code",
-   "port": "BAD_USER_INPUT",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:11",
-   "reference": "null",
-   "surface": "core/error"
-  },
-  {
-   "case": "unknown-field-under-connection-node:core/subCode",
-   "kind": "error-subCode",
-   "port": "UNKNOWN_COLUMN",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "port": "INTERNAL_SERVER_ERROR",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:15",
    "reference": "null",
    "surface": "core/error"
   },
   {
    "case": "unknown-field-under-connection-node:core/extensionKeys",
    "kind": "error-extensionKeys",
-   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "port": "[\"code\"]",
    "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
    "reference": "[]",
    "surface": "core/error"
   },
   {
-   "case": "unknown-field-under-connection-node:core/userFriendlyMessage",
-   "kind": "error-userFriendlyMessage",
-   "port": "An error occurred.",
-   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
-   "reference": "null",
+   "case": "unknown-field-under-connection-node:core/message",
+   "kind": "error-message",
+   "port": "User workspace not found",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "",
    "surface": "core/error"
   },
   {
-   "case": "unknown-field-under-connection-node:core/message",
+   "case": "missing-required-argument:core/code",
+   "kind": "error-code",
+   "port": "INTERNAL_SERVER_ERROR",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:15",
+   "reference": "BAD_USER_INPUT",
+   "surface": "core/error"
+  },
+  {
+   "case": "missing-required-argument:core/subCode",
+   "kind": "error-subCode",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "INVALID_QUERY_INPUT",
+   "surface": "core/error"
+  },
+  {
+   "case": "missing-required-argument:core/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "surface": "core/error"
+  },
+  {
+   "case": "missing-required-argument:core/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "An error occurred.",
+   "surface": "core/error"
+  },
+  {
+   "case": "missing-required-argument:core/message",
    "kind": "error-message",
-   "port": "Column \"bogusZzz\" does not exist on \"person\"",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:13283",
-   "reference": "",
+   "port": "User workspace not found",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Missing required argument: \"id\" (UUID)",
    "surface": "core/error"
   },
   {
@@ -2641,6 +4703,102 @@
    "port": "Variable \"$undeclaredN\" is not defined.",
    "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
    "reference": "Cannot query field \"findManyPeople\" on type \"Query\".",
+   "surface": "core/error"
+  },
+  {
+   "case": "typename-alongside-root-field:core/subCode",
+   "kind": "error-subCode",
+   "port": "CORE_WORKSPACE_MIX",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "case": "typename-alongside-root-field:core/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\", \"subCode\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\"]",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:core/code",
+   "kind": "error-code",
+   "port": "INTERNAL_SERVER_ERROR",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:15",
+   "reference": "BAD_USER_INPUT",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:core/subCode",
+   "kind": "error-subCode",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "INVALID_QUERY_INPUT",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:core/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:core/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "An error occurred.",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:core/message",
+   "kind": "error-message",
+   "port": "User workspace not found",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Missing required argument: \"data\" (object)",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core/code",
+   "kind": "error-code",
+   "port": "INTERNAL_SERVER_ERROR",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:15",
+   "reference": "BAD_USER_INPUT",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core/subCode",
+   "kind": "error-subCode",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "INVALID_QUERY_INPUT",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "An error occurred.",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core/message",
+   "kind": "error-message",
+   "port": "User workspace not found",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Missing required argument: \"id\" (UUID)",
    "surface": "core/error"
   },
   {
@@ -2761,14 +4919,6 @@
    "case": "missing-route:/auth/apps/callback",
    "kind": "route-missing",
    "port": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
-   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
-   "reference": "http 200 on the reference (src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts)",
-   "surface": "rest"
-  },
-  {
-   "case": "missing-route:/auth/apps/client-metadata.json",
-   "kind": "route-missing",
-   "port": "no .route() registers this path (probed http 404 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 200 on the reference (src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts)",
    "surface": "rest"
@@ -3653,8 +5803,27 @@
   }
  ],
  "totals": {
-  "apiDivergences": 163,
+  "apiDivergences": 303,
+  "argOrder": {
+   "core": {
+    "argumentsShapeMatched": 1262,
+    "argumentsShapeTotal": 1262,
+    "declarationOrderDiffers": 74,
+    "declarationOrderMatches": 187,
+    "orderRowsEmitted": 74,
+    "rootsWithTwoOrMoreArgs": 261
+   },
+   "metadata": {
+    "argumentsShapeMatched": 569,
+    "argumentsShapeTotal": 569,
+    "declarationOrderDiffers": 48,
+    "declarationOrderMatches": 44,
+    "orderRowsEmitted": 48,
+    "rootsWithTwoOrMoreArgs": 92
+   }
+  },
   "byFamily": {
+   "core/Mutation/argument-order": 74,
    "core/Mutation/root-op-extra": 3,
    "core/Mutation/root-op-missing": 11,
    "core/Query/root-op-extra": 3,
@@ -3663,56 +5832,92 @@
    "core/dto/enum-flattened-to-string": 15,
    "core/dto/object-field": 5,
    "core/dto/object-fk-id-scalar": 5,
-   "core/error/error-code": 1,
-   "core/error/error-extensionKeys": 1,
-   "core/error/error-message": 3,
-   "core/error/error-subCode": 1,
-   "core/error/error-userFriendlyMessage": 1,
+   "core/error/error-code": 4,
+   "core/error/error-extensionKeys": 5,
+   "core/error/error-message": 6,
+   "core/error/error-subCode": 4,
+   "core/error/error-userFriendlyMessage": 3,
+   "metadata/Mutation/argument-order": 36,
+   "metadata/Query/argument-order": 10,
+   "metadata/Subscription/argument-order": 2,
    "metadata/dto/union-absent": 1,
    "metadata/dto/union-unvalidated": 2,
-   "metadata/error/error-code": 2,
-   "metadata/error/error-extensionKeys": 2,
-   "metadata/error/error-hasData": 2,
+   "metadata/error/error-code": 3,
+   "metadata/error/error-extensionKeys": 3,
+   "metadata/error/error-hasData": 3,
    "metadata/error/error-http": 1,
    "metadata/error/error-httpExtension": 1,
-   "metadata/error/error-message": 3,
+   "metadata/error/error-message": 4,
    "metadata/error/error-userFriendlyMessage": 1,
    "port/metadata/introspection": 1,
    "rest/rest-route-extra": 38,
-   "rest/rest-route-missing": 81
+   "rest/rest-route-missing": 80
   },
   "byKind": {
+   "arg-order": 122,
    "dto-field-missing": 60,
    "dto-field-type": 15,
-   "error-code": 3,
-   "error-extensionKeys": 3,
-   "error-hasData": 2,
+   "error-code": 7,
+   "error-extensionKeys": 8,
+   "error-hasData": 3,
    "error-http": 1,
    "error-httpExtension": 1,
-   "error-message": 6,
-   "error-subCode": 1,
-   "error-userFriendlyMessage": 2,
+   "error-message": 10,
+   "error-subCode": 4,
+   "error-userFriendlyMessage": 4,
    "introspection": 1,
    "op-extra": 6,
    "op-missing": 14,
    "route-extra": 38,
-   "route-missing": 81,
+   "route-missing": 80,
    "union-absent": 1,
    "union-unvalidated": 2
   },
   "bySurface": {
-   "core/Mutation": 14,
+   "core/Mutation": 88,
    "core/Query": 6,
    "core/dto": 75,
-   "core/error": 7,
+   "core/error": 22,
+   "metadata/Mutation": 36,
+   "metadata/Query": 10,
+   "metadata/Subscription": 2,
    "metadata/dto": 3,
-   "metadata/error": 12,
+   "metadata/error": 16,
    "port/metadata": 1,
-   "rest": 119
+   "rest": 118
   },
   "dataDerived": 74,
-  "groups": 82,
+  "groups": 131,
   "measurementGaps": 0,
+  "metaFieldsExcluded": {
+   "portCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 0
+   },
+   "portMetadataSource": {
+    "args": 0,
+    "ops": 0,
+    "registryFields": 0,
+    "registryTypes": 0
+   },
+   "referenceCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   },
+   "referenceMetadata": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   }
+  },
   "oneSidedUserObjects": {
    "port": [],
    "reference": [
@@ -3725,6 +5930,15 @@
    "Query": 116
   },
   "portMetadataOpsServed": 477,
+  "rawCountsBeforeMetaExclusion": {
+   "portCoreRootFields": 526,
+   "portCoreTypes": 615,
+   "portMetadataOps": 477,
+   "referenceCoreRootFields": 534,
+   "referenceCoreTypes": 664,
+   "referenceMetadataRootFields": 477,
+   "referenceMetadataTypes": 730
+  },
   "referenceCoreRoots": {
    "Mutation": 418,
    "Query": 116
@@ -3734,7 +5948,7 @@
    "Query": 163,
    "Subscription": 5
   },
-  "rows": 237,
+  "rows": 377,
   "workspaceDataRows": 61
  }
 }

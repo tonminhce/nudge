@@ -1642,6 +1642,39 @@ it a row rather than a guess.
    so the aggregate is not a single vacuous line). Raw legs in `/tmp/gate-fmt.log`,
    `/tmp/gate-clippy.log`, `/tmp/gate-harness.log`. This item no longer holds the push; the items
    below are the open work, and every one of them still needs its own two-sided capture.
+
+   **Re-measured after the merge** (`rust/parity/backend/api-surface-diff-2026-12-03.json`, port
+   instance `:3000` restarted on the merged binary, PID 83099, against the read-only reference
+   `:3001`). `/metadata` is now at the ceiling: operations 472/477 (99.0 %) → **477/477 (100 %)**,
+   arguments 506/560 (90.4 %) → **569/569 (100 %)**, DTO fields 3756/3756 → 3777/3777, DTO types
+   351/351 → 356/356, all 100 %. Core `/graphql` is unchanged from the 2026-12-02 artifact:
+   operations 520/534 (97.4 %), arguments 1262/1262 (100 %), DTO fields 14779/14949 (98.9 %),
+   types 520/520. Error battery: 9 of 40 cases differ (was 8 of 38 — two cases were added, not two
+   regressions). Total rows 388 → **249**, groups 178 → **81**. The clusters that closed are exactly
+   the ones the batch targeted: `metadata/*/root-op-placement` (65 rows), the `/metadata` argument
+   family (52 `arg-missing`, 15 `arg-default`, 2 `arg-required`) and `core/dto/dto-field-extra` (77).
+
+   Two numbers moved in a way that is *not* a regression and must be read correctly. First, the REST
+   leg went from 1 `route-missing` to **80**: the differ now attributes the reference's
+   template-literal `@Controller(\`...\`)` paths, so `referenceDeclared` is 93 (31 of them templated)
+   where the previous run could only see a handful, while the port declares 53 (`rest.portDeclared`).
+   The port answers those paths with the SPA shell — HTTP 200 `text/html` instead of the JSON
+   document — so every one of the 80 is a real missing route, and `routes/mod.rs:24` is the wiring
+   point. Second, 135 of the 249 rows are not product surface at all: `workspaceDataRows` 61 plus
+   `dataDerived` 74, produced by the reference workspace's custom `probe`/`probes` objects
+   (`oneSidedUserObjects.reference: ["probes", "probe"]`) which the port's database has never had —
+   that is why the 50-row `connection-aggregate-family` group is all `*Probe` field names such as
+   `AttachmentConnection.countEmptyTargetProbe` and the 11 `op-missing` rows under `core/Mutation`
+   are `createProbe` and friends. Real product-surface divergence is therefore ~114 rows, 80 of them
+   REST routes.
+
+   Two open rows follow from this measurement. (a) The error battery's write guard is unproven on
+   this run: `writeGuard` reads `portBefore: null, portAfter: null` against `referenceBefore: 1,
+   referenceAfter: 1`, i.e. the port leg's row count did not resolve, yet `totals.measurementGaps`
+   still reports 0 — the differ should raise a gap for a null guard count (task #130). (b) Re-seed
+   the port database with `rust/tools/seed-parity-fixture.py`, including the `probe`/`probes`
+   objects, before the next measurement so the 135 data-derived rows become provable instead of
+   being argued away.
 2. **Frontend: 20 routes still render `StubPage`** — `front-app/src/app.rs:284-293` and `:302-311`
    (`StubPage` at `pages.rs:726`): the onboarding/auth chain (`/verify-email`,
    `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`, `/create/profile`), the
@@ -1701,15 +1734,36 @@ it a row rather than a guess.
 5. **Queue topology** (`webhook-queue-consumer-collision-2026-12-03.md`): the port runs its consumers
    inside the API server and shares one redis keyspace, so two replicas claim each other's jobs. The
    harness isolation merged at `827fa9b9` removes only the test harness's second consumer. The durable
-   Postgres-claim queue that would answer this is uncommitted in `.worktrees/job-queue` (now a lane of
-   its own). Related: `workflow-actions` still holds its uncommitted executor slice, and
-   `morph-publication` its uncommitted entry-layer half.
-6. **Metadata argument order and `__typename`**: three roots' argument declaration order came from the
-   alphabetized SDK file rather than the live schema, and the differ compares arguments as a SET, so
-   placement divergence is invisible to its rows; `__typename` still inflates the `/metadata` root
-   count. Both are instrument rows — fix the instrument, then re-measure (the merged re-measure was
-   blocked once already by an expired reference token, which is why the token legs are re-minted per
-   run).
+   Postgres-claim queue landed as `b821d500` (`queue/{registry,store,worker,backoff,job,error}.rs`,
+   `crates/server/migrations/core/20260101000600_core_queue_job.sql`, `+1904` lines of
+   `queue/tests.rs`): claims are now restricted to the job names a consumer registered, with backoff
+   and the email/webhook producers rewired through it. What is still open is the *deployment* half —
+   the consumers run in the API process, so a second replica still competes until queue/webhook
+   consumption moves to its own worker binary (task #128), and the colliding redis keyspace is
+   unchanged. Related: `workflow-actions` still holds its uncommitted executor slice.
+6. **Argument order — now measured, 122 rows, handed to a lane.** The differ-fidelity work merged as
+   `867795c1` makes argument *order* a counted leg (it previously compared arguments as a SET, so
+   placement divergence produced no rows at all) and strips `__`-prefixed fields and arguments before
+   counting. Its first run on merged main: `/metadata` `argOrder` **44/92 (47.8 %)**, core `/graphql`
+   `argOrder` **187/261 (71.6 %)**, `totals.byKind["arg-order"] = 122` rows across 49 groups; total
+   rows therefore moved 249 → 377 (`groups` 81 → 131) — a sharper instrument, not a regression, and
+   the error battery shows 11 of 40 cases differ where the pre-fidelity run reported 9. The `__typename`
+   half of this item is closed by the same merge: `is_meta`/`strip_meta` drop it from the fetch and from
+   the parsed port registries, and the root counts are unchanged by that (`/metadata` ops stay 477/477),
+   so no `__typename` rows remain in this build's ledger.
+   The root cause is one rule: the port emits arguments in alphabetical order, the reference emits its
+   declared order. Evidence from `rust/parity/backend/api-surface-diff-2026-12-03.json`: the core plane
+   is a single group of **74 rows** — reference `data,upsert,shareWith` against the port's
+   `data,shareWith,upsert`, emitted at `rust/crates/server/src/query/entry/schema.rs:561` — and the
+   metadata plane is 48 single-row groups in `rust/crates/server/src/metadata/api/selection.rs`
+   (`:5194` `type,name,event,properties` vs `type,event,name,properties`; `:6001` `messageId,emoji` vs
+   `emoji,messageId`; `:6029` `threadId,assigneeWorkspaceMemberId` reversed; `:6059`
+   `clientId,codeChallenge,redirectUrl,state,scope,issuer,resource` vs alphabetical; `:6122`
+   `workspaceId,fileId` vs `fileId,workspaceId`). Session `31d4c8e5-8db8-5f98-a0ad-39921d28cca1` owns
+   the fix in `.worktrees/arg-order` (`feature/arg-order`); it closes only when both legs read 261/261
+   and 92/92 on a live two-sided measure, with a test pinning the order so it cannot drift back to
+   alphabetical. Order must come from the reference's introspection — an alphabetised capture is the
+   bug, not the contract.
 7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
    `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
    against an instance built from main with `RUN_LABEL=2026-12-03-merged`
