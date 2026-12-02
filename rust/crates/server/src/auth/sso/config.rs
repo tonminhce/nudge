@@ -59,6 +59,14 @@ pub fn is_multiworkspace_enabled() -> bool {
     env_flag("IS_MULTIWORKSPACE_ENABLED")
 }
 
+pub fn is_google_auth_enabled() -> bool {
+    env_flag("AUTH_GOOGLE_ENABLED")
+}
+
+pub fn is_microsoft_auth_enabled() -> bool {
+    env_flag("AUTH_MICROSOFT_ENABLED")
+}
+
 pub fn is_workspace_creation_limited_to_server_admins() -> bool {
     std::env::var("IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS")
         .ok()

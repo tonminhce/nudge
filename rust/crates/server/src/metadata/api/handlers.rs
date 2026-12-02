@@ -247,6 +247,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "object" if ctx.is_query => get_object(ctx).await,
         "field" if ctx.is_query => get_field(ctx).await,
         "currentUser" if ctx.is_query => current_user(ctx).await,
+        "currentWorkspace" if ctx.is_query => super::workspace::current_workspace_dto(ctx).await,
         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
         _ => Err(GraphQlError::validation(format!(
@@ -2259,6 +2260,14 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     }
     if let Some(member) = member {
         record["workspaceMember"] = member;
+    }
+    if ctx
+        .selection
+        .selection
+        .iter()
+        .any(|field| field.name == "currentWorkspace")
+    {
+        record["currentWorkspace"] = super::workspace::current_workspace_dto(ctx).await?;
     }
     record["workspaceMembers"] = Value::Array(workspace_member_rows(ctx, false).await?);
     record["deletedWorkspaceMembers"] = Value::Array(workspace_member_rows(ctx, true).await?);

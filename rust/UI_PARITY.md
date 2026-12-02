@@ -6769,3 +6769,123 @@ Still open, with the owning site:
   `dashboard.rs:1062` only computes creations.
 - Add-tab direct-vs-dropdown behavior and widget/tab settings side panels remain task 5/10 work.
 - The reference UI leg remains source-derived because the read-only workspace has no dashboard.
+
+### `User.currentWorkspace` on the /metadata plane (2026-12-02, `feature/current-workspace`)
+
+Closes the open row "`currentWorkspace` answers null (61 fields: 42 columns + 19 derived)"
+(`rust/parity/RESUME-2026-12-02.md:146`) and the `missing-op` row for the `currentWorkspace`
+/metadata root (`rust/parity/backend/api-surface-diff-2026-12-02.json`, `surface: metadata/Query`).
+
+Measured reference contract. The reference's `Workspace` type carries **63** fields through
+authenticated introspection (`__type(name:"Workspace")` on the read-only reference, 42 of them
+column-backed and 19 derived plus the 2 deprecated columns `metadataVersion` and
+`isInternalMessagesImportEnabled`): the 19 derived are `workspaceMembersCount`, `views`,
+`viewFields`, `viewFilters`, `viewFilterGroups`, `viewGroups`, `viewSorts`, `defaultRole`,
+`workspaceCustomApplication`, `featureFlags`, `billingSubscriptions`, `installedApplications`,
+`currentBillingSubscription`, `isTrialAvailable`, `billingCustomer`, `billingEntitlements`,
+`hasValidSignedEnterpriseKey`, `hasValidEnterpriseValidityToken`, `workspaceUrls`.
+The reference's resolver is `packages/twenty-server/src/engine/core-modules/workspace/workspace.resolver.ts`
+(`featureFlags:277`, `isInternalImportEnabled:290`, `aiDataPolicy:306`, `billingSubscriptions:339`,
+`installedApplications:413`, `currentBillingSubscription:425`, `isTrialAvailable:438`,
+`billingCustomer:457`, `workspaceMembersCount:468`, `logo:475`, `billingEntitlements:488`,
+`hasValidSignedEnterpriseKey:495`, `hasValidEnterpriseValidityToken:500`, `workspaceUrls:505`,
+`isGoogleAuthEnabled:510`, `isMicrosoftAuthEnabled:523`, `isPasswordAuthEnabled:531`,
+`views:539`, `defaultRole:381`, `workspaceCustomApplication:392`), and `User.currentWorkspace`
+itself is `packages/twenty-server/src/engine/core-modules/user/user.resolver.ts:703`.
+
+Port changes:
+
+- `rust/crates/server/src/metadata/api/workspace.rs:265` — `current_workspace_dto` answers the
+  whole workspace: 44 column-backed fields read from `core.workspace` and the 19 derived fields.
+  `workspaceMembersCount` counts `core."userWorkspace"`, `views` reuses the port's proven view
+  node builder, `defaultRole` reuses the port's role node builder, `installedApplications` and
+  `workspaceCustomApplication` read `core.application`, `billingEntitlements` answers the
+  reference's eight keys with `CUSTOM_ROLES` granted without billing, and `isGoogleAuthEnabled`
+  / `isMicrosoftAuthEnabled` are the workspace column ANDed with the deployment flag exactly as
+  the reference does, and `inviteHash` is gated on the `WORKSPACE_MEMBERS` permission flag the way
+  the reference's resolver gates it (`workspace.rs:240`).
+- `rust/crates/server/src/metadata/api/handlers.rs:2270` — `currentUser` now answers
+  `currentWorkspace`, and only builds it when the selection asks for it, so the hot `currentUser`
+  query does not pay for the workspace row, the member count, the applications and the views;
+  `rust/crates/server/src/metadata/api/handlers.rs:250` serves the `currentWorkspace` root.
+- `rust/crates/server/src/metadata/api/selection.rs:1216` — the `Workspace` type and its
+  `WorkspaceUrls`, `FeatureFlag`, `AiDataPolicy`, `AiChatAssistantProfile`, `BillingEntitlement`,
+  `BillingSubscription` and `BillingCustomer` children are registered with the reference's exact
+  field lists; `selection.rs:1843` adds the object rows, `selection.rs:2614` the scalar rows and
+  `selection.rs:3382` the ten enums (`AiModelTier`, `AiChatAssistantMode`,
+  `WorkspaceActivationStatus`, `WorkspaceDiscoverability`, `FeatureFlagKey`,
+  `BillingEntitlementKey`, `SubscriptionStatus`, `SubscriptionInterval`,
+  `BillingSubscriptionCollectionMethod`, `UserCreditsFallback`).
+- `rust/crates/server/src/metadata/api.rs:573` — the /metadata root gate accepts
+  `currentWorkspace`.
+- `rust/crates/server/src/metadata/api/roles.rs:439` and
+  `rust/crates/server/src/metadata/api/views.rs:207` — the existing role and view node builders
+  become reusable by the workspace resolver instead of being duplicated.
+- `rust/crates/server/src/auth/sso/config.rs:62` — `AUTH_GOOGLE_ENABLED` and
+  `AUTH_MICROSOFT_ENABLED` become readable, matching the reference's config semantics.
+- `rust/crates/server/src/metadata/api/workspace.rs:506` — the registry test pins the reference's
+  accepted selection and the two rejection wordings.
+
+Measured two-sided capture (`rust/parity/backend/current-workspace-2026-12-02.json`, produced by
+`rust/tools/current-workspace-probe.py`):
+
+- **Field set**: the reference's `User.currentWorkspace` path answers 55 of the 63 fields (the
+  other two, `createdAt` and `updatedAt`, crash the reference — see the residual below); the port
+  answers all 57 queried fields. **0 fields missing on the port.**
+- **Values**: **42 identical, 13 different**. Ten of the thirteen are workspace-identifying
+  (`id`, `inviteHash`, `subdomain`, `databaseSchema`, `workspaceCustomApplicationId`,
+  `workspaceCustomApplication`, `installedApplications`, `defaultRole`, `views`,
+  `workspaceMembersCount`) because the two legs read two different workspaces. The other three
+  are per-workspace data or deployment data: `activationStatus` (`ACTIVE` vs `CREATED`),
+  `metadataVersion` (4 vs 3) and `workspaceUrls.subdomainUrl` (the server URL).
+- **Validation**: **8 of 8** documents answer byte-identically on both sides — unknown field
+  (`Cannot query field "bogusZzz" on type "Workspace".`), the leaf rule on `User.currentWorkspace`
+  (`Field "currentWorkspace" of type "Workspace" must have a selection of subfields.`), the leaf
+  rule on the root (`... of type "Workspace!" ...`), the enum leaf rule, the scalar leaf rule, the
+  object leaf rule on `workspaceUrls`, the root unknown field and the accepted selection.
+- The `View` node inside `Workspace.views` answers the same 24 keys on both sides.
+
+Residuals, with the owning site:
+
+- The reference's `User.currentWorkspace` **crashes** on `createdAt`/`updatedAt`: the
+  auth-context workspace is a JSON snapshot, so its dates arrive as strings and the reference's
+  `DateTime` scalar answers
+  `Expected \`DateTime.serialize("2026-11-28T16:44:11.268Z")\` to return non-nullable value,
+  returned: null`, which nulls the whole `currentWorkspace`. The reference's own
+  `currentWorkspace` root answers the same two timestamps correctly. The port answers them.
+  Reference source: `packages/twenty-server/src/engine/core-modules/user/user.resolver.ts:164`
+  (the auth-context workspace) against
+  `packages/twenty-server/src/engine/core-modules/workspace/workspace.resolver.ts:139` (the root,
+  a fresh read). Not reproduced as a crash.
+- `isPasswordAuthEnabled` is the workspace column on the port; the reference ANDs it with
+  `AUTH_PASSWORD_ENABLED`, which defaults to `true`
+  (`packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts:85`). The two
+  answers coincide in every deployment the port can serve, because the port has no password-auth
+  switch to add. Open at `rust/crates/server/src/metadata/api/workspace.rs` (the
+  `isPasswordAuthEnabled` insert) if a disable switch is ever added.
+- `aiDataPolicy` answers `null` on both sides. The reference's resolver
+  (`workspace.resolver.ts:306`) calls
+  `workspace-ai-data-policy.service.ts:40`, which returns the stored policy only when the
+  `IS_AI_DATA_POLICY_ENABLED` feature flag is on; the port has the column but no such flag, so
+  `null` is the matching answer.
+- `viewFields`, `viewFilters`, `viewFilterGroups`, `viewGroups` and `viewSorts` answer `null` on
+  both sides: the reference's TypeORM relations are not loaded on the workspace entity.
+- `billingSubscriptions` answers `[]`, `currentBillingSubscription` and `billingCustomer` answer
+  `null`, `featureFlags` answers `[]`, `hasValidSignedEnterpriseKey` and
+  `hasValidEnterpriseValidityToken` answer `false` on both sides: billing and the enterprise plan
+  are off in both deployments.
+- `logo` answers `""` on both sides (no logo file on either workspace); with a logo file the port
+  signs the file URL the way the reference's `logo` resolver does
+  (`workspace.resolver.ts:475`).
+- `inviteHash` is gated the way the reference's resolver gates it
+  (`workspace.resolver.ts:356`): the port answers the column when the caller holds the
+  `WORKSPACE_MEMBERS` permission flag or the workspace is still `PENDING_CREATION` /
+  `ONGOING_CREATION`, and `null` otherwise. The parity workspace's member holds the flag, so both
+  sides answer the same hash. The reference also returns `null` for an application-scoped caller;
+  the port has no application-scoped caller on this plane.
+- Pre-existing, not introduced here: an unknown field under `View` gets a different
+  did-you-mean suggestion on the two sides (the reference suggests `Identifier`, the port
+  suggests `universalIdentifier`) because the suggestion pools differ — the port's
+  `did_you_mean` at `rust/crates/server/src/metadata/api/selection.rs:4190` draws from the port's
+  own type names. Same row as the unknown-type suggestion list at
+  `rust/UI_PARITY.md:6635`.

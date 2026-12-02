@@ -1,0 +1,3123 @@
+{
+  "capturedAt": "2026-12-02",
+  "reference": {
+    "url": "http://127.0.0.1:3001/metadata",
+    "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "types": {
+      "Workspace": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "displayName",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "logo",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "logoFileId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "inviteHash",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "allowImpersonation",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isPublicInviteLinkEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isCampaignClickTrackingEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isCampaignOpenTrackingEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceDiscoverability",
+            "type": "WorkspaceDiscoverability!",
+            "isDeprecated": false
+          },
+          {
+            "name": "trashRetentionDays",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "eventLogRetentionDays",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceMembersCount",
+            "type": "Float",
+            "isDeprecated": false
+          },
+          {
+            "name": "activationStatus",
+            "type": "WorkspaceActivationStatus!",
+            "isDeprecated": false
+          },
+          {
+            "name": "views",
+            "type": "[View!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFields",
+            "type": "[ViewField!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFilters",
+            "type": "[ViewFilter!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFilterGroups",
+            "type": "[ViewFilterGroup!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewGroups",
+            "type": "[ViewGroup!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewSorts",
+            "type": "[ViewSort!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "metadataVersion",
+            "type": "Float!",
+            "isDeprecated": true
+          },
+          {
+            "name": "databaseSchema",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "subdomain",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "customDomain",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "isGoogleAuthEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isGoogleAuthBypassEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isTwoFactorAuthenticationEnforced",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isPasswordAuthEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isPasswordAuthBypassEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isMicrosoftAuthEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isMicrosoftAuthBypassEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isCustomDomainEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isInternalMessagesImportEnabled",
+            "type": "Boolean!",
+            "isDeprecated": true
+          },
+          {
+            "name": "allowedEmbeddingOrigins",
+            "type": "[String!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "iframeMediaPermissions",
+            "type": "[IframeMediaPermission!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "editableProfileFields",
+            "type": "[String!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "defaultRole",
+            "type": "Role",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiChatModelTier",
+            "type": "AiModelTier!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiAgentModelTier",
+            "type": "AiModelTier!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isAutoModelSelectionEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiModelIdByTier",
+            "type": "JSON!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiEvaluationModelId",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiChatDirectMessageAssistantMode",
+            "type": "AiChatAssistantMode!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiChatInboxAssistantMode",
+            "type": "AiChatAssistantMode!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiChatAssistantProfile",
+            "type": "AiChatAssistantProfile!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiAdditionalInstructions",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceCustomApplication",
+            "type": "Application",
+            "isDeprecated": false
+          },
+          {
+            "name": "featureFlags",
+            "type": "[FeatureFlag!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "isInternalImportEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aiDataPolicy",
+            "type": "AiDataPolicy",
+            "isDeprecated": false
+          },
+          {
+            "name": "billingSubscriptions",
+            "type": "[BillingSubscription!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "installedApplications",
+            "type": "[Application!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "currentBillingSubscription",
+            "type": "BillingSubscription",
+            "isDeprecated": false
+          },
+          {
+            "name": "isTrialAvailable",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "billingCustomer",
+            "type": "BillingCustomer",
+            "isDeprecated": false
+          },
+          {
+            "name": "billingEntitlements",
+            "type": "[BillingEntitlement!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "hasValidSignedEnterpriseKey",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "hasValidEnterpriseValidityToken",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceUrls",
+            "type": "WorkspaceUrls!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceCustomApplicationId",
+            "type": "String!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "WorkspaceUrls": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "customUrl",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "subdomainUrl",
+            "type": "String!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "IframeMediaPermission": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "origin",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "microphone",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "camera",
+            "type": "Boolean!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "FeatureFlag": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "key",
+            "type": "FeatureFlagKey!",
+            "isDeprecated": false
+          },
+          {
+            "name": "value",
+            "type": "Boolean!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "AiDataPolicy": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "requiredDataResidencyRegion",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "isZeroDataRetentionRequired",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isProductImprovementDataSharingEnabled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "AiChatAssistantProfile": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "displayName",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "avatarShape",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "avatarColor",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "avatarFace",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isAvatarAnimated",
+            "type": "Boolean!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "BillingSubscription": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "status",
+            "type": "SubscriptionStatus!",
+            "isDeprecated": false
+          },
+          {
+            "name": "interval",
+            "type": "SubscriptionInterval",
+            "isDeprecated": false
+          },
+          {
+            "name": "billingSubscriptionItems",
+            "type": "[BillingSubscriptionItem!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "currentPeriodEnd",
+            "type": "DateTime",
+            "isDeprecated": false
+          },
+          {
+            "name": "metadata",
+            "type": "JSON!",
+            "isDeprecated": false
+          },
+          {
+            "name": "phases",
+            "type": "[BillingSubscriptionSchedulePhase!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "cancelAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          },
+          {
+            "name": "collectionMethod",
+            "type": "BillingSubscriptionCollectionMethod",
+            "isDeprecated": false
+          },
+          {
+            "name": "hasUserCredits",
+            "type": "Boolean",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "BillingCustomer": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "hasPaymentMethod",
+            "type": "Boolean",
+            "isDeprecated": false
+          },
+          {
+            "name": "userCreditsFallback",
+            "type": "UserCreditsFallback!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "BillingEntitlement": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "key",
+            "type": "BillingEntitlementKey!",
+            "isDeprecated": false
+          },
+          {
+            "name": "value",
+            "type": "Boolean!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "Application": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "name",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "description",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "logoFileId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "version",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "universalIdentifier",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "packageJsonChecksum",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "packageJsonFileId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "yarnLockChecksum",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "yarnLockFileId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "availablePackages",
+            "type": "JSON!",
+            "isDeprecated": false
+          },
+          {
+            "name": "applicationRegistrationId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "canBeUninstalled",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "autoUpgrade",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "requestedRoleId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "settingsCustomTabFrontComponentId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "healthCheckLogicFunctionId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "runHealthCheckOnUserPreferences",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "defaultLogicFunctionRole",
+            "type": "Role",
+            "isDeprecated": false
+          },
+          {
+            "name": "agents",
+            "type": "[Agent!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "frontComponents",
+            "type": "[FrontComponent!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "commandMenuItems",
+            "type": "[CommandMenuItem!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "settingsMenuItems",
+            "type": "[SettingsMenuItem!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "logicFunctions",
+            "type": "[LogicFunction!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "objects",
+            "type": "[Object!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "applicationVariables",
+            "type": "[ApplicationVariable!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "content",
+            "type": "ApplicationContent",
+            "isDeprecated": false
+          },
+          {
+            "name": "applicationRegistration",
+            "type": "ApplicationRegistrationSummary",
+            "isDeprecated": false
+          },
+          {
+            "name": "requestedIframeMediaPermissions",
+            "type": "[IframeMediaPermission!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "grantedIframeMediaPermissions",
+            "type": "[IframeMediaPermission!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "logoUrl",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "grantRoleId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "defaultRoleId",
+            "type": "String",
+            "isDeprecated": true
+          },
+          {
+            "name": "isUninstallBlockedByOtherWorkspaceInstallations",
+            "type": "Boolean!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "Role": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "universalIdentifier",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "applicationId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "label",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "description",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "icon",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "isEditable",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canBeAssignedToUsers",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canBeAssignedToAgents",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canBeAssignedToApiKeys",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceMembers",
+            "type": "[WorkspaceMember!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "agents",
+            "type": "[Agent!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "apiKeys",
+            "type": "[ApiKeyForRole!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canUpdateAllSettings",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canAccessAllTools",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canAccessAllAgentChatChannels",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canReadAllObjectRecords",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canUpdateAllObjectRecords",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canSoftDeleteAllObjectRecords",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "canDestroyAllObjectRecords",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "permissionFlags",
+            "type": "[RolePermissionFlag!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "objectPermissions",
+            "type": "[ObjectPermission!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "fieldPermissions",
+            "type": "[FieldPermission!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "rowLevelPermissionFieldPermissions",
+            "type": "[FieldPermission!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "rowLevelPermissionPredicates",
+            "type": "[RowLevelPermissionPredicate!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "rowLevelPermissionPredicateGroups",
+            "type": "[RowLevelPermissionPredicateGroup!]",
+            "isDeprecated": false
+          },
+          {
+            "name": "rowLevelPermissionRules",
+            "type": "[RowLevelPermissionRule!]",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "AiModelTier": {
+        "kind": "ENUM",
+        "values": [
+          "extraFast",
+          "fast",
+          "balanced",
+          "smart",
+          "extraSmart"
+        ]
+      },
+      "AiChatAssistantMode": {
+        "kind": "ENUM",
+        "values": [
+          "NEVER",
+          "MENTION_ONLY",
+          "AUTOMATIC"
+        ]
+      },
+      "WorkspaceActivationStatus": {
+        "kind": "ENUM",
+        "values": [
+          "ONGOING_CREATION",
+          "PENDING_CREATION",
+          "CREATED",
+          "ACTIVE",
+          "INACTIVE",
+          "SUSPENDED"
+        ]
+      },
+      "WorkspaceDiscoverability": {
+        "kind": "ENUM",
+        "values": [
+          "PUBLIC",
+          "MEMBERS_AND_INVITEES",
+          "HIDDEN"
+        ]
+      },
+      "BillingSubscriptionItem": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "hasReachedCurrentPeriodCap",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "quantity",
+            "type": "Float",
+            "isDeprecated": false
+          },
+          {
+            "name": "stripePriceId",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "unitAmount",
+            "type": "Float",
+            "isDeprecated": false
+          },
+          {
+            "name": "creditAmount",
+            "type": "Float",
+            "isDeprecated": false
+          },
+          {
+            "name": "billingProduct",
+            "type": "BillingProduct!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "BillingSubscriptionSchedulePhase": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "start_date",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "end_date",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "items",
+            "type": "[BillingSubscriptionSchedulePhaseItem!]!",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "UserCreditsFallback": {
+        "kind": "ENUM",
+        "values": [
+          "WORKSPACE_CREDITS",
+          "STOP"
+        ]
+      },
+      "SubscriptionStatus": {
+        "kind": "ENUM",
+        "values": [
+          "Active",
+          "Canceled",
+          "Incomplete",
+          "IncompleteExpired",
+          "PastDue",
+          "Paused",
+          "Trialing",
+          "Unpaid"
+        ]
+      },
+      "SubscriptionInterval": {
+        "kind": "ENUM",
+        "values": [
+          "Month",
+          "Year"
+        ]
+      },
+      "BillingSubscriptionCollectionMethod": {
+        "kind": "ENUM",
+        "values": [
+          "CHARGE_AUTOMATICALLY",
+          "SEND_INVOICE"
+        ]
+      },
+      "BillingEntitlementKey": {
+        "kind": "ENUM",
+        "values": [
+          "SSO",
+          "CUSTOM_DOMAIN",
+          "RLS",
+          "RECORD_SHARING",
+          "AUDIT_LOGS",
+          "USAGE_LIMIT",
+          "VALIDATION_RULES",
+          "CUSTOM_ROLES"
+        ]
+      },
+      "FeatureFlagKey": {
+        "kind": "ENUM",
+        "values": [
+          "IS_AI_CHAT_COMPONENT_BUILDER_ENABLED",
+          "IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED",
+          "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+          "IS_RECORD_LEVEL_SHARING_ENABLED",
+          "IS_CALENDAR_EVENT_SHARED_ACROSS_CHANNELS_ENABLED",
+          "IS_AI_CHAT_INBOX_ENABLED",
+          "IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED",
+          "IS_MCP_SERVERS_ENABLED",
+          "IS_RELATED_RECORD_PATHS_ENABLED",
+          "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED",
+          "IS_CHANNEL_VISIBILITY_RLS_ENABLED",
+          "IS_GETTING_STARTED_ENABLED",
+          "IS_MESSAGE_ATTACHMENT_ENABLED",
+          "IS_AI_DATA_POLICY_ENABLED",
+          "IS_CREATE_RECORDS_PERMISSION_ENABLED",
+          "IS_ACCESS_GROUPS_ENABLED",
+          "IS_PRIVATE_RECORDS_ENABLED",
+          "IS_RECORD_GROUP_TABS_ENABLED",
+          "IS_CALENDAR_INTERNAL_EVENTS_FILTER_ENABLED",
+          "IS_LOOKUP_COLUMNS_ENABLED",
+          "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+          "IS_CALENDAR_RECURRING_EVENT_HORIZON_ENABLED",
+          "IS_CUSTOMIZABLE_SIDEBAR_ENABLED",
+          "IS_APPLICATION_PRICE_BILLING_ENABLED"
+        ]
+      },
+      "View": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "universalIdentifier",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "applicationId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isSystemSideEffect",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "name",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "objectMetadataId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "type",
+            "type": "ViewType!",
+            "isDeprecated": false
+          },
+          {
+            "name": "key",
+            "type": "ViewKey",
+            "isDeprecated": false
+          },
+          {
+            "name": "icon",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "position",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isCompact",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "openRecordIn",
+            "type": "ViewOpenRecordIn!",
+            "isDeprecated": true
+          },
+          {
+            "name": "kanbanAggregateOperation",
+            "type": "AggregateOperations",
+            "isDeprecated": false
+          },
+          {
+            "name": "kanbanAggregateOperationFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "mainGroupByFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "shouldHideEmptyGroups",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "shouldDisplayGroupsAsTabs",
+            "type": "Boolean",
+            "isDeprecated": false
+          },
+          {
+            "name": "kanbanColumnWidth",
+            "type": "Int",
+            "isDeprecated": false
+          },
+          {
+            "name": "groupLoadLimit",
+            "type": "Int",
+            "isDeprecated": false
+          },
+          {
+            "name": "calendarFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "calendarEndFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "anyFieldFilterValue",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "calendarLayout",
+            "type": "ViewCalendarLayout",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFields",
+            "type": "[ViewField!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFilters",
+            "type": "[ViewFilter!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFilterGroups",
+            "type": "[ViewFilterGroup!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewSorts",
+            "type": "[ViewSort!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewGroups",
+            "type": "[ViewGroup!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFieldGroups",
+            "type": "[ViewFieldGroup!]!",
+            "isDeprecated": false
+          },
+          {
+            "name": "visibility",
+            "type": "ViewVisibility!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdByUserWorkspaceId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "isActive",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isCustom",
+            "type": "Boolean!",
+            "isDeprecated": true
+          }
+        ]
+      },
+      "ViewField": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "universalIdentifier",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "applicationId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isSystemSideEffect",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isCanonical",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "fieldMetadataId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isVisible",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "size",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "position",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "aggregateOperation",
+            "type": "AggregateOperations",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFieldGroupId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "relationTargetFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isActive",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          },
+          {
+            "name": "isOverridden",
+            "type": "Boolean",
+            "isDeprecated": true
+          }
+        ]
+      },
+      "ViewFilter": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "fieldMetadataId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "operand",
+            "type": "ViewFilterOperand!",
+            "isDeprecated": false
+          },
+          {
+            "name": "value",
+            "type": "JSON!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewFilterGroupId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "positionInViewFilterGroup",
+            "type": "Float",
+            "isDeprecated": false
+          },
+          {
+            "name": "subFieldName",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "relationTargetFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "ViewFilterGroup": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "parentViewFilterGroupId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "logicalOperator",
+            "type": "ViewFilterGroupLogicalOperator!",
+            "isDeprecated": false
+          },
+          {
+            "name": "positionInViewFilterGroup",
+            "type": "Float",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "ViewGroup": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "isVisible",
+            "type": "Boolean!",
+            "isDeprecated": false
+          },
+          {
+            "name": "fieldValue",
+            "type": "String!",
+            "isDeprecated": false
+          },
+          {
+            "name": "position",
+            "type": "Float!",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          }
+        ]
+      },
+      "ViewSort": {
+        "kind": "OBJECT",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "fieldMetadataId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "direction",
+            "type": "ViewSortDirection!",
+            "isDeprecated": false
+          },
+          {
+            "name": "subFieldName",
+            "type": "String",
+            "isDeprecated": false
+          },
+          {
+            "name": "relationTargetFieldMetadataId",
+            "type": "UUID",
+            "isDeprecated": false
+          },
+          {
+            "name": "viewId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "workspaceId",
+            "type": "UUID!",
+            "isDeprecated": false
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "updatedAt",
+            "type": "DateTime!",
+            "isDeprecated": false
+          },
+          {
+            "name": "deletedAt",
+            "type": "DateTime",
+            "isDeprecated": false
+          }
+        ]
+      }
+    },
+    "currentUserCurrentWorkspace": {
+      "data": {
+        "currentUser": {
+          "id": "af0aa949-a253-4280-be73-20b9b655161c",
+          "currentWorkspace": {
+            "id": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+            "displayName": "My Workspace",
+            "logo": "",
+            "logoFileId": null,
+            "inviteHash": "2cd863e7-a152-442a-b94d-aec2930bc819",
+            "deletedAt": null,
+            "allowImpersonation": true,
+            "isPublicInviteLinkEnabled": true,
+            "isCampaignClickTrackingEnabled": false,
+            "isCampaignOpenTrackingEnabled": false,
+            "workspaceDiscoverability": "PUBLIC",
+            "trashRetentionDays": 14,
+            "eventLogRetentionDays": 3,
+            "workspaceMembersCount": 3,
+            "activationStatus": "ACTIVE",
+            "metadataVersion": 4,
+            "databaseSchema": "workspace_17jjf9u2w16ju9hkk0noxopgi",
+            "subdomain": "ws-17jjf9u2w16ju9hkk0noxopgi",
+            "customDomain": null,
+            "isGoogleAuthEnabled": false,
+            "isGoogleAuthBypassEnabled": false,
+            "isTwoFactorAuthenticationEnforced": false,
+            "isPasswordAuthEnabled": true,
+            "isPasswordAuthBypassEnabled": false,
+            "isMicrosoftAuthEnabled": false,
+            "isMicrosoftAuthBypassEnabled": false,
+            "isCustomDomainEnabled": false,
+            "isInternalMessagesImportEnabled": false,
+            "allowedEmbeddingOrigins": [],
+            "editableProfileFields": [
+              "email",
+              "profilePicture",
+              "firstName",
+              "lastName"
+            ],
+            "aiChatModelTier": "fast",
+            "aiAgentModelTier": "fast",
+            "isAutoModelSelectionEnabled": true,
+            "aiModelIdByTier": {},
+            "aiEvaluationModelId": null,
+            "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+            "aiChatInboxAssistantMode": "AUTOMATIC",
+            "aiAdditionalInstructions": null,
+            "isInternalImportEnabled": false,
+            "isTrialAvailable": false,
+            "hasValidSignedEnterpriseKey": false,
+            "hasValidEnterpriseValidityToken": false,
+            "workspaceCustomApplicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+            "views": [
+              {
+                "id": "148d2140-bd38-58e1-8796-da4dc40bf457",
+                "name": "All Blocklists",
+                "viewGroups": []
+              },
+              {
+                "id": "2104df6c-e1d3-5a04-871a-68b73629487f",
+                "name": "All Workspace Members",
+                "viewGroups": []
+              },
+              {
+                "id": "2279e685-e801-5b96-971c-e84d7da74cd0",
+                "name": "All Call Recordings",
+                "viewGroups": []
+              },
+              {
+                "id": "26d93b9b-ad83-5077-8e66-91dc02a81c3f",
+                "name": "All Note Targets",
+                "viewGroups": []
+              },
+              {
+                "id": "3ea838b5-b1e0-5624-9e2a-66ae3b62459f",
+                "name": "All List Members",
+                "viewGroups": []
+              },
+              {
+                "id": "4ac9a6fa-d301-5be5-8a6e-f2d9e214cf05",
+                "name": "All Message Participants",
+                "viewGroups": []
+              },
+              {
+                "id": "50720cde-6400-50ba-bae7-8f54492a8653",
+                "name": "All Campaigns",
+                "viewGroups": []
+              },
+              {
+                "id": "538996b0-c9a9-5aa3-984b-d089e618e53e",
+                "name": "All People",
+                "viewGroups": []
+              },
+              {
+                "id": "53d3eae6-910d-5eb0-b439-7de8c20c728a",
+                "name": "All Companies",
+                "viewGroups": []
+              },
+              {
+                "id": "58011a8d-2006-57d6-9771-c9e2f5573540",
+                "name": "All Tasks",
+                "viewGroups": []
+              },
+              {
+                "id": "5c913b20-5745-50ef-ace3-ebd01ee3a34d",
+                "name": "All Task Targets",
+                "viewGroups": []
+              },
+              {
+                "id": "6e3c185c-9cc5-5566-9781-ab3654e1cd96",
+                "name": "All Message Threads",
+                "viewGroups": []
+              },
+              {
+                "id": "7507ac20-dd62-5d56-8dc9-ce1a88bc06fc",
+                "name": "All Dashboards",
+                "viewGroups": []
+              },
+              {
+                "id": "7dd189d2-5d31-4159-9840-2098f4f5649d",
+                "name": "Probe Record Page Fields",
+                "viewGroups": []
+              },
+              {
+                "id": "8bd217d5-636d-56d8-91c6-20ac2d38c911",
+                "name": "All Workflow Runs",
+                "viewGroups": []
+              },
+              {
+                "id": "9245da66-7c9f-58ca-a361-c8dfb1cadbdb",
+                "name": "All Calendar Channel Event Associations",
+                "viewGroups": []
+              },
+              {
+                "id": "987d931f-12b8-47a5-ac21-3022ab235c3e",
+                "name": "All Probes",
+                "viewGroups": []
+              },
+              {
+                "id": "9a56e6e2-32e9-514c-bc9e-b65f6278394b",
+                "name": "All Timeline Activities",
+                "viewGroups": []
+              },
+              {
+                "id": "a67bfcda-9d01-527b-9229-1d64caa6693b",
+                "name": "All Opportunities",
+                "viewGroups": []
+              },
+              {
+                "id": "bd6291c9-1599-5e7f-89c7-1ce7e110a92b",
+                "name": "All Message Channel Message Association Message Folders",
+                "viewGroups": []
+              },
+              {
+                "id": "c95c4de5-c617-56a0-8825-c3e2b3d519ec",
+                "name": "All Lists",
+                "viewGroups": []
+              },
+              {
+                "id": "d18c30a2-3302-596f-8cae-f5b14b9f3fbd",
+                "name": "All Calendar event participants",
+                "viewGroups": []
+              },
+              {
+                "id": "d2810d36-1168-5340-a776-716bf1577f60",
+                "name": "All Notes",
+                "viewGroups": []
+              },
+              {
+                "id": "de77a834-61e1-5bed-a4d6-63ad08e467c4",
+                "name": "All Attachments",
+                "viewGroups": []
+              },
+              {
+                "id": "ebb70893-49f5-5d7e-a248-3e8ae2f08f40",
+                "name": "All Message Channel Message Associations",
+                "viewGroups": []
+              },
+              {
+                "id": "ecf15665-2058-5455-8823-f69fe9bade98",
+                "name": "All Messages",
+                "viewGroups": []
+              },
+              {
+                "id": "f79ade56-16fb-5ca8-9ea6-e4cd90171f21",
+                "name": "All Calendar events",
+                "viewGroups": []
+              },
+              {
+                "id": "a95ab180-aeec-437f-b059-83eb2e95cec7",
+                "name": "All Probes",
+                "viewGroups": []
+              }
+            ],
+            "iframeMediaPermissions": [],
+            "defaultRole": {
+              "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+              "label": "Admin",
+              "isEditable": true,
+              "canBeAssignedToUsers": true,
+              "canUpdateAllSettings": true
+            },
+            "aiChatAssistantProfile": {
+              "displayName": "Ada",
+              "avatarShape": "circle",
+              "avatarColor": "blue",
+              "avatarFace": "default",
+              "isAvatarAnimated": true
+            },
+            "workspaceCustomApplication": {
+              "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+              "name": "Custom",
+              "version": "1.0.1",
+              "canBeUninstalled": false,
+              "autoUpgrade": false
+            },
+            "featureFlags": [],
+            "billingSubscriptions": [],
+            "installedApplications": [
+              {
+                "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+                "name": "Custom"
+              },
+              {
+                "id": "8f0ee64d-19bd-4909-b673-653649978652",
+                "name": "Standard"
+              }
+            ],
+            "currentBillingSubscription": null,
+            "billingCustomer": null,
+            "billingEntitlements": [
+              {
+                "key": "SSO",
+                "value": false
+              },
+              {
+                "key": "CUSTOM_DOMAIN",
+                "value": false
+              },
+              {
+                "key": "RLS",
+                "value": false
+              },
+              {
+                "key": "RECORD_SHARING",
+                "value": false
+              },
+              {
+                "key": "AUDIT_LOGS",
+                "value": false
+              },
+              {
+                "key": "USAGE_LIMIT",
+                "value": false
+              },
+              {
+                "key": "VALIDATION_RULES",
+                "value": false
+              },
+              {
+                "key": "CUSTOM_ROLES",
+                "value": true
+              }
+            ],
+            "workspaceUrls": {
+              "customUrl": null,
+              "subdomainUrl": "http://localhost:3001/"
+            }
+          }
+        }
+      }
+    },
+    "currentUserCurrentWorkspaceWithTimestamps": {
+      "errors": [
+        {
+          "message": "Expected `DateTime.serialize(\"2026-11-28T16:44:11.268Z\")` to return non-nullable value, returned: null",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "currentUser": {
+          "id": "af0aa949-a253-4280-be73-20b9b655161c",
+          "currentWorkspace": null
+        }
+      }
+    },
+    "currentWorkspaceRoot": {
+      "data": {
+        "currentWorkspace": {
+          "id": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+          "displayName": "My Workspace",
+          "logo": "",
+          "logoFileId": null,
+          "inviteHash": "2cd863e7-a152-442a-b94d-aec2930bc819",
+          "deletedAt": null,
+          "createdAt": "2026-11-28T16:44:11.268Z",
+          "updatedAt": "2026-12-02T08:48:27.014Z",
+          "allowImpersonation": true,
+          "isPublicInviteLinkEnabled": true,
+          "isCampaignClickTrackingEnabled": false,
+          "isCampaignOpenTrackingEnabled": false,
+          "workspaceDiscoverability": "PUBLIC",
+          "trashRetentionDays": 14,
+          "eventLogRetentionDays": 3,
+          "workspaceMembersCount": 3,
+          "activationStatus": "ACTIVE",
+          "metadataVersion": 4,
+          "databaseSchema": "workspace_17jjf9u2w16ju9hkk0noxopgi",
+          "subdomain": "ws-17jjf9u2w16ju9hkk0noxopgi",
+          "customDomain": null,
+          "isGoogleAuthEnabled": false,
+          "isGoogleAuthBypassEnabled": false,
+          "isTwoFactorAuthenticationEnforced": false,
+          "isPasswordAuthEnabled": true,
+          "isPasswordAuthBypassEnabled": false,
+          "isMicrosoftAuthEnabled": false,
+          "isMicrosoftAuthBypassEnabled": false,
+          "isCustomDomainEnabled": false,
+          "isInternalMessagesImportEnabled": false,
+          "allowedEmbeddingOrigins": [],
+          "editableProfileFields": [
+            "email",
+            "profilePicture",
+            "firstName",
+            "lastName"
+          ],
+          "aiChatModelTier": "fast",
+          "aiAgentModelTier": "fast",
+          "isAutoModelSelectionEnabled": true,
+          "aiModelIdByTier": {},
+          "aiEvaluationModelId": null,
+          "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+          "aiChatInboxAssistantMode": "AUTOMATIC",
+          "aiAdditionalInstructions": null,
+          "isInternalImportEnabled": false,
+          "isTrialAvailable": false,
+          "hasValidSignedEnterpriseKey": false,
+          "hasValidEnterpriseValidityToken": false,
+          "workspaceCustomApplicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+          "views": [
+            {
+              "id": "148d2140-bd38-58e1-8796-da4dc40bf457",
+              "name": "All Blocklists",
+              "viewGroups": []
+            },
+            {
+              "id": "2104df6c-e1d3-5a04-871a-68b73629487f",
+              "name": "All Workspace Members",
+              "viewGroups": []
+            },
+            {
+              "id": "2279e685-e801-5b96-971c-e84d7da74cd0",
+              "name": "All Call Recordings",
+              "viewGroups": []
+            },
+            {
+              "id": "26d93b9b-ad83-5077-8e66-91dc02a81c3f",
+              "name": "All Note Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "3ea838b5-b1e0-5624-9e2a-66ae3b62459f",
+              "name": "All List Members",
+              "viewGroups": []
+            },
+            {
+              "id": "4ac9a6fa-d301-5be5-8a6e-f2d9e214cf05",
+              "name": "All Message Participants",
+              "viewGroups": []
+            },
+            {
+              "id": "50720cde-6400-50ba-bae7-8f54492a8653",
+              "name": "All Campaigns",
+              "viewGroups": []
+            },
+            {
+              "id": "538996b0-c9a9-5aa3-984b-d089e618e53e",
+              "name": "All People",
+              "viewGroups": []
+            },
+            {
+              "id": "53d3eae6-910d-5eb0-b439-7de8c20c728a",
+              "name": "All Companies",
+              "viewGroups": []
+            },
+            {
+              "id": "58011a8d-2006-57d6-9771-c9e2f5573540",
+              "name": "All Tasks",
+              "viewGroups": []
+            },
+            {
+              "id": "5c913b20-5745-50ef-ace3-ebd01ee3a34d",
+              "name": "All Task Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "6e3c185c-9cc5-5566-9781-ab3654e1cd96",
+              "name": "All Message Threads",
+              "viewGroups": []
+            },
+            {
+              "id": "7507ac20-dd62-5d56-8dc9-ce1a88bc06fc",
+              "name": "All Dashboards",
+              "viewGroups": []
+            },
+            {
+              "id": "7dd189d2-5d31-4159-9840-2098f4f5649d",
+              "name": "Probe Record Page Fields",
+              "viewGroups": []
+            },
+            {
+              "id": "8bd217d5-636d-56d8-91c6-20ac2d38c911",
+              "name": "All Workflow Runs",
+              "viewGroups": []
+            },
+            {
+              "id": "9245da66-7c9f-58ca-a361-c8dfb1cadbdb",
+              "name": "All Calendar Channel Event Associations",
+              "viewGroups": []
+            },
+            {
+              "id": "987d931f-12b8-47a5-ac21-3022ab235c3e",
+              "name": "All Probes",
+              "viewGroups": []
+            },
+            {
+              "id": "9a56e6e2-32e9-514c-bc9e-b65f6278394b",
+              "name": "All Timeline Activities",
+              "viewGroups": []
+            },
+            {
+              "id": "a67bfcda-9d01-527b-9229-1d64caa6693b",
+              "name": "All Opportunities",
+              "viewGroups": []
+            },
+            {
+              "id": "bd6291c9-1599-5e7f-89c7-1ce7e110a92b",
+              "name": "All Message Channel Message Association Message Folders",
+              "viewGroups": []
+            },
+            {
+              "id": "c95c4de5-c617-56a0-8825-c3e2b3d519ec",
+              "name": "All Lists",
+              "viewGroups": []
+            },
+            {
+              "id": "d18c30a2-3302-596f-8cae-f5b14b9f3fbd",
+              "name": "All Calendar event participants",
+              "viewGroups": []
+            },
+            {
+              "id": "d2810d36-1168-5340-a776-716bf1577f60",
+              "name": "All Notes",
+              "viewGroups": []
+            },
+            {
+              "id": "de77a834-61e1-5bed-a4d6-63ad08e467c4",
+              "name": "All Attachments",
+              "viewGroups": []
+            },
+            {
+              "id": "ebb70893-49f5-5d7e-a248-3e8ae2f08f40",
+              "name": "All Message Channel Message Associations",
+              "viewGroups": []
+            },
+            {
+              "id": "ecf15665-2058-5455-8823-f69fe9bade98",
+              "name": "All Messages",
+              "viewGroups": []
+            },
+            {
+              "id": "f79ade56-16fb-5ca8-9ea6-e4cd90171f21",
+              "name": "All Calendar events",
+              "viewGroups": []
+            },
+            {
+              "id": "a95ab180-aeec-437f-b059-83eb2e95cec7",
+              "name": "All Probes",
+              "viewGroups": []
+            }
+          ],
+          "iframeMediaPermissions": [],
+          "defaultRole": {
+            "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+            "label": "Admin",
+            "isEditable": true,
+            "canBeAssignedToUsers": true,
+            "canUpdateAllSettings": true
+          },
+          "aiChatAssistantProfile": {
+            "displayName": "Ada",
+            "avatarShape": "circle",
+            "avatarColor": "blue",
+            "avatarFace": "default",
+            "isAvatarAnimated": true
+          },
+          "workspaceCustomApplication": {
+            "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+            "name": "Custom",
+            "version": "1.0.1",
+            "canBeUninstalled": false,
+            "autoUpgrade": false
+          },
+          "featureFlags": [],
+          "billingSubscriptions": [],
+          "installedApplications": [
+            {
+              "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+              "name": "Custom"
+            },
+            {
+              "id": "8f0ee64d-19bd-4909-b673-653649978652",
+              "name": "Standard"
+            }
+          ],
+          "currentBillingSubscription": null,
+          "billingCustomer": null,
+          "billingEntitlements": [
+            {
+              "key": "SSO",
+              "value": false
+            },
+            {
+              "key": "CUSTOM_DOMAIN",
+              "value": false
+            },
+            {
+              "key": "RLS",
+              "value": false
+            },
+            {
+              "key": "RECORD_SHARING",
+              "value": false
+            },
+            {
+              "key": "AUDIT_LOGS",
+              "value": false
+            },
+            {
+              "key": "USAGE_LIMIT",
+              "value": false
+            },
+            {
+              "key": "VALIDATION_RULES",
+              "value": false
+            },
+            {
+              "key": "CUSTOM_ROLES",
+              "value": true
+            }
+          ],
+          "workspaceUrls": {
+            "customUrl": null,
+            "subdomainUrl": "http://localhost:3001/"
+          }
+        }
+      }
+    }
+  },
+  "port": {
+    "url": "http://127.0.0.1:3010/metadata",
+    "currentUserCurrentWorkspace": {
+      "data": {
+        "currentUser": {
+          "id": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6",
+          "currentWorkspace": {
+            "id": "225e7928-607e-438c-b6c2-950a7b675206",
+            "displayName": "My Workspace",
+            "logo": "",
+            "logoFileId": null,
+            "inviteHash": "a9bc3907-146c-49a8-9815-0d394308934c",
+            "deletedAt": null,
+            "createdAt": "2026-12-01T12:12:09.687Z",
+            "updatedAt": "2026-12-01T12:12:10.341Z",
+            "allowImpersonation": true,
+            "isPublicInviteLinkEnabled": true,
+            "isCampaignClickTrackingEnabled": false,
+            "isCampaignOpenTrackingEnabled": false,
+            "workspaceDiscoverability": "PUBLIC",
+            "trashRetentionDays": 14,
+            "eventLogRetentionDays": 3,
+            "workspaceMembersCount": 1,
+            "activationStatus": "CREATED",
+            "metadataVersion": 3,
+            "databaseSchema": "workspace_2190d9uoeg8tjf8kgv258ik1y",
+            "subdomain": "ws-2190d9uoeg8tjf8kgv258ik1y",
+            "customDomain": null,
+            "isGoogleAuthEnabled": false,
+            "isGoogleAuthBypassEnabled": false,
+            "isTwoFactorAuthenticationEnforced": false,
+            "isPasswordAuthEnabled": true,
+            "isPasswordAuthBypassEnabled": false,
+            "isMicrosoftAuthEnabled": false,
+            "isMicrosoftAuthBypassEnabled": false,
+            "isCustomDomainEnabled": false,
+            "isInternalMessagesImportEnabled": false,
+            "allowedEmbeddingOrigins": [],
+            "editableProfileFields": [
+              "email",
+              "profilePicture",
+              "firstName",
+              "lastName"
+            ],
+            "aiChatModelTier": "fast",
+            "aiAgentModelTier": "fast",
+            "isAutoModelSelectionEnabled": true,
+            "aiModelIdByTier": {},
+            "aiEvaluationModelId": null,
+            "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+            "aiChatInboxAssistantMode": "AUTOMATIC",
+            "aiAdditionalInstructions": null,
+            "isInternalImportEnabled": false,
+            "isTrialAvailable": false,
+            "hasValidSignedEnterpriseKey": false,
+            "hasValidEnterpriseValidityToken": false,
+            "workspaceCustomApplicationId": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+            "views": [
+              {
+                "id": "01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4",
+                "name": "All Dashboards",
+                "viewGroups": []
+              },
+              {
+                "id": "3b25f06f-4720-55da-9ada-9be45e8edfd3",
+                "name": "All People",
+                "viewGroups": []
+              },
+              {
+                "id": "55180e48-3c11-55c3-9cb2-7958ca227754",
+                "name": "All Message Threads",
+                "viewGroups": []
+              },
+              {
+                "id": "61be6ab6-a69a-53b2-9d9e-890db5116e49",
+                "name": "All Calendar event participants",
+                "viewGroups": []
+              },
+              {
+                "id": "cedfadf5-f459-5b8e-b62b-457fb2d8a772",
+                "name": "All Timeline Activities",
+                "viewGroups": []
+              },
+              {
+                "id": "f61c6360-4fae-5f2e-9d66-db0adcda4c03",
+                "name": "All Notes",
+                "viewGroups": []
+              },
+              {
+                "id": "a3392200-9ced-5760-a46f-f8992380eca4",
+                "name": "All Blocklists",
+                "viewGroups": []
+              },
+              {
+                "id": "09392b7b-b64d-5e79-89d8-0dfb1e887e06",
+                "name": "All List Members",
+                "viewGroups": []
+              },
+              {
+                "id": "0c286842-6c94-50ec-8613-f4a3c8b45b8d",
+                "name": "All Note Targets",
+                "viewGroups": []
+              },
+              {
+                "id": "d39bdd33-8db7-5ed8-b34a-5efbebf9f083",
+                "name": "All Workspace Members",
+                "viewGroups": []
+              },
+              {
+                "id": "abf3255b-e1d9-5870-b932-f9c5f9bfaed0",
+                "name": "All Call Recordings",
+                "viewGroups": []
+              },
+              {
+                "id": "4f0b7b7b-901b-534f-a9c1-ecf1f8672e61",
+                "name": "All Calendar Channel Event Associations",
+                "viewGroups": []
+              },
+              {
+                "id": "2773ff17-bf53-5b87-972c-4e2151b17082",
+                "name": "All Lists",
+                "viewGroups": []
+              },
+              {
+                "id": "a25184c4-76b4-558d-abf4-adca1258e282",
+                "name": "All Workflow Runs",
+                "viewGroups": []
+              },
+              {
+                "id": "58f8a8e3-371f-5f6a-89b1-340db9783098",
+                "name": "All Campaigns",
+                "viewGroups": []
+              },
+              {
+                "id": "dcbbee00-271b-5c4c-bafc-ee1e6be206ac",
+                "name": "All Messages",
+                "viewGroups": []
+              },
+              {
+                "id": "6aa90c43-1a29-5c03-98bf-27544eb08d2b",
+                "name": "All Message Channel Message Association Message Folders",
+                "viewGroups": []
+              },
+              {
+                "id": "0fc07b26-100c-5e46-97c3-aa46ffef707e",
+                "name": "All Message Participants",
+                "viewGroups": []
+              },
+              {
+                "id": "97cef280-b0d4-5579-a65e-f588387d02b4",
+                "name": "All Tasks",
+                "viewGroups": []
+              },
+              {
+                "id": "c6da509d-5cb7-5a5e-8a3f-ec84fd049c33",
+                "name": "All Companies",
+                "viewGroups": []
+              },
+              {
+                "id": "9113216c-9475-53fa-88f5-b4b04aa25bae",
+                "name": "All Opportunities",
+                "viewGroups": []
+              },
+              {
+                "id": "25205075-4b6a-5a4b-bfdc-c63217870427",
+                "name": "All Calendar events",
+                "viewGroups": []
+              },
+              {
+                "id": "2fcad730-1652-5847-b136-51679943000e",
+                "name": "All Task Targets",
+                "viewGroups": []
+              },
+              {
+                "id": "bd8a9162-3772-54af-bbcc-286a5c0b843b",
+                "name": "All Attachments",
+                "viewGroups": []
+              },
+              {
+                "id": "a314ba10-2d38-5034-b1c3-e54378d3189e",
+                "name": "All Message Channel Message Associations",
+                "viewGroups": []
+              }
+            ],
+            "iframeMediaPermissions": [],
+            "defaultRole": {
+              "id": "f2b27819-a2bf-4414-9f31-101cbe40cc34",
+              "label": "Admin",
+              "isEditable": true,
+              "canBeAssignedToUsers": true,
+              "canUpdateAllSettings": true
+            },
+            "aiChatAssistantProfile": {
+              "displayName": "Ada",
+              "avatarShape": "circle",
+              "avatarColor": "blue",
+              "avatarFace": "default",
+              "isAvatarAnimated": true
+            },
+            "workspaceCustomApplication": {
+              "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+              "name": "Custom",
+              "version": "1.0.1",
+              "canBeUninstalled": false,
+              "autoUpgrade": false
+            },
+            "featureFlags": [],
+            "billingSubscriptions": [],
+            "installedApplications": [
+              {
+                "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+                "name": "Custom"
+              },
+              {
+                "id": "9a778791-3e2e-4f27-9213-1279ed60486a",
+                "name": "Standard"
+              }
+            ],
+            "currentBillingSubscription": null,
+            "billingCustomer": null,
+            "billingEntitlements": [
+              {
+                "key": "SSO",
+                "value": false
+              },
+              {
+                "key": "CUSTOM_DOMAIN",
+                "value": false
+              },
+              {
+                "key": "RLS",
+                "value": false
+              },
+              {
+                "key": "RECORD_SHARING",
+                "value": false
+              },
+              {
+                "key": "AUDIT_LOGS",
+                "value": false
+              },
+              {
+                "key": "USAGE_LIMIT",
+                "value": false
+              },
+              {
+                "key": "VALIDATION_RULES",
+                "value": false
+              },
+              {
+                "key": "CUSTOM_ROLES",
+                "value": true
+              }
+            ],
+            "workspaceUrls": {
+              "customUrl": null,
+              "subdomainUrl": "http://127.0.0.1:3010/"
+            }
+          }
+        }
+      }
+    },
+    "currentWorkspaceRoot": {
+      "data": {
+        "currentWorkspace": {
+          "id": "225e7928-607e-438c-b6c2-950a7b675206",
+          "displayName": "My Workspace",
+          "logo": "",
+          "logoFileId": null,
+          "inviteHash": "a9bc3907-146c-49a8-9815-0d394308934c",
+          "deletedAt": null,
+          "createdAt": "2026-12-01T12:12:09.687Z",
+          "updatedAt": "2026-12-01T12:12:10.341Z",
+          "allowImpersonation": true,
+          "isPublicInviteLinkEnabled": true,
+          "isCampaignClickTrackingEnabled": false,
+          "isCampaignOpenTrackingEnabled": false,
+          "workspaceDiscoverability": "PUBLIC",
+          "trashRetentionDays": 14,
+          "eventLogRetentionDays": 3,
+          "workspaceMembersCount": 1,
+          "activationStatus": "CREATED",
+          "metadataVersion": 3,
+          "databaseSchema": "workspace_2190d9uoeg8tjf8kgv258ik1y",
+          "subdomain": "ws-2190d9uoeg8tjf8kgv258ik1y",
+          "customDomain": null,
+          "isGoogleAuthEnabled": false,
+          "isGoogleAuthBypassEnabled": false,
+          "isTwoFactorAuthenticationEnforced": false,
+          "isPasswordAuthEnabled": true,
+          "isPasswordAuthBypassEnabled": false,
+          "isMicrosoftAuthEnabled": false,
+          "isMicrosoftAuthBypassEnabled": false,
+          "isCustomDomainEnabled": false,
+          "isInternalMessagesImportEnabled": false,
+          "allowedEmbeddingOrigins": [],
+          "editableProfileFields": [
+            "email",
+            "profilePicture",
+            "firstName",
+            "lastName"
+          ],
+          "aiChatModelTier": "fast",
+          "aiAgentModelTier": "fast",
+          "isAutoModelSelectionEnabled": true,
+          "aiModelIdByTier": {},
+          "aiEvaluationModelId": null,
+          "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+          "aiChatInboxAssistantMode": "AUTOMATIC",
+          "aiAdditionalInstructions": null,
+          "isInternalImportEnabled": false,
+          "isTrialAvailable": false,
+          "hasValidSignedEnterpriseKey": false,
+          "hasValidEnterpriseValidityToken": false,
+          "workspaceCustomApplicationId": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+          "views": [
+            {
+              "id": "01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4",
+              "name": "All Dashboards",
+              "viewGroups": []
+            },
+            {
+              "id": "3b25f06f-4720-55da-9ada-9be45e8edfd3",
+              "name": "All People",
+              "viewGroups": []
+            },
+            {
+              "id": "55180e48-3c11-55c3-9cb2-7958ca227754",
+              "name": "All Message Threads",
+              "viewGroups": []
+            },
+            {
+              "id": "61be6ab6-a69a-53b2-9d9e-890db5116e49",
+              "name": "All Calendar event participants",
+              "viewGroups": []
+            },
+            {
+              "id": "cedfadf5-f459-5b8e-b62b-457fb2d8a772",
+              "name": "All Timeline Activities",
+              "viewGroups": []
+            },
+            {
+              "id": "f61c6360-4fae-5f2e-9d66-db0adcda4c03",
+              "name": "All Notes",
+              "viewGroups": []
+            },
+            {
+              "id": "a3392200-9ced-5760-a46f-f8992380eca4",
+              "name": "All Blocklists",
+              "viewGroups": []
+            },
+            {
+              "id": "09392b7b-b64d-5e79-89d8-0dfb1e887e06",
+              "name": "All List Members",
+              "viewGroups": []
+            },
+            {
+              "id": "0c286842-6c94-50ec-8613-f4a3c8b45b8d",
+              "name": "All Note Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "d39bdd33-8db7-5ed8-b34a-5efbebf9f083",
+              "name": "All Workspace Members",
+              "viewGroups": []
+            },
+            {
+              "id": "abf3255b-e1d9-5870-b932-f9c5f9bfaed0",
+              "name": "All Call Recordings",
+              "viewGroups": []
+            },
+            {
+              "id": "4f0b7b7b-901b-534f-a9c1-ecf1f8672e61",
+              "name": "All Calendar Channel Event Associations",
+              "viewGroups": []
+            },
+            {
+              "id": "2773ff17-bf53-5b87-972c-4e2151b17082",
+              "name": "All Lists",
+              "viewGroups": []
+            },
+            {
+              "id": "a25184c4-76b4-558d-abf4-adca1258e282",
+              "name": "All Workflow Runs",
+              "viewGroups": []
+            },
+            {
+              "id": "58f8a8e3-371f-5f6a-89b1-340db9783098",
+              "name": "All Campaigns",
+              "viewGroups": []
+            },
+            {
+              "id": "dcbbee00-271b-5c4c-bafc-ee1e6be206ac",
+              "name": "All Messages",
+              "viewGroups": []
+            },
+            {
+              "id": "6aa90c43-1a29-5c03-98bf-27544eb08d2b",
+              "name": "All Message Channel Message Association Message Folders",
+              "viewGroups": []
+            },
+            {
+              "id": "0fc07b26-100c-5e46-97c3-aa46ffef707e",
+              "name": "All Message Participants",
+              "viewGroups": []
+            },
+            {
+              "id": "97cef280-b0d4-5579-a65e-f588387d02b4",
+              "name": "All Tasks",
+              "viewGroups": []
+            },
+            {
+              "id": "c6da509d-5cb7-5a5e-8a3f-ec84fd049c33",
+              "name": "All Companies",
+              "viewGroups": []
+            },
+            {
+              "id": "9113216c-9475-53fa-88f5-b4b04aa25bae",
+              "name": "All Opportunities",
+              "viewGroups": []
+            },
+            {
+              "id": "25205075-4b6a-5a4b-bfdc-c63217870427",
+              "name": "All Calendar events",
+              "viewGroups": []
+            },
+            {
+              "id": "2fcad730-1652-5847-b136-51679943000e",
+              "name": "All Task Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "bd8a9162-3772-54af-bbcc-286a5c0b843b",
+              "name": "All Attachments",
+              "viewGroups": []
+            },
+            {
+              "id": "a314ba10-2d38-5034-b1c3-e54378d3189e",
+              "name": "All Message Channel Message Associations",
+              "viewGroups": []
+            }
+          ],
+          "iframeMediaPermissions": [],
+          "defaultRole": {
+            "id": "f2b27819-a2bf-4414-9f31-101cbe40cc34",
+            "label": "Admin",
+            "isEditable": true,
+            "canBeAssignedToUsers": true,
+            "canUpdateAllSettings": true
+          },
+          "aiChatAssistantProfile": {
+            "displayName": "Ada",
+            "avatarShape": "circle",
+            "avatarColor": "blue",
+            "avatarFace": "default",
+            "isAvatarAnimated": true
+          },
+          "workspaceCustomApplication": {
+            "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+            "name": "Custom",
+            "version": "1.0.1",
+            "canBeUninstalled": false,
+            "autoUpgrade": false
+          },
+          "featureFlags": [],
+          "billingSubscriptions": [],
+          "installedApplications": [
+            {
+              "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+              "name": "Custom"
+            },
+            {
+              "id": "9a778791-3e2e-4f27-9213-1279ed60486a",
+              "name": "Standard"
+            }
+          ],
+          "currentBillingSubscription": null,
+          "billingCustomer": null,
+          "billingEntitlements": [
+            {
+              "key": "SSO",
+              "value": false
+            },
+            {
+              "key": "CUSTOM_DOMAIN",
+              "value": false
+            },
+            {
+              "key": "RLS",
+              "value": false
+            },
+            {
+              "key": "RECORD_SHARING",
+              "value": false
+            },
+            {
+              "key": "AUDIT_LOGS",
+              "value": false
+            },
+            {
+              "key": "USAGE_LIMIT",
+              "value": false
+            },
+            {
+              "key": "VALIDATION_RULES",
+              "value": false
+            },
+            {
+              "key": "CUSTOM_ROLES",
+              "value": true
+            }
+          ],
+          "workspaceUrls": {
+            "customUrl": null,
+            "subdomainUrl": "http://127.0.0.1:3010/"
+          }
+        }
+      }
+    }
+  },
+  "divergences": [
+    {
+      "case": "field-set",
+      "referenceCount": 55,
+      "portCount": 57,
+      "missingOnPort": [],
+      "extraOnPort": [
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "case": "values",
+      "identicalCount": 42,
+      "identical": [
+        "aiAdditionalInstructions",
+        "aiAgentModelTier",
+        "aiChatAssistantProfile",
+        "aiChatDirectMessageAssistantMode",
+        "aiChatInboxAssistantMode",
+        "aiChatModelTier",
+        "aiEvaluationModelId",
+        "aiModelIdByTier",
+        "allowImpersonation",
+        "allowedEmbeddingOrigins",
+        "billingCustomer",
+        "billingEntitlements",
+        "billingSubscriptions",
+        "currentBillingSubscription",
+        "customDomain",
+        "deletedAt",
+        "displayName",
+        "editableProfileFields",
+        "eventLogRetentionDays",
+        "featureFlags",
+        "hasValidEnterpriseValidityToken",
+        "hasValidSignedEnterpriseKey",
+        "iframeMediaPermissions",
+        "isAutoModelSelectionEnabled",
+        "isCampaignClickTrackingEnabled",
+        "isCampaignOpenTrackingEnabled",
+        "isCustomDomainEnabled",
+        "isGoogleAuthBypassEnabled",
+        "isGoogleAuthEnabled",
+        "isInternalImportEnabled",
+        "isInternalMessagesImportEnabled",
+        "isMicrosoftAuthBypassEnabled",
+        "isMicrosoftAuthEnabled",
+        "isPasswordAuthBypassEnabled",
+        "isPasswordAuthEnabled",
+        "isPublicInviteLinkEnabled",
+        "isTrialAvailable",
+        "isTwoFactorAuthenticationEnforced",
+        "logo",
+        "logoFileId",
+        "trashRetentionDays",
+        "workspaceDiscoverability"
+      ],
+      "differentCount": 13,
+      "different": [
+        {
+          "field": "activationStatus",
+          "reference": "ACTIVE",
+          "port": "CREATED",
+          "workspaceIdentifying": false
+        },
+        {
+          "field": "databaseSchema",
+          "reference": "workspace_17jjf9u2w16ju9hkk0noxopgi",
+          "port": "workspace_2190d9uoeg8tjf8kgv258ik1y",
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "defaultRole",
+          "reference": {
+            "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+            "label": "Admin",
+            "isEditable": true,
+            "canBeAssignedToUsers": true,
+            "canUpdateAllSettings": true
+          },
+          "port": {
+            "id": "f2b27819-a2bf-4414-9f31-101cbe40cc34",
+            "label": "Admin",
+            "isEditable": true,
+            "canBeAssignedToUsers": true,
+            "canUpdateAllSettings": true
+          },
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "id",
+          "reference": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+          "port": "225e7928-607e-438c-b6c2-950a7b675206",
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "installedApplications",
+          "reference": [
+            {
+              "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+              "name": "Custom"
+            },
+            {
+              "id": "8f0ee64d-19bd-4909-b673-653649978652",
+              "name": "Standard"
+            }
+          ],
+          "port": [
+            {
+              "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+              "name": "Custom"
+            },
+            {
+              "id": "9a778791-3e2e-4f27-9213-1279ed60486a",
+              "name": "Standard"
+            }
+          ],
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "inviteHash",
+          "reference": "2cd863e7-a152-442a-b94d-aec2930bc819",
+          "port": "a9bc3907-146c-49a8-9815-0d394308934c",
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "metadataVersion",
+          "reference": 4,
+          "port": 3,
+          "workspaceIdentifying": false
+        },
+        {
+          "field": "subdomain",
+          "reference": "ws-17jjf9u2w16ju9hkk0noxopgi",
+          "port": "ws-2190d9uoeg8tjf8kgv258ik1y",
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "views",
+          "reference": [
+            {
+              "id": "148d2140-bd38-58e1-8796-da4dc40bf457",
+              "name": "All Blocklists",
+              "viewGroups": []
+            },
+            {
+              "id": "2104df6c-e1d3-5a04-871a-68b73629487f",
+              "name": "All Workspace Members",
+              "viewGroups": []
+            },
+            {
+              "id": "2279e685-e801-5b96-971c-e84d7da74cd0",
+              "name": "All Call Recordings",
+              "viewGroups": []
+            },
+            {
+              "id": "26d93b9b-ad83-5077-8e66-91dc02a81c3f",
+              "name": "All Note Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "3ea838b5-b1e0-5624-9e2a-66ae3b62459f",
+              "name": "All List Members",
+              "viewGroups": []
+            },
+            {
+              "id": "4ac9a6fa-d301-5be5-8a6e-f2d9e214cf05",
+              "name": "All Message Participants",
+              "viewGroups": []
+            },
+            {
+              "id": "50720cde-6400-50ba-bae7-8f54492a8653",
+              "name": "All Campaigns",
+              "viewGroups": []
+            },
+            {
+              "id": "538996b0-c9a9-5aa3-984b-d089e618e53e",
+              "name": "All People",
+              "viewGroups": []
+            },
+            {
+              "id": "53d3eae6-910d-5eb0-b439-7de8c20c728a",
+              "name": "All Companies",
+              "viewGroups": []
+            },
+            {
+              "id": "58011a8d-2006-57d6-9771-c9e2f5573540",
+              "name": "All Tasks",
+              "viewGroups": []
+            },
+            {
+              "id": "5c913b20-5745-50ef-ace3-ebd01ee3a34d",
+              "name": "All Task Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "6e3c185c-9cc5-5566-9781-ab3654e1cd96",
+              "name": "All Message Threads",
+              "viewGroups": []
+            },
+            {
+              "id": "7507ac20-dd62-5d56-8dc9-ce1a88bc06fc",
+              "name": "All Dashboards",
+              "viewGroups": []
+            },
+            {
+              "id": "7dd189d2-5d31-4159-9840-2098f4f5649d",
+              "name": "Probe Record Page Fields",
+              "viewGroups": []
+            },
+            {
+              "id": "8bd217d5-636d-56d8-91c6-20ac2d38c911",
+              "name": "All Workflow Runs",
+              "viewGroups": []
+            },
+            {
+              "id": "9245da66-7c9f-58ca-a361-c8dfb1cadbdb",
+              "name": "All Calendar Channel Event Associations",
+              "viewGroups": []
+            },
+            {
+              "id": "987d931f-12b8-47a5-ac21-3022ab235c3e",
+              "name": "All Probes",
+              "viewGroups": []
+            },
+            {
+              "id": "9a56e6e2-32e9-514c-bc9e-b65f6278394b",
+              "name": "All Timeline Activities",
+              "viewGroups": []
+            },
+            {
+              "id": "a67bfcda-9d01-527b-9229-1d64caa6693b",
+              "name": "All Opportunities",
+              "viewGroups": []
+            },
+            {
+              "id": "bd6291c9-1599-5e7f-89c7-1ce7e110a92b",
+              "name": "All Message Channel Message Association Message Folders",
+              "viewGroups": []
+            },
+            {
+              "id": "c95c4de5-c617-56a0-8825-c3e2b3d519ec",
+              "name": "All Lists",
+              "viewGroups": []
+            },
+            {
+              "id": "d18c30a2-3302-596f-8cae-f5b14b9f3fbd",
+              "name": "All Calendar event participants",
+              "viewGroups": []
+            },
+            {
+              "id": "d2810d36-1168-5340-a776-716bf1577f60",
+              "name": "All Notes",
+              "viewGroups": []
+            },
+            {
+              "id": "de77a834-61e1-5bed-a4d6-63ad08e467c4",
+              "name": "All Attachments",
+              "viewGroups": []
+            },
+            {
+              "id": "ebb70893-49f5-5d7e-a248-3e8ae2f08f40",
+              "name": "All Message Channel Message Associations",
+              "viewGroups": []
+            },
+            {
+              "id": "ecf15665-2058-5455-8823-f69fe9bade98",
+              "name": "All Messages",
+              "viewGroups": []
+            },
+            {
+              "id": "f79ade56-16fb-5ca8-9ea6-e4cd90171f21",
+              "name": "All Calendar events",
+              "viewGroups": []
+            },
+            {
+              "id": "a95ab180-aeec-437f-b059-83eb2e95cec7",
+              "name": "All Probes",
+              "viewGroups": []
+            }
+          ],
+          "port": [
+            {
+              "id": "01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4",
+              "name": "All Dashboards",
+              "viewGroups": []
+            },
+            {
+              "id": "3b25f06f-4720-55da-9ada-9be45e8edfd3",
+              "name": "All People",
+              "viewGroups": []
+            },
+            {
+              "id": "55180e48-3c11-55c3-9cb2-7958ca227754",
+              "name": "All Message Threads",
+              "viewGroups": []
+            },
+            {
+              "id": "61be6ab6-a69a-53b2-9d9e-890db5116e49",
+              "name": "All Calendar event participants",
+              "viewGroups": []
+            },
+            {
+              "id": "cedfadf5-f459-5b8e-b62b-457fb2d8a772",
+              "name": "All Timeline Activities",
+              "viewGroups": []
+            },
+            {
+              "id": "f61c6360-4fae-5f2e-9d66-db0adcda4c03",
+              "name": "All Notes",
+              "viewGroups": []
+            },
+            {
+              "id": "a3392200-9ced-5760-a46f-f8992380eca4",
+              "name": "All Blocklists",
+              "viewGroups": []
+            },
+            {
+              "id": "09392b7b-b64d-5e79-89d8-0dfb1e887e06",
+              "name": "All List Members",
+              "viewGroups": []
+            },
+            {
+              "id": "0c286842-6c94-50ec-8613-f4a3c8b45b8d",
+              "name": "All Note Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "d39bdd33-8db7-5ed8-b34a-5efbebf9f083",
+              "name": "All Workspace Members",
+              "viewGroups": []
+            },
+            {
+              "id": "abf3255b-e1d9-5870-b932-f9c5f9bfaed0",
+              "name": "All Call Recordings",
+              "viewGroups": []
+            },
+            {
+              "id": "4f0b7b7b-901b-534f-a9c1-ecf1f8672e61",
+              "name": "All Calendar Channel Event Associations",
+              "viewGroups": []
+            },
+            {
+              "id": "2773ff17-bf53-5b87-972c-4e2151b17082",
+              "name": "All Lists",
+              "viewGroups": []
+            },
+            {
+              "id": "a25184c4-76b4-558d-abf4-adca1258e282",
+              "name": "All Workflow Runs",
+              "viewGroups": []
+            },
+            {
+              "id": "58f8a8e3-371f-5f6a-89b1-340db9783098",
+              "name": "All Campaigns",
+              "viewGroups": []
+            },
+            {
+              "id": "dcbbee00-271b-5c4c-bafc-ee1e6be206ac",
+              "name": "All Messages",
+              "viewGroups": []
+            },
+            {
+              "id": "6aa90c43-1a29-5c03-98bf-27544eb08d2b",
+              "name": "All Message Channel Message Association Message Folders",
+              "viewGroups": []
+            },
+            {
+              "id": "0fc07b26-100c-5e46-97c3-aa46ffef707e",
+              "name": "All Message Participants",
+              "viewGroups": []
+            },
+            {
+              "id": "97cef280-b0d4-5579-a65e-f588387d02b4",
+              "name": "All Tasks",
+              "viewGroups": []
+            },
+            {
+              "id": "c6da509d-5cb7-5a5e-8a3f-ec84fd049c33",
+              "name": "All Companies",
+              "viewGroups": []
+            },
+            {
+              "id": "9113216c-9475-53fa-88f5-b4b04aa25bae",
+              "name": "All Opportunities",
+              "viewGroups": []
+            },
+            {
+              "id": "25205075-4b6a-5a4b-bfdc-c63217870427",
+              "name": "All Calendar events",
+              "viewGroups": []
+            },
+            {
+              "id": "2fcad730-1652-5847-b136-51679943000e",
+              "name": "All Task Targets",
+              "viewGroups": []
+            },
+            {
+              "id": "bd8a9162-3772-54af-bbcc-286a5c0b843b",
+              "name": "All Attachments",
+              "viewGroups": []
+            },
+            {
+              "id": "a314ba10-2d38-5034-b1c3-e54378d3189e",
+              "name": "All Message Channel Message Associations",
+              "viewGroups": []
+            }
+          ],
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "workspaceCustomApplication",
+          "reference": {
+            "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+            "name": "Custom",
+            "version": "1.0.1",
+            "canBeUninstalled": false,
+            "autoUpgrade": false
+          },
+          "port": {
+            "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+            "name": "Custom",
+            "version": "1.0.1",
+            "canBeUninstalled": false,
+            "autoUpgrade": false
+          },
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "workspaceCustomApplicationId",
+          "reference": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+          "port": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "workspaceMembersCount",
+          "reference": 3,
+          "port": 1,
+          "workspaceIdentifying": true
+        },
+        {
+          "field": "workspaceUrls",
+          "reference": {
+            "customUrl": null,
+            "subdomainUrl": "http://localhost:3001/"
+          },
+          "port": {
+            "customUrl": null,
+            "subdomainUrl": "http://127.0.0.1:3010/"
+          },
+          "workspaceIdentifying": false
+        }
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "case": "unknown-field",
+      "query": "query { currentUser { currentWorkspace { bogusZzz } } }",
+      "referenceMessage": "Cannot query field \"bogusZzz\" on type \"Workspace\".",
+      "portMessage": "Cannot query field \"bogusZzz\" on type \"Workspace\".",
+      "identical": true
+    },
+    {
+      "case": "leaf-without-selection",
+      "query": "query { currentUser { currentWorkspace } }",
+      "referenceMessage": "Field \"currentWorkspace\" of type \"Workspace\" must have a selection of subfields. Did you mean \"currentWorkspace { ... }\"?",
+      "portMessage": "Field \"currentWorkspace\" of type \"Workspace\" must have a selection of subfields. Did you mean \"currentWorkspace { ... }\"?",
+      "identical": true
+    },
+    {
+      "case": "enum-with-selection",
+      "query": "query { currentUser { currentWorkspace { workspaceDiscoverability { x } } } }",
+      "referenceMessage": "Field \"workspaceDiscoverability\" must not have a selection since type \"WorkspaceDiscoverability!\" has no subfields.",
+      "portMessage": "Field \"workspaceDiscoverability\" must not have a selection since type \"WorkspaceDiscoverability!\" has no subfields.",
+      "identical": true
+    },
+    {
+      "case": "scalar-with-selection",
+      "query": "query { currentUser { currentWorkspace { id { x } } } }",
+      "referenceMessage": "Field \"id\" must not have a selection since type \"UUID!\" has no subfields.",
+      "portMessage": "Field \"id\" must not have a selection since type \"UUID!\" has no subfields.",
+      "identical": true
+    },
+    {
+      "case": "root-leaf-without-selection",
+      "query": "query { currentWorkspace }",
+      "referenceMessage": "Field \"currentWorkspace\" of type \"Workspace!\" must have a selection of subfields. Did you mean \"currentWorkspace { ... }\"?",
+      "portMessage": "Field \"currentWorkspace\" of type \"Workspace!\" must have a selection of subfields. Did you mean \"currentWorkspace { ... }\"?",
+      "identical": true
+    },
+    {
+      "case": "root-unknown-field",
+      "query": "query { currentWorkspace { bogusZzz } }",
+      "referenceMessage": "Cannot query field \"bogusZzz\" on type \"Workspace\".",
+      "portMessage": "Cannot query field \"bogusZzz\" on type \"Workspace\".",
+      "identical": true
+    },
+    {
+      "case": "object-without-selection",
+      "query": "query { currentUser { currentWorkspace { workspaceUrls } } }",
+      "referenceMessage": "Field \"workspaceUrls\" of type \"WorkspaceUrls!\" must have a selection of subfields. Did you mean \"workspaceUrls { ... }\"?",
+      "portMessage": "Field \"workspaceUrls\" of type \"WorkspaceUrls!\" must have a selection of subfields. Did you mean \"workspaceUrls { ... }\"?",
+      "identical": true
+    },
+    {
+      "case": "known-selection",
+      "query": "query { currentUser { currentWorkspace { id displayName workspaceUrls { subdomainUrl } } } }",
+      "referenceMessage": null,
+      "portMessage": null,
+      "identical": true
+    }
+  ]
+}
