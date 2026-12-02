@@ -1,0 +1,612 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "workspace": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+  "rows": [
+    {
+      "case": "stripe_empty",
+      "method": "POST",
+      "path": "/webhooks/stripe",
+      "query": "",
+      "body": "",
+      "note": "empty body",
+      "unauth": {
+        "status": 500,
+        "body": "{\"statusCode\":500,\"error\":\"Error\",\"messages\":[\"Cannot read properties of undefined (reading 'webhooks')\"],\"code\":\"BILLING_UNHANDLED_ERROR\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 500,
+        "body": "{\"statusCode\":500,\"error\":\"Error\",\"messages\":[\"Cannot read properties of undefined (reading 'webhooks')\"],\"code\":\"BILLING_UNHANDLED_ERROR\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "stripe_body",
+      "method": "POST",
+      "path": "/webhooks/stripe",
+      "query": "",
+      "body": "{\"type\":\"x\"}",
+      "note": "with body",
+      "unauth": {
+        "status": 500,
+        "body": "{\"statusCode\":500,\"error\":\"Error\",\"messages\":[\"Cannot read properties of undefined (reading 'webhooks')\"],\"code\":\"BILLING_UNHANDLED_ERROR\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 500,
+        "body": "{\"statusCode\":500,\"error\":\"Error\",\"messages\":[\"Cannot read properties of undefined (reading 'webhooks')\"],\"code\":\"BILLING_UNHANDLED_ERROR\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "google_calendar",
+      "method": "POST",
+      "path": "/webhooks/google/calendar",
+      "query": "",
+      "body": "{\"a\":1}",
+      "note": "pubsub push",
+      "unauth": {
+        "status": 200,
+        "body": ""
+      },
+      "authed": {
+        "status": 200,
+        "body": ""
+      }
+    },
+    {
+      "case": "google_messaging",
+      "method": "POST",
+      "path": "/webhooks/google/messaging",
+      "query": "",
+      "body": "{\"a\":1}",
+      "note": "gmail push",
+      "unauth": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"MESSAGING_GMAIL_PUBSUB_VERIFICATION_EMAIL is not configured\"],\"code\":\"INVALID_SIGNATURE\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"MESSAGING_GMAIL_PUBSUB_VERIFICATION_EMAIL is not configured\"],\"code\":\"INVALID_SIGNATURE\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "microsoft_calendar",
+      "method": "POST",
+      "path": "/webhooks/microsoft/calendar",
+      "query": "",
+      "body": "{\"value\":[]}",
+      "note": "graph notification body",
+      "unauth": {
+        "status": 200,
+        "body": "",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "authed": {
+        "status": 200,
+        "body": "",
+        "content-type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "case": "microsoft_calendar_handshake",
+      "method": "POST",
+      "path": "/webhooks/microsoft/calendar",
+      "query": "?validationToken=ping-123",
+      "body": "",
+      "note": "validationToken handshake",
+      "unauth": {
+        "status": 200,
+        "body": "ping-123",
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "authed": {
+        "status": 200,
+        "body": "ping-123",
+        "content-type": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "case": "microsoft_calendar_empty",
+      "method": "POST",
+      "path": "/webhooks/microsoft/calendar",
+      "query": "",
+      "body": "",
+      "note": "empty body",
+      "unauth": {
+        "status": 200,
+        "body": "",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "authed": {
+        "status": 200,
+        "body": "",
+        "content-type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "case": "microsoft_messaging",
+      "method": "POST",
+      "path": "/webhooks/microsoft/messaging",
+      "query": "",
+      "body": "{\"value\":[]}",
+      "note": "graph notification body",
+      "unauth": {
+        "status": 200,
+        "body": "",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "authed": {
+        "status": 200,
+        "body": "",
+        "content-type": "text/html; charset=utf-8"
+      }
+    },
+    {
+      "case": "resend",
+      "method": "POST",
+      "path": "/webhooks/messaging/resend",
+      "query": "",
+      "body": "{\"type\":\"x\"}",
+      "note": "resend webhook",
+      "unauth": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"RESEND_WEBHOOK_SIGNING_SECRET is not configured\"],\"code\":\"MESSAGING_WEBHOOK_NOT_CONFIGURED\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"RESEND_WEBHOOK_SIGNING_SECRET is not configured\"],\"code\":\"MESSAGING_WEBHOOK_NOT_CONFIGURED\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "ses_inbound",
+      "method": "POST",
+      "path": "/webhooks/messaging/ses/inbound",
+      "query": "",
+      "body": "{\"Type\":\"Notification\"}",
+      "note": "ses inbound",
+      "unauth": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"SES_SNS_TOPIC_ARN_ALLOWLIST is not configured, every SES webhook payload is rejected\"],\"code\":\"MESSAGING_WEBHOOK_NOT_CONFIGURED\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"SES_SNS_TOPIC_ARN_ALLOWLIST is not configured, every SES webhook payload is rejected\"],\"code\":\"MESSAGING_WEBHOOK_NOT_CONFIGURED\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "ses_outbound",
+      "method": "POST",
+      "path": "/webhooks/messaging/ses/outbound",
+      "query": "",
+      "body": "{\"Type\":\"Notification\"}",
+      "note": "ses outbound",
+      "unauth": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"SES_SNS_TOPIC_ARN_ALLOWLIST is not configured, every SES webhook payload is rejected\"],\"code\":\"MESSAGING_WEBHOOK_NOT_CONFIGURED\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 403,
+        "body": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"SES_SNS_TOPIC_ARN_ALLOWLIST is not configured, every SES webhook payload is rejected\"],\"code\":\"MESSAGING_WEBHOOK_NOT_CONFIGURED\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "workflows_get",
+      "method": "GET",
+      "path": "/webhooks/workflows/{WS}/{WF}",
+      "query": "",
+      "body": "",
+      "note": "trigger get",
+      "unauth": {
+        "status": 404,
+        "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"[Webhook trigger] Workflow 00000000-0000-4000-8000-000000000000 not found in workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\"],\"code\":\"NOT_FOUND\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 404,
+        "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"[Webhook trigger] Workflow 00000000-0000-4000-8000-000000000000 not found in workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\"],\"code\":\"NOT_FOUND\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "workflows_post",
+      "method": "POST",
+      "path": "/webhooks/workflows/{WS}/{WF}",
+      "query": "",
+      "body": "{\"x\":1}",
+      "note": "trigger post",
+      "unauth": {
+        "status": 404,
+        "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"[Webhook trigger] Workflow 00000000-0000-4000-8000-000000000000 not found in workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\"],\"code\":\"NOT_FOUND\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 404,
+        "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"[Webhook trigger] Workflow 00000000-0000-4000-8000-000000000000 not found in workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\"],\"code\":\"NOT_FOUND\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "apps_authorize",
+      "method": "GET",
+      "path": "/auth/apps/authorize",
+      "query": "",
+      "body": "",
+      "note": "missing params",
+      "unauth": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Missing+required+query+parameters%3A+applicationId%2C+providerName%2C+transientToken",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Missing+required+query+parameters%3A+applicationId%2C+providerName%2C+transientToken"
+      },
+      "authed": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Missing+required+query+parameters%3A+applicationId%2C+providerName%2C+transientToken",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Missing+required+query+parameters%3A+applicationId%2C+providerName%2C+transientToken"
+      }
+    },
+    {
+      "case": "apps_callback",
+      "method": "GET",
+      "path": "/auth/apps/callback",
+      "query": "",
+      "body": "",
+      "note": "missing code/state",
+      "unauth": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+OAuth+callback+is+missing+the+%60code%60+or+%60state%60+query+parameter",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+OAuth+callback+is+missing+the+%60code%60+or+%60state%60+query+parameter"
+      },
+      "authed": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+OAuth+callback+is+missing+the+%60code%60+or+%60state%60+query+parameter",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+OAuth+callback+is+missing+the+%60code%60+or+%60state%60+query+parameter"
+      }
+    },
+    {
+      "case": "custom_callback_get",
+      "method": "GET",
+      "path": "/auth/apps/custom/callback",
+      "query": "",
+      "body": "",
+      "note": "missing state",
+      "unauth": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Custom+connection+callback+is+missing+the+%60state%60+query+parameter",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Custom+connection+callback+is+missing+the+%60state%60+query+parameter"
+      },
+      "authed": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Custom+connection+callback+is+missing+the+%60state%60+query+parameter",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/settings/app-preferences?errorMessage=Authentication+error%3A+Custom+connection+callback+is+missing+the+%60state%60+query+parameter"
+      }
+    },
+    {
+      "case": "custom_callback_post",
+      "method": "POST",
+      "path": "/auth/apps/custom/callback",
+      "query": "",
+      "body": "{}",
+      "note": "missing state",
+      "unauth": {
+        "status": 400,
+        "body": "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Custom connection callback is missing the `state` query parameter\"],\"code\":\"INVALID_REQUEST\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Custom connection callback is missing the `state` query parameter\"],\"code\":\"INVALID_REQUEST\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "google_apis",
+      "method": "GET",
+      "path": "/auth/google-apis",
+      "query": "",
+      "body": "",
+      "note": "no connection",
+      "unauth": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/verify?errorMessage=Token+invalid.",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/verify?errorMessage=Token+invalid."
+      },
+      "authed": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/verify?errorMessage=Token+invalid.",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/verify?errorMessage=Token+invalid."
+      }
+    },
+    {
+      "case": "google_apis_token",
+      "method": "GET",
+      "path": "/auth/google-apis/get-access-token",
+      "query": "",
+      "body": "",
+      "note": "undefined id",
+      "unauth": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/verify?errorMessage=Authentication+error%3A+%22undefined%22+is+not+valid+JSON",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/verify?errorMessage=Authentication+error%3A+%22undefined%22+is+not+valid+JSON"
+      },
+      "authed": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/verify?errorMessage=Authentication+error%3A+%22undefined%22+is+not+valid+JSON",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/verify?errorMessage=Authentication+error%3A+%22undefined%22+is+not+valid+JSON"
+      }
+    },
+    {
+      "case": "microsoft_apis",
+      "method": "GET",
+      "path": "/auth/microsoft-apis",
+      "query": "",
+      "body": "",
+      "note": "not enabled",
+      "unauth": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/verify?errorMessage=Microsoft+apis+auth+is+not+enabled",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/verify?errorMessage=Microsoft+apis+auth+is+not+enabled"
+      },
+      "authed": {
+        "status": 302,
+        "body": "Found. Redirecting to http://localhost:3001/verify?errorMessage=Microsoft+apis+auth+is+not+enabled",
+        "content-type": "text/plain; charset=utf-8",
+        "location": "http://localhost:3001/verify?errorMessage=Microsoft+apis+auth+is+not+enabled"
+      }
+    },
+    {
+      "case": "oauth_propagator",
+      "method": "GET",
+      "path": "/auth/oauth-propagator/callback",
+      "query": "",
+      "body": "",
+      "note": "missing state",
+      "unauth": {
+        "status": 400,
+        "body": "{\"message\":\"Missing state parameter\",\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"message\":\"Missing state parameter\",\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "oauth_token_nogrant",
+      "method": "POST",
+      "path": "/oauth/token",
+      "query": "",
+      "body": "{}",
+      "note": "no grant_type",
+      "unauth": {
+        "status": 400,
+        "body": "{\"message\":[\"grant_type must be shorter than or equal to 50 characters\",\"grant_type must be a string\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"message\":[\"grant_type must be shorter than or equal to 50 characters\",\"grant_type must be a string\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "oauth_token_authcode",
+      "method": "POST",
+      "path": "/oauth/token",
+      "query": "",
+      "body": "{\"grant_type\":\"authorization_code\"}",
+      "note": "auth code, no code",
+      "unauth": {
+        "status": 400,
+        "body": "{\"error\":\"invalid_request\",\"error_description\":\"Authorization code is required\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"error\":\"invalid_request\",\"error_description\":\"Authorization code is required\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      }
+    },
+    {
+      "case": "oauth_token_cc",
+      "method": "POST",
+      "path": "/oauth/token",
+      "query": "",
+      "body": "{\"grant_type\":\"client_credentials\"}",
+      "note": "client credentials",
+      "unauth": {
+        "status": 401,
+        "body": "{\"error\":\"invalid_client\",\"error_description\":\"Client not found\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "authed": {
+        "status": 401,
+        "body": "{\"error\":\"invalid_client\",\"error_description\":\"Client not found\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      }
+    },
+    {
+      "case": "oauth_token_badgrant",
+      "method": "POST",
+      "path": "/oauth/token",
+      "query": "",
+      "body": "{\"grant_type\":\"password\"}",
+      "note": "unsupported grant",
+      "unauth": {
+        "status": 400,
+        "body": "{\"error\":\"unsupported_grant_type\",\"error_description\":\"The provided grant_type is not supported. Supported values: authorization_code, client_credentials, refresh_token\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"error\":\"unsupported_grant_type\",\"error_description\":\"The provided grant_type is not supported. Supported values: authorization_code, client_credentials, refresh_token\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      }
+    },
+    {
+      "case": "oauth_revoke_notoken",
+      "method": "POST",
+      "path": "/oauth/revoke",
+      "query": "",
+      "body": "{}",
+      "note": "no token field",
+      "unauth": {
+        "status": 400,
+        "body": "{\"message\":[\"token must be shorter than or equal to 4096 characters\",\"token must be a string\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"message\":[\"token must be shorter than or equal to 4096 characters\",\"token must be a string\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "oauth_revoke_token",
+      "method": "POST",
+      "path": "/oauth/revoke",
+      "query": "",
+      "body": "{\"token\":\"abc\"}",
+      "note": "token, client unknown",
+      "unauth": {
+        "status": 200,
+        "body": "{}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "authed": {
+        "status": 200,
+        "body": "{}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      }
+    },
+    {
+      "case": "oauth_introspect_notoken",
+      "method": "POST",
+      "path": "/oauth/introspect",
+      "query": "",
+      "body": "{}",
+      "note": "no token field",
+      "unauth": {
+        "status": 400,
+        "body": "{\"message\":[\"token must be shorter than or equal to 4096 characters\",\"token must be a string\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"message\":[\"token must be shorter than or equal to 4096 characters\",\"token must be a string\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "oauth_introspect_noclient",
+      "method": "POST",
+      "path": "/oauth/introspect",
+      "query": "",
+      "body": "{\"token\":\"abc\"}",
+      "note": "token, no client_id",
+      "unauth": {
+        "status": 401,
+        "body": "{\"error\":\"invalid_client\",\"error_description\":\"client_id is required\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      },
+      "authed": {
+        "status": 401,
+        "body": "{\"error\":\"invalid_client\",\"error_description\":\"client_id is required\"}",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "pragma": "no-cache"
+      }
+    },
+    {
+      "case": "oauth_register_empty",
+      "method": "POST",
+      "path": "/oauth/register",
+      "query": "",
+      "body": "{}",
+      "note": "missing fields",
+      "unauth": {
+        "status": 400,
+        "body": "{\"message\":[\"client_name must be shorter than or equal to 256 characters\",\"client_name must be a string\",\"each value in redirect_uris must be shorter than or equal to 2048 characters\",\"redirect_uris must contain no more than 20 elements\",\"each value in redirect_uris must be a string\",\"redirect_uris must be an array\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"message\":[\"client_name must be shorter than or equal to 256 characters\",\"client_name must be a string\",\"each value in redirect_uris must be shorter than or equal to 2048 characters\",\"redirect_uris must contain no more than 20 elements\",\"each value in redirect_uris must be a string\",\"redirect_uris must be an array\"],\"error\":\"Bad Request\",\"statusCode\":400}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "oauth_register_badredirect",
+      "method": "POST",
+      "path": "/oauth/register",
+      "query": "",
+      "body": "{\"client_name\":\"t\",\"redirect_uris\":[\"http://evil\"]}",
+      "note": "bad redirect",
+      "unauth": {
+        "status": 400,
+        "body": "{\"error\":\"invalid_client_metadata\",\"error_description\":\"Redirect URIs must use HTTPS (except localhost) or an allowed custom scheme: http://evil\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 400,
+        "body": "{\"error\":\"invalid_client_metadata\",\"error_description\":\"Redirect URIs must use HTTPS (except localhost) or an allowed custom scheme: http://evil\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "case": "oauth_register_read",
+      "method": "GET",
+      "path": "/oauth/register/{CLIENT}",
+      "query": "",
+      "body": "",
+      "note": "unknown client",
+      "unauth": {
+        "status": 404,
+        "body": "{\"error\":\"invalid_client\",\"error_description\":\"Client not found\"}",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "authed": {
+        "status": 404,
+        "body": "{\"error\":\"invalid_client\",\"error_description\":\"Client not found\"}",
+        "content-type": "application/json; charset=utf-8"
+      }
+    }
+  ]
+}
