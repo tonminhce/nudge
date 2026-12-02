@@ -6550,8 +6550,11 @@ mod tests {
         let workspace_id = Uuid::new_v4();
         let object_id = Uuid::new_v4();
         let company_id = Uuid::new_v4();
+        let person_id = Uuid::new_v4();
+        let opportunity_id = Uuid::new_v4();
         let morph_id = Uuid::new_v4();
         let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let morph_children = ["targetCompany", "targetPerson", "targetOpportunity"];
         let mut fields = Vec::new();
 
         for (name, field_type, target) in [
@@ -6561,6 +6564,16 @@ mod tests {
                 "targetCompany",
                 FieldMetadataType::MorphRelation,
                 Some(company_id),
+            ),
+            (
+                "targetPerson",
+                FieldMetadataType::MorphRelation,
+                Some(person_id),
+            ),
+            (
+                "targetOpportunity",
+                FieldMetadataType::MorphRelation,
+                Some(opportunity_id),
             ),
         ] {
             let mut field = FlatFieldMetadata {
@@ -6577,7 +6590,7 @@ mod tests {
             if name == "target" {
                 field.universal_identifier = morph_id.to_string();
                 field.morph_id = Some(morph_id);
-            } else if name == "targetCompany" {
+            } else if morph_children.contains(&name) {
                 field.morph_id = Some(morph_id);
             }
             fields.push(field);
@@ -6593,6 +6606,14 @@ mod tests {
             ..Default::default()
         };
         company_name.universal_identifier = company_name.id.to_string();
+        let mut person_name = company_name.clone();
+        person_name.id = Uuid::new_v4();
+        person_name.object_metadata_id = person_id;
+        person_name.universal_identifier = person_name.id.to_string();
+        let mut opportunity_name = company_name.clone();
+        opportunity_name.id = Uuid::new_v4();
+        opportunity_name.object_metadata_id = opportunity_id;
+        opportunity_name.universal_identifier = opportunity_name.id.to_string();
 
         let objects = [
             (
@@ -6610,10 +6631,25 @@ mod tests {
                 "companies",
                 vec![company_name.id.to_string()],
             ),
+            (
+                person_id,
+                "person",
+                "people",
+                vec![person_name.id.to_string()],
+            ),
+            (
+                opportunity_id,
+                "opportunity",
+                "opportunities",
+                vec![opportunity_name.id.to_string()],
+            ),
         ];
 
         let mut maps = FlatWorkspaceMaps::default();
-        for field in fields.iter().chain(std::iter::once(&company_name)) {
+        for field in fields
+            .iter()
+            .chain([&company_name, &person_name, &opportunity_name])
+        {
             maps.field_metadata_maps.add(
                 field.id.to_string(),
                 field.clone(),
@@ -6677,6 +6713,10 @@ mod tests {
             "the morph child lost its scalar sibling: {object:?}"
         );
         assert!(
+            !object.iter().any(|name| name == "targetId"),
+            "the polymorphic head gained a scalar sibling: {object:?}"
+        );
+        assert!(
             object.iter().any(|name| name == "companyId"),
             "the plain relation lost its scalar sibling: {object:?}"
         );
@@ -6694,12 +6734,14 @@ mod tests {
                         .any(|name| name == &format!("{operation}Target")),
                     "{operation}Target is declared on the port only: {names:?}"
                 );
-                assert!(
-                    names
-                        .iter()
-                        .any(|name| name == &format!("{operation}TargetCompany")),
-                    "the morph child lost {operation}: {names:?}"
-                );
+                for child in ["TargetCompany", "TargetPerson", "TargetOpportunity"] {
+                    assert!(
+                        names
+                            .iter()
+                            .any(|name| name == &format!("{operation}{child}")),
+                        "the morph child lost {operation}{child}: {names:?}"
+                    );
+                }
                 assert!(
                     !names
                         .iter()
@@ -9615,6 +9657,137 @@ mod tests {
             3
         );
         assert_eq!(connection["pageInfo"]["hasNextPage"], json!(false));
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn live_graphql_body(
+        state: &AppState,
+        auth: &AuthContext,
+        query: &str,
+    ) -> (StatusCode, Value) {
+        let mut request = Request::builder()
+            .method(Method::POST)
+            .uri("/")
+            .header(CONTENT_TYPE, "application/json")
+            .body(axum::body::Body::from(
+                json!({ "query": query }).to_string(),
+            ))
+            .expect("building the live core request");
+        request.extensions_mut().insert(auth.clone());
+
+        let response = execute_graphql(
+            state.clone(),
+            request,
+            GraphqlRequestBody {
+                query: None,
+                operation_name: None,
+                variables: None,
+                extensions: None,
+            },
+            RequestBodyKind::Http,
+        )
+        .await;
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), 512_000)
+            .await
+            .expect("reading the live core response");
+
+        (
+            status,
+            serde_json::from_slice(&bytes).expect("the live core response is json"),
+        )
+    }
+
+    fn live_field_names(body: &Value, type_name: &str) -> Vec<String> {
+        body["data"]["__type"]
+            .as_object()
+            .unwrap_or_else(|| panic!("introspecting {type_name} returned no type: {body}"));
+        body["data"]["__type"]["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("introspecting {type_name} returned no fields"))
+            .iter()
+            .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn the_live_core_entry_hides_the_morph_head_and_answers_the_reference_column_error() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded morph head workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        for type_name in ["NoteTargetConnection", "NoteTargetGroupByConnection"] {
+            let (status, body) = live_graphql_body(
+                &seeded.state,
+                &auth,
+                &format!("query {{ __type(name: \"{type_name}\") {{ name fields {{ name }} }} }}"),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(body["data"]["__type"]["name"], json!(type_name));
+            let names = live_field_names(&body, type_name);
+
+            assert!(
+                !names.iter().any(|name| name == "target"),
+                "the polymorphic head is published by the live server on {type_name}: {names:?}"
+            );
+            for operation in [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ] {
+                assert!(
+                    !names
+                        .iter()
+                        .any(|name| name == &format!("{operation}Target")),
+                    "the live server publishes {operation}Target on {type_name}: {names:?}"
+                );
+            }
+            for child in [
+                "countEmptyTargetPerson",
+                "countEmptyTargetCompany",
+                "countEmptyTargetOpportunity",
+            ] {
+                assert!(
+                    names.iter().any(|name| name == child),
+                    "the live server dropped {child} from {type_name}: {names:?}"
+                );
+            }
+        }
+
+        let (status, body) = live_graphql_body(
+            &seeded.state,
+            &auth,
+            "query { noteTargets { edges { node { id target } } } }",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["data"], json!({ "noteTargets": Value::Null }));
+        let first = &body["errors"][0];
+        assert_eq!(
+            first["message"],
+            json!("Column \"target\" does not exist on \"noteTarget\"")
+        );
+        assert_eq!(first["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert!(
+            first["extensions"].get("subCode").is_none(),
+            "the reference raises this error without a subCode: {first}"
+        );
+        assert_eq!(
+            first["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
 
         test_support::drop_workspace(&seeded).await;
     }

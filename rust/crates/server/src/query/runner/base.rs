@@ -550,10 +550,19 @@ impl RunnerSchema {
         relation_field_name: &str,
     ) -> Result<(&ObjectModel, &RelationShape, &ObjectModel), RunnerError> {
         let parent = self.object(object_name)?;
-        let relation = parent
-            .shape
-            .relation(relation_field_name)
-            .ok_or_else(|| RunnerError::unknown_relation(relation_field_name))?;
+        let relation = parent.shape.relation(relation_field_name).ok_or_else(|| {
+            match parent.fields_by_name.get(relation_field_name) {
+                Some(field)
+                    if crate::query::repository::table_shape::is_morph_relation_head(field) =>
+                {
+                    RunnerError::morph_head_column(
+                        relation_field_name,
+                        &parent.object.name_singular,
+                    )
+                }
+                _ => RunnerError::unknown_relation(relation_field_name),
+            }
+        })?;
         let target_id = relation
             .target_object_metadata_id
             .ok_or_else(|| RunnerError::unknown_relation(relation_field_name))?;
