@@ -1,0 +1,40 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 21,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+   }
+  ]
+ },
+ "plane": "core",
+ "query": "mutation renameOp { updateOnePerson }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 21,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": null
+}

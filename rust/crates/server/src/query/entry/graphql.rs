@@ -340,7 +340,7 @@ fn core_validation_errors(
     let variable_errors = variable_validation_errors(request);
 
     if classification == RootClassification::Core && !core_root_field(&selected.field.name) {
-        let mut errors = vec![cannot_query_core_field(&selected.field.name)];
+        let mut errors = vec![cannot_query_core_field(&selected.field, selected.kind)];
 
         errors.extend(variable_errors);
 
@@ -3551,11 +3551,18 @@ fn core_root_field(name: &str) -> bool {
     CORE_ROOT_FIELDS.contains(&name)
 }
 
-fn cannot_query_core_field(name: &str) -> GraphQlError {
+fn cannot_query_core_field(field: &FieldSelection, kind: OperationKind) -> GraphQlError {
+    let type_name = match kind {
+        OperationKind::Query => "Query",
+        OperationKind::Mutation => "Mutation",
+        OperationKind::Subscription => "Subscription",
+    };
+
     GraphQlError::validation(format!(
-        "Cannot query field \"{}\" on type \"Query\".",
-        name
+        "Cannot query field \"{}\" on type \"{type_name}\".",
+        field.name
     ))
+    .with_location(field.line, field.column)
 }
 
 async fn core_operation(
@@ -3607,7 +3614,7 @@ async fn core_operation(
             .await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
-        _ => Err(cannot_query_core_field(&field.name)),
+        _ => Err(cannot_query_core_field(field, OperationKind::Query)),
     }
 }
 
@@ -10105,6 +10112,47 @@ mod tests {
                 "Cannot query field \"findManyPeople\" on type \"Query\".",
                 "Variable \"$n\" is never used.",
             ]
+        );
+    }
+
+    #[test]
+    fn an_unknown_mutation_root_names_the_mutation_type_and_carries_the_field_location() {
+        let request = core_request("mutation{ updateOnePerson }");
+        let selected = select_operation(&request).expect("one root field");
+        let errors = core_validation_errors(&selected, &request, RootClassification::Core);
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+        );
+
+        let body = errors[0].to_json();
+
+        assert_eq!(
+            body,
+            json!({
+                "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\".",
+                "locations": [{ "line": 1, "column": 11 }],
+                "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
+            })
+        );
+    }
+
+    #[test]
+    fn an_unknown_query_root_reports_the_query_type_with_its_own_location() {
+        let request = core_request("query{ updateOnePerson }");
+        let selected = select_operation(&request).expect("one root field");
+        let errors = core_validation_errors(&selected, &request, RootClassification::Core);
+        let body = errors[0].to_json();
+
+        assert_eq!(
+            body,
+            json!({
+                "message": "Cannot query field \"updateOnePerson\" on type \"Query\".",
+                "locations": [{ "line": 1, "column": 8 }],
+                "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
+            })
         );
     }
 

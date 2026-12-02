@@ -29,6 +29,7 @@ before-artifact is the tracked `rust/parity/backend/api-surface-diff-2026-12-03.
 | `capture.json` | `probe.py` | the same envelopes side by side with the compared fields (10/10 PARITY) |
 | `before/` | copy of the first run | the port side as it measured BEFORE the fixes in this lane (21 of 26 variable probes differed) |
 | `variable-rules-2026-12-03.json` | `probe-variable-rules.py` | 32 probes pinning the reference's variable-definition, scalar-coercion, `__typename` and multi-root rule set on both planes (8 still differ, listed below) |
+| `probe-field-locations.py` → `field-locations/` | `probe-field-locations.py` | 13 cases compared error-by-error including `locations`, `extensions`, error count and `data` keys — the #135 core-root shapes and the #136 `__typename` document |
 | `expired-token-live.py` → `reference/expired-token-live.json` | background waiter | the reference's answer to a token expired by its own `exp`, recorded while valid and after expiry |
 | `after/` | `rust/tools/api-surface-diff.py` | the re-measure against this branch's instance, before and after the rebase onto `dad61f14` |
 
@@ -101,6 +102,84 @@ Pinned by tests: `metadata::api::graphql::tests` 49, `metadata::api::tests` 23,
 `test-workspace.sh configures metadata token Redis: NotPresent` (`rust/crates/server/src/metadata/api/events.rs:380`),
 which needs the harness-provided `TEST_REDIS_URL`.
 
+## Round 3 — tasks #135/#136, rebased on batch D
+
+The lane's final tip is `f189559e` on main `334fcc6d`. The round-1/2 code (`f61ffaf4`, `336a7a49`,
+`4e122dc5`) is an ancestor of main — batch D merged it — so only the #135 commits (`01373a1c`,
+`f189559e`) are new here, and `metadata/api/` is untouched by them.
+
+| counter | before | after (this tip, `:3155` leg, `after/differ-final-2026-12-03.json`) |
+| --- | --- | --- |
+| `totals.rows` | 377 (tracked) / 310 (this branch on `dad61f14`) | **161** in 64 groups |
+| `totals.bySurface["core/error"]`, `["metadata/error"]` | 22, 16 | both keys absent → 0 |
+| `coverage.errorBattery.casesWithAnyDifference` | 11 of 42 | **0 of 42**, all eight envelope fields 0 |
+| variable probes (`probe-variable-rules.py`) | 21 of 26 differed | **8 of 32** differ |
+| strict error-body probe (`probe-field-locations.py`) | not measured before | **6 of 13** byte-identical, 7 gaps listed below |
+| `people { totalCount }` write guard | reference 1/1 | port 1/1, reference 1/1 |
+| tests | — | `query::entry::graphql` 55 passed / 0 failed; `metadata::api` 269 passed / 1 failed, and that one is the env-gated `metadata::api::events::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` (`events.rs:380` needs the harness `TEST_REDIS_URL`) |
+
+`totals.rows` is **not** directly comparable: the 161 figure comes from main having meanwhile merged
+the arg-order lane (124 `arg-order` rows), enum-rich-types, obj-field-naming and
+discovery-residuals. Both error surfaces are 0 on the tracked before-artifact's own families, and the
+remaining 161 rows are `rest` 85 (`route-missing` 47, `route-extra` 38), `core/dto` 65,
+`core/Mutation`/`core/Query` 6, `metadata/dto` 3, `metadata/enum` 1, `port/metadata` 1 — none of them
+an error-contract row.
+
+## Field rejection, `locations` and multi-error order (tasks #135/#136)
+
+`probe-field-locations.py` → `field-locations/field-locations-2026-12-03.json` (plus one body per side
+under `field-locations/reference/` and `field-locations/port/`). Unlike the differ, this comparison is
+strict: it walks EVERY error in the body, in order, and compares `message`, `locations` and
+`extensions` per error, the error count, the top-level `data` keys and the HTTP status. The reference
+leg runs against `http://127.0.0.1:3001` with a token minted for the run, the port leg against an
+instance built from this branch (`:3155`), and the differ's own `assert_cases_cannot_persist` guard
+runs before any request: the one case whose mutation carries arguments
+(`mutation-non-null-null`) is compared from the bodies already stored in
+`variable-rules-2026-12-03.json` instead of being re-sent. `people { totalCount }` read 1 before and 1
+after on both sides.
+
+```
+REPO_ROOT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/error-contract \
+REF_TOKEN_FILE=/tmp/ref-token-verify-1203.json \
+PORT_ORIGIN=http://127.0.0.1:3155 PORT_TOKEN_FILE=/tmp/nudge-token-3155.json \
+python3 rust/parity/backend/error-contract-2026-12-03/probe-field-locations.py
+```
+
+6 of 13 cases byte-identical. #135 (core unknown root) is closed on all five of its shapes:
+
+| case | plane | verdict |
+| --- | --- | --- |
+| `mutation{ updateOnePerson }` | core | PARITY — `… on type "Mutation".` + `locations [{line:1,column:11}]` |
+| `query{ updateOnePerson }` | core | PARITY — `… on type "Query".` + column 8 |
+| `mutation renameOp { updateOnePerson }` | core | PARITY — column 21 (a named operation shifts the column) |
+| `mutation{ updateOnePerson { id } }` | core | PARITY — the location is the field NAME, not the sub-selection |
+| `mutation{ createPerson }` | core | PARITY — unchanged, still `Missing required argument: "data" (object)` |
+| `mutation($n:Int!){ updateOnePerson }` | core | gaps: `locations` on the second error only |
+| `query{ objects(paging:{first:1}) … }` with a leading `__typename` | metadata | gaps: `data` key ORDER (see below) |
+| `query{ …objects… __typename }` | metadata | PARITY |
+| `query{ objects(bogusArg:1, paging:{first:$undeclaredN}) }` | metadata | gaps: error count 2≠1, `locations` |
+| `query($paging:GetObjectsInput!){ objects(paging:$paging) }` | metadata | gaps: message text, `locations` |
+| `query($n:Int!){ agentRuns(limit:$n) }` | metadata | gaps: `locations` only (message/HTTP/extensions match) |
+| `query($unused:Int){ bogusZzz { id } }` | metadata | gaps: `locations` on the second error only |
+| `mutation($data:CreateObjectsInput!){ createOneObject(data:$data) }` | metadata | gaps: error count 3≠2, `locations` |
+
+The `mutation`/`query` half of #135 is implemented in `cannot_query_core_field`
+(`rust/crates/server/src/query/entry/graphql.rs:3554`), which now takes the `FieldSelection` plus the
+operation kind and attaches `.with_location(field.line, field.column)`; `GraphQlError` grew the
+optional `locations` member (`rust/crates/server/src/metadata/api/errors.rs:26`) and `to_json` emits
+`message` → `locations` → `extensions` in the reference's key order. Pinned by
+`an_unknown_mutation_root_names_the_mutation_type_and_carries_the_field_location` and
+`an_unknown_query_root_reports_the_query_type_with_its_own_location`, which assert the WHOLE error
+body against the captured reference object. Non-vacuity: flipping only `OperationKind::Mutation => "Query"`
+fails the mutation test and leaves the query test green; deleting only `.with_location(…)` fails both.
+
+#136 is closed by `f61ffaf4`, which is an ancestor of main (batch D), i.e. already integrated. The
+four `typename-alongside-root-field:metadata` ledger rows (`code`, `extensionKeys`, `hasData`,
+`message`) all disappear once `select_metadata_root` stops counting a bare `__typename`
+(`metadata/api/graphql.rs:262`, `is_meta_typename` at `:309`), and the live port now answers
+`data` with no error. The strict comparison exposes one residual the differ cannot see, recorded
+under Open rows.
+
 ## Open rows
 
 * `object-type-non-null-null`, `mutation-non-null-null` (metadata): the reference reports the
@@ -128,3 +207,36 @@ which needs the harness-provided `TEST_REDIS_URL`.
 * `api-surface-diff.py` still compares only `errors[0]` and ignores `locations`/`path`, which is why
   the reference's location-bearing bodies and the port's location-less ones count as parity here.
   Instrument fidelity belongs to the differ-fidelity lane.
+* **`locations` on variable-rule errors, both planes.** `unknown-root-beats-unused-variable`,
+  `argument-validation-beats-coercion`, `mutation-unknown-root-with-unused-variable` and the
+  unknown-argument case differ ONLY here: the reference attaches
+  `locations: [{line:1,column:7}]` to `Variable "$unused" is never used.` and two locations
+  (`[{column:42},{column:1}]`) to `Variable "$undeclaredN" is not defined.`, the port attaches none.
+  Those errors are built in `variable_validation_errors`
+  (`rust/crates/server/src/metadata/api/graphql.rs:434`), which the core plane calls too
+  (`query/entry/graphql.rs:340`), and `VariableDefinition` (`metadata/api/graphql.rs:88`) records only
+  `name`/`type_ref`/`has_default`/`used` — no line/column — so this cannot be closed without widening
+  the parser struct. `metadata/api/` is frozen for this lane, so the mechanism (the `locations` member
+  and `with_location`) is now in `errors.rs` and the field-rejection call site uses it; the variable
+  nodes still need positions.
+* **`data` key order for a leading `__typename` (metadata).** With
+  `query{ __typename objects(…) }` the reference returns `["__typename","objects"]`, the port returns
+  `["objects","__typename"]`; with the root field first both return `["objects","__typename"]`. The
+  rejection is gone, so the four ledger rows close, but the response map is assembled in
+  `metadata/api.rs` (frozen for this lane) rather than from the parsed selection order.
+* **`unknown-argument-beats-undeclared-variable` (metadata) is an error-COUNT gap, not an ordering
+  one.** The reference emits `Unknown argument "bogusArg" on field "Query.objects".` and
+  `Variable "$undeclaredN" is not defined.`; the port emits only the variable error, so the
+  KnownArgumentNames leg is skipped whenever an undeclared variable appears in the same argument list.
+  The port DOES have that leg (see `mutation-non-null-null`), so the missing call is in
+  `metadata/api/selection.rs`'s argument walk, not in the ordering code.
+* **The interleave rule as such needs no new implementation on the shared errors.** Where the port and
+  the reference emit the same errors, they already agree on order (`mutation-non-null-null`'s two
+  shared errors, `unused-and-undeclared`, `undeclared-variable-unknown-root`), which confirms the
+  rule: document errors collect into one 200 body ordered by rule priority then source order
+  (the reference's `mutation-non-null-null` columns are 16, 54, 38 — not sorted by position), and
+  variable coercion only runs when the document is clean (`argument-validation-beats-coercion`
+  answers 200 with the required-argument error although `$n` is also un-coercible, pinned at
+  `metadata/api.rs:297`). What is still open for `mutation-non-null-null` and `object-type-non-null-null`
+  is the missing `Unknown type … Did you mean …` leg, whose only implementation lives in
+  `selection.rs:11435`/`:11470`/`:11752`, owned by the arg-order session.

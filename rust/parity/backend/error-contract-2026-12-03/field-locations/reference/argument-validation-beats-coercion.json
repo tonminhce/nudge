@@ -1,0 +1,42 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 17,
+      "line": 1
+     }
+    ],
+    "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+   }
+  ]
+ },
+ "plane": "metadata",
+ "query": "query($n:Int!){ agentRuns(limit:$n){ __typename } }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 17,
+      "line": 1
+     }
+    ],
+    "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {
+  "n": "abc"
+ }
+}

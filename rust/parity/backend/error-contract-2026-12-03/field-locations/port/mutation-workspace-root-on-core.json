@@ -1,0 +1,38 @@
+{
+ "body": {
+  "data": {
+   "createPerson": null
+  },
+  "errors": [
+   {
+    "extensions": {
+     "code": "BAD_USER_INPUT",
+     "subCode": "INVALID_QUERY_INPUT",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "message": "Missing required argument: \"data\" (object)"
+   }
+  ]
+ },
+ "plane": "core",
+ "query": "mutation{ createPerson }",
+ "shape": {
+  "dataKeys": [
+   "createPerson"
+  ],
+  "errors": [
+   {
+    "extensions": {
+     "code": "BAD_USER_INPUT",
+     "subCode": "INVALID_QUERY_INPUT",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "locations": null,
+    "message": "Missing required argument: \"data\" (object)"
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": null
+}

@@ -1,0 +1,53 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 21,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+   },
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Variable \"$unused\" is never used."
+   }
+  ]
+ },
+ "plane": "metadata",
+ "query": "query($unused:Int){ bogusZzz { id } }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 21,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+   },
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": null,
+    "message": "Variable \"$unused\" is never used."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {}
+}

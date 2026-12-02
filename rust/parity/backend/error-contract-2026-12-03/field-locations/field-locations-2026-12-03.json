@@ -1,0 +1,1285 @@
+{
+ "cases": [
+  {
+   "gaps": [],
+   "name": "mutation-unknown-root",
+   "parity": true,
+   "plane": "core",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation{ updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "mutation{ updateOnePerson }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation{ updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [],
+   "name": "query-unknown-root",
+   "parity": true,
+   "plane": "core",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 8,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Query\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "query{ updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 8,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Query\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "query{ updateOnePerson }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 8,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Query\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "query{ updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 8,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Query\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [],
+   "name": "named-mutation-unknown-root",
+   "parity": true,
+   "plane": "core",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation renameOp { updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "mutation renameOp { updateOnePerson }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation renameOp { updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [],
+   "name": "mutation-unknown-root-with-subselection",
+   "parity": true,
+   "plane": "core",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation{ updateOnePerson { id } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "mutation{ updateOnePerson { id } }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation{ updateOnePerson { id } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 11,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [],
+   "name": "mutation-workspace-root-on-core",
+   "parity": true,
+   "plane": "core",
+   "port": {
+    "body": {
+     "data": {
+      "createPerson": null
+     },
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       },
+       "message": "Missing required argument: \"data\" (object)"
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation{ createPerson }",
+    "shape": {
+     "dataKeys": [
+      "createPerson"
+     ],
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       },
+       "locations": null,
+       "message": "Missing required argument: \"data\" (object)"
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "mutation{ createPerson }",
+   "reference": {
+    "body": {
+     "data": {
+      "createPerson": null
+     },
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       },
+       "message": "Missing required argument: \"data\" (object)"
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation{ createPerson }",
+    "shape": {
+     "dataKeys": [
+      "createPerson"
+     ],
+     "errors": [
+      {
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       },
+       "locations": null,
+       "message": "Missing required argument: \"data\" (object)"
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [
+    "locations"
+   ],
+   "name": "mutation-unknown-root-with-unused-variable",
+   "parity": false,
+   "plane": "core",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 20,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Variable \"$n\" is never used."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation($n:Int!){ updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 20,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Variable \"$n\" is never used."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {}
+   },
+   "query": "mutation($n:Int!){ updateOnePerson }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 20,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 10,
+         "line": 1
+        }
+       ],
+       "message": "Variable \"$n\" is never used."
+      }
+     ]
+    },
+    "plane": "core",
+    "query": "mutation($n:Int!){ updateOnePerson }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 20,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 10,
+         "line": 1
+        }
+       ],
+       "message": "Variable \"$n\" is never used."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {}
+   },
+   "variables": {}
+  },
+  {
+   "gaps": [
+    "data-keys"
+   ],
+   "name": "typename-alongside-root-field",
+   "parity": false,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "data": {
+      "__typename": "Query",
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "plane": "metadata",
+    "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+    "shape": {
+     "dataKeys": [
+      "objects",
+      "__typename"
+     ],
+     "noErrors": true
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+   "reference": {
+    "body": {
+     "data": {
+      "__typename": "Query",
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "plane": "metadata",
+    "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+    "shape": {
+     "dataKeys": [
+      "__typename",
+      "objects"
+     ],
+     "noErrors": true
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [],
+   "name": "root-field-then-typename",
+   "parity": true,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "data": {
+      "__typename": "Query",
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "plane": "metadata",
+    "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } __typename }",
+    "shape": {
+     "dataKeys": [
+      "objects",
+      "__typename"
+     ],
+     "noErrors": true
+    },
+    "status": 200,
+    "variables": null
+   },
+   "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } __typename }",
+   "reference": {
+    "body": {
+     "data": {
+      "__typename": "Query",
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "plane": "metadata",
+    "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } __typename }",
+    "shape": {
+     "dataKeys": [
+      "objects",
+      "__typename"
+     ],
+     "noErrors": true
+    },
+    "status": 200,
+    "variables": null
+   },
+   "variables": null
+  },
+  {
+   "gaps": [
+    "error-count 2!=1",
+    "locations",
+    "extensions"
+   ],
+   "name": "unknown-argument-beats-undeclared-variable",
+   "parity": false,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Variable \"$undeclaredN\" is not defined."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query{ objects(bogusArg:1, paging:{first:$undeclaredN}){ edges{ node{ id } } } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Variable \"$undeclaredN\" is not defined."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {}
+   },
+   "query": "query{ objects(bogusArg:1, paging:{first:$undeclaredN}){ edges{ node{ id } } } }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 16,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArg\" on field \"Query.objects\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 42,
+         "line": 1
+        },
+        {
+         "column": 1,
+         "line": 1
+        }
+       ],
+       "message": "Variable \"$undeclaredN\" is not defined."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query{ objects(bogusArg:1, paging:{first:$undeclaredN}){ edges{ node{ id } } } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 16,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"bogusArg\" on field \"Query.objects\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 42,
+         "line": 1
+        },
+        {
+         "column": 1,
+         "line": 1
+        }
+       ],
+       "message": "Variable \"$undeclaredN\" is not defined."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {}
+   },
+   "variables": {}
+  },
+  {
+   "gaps": [
+    "error-order/text",
+    "locations"
+   ],
+   "name": "unknown-type-only",
+   "parity": false,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Variable \"$paging\" of type \"GetObjectsInput!\" used in position expecting type \"CursorPaging!\"."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query($paging:GetObjectsInput!){ objects(paging:$paging){ edges{ node{ id } } } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Variable \"$paging\" of type \"GetObjectsInput!\" used in position expecting type \"CursorPaging!\"."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {
+     "paging": null
+    }
+   },
+   "query": "query($paging:GetObjectsInput!){ objects(paging:$paging){ edges{ node{ id } } } }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 15,
+         "line": 1
+        }
+       ],
+       "message": "Unknown type \"GetObjectsInput\". Did you mean \"CreateObjectInput\", \"GenerateInput\", or \"GetApiKeyInput\"?"
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query($paging:GetObjectsInput!){ objects(paging:$paging){ edges{ node{ id } } } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 15,
+         "line": 1
+        }
+       ],
+       "message": "Unknown type \"GetObjectsInput\". Did you mean \"CreateObjectInput\", \"GenerateInput\", or \"GetApiKeyInput\"?"
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {
+     "paging": null
+    }
+   },
+   "variables": {
+    "paging": null
+   }
+  },
+  {
+   "gaps": [
+    "locations"
+   ],
+   "name": "argument-validation-beats-coercion",
+   "parity": false,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query($n:Int!){ agentRuns(limit:$n){ __typename } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {
+     "n": "abc"
+    }
+   },
+   "query": "query($n:Int!){ agentRuns(limit:$n){ __typename } }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 17,
+         "line": 1
+        }
+       ],
+       "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query($n:Int!){ agentRuns(limit:$n){ __typename } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 17,
+         "line": 1
+        }
+       ],
+       "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {
+     "n": "abc"
+    }
+   },
+   "variables": {
+    "n": "abc"
+   }
+  },
+  {
+   "gaps": [
+    "locations"
+   ],
+   "name": "unknown-root-beats-unused-variable",
+   "parity": false,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Variable \"$unused\" is never used."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query($unused:Int){ bogusZzz { id } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Variable \"$unused\" is never used."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {}
+   },
+   "query": "query($unused:Int){ bogusZzz { id } }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 7,
+         "line": 1
+        }
+       ],
+       "message": "Variable \"$unused\" is never used."
+      }
+     ]
+    },
+    "plane": "metadata",
+    "query": "query($unused:Int){ bogusZzz { id } }",
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 21,
+         "line": 1
+        }
+       ],
+       "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 7,
+         "line": 1
+        }
+       ],
+       "message": "Variable \"$unused\" is never used."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200,
+    "variables": {}
+   },
+   "variables": {}
+  },
+  {
+   "gaps": [
+    "error-count 3!=2",
+    "locations",
+    "extensions"
+   ],
+   "name": "mutation-non-null-null",
+   "parity": false,
+   "plane": "metadata",
+   "port": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "envelope": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "hasData": false,
+     "http": 200,
+     "httpExtension": null,
+     "keys": [
+      "errors"
+     ],
+     "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\".",
+     "path": "",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": null,
+       "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200
+   },
+   "query": "mutation($data:CreateObjectsInput!){ createOneObject(data:$data){ id } }",
+   "reference": {
+    "body": {
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 16,
+         "line": 1
+        }
+       ],
+       "message": "Unknown type \"CreateObjectsInput\". Did you mean \"CreateObjectInput\", \"CreateOneObjectInput\", \"CreateAgentInput\", \"CreateFieldInput\", or \"CreateIndexInput\"?"
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 54,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 38,
+         "line": 1
+        }
+       ],
+       "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+      }
+     ]
+    },
+    "envelope": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "hasData": false,
+     "http": 200,
+     "httpExtension": null,
+     "keys": [
+      "errors"
+     ],
+     "message": "Unknown type \"CreateObjectsInput\". Did you mean \"CreateObjectInput\", \"CreateOneObjectInput\", \"CreateAgentInput\", \"CreateFieldInput\", or \"CreateIndexInput\"?",
+     "path": "",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    "shape": {
+     "dataKeys": null,
+     "errors": [
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 16,
+         "line": 1
+        }
+       ],
+       "message": "Unknown type \"CreateObjectsInput\". Did you mean \"CreateObjectInput\", \"CreateOneObjectInput\", \"CreateAgentInput\", \"CreateFieldInput\", or \"CreateIndexInput\"?"
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 54,
+         "line": 1
+        }
+       ],
+       "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\"."
+      },
+      {
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       },
+       "locations": [
+        {
+         "column": 38,
+         "line": 1
+        }
+       ],
+       "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+      }
+     ],
+     "noErrors": false
+    },
+    "status": 200
+   },
+   "source": "variable-rules-2026-12-03.json",
+   "variables": {
+    "data": null
+   }
+  }
+ ],
+ "writeGuard": {
+  "port": {
+   "after": 1,
+   "before": 1
+  },
+  "reference": {
+   "after": 1,
+   "before": 1
+  }
+ }
+}
