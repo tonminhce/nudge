@@ -38,7 +38,7 @@ use crate::records::WorkspaceMetadata;
 
 const DASHBOARD_OBJECT: &str = "dashboard";
 const DASHBOARDS_QUERY: &str = "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }";
-const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } configuration } } } }";
+const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename layoutMode row column index rowSpan columnSpan heightBehavior } configuration } } } }";
 const DASHBOARD_TYPE: &str = "DASHBOARD";
 const GRID_TYPE: &str = "GRID";
 const GRAPH_TYPE: &str = "GRAPH";
@@ -1436,7 +1436,14 @@ fn text_field(value: &Value, key: &str) -> String {
 }
 
 fn geometry_of(value: &Value) -> WidgetGeometry {
-    let grid = &value["gridPosition"];
+    let position = &value["position"];
+    let grid: &Value = if position.get("__typename").and_then(Value::as_str)
+        == Some("PageLayoutWidgetGridPosition")
+    {
+        position
+    } else {
+        &value["gridPosition"]
+    };
     WidgetGeometry {
         column: number_field(grid, "column"),
         column_span: number_field(grid, "columnSpan"),
@@ -2621,6 +2628,56 @@ mod tests {
         assert_eq!(
             widget.geometry.placement(),
             "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+        );
+    }
+
+    #[test]
+    fn geometry_reads_the_grid_union_first_and_the_legacy_column_as_fallback() {
+        let moved = parse_widget(&json!({
+            "id": "w1",
+            "title": "Deals",
+            "type": "GRAPH",
+            "gridPosition": { "column": 0, "columnSpan": 12, "row": 0, "rowSpan": 1 },
+            "position": {
+                "__typename": "PageLayoutWidgetGridPosition",
+                "layoutMode": "GRID",
+                "column": 2,
+                "columnSpan": 5,
+                "row": 4,
+                "rowSpan": 3
+            },
+            "configuration": {}
+        }));
+        assert_eq!(
+            moved.geometry,
+            WidgetGeometry {
+                column: 2,
+                column_span: 5,
+                row: 4,
+                row_span: 3
+            }
+        );
+
+        let stacked = parse_widget(&json!({
+            "id": "w2",
+            "title": "Timeline",
+            "type": "TIMELINE",
+            "gridPosition": { "column": 1, "columnSpan": 6, "row": 7, "rowSpan": 2 },
+            "position": {
+                "__typename": "PageLayoutWidgetVerticalListPosition",
+                "layoutMode": "VERTICAL_LIST",
+                "index": 0
+            },
+            "configuration": {}
+        }));
+        assert_eq!(
+            stacked.geometry,
+            WidgetGeometry {
+                column: 1,
+                column_span: 6,
+                row: 7,
+                row_span: 2
+            }
         );
     }
 
