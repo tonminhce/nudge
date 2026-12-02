@@ -44,7 +44,7 @@ use crate::records::WorkspaceMetadata;
 const OPPORTUNITY_OBJECT: &str = "opportunity";
 const DASHBOARD_OBJECT: &str = "dashboard";
 const DASHBOARDS_QUERY: &str = "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }";
-const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename layoutMode row column index rowSpan columnSpan heightBehavior } configuration } } } }";
+const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration } } } }";
 const DASHBOARD_TYPE: &str = "DASHBOARD";
 const GRID_TYPE: &str = "GRID";
 const GRAPH_TYPE: &str = "GRAPH";
@@ -3128,6 +3128,52 @@ mod tests {
         assert_eq!(
             widget.geometry.placement(),
             "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+        );
+    }
+
+    #[test]
+    fn the_page_layout_query_reads_the_position_union_with_inline_fragments() {
+        assert!(PAGE_LAYOUT_QUERY.contains(
+            "... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan }"
+        ));
+        assert!(PAGE_LAYOUT_QUERY.contains(
+            "... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior }"
+        ));
+        assert!(PAGE_LAYOUT_QUERY.contains("... on PageLayoutWidgetCanvasPosition { layoutMode }"));
+        assert!(
+            !PAGE_LAYOUT_QUERY.contains("position { __typename layoutMode"),
+            "the reference rejects a member field read straight off the union"
+        );
+    }
+
+    #[test]
+    fn the_widget_geometry_survives_the_union_response_with_the_other_members_null() {
+        let widget = parse_widget(&json!({
+            "id": "w1",
+            "title": "Deals",
+            "type": "GRAPH",
+            "gridPosition": { "column": 0, "columnSpan": 12, "row": 0, "rowSpan": 1 },
+            "position": {
+                "__typename": "PageLayoutWidgetGridPosition",
+                "layoutMode": "GRID",
+                "row": 4,
+                "column": 2,
+                "rowSpan": 3,
+                "columnSpan": 5,
+                "index": null,
+                "heightBehavior": null
+            },
+            "configuration": {}
+        }));
+
+        assert_eq!(
+            widget.geometry,
+            WidgetGeometry {
+                column: 2,
+                column_span: 5,
+                row: 4,
+                row_span: 3
+            }
         );
     }
 

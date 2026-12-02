@@ -2583,6 +2583,7 @@ mod db_tests {
             arguments: vec![("input".to_string(), input)],
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
@@ -2598,6 +2599,7 @@ mod db_tests {
                 .collect(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
@@ -2611,6 +2613,7 @@ mod db_tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let nested = FieldSelection {
             name: String::from("indexFieldMetadataList"),
@@ -5259,6 +5262,7 @@ mod db_tests {
                 .collect(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let variables = json!({});
         let ctx = OperationContext {
@@ -5459,6 +5463,7 @@ mod db_tests {
                 .collect(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let variables = json!({});
         let ctx = OperationContext {

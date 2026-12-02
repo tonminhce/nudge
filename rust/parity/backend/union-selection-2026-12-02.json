@@ -1,0 +1,443 @@
+{
+  "capturedAt": "2026-12-02",
+  "tool": "rust/tools/probe-union-selection.py",
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "pageLayout": {
+      "id": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+      "name": "Default Probe Layout",
+      "type": "RECORD_PAGE"
+    }
+  },
+  "port": {
+    "origin": "http://127.0.0.1:3170",
+    "pageLayout": {
+      "id": "c7b7e825-50a6-581a-9595-19da881c4378",
+      "name": "My First Dashboard",
+      "type": "DASHBOARD"
+    }
+  },
+  "documents": {
+    "position-plain-column": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { column } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-plain-layout-mode": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { layoutMode } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"layoutMode\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetCanvasPosition\", \"PageLayoutWidgetGridPosition\", or \"PageLayoutWidgetVerticalListPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"layoutMode\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetCanvasPosition\", \"PageLayoutWidgetGridPosition\", or \"PageLayoutWidgetVerticalListPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-plain-row": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { row } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"row\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"row\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-plain-row-span": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { rowSpan } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"rowSpan\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"rowSpan\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-plain-column-span": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { columnSpan } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"columnSpan\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"columnSpan\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-plain-index": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { index } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"index\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetVerticalListPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"index\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetVerticalListPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-plain-height-behavior": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { heightBehavior } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"heightBehavior\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetVerticalListPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"heightBehavior\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetVerticalListPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-typename-only": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { __typename } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "position-inline-grid": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "position-inline-vertical-list": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "position-inline-canvas": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetCanvasPosition { layoutMode } } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "position-inline-all-members": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "position-inline-unknown-member-field": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetGridPosition { nope } } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"nope\" on type \"PageLayoutWidgetGridPosition\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"nope\" on type \"PageLayoutWidgetGridPosition\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-inline-unknown-type": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on Nope { column } } } } }",
+      "reference": {
+        "errors": [
+          "Unknown type \"Nope\". Did you mean \"Role\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Unknown type \"Nope\". Did you mean \"Role\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-inline-object-type": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidget { id } } } } }",
+      "reference": {
+        "errors": [
+          "Fragment cannot be spread here as objects of type \"PageLayoutWidgetPosition\" can never be of type \"PageLayoutWidget\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Fragment cannot be spread here as objects of type \"PageLayoutWidgetPosition\" can never be of type \"PageLayoutWidget\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-inline-union-type": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetPosition { column } } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-inline-mixed-members": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetGridPosition { column } ... on PageLayoutWidgetCanvasPosition { layoutMode } } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "unknown-position-type": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on Grid { column } } } } }",
+      "reference": {
+        "errors": [
+          "Unknown type \"Grid\". Did you mean \"ID\" or \"UUID\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Unknown type \"Grid\". Did you mean \"ID\" or \"UUID\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "unknown-position-long-type": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { ... on PageLayoutWidgetGrid { column } } } } }",
+      "reference": {
+        "errors": [
+          "Unknown type \"PageLayoutWidgetGrid\". Did you mean \"PageLayoutWidget\", \"PageLayoutWidgetPosition\", \"PageLayoutWidgetGridPosition\", \"PageLayoutTab\", or \"PageLayoutType\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Unknown type \"PageLayoutWidgetGrid\". Did you mean \"PageLayoutWidget\", \"PageLayoutWidgetPosition\", \"PageLayoutWidgetGridPosition\", \"PageLayoutTab\", or \"PageLayoutType\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "unknown-configuration-type": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { __typename } configuration { ... on NopeConfiguration { bar } } } } }",
+      "reference": {
+        "errors": [
+          "Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "configuration-plain-foo": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { __typename } configuration { foo } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"foo\" on type \"WidgetConfiguration\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"foo\" on type \"WidgetConfiguration\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "configuration-inline-member": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { __typename } configuration { ... on BarChartConfiguration { configurationType aggregateFieldMetadataId } } } } }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    },
+    "configuration-inline-bad-field": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type position { __typename } configuration { ... on BarChartConfiguration { bar } } } } }",
+      "reference": {
+        "errors": [
+          "Cannot query field \"bar\" on type \"BarChartConfiguration\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "errors": [
+          "Cannot query field \"bar\" on type \"BarChartConfiguration\"."
+        ],
+        "errorCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "identical": true
+    },
+    "position-named-fragment": {
+      "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { widgets { position { ...Grid } } } } fragment Grid on PageLayoutWidgetGridPosition { column row }",
+      "reference": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "port": {
+        "errors": [],
+        "errorCodes": []
+      },
+      "identical": true
+    }
+  },
+  "verdict": {
+    "documents": 24,
+    "identical": 24,
+    "differing": 0
+  }
+}

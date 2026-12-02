@@ -7,6 +7,7 @@ use super::graphql::Lit;
 use super::graphql::OperationKind;
 
 const TYPENAME: &str = "__typename";
+const PORT_ONLY_TYPE_NAMES: &[&str] = &["Timestamp", "Void"];
 
 const SCALAR_TYPES: &[&str] = &[
     "Boolean",
@@ -691,19 +692,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             ("position", "PageLayoutWidgetPosition"),
         ],
     ),
-    (
-        "PageLayoutWidgetPosition",
-        &[
-            "column",
-            "columnSpan",
-            "heightBehavior",
-            "index",
-            "layoutMode",
-            "row",
-            "rowSpan",
-        ],
-        &[],
-    ),
+    ("PageLayoutWidgetPosition", &[], &[]),
     (
         "Relation",
         &[
@@ -1225,6 +1214,204 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     ),
 ];
 
+type UnionMember = (&'static str, &'static [&'static str]);
+type UnionEntry = (&'static str, &'static [UnionMember]);
+
+const UNION_REGISTRY: &[UnionEntry] = &[
+    (
+        "PageLayoutWidgetPosition",
+        &[
+            ("PageLayoutWidgetCanvasPosition", &["layoutMode"]),
+            (
+                "PageLayoutWidgetGridPosition",
+                &["column", "columnSpan", "layoutMode", "row", "rowSpan"],
+            ),
+            (
+                "PageLayoutWidgetVerticalListPosition",
+                &["heightBehavior", "index", "layoutMode"],
+            ),
+        ],
+    ),
+    (
+        "WidgetConfiguration",
+        &[
+            (
+                "AggregateChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "configurationType",
+                    "description",
+                    "displayDataLabel",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "label",
+                    "numberFormat",
+                    "prefix",
+                    "ratioAggregateConfig",
+                    "suffix",
+                    "timezone",
+                ],
+            ),
+            (
+                "BarChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "axisNameDisplay",
+                    "color",
+                    "configurationType",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "groupMode",
+                    "isCumulative",
+                    "layout",
+                    "numberFormat",
+                    "omitNullValues",
+                    "primaryAxisDateGranularity",
+                    "primaryAxisGroupByFieldMetadataId",
+                    "primaryAxisGroupBySubFieldName",
+                    "primaryAxisManualSortOrder",
+                    "primaryAxisOrderBy",
+                    "rangeMax",
+                    "rangeMin",
+                    "secondaryAxisGroupByDateGranularity",
+                    "secondaryAxisGroupByFieldMetadataId",
+                    "secondaryAxisGroupBySubFieldName",
+                    "secondaryAxisManualSortOrder",
+                    "secondaryAxisOrderBy",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            ("CalendarConfiguration", &["configurationType"]),
+            ("CallRecordingSummaryConfiguration", &["configurationType"]),
+            (
+                "CallRecordingTranscriptConfiguration",
+                &["configurationType"],
+            ),
+            ("ChatConfiguration", &["configurationType"]),
+            ("ChatThreadsConfiguration", &["configurationType"]),
+            ("EmailThreadConfiguration", &["configurationType"]),
+            ("EmailsConfiguration", &["configurationType"]),
+            (
+                "FieldConfiguration",
+                &[
+                    "configurationType",
+                    "fieldDisplayMode",
+                    "fieldMetadataId",
+                    "isUIEditable",
+                    "nestedRelationFieldMetadataId",
+                    "viewId",
+                ],
+            ),
+            ("FieldRichTextConfiguration", &["configurationType"]),
+            (
+                "FieldsConfiguration",
+                &[
+                    "configurationType",
+                    "newFieldDefaultVisibility",
+                    "shouldAllowUserToSeeHiddenFields",
+                    "viewId",
+                ],
+            ),
+            ("FilesConfiguration", &["configurationType"]),
+            (
+                "FormFieldConfiguration",
+                &["configurationType", "fieldMetadataId"],
+            ),
+            (
+                "FrontComponentConfiguration",
+                &[
+                    "configurationType",
+                    "frontComponentId",
+                    "headerCommandMenuItemUniversalIdentifiers",
+                ],
+            ),
+            ("IframeConfiguration", &["configurationType", "url"]),
+            (
+                "LineChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "axisNameDisplay",
+                    "color",
+                    "configurationType",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "isCumulative",
+                    "isStacked",
+                    "numberFormat",
+                    "omitNullValues",
+                    "primaryAxisDateGranularity",
+                    "primaryAxisGroupByFieldMetadataId",
+                    "primaryAxisGroupBySubFieldName",
+                    "primaryAxisManualSortOrder",
+                    "primaryAxisOrderBy",
+                    "rangeMax",
+                    "rangeMin",
+                    "secondaryAxisGroupByDateGranularity",
+                    "secondaryAxisGroupByFieldMetadataId",
+                    "secondaryAxisGroupBySubFieldName",
+                    "secondaryAxisManualSortOrder",
+                    "secondaryAxisOrderBy",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            ("MessageCampaignBodyConfiguration", &["configurationType"]),
+            (
+                "MessageCampaignDetailsConfiguration",
+                &["configurationType"],
+            ),
+            ("NotesConfiguration", &["configurationType"]),
+            (
+                "PieChartConfiguration",
+                &[
+                    "aggregateFieldMetadataId",
+                    "aggregateOperation",
+                    "color",
+                    "configurationType",
+                    "dateGranularity",
+                    "description",
+                    "displayDataLabel",
+                    "displayLegend",
+                    "filter",
+                    "firstDayOfTheWeek",
+                    "groupByFieldMetadataId",
+                    "groupBySubFieldName",
+                    "hideEmptyCategory",
+                    "manualSortOrder",
+                    "numberFormat",
+                    "orderBy",
+                    "showCenterMetric",
+                    "splitMultiValueFields",
+                    "timezone",
+                ],
+            ),
+            (
+                "RecordTableConfiguration",
+                &["configurationType", "isUIEditable", "recordLimit", "viewId"],
+            ),
+            (
+                "StandaloneRichTextConfiguration",
+                &["body", "configurationType"],
+            ),
+            ("TasksConfiguration", &["configurationType"]),
+            ("TimelineConfiguration", &["configurationType"]),
+            ("ViewConfiguration", &["configurationType"]),
+            ("WorkflowConfiguration", &["configurationType"]),
+            ("WorkflowRunConfiguration", &["configurationType"]),
+            ("WorkflowVersionConfiguration", &["configurationType"]),
+        ],
+    ),
+];
 const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("Application", "agents", "[Agent!]!"),
     (
@@ -2955,6 +3142,55 @@ fn registry(type_name: &str) -> Option<(FieldList, ChildList)> {
         .map(|(_, fields, children)| (*fields, *children))
 }
 
+fn union_members(type_name: &str) -> Option<&'static [UnionMember]> {
+    UNION_REGISTRY
+        .iter()
+        .find(|(name, _)| *name == type_name)
+        .map(|(_, members)| *members)
+}
+
+fn known_type(name: &str) -> bool {
+    !PORT_ONLY_TYPE_NAMES.contains(&name)
+        && (TYPE_REGISTRY
+            .iter()
+            .any(|(candidate, _, _)| *candidate == name)
+            || ENUM_VALUES.iter().any(|(candidate, _)| *candidate == name)
+            || INPUT_TYPES.iter().any(|(candidate, _)| *candidate == name)
+            || SCALAR_TYPES.contains(&name)
+            || META_TYPES.iter().any(|(candidate, _)| *candidate == name)
+            || UNION_REGISTRY.iter().any(|(union, members)| {
+                *union == name || members.iter().any(|(member, _)| *member == name)
+            }))
+}
+
+fn known_type_names() -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = Vec::new();
+
+    names.extend(TYPE_REGISTRY.iter().map(|(name, _, _)| *name));
+    names.extend(ENUM_VALUES.iter().map(|(name, _)| *name));
+    names.extend(INPUT_TYPES.iter().map(|(name, _)| *name));
+    names.extend(SCALAR_TYPES.iter().copied());
+    names.extend(META_TYPES.iter().map(|(name, _)| *name));
+
+    for (union, members) in UNION_REGISTRY {
+        names.push(union);
+        names.extend(members.iter().map(|(name, _)| *name));
+    }
+
+    names.retain(|name| !PORT_ONLY_TYPE_NAMES.contains(name));
+    names.sort_unstable();
+    names.dedup();
+
+    names
+}
+
+fn unknown_type_error(name: &str) -> GraphQlError {
+    GraphQlError::validation(format!(
+        "Unknown type \"{name}\".{}",
+        did_you_mean(name, &known_type_names())
+    ))
+}
+
 fn child_type(children: ChildList, field: &str) -> Option<&'static str> {
     children
         .iter()
@@ -3300,6 +3536,12 @@ fn validate_selection(
     type_name: &str,
     errors: &mut Vec<GraphQlError>,
 ) {
+    if let Some(members) = union_members(type_name) {
+        validate_union_selection(selection, type_name, members, errors);
+
+        return;
+    }
+
     let Some((fields, children)) = registry(type_name) else {
         return;
     };
@@ -3307,6 +3549,13 @@ fn validate_selection(
     for field in selection {
         if field.name == TYPENAME {
             continue;
+        }
+
+        if let Some(condition) = field.type_condition.as_deref() {
+            if !known_type(condition) {
+                errors.push(unknown_type_error(condition));
+                continue;
+            }
         }
 
         if !fields.contains(&field.name.as_str()) {
@@ -3333,6 +3582,83 @@ fn validate_selection(
             validate_selection(&field.selection, child, errors);
         }
     }
+}
+
+fn validate_union_selection(
+    selection: &[FieldSelection],
+    type_name: &str,
+    members: &'static [UnionMember],
+    errors: &mut Vec<GraphQlError>,
+) {
+    for field in selection {
+        if field.name == TYPENAME {
+            continue;
+        }
+
+        let Some(condition) = field.type_condition.as_deref() else {
+            errors.push(union_field_error(&field.name, type_name, members));
+            continue;
+        };
+
+        if condition == type_name {
+            errors.push(union_field_error(&field.name, type_name, members));
+            continue;
+        }
+
+        let Some((_, member_fields)) = members.iter().find(|(name, _)| *name == condition) else {
+            if !known_type(condition) {
+                errors.push(unknown_type_error(condition));
+            } else {
+                errors.push(GraphQlError::validation(format!(
+                    "Fragment cannot be spread here as objects of type \"{type_name}\" \
+                     can never be of type \"{condition}\"."
+                )));
+            }
+            continue;
+        };
+
+        if !member_fields.contains(&field.name.as_str()) {
+            errors.push(GraphQlError::validation(format!(
+                "Cannot query field \"{}\" on type \"{condition}\".{}",
+                field.name,
+                did_you_mean(&field.name, member_fields)
+            )));
+        }
+    }
+}
+
+fn union_field_error(
+    field_name: &str,
+    type_name: &str,
+    members: &'static [UnionMember],
+) -> GraphQlError {
+    GraphQlError::validation(format!(
+        "Cannot query field \"{}\" on type \"{type_name}\".{}",
+        field_name,
+        union_fragment_suggestion(field_name, members)
+    ))
+}
+
+fn union_fragment_suggestion(field_name: &str, members: &'static [UnionMember]) -> String {
+    let mut names: Vec<&'static str> = members
+        .iter()
+        .filter(|(_, fields)| fields.contains(&field_name))
+        .map(|(name, _)| *name)
+        .collect();
+
+    if names.is_empty() {
+        return String::new();
+    }
+
+    names.sort_unstable();
+    names.truncate(5);
+
+    let quoted: Vec<String> = names.iter().map(|name| format!("\"{name}\"")).collect();
+
+    format!(
+        " Did you mean to use an inline fragment on {}?",
+        or_list(&quoted)
+    )
 }
 
 fn object_field_type(type_name: &str, field: &str) -> Option<&'static str> {
@@ -5575,6 +5901,70 @@ mod tests {
                 json!({})
             ),
             vec!["Cannot query field \"deviceSessions\" on type \"User\"."]
+        );
+    }
+
+    #[test]
+    fn a_union_rejects_a_plain_subfield_with_the_reference_inline_fragment_suggestion() {
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ column } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ layoutMode } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"layoutMode\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetCanvasPosition\", \"PageLayoutWidgetGridPosition\", or \"PageLayoutWidgetVerticalListPosition\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ foo } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"foo\" on type \"WidgetConfiguration\"."]
+        );
+    }
+
+    #[test]
+    fn a_union_member_fragment_is_validated_against_that_member() {
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ __typename ... on PageLayoutWidgetGridPosition{ column row } } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ ... on PageLayoutWidgetGridPosition{ nope } } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"nope\" on type \"PageLayoutWidgetGridPosition\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ ... on BarChartConfiguration{ bar } } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"bar\" on type \"BarChartConfiguration\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ ... on PageLayoutWidget{ id } } } } }",
+                json!({})
+            ),
+            vec!["Fragment cannot be spread here as objects of type \"PageLayoutWidgetPosition\" can never be of type \"PageLayoutWidget\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ ... on Nope { column } } } } }",
+                json!({})
+            ),
+            vec!["Unknown type \"Nope\". Did you mean \"Role\"?"]
         );
     }
 }

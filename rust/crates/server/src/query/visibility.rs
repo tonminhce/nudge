@@ -1876,6 +1876,7 @@ mod db_tests {
             arguments: Vec::new(),
             selection,
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
@@ -1902,6 +1903,7 @@ mod db_tests {
                 graphql_field("totalCount", Vec::new()),
             ],
             spreads: Vec::new(),
+            type_condition: None,
         };
 
         crate::query::entry::graphql::group_by_root(
@@ -2977,6 +2979,7 @@ mod db_tests {
                 ),
             ],
             spreads: Vec::new(),
+            type_condition: None,
         };
         let graphql_groups = crate::query::entry::graphql::group_by_root(
             &seeded.state,
@@ -3313,6 +3316,7 @@ mod db_tests {
                 graphql_field("pageInfo", vec![graphql_field("startCursor", Vec::new())]),
             ],
             spreads: Vec::new(),
+            type_condition: None,
         };
 
         let owner_groups = crate::query::entry::graphql::group_by_root(
