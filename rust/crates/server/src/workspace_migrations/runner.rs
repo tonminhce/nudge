@@ -315,11 +315,35 @@ pub async fn run_workspace_migration(
         }
     }
 
+    let metadata_batches =
+        crate::events::outbox::metadata_batches_from_actions(&input.migration.actions);
+    let outbox = if metadata_batches.is_empty() {
+        None
+    } else {
+        let batch =
+            crate::events::outbox::OutboxBatch::new(input.workspace_id, None, metadata_batches);
+        crate::events::outbox::insert(&mut transaction, &batch).await?;
+        Some(batch)
+    };
+
     if !deferred_inputs.is_empty() {
         deferred::persist_many(&mut transaction, input.workspace_id, &deferred_inputs).await?;
     }
 
     transaction.commit().await?;
+
+    if let Some(batch) = outbox.as_ref() {
+        if let Err(error) =
+            crate::events::outbox::mark_batch_dispatched(&state.core_pool, batch.batch_id).await
+        {
+            tracing::warn!(
+                workspace_id = %batch.workspace_id,
+                batch_id = %batch.batch_id,
+                error = %error,
+                "metadata event outbox marking failed"
+            );
+        }
+    }
 
     crate::metadata::cache::invalidate_workspace_maps(state, input.workspace_id).await;
     if migration_affects_access_groups(input.migration) {

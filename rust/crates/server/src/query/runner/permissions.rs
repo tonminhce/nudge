@@ -164,6 +164,7 @@ pub(crate) fn validate_read(
     }
     let selected = columns
         .iter()
+        .filter(|column| !column.is_null_projection)
         .map(|column| column.field_metadata_id)
         .collect::<BTreeSet<_>>();
     validate_selected(permissions, model, &selected)

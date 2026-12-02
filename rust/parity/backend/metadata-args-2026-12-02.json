@@ -1,0 +1,1300 @@
+{
+ "capturedFrom": "http://127.0.0.1:3001/metadata",
+ "documents": [
+  {
+   "http": 200,
+   "name": "missing-arg-getRole",
+   "request": {
+    "query": "query { getRole { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getRole\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "missing-arg-commandMenuItem",
+   "request": {
+    "query": "query { commandMenuItem { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"commandMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "missing-arg-webhook",
+   "request": {
+    "query": "query { webhook { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "missing-arg-navigationMenuItem",
+   "request": {
+    "query": "query { navigationMenuItem { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"navigationMenuItem\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "missing-arg-validationRules",
+   "request": {
+    "query": "query { validationRules { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"validationRules\" argument \"objectMetadataId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "missing-arg-validationRulesReadingField",
+   "request": {
+    "query": "query { validationRulesReadingField { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"validationRulesReadingField\" argument \"fieldMetadataId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "objects-without-args",
+   "request": {
+    "query": "query { objects { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 19,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"id\" on type \"ObjectConnection\"."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "fields-without-args",
+   "request": {
+    "query": "query { fields { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 18,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"id\" on type \"FieldConnection\"."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "fields-paging-first-1",
+   "request": {
+    "query": "query { fields(paging: { first: 1 }) { edges { node { id } } } }",
+    "variables": {}
+   },
+   "response": {
+    "data": {
+     "fields": {
+      "edges": [
+       {
+        "node": {
+         "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http": 200,
+   "name": "fields-paging-first-2",
+   "request": {
+    "query": "query { fields(paging: { first: 2 }) { edges { node { id } } } }",
+    "variables": {}
+   },
+   "response": {
+    "data": {
+     "fields": {
+      "edges": [
+       {
+        "node": {
+         "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+        }
+       },
+       {
+        "node": {
+         "id": "fff98bbe-7f74-438d-8e05-ae87906dcfee"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http": 200,
+   "name": "fields-filter-name",
+   "request": {
+    "query": "query { fields(filter: {name: {eq: \"firstName\"}}) { edges { node { id name } } } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 25,
+        "line": 1
+       }
+      ],
+      "message": "Field \"name\" is not defined by type \"FieldFilter\"."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "fields-filter-empty",
+   "request": {
+    "query": "query { fields(filter: {}) { edges { node { id } } } }",
+    "variables": {}
+   },
+   "response": {
+    "data": {
+     "fields": {
+      "edges": [
+       {
+        "node": {
+         "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+        }
+       },
+       {
+        "node": {
+         "id": "fff98bbe-7f74-438d-8e05-ae87906dcfee"
+        }
+       },
+       {
+        "node": {
+         "id": "ff9b1d9a-69ba-4790-a237-10d066b10d90"
+        }
+       },
+       {
+        "node": {
+         "id": "fea416d2-7317-43be-8510-999f99af6301"
+        }
+       },
+       {
+        "node": {
+         "id": "fe792bba-804f-4de6-ad34-c17937820e7e"
+        }
+       },
+       {
+        "node": {
+         "id": "fe0abcc3-c082-4ec1-9159-c7faab1de2f8"
+        }
+       },
+       {
+        "node": {
+         "id": "fd7dcea3-95e2-43dc-b69c-32e13fa9621f"
+        }
+       },
+       {
+        "node": {
+         "id": "fd6e47c2-95cd-4533-8681-7cb48c4686f6"
+        }
+       },
+       {
+        "node": {
+         "id": "fd264509-ca90-42d6-bf4d-27943931e5ce"
+        }
+       },
+       {
+        "node": {
+         "id": "fcfc1da7-2a2a-4a3f-b97b-8b02003e4dc0"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http": 200,
+   "name": "objects-paging-first-1",
+   "request": {
+    "query": "query { objects(paging: { first: 1 }) { edges { node { id } } } }",
+    "variables": {}
+   },
+   "response": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http": 200,
+   "name": "objects-filter-empty",
+   "request": {
+    "query": "query { objects(filter: {}, paging: {first: 10}) { edges { node { id } } } }",
+    "variables": {}
+   },
+   "response": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       },
+       {
+        "node": {
+         "id": "e7a37dae-f54e-4418-af21-139020b5de4d"
+        }
+       },
+       {
+        "node": {
+         "id": "e1ae31ba-e2df-4577-926d-b4971e27d063"
+        }
+       },
+       {
+        "node": {
+         "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260"
+        }
+       },
+       {
+        "node": {
+         "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64"
+        }
+       },
+       {
+        "node": {
+         "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec"
+        }
+       },
+       {
+        "node": {
+         "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2"
+        }
+       },
+       {
+        "node": {
+         "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17"
+        }
+       },
+       {
+        "node": {
+         "id": "c84538d5-e204-4db4-8a59-87fda38b5069"
+        }
+       },
+       {
+        "node": {
+         "id": "c0247563-2502-4fd9-b755-0fdae4171c23"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http": 200,
+   "name": "unknown-arg-on-fields",
+   "request": {
+    "query": "query { fields(nonsense: 1) { edges { node { id } } } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 16,
+        "line": 1
+       }
+      ],
+      "message": "Unknown argument \"nonsense\" on field \"Query.fields\"."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "wrong-type-arg-getRole",
+   "request": {
+    "query": "query { getRole(id: \"not-a-uuid\") { id } }",
+    "variables": {}
+   },
+   "response": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "NOT_FOUND",
+       "subCode": "ROLE_NOT_FOUND",
+       "userFriendlyMessage": "Role not found."
+      },
+      "message": "Role not found"
+     }
+    ]
+   }
+  },
+  {
+   "http": 400,
+   "name": "var-missing-arg",
+   "request": {
+    "query": "query($id: UUID!){ getRole(id: $id) { id } }",
+    "variables": {}
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$id\" of required type \"UUID!\" was not provided."
+     }
+    ]
+   }
+  },
+  {
+   "http": 200,
+   "name": "var-type-mismatch",
+   "request": {
+    "query": "query($id: String!){ getRole(id: $id) { id } }",
+    "variables": {
+     "id": "x"
+    }
+   },
+   "response": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 7,
+        "line": 1
+       },
+       {
+        "column": 34,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$id\" of type \"String!\" used in position expecting type \"UUID!\"."
+     }
+    ]
+   }
+  }
+ ],
+ "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "note": "read-only: introspection plus argument-shape documents; no persisting mutation sent",
+ "referenceArgSpecs": {
+  "agentRuns": {
+   "Query": {
+    "agentId": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    },
+    "limit": {
+     "default": "100",
+     "innerKind": "SCALAR",
+     "namedType": "Int",
+     "required": true,
+     "type": "Int!"
+    }
+   }
+  },
+  "appKeyValue": {
+   "Query": {
+    "key": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    },
+    "scope": {
+     "default": "WORKSPACE",
+     "innerKind": "ENUM",
+     "namedType": "AppKeyValueScope",
+     "required": false,
+     "type": "AppKeyValueScope"
+    }
+   }
+  },
+  "checkoutSession": {
+   "Mutation": {
+    "plan": {
+     "default": null,
+     "innerKind": "ENUM",
+     "namedType": "BillingPlanKey",
+     "required": true,
+     "type": "BillingPlanKey!"
+    },
+    "recurringInterval": {
+     "default": null,
+     "innerKind": "ENUM",
+     "namedType": "SubscriptionInterval",
+     "required": true,
+     "type": "SubscriptionInterval!"
+    },
+    "requirePaymentMethod": {
+     "default": "true",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": true,
+     "type": "Boolean!"
+    },
+    "successUrlPath": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": false,
+     "type": "String"
+    }
+   }
+  },
+  "commandMenuItem": {
+   "Query": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "completeBookCallOnboardingStep": {
+   "Mutation": {
+    "hasBookedCall": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": true,
+     "type": "Boolean!"
+    },
+    "isAutoSkipped": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": true,
+     "type": "Boolean!"
+    }
+   }
+  },
+  "createCommandMenuItem": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateCommandMenuItemInput",
+     "required": true,
+     "type": "CreateCommandMenuItemInput!"
+    }
+   }
+  },
+  "createManyNavigationMenuItems": {
+   "Mutation": {
+    "inputs": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateNavigationMenuItemInput",
+     "required": true,
+     "type": "[CreateNavigationMenuItemInput!]!"
+    }
+   }
+  },
+  "createManyViewFieldGroups": {
+   "Mutation": {
+    "inputs": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateViewFieldGroupInput",
+     "required": true,
+     "type": "[CreateViewFieldGroupInput!]!"
+    }
+   }
+  },
+  "createManyViewGroups": {
+   "Mutation": {
+    "inputs": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateViewGroupInput",
+     "required": true,
+     "type": "[CreateViewGroupInput!]!"
+    }
+   }
+  },
+  "createNavigationMenuItem": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateNavigationMenuItemInput",
+     "required": true,
+     "type": "CreateNavigationMenuItemInput!"
+    }
+   }
+  },
+  "createOneRole": {
+   "Mutation": {
+    "createRoleInput": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateRoleInput",
+     "required": true,
+     "type": "CreateRoleInput!"
+    }
+   }
+  },
+  "createSubscriptionPaymentIntent": {
+   "Mutation": {
+    "idempotencyKey": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    },
+    "plan": {
+     "default": null,
+     "innerKind": "ENUM",
+     "namedType": "BillingPlanKey",
+     "required": true,
+     "type": "BillingPlanKey!"
+    },
+    "recurringInterval": {
+     "default": null,
+     "innerKind": "ENUM",
+     "namedType": "SubscriptionInterval",
+     "required": true,
+     "type": "SubscriptionInterval!"
+    },
+    "requirePaymentMethod": {
+     "default": "true",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": true,
+     "type": "Boolean!"
+    },
+    "successUrlPath": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": false,
+     "type": "String"
+    }
+   }
+  },
+  "createViewFieldGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateViewFieldGroupInput",
+     "required": true,
+     "type": "CreateViewFieldGroupInput!"
+    }
+   }
+  },
+  "createViewFilterGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateViewFilterGroupInput",
+     "required": true,
+     "type": "CreateViewFilterGroupInput!"
+    }
+   }
+  },
+  "createViewGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CreateViewGroupInput",
+     "required": true,
+     "type": "CreateViewGroupInput!"
+    }
+   }
+  },
+  "deleteAppKeyValue": {
+   "Mutation": {
+    "key": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    },
+    "scope": {
+     "default": "WORKSPACE",
+     "innerKind": "ENUM",
+     "namedType": "AppKeyValueScope",
+     "required": false,
+     "type": "AppKeyValueScope"
+    }
+   }
+  },
+  "deleteCommandMenuItem": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "deleteManyNavigationMenuItems": {
+   "Mutation": {
+    "ids": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "[UUID!]!"
+    }
+   }
+  },
+  "deleteNavigationMenuItem": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "deleteOneRole": {
+   "Mutation": {
+    "roleId": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "deleteView": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    }
+   }
+  },
+  "deleteViewFieldGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DeleteViewFieldGroupInput",
+     "required": true,
+     "type": "DeleteViewFieldGroupInput!"
+    }
+   }
+  },
+  "deleteViewFilter": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DeleteViewFilterInput",
+     "required": true,
+     "type": "DeleteViewFilterInput!"
+    }
+   }
+  },
+  "deleteViewFilterGroup": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    }
+   }
+  },
+  "deleteViewGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DeleteViewGroupInput",
+     "required": true,
+     "type": "DeleteViewGroupInput!"
+    }
+   }
+  },
+  "deleteViewSort": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DeleteViewSortInput",
+     "required": true,
+     "type": "DeleteViewSortInput!"
+    }
+   }
+  },
+  "destroyView": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    }
+   }
+  },
+  "destroyViewField": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DestroyViewFieldInput",
+     "required": true,
+     "type": "DestroyViewFieldInput!"
+    }
+   }
+  },
+  "destroyViewFieldGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DestroyViewFieldGroupInput",
+     "required": true,
+     "type": "DestroyViewFieldGroupInput!"
+    }
+   }
+  },
+  "destroyViewFilter": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DestroyViewFilterInput",
+     "required": true,
+     "type": "DestroyViewFilterInput!"
+    }
+   }
+  },
+  "destroyViewFilterGroup": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    }
+   }
+  },
+  "destroyViewGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DestroyViewGroupInput",
+     "required": true,
+     "type": "DestroyViewGroupInput!"
+    }
+   }
+  },
+  "destroyViewSort": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "DestroyViewSortInput",
+     "required": true,
+     "type": "DestroyViewSortInput!"
+    }
+   }
+  },
+  "exportApplication": {
+   "Query": {
+    "shouldIncludeDependencies": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "type": "Boolean"
+    },
+    "shouldIncludeLogicFunctionSources": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "type": "Boolean"
+    },
+    "shouldIncludePublicAssets": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "type": "Boolean"
+    },
+    "shouldIncludeSourceDependencies": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "type": "Boolean"
+    },
+    "shouldIncludeSourceFiles": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "type": "Boolean"
+    },
+    "universalIdentifier": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "fields": {
+   "Query": {
+    "filter": {
+     "default": "{}",
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "FieldFilter",
+     "required": true,
+     "type": "FieldFilter!"
+    },
+    "paging": {
+     "default": "{first: 10}",
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CursorPaging",
+     "required": true,
+     "type": "CursorPaging!"
+    }
+   }
+  },
+  "getRole": {
+   "Query": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "navigationMenuItem": {
+   "Query": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "objects": {
+   "Query": {
+    "filter": {
+     "default": "{}",
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "ObjectFilter",
+     "required": true,
+     "type": "ObjectFilter!"
+    },
+    "paging": {
+     "default": "{first: 10}",
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "CursorPaging",
+     "required": true,
+     "type": "CursorPaging!"
+    }
+   }
+  },
+  "resetCommandMenuItem": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "skipSyncEmailOnboardingStep": {
+   "Mutation": {
+    "isAutoSkipped": {
+     "default": "false",
+     "innerKind": "SCALAR",
+     "namedType": "Boolean",
+     "required": true,
+     "type": "Boolean!"
+    }
+   }
+  },
+  "updateCommandMenuItem": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateCommandMenuItemInput",
+     "required": true,
+     "type": "UpdateCommandMenuItemInput!"
+    }
+   }
+  },
+  "updateManyNavigationMenuItems": {
+   "Mutation": {
+    "inputs": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateOneNavigationMenuItemInput",
+     "required": true,
+     "type": "[UpdateOneNavigationMenuItemInput!]!"
+    }
+   }
+  },
+  "updateManyObjects": {
+   "Mutation": {
+    "inputs": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateOneObjectInput",
+     "required": true,
+     "type": "[UpdateOneObjectInput!]!"
+    }
+   }
+  },
+  "updateManyViewGroups": {
+   "Mutation": {
+    "inputs": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateViewGroupInput",
+     "required": true,
+     "type": "[UpdateViewGroupInput!]!"
+    }
+   }
+  },
+  "updateNavigationMenuItem": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateOneNavigationMenuItemInput",
+     "required": true,
+     "type": "UpdateOneNavigationMenuItemInput!"
+    }
+   }
+  },
+  "updateOneRole": {
+   "Mutation": {
+    "updateRoleInput": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateRoleInput",
+     "required": true,
+     "type": "UpdateRoleInput!"
+    }
+   }
+  },
+  "updateViewFieldGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateViewFieldGroupInput",
+     "required": true,
+     "type": "UpdateViewFieldGroupInput!"
+    }
+   }
+  },
+  "updateViewFilterGroup": {
+   "Mutation": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "type": "String!"
+    },
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateViewFilterGroupInput",
+     "required": true,
+     "type": "UpdateViewFilterGroupInput!"
+    }
+   }
+  },
+  "updateViewGroup": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateViewGroupInput",
+     "required": true,
+     "type": "UpdateViewGroupInput!"
+    }
+   }
+  },
+  "updateWorkspaceMemberRole": {
+   "Mutation": {
+    "roleId": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    },
+    "workspaceMemberId": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "updateWorkspaceMemberSettings": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpdateWorkspaceMemberSettingsInput",
+     "required": true,
+     "type": "UpdateWorkspaceMemberSettingsInput!"
+    }
+   }
+  },
+  "upsertFieldPermissions": {
+   "Mutation": {
+    "upsertFieldPermissionsInput": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpsertFieldPermissionsInput",
+     "required": true,
+     "type": "UpsertFieldPermissionsInput!"
+    }
+   }
+  },
+  "upsertObjectPermissions": {
+   "Mutation": {
+    "upsertObjectPermissionsInput": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpsertObjectPermissionsInput",
+     "required": true,
+     "type": "UpsertObjectPermissionsInput!"
+    }
+   }
+  },
+  "upsertPermissionFlags": {
+   "Mutation": {
+    "upsertPermissionFlagsInput": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpsertPermissionFlagsInput",
+     "required": true,
+     "type": "UpsertPermissionFlagsInput!"
+    }
+   }
+  },
+  "upsertRowLevelPermissionRules": {
+   "Mutation": {
+    "input": {
+     "default": null,
+     "innerKind": "INPUT_OBJECT",
+     "namedType": "UpsertRowLevelPermissionRulesInput",
+     "required": true,
+     "type": "UpsertRowLevelPermissionRulesInput!"
+    }
+   }
+  },
+  "validationRules": {
+   "Query": {
+    "objectMetadataId": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "validationRulesReadingField": {
+   "Query": {
+    "fieldMetadataId": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  },
+  "webhook": {
+   "Query": {
+    "id": {
+     "default": null,
+     "innerKind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "type": "UUID!"
+    }
+   }
+  }
+ }
+}

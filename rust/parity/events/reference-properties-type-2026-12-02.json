@@ -1,0 +1,70 @@
+[
+ {
+  "queried": "ObjectRecordEventProperties",
+  "exists": true,
+  "kind": "OBJECT",
+  "enumValues": [],
+  "fields": [
+   "updatedFields: [String!]",
+   "before: JSON",
+   "after: JSON",
+   "diff: JSON"
+  ],
+  "raw": null
+ },
+ {
+  "queried": "MetadataEventAction",
+  "exists": true,
+  "kind": "ENUM",
+  "enumValues": [
+   "CREATED",
+   "UPDATED",
+   "DELETED"
+  ],
+  "fields": [],
+  "raw": null
+ },
+ {
+  "queried": "ObjectRecordEvent",
+  "exists": true,
+  "kind": "OBJECT",
+  "enumValues": [],
+  "fields": [
+   "action: DatabaseEventAction!",
+   "objectNameSingular: String!",
+   "recordId: String!",
+   "userId: String",
+   "workspaceMemberId: String",
+   "properties: ObjectRecordEventProperties!"
+  ],
+  "raw": null
+ },
+ {
+  "queried": "JobStatus",
+  "exists": true,
+  "kind": "OBJECT",
+  "enumValues": [],
+  "fields": [
+   "jobId: String!",
+   "state: JobState!",
+   "attemptsMade: Int!",
+   "failedReason: String",
+   "progress: Int",
+   "enqueuedAt: Float!",
+   "startedAt: Float",
+   "finishedAt: Float"
+  ],
+  "raw": null
+ },
+ {
+  "queried": "ObjectRecordEventWithQueryIds",
+  "exists": true,
+  "kind": "OBJECT",
+  "enumValues": [],
+  "fields": [
+   "queryIds: [String!]!",
+   "objectRecordEvent: ObjectRecordEvent!"
+  ],
+  "raw": null
+ }
+]
