@@ -24,37 +24,38 @@
   font-weight: var(--t-font-weight-regular);
 }
 
-.record-index-toolbar-button {
+.record-index-toolbar-button,
+.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger {
+  position: relative;
+  top: 0;
+  left: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--t-spacing-1);
+  justify-content: center;
+  gap: normal;
   box-sizing: border-box;
+  min-width: 0;
   height: 24px;
-  padding: 0 var(--t-spacing-1);
-  border: 0;
-  border-radius: var(--t-border-radius-sm);
-  color: inherit;
+  padding: 0 var(--t-spacing-2);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--t-font-color-secondary);
   background: transparent;
   font: inherit;
   font-weight: var(--t-font-weight-regular);
+  white-space: nowrap;
   cursor: pointer;
+  transition: var(--t-clickable-element-background-transition);
 }
 
-.record-index-toolbar-button:hover:not(:disabled) {
+.record-index-toolbar-button:hover:not(:disabled),
+.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger:hover {
   background: var(--t-background-tertiary);
 }
 
 .record-index-toolbar-button:disabled {
   color: var(--t-font-color-light);
   cursor: not-allowed;
-}
-
-.record-sort-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--t-spacing-1);
-  padding: var(--t-spacing-3) var(--t-spacing-6);
-  border-bottom: 1px solid var(--t-color-gray5);
 }
 
 .record-table-head span.record-header-cell {
