@@ -1200,11 +1200,69 @@ def determinism_check():
     return 0
 
 
+def route_selftest():
+    """Server-free check of the REST-leg route collector.
+
+    normalize_route must collapse every param spelling (curly, colon, bare star) to the {}
+    placeholder, and collect_port_routes must KEEP the wildcard catch-all and attribute it to the
+    nest it is served under. On the pre-change collector (wildcards skipped, bare * unmapped) the
+    catch-all and bare-star assertions below fail, so this test can move."""
+    failures = []
+
+    def check(name, got, want):
+        if got != want:
+            failures.append("%s: got %r want %r" % (name, got, want))
+
+    check("curly-star", normalize_route("/rest/{*path}"), "/rest/{}")
+    check("curly", normalize_route("/file/{id}/{name}"), "/file/{}/{}")
+    check("colon", normalize_route("/auth/saml/login/:idp"), "/auth/saml/login/{}")
+    check("bare-star", normalize_route("/rest/metadata/*"), "/rest/metadata/{}")
+    check("literal-unchanged", normalize_route("/healthz"), "/healthz")
+
+    port_routes = collect_port_routes()
+    check("no-raw-star-keys", sorted(k for k in port_routes if "*" in k), [])
+    catch = list(CATCH_ALL_ROUTES)
+    if not catch:
+        failures.append("catch-all not harvested: CATCH_ALL_ROUTES is empty "
+                        "(the collector is dropping wildcard routes again)")
+    if not any("*" in entry.get("declared", "") for entry in catch):
+        failures.append("harvested catch-all carries no wildcard declaration: %r"
+                        % sorted(e.get("declared") for e in catch))
+    for entry in catch:
+        if "*" in entry["path"]:
+            failures.append("catch-all key not normalized to a placeholder: %r" % entry)
+        if ":" not in (entry.get("line") or ""):
+            failures.append("catch-all missing a file:line anchor: %r" % entry)
+
+    mounts = catch_all_mounts(catch)
+    if catch and not mounts:
+        failures.append("catch-all harvested but no nest mount resolved")
+    if "/rest" not in mounts:
+        failures.append("expected the rest catch-all to resolve under /rest, got %r"
+                        % sorted(mounts))
+    if under_catch_all("/rest/metadata/objects", mounts) != "/rest":
+        failures.append("a /rest alias path was not matched to the /rest catch-all mount")
+    if under_catch_all("/auth/sign-up", mounts) is not None:
+        failures.append("a non-catch-all path was wrongly matched under a catch-all mount")
+
+    for line in failures:
+        log("FAIL %s" % line)
+    if failures:
+        log("route-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("route-selftest: normalize_route collapses curly/colon/bare-star to {}; "
+        "%d catch-all route(s) harvested under mount(s) %s"
+        % (len(catch), ", ".join(sorted(mounts)) or "none"))
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
     if "--determinism-check" in sys.argv:
         return determinism_check()
+    if "--route-selftest" in sys.argv:
+        return route_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -1631,7 +1689,8 @@ def main():
     log("error battery cases executed: %d" % battery_executed)
 
     # ---- 6. REST surface ---------------------------------------------------
-    rest_leg = run_rest_surface(add, ref_meta_url, ref_creds)
+    rest_leg = run_rest_surface(add, ref_meta_url, ref_creds,
+                                ref_token["token"], port_token["token"])
 
     port_meta_roots = {
         kind: {
@@ -2207,13 +2266,24 @@ def summarize(env):
     return "http %s code %s" % (env.get("http"), env.get("code"))
 
 
-def run_rest_surface(add, ref_meta_url, ref_creds):
+def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=None):
     build_index()
     ref_origin, ref_host = loopback(ref_creds["origin"])
+    # Both planes were historically probed credential-less, so a ref=403 / port=403 pair was
+    # two independent auth gates agreeing rather than identity. Send the already-loaded tokens
+    # and label which credential each side used; DIFF_REST_UNAUTHENTICATED=1 reproduces the old
+    # behaviour for prior captures. Only the token file path is ever recorded, never its value.
+    unauth = os.environ.get("DIFF_REST_UNAUTHENTICATED") == "1"
+    ref_headers = None if (unauth or not ref_token) else {"Authorization": "Bearer " + ref_token}
+    port_headers = None if (unauth or not port_token) else {"Authorization": "Bearer " + port_token}
     port_routes = collect_port_routes()
+    catch_all = list(CATCH_ALL_ROUTES)
+    catch_mounts = catch_all_mounts(catch_all)
+    catch_files = ", ".join(sorted({c["file"] for c in catch_all}))
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     served_outside_controllers = []
+    catch_all_covered = []
     probed = 0
     paired_templated = []
     for path in sorted(set(port_routes) | set(ref_routes)):
@@ -2233,39 +2303,106 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
                     "port registers %s (%s)" % (declared, ",".join(sorted(entry["methods"]))),
                     entry["line"], "route-extra")
             else:
+                mount = under_catch_all(path, catch_mounts)
+                gap_note = None
+                if mount:
+                    catch_all_covered.append({"path": declared, "mount": mount, "portHttp": None,
+                                              "probed": False})
+                    gap_note = ("measurement gap: the port nests a catch-all router under %s "
+                                "(declared in %s) that the declaration scanner cannot attribute "
+                                "to this templated alias; the port may answer it through that "
+                                "catch-all, so route-missing is unproven and the alias contract "
+                                "needs a two-sided REST capture" % (mount, catch_files))
                 add("rest", "missing-route:%s" % declared,
                     "declared by %s (templated, never probed)" % entry.get("file", "upstream"),
                     "no .route() registers this path (declaration comparison only)",
                     ANCHORS["routes"], "route-missing",
-                    known=rest_group_note(path))
+                    known=rest_group_note(path), note=gap_note)
             continue
         if in_port:
-            status, body = get(ref_origin + path, ref_host)
+            status, body = get(ref_origin + path, ref_host, ref_headers)
             probed += 1
             entry = port_routes[path]
             if status != 404 and not is_spa_shell(body):
                 served_outside_controllers.append({"path": path, "http": status})
                 continue
             add("rest", "extra-route:%s" % path,
-                "http %s for GET on the reference, no upstream controller declares it"
-                % status,
+                "http %s%s for GET on the reference, no upstream controller declares it"
+                % (status, " [authenticated]" if ref_headers else " [unauthenticated]"),
                 "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
                 entry["line"], "route-extra",
                 known="the port's /auth/impersonate* routes have no reference counterpart"
                 if path in known_extra else None)
         else:
             entry = ref_routes[path]
-            status, _ = get(ref_origin + path, ref_host)
-            port_status, port_body = get(PORT_ORIGIN + path, None)
+            status, _ = get(ref_origin + path, ref_host, ref_headers)
+            port_status, port_body = get(PORT_ORIGIN + path, None, port_headers)
             probed += 1
+            port_reaches = port_status not in (0, 404) and not is_spa_shell(port_body)
+            mount = under_catch_all(path, catch_mounts)
+            gap_note = None
+            if mount and port_reaches:
+                catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
+                                          "probed": True})
+                gap_note = ("measurement gap: the port nests a catch-all router under %s "
+                            "(declared in %s) and a GET on the port answers http %s here "
+                            "(not 404, not the SPA shell), so the port reaches a handler; "
+                            "route-missing from the declaration scan is unproven and the alias "
+                            "contract needs a two-sided REST capture"
+                            % (mount, catch_files, port_status))
             add("rest", "missing-route:%s" % path,
-                "http %s on the reference (%s)" % (status, entry.get("file", "upstream controller")),
+                "http %s%s on the reference (%s)"
+                % (status, " [authenticated]" if ref_headers else " [unauthenticated]",
+                   entry.get("file", "upstream controller")),
                 "no .route() registers this path (probed http %s%s on the port)"
                 % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
                 ANCHORS["routes"], "route-missing",
-                known=rest_group_note(path))
-    return rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
-                        paired_templated)
+                known=rest_group_note(path), note=gap_note)
+    summary = rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+                           paired_templated)
+    summary["referenceAuth"] = "none" if not ref_headers else "token"
+    summary["portAuth"] = "none" if not port_headers else "token"
+    summary["unauthenticatedSwitch"] = unauth
+    summary["referenceTokenFile"] = REF_TOKEN_FILE if ref_headers else None
+    summary["portTokenFile"] = PORT_TOKEN_FILE if port_headers else None
+    summary["portHasCatchAll"] = bool(catch_all)
+    summary["catchAllHarvested"] = catch_all
+    summary["catchAllMounts"] = sorted(catch_mounts)
+    summary["catchAllCoveredMissing"] = sorted(catch_all_covered, key=lambda e: e["path"])
+    return summary
+
+
+_NEST_TARGET_RE = re.compile(r'\.nest\(\s*"([^"]+)"\s*,\s*([^;]*?::router\s*\(\s*\))')
+
+
+def catch_all_mounts(catch_all):
+    """Nest prefixes whose target router lives in a file that harvested a catch-all route.
+
+    collect_port_routes does not fold .nest() prefixes, so a sub-router's `/{*path}`
+    catch-all is harvested bare; this maps it back to the mount it is served under."""
+    mounts = set()
+    if not catch_all:
+        return mounts
+    stems = {os.path.splitext(os.path.basename(entry["file"]))[0] for entry in catch_all}
+    for source_path in glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True):
+        try:
+            source = load_source(source_path)
+        except OSError:
+            continue
+        if ".nest(" not in source:
+            continue
+        for prefix, target in _NEST_TARGET_RE.findall(source):
+            for stem in stems:
+                if re.search(r"\b%s\s*::\s*router\s*\(" % re.escape(stem), target):
+                    mounts.add(prefix.rstrip("/") or "/")
+    return mounts
+
+
+def under_catch_all(path, mounts):
+    for mount in sorted(mounts, key=len, reverse=True):
+        if path == mount or path.startswith(mount.rstrip("/") + "/"):
+            return mount
+    return None
 
 
 SPA_SHELL_MARKERS = ("<!doctype html", "<html")
@@ -2303,7 +2440,7 @@ def is_spa_shell(body):
     return head.startswith(SPA_SHELL_MARKERS)
 
 
-_PARAM_SEGMENT_RE = re.compile(r"(?<=/)(?::\w+|\{[^/}]*\})")
+_PARAM_SEGMENT_RE = re.compile(r"(?<=/)(?::\w+|\{[^/}]*\}|\*)")
 
 
 def normalize_route(path):
@@ -2326,10 +2463,12 @@ def route_methods(region, combinator):
 
 
 ROUTE_SCAN_MISSES = []
+CATCH_ALL_ROUTES = []
 
 
 def collect_port_routes():
     out = {}
+    del CATCH_ALL_ROUTES[:]
     for source_path in sorted(glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True)):
         try:
             source = load_source(source_path)
@@ -2344,17 +2483,22 @@ def collect_port_routes():
         if sites > len(calls):
             ROUTE_SCAN_MISSES.append({"file": short, "sites": sites, "parsed": len(calls)})
         for index, (path, combinator, start) in enumerate(calls):
-            if "*" in path:
-                continue
             end = calls[index + 1][2] if index + 1 < len(calls) else start + 600
             methods = route_methods(source[start:end], combinator)
             if not methods:
                 continue
-            entry = out.setdefault(normalize_route(path),
+            is_catch_all = "*" in path
+            key = normalize_route(path)
+            entry = out.setdefault(key,
                                    {"line": "%s:%s" % (short,
                                                        source[:start].count("\n") + 1),
                                     "methods": set(), "declared": path})
             entry["methods"].update(methods)
+            if is_catch_all:
+                CATCH_ALL_ROUTES.append(
+                    {"path": key, "declared": path, "file": short,
+                     "line": "%s:%s" % (short, source[:start].count("\n") + 1),
+                     "methods": sorted(entry["methods"])})
     return out
 
 

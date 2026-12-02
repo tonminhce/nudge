@@ -1,0 +1,1438 @@
+{
+ "afterRows": [
+  {
+   "case": "missing-route:/application-registration-claim/github/callback",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/application/application-registration/application-registration-claim.controller.ts)"
+  },
+  {
+   "case": "extra-route:/auth/api-keys",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/revoke",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/check-user",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/check-user (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/email-password-reset-link",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/email-password-reset-link (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/impersonate",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonate (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/impersonation/tokens",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/login-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/login-token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/me",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/me (get)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes/status",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/method/delete",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/method/delete (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision-user",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision-user (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/generate",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/tokens",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/tokens",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/tokens (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/verify",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/resend-email-verification-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/roles",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/roles (get)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/sign-out",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/sign-up",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/sso/exchange-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/stop-impersonation",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/tokens",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/update-password-via-reset-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/validate-password-reset-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/verify-email",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/verify-email (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-from-invite-hash",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/accept",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/delete",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/resend",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invite-hash-valid",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace/activate",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace/activate (post)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/metadata/nope",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /metadata/nope (delete,get,head,options,patch,post,put,trace)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/nope",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /nope (get)",
+   "reference": "http 200 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/people",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /people (delete,get,head,options,patch,post,put,trace)",
+   "reference": "http 200 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/rest",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /rest (get)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/rest/",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /rest/ (get)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId/preview-error",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/ai/generate-text",
+   "kind": "route-missing",
+   "known": "the AI generate-text surface is a tracked todo cluster",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 400 [authenticated] on the reference (src/engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/apiKeys",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/dashboards/:id/duplicate",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/modules/dashboard/controllers/dashboard.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/front-component-shared-dependencies/:applicationId",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/front-components/:frontComponentId",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/front-component/controllers/front-component.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/fields",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/fields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 400 [authenticated] on the reference (src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 400 [authenticated] on the reference (src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayouts",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayouts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-field/controllers/view-field.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-field/controllers/view-field.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilterGroups",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilterGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewGroups",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-group/controllers/view-group.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-group/controllers/view-group.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/views",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view/controllers/view.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/views/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view/controllers/view.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/metadata",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/:applicationId/:moduleName",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/webhooks",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 401 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 401 on the port)",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/webhooks/:id",
+   "kind": "route-missing",
+   "known": null,
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "extra-route:/shell",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /shell (get)",
+   "reference": "http 200 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/webhooks/cloudflare",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /webhooks/cloudflare (delete,get,head,options,patch,post,put,trace)",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/{*path}",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /{*path} (delete,get,head,options,patch,post,put,trace)",
+   "reference": "no upstream controller declares this path (templated, never probed)"
+  }
+ ],
+ "bases": {
+  "port": "http://127.0.0.1:3000 (running nudge-server, envelope-lane binary; port token file /tmp/nudge-token-mine.json is EXPIRED -> 401 auth-gate)",
+  "reference": "http://127.0.0.1:3001 (live, Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost, read-only GET)"
+ },
+ "beforeRows": [
+  {
+   "case": "missing-route:/application-registration-claim/github/callback",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "reference": "http 200 on the reference (src/engine/core-modules/application/application-registration/application-registration-claim.controller.ts)"
+  },
+  {
+   "case": "extra-route:/auth/api-keys",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/revoke",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/check-user",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/check-user (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/email-password-reset-link",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/email-password-reset-link (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/impersonate",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonate (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/impersonation/tokens",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/login-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/login-token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/me",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/me (get)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes/status",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/method/delete",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/method/delete (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision-user",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision-user (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/generate",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/tokens",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/tokens",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/tokens (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/otp/verify",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/resend-email-verification-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/roles",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/roles (get)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/sign-out",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/sign-up",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/sso/exchange-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/stop-impersonation",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/tokens",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/update-password-via-reset-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/validate-password-reset-token",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/verify-email",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/verify-email (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-from-invite-hash",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/accept",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/delete",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/resend",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invite-hash-valid",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/auth/workspace/activate",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace/activate (post)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/metadata/nope",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /metadata/nope (delete,get,head,options,patch,post,put,trace)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/nope",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /nope (get)",
+   "reference": "http 200 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/people",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /people (delete,get,head,options,patch,post,put,trace)",
+   "reference": "http 200 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/rest",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /rest (get)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/rest/",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /rest/ (get)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId/preview-error",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/ai/generate-text",
+   "kind": "route-missing",
+   "known": "the AI generate-text surface is a tracked todo cluster",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/apiKeys",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/dashboards/:id/duplicate",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/modules/dashboard/controllers/dashboard.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/front-component-shared-dependencies/:applicationId",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/front-components/:frontComponentId",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/front-component/controllers/front-component.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/fields",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/fields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayouts",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayouts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/view-field/controllers/view-field.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-field/controllers/view-field.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilterGroups",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilterGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewGroups",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/view-group/controllers/view-group.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-group/controllers/view-group.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/views",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/view/controllers/view.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/views/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/view/controllers/view.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/metadata",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/:applicationId/:moduleName",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "missing-route:/rest/webhooks",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (probed http 403 on the port)",
+   "reference": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)"
+  },
+  {
+   "case": "missing-route:/rest/webhooks/:id",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (declaration comparison only)",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)"
+  },
+  {
+   "case": "extra-route:/shell",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /shell (get)",
+   "reference": "http 200 for GET on the reference, no upstream controller declares it"
+  },
+  {
+   "case": "extra-route:/webhooks/cloudflare",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /webhooks/cloudflare (delete,get,head,options,patch,post,put,trace)",
+   "reference": "http 404 for GET on the reference, no upstream controller declares it"
+  }
+ ],
+ "catchAll": {
+  "harvested": [
+   {
+    "declared": "/{*path}",
+    "file": "rust/crates/server/src/query/entry/rest.rs",
+    "line": "rust/crates/server/src/query/entry/rest.rs:77",
+    "methods": [
+     "delete",
+     "get",
+     "head",
+     "options",
+     "patch",
+     "post",
+     "put",
+     "trace"
+    ],
+    "path": "/{}"
+   }
+  ],
+  "mounts": [
+   "/rest"
+  ],
+  "portHasCatchAll": true
+ },
+ "controlProbePortCatchAll": {
+  "/rest/metadata/objects": "403 unauth / 401 auth (catch-all auth gate, not 404, not shell)",
+  "/rest/no-such-thing": "403 unauth / 401 auth (catch-all auth gate)",
+  "/totally-absent-xyz": "200 SPA shell (port does NOT blanket-401 -> the /rest 401 is specific to the mounted catch-all)",
+  "/zzz": "200 SPA shell"
+ },
+ "credentialState": {
+  "after": {
+   "portAuth": "token",
+   "portTokenFile": "/tmp/nudge-token-mine.json",
+   "referenceAuth": "token",
+   "referenceTokenFile": "/tmp/ref-token-creds.json",
+   "unauthenticatedSwitch": false
+  },
+  "before": null,
+  "beforeNote": "pre-change leg stored no credential; it sent no Authorization header (referenceAuth/portAuth absent)",
+  "unauthSwitchReproducesOld": {
+   "portAuth": "none",
+   "referenceAuth": "none",
+   "unauthenticatedSwitch": true
+  }
+ },
+ "measuredAt": "2026-12-03",
+ "referenceAuthFlipExamples": [
+  {
+   "after": "http 200 [authenticated] on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)",
+   "before": "http 403 on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)",
+   "path": "missing-route:/rest/metadata/objects",
+   "portAfter": "no .route() registers this path (probed http 401 on the port)"
+  },
+  {
+   "after": "http 200 [authenticated] on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "before": "http 403 on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "path": "missing-route:/rest/apiKeys",
+   "portAfter": "no .route() registers this path (probed http 401 on the port)"
+  },
+  {
+   "after": "http 200 [authenticated] on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "before": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "path": "missing-route:/rest/webhooks",
+   "portAfter": "no .route() registers this path (probed http 401 on the port)"
+  }
+ ],
+ "restRowCounts": {
+  "after": {
+   "portDeclaredKeys": 105,
+   "rawWildcardKeys": [
+    "/{}"
+   ],
+   "routeExtra": 45,
+   "routeMissing": 39,
+   "routeMissingAsMeasurementGap": 38
+  },
+  "before": {
+   "portDeclaredKeys": 104,
+   "rawWildcardKeys": [],
+   "routeExtra": 44,
+   "routeMissing": 39,
+   "routeMissingAsMeasurementGap": 0
+  },
+  "catchAllCoveredLiteral": 17,
+  "catchAllCoveredTemplated": 21,
+  "survivingRealRouteMissing": [
+   "missing-route:/application-registration-claim/github/callback"
+  ]
+ },
+ "routeExtraAfterNote": "route-extra is GET-probed only; /auth/* and /rest reference answers stay 404 [authenticated] because the reference declares them POST-only or the reference-declaration harvest misses them. Auth did not resolve these -> open task (method-aware reference probe), not a credential artifact.",
+ "title": "REST leg \u2014 authenticated + wildcard-aware re-baseline"
+}
