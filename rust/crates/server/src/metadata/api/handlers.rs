@@ -5363,6 +5363,7 @@ mod tests {
         assert_eq!(
             widget["position"],
             json!({
+                "__typename": "PageLayoutWidgetGridPosition",
                 "row": 0,
                 "column": 0,
                 "rowSpan": 6,
