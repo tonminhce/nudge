@@ -7839,7 +7839,7 @@ Four of them are wire-contract pins against the reference's own captures, the re
 ported shell; the reference documents they are pinned to are in `reference-graphql-documents.json`, which
 `extract-reference-documents.py` regenerates from the `*-requests.json` artifacts.
 
-### Open tasks
+### Open tasks (clusters 1–2)
 
 1. **Missing server roots block `/workflows` from its populated branch, its footer and its CTA.**
    The port has no `coreWorkflows` on either plane. The reference answers `POST /graphql`
@@ -7882,9 +7882,138 @@ ported shell; the reference documents they are pinned to are in `reference-graph
 8. **Not ported, deliberately** — `CoreObjectShowPageTabList`, the read-only step summary inside
    `CoreWorkflowEditor` and the mobile breadcrumb. The show page renders the workflow's name and
    version/run summary, not an editable step canvas.
-9. **Untouched stub mounts, all still `StubPage`** — `/chat/*rest` (`app.rs:311`) from cluster 2, the six
-   onboarding routes `/verify-email`, `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`,
-   `/create/profile`, `/getting-started` (`app.rs:288-292`, `app.rs:306`) and the utility set `/sync/emails`,
-   `/invite-team`, `/book-call`, `/plan-required`, `/authorize`, `/home`, `/page/:id`, `/dpa`, `/inbox/*rest`
-   (`app.rs:293-297` and the remaining mounts). No partial wiring: each of these still renders the stub, so
-   none of them carries an unverified parity claim.
+9. **Untouched stub mounts, all still `StubPage`** — `/chat/*rest` (`app.rs:314`) from cluster 2 and the
+   utility set `/sync/emails`, `/invite-team`, `/book-call`, `/plan-required`, `/authorize`
+   (`app.rs:296-300`), `/inbox/*rest`, `/home`, `/page/:id`, `/dpa` (`app.rs:315-318`). Cluster 3 (below)
+   replaced three of the onboarding mounts and lists what still blocks the other three. No partial wiring:
+   each route named here still renders the stub, so none of them carries an unverified parity claim.
+
+### Cluster 3: the onboarding chain
+
+Code, harness and artifacts: commit `02f12f92` (this section is the docs-only follow-up).
+
+Three mounts replaced with real pages, in `rust/crates/front-app/src/pages/onboarding.rs` (new module,
+declared at `pages.rs:48-49`, mounted at `app.rs:291-293`):
+
+| route | component | mount |
+| --- | --- | --- |
+| `/verify-email` | `VerifyEmailPage` (`pages/onboarding.rs:525`) | `app.rs:291` |
+| `/reset-password/:token` | `PasswordResetPage` (`pages/onboarding.rs:610`) | `app.rs:292` |
+| `/invite/:hash` | `InvitePage` (`pages/onboarding.rs:808`) | `app.rs:293` |
+
+Shared parts: the copy table (`:28-50`), `ONBOARDING_CSS` (`:85-265`) injected once per mount by
+`ensure_onboarding_css` (`:267`, with the non-wasm no-op twin at `:289`) into a
+`style[data-onboarding-styles]` host (`:82`) — the same runtime-injection idiom as `core_index.rs:660`,
+for the same reason (`index.html` belongs to the parent); the transport helpers `post_auth_json` (`:302`)
+and `execute_metadata` (`:309`); the two `/metadata` mutations the reference issues after a token,
+`SignIn` (`:54`) and `GetAuthTokensFromLoginToken` (`:65`); `EmailVerificationFailed` (`:445`),
+`OnboardingLoader` (`:422`), `OnboardingPending` (`:433`), `toast_view` (`:400`), and
+`password_length_is_valid` (`:605`). Every branch is the reference's own: pending (pulse logo + label),
+invalid-link toast → `/welcome`, failed card, reset skeleton → form → rejected, invite workspace-found →
+`AuthPage`, missing-workspace toast → `/welcome`.
+
+No invented fixture: each page drives a real row on the port's own database. The reset form's accepted
+branch was reached by inserting a live `PASSWORD_RESET_TOKEN` into `core."appToken"` of
+`nudge_stub_parity` (value stored as sha256 hex, the server's own `hash_token` rule at
+`crates/server/src/auth/account_tokens.rs:101`), so `nudge-reset-form-*` is the server's validation
+answer, not client-side state. The recipe is in `rust/parity/frontend/README.md`.
+
+Reference ops vs the ops the port now issues (from the `*-requests.json` frames):
+
+| route | reference | port |
+| --- | --- | --- |
+| `/verify-email?…token=…` | `POST /metadata` × 3: `GetPublicWorkspaceDataByDomain`, `VerifyEmailAndGetLoginToken`, `TrackAnalytics` | `POST /auth/verify-email` (`:75`, body `{email, emailVerificationToken}`) + `POST /metadata` `PublicWorkspaceData`; on success `POST /metadata` `GetAuthTokensFromLoginToken` (`:335`) |
+| `/reset-password/<uuid>` | `POST /metadata` × 3: `GetPublicWorkspaceDataByDomain`, `ValidatePasswordResetToken`, `TrackAnalytics` | `POST /auth/validate-password-reset-token` (`:77`, body `{passwordResetToken}`) + `POST /metadata` `PublicWorkspaceData`; submit → `POST /auth/update-password-via-reset-token` (`:78`), then `SignIn` + `GetAuthTokensFromLoginToken` (`:355`) |
+| `/invite/<hash>` | `POST /metadata` × 3: `GetPublicWorkspaceDataByDomain`, `GetWorkspaceFromInviteHash`, `TrackAnalytics` | `POST /auth/workspace-from-invite-hash` (`:79`, body `{inviteHash}`) + `POST /metadata` `PublicWorkspaceData`, then `GetPublicWorkspaceDataByDomain` |
+| resend (failed card) | `POST /metadata` `SendEmailVerification` | `POST /auth/resend-email-verification-token` (`:76`, body `{email}`) |
+
+Measured, both themes (`rust/parity/frontend/onboarding/diff-onboarding-dark.txt` and
+`diff-onboarding-light.txt`; 5 pairs each, 22 probed rows identical per theme):
+
+- **Error card** `nudge/reference-verify-email-token{,-light}`: **46 nodes on both sides**, and every
+  probed row reports `identical box and probed styles` — headline, subtitle, email chip, the circular
+  icon and its `mail-x` glyph (frame 40×40 @(700,332), `border-radius: 100%`, `border: 2px solid`,
+  `box-shadow: -4px 4px 0 -2px`, content-box), both buttons, the button content span and the label span —
+  except two rows that differ in *content*, not geometry: `toast message` (reference
+  `There is an issue with your token. Please try again.` vs port `Invalid email verification token`) and
+  `toast icon` (`tabler-icon-alert-triangle` vs `tabler-icon-circle-x`). Open rows 1 and 2.
+- Six of those rows were live deltas before the measurement loop and are identical now, each fixed from
+  the capture: button `border-radius` `--t-border-radius-lg` → `--t-border-radius-md` (32px → the
+  reference's 16px, `:179`), the missing label span (42 → 46 nodes, `:218`), the missing
+  `transition: background 0.1s ease` (0s → 0.1s, `:179` plus the reduced-motion override at `:194`),
+  the global squircle ring → `corner-shape: round` on the icon (`:134`, matching upstream
+  `OnboardingModalCircularIcon.tsx:10`), the literal space between the subtitle and the email chip
+  (−3.7px width / ±1.8px x, `:489-492`), and a doubled `div.onboarding-layout` in the pending branch
+  (10 → 9 nodes, `OnboardingPending` `:433`).
+- **`/welcome` landing** after the invalid-token redirect: 56 nodes (reference) vs 31 (port). That page is
+  the pre-existing `AuthPage`, not a page in this cluster; the rows it reports are the shared
+  `t-button-label` (`display: block` → `inline`, `height: 16px` → `auto`), a reference-only toast node,
+  and the workspace-name-driven text deltas (`Welcome, My Workspace.` against `Welcome, FK Scalar Proof.`:
+  width +3px, x −1.5px, from the different fixture names). Recorded in open rows 5, 6 and 9.
+- **`/invite/<valid hash>`**: 37 (reference) vs 31 (port). The reference renders its own invite heading
+  (`f5jqen4` 245.2×24 @(597.4, 404.5)) where the port renders `AuthPage`'s welcome heading
+  (`auth-heading-text` 256×24 @(592, 404.5)) — open row 5.
+- **Port-only**: the accepted reset form (`nudge-reset-form{,-light}`) measures heading 175.1×24 @(632.5,
+  390), both inputs 440×32 @(500, 446) and @(500, 490), submit 139.7×32 @(650.2, 542), field error slot
+  113.7×16. The reference's accepted branch cannot be captured because minting a reset token there writes
+  to the read-only database (open row 8).
+- **Before/after**: the preserved `nudge-{verify-email,reset-uuid,invite-hash}-before-*` frames hold the
+  8-node `StubPage` for the same URLs, which is the only honest "what changed" pair for a stub.
+
+Gates on the branch tip after these edits: `cargo fmt --all --check` clean,
+`cargo test -j 2 -p nudge-front-app --bins onboarding` 8 passed / 0 failed,
+`cargo clippy -j 2 -p nudge-front-app -p nudge-front-ui --all-targets -- -D warnings` 0,
+`cargo check -j 2 --target wasm32-unknown-unknown -p nudge-front-app` 0 errors,
+`CARGO_TARGET_DIR=/private/tmp/nudge-fe-stub-target trunk build --release` 0 errors; the `:3077` bundle
+was rebuilt and re-captured after the last change, so the frames above come from the shipped wasm.
+
+### Open tasks (cluster 3)
+
+1. **The port cannot branch on an auth error code.** `decode_json_response`
+   (`rust/crates/front-core/src/client.rs:405-418`) turns a non-2xx into
+   `ClientError::Response { status, message }` from `messages[0]` and drops the `error` token, so
+   `/auth/verify-email`'s `INVALID_TOKEN` (`{"statusCode":403,"error":"INVALID_TOKEN","messages":
+   ["Invalid email verification token"]}`, measured live) collapses into the same string as every other
+   failure and the reference's `userFriendlyMessage` is unreachable. Upstream distinguishes them in
+   `twenty-server/.../email-verification.exception.ts:27`. Fixing the copy means changing the shared
+   transport and the server's message, both outside this lane.
+2. **Error-tone icon name** — `rust/crates/front-ui/src/components/toast.rs:36` maps the error tone to
+   `circle-x`; the reference's verification toast uses `alert-triangle`. Shared component, not this lane.
+3. **Plane and operation-name divergence is real, not cosmetic** — the reference runs all three flows as
+   `/metadata` GraphQL mutations (`VerifyEmailAndGetLoginToken`, `ValidatePasswordResetToken`,
+   `GetWorkspaceFromInviteHash` — pinned by `the_rest_bodies_use_the_argument_names_captured_from_the_reference`,
+   `pages/onboarding.rs:888`) while the port answers them as `/auth/*` REST routes that already exist on
+   `main`. The pages follow the port's server; the wire shapes therefore differ per route even though the
+   DOM matches.
+4. **No `TrackAnalytics` on the port** — the reference's third request on all three routes has no
+   counterpart, so the port's request count stays one short. Server-side work, outside this lane.
+5. **Invite-mode heading and `inviteHash` forwarding live in `auth.rs`** — the reference's `/invite/<hash>`
+   keeps the invite heading and forwards the hash to sign-up; the port renders `AuthPage`'s welcome heading
+   because the invite mode is not carried into it (`rust/crates/front-app/src/auth.rs:67`, `:202`, `:278`).
+   `auth.rs` is not owned by this lane, so `InvitePage` delegates to `AuthPage` as-is.
+6. **`t-button-label` differs from upstream's button label span on the shared auth button** —
+   `display: block` and `height: 16px` upstream vs `inline` / `auto` on the port
+   (`rust/crates/front-ui/src/components/button.rs:110`), which is why the same span matched inside
+   `EmailVerificationFailed` (this lane's own `.onboarding-button-label`, `pages/onboarding.rs:218`) but
+   not on `AuthPage`'s Continue button. Shared component, recorded rather than changed.
+7. **The reset inputs' spring reveal is not ported** — upstream wraps each field in a
+   `motion.div` with `stiffness: 800, damping: 35`
+   (`twenty-front/src/pages/auth/PasswordReset.tsx:224`, `:245`); the port fades the block with the
+   bundled `animated-ease-in` keyframes (`pages/onboarding.rs:118`), which is what the failed card uses
+   and measures identically there. A per-field spring needs a motion runtime that does not exist here.
+8. **Reference frames for the accepted states are unreachable** — a valid reset token, a verified email
+   and a populated invite all require writing to `twenty_ref`. Those branches are pinned by tests and by
+   port-only captures, and are marked as such in `diff-onboarding-*.txt` headers rather than claimed as
+   two-sided.
+9. **Document title** — `Twenty` vs `Nudge` on every frame; `index.html` is owned by the parent.
+10. **Font-advance residuals on `AuthPage` text** (±3px heading, −4.2px avatar tile) come from the
+    vendored font metrics recorded by the settings planes, not from this cluster's CSS; no rule in
+    `ONBOARDING_CSS` affects them.
+11. **`/workspace-activation`, `/create/profile`, `/getting-started` keep their `StubPage` mounts** at
+    `app.rs:294`, `app.rs:295` and `app.rs:309`. The port has no `activateWorkspace`,
+    `gettingStartedProgress`, `updateGettingStarted`, `prepareGettingStartedWorkflow` or
+    `getGettingStartedWorkflowPreviews` root on either plane, and the reference's populated states are
+    write-only to reach; the landing-state frames that do exist
+    (`onboarding/reference-{workspace-activation,create-profile,getting-started}*-*.json`) show the
+    redirect, so a page built on them would be a guess. Left as stubs by design.
+
