@@ -1130,7 +1130,10 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     ),
     (
         "AvailableWorkspaces",
-        &["availableWorkspacesForSignIn", "availableWorkspacesForSignUp"],
+        &[
+            "availableWorkspacesForSignIn",
+            "availableWorkspacesForSignUp",
+        ],
         &[
             ("availableWorkspacesForSignIn", "AvailableWorkspace"),
             ("availableWorkspacesForSignUp", "AvailableWorkspace"),
@@ -1174,7 +1177,10 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         ],
         &[
             ("objectRecordsPermissions", "ObjectRecordsPermissions"),
-            ("twoFactorAuthenticationMethodSummary", "TwoFactorAuthenticationMethodSummary"),
+            (
+                "twoFactorAuthenticationMethodSummary",
+                "TwoFactorAuthenticationMethodSummary",
+            ),
             ("user", "User"),
         ],
     ),
