@@ -430,6 +430,119 @@ pub fn workflow_run_trigger_settings(
     })
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct WorkflowRunRecord {
+    pub id: Uuid,
+    pub status: String,
+    pub state: Value,
+    pub step_logs: Value,
+    pub has_started_at: bool,
+    pub has_ended_at: bool,
+    pub core_workflow_version_id: Option<Uuid>,
+    pub application_id: Option<Uuid>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct WorkflowRunProgress {
+    pub status: String,
+    pub state: Value,
+    pub step_logs: Value,
+    pub finished: bool,
+}
+
+pub async fn load_workflow_run(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    workflow_run_id: Uuid,
+) -> Result<Option<WorkflowRunRecord>, WorkflowError> {
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+
+    let row = sqlx::query_as::<_, (Uuid, String, Value, Option<Value>, Option<chrono::DateTime<chrono::Utc>>, Option<chrono::DateTime<chrono::Utc>>, Option<Uuid>)>(
+        sqlx::AssertSqlSafe(format!(
+            "SELECT id, status::text, state, \"stepLogs\", \"startedAt\", \"endedAt\", \
+                    \"coreWorkflowVersionId\" \
+             FROM {table} WHERE id = $1"
+        )),
+    )
+    .bind(workflow_run_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    let Some((id, status, state, step_logs, started_at, ended_at, version_id)) = row else {
+        return Ok(None);
+    };
+
+    Ok(Some(WorkflowRunRecord {
+        id,
+        status,
+        state,
+        step_logs: step_logs.unwrap_or(Value::Null),
+        has_started_at: started_at.is_some(),
+        has_ended_at: ended_at.is_some(),
+        core_workflow_version_id: version_id,
+        application_id: None,
+    }))
+}
+
+pub async fn persist_workflow_run_progress(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    workflow_run_id: Uuid,
+    progress: &WorkflowRunProgress,
+) -> Result<(), WorkflowError> {
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+    let status_type = workflow_run_enum_type(&schema_name, "status");
+
+    let sql = if progress.finished {
+        format!(
+            "UPDATE {table} SET status = $1::text::{status_type}, state = $2::jsonb, \
+                    \"stepLogs\" = $3::jsonb, \"startedAt\" = COALESCE(\"startedAt\", now()), \
+                    \"endedAt\" = COALESCE(\"endedAt\", now()) \
+             WHERE id = $4"
+        )
+    } else {
+        format!(
+            "UPDATE {table} SET status = $1::text::{status_type}, state = $2::jsonb, \
+                    \"stepLogs\" = $3::jsonb, \"startedAt\" = COALESCE(\"startedAt\", now()) \
+             WHERE id = $4"
+        )
+    };
+
+    sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(progress.status.as_str())
+        .bind(&progress.state)
+        .bind(&progress.step_logs)
+        .bind(workflow_run_id)
+        .execute(pool)
+        .await
+        .map_err(|error| WorkflowError::Database(error.to_string()))?;
+
+    Ok(())
+}
+
+pub async fn reload_workflow_run_status(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    workflow_run_id: Uuid,
+) -> Result<Option<String>, WorkflowError> {
+    let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
+    let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
+
+    let status = sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(format!(
+        "SELECT status::text FROM {table} WHERE id = $1"
+    )))
+    .bind(workflow_run_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| WorkflowError::Database(error.to_string()))?
+    .flatten();
+
+    Ok(status)
+}
+
 #[cfg(test)]
 mod db_tests {
     use serde_json::json;
