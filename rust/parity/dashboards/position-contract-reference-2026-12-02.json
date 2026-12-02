@@ -1,0 +1,262 @@
+{
+  "side": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "layouts": {
+    "data": {
+      "getPageLayouts": [
+        {
+          "id": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+          "name": "Default Probe Layout",
+          "type": "RECORD_PAGE"
+        },
+        {
+          "id": "fd29b588-194b-4e2a-a5bf-eb4ec6590008",
+          "name": "Creation Form",
+          "type": "RECORD_FORM"
+        }
+      ]
+    }
+  },
+  "candidates": [
+    "044284c2-2604-45e2-a433-7e9b291f1ca7"
+  ],
+  "legs": {
+    "RECORD_PAGE:Default Probe Layout:fragment": {
+      "pageLayoutId": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+      "widgetCount": 5,
+      "data": {
+        "getPageLayoutTabs": [
+          {
+            "id": "d93e75b8-67c7-4977-a901-900f8c65c9a3",
+            "title": "Home",
+            "position": 10,
+            "layoutMode": "VERTICAL_LIST",
+            "isActive": true,
+            "widgets": [
+              {
+                "id": "f8b1c754-c875-4093-b053-8751c07c8874",
+                "title": "Fields",
+                "type": "FIELDS",
+                "gridPosition": {
+                  "row": 0,
+                  "column": 0,
+                  "rowSpan": 1,
+                  "columnSpan": 12
+                },
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition",
+                  "layoutMode": "VERTICAL_LIST",
+                  "index": 0,
+                  "heightBehavior": null
+                }
+              }
+            ]
+          },
+          {
+            "id": "e2033006-25de-4f39-84d8-f403613368c5",
+            "title": "Timeline",
+            "position": 20,
+            "layoutMode": "VERTICAL_LIST",
+            "isActive": true,
+            "widgets": [
+              {
+                "id": "04062a58-cde7-4c1a-865c-7ade774e1cac",
+                "title": "Timeline",
+                "type": "TIMELINE",
+                "gridPosition": {
+                  "row": 0,
+                  "column": 0,
+                  "rowSpan": 1,
+                  "columnSpan": 12
+                },
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition",
+                  "layoutMode": "VERTICAL_LIST",
+                  "index": 0,
+                  "heightBehavior": null
+                }
+              }
+            ]
+          },
+          {
+            "id": "610389e7-b933-436a-8432-0b8c8d1d6141",
+            "title": "Tasks",
+            "position": 30,
+            "layoutMode": "VERTICAL_LIST",
+            "isActive": true,
+            "widgets": [
+              {
+                "id": "b075e3ff-88f6-4ee1-be43-9aebdabba643",
+                "title": "Tasks",
+                "type": "TASKS",
+                "gridPosition": {
+                  "row": 0,
+                  "column": 0,
+                  "rowSpan": 1,
+                  "columnSpan": 12
+                },
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition",
+                  "layoutMode": "VERTICAL_LIST",
+                  "index": 0,
+                  "heightBehavior": null
+                }
+              }
+            ]
+          },
+          {
+            "id": "334e2433-089f-4d17-bd47-21fb9a6d18d6",
+            "title": "Notes",
+            "position": 40,
+            "layoutMode": "VERTICAL_LIST",
+            "isActive": true,
+            "widgets": [
+              {
+                "id": "094e5965-1a7d-4f0e-b4d7-cdcec1e4a7de",
+                "title": "Notes",
+                "type": "NOTES",
+                "gridPosition": {
+                  "row": 0,
+                  "column": 0,
+                  "rowSpan": 1,
+                  "columnSpan": 12
+                },
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition",
+                  "layoutMode": "VERTICAL_LIST",
+                  "index": 0,
+                  "heightBehavior": null
+                }
+              }
+            ]
+          },
+          {
+            "id": "857c3139-b039-4154-b23f-19fa27efd363",
+            "title": "Files",
+            "position": 50,
+            "layoutMode": "VERTICAL_LIST",
+            "isActive": true,
+            "widgets": [
+              {
+                "id": "e9906f24-8373-4e89-a681-53c59eb9ca18",
+                "title": "Files",
+                "type": "FILES",
+                "gridPosition": {
+                  "row": 0,
+                  "column": 0,
+                  "rowSpan": 1,
+                  "columnSpan": 12
+                },
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition",
+                  "layoutMode": "VERTICAL_LIST",
+                  "index": 0,
+                  "heightBehavior": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "errors": null
+    },
+    "RECORD_PAGE:Default Probe Layout:direct": {
+      "pageLayoutId": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+      "widgetCount": 0,
+      "data": null,
+      "errors": [
+        {
+          "message": "Cannot query field \"layoutMode\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetCanvasPosition\", \"PageLayoutWidgetGridPosition\", or \"PageLayoutWidgetVerticalListPosition\"?",
+          "locations": [
+            {
+              "line": 5,
+              "column": 29
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    },
+    "RECORD_PAGE:Default Probe Layout:typename": {
+      "pageLayoutId": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+      "widgetCount": 5,
+      "data": {
+        "getPageLayoutTabs": [
+          {
+            "id": "d93e75b8-67c7-4977-a901-900f8c65c9a3",
+            "widgets": [
+              {
+                "id": "f8b1c754-c875-4093-b053-8751c07c8874",
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition"
+                },
+                "gridPosition": {
+                  "row": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "e2033006-25de-4f39-84d8-f403613368c5",
+            "widgets": [
+              {
+                "id": "04062a58-cde7-4c1a-865c-7ade774e1cac",
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition"
+                },
+                "gridPosition": {
+                  "row": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "610389e7-b933-436a-8432-0b8c8d1d6141",
+            "widgets": [
+              {
+                "id": "b075e3ff-88f6-4ee1-be43-9aebdabba643",
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition"
+                },
+                "gridPosition": {
+                  "row": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "334e2433-089f-4d17-bd47-21fb9a6d18d6",
+            "widgets": [
+              {
+                "id": "094e5965-1a7d-4f0e-b4d7-cdcec1e4a7de",
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition"
+                },
+                "gridPosition": {
+                  "row": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "857c3139-b039-4154-b23f-19fa27efd363",
+            "widgets": [
+              {
+                "id": "e9906f24-8373-4e89-a681-53c59eb9ca18",
+                "position": {
+                  "__typename": "PageLayoutWidgetVerticalListPosition"
+                },
+                "gridPosition": {
+                  "row": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "errors": null
+    }
+  }
+}

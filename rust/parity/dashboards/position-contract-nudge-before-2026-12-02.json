@@ -1,0 +1,11 @@
+{
+  "side": "nudge-main-before",
+  "origin": "http://127.0.0.1:3000",
+  "layouts": {
+    "data": {
+      "getPageLayouts": []
+    }
+  },
+  "candidates": [],
+  "legs": {}
+}
