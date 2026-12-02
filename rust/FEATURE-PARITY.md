@@ -1793,6 +1793,64 @@ Open tasks this measurement created:
   the argument legs already measure 569/569 and 1262/1262 on the current registry, so the held branch
   carries validation wording, not argument coverage.
 
+### Measured checkpoints (2026-12-03, batch D close: four lane merges, one red gate and its two stale fixtures)
+
+- Merged into main this batch: `2639418e` (`feature/arg-order` — `50992edc` metadata `ARG_SPECS`
+  declared in reference order, `2e387473` the core create roots in the same order, `d6184bc5` the pins,
+  `37c3ae6f` the close-out), `2779c372` (`feature/error-contract` — `f61ffaf4` the reference's
+  variable-coercion and `__typename` answers, `336a7a49` the two-sided capture), `6c4d98c7`
+  (`feature/obj-field-naming` — `8300cfda` a relation's inverse named from its own object plus the
+  reserved custom-object field family, `ac5bff8c` the seeded `position`/`searchVector` columns matched to
+  the port's own standard objects), `09494855` (`feature/discovery-residuals` — `f06c4ab4`, `ffd41e74`,
+  `4a3af320`, `632a1a17`), then `334fcc6d` clearing the batch's clippy inventory (slice literals over
+  single-item `vec!`, method references over redundant closures).
+- Canonical gate for the merged tree, run from main's worktree against the isolated database
+  `nudge_workspace_test_68297` (retained) on `127.0.0.1:5444`, harness redis `6386`, metadata redis
+  `redis://127.0.0.1:6380/15`: `bash rust/tools/test-workspace.sh` → **2586 passed / 0 failed / 1 ignored**
+  over 11 `test result: ok` blocks, the `nudge-server` suite alone 1886 passed in 142.99 s, and
+  `/tmp/gate-batchD2.log` carries no `FAILED`, `panicked` or `error[` line (`GATE_RC=0`). Cheap legs on
+  the same tree: `cargo fmt --all --check` exit 0 with an empty log, `cargo clippy -j 2 --workspace
+  --all-targets -- -D warnings` exit 0 with zero warning lines.
+- **The first batch-D run was red and the notification said exit 0.** `/tmp/gate-batchD.log` ended
+  `error: test failed` with `GATE_RC=101` appended by the command itself — the task-tool exit code
+  reports the wrapper, never the verdict. Read the log and the echoed rc.
+- Two harness reds came from merged code, reproduced in isolation before either fixture was touched
+  (both failed alone), and were fixed by tightening, never relaxing (`1ab8623d`): `8300cfda` made the
+  metadata create path seed the reserved system field family, so
+  `create_one_object_persists_object_and_name_field_end_to_end` was asserting one response field where
+  the create path answers eight — the assertion now enumerates the sorted name set at
+  `rust/crates/server/src/metadata/api/service.rs:5568` and the seeded row count at `:5594` — and
+  `delete_field_cascades_options_index_and_search_vector` inserted its own `searchVector` field row and
+  hit the unique index, so it reads the production-seeded row instead and drops the physical column the
+  create path already added before re-adding it in the generated form. Every hunk of that commit is
+  inside `mod db_tests` or is `rustfmt` output, so the harness verdict above covers the production tree
+  exactly as merged.
+- Why the owning lane's own gate missed both reds: the `db_tests` bodies open with
+  `let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else { return; }`, so a filtered `cargo test`
+  outside the harness passes them vacuously. From this batch on, a lane reports a harness run, not a
+  targeted test run.
+- Rows this batch does **not** close, with their owners: #160 the port seeds the `searchVector` field
+  row and column but no `searchFieldMetadata` link, so a fresh custom object's generated column
+  degenerates to `to_tsvector('simple', NULL::text)` where the reference answers
+  `COALESCE(unaccent_immutable(name), '')` — custom-object records cannot be found by record search;
+  #161 the `rest_clusters` slice the discovery session died leaving uncommitted is secured as
+  `1ab2f3b4` on `feature/discovery-residuals` (ahead 1, worktree clean) but has not compiled since and
+  reaches for `discovery::{env_optional, json_response, nest_not_found, VARY_ORIGIN, JSON_UTF8}`, of
+  which only `gate` was widened to `pub(crate)` in that commit; #162 no CORS layer exists anywhere in
+  the port, so all 24 measured REST legs differ on exactly the three `access-control-*` headers; #163
+  `not_found_fallback` at `rust/crates/server/src/routes/mod.rs:66-95` answers the SPA shell for an
+  unmatched extension-less `GET`, which is the one true behavioural divergence in the pair; #164 the
+  engagement and suppression writes; #151 the unwired queue producers; #152 the meta-event-shape
+  residuals; #153 the morph-head proof; #154/#155 the stub responders and their unpinned defaults; #156
+  the outbox relay; #157 uuid v5 plus the cross-process SSE bus; #109 the `/app/billing` routes; #127
+  the `/rest` metadata CRUD plane; #129 the 20 stub frontend routes; #145 the full-surface re-measure on
+  this merged tip, still owed.
+- `feature/obj-field-naming` merged clean but its worktree is **not** idle: it holds an uncommitted
+  `reserved_system_fields()` going from 7 specs to 8 by adding `id` (uuid, non-null, unique) plus seven
+  untracked `rust/parity/backend/relation-aggregate-*` artifacts. That slice, when it lands, moves the
+  seeded field count to nine and therefore has to update `service.rs:5568` and `:5594` in the same
+  commit, or the next batch gate reads a correct test as a failure.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
