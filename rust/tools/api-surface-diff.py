@@ -1204,9 +1204,10 @@ def route_selftest():
     """Server-free check of the REST-leg route collector.
 
     normalize_route must collapse every param spelling (curly, colon, bare star) to the {}
-    placeholder, and collect_port_routes must KEEP the wildcard catch-all and attribute it to the
-    nest it is served under. On the pre-change collector (wildcards skipped, bare * unmapped) the
-    catch-all and bare-star assertions below fail, so this test can move."""
+    placeholder; collect_port_routes must KEEP the wildcard catch-all, attribute it to the nest it
+    is served under, and STOP at the first #[cfg(test)] so framing-test routers are not counted as
+    declared surface. On the pre-change collector (wildcards skipped, bare * unmapped, cfg(test)
+    included) the catch-all, bare-star and leak assertions below fail, so this test can move."""
     failures = []
 
     def check(name, got, want):
@@ -1245,14 +1246,34 @@ def route_selftest():
     if under_catch_all("/auth/sign-up", mounts) is not None:
         failures.append("a non-catch-all path was wrongly matched under a catch-all mount")
 
+    # cfg(test) regions must not leak into the declared port surface. The five framing
+    # test files are entirely inside #[cfg(test)]; their .route() strings are not surface the
+    # server mounts, so they must be absent from portDeclared and counted as excluded.
+    if not TEST_REGION_EXCLUDED:
+        failures.append("no test-region routes excluded (the cfg(test) cut is not active)")
+    leaked = sorted(k for k in ("/nope", "/people", "/rest/", "/shell", "/metadata/nope",
+                                "/graphql/nope", "/rest/people", "/rest/companies")
+                    if k in port_routes)
+    if leaked:
+        failures.append("cfg(test)-only paths leaked into portDeclared: %r" % leaked)
+    framing = ("json_framing.rs", "server_signature.rs", "cors.rs", "json_charset.rs", "json_etag.rs")
+    framing_lines = sorted({v["line"] for v in port_routes.values()
+                            if any(v["line"].startswith("rust/crates/server/src/routes/%s:" % f)
+                                   for f in framing)})
+    if framing_lines:
+        failures.append("a framing-test file still contributes a declared route: %r" % framing_lines)
+
     for line in failures:
         log("FAIL %s" % line)
     if failures:
         log("route-selftest: %d check(s) failed" % len(failures))
         return 1
     log("route-selftest: normalize_route collapses curly/colon/bare-star to {}; "
-        "%d catch-all route(s) harvested under mount(s) %s"
-        % (len(catch), ", ".join(sorted(mounts)) or "none"))
+        "%d catch-all route(s) under mount(s) %s; %d test-region .route() sites excluded "
+        "across %d file(s); portDeclared keys %d"
+        % (len(catch), ", ".join(sorted(mounts)) or "none",
+           sum(e["sites"] for e in TEST_REGION_EXCLUDED), len(TEST_REGION_EXCLUDED),
+           len(port_routes)))
     return 0
 
 
@@ -2369,6 +2390,9 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     summary["catchAllHarvested"] = catch_all
     summary["catchAllMounts"] = sorted(catch_mounts)
     summary["catchAllCoveredMissing"] = sorted(catch_all_covered, key=lambda e: e["path"])
+    summary["testRegionRoutesExcluded"] = sum(e["sites"] for e in TEST_REGION_EXCLUDED)
+    summary["testRegionParsedExcluded"] = sum(e["parsed"] for e in TEST_REGION_EXCLUDED)
+    summary["testRegionFiles"] = sorted(TEST_REGION_EXCLUDED, key=lambda e: e["file"])
     return summary
 
 
@@ -2464,11 +2488,17 @@ def route_methods(region, combinator):
 
 ROUTE_SCAN_MISSES = []
 CATCH_ALL_ROUTES = []
+TEST_REGION_EXCLUDED = []
+
+_CFG_TEST_MOD_RE = re.compile(
+    r"#\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\[[^\]]*\]\s*|//[^\n]*\n|\s)*\bmod\b")
 
 
 def collect_port_routes():
     out = {}
     del CATCH_ALL_ROUTES[:]
+    del TEST_REGION_EXCLUDED[:]
+    del ROUTE_SCAN_MISSES[:]
     for source_path in sorted(glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True)):
         try:
             source = load_source(source_path)
@@ -2477,27 +2507,43 @@ def collect_port_routes():
         if ".route(" not in source:
             continue
         short = rel(source_path)
-        sites = len(re.findall(r"\.route\(", source))
+        # The framing tests (json_framing/json_charset/json_etag/cors/server_signature) and the
+        # provider_webhooks tests build private axum routers inside a #[cfg(test)] mod block; those
+        # .route() strings are not application surface. Cut at the first cfg(test) MODULE. The
+        # boundary must be a `mod`, not any #[cfg(test)]: rest.rs has a test-gated `use` at line 22
+        # and the real #[cfg(test)] mod only at line 1844, so cutting on the first marker would
+        # drop the production /rest/{*path} catch-all at line 77.
+        test_at = _CFG_TEST_MOD_RE.search(source)
+        prod = source[:test_at.start()] if test_at else source
+        if test_at:
+            tail = source[test_at.start():]
+            test_sites = len(re.findall(r"\.route\(", tail))
+            test_parsed = len(_PORT_ROUTE_RE.findall(tail))
+            if test_sites or test_parsed:
+                TEST_REGION_EXCLUDED.append(
+                    {"file": short, "sites": test_sites, "parsed": test_parsed,
+                     "markerLine": source[:test_at.start()].count("\n") + 1})
+        sites = len(re.findall(r"\.route\(", prod))
         calls = [(match.group(1), match.group(2), match.start())
-                 for match in _PORT_ROUTE_RE.finditer(source)]
+                 for match in _PORT_ROUTE_RE.finditer(prod)]
         if sites > len(calls):
             ROUTE_SCAN_MISSES.append({"file": short, "sites": sites, "parsed": len(calls)})
         for index, (path, combinator, start) in enumerate(calls):
             end = calls[index + 1][2] if index + 1 < len(calls) else start + 600
-            methods = route_methods(source[start:end], combinator)
+            methods = route_methods(prod[start:end], combinator)
             if not methods:
                 continue
             is_catch_all = "*" in path
             key = normalize_route(path)
             entry = out.setdefault(key,
                                    {"line": "%s:%s" % (short,
-                                                       source[:start].count("\n") + 1),
+                                                       prod[:start].count("\n") + 1),
                                     "methods": set(), "declared": path})
             entry["methods"].update(methods)
             if is_catch_all:
                 CATCH_ALL_ROUTES.append(
                     {"path": key, "declared": path, "file": short,
-                     "line": "%s:%s" % (short, source[:start].count("\n") + 1),
+                     "line": "%s:%s" % (short, prod[:start].count("\n") + 1),
                      "methods": sorted(entry["methods"])})
     return out
 
