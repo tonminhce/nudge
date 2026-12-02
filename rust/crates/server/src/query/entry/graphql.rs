@@ -3933,13 +3933,28 @@ fn input_type_ref(type_name: &str) -> Value {
 }
 
 fn input_object_spec(name: String, fields: Vec<(String, String)>) -> Value {
+    let entries = fields
+        .into_iter()
+        .map(|(field_name, rendered)| {
+            let mut entry = input_value_entry(&field_name, input_type_ref(&rendered));
+            match super::schema::input_field_deprecation(&name, &field_name) {
+                Some(reason) => {
+                    entry["isDeprecated"] = json!(true);
+                    entry["deprecationReason"] = json!(reason);
+                }
+                None => {
+                    entry["isDeprecated"] = json!(false);
+                    entry["deprecationReason"] = Value::Null;
+                }
+            }
+            entry
+        })
+        .collect::<Vec<_>>();
+
     json!({
         "kind": "INPUT_OBJECT",
         "name": name,
-        "inputFields": fields
-            .into_iter()
-            .map(|(field_name, rendered)| input_value_entry(&field_name, input_type_ref(&rendered)))
-            .collect::<Vec<_>>(),
+        "inputFields": entries,
     })
 }
 
@@ -4939,8 +4954,11 @@ fn introspect_field(field: &Value, selections: &[FieldSelection]) -> Value {
                 })
                 .map(Value::Array)
                 .unwrap_or_else(|| Value::Array(vec![])),
-            "isDeprecated" => Value::Bool(false),
-            "deprecationReason" => Value::Null,
+            "isDeprecated" => field
+                .get("isDeprecated")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "deprecationReason" => field.get("deprecationReason").cloned().unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -4963,6 +4981,11 @@ fn introspect_input_value(value: &Value, selections: &[FieldSelection]) -> Value
                 .get("type")
                 .map(|type_value| introspect_type(Some(type_value), &selection.selection))
                 .unwrap_or(Value::Null),
+            "isDeprecated" => value
+                .get("isDeprecated")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "deprecationReason" => value.get("deprecationReason").cloned().unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -4974,14 +4997,18 @@ fn introspect_input_value(value: &Value, selections: &[FieldSelection]) -> Value
 
 fn introspect_enum_value(value: &Value, selections: &[FieldSelection]) -> Value {
     let mut output = Map::new();
+    let entry = value.clone();
 
     for selection in selections {
         let key = selection.response_key().to_string();
         let value = match selection.name.as_str() {
-            "name" => value.get("name").cloned().unwrap_or(Value::Null),
+            "name" => entry.get("name").cloned().unwrap_or(Value::Null),
             "description" => Value::Null,
-            "isDeprecated" => Value::Bool(false),
-            "deprecationReason" => Value::Null,
+            "isDeprecated" => entry
+                .get("isDeprecated")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "deprecationReason" => entry.get("deprecationReason").cloned().unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -6148,6 +6175,92 @@ mod tests {
         assert_eq!(attachments["type"]["kind"], "LIST");
         assert_eq!(attachments["type"]["ofType"]["kind"], "OBJECT");
         assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
+    }
+
+    fn single_composite_field_schema(field_type: FieldMetadataType) -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type,
+            name: String::from("value"),
+            label: String::from("value"),
+            ..Default::default()
+        };
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("note-object"),
+            name_singular: String::from("note"),
+            name_plural: String::from("notes"),
+            field_ids: vec![field.id.to_string()],
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        maps.field_metadata_maps.add(
+            field.id.to_string(),
+            field.clone(),
+            field.id.to_string(),
+            workspace_id.to_string(),
+        );
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_marks_blocknote_input_fields_deprecated() {
+        let schema = single_composite_field_schema(FieldMetadataType::RichText);
+        let input_fields = |owner: &WorkspaceSchema, name: &str| {
+            schema_type_specs(owner)
+                .iter()
+                .find(|spec| spec["name"] == name)
+                .cloned()
+                .expect("composite input type")["inputFields"]
+                .as_array()
+                .expect("input fields")
+                .clone()
+        };
+        let field = |name: &str, target: &str| {
+            input_fields(&schema, name)
+                .iter()
+                .find(|entry| entry["name"] == target)
+                .cloned()
+                .expect("input field")
+        };
+
+        for name in ["RichTextCreateInput", "RichTextUpdateInput"] {
+            let blocknote = field(name, "blocknote");
+            assert_eq!(blocknote["isDeprecated"], json!(true));
+            assert_eq!(
+                blocknote["deprecationReason"],
+                json!(super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON)
+            );
+        }
+
+        assert_eq!(
+            field("RichTextCreateInput", "markdown")["isDeprecated"],
+            json!(false)
+        );
+        let wiki = single_composite_field_schema(FieldMetadataType::Links);
+        for name in ["LinksCreateInput", "LinksUpdateInput"] {
+            assert!(input_fields(&wiki, name)
+                .iter()
+                .all(|entry| entry["isDeprecated"] != json!(true)));
+        }
+
+        let sdl = schema.sdl();
+        let directive = format!(
+            "blocknote: String @deprecated(reason: \"{}\")\n",
+            super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON
+        );
+        assert_eq!(sdl.matches(directive.as_str()).count(), 2);
     }
 
     #[test]

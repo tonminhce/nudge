@@ -1,4 +1,15 @@
 {
+ "deprecated": [
+  "RichTextCreateInput.blocknote",
+  "RichTextFilterInput.blocknote",
+  "RichTextUpdateInput.blocknote"
+ ],
+ "deprecationReasonMismatch": {
+  "RichTextFilterInput.blocknote": [
+   "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.",
+   null
+  ]
+ },
  "driftDetail": {
   "AgentChatThreadFilterInput": {
    "extra": [],
@@ -3102,20 +3113,6 @@
    ],
    "typed": {}
   },
-  "RichTextCreateInput": {
-   "extra": [
-    "blocknote"
-   ],
-   "missing": [],
-   "typed": {}
-  },
-  "RichTextUpdateInput": {
-   "extra": [
-    "blocknote"
-   ],
-   "missing": [],
-   "typed": {}
-  },
   "ShortLinkFilterInput": {
    "extra": [],
    "missing": [],
@@ -3729,16 +3726,6 @@
    ],
    "typed": {}
   },
-  "WorkspaceMemberCreateInput": {
-   "extra": [],
-   "missing": [],
-   "typed": {
-    "calendarStartDay": [
-     "Int",
-     "Float"
-    ]
-   }
-  },
   "WorkspaceMemberFilterInput": {
    "extra": [],
    "missing": [],
@@ -3863,20 +3850,10 @@
     "userId"
    ],
    "typed": {}
-  },
-  "WorkspaceMemberUpdateInput": {
-   "extra": [],
-   "missing": [],
-   "typed": {
-    "calendarStartDay": [
-     "Int",
-     "Float"
-    ]
-   }
   }
  },
- "drifted": 138,
- "exact": 266,
+ "drifted": 134,
+ "exact": 270,
  "portInputObjects": 406,
  "referenceInputObjects": 455,
  "referenceOnly": [

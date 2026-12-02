@@ -11,7 +11,12 @@ QUERY = """
 query { __schema { inputTypes: types(includeDeprecated: true) {
   name
   kind
-  inputFields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }
+  inputFields(includeDeprecated: true) {
+    name
+    isDeprecated
+    deprecationReason
+    type { kind name ofType { kind name ofType { kind name ofType { kind name } } } }
+  }
 } } }
 """
 
@@ -51,21 +56,35 @@ def render(ref):
 
 def shapes(payload):
     out = {}
+    reasons = {}
     for item in payload["data"]["__schema"]["inputTypes"]:
         if item.get("kind") != "INPUT_OBJECT":
             continue
-        out[item["name"]] = {
-            f["name"]: render(f["type"]) for f in (item.get("inputFields") or [])
-        }
-    return out
+        fields = {}
+        for f in item.get("inputFields") or []:
+            rendered = render(f["type"])
+            if f.get("isDeprecated"):
+                rendered += " @deprecated"
+                reasons["{}.{}".format(item["name"], f["name"])] = f.get("deprecationReason")
+            fields[f["name"]] = rendered
+        out[item["name"]] = fields
+    return out, reasons
+
+
+def token_of(payload):
+    return payload.get("token") or payload["accessToken"]
 
 
 def main():
     ref_token = json.load(open(REF_TOKEN_FILE))
     port_token = json.load(open(PORT_TOKEN_FILE))
     base, host = loopback(ref_token["origin"])
-    ref = shapes(introspect(base + "/graphql", ref_token["token"], host))
-    port = shapes(introspect(PORT_ORIGIN + "/graphql", port_token["token"], None))
+    ref, ref_reasons = shapes(
+        introspect(base + "/graphql", token_of(ref_token), host)
+    )
+    port, port_reasons = shapes(
+        introspect(PORT_ORIGIN + "/graphql", token_of(port_token), None)
+    )
     shared = sorted(set(ref) & set(port))
     exact = [n for n in shared if ref[n] == port[n]]
     drifted = [n for n in shared if ref[n] != port[n]]
@@ -87,6 +106,12 @@ def main():
         "exact": len(exact),
         "drifted": len(drifted),
         "driftDetail": detail,
+        "deprecated": sorted(set(ref_reasons) | set(port_reasons)),
+        "deprecationReasonMismatch": {
+            key: [ref_reasons.get(key), port_reasons.get(key)]
+            for key in sorted(set(ref_reasons) | set(port_reasons))
+            if ref_reasons.get(key) != port_reasons.get(key)
+        },
     }
     out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/acs-input-shapes.json"
     fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)

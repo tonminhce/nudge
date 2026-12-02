@@ -297,7 +297,10 @@ impl WorkspaceSchema {
                 let input_name = format!("{type_name}{}Input", kind.suffix());
                 sdl.push_str(&format!("input {input_name} {{\n"));
                 for (name, rendered) in composite_input_fields(field_type, kind) {
-                    sdl.push_str(&format!("  {name}: {rendered}\n"));
+                    sdl.push_str(&format!(
+                        "  {name}: {rendered}{}\n",
+                        deprecation_suffix(&input_name, &name)
+                    ));
                 }
                 sdl.push_str("}\n\n");
             }
@@ -818,16 +821,16 @@ fn input_scalar(field_type: FieldMetadataType) -> Option<&'static str> {
 }
 
 fn number_input_scalar(field: &FlatFieldMetadata) -> &'static str {
-    let decimals = field
+    let data_type = field
         .settings
         .as_ref()
-        .and_then(|settings| settings.get("decimalPlaces"))
-        .and_then(serde_json::Value::as_i64);
+        .and_then(|settings| settings.get("dataType"))
+        .and_then(serde_json::Value::as_str);
 
-    if decimals == Some(0) {
-        "Int"
-    } else {
-        "Float"
+    match data_type {
+        Some("int") => "Int",
+        Some("bigint") => "BigInt",
+        _ => "Float",
     }
 }
 
@@ -1085,6 +1088,23 @@ pub fn record_connect_input_fields(object_name: &str) -> Vec<(String, String)> {
         String::from("where"),
         format!("{}WhereUniqueInput", pascal_case(object_name)),
     )]
+}
+
+pub const RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON: &str = "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.";
+
+pub fn input_field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    if field_name == "blocknote" && type_name.starts_with("RichText") {
+        Some(RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON)
+    } else {
+        None
+    }
+}
+
+fn deprecation_suffix(type_name: &str, field_name: &str) -> String {
+    match input_field_deprecation(type_name, field_name) {
+        Some(reason) => format!(" @deprecated(reason: \"{reason}\")"),
+        None => String::new(),
+    }
 }
 
 pub fn record_enum_options(field: &FlatFieldMetadata) -> Vec<String> {
@@ -1885,7 +1905,7 @@ mod tests {
                     (
                         "headcount",
                         FieldMetadataType::Number,
-                        Some(json!({"decimalPlaces": 0})),
+                        Some(json!({"dataType": "int"})),
                         true,
                         false,
                         None,
@@ -1894,7 +1914,25 @@ mod tests {
                     (
                         "size",
                         FieldMetadataType::Number,
-                        Some(json!({"decimalPlaces": 2})),
+                        Some(json!({"dataType": "float"})),
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "followerCount",
+                        FieldMetadataType::Number,
+                        Some(json!({"dataType": "bigint"})),
+                        true,
+                        false,
+                        None,
+                        None,
+                    ),
+                    (
+                        "yearFounded",
+                        FieldMetadataType::Number,
+                        None,
                         true,
                         false,
                         None,
@@ -2161,6 +2199,7 @@ mod tests {
                 (String::from("createdBy"), String::from("ActorCreateInput")),
                 (String::from("deletedAt"), String::from("DateTime")),
                 (String::from("domainName"), String::from("LinksCreateInput")),
+                (String::from("followerCount"), String::from("BigInt")),
                 (String::from("headcount"), String::from("Int")),
                 (String::from("id"), String::from("ID")),
                 (String::from("name"), String::from("String")),
@@ -2169,6 +2208,7 @@ mod tests {
                 (String::from("size"), String::from("Float")),
                 (String::from("updatedAt"), String::from("DateTime")),
                 (String::from("updatedBy"), String::from("ActorCreateInput")),
+                (String::from("yearFounded"), String::from("Float")),
             ]
         );
 
@@ -2352,7 +2392,10 @@ mod tests {
                     String::from("PersonRelationInput")
                 ),
                 (String::from("targetPersonId"), String::from("ID")),
-                (String::from("targetTask"), String::from("TaskRelationInput")),
+                (
+                    String::from("targetTask"),
+                    String::from("TaskRelationInput")
+                ),
                 (String::from("targetTaskId"), String::from("ID")),
             ]
         );
