@@ -1509,3 +1509,62 @@ Owner: ai-agents lane produced the instrument, artifacts, `src/ai/` module and
 
 The upstream is roughly 1.8M lines across 25,000 files. A faithful port is a multi-session
 program; the waves in [MAP.md](MAP.md) are ordered so that every wave leaves a usable server.
+
+## What is left, in order (re-scored 2026-12-03, batch C)
+
+The numbered list above was written 2026-11-28 and no longer describes the tree: everything it calls
+"awaiting independent verification" in item 5 is merged (`file-upload`, `validation`,
+`rls-criteria-deny`, `titles-favicon`), and items 6–7 are largely landed. This section is the current
+ordering, from the worktree audit and the merges in this batch; each row names the evidence that makes
+it a row rather than a guess.
+
+1. **The batch gate itself.** `cargo clippy -j 2 --workspace --all-targets -- -D warnings` is RED on
+   main with 45 errors, all under `crates/server/src/workflow/`, so the 74 commits over
+   `origin/main` stay unpushed and no canonical `bash rust/tools/test-workspace.sh` leg has been run
+   against this tree. `.worktrees/workflow-executor` holds the fix (16 files, fmt-clean); its clippy
+   leg is the gate. Nothing else below can be *stamped* until this closes.
+2. **Frontend: 20 routes still render `StubPage`** — `front-app/src/app.rs:284-293` and `:302-311`
+   (`StubPage` at `pages.rs:726`): the onboarding/auth chain (`/verify-email`,
+   `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`, `/create/profile`), the
+   automation surfaces (`/workflows`, `/workflow/:id`, `/agents`, `/agent/:id`, `/chat/*rest`), and
+   the account set (`/sync/emails`, `/invite-team`, `/book-call`, `/plan-required`, `/authorize`,
+   `/getting-started`, `/home`, `/page/:id`, `/inbox/*rest`, `/dpa`). Handed to a dedicated lane with
+   exclusive `app.rs` ownership, because three lanes previously needed that one mount table and
+   produced zero commits.
+3. **REST surface: 38 `restAliases` routes with no `/rest/metadata` CRUD plane** (in flight), plus the
+   `routes/discovery/` module that exists only as uncommitted files in
+   `.worktrees/discovery-routes` (its captures merged at `304acf66`, its handler did not) and the
+   `/app/billing` cluster. `routes/mod.rs` is the union point for both, so they must land in order,
+   not in parallel.
+4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
+   (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
+   skills surfaces have no measured parity capture.
+5. **Queue topology** (`webhook-queue-consumer-collision-2026-12-03.md`): the port runs its consumers
+   inside the API server and shares one redis keyspace, so two replicas claim each other's jobs. The
+   harness isolation merged at `827fa9b9` removes only the test harness's second consumer. The durable
+   Postgres-claim queue that would answer this is uncommitted in `.worktrees/job-queue` (now a lane of
+   its own). Related: `workflow-actions` still holds its uncommitted executor slice, and
+   `morph-publication` its uncommitted entry-layer half.
+6. **Metadata argument order and `__typename`**: three roots' argument declaration order came from the
+   alphabetized SDK file rather than the live schema, and the differ compares arguments as a SET, so
+   placement divergence is invisible to its rows; `__typename` still inflates the `/metadata` root
+   count. Both are instrument rows — fix the instrument, then re-measure (the merged re-measure was
+   blocked once already by an expired reference token, which is why the token legs are re-minted per
+   run).
+7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
+   `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
+   against an instance built from main with `RUN_LABEL=2026-12-03-merged`
+   (`rust/parity/backend/opkind-recheck.sh`, artifacts
+   `api-surface-diff-2026-12-03-merged{,-ledger}.{json,md}`): `/metadata` ops 477/477, args 569/569,
+   DTO fields 3777/3777, DTO types 356/356; core `/graphql` ops 520/534 (97.4%), args 1262/1262, DTO
+   fields 14779/14949 (98.9%), DTO types 520/520. Rows went 237 → **231** in 77 groups
+   (`route-missing 80`, `dto-field-missing 60`, `route-extra 38`, `dto-field-type 15`,
+   `op-missing 14`, `op-extra 6`, the 13 error-battery rows, `union-absent 1`, `union-unvalidated 2`,
+   `introspection 1`), with `apiDivergences=157` and `dataDerived=74`, gaps 0. The reference leg had
+   to be re-minted first (`mint-reference-token.py`, `signIn` only — the stored token had expired
+   mid-batch, which is what killed the first attempt at its very first leg). Note for anyone reading
+   the row counts: the differ reported
+   `one-sided user objects: reference=['probes','probe'] port=[] rows reclassified=61` — those are
+   custom objects an earlier mutation battery persisted in the reference's parity workspace, and the
+   instrument reclassifies their rows as data-derived rather than counting them as port gaps.
+   Any future merge still owes its own run before its numbers are quoted.
