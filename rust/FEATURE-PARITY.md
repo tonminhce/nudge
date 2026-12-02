@@ -74,17 +74,26 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 - Coverage from the same run: metadata plane 472/477 operations (99.0%), 506/560 arguments
   (90.4%), DTO fields and types 100%; core plane 520/534 operations (97.4%), 1262/1262 arguments
   (100%), 13903/14949 DTO fields (93.0%), 520/520 types (100%).
-- Open clusters ranked by rows, each a single systematic fix:
-  - 65 `op-placement` — `/metadata` must reject a root selected under the wrong operation type
-    (`mutation` roots inside `query{}` and the reverse); the kind lives with the root registration
-    in `crates/server/src/metadata/api.rs` and `metadata/api/selection.rs`.
-  - 73 of the 133 `dto-field-missing` — the core DTOs omit the scalar foreign-key sibling of every
-    many-to-one relation that the reference declares (`Person.companyId`, `Opportunity.ownerId`,
-    `TimelineActivity.targetCompanyId`, `NoteTarget.noteId`, `Attachment.targetAgentChatThreadId`,
-    …); the remaining 60 are the `probe` fixture rows above.
+- Open clusters ranked by rows, each a single systematic fix (two of the three were independently
+  re-proven with a live request on both sides; capture: `parity/backend/surface-claims-spotcheck-2026-12-02.json`,
+  tool `rust/tools/spotcheck-surface-claims.py`):
+  - 65 `op-placement` — CONFIRMED live: `mutation { getView { id } }` answers
+    `Cannot query field "getView" on type "Mutation".` on the reference and
+    `Field "getView" argument "id" of type "String!" is required, but it was not provided.` on the
+    port, i.e. the port validated the root as a Mutation field. `/metadata` must reject a root
+    selected under the wrong operation type; the kind belongs with the root registration in
+    `crates/server/src/metadata/api.rs` and `metadata/api/selection.rs`. Lane `feature/meta-op-kind`.
+  - 73 of the 133 `dto-field-missing` — the core DTOs do not DECLARE the scalar foreign-key sibling
+    of each many-to-one relation (`{ __type(name: "Person") { fields { name } } }`: reference 28
+    fields including `companyId`, port 27 without it) even though the port's resolver already
+    answers it: `{ people { edges { node { id companyId } } } }` returns
+    `{"id":"bc41a498-…","companyId":null}` byte-identically on both sides. So this is a
+    contract-declaration gap (introspection-driven clients cannot see the field), not a data gap.
+    Lane `feature/core-fk-scalar`. The remaining 60 are the `probe` fixture rows above.
   - 69 metadata argument rows — 52 roots accept no argument the reference declares (mostly
     `id: UUID!`, `filter`/`paging` with defaults), 15 declared defaults are missing, 2 required
-    flags differ.
+    flags differ. Lane `feature/meta-args`; an argument that is accepted but ignored does not close
+    a row.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
