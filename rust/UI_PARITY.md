@@ -6570,10 +6570,10 @@ Task verdicts, with the record each one points at above:
 | 2 | `PageLayoutWidgetPosition` union read order | CLOSED | `selection.rs:691-695`, `page_layout_position.rs:3-21`, `service.rs:1681`, `position-contract-reference-2026-12-02.json` |
 | 3 | bulk save accepts new rows | SERVER CLOSED, CLIENT OPEN | `roles.rs:1700` test; `dashboard.rs:1246` still one mutation per op (`require_uuid`, `page_layouts.rs:189`) |
 | 4 | view-mode tabs own the URL hash | CLOSED | `dashboard.rs:952-997`, `routes-tab-url-port-2026-12-02.json` |
-| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | OPEN | the reference's picker has Charts, Views, Other, Front Components; the port has Charts and Other (the chart items match the reference's `GRAPH_TYPE_OPTIONS`). The Views group is the record-table layout options (Table/Kanban/List/Calendar) with a draft view per widget; Front Components lists the workspace's front components (the port already serves the `frontComponents` root) |
+| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | PARTIAL | picker groups and draft-view creation are ported (`dashboard.rs:926`, `:1017`, `:2366`, `:3222`); the add-tab dropdown is still open. The reference workspace has no dashboard, so the reference leg is source-derived (`widget-picker-grid-reference-2026-12-02.json`) and the port leg is the live `:3011` capture |
 | 6 | tab overflow measurement + More dropdown | CLOSED | `dashboard.rs:1798-1845`, `edit-nudge-tabs-overflow-after-after3.json`, `…-afternarrow.json` |
 | 7 | roving-focus keyboard model | CLOSED | `dashboard.rs:855`, keyboard capture cited in the task-7 section |
-| 8 | grid compaction/collision | OPEN | not started |
+| 8 | grid compaction/collision | CLOSED | `dashboard.rs:483`, `:587`, `:708`, `:729`; the Rust cases are measured from `react-grid-layout@2.2.4` and pinned at `dashboard.rs:5877`, `:5894`, `:5911` |
 | 9 | chart default field selection | CLOSED | the reference's `useOpportunityDefaultChartConfig` builds the selection from the opportunity object's `amount` (aggregate) and `stage` (group by) and `buildDefaultBarChartConfiguration` adds the member's `timezone` and `firstDayOfTheWeek`; the port now does the same (`dashboard.rs` `chart_defaults_from_objects`, `chart_user_preferences`, `default_widget_configuration`) |
 | 10 | widget/tab settings side-panel pages | OPEN | not started; also carries the `handleSelectTab` edit-mode branches |
 
@@ -6623,7 +6623,7 @@ Gate legs on this tree, all against the restored content:
   0 failed, including `the_reference_overflow_table_decides_the_visible_count` and
   `the_tab_strip_lists_every_tab_and_the_new_tab_action`.
 | Chart widgets were created without an aggregate field — CLOSED | `rust/crates/front-app/src/dashboard.rs` (`default_widget_configuration`, `chart_defaults_from_objects`, `chart_user_preferences`) | the reference's `buildDefaultBarChartConfiguration` takes the opportunity object's `amount` field as the aggregate and `stage` as the group-by (`useOpportunityDefaultChartConfig.ts`), plus the member's `timezone` and `firstDayOfTheWeek`; the port wrote empty ids and no timezone at all, so a new chart had nothing to plot. The port now derives the same ids from the opportunity metadata and the member preferences |
-| The widget picker has no Views or Front Components group — OPEN | `rust/crates/front-app/src/dashboard.rs` (`WIDGET_PICKER_ITEMS`, `picker_groups`) | the reference's picker has **four** groups in this order: Charts, Views, Other, Front Components (`SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:293-380`). The port has Charts and Other only; the chart items themselves match the reference's `GRAPH_TYPE_OPTIONS` (VERTICAL_BAR, HORIZONTAL_BAR, LINE, PIE, AGGREGATE) with the same labels. The missing **Views** group is the record-table layout options (`RECORD_TABLE_WIDGET_LAYOUT_OPTIONS`: Table / Kanban / List / Calendar with the view types `TABLE_WIDGET`, `KANBAN_WIDGET`, `LIST_WIDGET`, `CALENDAR_WIDGET`), each creating a draft view for the widget; the missing **Front Components** group lists the workspace's front components (the port already serves the `frontComponents` metadata root) |
+| The widget picker has no Views or Front Components group — PARTIAL | `rust/crates/front-app/src/dashboard.rs` (`view_layout_items`, `view_field_inputs`, `picker_entries`, `DashboardWidgetPicker`) | the reference's picker has **four** groups in this order: Charts, Views, Other, Front Components (`SidePanelPageLayoutDashboardWidgetTypeSelect.tsx:293-380`). The port now builds Views from the first supporting object per layout, creates the reference default view fields, and lists unscoped dashboard front components. The add-tab dropdown and the record-table/front-component card renderers remain open |
 | The credential probe's last 6 rows — CLOSED, and the probe now scores **80 / 80** on both bases | `rust/crates/server/src/query/entry/graphql.rs` (the core plane's unknown-root answer, the `currentUser` root and the request-level error shape), `rust/crates/server/src/query/entry/rest.rs` (`parse_body`, `malformed_json_response`) | the four core-`/graphql` rows now answer `Cannot query field "currentUser" on type "Query".` (and `"objects"`, `"getViews"`) with `GRAPHQL_VALIDATION_FAILED` exactly like the reference (the port used to answer `BAD_USER_INPUT` "not implemented by this endpoint" and served `currentUser` on the core plane at all), and a request-level error omits the `data` key like the reference. The two REST rows now parse the body BEFORE the credential check and answer the reference's `{message, error: "Bad Request", statusCode}` shape with the same `Unexpected token 'n', "not-json" is not valid JSON` text. Artifact: `rust/parity/backend/auth-port-probe-2026-12-02-main.json` |
 | Union members are flattened in the port — the port's OWN dashboard query is rejected by the reference | `rust/crates/front-app/src/dashboard.rs:46`, `rust/crates/server/src/metadata/api/selection.rs` | the port sends `position { __typename layoutMode row column index rowSpan columnSpan heightBehavior }`; the reference answers `Cannot query field "layoutMode" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetCanvasPosition", "PageLayoutWidgetGridPosition", or "PageLayoutWidgetVerticalListPosition"?` and the port answers `ok`. A union needs the members tabled with their own field lists, the validator needs the inline-fragment rule, and the client query needs the fragments | `rust/crates/server/src/metadata/api/selection.rs` (`PageLayoutWidgetPosition`, `WidgetConfiguration`) | the reference's `PageLayoutWidgetPosition` is a union of **3** members (`PageLayoutWidgetGridPosition` 5 fields, `PageLayoutWidgetVerticalListPosition` 3, `PageLayoutWidgetCanvasPosition` 1) and `WidgetConfiguration` of **25** members; the port tables each union as ONE type carrying every member's fields, so a member-only field is accepted on the wrong variant. The member lists are captured in `rust/parity/backend/reference-type-fields-2026-12-02.json` (`unions`) |
 | Union members were flattened in the port — the port's OWN dashboard query was rejected by the reference — CLOSED for the selection rule, the response shape is still open | `rust/crates/server/src/metadata/api/selection.rs` (`UNION_REGISTRY`, `validate_union_selection`), `rust/crates/front-app/src/dashboard.rs:47` | the port tabled each union as ONE type carrying every member's fields, so `position { column }` answered `ok` where the reference answers `Cannot query field "column" on type "PageLayoutWidgetPosition". Did you mean to use an inline fragment on "PageLayoutWidgetGridPosition"?`. The port now tables `PageLayoutWidgetPosition` (3 members) and `WidgetConfiguration` (29 members) with each member's own field list, keeps the inline fragment's type condition, answers a plain subfield on a union with the reference's wording and validates an inline fragment against that member, and sends the client query in the reference's inline-fragment form. Both sides were probed with the same 24 documents: 24/24 answers identical (`rust/parity/backend/union-selection-2026-12-02.json`). The member lists were measured from the reference (`__type(name: "…") { possibleTypes { name } }` plus a per-member field list), not from `rust/parity/backend/reference-type-fields-2026-12-02.json`, which carries no `unions` key |
@@ -6710,3 +6710,60 @@ Open rows, with the file that owns them:
   `rust/crates/server/src/metadata/api/selection.rs:3587`.
 - The `Unknown type` suggestion list is drawn from the port's 169 known names, the reference's
   schema has 730: `rust/crates/server/src/metadata/api/selection.rs:3166`.
+
+### Dashboard picker groups and grid compaction (2026-12-02, dashboard-picker lane)
+
+Scope: dashboard task 5 is partial (picker groups and draft-view creation; add-tab dropdown still
+open) and task 8 is closed. The reference workspace has no dashboard row, so no reference UI was
+provisioned; the reference leg is the checked-out 2.61.0 source plus executed
+`react-grid-layout@2.2.4` compactor cases in
+`parity/dashboards/widget-picker-grid-reference-2026-12-02.json`. The port leg is the live bundle
+on `:3011` against the private `nudge_dash_edit` database.
+
+Port changes, all in `rust/crates/front-app/src/dashboard.rs`:
+
+- `:483` `GridItem`, `:587` `compact_layout`, `:708` `drag_widget_layout`, `:729`
+  `resize_widget_layout` port the reference's vertical compactor and collision order. The measured
+  gap/stack/push/drag cases are pinned at `:5877`, `:5894`, `:5911`.
+- `:926` `view_layout_items` offers Table/Kanban/List/Calendar from the first object that supports
+  each layout; `:1017` `view_field_inputs` builds the reference snapshot (label identifier first,
+  non-relations before relations, six visible fields, size 180).
+- `:1062` `pending_view_creations` only creates new or replaced views; `:2102` `run_create_view` and
+  `:2140` `ensure_view_fields` make create retry-safe by reading existing `viewFields` before
+  inserting the missing rows.
+- `:1086` `front_components_in_picker` applies the reference's unscoped DASHBOARD availability rule;
+  `:2366` `PickerEntry`, `:2394` `picker_entries` and `:3222` `DashboardWidgetPicker` render Charts,
+  Views, Other and Front Components. The picker reads the signals reactively, so a late front
+  component response appears without reopening it.
+- `FRONT_COMPONENTS_QUERY` is a named `FindManyFrontComponents` operation. The first live capture
+  caught the anonymous document paired with `operationName: FindManyFrontComponents`; the server
+  answered `Unknown operation named "FindManyFrontComponents"`. The regression test is at `:6012`.
+
+Fixture note: `nudge_dash_edit` had an Admin role but no `permissionFlag` rows, so the first save
+stopped at `CreateView` with `FORBIDDEN`. The lane fixture now has the `VIEWS` flag linked to that
+Admin role and one unscoped dashboard front component. No product permission was weakened.
+
+Measured port leg:
+
+- Picker headings: Charts, Views, Other, Front Components; items include Table, Kanban, List and
+  Calendar plus the seeded Status Card.
+- Picking Table creates a `RECORD_TABLE` widget at column 0/row 0, span 6x6. Save sends `CreateView`,
+  `GetViewFields`, `CreateManyViewFields`, then the single bulk layout mutation. The database holds
+  the widget, its `TABLE_WIDGET` view and 15 canonical view fields; reload renders the same card and
+  geometry.
+- Dragging the first populated-grid widget down three rows invokes the compactor: the two
+  right-column widgets move from rows 12/18 to rows 0/12 while the dragged left-column widget stays
+  at row 0. The before/after geometry is in the populated-grid capture.
+
+Evidence: `parity/dashboards/widget-picker-grid-port-2026-12-02.json`,
+`parity/dashboards/edit-nudge-empty-picker-picker-grid-2026-12-02-final3.json` and
+`edit-nudge-populated-grid-picker-grid-2026-12-02-final3.json`, with the matching PNGs.
+
+Still open, with the owning site:
+
+- Record-table and front-component card bodies are not rendered yet: `dashboard.rs:3736`
+  (`widget_content` only handles rich text, graph and iframe).
+- Replacing/removing a view-backed widget does not yet destroy the old view:
+  `dashboard.rs:1062` only computes creations.
+- Add-tab direct-vs-dropdown behavior and widget/tab settings side panels remain task 5/10 work.
+- The reference UI leg remains source-derived because the read-only workspace has no dashboard.

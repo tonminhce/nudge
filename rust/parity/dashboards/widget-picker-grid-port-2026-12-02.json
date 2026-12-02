@@ -1,0 +1,166 @@
+{
+  "side": "nudge",
+  "capturedAt": "2026-12-02T09:07:45.807Z",
+  "origin": "http://127.0.0.1:3011",
+  "database": "nudge_dash_edit",
+  "fixture": {
+    "viewsPermission": "Admin role has the VIEWS permission flag",
+    "frontComponent": {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "name": "Status Card",
+      "isHeadless": false,
+      "widgetAvailability": [
+        {
+          "pageLayoutType": "DASHBOARD",
+          "objectMetadataId": null
+        }
+      ]
+    }
+  },
+  "picker": {
+    "open": true,
+    "headings": [
+      "Charts",
+      "Views",
+      "Other",
+      "Front Components"
+    ],
+    "items": [
+      "Vertical Bar Chart",
+      "Horizontal Bar Chart",
+      "Line Chart",
+      "Pie Chart",
+      "Aggregate Chart",
+      "Table",
+      "Kanban",
+      "List",
+      "Calendar",
+      "iFrame",
+      "Rich Text",
+      "Status Card"
+    ]
+  },
+  "picked": [
+    {
+      "text": "Companies",
+      "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+    }
+  ],
+  "saved": {
+    "error": null,
+    "cards": [
+      {
+        "text": "Companies",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+      }
+    ]
+  },
+  "reloaded": [
+    {
+      "text": "Companies",
+      "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+    }
+  ],
+  "persisted": {
+    "widgetId": "31cab6a0-8bcb-439d-8e8e-7bfbe6a3914b",
+    "title": "Companies",
+    "type": "RECORD_TABLE",
+    "configuration": {
+      "viewId": "f288ec48-62ef-4435-9b6c-fef2a1bd202f",
+      "isUIEditable": false,
+      "configurationType": "RECORD_TABLE"
+    },
+    "position": {
+      "row": 0,
+      "column": 0,
+      "rowSpan": 6,
+      "columnSpan": 6,
+      "layoutMode": "GRID"
+    },
+    "view": {
+      "id": "f288ec48-62ef-4435-9b6c-fef2a1bd202f",
+      "name": "Companies Table",
+      "type": "TABLE_WIDGET",
+      "fieldCount": 15
+    }
+  },
+  "grid": {
+    "before": [
+      {
+        "id": "d4f9d735-8565-5b2f-8a49-39479d05bcb3",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+      },
+      {
+        "id": "f821fcc5-1caa-5e52-978e-fdc02105d7d7",
+        "style": "--widget-column-start: 5;--widget-column-span: 6;--widget-row-start: 7;--widget-row-span: 6"
+      },
+      {
+        "id": "273b41f1-c448-5887-b2db-1a9f2d73fae3",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 13;--widget-row-span: 6"
+      },
+      {
+        "id": "cf9be2ad-200f-57e4-bb42-aa45e521edc7",
+        "style": "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 13;--widget-row-span: 6"
+      },
+      {
+        "id": "a2f8fda5-f7a3-56f0-8964-422318d4910b",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 19;--widget-row-span: 6"
+      },
+      {
+        "id": "6c5d3f71-9551-5bf8-9191-b44efa863040",
+        "style": "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 19;--widget-row-span: 8"
+      },
+      {
+        "id": "2c5c3314-c780-5f85-b0c5-9f643be01676",
+        "style": "--widget-column-start: 1;--widget-column-span: 3;--widget-row-start: 25;--widget-row-span: 2"
+      },
+      {
+        "id": "5fdc67ce-bd5b-50ef-be1b-bc38ca2f10ce",
+        "style": "--widget-column-start: 4;--widget-column-span: 3;--widget-row-start: 25;--widget-row-span: 2"
+      }
+    ],
+    "after": [
+      {
+        "id": "d4f9d735-8565-5b2f-8a49-39479d05bcb3",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+      },
+      {
+        "id": "f821fcc5-1caa-5e52-978e-fdc02105d7d7",
+        "style": "--widget-column-start: 5;--widget-column-span: 6;--widget-row-start: 7;--widget-row-span: 6"
+      },
+      {
+        "id": "273b41f1-c448-5887-b2db-1a9f2d73fae3",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 13;--widget-row-span: 6"
+      },
+      {
+        "id": "cf9be2ad-200f-57e4-bb42-aa45e521edc7",
+        "style": "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
+      },
+      {
+        "id": "a2f8fda5-f7a3-56f0-8964-422318d4910b",
+        "style": "--widget-column-start: 1;--widget-column-span: 6;--widget-row-start: 19;--widget-row-span: 6"
+      },
+      {
+        "id": "6c5d3f71-9551-5bf8-9191-b44efa863040",
+        "style": "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 13;--widget-row-span: 8"
+      },
+      {
+        "id": "2c5c3314-c780-5f85-b0c5-9f643be01676",
+        "style": "--widget-column-start: 1;--widget-column-span: 3;--widget-row-start: 25;--widget-row-span: 2"
+      },
+      {
+        "id": "5fdc67ce-bd5b-50ef-be1b-bc38ca2f10ce",
+        "style": "--widget-column-start: 4;--widget-column-span: 3;--widget-row-start: 25;--widget-row-span: 2"
+      }
+    ]
+  },
+  "captures": {
+    "emptyPicker": "parity/dashboards/edit-nudge-empty-picker-picker-grid-2026-12-02-final3.json",
+    "populatedGrid": "parity/dashboards/edit-nudge-populated-grid-picker-grid-2026-12-02-final3.json"
+  },
+  "open": [
+    "record-table and front-component card bodies are not rendered",
+    "old views are not destroyed when a view-backed widget is replaced or removed",
+    "add-tab dropdown and widget/tab settings side panels remain open"
+  ]
+}
