@@ -44,6 +44,20 @@ PROBE_OBJECT = {
     "labelSingular": "Probe",
     "labelPlural": "Probes",
 }
+# The five polymorphic-target standard objects that reference `probe` relates to
+# ONE_TO_MANY (probe-fields-reference-2026-12-03.json). The reference exposes the
+# inverse of each as a MANY_TO_ONE `targetProbe` on the standard object; the port
+# has no object-creation side effect that synthesizes it, so the fixture creates
+# it directly through createOneField. The tuple is (object nameSingular, the
+# targetFieldLabel whose compute_metadata_name_from_label yields the reference's
+# inverse field name on probe).
+TARGET_PROBE_RELATIONS = [
+    ("attachment", "attachments"),
+    ("noteTarget", "noteTargets"),
+    ("taskTarget", "taskTargets"),
+    ("timelineActivity", "timelineActivities"),
+    ("agentChatThreadTarget", "agentChatThreadTargets"),
+]
 
 
 def gql(origin, token, path, query):
@@ -122,6 +136,65 @@ def create_probe_object(origin, token, database, workspace_id):
     print("probe object created", node.get("id"), "objectMetadata rows now", after.strip())
     return 0
 
+
+def object_map(origin, token):
+    # The port's ObjectFilter does not accept nameSingular (only id), so resolve
+    # addresses by paging the full objects list and matching client-side.
+    found = gql(
+        origin,
+        token,
+        "/metadata",
+        "{ objects(paging:{first:1000}){ edges{ node{ id nameSingular } } } }",
+    )
+    edges = ((found.get("data") or {}).get("objects") or {}).get("edges") or []
+    return {e["node"]["nameSingular"]: e["node"]["id"] for e in edges}
+
+
+def create_target_probe_relations(origin, token, database, workspace_id):
+    if not token:
+        print("no port token; cannot create targetProbe relations through the metadata API")
+        return 1
+    ids = object_map(origin, token)
+    probe_id = ids.get(PROBE_OBJECT["nameSingular"])
+    if not probe_id:
+        print("probe object not resolvable through /metadata; create the object first")
+        return 1
+    for object_name, inverse_label in TARGET_PROBE_RELATIONS:
+        std_id = ids.get(object_name)
+        if not std_id:
+            print("standard object %s not present in this workspace, skipping" % object_name)
+            continue
+        present = psql(
+            database,
+            'select count(*) from core."fieldMetadata" where "workspaceId"::text = \'%s\' '
+            'and "objectMetadataId"::text = \'%s\' and "name" = \'targetProbe\';'
+            % (workspace_id, std_id),
+        )
+        if present and present.strip() != "0":
+            print("targetProbe on %s already present (%s row)" % (object_name, present.strip()))
+            continue
+        created = gql(
+            origin,
+            token,
+            "/metadata",
+            'mutation { createOneField(input: { field: { type: RELATION, name: "targetProbe", '
+            'label: "Probe", objectMetadataId: "%s", relationCreationPayload: '
+            '{ targetObjectMetadataId: "%s", type: "MANY_TO_ONE", targetFieldLabel: "%s" } } }) '
+            "{ id name } }" % (std_id, probe_id, inverse_label),
+        )
+        node = (created.get("data") or {}).get("createOneField")
+        after = psql(
+            database,
+            'select count(*) from core."fieldMetadata" where "workspaceId"::text = \'%s\' '
+            'and "objectMetadataId"::text = \'%s\' and "name" = \'targetProbe\';'
+            % (workspace_id, std_id),
+        )
+        if not node:
+            print("targetProbe create failed on %s:" % object_name, json.dumps(created)[:200])
+            return 1
+        print("targetProbe created on %s (%s), fieldMetadata rows now %s" % (
+            object_name, node.get("id"), (after or "?").strip()))
+    return 0
 
 
 def psql(database, statement, tuples=False):
@@ -227,6 +300,8 @@ def main():
 
     seed_token = access_token(origin, creds, token, workspace_id)
     if create_probe_object(origin, seed_token, database, workspace_id) != 0:
+        return 1
+    if create_target_probe_relations(origin, seed_token, database, workspace_id) != 0:
         return 1
     if seed_token:
         token = seed_token

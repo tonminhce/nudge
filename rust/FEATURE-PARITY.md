@@ -2004,3 +2004,54 @@ it a row rather than a guess.
    `writeGuard portBefore/portAfter` that the first object-half run read as `null` is the origin-binding
    artifact of item 8, not a probe effect: with a token minted for the probed origin it reads
    `portBefore:1 portAfter:1` on both sides (`api-surface-diff-2026-12-03-enum-leg.json`).
+10. **Probe-fixture replication, field half — the fixture is now symmetric, so the 153 rows that
+   survive are port gaps, not measurement noise.** `seed-parity-fixture.py` adds
+   `create_target_probe_relations`: for each of the five polymorphic-target standard objects it creates
+   one `targetProbe` MANY_TO_ONE into `probe` through the port's own `createOneField` (no DDL — the point
+   is to exercise the port), resolving object ids by paging `/metadata objects()` because the port's
+   `ObjectFilter` rejects `nameSingular`. Reference shapes captured read-only in
+   `rust/parity/backend/probe-fields-reference-2026-12-03.json`. Re-measured with
+   `rust/tools/differ-fidelity-run.sh` (`api-surface-diff-2026-12-03-probe-fields.json`): rows
+   **524 → 517**, core `dtoFields` **14820/15226 (97.3%) → 14952/15226 (98.2%)**, `dataDerived` still 0,
+   and the run stays two-sided. Of the 164 probe `dto-field-missing` rows, **11 closed**
+   (`targetProbe` + `targetProbeId` on each of the five objects, plus `Probe.attachments`); 4 of the 5
+   inverse names landed wrong and now also appear as **4 `dto-field-extra`** rows, which is the whole
+   524 − 11 + 4 = 517.
+
+   Three genuine gaps, and they are the remaining 153:
+   - **the aggregate family is never generated over a relation field — 142 rows.**
+     `group_by_aggregate_output_fields` skips every field whose relation kind is `RelationColumn` or
+     `MorphHead` (`rust/crates/server/src/query/entry/schema.rs:1231-1236`), and the suite pins that
+     exclusion (`!connection.contains("countEmptyCompanyId")`, `rust/crates/server/src/query/entry/schema.rs:1713`).
+     The reference emits the five `countUniqueValues/countEmpty/countNotEmpty/percentageEmpty/percentageNotEmpty`
+     over `targetProbe` and `targetProbeId` on all ten `Connection`/`GroupByConnection` types of the five
+     standard objects (50 rows) and over `probe`'s own fields (92 rows on `ProbeConnection` +
+     `ProbeGroupByConnection`); the emission sites reported by the rows are
+     `rust/crates/server/src/query/entry/schema.rs:377` (71) and `:472` (71). Task #141.
+   - **a relation's inverse field is named from its label, not from the target object's name — 4 missing
+     + 4 extra rows.** `rust/crates/server/src/metadata/api/service.rs:820` computes the inverse name as
+     `compute_metadata_name_from_label(&target_field_label, true)` and writes it at `:866`, with the label
+     itself at `:867`. The reference never names from the label: `probe.noteTargets` carries label
+     `Notes`, `probe.taskTargets` → `Tasks`, `probe.agentChatThreadTargets` → `Chats`,
+     `probe.timelineActivities` → `Timeline Activities` — each name is its target object's `namePlural`,
+     and the forward side is the same rule (`noteTarget.note`/`Note`, `agentChatThreadTarget.thread`/`Thread`).
+     Compounding it, `slugify` lowercases before `camel_case` can see a word boundary
+     (`rust/crates/server/src/metadata/names.rs:535`, applied at `:587`), so the camelCase label the
+     reference would answer with collapses to `notetargets`. Only the single-word `attachments` landed
+     correctly. Task #142.
+   - **`createOneObject` seeds no audit/system fields on a custom object — 7 rows.**
+     `transpile_create_object` builds exactly one field, the `name` TEXT
+     (`rust/crates/server/src/metadata/api/service.rs:522`), so a port-created object exposes `id`,
+     `name` and its relations, while the reference's `probe` also carries `createdAt DateTime!`,
+     `updatedAt DateTime!`, `deletedAt DateTime`, `createdBy Actor!`, `updatedBy Actor!`,
+     `position Position!`, `searchVector TSVector`. That is 7 rows on `Probe` and the denominator behind
+     the 92 `ProbeConnection`/`ProbeGroupByConnection` aggregate rows above, so this row gates them.
+     Task #143.
+   One asymmetry met while building the fixture, worth its own look but not a surface row: `createOneField`
+   pushes a system-side-effect backing index for the relation
+   (`rust/crates/server/src/metadata/api/service.rs:895`), `deleteOneField` does not remove it, and
+   `deleteOneIndex` refuses an index it flags as system-owned — so re-creating the same relation fails
+   `INDEX_ALREADY_EXISTS` (`rust/crates/server/src/metadata/builders/index.rs:187`) until the orphan row is
+   removed with SQL. A warm instance keeps serving the deleted field because `load_flat_maps` reads the
+   workspace's flat maps through `metadata_cache`
+   (`rust/crates/server/src/metadata/api/service.rs:140`), so this half must be measured on a cold instance.
