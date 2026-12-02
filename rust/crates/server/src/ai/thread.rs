@@ -7,6 +7,7 @@ use crate::metadata::api::errors::GraphQlError;
 use crate::metadata::api::service::{format_timestamp, OperationContext};
 
 use super::credits::to_display_credits;
+use super::errors;
 
 pub struct ChatThreadRow {
     pub id: Uuid,
@@ -70,14 +71,9 @@ pub async fn chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
         .ok_or_else(|| GraphQlError::validation("id argument must be a string"))?;
     let thread_id =
         Uuid::parse_str(raw_id).map_err(|_| GraphQlError::validation("id must be a valid UUID"))?;
-    let caller_member = ctx
-        .auth
-        .and_then(|auth| auth.workspace_member_id)
-        .ok_or_else(|| {
-            GraphQlError::validation("chatThread requires an authenticated workspace member")
-        })?;
-
+    let caller_auth = ctx.auth.ok_or_else(errors::thread_not_found)?;
     let schema = nudge_core::ids::workspace_schema_name(&ctx.workspace_id);
+    super::access::assert_thread_readable(ctx.state, caller_auth, thread_id).await?;
 
     let row = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT t.id, t.title, t.\"isAssistantParticipant\", \
@@ -90,21 +86,14 @@ pub async fn chat_thread(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
          t.\"totalOutputCredits\"::text AS total_output_credits, \
          t.\"createdAt\" AS created_at, t.\"updatedAt\" AS updated_at \
          FROM \"{schema}\".\"agentChatThread\" t \
-         WHERE t.id = $1 AND t.\"deletedAt\" IS NULL AND ( \
-           t.\"workspaceMemberId\" = $2 OR EXISTS ( \
-             SELECT 1 FROM \"{schema}\".\"agentChatThreadParticipant\" p \
-             WHERE p.\"threadId\" = t.id AND p.\"workspaceMemberId\" = $2 \
-               AND p.\"deletedAt\" IS NULL \
-           ) \
-         )",
+         WHERE t.id = $1 AND t.\"deletedAt\" IS NULL",
     )))
     .bind(thread_id)
-    .bind(caller_member)
     .fetch_optional(&ctx.state.core_pool)
     .await
     .map_err(row_error)?;
 
-    let row = row.ok_or_else(|| GraphQlError::not_found("Thread not found"))?;
+    let row = row.ok_or_else(errors::thread_not_found)?;
 
     let thread = ChatThreadRow {
         id: row.try_get::<Uuid, _>("id").map_err(row_error)?,

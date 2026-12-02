@@ -392,18 +392,24 @@ a deliberate architectural deviation, not as parity.
   directories (~10,014 production lines) with 37 orchestration utils under `workflow-executor/utils`,
   and `/metadata` puts the enum in the served API through
   `GettingStartedWorkflowPreviewAction.type: WorkflowActionType!`.
-  Main's tree names 2 of the 23 types anywhere under `crates/server/src/workflow` (`FORM`, `EMPTY`) and
-  executes none: `workflow/dispatcher.rs` enqueues a run with `WORKFLOW_RUN_STATUS_ENQUEUED`
-  (`workflow/repository.rs:13`) and nothing advances the steps. The unmerged `feature/workflow-actions`
-  branch (tip `d1667e92`, 5 commits over main, 62 behind, +9,890 lines) carries the enum
-  (`workflow/actions/action_type.rs:6-30`), per-type settings validation in `actions/settings.rs`
-  (2,240 lines), executor error codes in `actions/error.rs`, the run machine in `runner/machine.rs`
+  Main's tree named 2 of the 23 types anywhere under `crates/server/src/workflow` (`FORM`, `EMPTY`) and
+  executed none: `workflow/dispatcher.rs` enqueues a run with `WORKFLOW_RUN_STATUS_ENQUEUED`
+  (`workflow/repository.rs:13`) and nothing advanced the steps. That surface landed as `6464d093` — the
+  enum (`workflow/actions/action_type.rs:6-30`), per-type settings validation in `actions/settings.rs`
+  (2,295 lines), executor error codes in `actions/error.rs`, the run machine in `runner/machine.rs`
   (814) / `runner/state.rs` (972) / `runner/execute.rs` (441, `StepActionRunner` seam at line 25) and
   variable resolution over the upstream context-path grammar (`variable/path.rs` 398,
-  `variable/template.rs` 202). Open rows: land that branch on current main, implement the concrete
-  per-type runners for the 23 factory cases, and pin each type's output contract from the runnable
-  source and its unit tests (the reference database is read-only, so a step is never executed there),
-  then close each row on port-executed runs.
+  `variable/template.rs` 202) — and `feature/workflow-actions` `7d111feb` supplies the two implementations
+  that seam needed: `LiveStepRunner` (`actions/live.rs:614`) and `ProgressWriter` (`executor.rs:107`),
+  driven from `dispatcher.rs:684`. Dispatched by the live runner: CREATE_RECORD, UPDATE_RECORD,
+  UPSERT_RECORD, DELETE_RECORD, FIND_RECORDS, HTTP_REQUEST, SEND_EMAIL, DRAFT_EMAIL, FILTER, IF_ELSE,
+  ITERATOR, DELAY, FORM, EMPTY (14). Still on the unsupported arm (`actions/live.rs:639`,
+  `actions/exec.rs:1162`): CODE, LOGIC_FUNCTION, MCP_TOOL, SEND_CHAT_MESSAGE, CREATE_CALENDAR_EVENT,
+  PICK_RECORD, AI_AGENT, CLASSIFY, WAIT_FOR_EVENT (9). Open rows: implement those 9 against the reference
+  runnables in the table above, add tests for `exec.rs`/`live.rs`/`executor.rs` (none today), resolve the
+  MANUAL, CRON and WEBHOOK trigger kinds that `repository.rs:114` skips, and pin each type's output
+  contract from the runnable source and its unit tests (the reference database is read-only, so a step is
+  never executed there) before closing any row on port-executed runs.
 - Census re-run on the branch (2026-12-03, same instrument, executed inside
   `.worktrees/workflow-executor`, artifact
   `.worktrees/workflow-executor/rust/parity/workflow/workflow-executor-census-2026-12-02.json`):
@@ -1062,14 +1068,26 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
 14 commits over main awaiting reconciliation with `feature/morph-publication` on
 `query/entry/graphql.rs`.
 
-- `.worktrees/workflow-actions` — active writer (its `workflow/actions/exec.rs` had been written 19
-  seconds before this note was taken). Uncommitted: `workflow/actions/exec.rs` (1,157 lines),
-  `workflow/actions/live.rs` (565), `workflow/executor.rs` (365) untracked, plus modified
-  `workflow/actions/{email_document,mod}.rs`, `workflow/dispatcher.rs`, `workflow/queue.rs`,
-  `workflow/mod.rs`, `workflow/runner/machine.rs`, `workflow/variable/resolve.rs`. Nobody else may
-  edit those paths. Tracked as an open task: commit that slice on `feature/workflow-actions`, then
-  merge it together with `feature/workflow-executor` and re-run
-  `rust/tools/workflow-executor-census.py` on the merged build.
+- `.worktrees/workflow-actions` — the executor slice that was sitting uncommitted here is now
+  `7d111feb` on `feature/workflow-actions` (pushed), `main` `f06c4ab4` merged into the branch as
+  `c42b6fea`. Committed sizes after `cargo fmt --all`: `workflow/actions/exec.rs` 1,554 lines,
+  `workflow/actions/live.rs` 646 (`impl StepActionRunner for LiveStepRunner` at `live.rs:614`),
+  `workflow/executor.rs` 369 (`impl WorkflowRunWriter for ProgressWriter` at `executor.rs:107`,
+  `execute_claimed_run` at `:172`, `run_workflow_job_consumer` at `:289`, `drain_workflow_run_queue`
+  at `:306`), plus `queue.rs:392`/`:403` (`retry_after`, `retry_after_with_connection`), the consumer
+  spawn at `dispatcher.rs:684` and `pub mod executor;` in `workflow/mod.rs`. Merge conflict was one
+  hunk: `actions/email_document.rs:1` (main's line-1 `#![allow(dead_code)]` and this branch's
+  `serde_json::json` import, both kept). `cargo fmt --all --check` = 0 and
+  `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` = 0 after four fixes: an unused
+  `NestedRelationSelection` import at `actions/live.rs:14`, the never-constructed `ActionExecution::Executed`
+  seam with its `large_enum_variant` gap (`unsupported_action` now returns `&'static str` at
+  `actions/exec.rs:1162`), and main's `clippy::obfuscated_if_else` at
+  `routes/discovery/client_config.rs:178` (`.then(..).unwrap_or(Value::Null)` became `if .. else Value::Null`).
+  Open rows here: `exec.rs`/`live.rs`/`executor.rs` contain no `#[test]`/`#[tokio::test]` of their own,
+  9 of the 23 action types fall through to `LiveStepRunner`'s unsupported arm, and `repository.rs:114`
+  skips every trigger type that is not `DATABASE_EVENT`, so MANUAL, CRON and WEBHOOK cannot start a run
+  (`routes/provider_webhooks.rs:121` answers 404 for the webhook route). Re-running
+  `rust/tools/workflow-executor-census.py` on this build is still owed.
 - `feature/workflow-executor` merged into main as `6464d093` at 18:22Z: 20 files, +9,890 lines,
   purely additive (no deletions anywhere in the diff), and the six `//` hits in its added lines are
   all inside string literals (`https://example.com/...` in test fixtures), so the branch adds no
@@ -1097,7 +1115,22 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   that idiom plus honest style repairs, not a synthetic caller. Handed back to the authoring lane
   (session b5a9c3a7-a180-576e-a656-7cadba921d4e) on `feature/workflow-executor`, with
   `dispatcher.rs`/`queue.rs`/`executor.rs`/`actions/exec.rs`/`actions/live.rs` excluded because the
-  workflow-actions lane holds uncommitted work there. Main stays unpushed until that leg is 0.
+  workflow-actions lane holds uncommitted work there. Measured on that merged tree: the dead-code class is
+  **339 sites over 13 files**, not 45 — every item is reported twice, once for the bin and once for the
+  test target — and the style class is the 16 sites listed above. Resolved in `b0c506d4`, merged into
+  `f06c4ab4`: the 13 files `actions/{action_type,email_document,error,settings}.rs`, `repository.rs`,
+  `runner/{execute,machine,state,status}.rs`, `variable/{path,resolve,template,value}.rs` carry the
+  module-level attribute (site counts 9, 37, 6, 118, 5, 20, 19, 48, 27, 18, 7, 13, 12), and the style
+  sites are repaired — the eight/nine positional arguments at `actions/settings.rs:1047,1099` became
+  `ShapeRules`/`ArrayBounds` parameters, with the two strict shapes moved onto `check_object_shape`
+  (`actions/settings.rs:1334`, `:1591`) so the unknown-key rules still run. Items that still had no caller
+  after that leg: `validate_steps_params` (`actions/settings.rs:305`) and the rest of the shape table,
+  `RunMachine::new` (`runner/machine.rs:300`), `run_command`/`execute_runnable`
+  (`runner/execute.rs:93`, `:279`), `WorkflowStepExecutorError` (`actions/error.rs:53`),
+  `is_valid_email_document` (`actions/email_document.rs:334`), the run-row helpers (`repository.rs:455`,
+  `:500`, `:537`) and the public `variable/` surface. `7d111feb` supplies production callers for the run
+  seam only (`LiveStepRunner`, `ProgressWriter`); the shape table, the error type and the email-document
+  validator are still unreached.
 - The census re-ran on the merged build (same artifact path, rewritten): `action types 23, reference
   factory cases 23`, `trigger kinds: DATABASE_EVENT, MANUAL, CRON, WEBHOOK`, and
   `port step types with a dispatch site: 23/23` with `missing:` empty — against 2/23 before the
@@ -1168,17 +1201,18 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   `auth/routes.rs` +117 and `rust/UI_PARITY.md` +106. Batch B's merge (854d3fb) resolved the
   conflict the other way, so before any argument row is read from this batch, compare 3030ae47's
   `validate_arguments` hunks with main's `arg_default_text` path.
-- `.worktrees/discovery-routes` — active writer, untracked by the previous map: branch
-  `feature/discovery-routes` (2553c077, one commit ahead of main) carries the discovery-route
-  capture set under `rust/parity/backend/discovery-routes-2026-12-03/` (16 files, +2,036:
-  `client-config.json`, `app-billing-credits.json`, `app-billing-charge-port-methods.json`,
-  `auth-apps-client-metadata.json`, `mcp-get.json`, `open-api-{core,metadata}.json`,
-  `rest-open-api-{core,metadata}.json`, the four `/.well-known/*` bodies, `summary.txt`) plus
-  `rust/tools/discovery-routes-capture.py`. Uncommitted as of 18:07Z: a new
-  `rust/crates/server/src/routes/discovery/` module (`mod.rs` 4,999 bytes written 18:06Z,
-  `client_config.rs` 11,419 bytes written 18:07Z) and a re-measured
-  `rust/parity/backend/rest-route-surface-2026-12-02.json` (+4/-17). That new module collides with
-  the rest-metadata lane's `routes/mod.rs` ownership — whichever lands second must reconcile.
+- `feature/discovery-routes` is MERGED into main as `474cffad`, so the ownership collision this bullet
+  used to describe is resolved: main now carries `rust/crates/server/src/routes/discovery/`
+  (1,385 lines across `mod.rs` 280, `client_config.rs` 381, `open_api.rs` 294, `well_known.rs` 236,
+  `mcp.rs` 114, `billing.rs` 80, ten tests) mounted at `routes/mod.rs:59`, alongside the provider
+  mounts at `:35` `connection_provider`, `:36` `oauth_server`, `:37` `provider_webhooks`. `routes/mod.rs`
+  needed a union resolution at the module declarations to keep both `discovery` and `connection_provider`.
+  The capture set is in `rust/parity/backend/discovery-routes-2026-12-03/` (16 files, +2,036) plus the
+  two one-shot captures `discovery-routes-{port,reference}-2026-12-02.json`, produced by
+  `rust/tools/discovery-routes-capture.py` and `discovery-routes-capture-side.py`. What remains open
+  for this cluster is measurement, not code: the differ has not been run against a build containing
+  these routes, so the `/.well-known` (5 rows), `/open-api` (2), `/client-config` (1) and
+  `/application-registration-claim` (1) clusters in the table below have no post-merge number yet.
 - `.worktrees/fe-route-census` (session 431f836a-d29b-59f6-afc1-c3af2b39d8fa, branched from
   9da1d6a1) owns `rust/tools/fe-route-census.py` and `rust/parity/frontend/`; the reference leg reads
   `packages/twenty-shared/src/types/AppPath.ts` (the enum is in `twenty-shared`, not `twenty-front`).
@@ -1484,7 +1518,7 @@ Open rows, measured rather than assumed:
   queue behaving correctly, but a fixture that enqueues `EmailSenderJob`,
   `webhook-record-event-batch` or `webhook-metadata-event-batch` into a database a live server shares
   will have that work taken by the server. Upstream 2.61.0 runs these consumers in the worker app;
-  splitting the binary is a separate tracked design row, not this leg.
+  that split is measured in the next section (the worker-topology lane), which closes this row.
 - `enqueue_transactional_email_with_from` (`email/service.rs:115-141`) returns `false` when both the
   redis queue and the durable enqueue fail. There is no longer a synchronous send fallback, so a
   verification or invitation email in that state is dropped with an error log rather than attempted
@@ -1504,6 +1538,57 @@ Open rows, measured rather than assumed:
   `core queue job` in `public._sqlx_migrations`, so it cannot migrate forward against main's
   `20260101000400_core_database_event`. This leg worked in a fresh `nudge_lane_job_queue_v2`; the old
   database was left in place, not repaired.
+
+### Measured checkpoints (2026-12-03, worker/process-topology split — the worker-split lane)
+
+Artifact trio `parity/backend/worker-topology-{reference,port-inventory,measured-proof}-2026-12-03.json`.
+The reference leg is read-only: `docker top twenty-ref` returns exactly one `node dist/main` process, so the
+consumer declaration comes from the pinned upstream tree rather than a live worker (`queue-worker.module.ts:15`
+is the ONLY `registerExplorer()` call in the whole `src/` tree — a two-file grep; the API `AppModule` and the
+command process register producers only). The upstream `MessageQueue` enum declares 29 queue names and 94
+`@Processor` classes across 24 of them, all of which resolve inside that one queue-worker process.
+
+Before this lane, `rust/crates/` declared a single binary and every replica both produced and consumed, so a
+fixture that enqueued onto a database a live server shared had that work taken by the server (the open row the
+previous section deferred). The crate is now `lib + two bins`: `nudge-server` keeps the HTTP listener and the
+producer singletons, `nudge-worker` (`crates/server/src/worker.rs:1`) boots the same `AppState`, runs the
+consumer loops, and never binds a port (`lib.rs:31` `run_api` → `consumers::register_producers`; `lib.rs:66`
+`run_worker` → `consumers::start`). The split is one boolean `consume` flag threaded through three installs
+(`consumers.rs:16` vs `:32`), not copied loop code — the loops stay single-owner in `consumers.rs`.
+
+| consumer | transport | reference process | port before | port after |
+| --- | --- | --- | --- | --- |
+| durable queue poll loop | postgres `core."queueJob"` SKIP LOCKED | queue-worker | nudge-server `main.rs:68` | nudge-worker `consumers.rs:57` |
+| durable email handler | `email-queue` / `EmailSenderJob` | queue-worker | nudge-server | nudge-worker `consumers.rs:39` |
+| durable webhook batch handlers | `webhook-queue` ×2 job names | queue-worker | nudge-server | nudge-worker `consumers.rs:53` |
+| redis email delivery loop | redis `nudge:email:delivery:v1:*` | queue-worker | nudge-server | nudge-worker `consumers.rs:35` |
+| redis webhook delivery loops | redis `nudge:webhook:delivery:v1:*` ×4 | queue-worker | nudge-server | nudge-worker `consumers.rs:43` |
+| workflow stale-run reconciler | workflow runs table | queue-worker | nudge-server | nudge-worker `consumers.rs:65` |
+| session + file cleanup, deferred workspace migrations, index backfill | periodic / one-shot | queue-worker+command | nudge-server | nudge-worker `consumers.rs:69-80` |
+| enqueue sites (record mutation, verification email, metadata change) | produce, never deliver | api-server | nudge-server | nudge-server (producers only) `consumers.rs:16-30` |
+
+**The split is measured, not asserted.** With only `nudge-server` live (`register_producers`, `consume=false`
+on every install) the `POST /auth/email-password-reset-link` mutation logged `password reset email queued`
+and left the entry in redis (`jobs_hlen=1`, `due_zcard=1`) with **zero** `LoggerDriver` delivery lines — the
+API log never carries the consumer registration lines. Starting `nudge-worker` on the same DB flipped that
+same entry to delivered: the worker log carries all six registration lines plus
+`nudge worker consuming queues=["email-queue","webhook-queue"]`, then `LoggerDriver: Sent email to:
+probe@local.test`, the entry drains, and a `...:completed:<digest>` receipt is written within 2 s. Build
+`CARGO_TARGET_DIR=/tmp/nudge-target-worker-split cargo build -j 2 --bins` exits 0 for both binaries.
+
+Residuals, as open tasks:
+
+- The durable Postgres webhook leg was not re-captured end to end (record mutation → `core."queueJob"`
+  `webhook-record-event-batch` → worker claim → HTTP sink). The same produce/consume boundary is proven by
+  the async-email leg and the worker registers the durable webhook handlers (`queues` includes
+  `webhook-queue`), but a sink-backed durable-webhook capture is still owed.
+- Cron/timer, chat and ai-search remain folded into `nudge-worker`. Upstream 2.61.0 separates them
+  (`command:prod`, chat gateway, ai-search), and this reference container disables cron scheduling outright
+  (`DISABLE_CRON_JOBS_REGISTRATION=true`), so their process boundaries are unmeasured here; the port's
+  scheduler is in-process (`queue/registry.rs:52`, `Queue::Cron`) and has no separate binary.
+- The `graphql.rs:8311` test now passes `consume=true` to `install_webhook_dispatcher` so its live-delivery
+  assertion is unchanged; the API-default (`consume=false`) branch of that install has no direct unit test,
+  only the two-sided log capture above.
 
 ### Measured checkpoints (2026-12-03, the enum leg live — and the differ pointed at the wrong port until now)
 
@@ -1551,12 +1636,119 @@ Open tasks this measurement created:
   `enumValues(includeDeprecated: true)` (`:108`) but keeps only the names, so a deprecated-only value reads
   as a plain omission, and nothing in the port declares enum-value deprecation at all. Task #140 covers
   both the instrument gap (collect `isDeprecated`/`deprecationReason`) and the contract gap.
-- **re-measure after the two unmerged blocks land** — `feature/provider-routes` (22 REST route rows,
-  1 commit) and `feature/ai-runtime` (+1571 lines in `ai/access.rs`, `ai/errors.rs`, `ai/mod.rs`,
-  `ai/thread.rs`, 1 commit) are still outside main, so the current artifact does not describe them.
+- **the two blocks that were outside main are now inside, and the gate that covers them is green** —
+  `9235de85` merged `feature/provider-routes` (the 22 provider/webhook/oauth-server routes) and
+  `3f86a5e4` merged `feature/ai-runtime` (the AI error contract plus the measured thread-grant model).
+  The canonical gate on that tree ran from the repo root
+  (`cargo fmt --all --check` → `FMT_RC=0`, `cargo clippy -j 2 --workspace --all-targets -- -D warnings`
+  → `CLIPPY_RC=0`, `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0`, 19:15:07Z→19:18:57Z):
+  2517 passed / 0 failed / 1 ignored across the 8 result lines — `nudge_server` 1817, `nudge_front_app`
+  381, `front_ui` 171, `front_core` 143, `nudge_core` 5, two binaries with no tests, and the env-gated
+  `live_reference` integration test ignored. That first leg had to be re-launched because invoking the
+  script from `<repo>/rust` instead of the repo root produced `HARNESS_RC=127` (the path is
+  repo-root-relative), not a red suite.
+- **re-measure the surface on the merged build is still owed** — the artifact above
+  (`api-surface-diff-2026-12-03-enum-leg.json`) was measured before those two merges, so it cannot
+  describe them: the 22 `route-missing` rows the provider routes now mount, and the AI error rows, have
+  no post-merge number yet. `rust/tools/differ-fidelity-run.sh` on the merged tip is the next measurement.
 - **the differ must be driven by its own script, not a hand-passed `PORT_ORIGIN`** — a run that points at
   whatever port happens to be listening produces a plausible artifact with the wrong denominators, which
   is exactly what the fidelity snapshot did.
+
+- **the 164 `dto-field-missing` rows are all probe-shaped, and they split into a missing fixture half and a
+  thin custom-object DTO** — 104 rows name the `Probe` object itself (`Probe.createdAt`, `Probe.createdBy`,
+  `Probe.deletedAt`, `Probe.attachments`, `Probe.noteTargets`, `Probe.agentChatThreadTargets` plus the
+  `Probe`/`ProbeConnection`/`ProbeGroupByConnection` shapes) and 60 name real standard objects the reference
+  workspace extends with a custom relation to it (`AgentChatThreadTarget.targetProbe` and
+  `.targetProbeId`, and the count/percentage family on `AgentChatThreadTarget`, `Attachment`, `NoteTarget`,
+  `TaskTarget`, `TimelineActivity` connections and their `GroupBy` connections). The port's parity database
+  has the object table (`workspace_2190d9uoeg8tjf8kgv258ik1y._probe`) but not the reference's custom fields
+  pointing at it, so `rust/tools/seed-parity-fixture.py` still owes that half (task #132). Anchors:
+  `query/entry/schema.rs:254` relation object, `:318` foreign-key scalar, `:377`/`:472` aggregate family —
+  the same rules the connection-aggregates lane installed, reached through a custom field.
+- **the REST leg's two route clusters are one anchor each** — 80 `route-missing` rows all report
+  `crates/server/src/routes/mod.rs:24` (the SPA catch-all is the only thing answering those 80 upstream
+  paths) and 38 `route-extra` rows are port-only registrations concentrated in `auth/routes.rs:21-31`,
+  `auth/account_tokens.rs:63` and `auth/workspace_lifecycle.rs:1577-1578`. The first cluster belongs to the
+  stub-page work (task #129) and `/app/billing` (task #109); the second needs a per-path decision on
+  whether the port keeps an endpoint the reference does not expose.
+
+### Measured checkpoints (2026-12-03, the batch-B canonical gate and the two discovery code-bug fixes)
+
+- **batch B is gate-green** — the tree `474cffad` + `af698550` + the ledger commit ran all three legs
+  (`/tmp/gate5b.log`: `FMT_RC=0`, `CLIPPY_RC=0`; `/tmp/gate5-harness.log`: `HARNESS_RC=0`,
+  19:21:28Z→19:24:50Z): **2528 passed / 0 failed / 1 ignored** across the 8 result lines
+  (`nudge_server` 1828, `nudge_front_app` 381, `front_ui` 171, `front_core` 143, `nudge_core` 5,
+  381/143/171 as before, two test-less binaries, and the env-gated `live_reference` integration test
+  ignored). The batch-A lesson held: the fmt/clippy legs run from `<repo>/rust` (the Cargo root) while
+  `bash rust/tools/test-workspace.sh` runs from the repo root — from the wrong cwd each returns
+  `FMT_RC=1` / `CLIPPY_RC=101` / `HARNESS_RC=127` in seconds, which is a path mistake and not a red suite.
+- **D1 and D2 — the two rows the discovery verdict classified as port code bugs — are changed in the
+  worktree**: `routes/discovery/well_known.rs` now builds `resource` from the two path constants
+  (`OAUTH_PROTECTED_RESOURCE_PATHS_ROOT: ""`, `OAUTH_PROTECTED_RESOURCE_PATHS_MCP: "/mcp"`) so the root
+  document answers the bare origin like `oauth-protected-resource-paths.constant.ts`, and the test
+  `protected_resource_root_and_mcp_variant_differ_only_by_resource` asserts `root["resource"] == HOST`,
+  the measured reference value (the previous test asserted the suffixed form, so it was corrected to
+  match the capture rather than loosened). `routes/discovery/client_config.rs` now yields
+  `Value::Null` for `onboarding` when billing is disabled and passes it as `Some(…)`, so the key is
+  always written the way `client-config.service.ts:255` writes it.
+- **no parity claim attaches to those two edits yet** — the green gate above describes `af698550`,
+  which predates them. Task #142 stays open until the targeted `cargo test -p nudge-server --bins
+  routes::discovery` is green on the edited tree and a fresh port-leg capture
+  (`rust/tools/discovery-routes-capture-side.py`, replayed host header) re-diffs to 17 of 18 blocks
+  identical; D3 (`cli_client_id`) stays open under task #143 because it needs the built-in CLI
+  registration row, not a constant.
+- **`nudge-server` has no lib target** — `cargo test -p nudge-server --lib …` exits 101 with
+  "no library targets found"; the module tests live in the binary, so the selector is `--bins`.
+
+### Measured checkpoints (2026-12-03, the differ could not see `any(...)` routes, so 11 discovery rows were false)
+
+- **the instrument bug, proven on `origin/main` `f06c4ab4` itself** — `collect_port_routes()` in
+  `rust/tools/api-surface-diff.py` decided a route existed only if its call region matched
+  `_PORT_VERB_RE` (`get|post|put|patch|delete|head|options|trace` followed by `(`). Axum's
+  `any(handler)` names no verb, so every such registration was skipped by `if not methods: continue`.
+  The whole discovery module is registered that way (`rust/crates/server/src/routes/discovery/mod.rs:37-55`).
+  Running the committed collector and the fixed one over the same tree: **75 port paths before, 86 after,
+  11 added, 0 lost, 0 method sets changed**. The added set is exactly
+  `/client-config`, `/open-api/core`, `/open-api/metadata`, `/app/billing/credits`, `/app/billing/charge`,
+  `/mcp`, `/.well-known/api-catalog`, `/.well-known/mcp/server-card.json`,
+  `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`,
+  `/.well-known/oauth-protected-resource/mcp` — the same 11 paths the REST leg reported as
+  `route-missing` with the wording "no .route() registers this path".
+- **fix shape**: the route regex now captures the routing combinator after the path literal
+  (`any`, `get`, `post`, `routing::get`, …), `any` expands to the eight Axum methods, and a path
+  containing `*` is skipped so the SPA catch-all `.route("/{*path}", any(…))`
+  (`query/entry/rest.rs:78`) does not appear as a port-only route — the reference collector already
+  skips wildcards, so both sides are now normalized the same way.
+- **new honesty field**: `rest.summary.unparsedRouteCalls` lists any file whose `.route(` sites exceed
+  the parsed calls, so an unparseable registration shape becomes a visible measurement gap instead of a
+  silent false row. On today's tree it holds one entry:
+  `rust/crates/server/src/routes/provider_webhooks.rs` 18 sites / 17 parsed — the site is
+  `.route(path, post(ses_inbound))` inside the test module at :295, a variable path, correctly unparseable.
+- **the `api-surface-diff-2026-12-03-postbatch` artifact is not a post-merge number** — it lives on
+  `feature/meta-args-recheck` (tip `26fa02d9`, parent `9b1c3e26`), and `origin/main` is **not** an
+  ancestor of that branch (`git merge-base --is-ancestor` says no): the branch was merged *into* main,
+  so its tip predates batch B, the discovery module and the REST metadata aliases. Its 308 rows /
+  234 apiDivergences / 118 REST rows (80 `route-missing` + 38 `route-extra`) therefore measure a tree
+  without those merges. Its GraphQL legs are still valid for that tree: `/metadata` ops 477/477,
+  args 569/569, DTO types 356/356, DTO fields 3777/3777; `core` args 1262/1262, DTO types 520/520,
+  ops 520/534, DTO fields 14779/14949 (170 mismatched).
+- **open task**: re-measure the whole surface on `f06c4ab4` with `rust/tools/differ-fidelity-run.sh`
+  (it builds its own instance on `NUDGE_PORT` with `NUDGE_FRONTEND_DIST`, never hand-pass `PORT_ORIGIN`)
+  and re-classify the REST legs with the fixed collector. Expected: the discovery cluster leaves
+  `route-missing`; the `/oauth/*`, `/webhooks/*`, `/auth/apps/*`, `/auth/google-apis*`,
+  `/auth/microsoft-apis*` rows leave with the batch-B merges; `/rest/metadata/*` stays until the
+  rest-metadata-crud lane (`feature/rest-metadata-crud`, ahead 2) lands; the 38 `route-extra` `/auth/*`
+  rows are port-only REST surface and need a two-sided decision (keep as additive surface with the
+  reference's GraphQL mutation equivalent recorded, or delete and re-point the port's own client) —
+  task #109 stays open.
+- **decision recorded for task #120**: `feature/auth-error-reconciled` (`3030ae47`, ahead 1, clean) is
+  **held, not merged**. Its reconciliation adds +359 lines to
+  `rust/crates/server/src/metadata/api/selection.rs` in the ARG_SPECS region that the arg-order lane
+  (tasks #133/#139, branch `feature/arg-order`) is rewriting at the same time; merging now guarantees a
+  conflict in the one file with a single allowed owner. Reconcile it after that lane's reorder lands —
+  the argument legs already measure 569/569 and 1262/1262 on the current registry, so the held branch
+  carries validation wording, not argument coverage.
 
 ## A. Data model and metadata engine
 
@@ -1654,7 +1846,7 @@ the live reference in the browser.
 | Feature | Status | Wave | Notes |
 |---|---|---|---|
 | Job queue | **part** | 7 | 29 queues upstream; a Rust native queue replaces BullMQ (ADR-007). In flight on `feature/job-queue` (worktree `.worktrees/job-queue`, uncommitted as of 2026-12-02): `crates/server/src/queue/` (`mod.rs`, `job.rs`, `store.rs`, `worker.rs`, `registry.rs`, `backoff.rs`, `error.rs`, `tests.rs`), migration `rust/crates/server/migrations/core/20260101000400_core_queue_job.sql` and `mod queue;` at `crates/server/src/main.rs:10`. Nothing merged and no gate run on it yet, so no parity statement; the lane still owes the per-queue registry against upstream's 29 queues and the `queue.job-changed` emitter call site. |
-| Workflow engine: 23 action types, 4 trigger kinds | **part** | 7 | 35k LOC upstream. In flight on `feature/workflow-actions` (tips `4e63751f` action types + step statuses + executor error codes, `ee23e940` variable resolution with the upstream context path grammar), with `crates/server/src/workflow/actions/email_document.rs` still untracked and not declared by the actions module. Not merged, not gated, no capture — measured 2026-12-03 by `rust/tools/workflow-executor-census.py`: the reference name is `WorkflowActionType` (23 members, live `/metadata` order) with 4 trigger kinds, main executes 0 of the 23. See the workflow executor census bullet above for the anchors. |
+| Workflow engine: 23 action types, 4 trigger kinds | **part** | 7 | 35k LOC upstream. The run surface is on main: `6464d093` landed the enum, the 2,295-line settings-shape table, the run machine and the variable grammar under `crates/server/src/workflow/`, and `feature/workflow-actions` `7d111feb` (pushed, `main` `f06c4ab4` merged as `c42b6fea`) adds `LiveStepRunner`, `ProgressWriter` and the queue consumer, so a claimed run job advances steps. Measured 2026-12-03 on that branch: 14 of the reference's 23 `WorkflowActionType` members reach a runner (`crates/server/src/workflow/actions/live.rs:624-638`), 9 fall to the unsupported arm — CODE, LOGIC_FUNCTION, MCP_TOOL, SEND_CHAT_MESSAGE, CREATE_CALENDAR_EVENT, PICK_RECORD, AI_AGENT, CLASSIFY, WAIT_FOR_EVENT (`crates/server/src/workflow/actions/exec.rs:1162`). Of the 4 trigger kinds only DATABASE_EVENT can open a run (`workflow/repository.rs:114`); MANUAL and CRON parse (`workflow/trigger.rs:127-130`) with nothing raising them, and the webhook route answers 404 (`routes/provider_webhooks.rs:121-128`). `exec.rs`, `live.rs` and `executor.rs` contain no tests. Legs measured on that tree: `cargo fmt --all --check` 0, `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` 0, `cargo test -j 2 -p nudge-server --bins -- workflow` 200 passed / 0 failed / 0 ignored (1,628 filtered out), `-- discovery` 15 passed / 0 failed; the canonical harness leg is owed by the batch owner. No parity claim: the reference database is read-only and no two-sided step-result capture exists — `rust/parity/workflow/` holds the reference schema and census legs only. See the workflow executor census bullet above for the anchors. |
 | Variable resolution (Handlebars compatible) | todo | 7 | must be ported literally |
 | Event system and the transactional outbox | **part** | 7 | Measured against 2.61.0: the engine registers 17 `@OnEvent` handlers in 5 files. Per-handler verdict, corrected by the `event-outbox` lane on 2026-12-02 — **3** `metadata.<name>.<type>` handlers (`metadata-events-to-db.listener.ts:26,33,40`): decision logic ported in `crates/server/src/events/` (`gate.rs` broadcast resolution: permission-flag gate, recipient lists, gated property picking, morph-relation head collapse; `acl.rs` role→flag grants) and **reached from production** at `metadata/api/events.rs:204` (`publish_metadata` + `spawn_metadata_event_delivery`), so the earlier "no callers" reading was wrong; an SSE endpoint also exists (`metadata/api.rs::event_subscription_response`). **7** in `access-group-sync.listener.ts` — that file is `/* @license Enterprise */` at line 1 and the two services it imports are also [ENT], so they are deliberately out of the Apache-shaped port surface. **1** `queue.job-changed` (`queue-job-event.listener.ts:25`): still genuinely dead — `publish_queue_job` has no call site because the queue that carries `QUEUE_JOB_CHANGED_EVENT` is unported (row above). **3** workspace lifecycle (`webhook-subscription-workspace-activation.listener.ts:27,34,41`): the port never raises `workspace.suspended`, `workspace.softDeleted` or `workspace.reactivated`. **3** `metadata.role.*` (`agent-chat-channel-role-access.listener.ts:32,37,42`): blocked by a shape gap — upstream carries `properties.diff` on `updated` (`metadata-event.type.ts`) while the port builds only `{before, after}` (`events/gate.rs:44`), so the predicate `'canAccessAllAgentChatChannels' in properties.diff` has nothing to read; adding `diff` and `updatedFields` to the metadata event is the prerequisite. The transactional outbox is now on the main line (`b20e184c`, merged in this batch): `crates/server/src/events/outbox.rs` (732 lines) plus migration `rust/crates/server/migrations/core/20260101000400_core_database_event.sql`, the `query/entry/record_events.rs` emitter boundary and the `query/runner/mutation.rs` wiring, so a record mutation writes its event row in the same transaction as the row change. Lane-measured, 2026-12-02: `cargo fmt --all --check` clean, `cargo check -j 2 -p nudge-server --bins` clean, `cargo test -p nudge-server --bins -- events::` 68 passed / 0 failed on the lane database `nudge_lane_outbox` with Redis DB 7. No capture was taken, so nothing here is a parity claim. Open, in order: (a) the create path — `create_many_with_event_snapshots` reads its after-image *after* commit, so a bulk create is not covered by the transaction; (b) the `metadata.<name>.<type>` raise from `workspace_migrations/runner.rs`; (c) a DB round-trip test mutation → outbox row → SSE frame, which is what proves the new migration actually applies; (d) `publish_queue_job` and the per-node Redis event bus; (e) the field-metadata and navigation-menu-item enrichment and the `updatedCollectionHash` workspace-cache read; (f) workflow database-event trigger matching (`computeTriggerEventNamesMatchingEvent`, `filterEventsMatchingDatabaseEventTrigger`, `database-event-trigger-condition.service`). |
 | Email sending over SMTP, with the upstream templates | **part** | 6 | `crates/server/src/email/` (config, sender, smtp, templates, service) is on the main line. 14 of the 17 `twenty-emails` templates are ported as fixture skeletons (`BillingSubscriptionRenewing`, `BillingTrialConverting`, `BillingTrialEnding` remain) and cover 21 canonical variant/argument pairs. Byte parity is measured, not assumed: `tools/email-template-parity.cjs` renders every variant through the reference container's own built `twenty-emails` package (`docker cp tools/email-template-parity.cjs twenty-ref:/tmp/ && docker exec twenty-ref TZ=UTC node /tmp/email-template-parity.cjs`) and prints `key/html-sha256/text-sha256`; all 42 of those hashes are the `golden_hashes()` table in `templates.rs`, and `canonical_renders_match_upstream_sha256` checks every row (it used to assert inside the loop and stop at row 1, so 20 variants were unvalidated). Two real divergences came out of that measurement and are fixed: the verification plain-text body carried the HTML-escaped link (`&amp;` in `toPlainText` output), and the retry backoff grew with jitter instead of shrinking — `backoff_delay_millis` now mirrors BullMQ's compiled formula (`/app/node_modules/bullmq/dist/cjs/classes/backoffs.js`), so a delay lands in `[base/2, base]`. Two deviations are deliberate and measured: 11 of the 17 templates are sent through `renderEmail(..., { pretty: true })` upstream, and Nudge sends the un-beautified markup instead (the reference image's own pre-beautify bytes — content equal modulo whitespace and the beautifier's attribute lower-casing, ~35% smaller on the wire; the beautifier reflows text nodes at a print width, so a static fixture cannot reproduce its output for arbitrary input); and `locale` only reaches the `lang` attribute — `en`/`fr`/`ar` all render the source English strings in the v2.61.0 image, so the English fixtures hold for every locale. All four transactional flows enqueue real sends: `auth/account_tokens.rs:822` (verification, issued by `issue_verification_email`, whose template locale now comes from `core.user.locale`; sign-up reaches the same helper through `send_verification_email_if_required` at `auth/service.rs:296`), `:1085` (reset, whose `duration` comes from `format_duration_long`, mirroring `ms` 2.1.3 `fmtLong`/`plural` — one largest unit, `Math.round`, plural only at `abs >= n * 1.5`, bare `999 ms` below a second — checked against the reference image's own `ms` output), `:1271` (password changed) and `:1552` (invitation, the one flow whose `From:` header differs: `build_invitation_from_header` composes `<sender first last> (via Nudge) <EMAIL_FROM_ADDRESS>` the way `workspace-invitation.service.ts:406` does upstream, so `deliver_with_from` / `queue_transactional_email_with_from` carry an explicit from). The auth handlers stopped logging the verification, reset and invitation links; with `EMAIL_DRIVER=LOGGER` the body still reaches the console through the driver, which is where a developer reads it. `email/service.rs::an_invitation_over_smtp_carries_the_sender_from_header` exercises queue → send → build → SMTP session against a local fake server and asserts `MAIL FROM`, `RCPT TO`, the sender `From:` header, the subject and the quoted-printable-encoded link. A live round trip through the running server is driven by `tools/email-flow-e2e.py` against `tools/smtp-sink.py` (a threaded SMTP listener on `127.0.0.1:2525`, frames appended to `SMTP_SINK_LOG`): HTTP → handler → template → SMTP wire, then each captured frame is split on the MIME boundary, QP-decoded, and its token re-hashed against the non-revoked `core."appToken"` row. With `EMAIL_VERIFICATION_REQUIRED=1` it asserts sign-up leaves `isEmailVerified` false (the 2.61.0 column default, `sign-in-up.service.js:84`), queues the verification mail, and makes `/auth/login-token` answer `403 EMAIL_NOT_VERIFIED` before any login token is issued (`auth/service.rs:374`, same position as `checkIsEmailVerified` in `auth.service.js:204`, after the password assertion), while `/auth/verify-email` with the emailed token flips the flag; with the flag off it asserts resend answers `400 EMAIL_VERIFICATION_NOT_REQUIRED` and sign-up queues nothing. Both runs also cover the reset link (subject, the `valid for the next 5 minutes` copy, token hash), `passwordHash` rotation, the password-changed mail, single-use plus replay rejection on `PASSWORD_RESET_TOKEN`, login with the new password, the invitation sender `From:` header, and the absence of any emailed token in the server log. Still open: the three billing templates; the brand strings, where Nudge keeps `Welcome to Nudge: Please Confirm Your Email`, `(via Nudge)` and `Join your team on Nudge` against upstream `... Twenty ...` (`workspace-invitation.service.ts:401`, `email-verification.service.ts:100`) — a product decision, not a port defect; durability, since upstream queues to BullMQ `email-queue` (`message-queue.constants.ts:12`) while Nudge spawns the task in-process, so a crash between enqueue and delivery drops the mail; and the workspace logo, which `logoFileId`-based signing never reaches in the Nudge schema, so invitations render the name-only variant |
@@ -1851,25 +2043,55 @@ it a row rather than a guess.
    | cluster | rows | reference statuses | upstream controller | owner |
    | --- | --- | --- | --- | --- |
    | `/rest` | 38 | 403 ×17 | `api-key.controller.ts`, `sdk-client.controller.ts`, `front-component-shared-dependencies.controller.ts` | in flight (`/rest` metadata CRUD plane) |
-   | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | `feature/provider-routes` |
-   | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | `feature/provider-routes` |
-   | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | `.worktrees/discovery-routes` (uncommitted handler) |
+   | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | merged `9235de85` |
+   | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | merged `9235de85` |
+   | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | merged `474cffad` (`discovery/well_known.rs`) |
    | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
-   | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | `feature/provider-routes` |
-   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | open |
+   | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | merged `9235de85` |
+   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), measurement owed |
    | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
-   | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | `.worktrees/discovery-routes` (captures at `304acf66`) |
-   | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | `.worktrees/discovery-routes` |
-   | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | `.worktrees/discovery-routes` |
+   | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | merged `474cffad` (`discovery/open_api.rs`) |
+   | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | merged `474cffad` |
+   | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | merged `474cffad` (`discovery/client_config.rs`) |
    | `/cloudflare` | 1 | 404 | `cloudflare/controllers/dns-cloudflare.controller.ts` | open |
-   | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | open, belongs with the AI/MCP surface (item 4) |
+   | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | merged `474cffad` (`discovery/mcp.rs`), belongs with the AI/MCP surface (item 4) |
+
+   **Measured verdict for the discovery cluster (two-sided, `474cffad`)** —
+   `rust/parity/backend/discovery-routes-reference-2026-12-02.json` (base `http://127.0.0.1:3001`) and
+   `discovery-routes-port-2026-12-02.json` (base `http://127.0.0.1:3017`, same replayed
+   `host_header ws-17jjf9u2w16ju9hkk0noxopgi.localhost`) cover 18 request blocks (13 routes plus the
+   GET/PUT/DELETE/PATCH method mismatches and `POST /mcp`). Compared field by field — method, status,
+   body bytes, and the six tracked headers (`content-type`, `cache-control`, `vary`, `allow`,
+   `www-authenticate`, `content-encoding`): **15 of 18 blocks are byte- and header-identical**, 3
+   diverge, none is one-sided. Every reference response carries `vary: Origin` (the CORS middleware)
+   and the port reproduces it, so the earlier `/mcp` "scope unproven" note is closed: `GET/PUT/DELETE
+   /mcp` → 405 + `allow: POST` + the JSON-RPC `-32600` body (`discovery/mcp.rs:42-62`), `POST /mcp`
+   credential-less → 401 + `www-authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource/mcp", scope="api profile"`
+   and body `{"statusCode":401,"error":"UnauthorizedException","messages":["Unauthorized"]}`
+   (`discovery/mcp.rs:21-40`), both matching the reference strings exactly.
+   The 3 divergences, each with the upstream rule it must match:
+
+   | # | route | what differs | upstream source | port site | class |
+   | --- | --- | --- | --- | --- | --- |
+   | D1 | `/.well-known/oauth-protected-resource` | `resource`: reference = the bare origin, port appends `/.well-known/oauth-protected-resource` | `application-oauth/controllers/oauth-discovery.controller.ts:68-76` passes ``${base}${OAUTH_PROTECTED_RESOURCE_PATHS.ROOT}`` and `constants/oauth-protected-resource-paths.constant.ts` sets `ROOT: ''` (the `/mcp` variant uses `MCP: '/mcp'`, which the port already gets right) | `routes/discovery/well_known.rs:147-150`, pinned wrong by the test at `well_known.rs:222-232` | code bug |
+   | D2 | `/client-config` | reference has the key `onboarding` with value `null`; the port omits the key entirely | `client-config/services/client-config.service.ts:255` `onboarding: isBillingEnabled ? {…} : null` — the key is always written | `routes/discovery/client_config.rs:178` (`is_billing_enabled.then(…)`) consumed at `:274` through `defined_object`, which drops `None` | code bug |
+   | D3 | `/.well-known/oauth-authorization-server` | `cli_client_id`: reference = `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, port = `00000000-0000-0000-0000-000000000000` | `oauth-discovery.controller.ts:40-43` resolves it from `applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(TWENTY_CLI_APPLICATION_REGISTRATION)` — a persisted built-in application row, not a constant | `routes/discovery/well_known.rs:22-24` | missing data dependency (needs the built-in CLI registration seeded/read, not a fixed UUID) |
+
+   Two `/client-config` differences are **environment configuration on the probed instance, not port
+   code**, and stay listed so nobody re-reads them as failures: the reference declares
+   `aiEvaluationModels[0]` (`modelId typesafe-ai/jev-latest`, 12 leaves) where the port emits `[]`, and
+   `isEmailingDomainInDemoMode` is `true` there / `false` here. One further key is data/env derived and
+   cannot be byte-matched: `webPushVapidPublicKey` is present on the reference (a 87-char P-256 key,
+   `client-config.service.ts:337` `deriveWebPushVapidKeyPair({…})`, typed non-null `string` at
+   `client-config.entity.ts:466`) and absent on the port because no VAPID env is set — the port owes
+   emitting the key whenever the env exists, which is present-shape parity, not value parity.
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
-   land in order rather than in parallel: the discovery module first, then `feature/provider-routes`,
-   then the `/rest` plane. Discovery goes first because its files exist, and they are not what the
-   earlier note assumed: `rust/crates/server/src/routes/discovery/mod.rs` declares five submodules
-   (`billing`, `client_config`, `mcp`, `open_api`, `well_known`) but only `client_config.rs` was ever
-   written, so the module cannot compile and `routes/mod.rs` never referenced it. Granted to session
+   landed in order rather than in parallel: the discovery module (`474cffad`), then
+   `feature/provider-routes` (`9235de85`), with the `/rest` plane still in flight. The earlier note in
+   this paragraph, which recorded `discovery/mod.rs` as declaring submodules that were never written,
+   describes the pre-grant state and is now obsolete: all six files exist on main and the module
+   compiles and is mounted at `routes/mod.rs:59`. Granted to session
    `6d7f21db-b94f-5f88-a194-7636af3a4aae` on `feature/discovery-routes` with exclusive ownership of
    `routes/mod.rs` until its commit lands — the two other lanes that need that file
    (`rest-metadata-crud`, `provider-routes`) are expected to leave the mount alone while it is held. The upstream read that item 3 deferred is now
@@ -1884,23 +2106,36 @@ it a row rather than a guess.
    (`ApiPath.Apps` + `/connections`). Same cause for the `/rest/metadata/*`, `/rest/dashboards`,
    `/rest/ai` and `/rest/sdk-client` controllers and for `@Controller(ApiPath.WellKnown)` /
    `@Controller(ApiPath.OAuth)`. Fixing the attribution is a differ-leg change (resolved into the
-   owner list as part of `feature/differ-fidelity`), not a port change. `/mcp` remains the one row
-   with no controller file anywhere in `twenty-server/src` — the only MCP hits are the
-   `workflow-actions/mcp-tool/*` action types, so the mount really is outside the Nest router and its
-   scope stays unproven until a live wire capture shows what the reference answers on that path.
-4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
-   (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
-   skills surfaces have no measured parity capture.
+   owner list as part of `feature/differ-fidelity`), not a port change. The `/mcp` row is now resolved
+   by measurement and by an upstream read: the handler is not a controller-decorated class, it lives at
+   `twenty-server/src/engine/api/mcp/middlewares/mcp-method-guard.middleware.ts` (which produces the
+   405 + `-32600` body and `allow: POST`) and `…/engine/api/mcp/guards/mcp-auth.guard.ts` (which
+   produces the 401 + `www-authenticate` challenge) — a middleware/guard pair mounted outside the Nest
+   router, which is why a decorator scan finds only the `workflow-actions/mcp-tool/*` action types.
+   Both of its measured shapes are reproduced on main (see the D-table above), so this row closes as
+   measured rather than unproven.
+4. **AI runtime**: landed. The agent roots and the grant-based `chatThread` predicate are on main, and
+   the batch-B commit `af698550` moved the AI-flag denial to the front of
+   `ai/access.rs:275` (`assert_caller_has_ai_flag`) so a caller without the flag gets the measured
+   FORBIDDEN envelope (`ai/errors.rs` `permission_flag_denied()`, `PERMISSION_DENIED_MESSAGE`,
+   `PERMISSION_DENIED_FRIENDLY`) instead of a silently empty verdict; the sole external caller is
+   `ai/thread.rs:76`. What remains open for the AI surface is measurement of the transport, not the
+   guard: `rust/parity/ai/upstream-wire-contract-2026-12-03.json` and
+   `upstream-runtime-probes-2026-12-03.json` hold the reference-side contract and the 22-case read-only
+   probe battery, but the reference token died mid-capture, so the port leg for the MCP/skills
+   surfaces has no paired artifact yet — that is the row that keeps item 4 open.
 5. **Queue topology** (`webhook-queue-consumer-collision-2026-12-03.md`): the port runs its consumers
    inside the API server and shares one redis keyspace, so two replicas claim each other's jobs. The
    harness isolation merged at `827fa9b9` removes only the test harness's second consumer. The durable
    Postgres-claim queue landed as `b821d500` (`queue/{registry,store,worker,backoff,job,error}.rs`,
    `crates/server/migrations/core/20260101000600_core_queue_job.sql`, `+1904` lines of
    `queue/tests.rs`): claims are now restricted to the job names a consumer registered, with backoff
-   and the email/webhook producers rewired through it. What is still open is the *deployment* half —
-   the consumers run in the API process, so a second replica still competes until queue/webhook
-   consumption moves to its own worker binary (task #128), and the colliding redis keyspace is
-   unchanged. Related: `workflow-actions` still holds its uncommitted executor slice.
+   and the email/webhook producers rewired through it. The *deployment* half is now split: task #128
+   landed in the worker-topology section above — `nudge-worker` (`crates/server/src/worker.rs:1`) owns
+   every consumer loop and `nudge-server` keeps producers only, so an API replica no longer steals the
+   durable jobs. Still open: the two `nudge-worker` replicas would share one redis keyspace
+   (`nudge:email:delivery:v1:*`, `nudge:webhook:delivery:v1:*`) the same way, which is unchanged.
+   Related: `workflow-actions` still holds its uncommitted executor slice.
    One regression from that merge surfaced in this batch's gate and is fixed here: `queue::install` is
    called only from `main.rs`, so any process that builds `AppState` without it — the test harness, or
    any future embedded consumer — had `spawn_record_event_delivery` and `spawn_metadata_event_delivery`
@@ -2018,16 +2253,22 @@ it a row rather than a guess.
    inverse names landed wrong and now also appear as **4 `dto-field-extra`** rows, which is the whole
    524 − 11 + 4 = 517.
 
-   Three genuine gaps, and they are the remaining 153:
-   - **the aggregate family is never generated over a relation field — 142 rows.**
-     `group_by_aggregate_output_fields` skips every field whose relation kind is `RelationColumn` or
-     `MorphHead` (`rust/crates/server/src/query/entry/schema.rs:1231-1236`), and the suite pins that
-     exclusion (`!connection.contains("countEmptyCompanyId")`, `rust/crates/server/src/query/entry/schema.rs:1713`).
-     The reference emits the five `countUniqueValues/countEmpty/countNotEmpty/percentageEmpty/percentageNotEmpty`
-     over `targetProbe` and `targetProbeId` on all ten `Connection`/`GroupByConnection` types of the five
-     standard objects (50 rows) and over `probe`'s own fields (92 rows on `ProbeConnection` +
-     `ProbeGroupByConnection`); the emission sites reported by the rows are
-     `rust/crates/server/src/query/entry/schema.rs:377` (71) and `:472` (71). Task #141.
+   The remaining 153 rows come from two field gaps, plus one attribution this entry made that a live
+   two-sided probe withdrew:
+   - ~~**the aggregate family is never generated over a relation field — 142 rows**~~ — WITHDRAWN,
+     measured 2026-12-03 in `rust/parity/backend/relation-aggregate-contract-2026-12-03.md`
+     (`.json` + `-raw.txt`). Core `/graphql` introspection on both instances shows the port emitting the
+     family over object-typed relation fields wherever the reference does: `PersonConnection` 35
+     relation-suffix aggregates and 81 total on both sides, `CompanyConnection` 30 and 71 on both,
+     `WorkflowRunConnection` and `WorkflowRunGroupByConnection` identical at 101 connection fields and 97
+     aggregates. The reference emits no `countEmptyCompanyId` on `PersonConnection` either, so the
+     `RelationColumn`/`MorphHead` exclusion (`rust/crates/server/src/query/entry/schema.rs:1231-1236`)
+     and its pin (`:1713`) match the contract and stay; removing them would add fields the reference does
+     not declare. The 142 rows are the two field gaps below read through the aggregate emitter, which
+     iterates whatever fields the object has (`:377` = 71 rows, `:472` = 71). The 50 `targetProbe` rows
+     also need a re-measure on a cold instance seeded by the current
+     `rust/tools/seed-parity-fixture.py`: the probed instance reports `NoteTarget` at 16 fields and 6
+     relations where the reference reports 18 and 7, so that half is instance state, not proven code.
    - **a relation's inverse field is named from its label, not from the target object's name — 4 missing
      + 4 extra rows.** `rust/crates/server/src/metadata/api/service.rs:820` computes the inverse name as
      `compute_metadata_name_from_label(&target_field_label, true)` and writes it at `:866`, with the label
@@ -2038,7 +2279,7 @@ it a row rather than a guess.
      Compounding it, `slugify` lowercases before `camel_case` can see a word boundary
      (`rust/crates/server/src/metadata/names.rs:535`, applied at `:587`), so the camelCase label the
      reference would answer with collapses to `notetargets`. Only the single-word `attachments` landed
-     correctly. Task #142.
+     correctly. Tracker task #146.
    - **`createOneObject` seeds no audit/system fields on a custom object — 7 rows.**
      `transpile_create_object` builds exactly one field, the `name` TEXT
      (`rust/crates/server/src/metadata/api/service.rs:522`), so a port-created object exposes `id`,
@@ -2046,7 +2287,7 @@ it a row rather than a guess.
      `updatedAt DateTime!`, `deletedAt DateTime`, `createdBy Actor!`, `updatedBy Actor!`,
      `position Position!`, `searchVector TSVector`. That is 7 rows on `Probe` and the denominator behind
      the 92 `ProbeConnection`/`ProbeGroupByConnection` aggregate rows above, so this row gates them.
-     Task #143.
+     Tracker task #146.
    One asymmetry met while building the fixture, worth its own look but not a surface row: `createOneField`
    pushes a system-side-effect backing index for the relation
    (`rust/crates/server/src/metadata/api/service.rs:895`), `deleteOneField` does not remove it, and
@@ -2151,3 +2392,237 @@ it a row rather than a guess.
      upstream constant says `Last update`
      (`build-reserved-system-flat-field-metadatas-for-custom-object.util.ts:14-100`), so which of the two is
      the contract is still unresolved and the unit test pins only the name/type/nullability pair.
+
+## Provider / webhook / OAuth-server REST routes (lane `feature/provider-routes`, 2026-12-03)
+
+The API-surface differ listed 22 `route-missing` paths: 9 `/webhooks/*`, 8 `/auth/*`
+connection-provider endpoints, and 5 `/oauth/*` dynamic-registration/token-server routes.
+They are now registered in `crates/server/src/routes/{provider_webhooks,connection_provider,
+oauth_server}.rs` (mounted in `routes/mod.rs`). Every path was measured on both the read-only
+reference (`127.0.0.1:3001`) and this lane build (`127.0.0.1:3010`), unauthenticated and with a
+minted token, redirects disabled. Captures and the per-case verdict table live in
+[parity/backend/provider-routes-2026-12-03/](parity/backend/provider-routes-2026-12-03/README.md)
+— 32 cases, 0 status/envelope/header/redirect divergences after normalizing the config-dependent
+origin and workspace id. 22 unit tests pin the exact code each handler returns.
+
+Open rows (documented in that README): the framework-level malformed-JSON `400` body-parser text
+(V8-specific, common to every JSON route), the credential-gated success branches (Stripe event
+handling, Gmail/Graph notification persistence, SES allowlist matching, DCR `201` registration
+success — deliberately not probed to avoid writing a row to the read-only reference), and the
+deep `/auth/apps` authorize/callback branches that need a provisioned app connection.
+
+### Measured checkpoints (2026-12-03, the re-measure on 733eb3ed with the fixed route collector)
+
+Re-measured with `rust/tools/differ-fidelity-run.sh` (`RUN_LABEL=2026-12-03-postbatchC`, dedicated
+port instance on `NUDGE_PORT=3021` with `NUDGE_FRONTEND_DIST`, both tokens re-minted by the script)
+against the build from this merged tree (binary `rust/target/debug/nudge-server`, `cargo build -j 2
+-p nudge-server --bins`, exit 0). Artifacts:
+`parity/backend/api-surface-diff-2026-12-03-postbatchC.json` and `-ledger.md` (208 groups). The
+reference is read as the brief allows (authenticated `/metadata` + core `/graphql` introspection,
+rejected-by-construction payloads, GET probes); the reference database was not written.
+
+Headline: **484 rows, all API-derived (dataDerived 0, gaps 0), 208 groups.**
+
+| leg | operations | arguments | argument order | DTO fields | DTO types |
+| --- | --- | --- | --- | --- | --- |
+| `/metadata` | 477/477 (100.0%) | 569/569 (100.0%) | 44/92 (47.8%) | 3777/3777 (100.0%) | 356/356 (100.0%) |
+| core `/graphql` | 534/534 (100.0%) | 1296/1296 (100.0%) | 192/268 (71.6%) | 14952/15226 (98.2%) | 534/534 (100.0%) |
+
+Enum value lists compared per reference `ENUM`: `metadata` 37/110 identical (73 rows), `core` 21/21
+identical (0 rows). Error battery: 42 cases executed, 7 differ. `__`-prefixed meta fields excluded
+on both legs; the reference leg drops 8 names on `/metadata` and 8 on core, the port drops 0.
+
+By kind: `dto-field-missing` 153, `arg-order` 124, `enum-value-order` 72, `route-missing` 47,
+`route-extra` 38, `dto-field-type` 15, `op-extra` 6, `error-message` 6, `dto-field-extra` 4,
+`error-extensionKeys` 4, `error-code` 3, `error-hasData` 3, `union-unvalidated` 2,
+`introspection` 1, `union-absent` 1, `enum-value-missing` 1, `error-http` 1,
+`error-userFriendlyMessage` 1, `error-httpExtension` 1, `error-subCode` 1.
+
+Delta against the stale 308-row artifact
+(`parity/backend/api-surface-diff-2026-12-03-postbatch.json`): that artifact measured a **pre-batch-B
+tree** — its tip `9b1c3e26` is not an ancestor of the merged base `origin/main` `733eb3ed` — so its
+80 `route-missing` rows counted the discovery module, `/oauth/*`, `/webhooks/*` and `/auth/apps/*`
+clusters that main already registers, and it carried neither the argument-order leg nor the enum
+leg. Rows 308 → 484, groups 79 → 208, apiDivergences 234 → 484, dataDerived 74 → 0,
+route-missing 80 → 47, error battery 40/5 → 42/7, core ops 520/534 → 534/534, core args
+1262/1262 → 1296/1296, core DTO fields 14779/14949 → 14952/15226. The added rows are the two legs
+the stale run did not measure (`arg-order` 124, enum `73`+`1`) minus the 33 routes that are no
+longer missing.
+
+**Route-missing 80 → 47.** 33 paths left the set because the merged `collect_port_routes()` now
+expands `any(...)` combinators and reads `.merge(...)` sub-routers, and batch B landed the routes.
+Where each is now registered: `/auth/apps/{authorize,callback,custom/callback}`
+`routes/connection_provider.rs:14,15,17`; `/auth/google-apis`, `/auth/google-apis/get-access-token`,
+`/auth/microsoft-apis`, `/auth/microsoft-apis/get-access-token`, `/auth/oauth-propagator/callback`
+`routes/connection_provider.rs:20,25,31` (and the get-access-token children); `/oauth/{token,revoke,
+introspect,register,register/{clientId}}` `routes/oauth_server.rs:16-20`; the 9 `/webhooks/*`
+(stripe, google/{calendar,messaging}, microsoft/{calendar,messaging}, messaging/resend,
+messaging/ses/{inbound,outbound}, workflows/{workspaceId}/{workflowId})
+`routes/provider_webhooks.rs:15-23`; `/client-config`, `/open-api/core`, `/open-api/metadata`,
+`/app/billing/credits`, `/app/billing/charge`, `/mcp` and the 5 `/.well-known/*`
+`routes/discovery/mod.rs:37-54`. None of the 47 remaining were absent from the stale set (0 newly
+flagged), so the drop is entirely the collector fix plus the merged routes.
+
+The 47 break into **38 `/rest/*` sub-paths** (collections `/rest/{apiKeys,webhooks}`,
+`/rest/metadata/{apiKeys,webhooks,fields,objects,views,viewFields,viewFilters,viewFilterGroups,
+viewGroups,viewSorts,pageLayouts,pageLayoutTabs,pageLayoutWidgets}`, their `/:id` children,
+`/rest/dashboards/:id/duplicate`, `/rest/ai-front-components/drafts/:draftId[/preview-error]`,
+`/rest/front-components/:frontComponentId`, `/rest/front-component-shared-dependencies/:applicationId`,
+`/rest/sdk-client/{metadata,:applicationId/:moduleName}`, `/rest/ai/generate-text`) and **9 non-`/rest`
+paths** (`/emailing/{c,o}/:token`, `/emailing/unsubscribe`, `/emailing/unsubscribe/{all,preferences}`,
+`/apps/connections/{get,list}`, `/application-registration-claim/github/callback`,
+`/cloudflare/custom-hostname-webhooks`).
+
+**Correction to the earlier "instrument change only" premise (the port does NOT serve these).** The
+port mounts REST as one wildcard `Router::new().route("/{*path}", any(rest_endpoint))`
+(`query/entry/rest.rs:78`), and `dispatch_rest` resolves `path[0]` as a *workspace data object*
+(`rest.rs:446`, failure text `rest.rs:168`) and rejects any path deeper than three segments or with a
+non-`restore` third segment (`rest.rs:455`). Measured on a booted instance of this tree (port
+`:3021`, token for workspace `225e7928-607e-438c-b6c2-950a7b675206`, read-only GET): `/rest/companies`
+→ 200 `{"data":{"companies":[…]}}` and `/rest/dashboards` → 200 (data objects ARE served), but
+`/rest/apiKeys`→400 `object 'apiKeys' not found`, `/rest/webhooks`→400 `object 'webhooks' not found`,
+`/rest/metadata/{fields,views}`→400 `object 'metadata' not found`, `/rest/ai/generate-text`→400
+`object 'ai' not found`, `/rest/sdk-client/metadata`→400 `object 'sdk-client' not found`, and
+`/rest/dashboards/00000000-0000-0000-0000-000000000000/duplicate`→400 `Query path '/rest/…' invalid`.
+So each reference `/rest/<controller>` row is a real registration gap, not a collector artifact: the
+wildcard answers the *shape* only for data objects and 400s the reference's dedicated controllers.
+The same read holds for the non-`/rest` rows — `routes/mod.rs:64` `not_found_fallback` returns the
+SPA `index.html` (200) for them, so the port's 200 is a shell, not a handler.
+
+**Three-bucket classification of the 85 ownerless REST rows (route-missing 47 + route-extra 38),
+measured read-only on the live reference (`:3001`, token in `/tmp/ref-probe-token.json`, workspace
+`146e25fe-…`; no reference write) and on this port tree.**
+
+*Bucket (a) — real upstream routes the port must implement: all 47 route-missing.* Every flagged path
+is a mounted reference controller (200 with a token, auth-guarded 403, or a Nest JSON `Cannot GET`
+where the real method is POST), so none is a phantom. Sub-split by ownership:
+
+| sub | rows | paths (reference method → measured reference response) | owner |
+| --- | --- | --- | --- |
+| a1 | 30 | `/rest/{apiKeys,webhooks}` + `/rest/metadata/{apiKeys,webhooks,fields,objects,views,viewFields,viewFilters,viewFilterGroups,viewGroups,viewSorts,pageLayouts,pageLayoutTabs,pageLayoutWidgets}` + `/:id` (GET/POST/PATCH/PUT/DELETE → GET 200 JSON: `/rest/metadata/fields`→`{"data":{"fields":[…]}}`, `/rest/metadata/objects`→`{"data":{"objects":[…]}}`, `/rest/metadata/views`→`{pageInfo,…}`, `/rest/apiKeys`→`[]`, `/rest/webhooks`→`[]`) | in-flight lane `feature/rest-metadata-crud-lane` tip `86d2121b` (batch-ready, **not merged** in this tree — `crates/server/src/rest_metadata/` absent) — NOT a new handoff; rows close on that merge |
+| a2 | 8 | `/rest/ai/generate-text` (`ai-generate-text.controller.ts:42,76` POST; ref unauth 403); `/rest/sdk-client/metadata` + `/rest/sdk-client/:applicationId/:moduleName` (`sdk-client.controller.ts:34,59,75` GET; ref 200 `application/javascript` — the generated SDK bundle, not JSON); `/rest/dashboards/:id/duplicate` (`dashboard.controller.ts:16,32` POST); `/rest/front-components/:frontComponentId` (`front-component.controller.ts:40,55` GET `@Res`); `/rest/front-component-shared-dependencies/:applicationId` (`front-component-shared-dependencies.controller.ts:37,65` GET `@Res`); `/rest/ai-front-components/drafts/:draftId` (`ai-front-component.controller.ts:29,50` GET `@Header no-store`) + `/drafts/:draftId/preview-error` (`:63` POST) | open, no lane |
+| a3 | 9 | `/application-registration-claim/github/callback` (`application-registration-claim.controller.ts:23,32` GET `@PublicEndpointGuard`; ref 302 `text/plain` → `/settings/developers?errorMessage=Token+invalid`); `/apps/connections/{get,list}` (`application-connections.controller.ts:32,44,61` POST `@HttpCode 200`; ref GET→404 `Cannot GET`, method is POST); `/cloudflare/custom-hostname-webhooks` (`dns-cloudflare.controller.ts:16,24` POST `@CloudflareSecretMatchGuard`; ref GET→404 `Cannot GET`; `CloudflareModule` imported unconditionally `core-engine.module.ts:125`); `/emailing/unsubscribe` (`unsubscribe.controller.ts:55,93,115` GET+POST; ref GET→400 `text/html` unsubscribe page); `/emailing/unsubscribe/{all,preferences}` (`:196,151` POST; ref GET→404 `Cannot GET`); `/emailing/{c,o}/:token` (`campaign-tracking.controller.ts:39,47,86` GET `@Redirect`/`@Res`, public) | open, no lane |
+
+All a2/a3 rows are recorded against `routes/mod.rs:29` (the top router that registers no matching
+handler). Controller paths are relative to the pinned upstream
+`/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src`. POST-only routes were
+not POST-probed (reference is read-only); their method comes from the `@Get`/`@Post` decorator and is
+corroborated by the Nest `Cannot GET` JSON 404 on the GET probe.
+
+*Bucket (b) — SPA-shell / catch-all false positive: 1 row.* Route-extra `/rest` is attributed by the
+collector to `#[cfg(test)] fn test_router` in `api_rate_limit/middleware.rs:244` (a test-only mount,
+not production). Zero route-missing rows belong here: on the port the 200 for non-`/rest` paths is the
+`routes/mod.rs:64` SPA fallback, but the reference proves each is an API route, so those are real gaps
+(a), not a shell misread; and the `/rest/*` wildcard's 403/400 is `rest_endpoint` answering without a
+matching controller, again a real gap.
+
+*Bucket (c) — config/licence-gated on the probed instance: 0 rows.* None of the 47 was disabled on the
+instance measured — each returned a live controller response (200 with a token, 403 auth-guard, or a
+Nest JSON `Cannot GET`), never a Next/Express shell or a 404-for-the-correct-method. The Cloudflare and
+AI controllers are imported unconditionally (`core-engine.module.ts:125`; `ai-generate-text.controller.ts`
+mounted at `/rest/ai`), so their absence here is a port gap rather than an upstream feature flag.
+
+*Separate outcome — the 37 `/auth/*` route-extras (additive port-only, keep):* these fit none of
+(a)/(b)/(c). They are port-only REST transport the port's own front-app and the harness call, so they
+are kept, not deleted. Per authenticated introspection,
+the reference exposes **no core `/graphql` mutation** for any of them — the reference core plane
+declares 418 mutations / 116 queries, none auth-adjacent (capture `/tmp/ref-core-roots.json`) — the
+capability lives on the reference **`/metadata`** GraphQL plane instead (capture
+`/tmp/ref-meta-roots.json`, 309 mutations / 163 queries). Route → reference `/metadata` operation:
+`/auth/check-user`→`checkUserExists`(Q); `/auth/sign-up`→`signUp`(M); `/auth/me`→`currentUser`(Q);
+`/auth/login-token`→`getLoginTokenFromCredentials`(M); `/auth/tokens`→`getAuthTokensFromLoginToken`(M);
+`/auth/token`→`renewToken`(M); `/auth/sign-out`→`signOut`(M); `/auth/sso/exchange-token`→
+`getAuthTokensFromSSOExchangeToken`(M); `/auth/verify-email`→`verifyEmailAndGetLoginToken`/
+`verifyEmailAndGetWorkspaceAgnosticToken`(M); `/auth/resend-email-verification-token`→
+`resendEmailVerificationToken`(M); `/auth/email-password-reset-link`→`emailPasswordResetLink`(M);
+`/auth/validate-password-reset-token`→`validatePasswordResetToken`(Q); `/auth/update-password-via-reset-token`→
+`updatePasswordViaResetToken`(M); `/auth/workspace-invitations`→`findWorkspaceInvitations`(Q)/
+`sendInvitations`(M); `/auth/workspace-invitations/resend`→`resendWorkspaceInvitation`(M);
+`/auth/workspace-invitations/delete`→`deleteWorkspaceInvitation`(M); `/auth/workspace-invitations/accept`→
+`signUpInWorkspace`(M); `/auth/workspace-invite-hash-valid`→`checkWorkspaceInviteHashIsValid`(Q);
+`/auth/workspace-from-invite-hash`→`findWorkspaceFromInviteHash`(Q); `/auth/api-keys`→`createApiKey`(M)/
+`apiKeys`(Q); `/auth/api-keys/token`→`generateApiKeyToken`(M); `/auth/api-keys/revoke`→`revokeApiKey`(M);
+`/auth/otp/provision`→`initiateOTPProvisioning`(M); `/auth/otp/provision-user`→
+`initiateOTPProvisioningForAuthenticatedUser`(M); `/auth/otp/verify`→`getAuthTokensFromOTP`/
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser`(M); `/auth/otp/tokens`→`getAuthTokensFromOTP`(M);
+`/auth/otp/recovery/tokens`→`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`(M); `/auth/otp/backup-codes`→
+`generateTwoFactorAuthenticationBackupCodes`(M); `/auth/otp/backup-codes/status`→
+`twoFactorAuthenticationBackupCodeStatus`(Q); `/auth/otp/method/delete`→
+`deleteTwoFactorAuthenticationMethod`(M); `/auth/otp/recovery/generate`→
+`generateTwoFactorAuthenticationRecoveryCode`(M); `/auth/impersonate`→`impersonate`(M);
+`/auth/impersonation/tokens`→`getAuthTokensFromLoginToken`(M, impersonation branch); `/auth/stop-impersonation`→
+`stopImpersonation`(M); `/auth/workspace/activate`→`activateWorkspace`(M). Two are ambiguous against a
+single reference op: `/auth/workspace` (nearest `currentWorkspace`(Q) / `signUpInNewWorkspace`(M)) and
+`/auth/roles` (nearest `getApiKeyRoles`(Q)); recorded as such. `/auth/*` file:line spans
+`auth/account_tokens.rs:58-95`, `auth/routes.rs:21-31`, `auth/sso.rs:135`, `auth/two_factor.rs:1845-1853`,
+`auth/workspace_lifecycle.rs:1575-1579`. The `/rest` extra is attributed by the collector to a stub
+router in `api_rate_limit/middleware.rs:244` (a test helper); the production mount is the `/{*path}`
+wildcard at `query/entry/rest.rs:78`, and the reference exposes no literal GET `/rest`.
+
+**`rest.summary.unparsedRouteCalls` holds exactly one entry: `routes/provider_webhooks.rs` parsed 17 /
+sites 18** — the variable path inside the test module at `routes/provider_webhooks.rs:295`
+(`for path in ["/webhooks/messaging/ses/inbound", ".../outbound"] { Router::new().route(path, …) }`).
+Nothing else, consistent with the 18/17 premise, so no new instrument blind spot was found in this
+run. REST enumeration counts: portDeclared 86, referenceDeclared 93 (31 templated), probed 63,
+pairedTemplated 8, referencePrefixes 12, referenceServesOutsideControllers `["/graphql"]`.
+
+Still open across the surface (not fixed here): the 124 `arg-order` rows (metadata 44/92, core
+192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
+`dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, and the 47 bucket-(a) route-missingpaths — of which 30 (`/rest` CRUD plane) close on the `feature/rest-metadata-crud-lane` merge and 17
+(8 `/rest` bespoke + 9 non-`/rest`) remain open pending a port router; the `/rest` route-extra is the
+`#[cfg(test)]` test-router artifact, not a gap. The 153 `dto-field-missing` are the seeded-fixture
+aggregate family measured live: **103 over the `Probe` object** (`Probe` 11 / `ProbeConnection` 46 /
+`ProbeGroupByConnection` 46) and **50 `*TargetProbe` relation-aggregates** (`countEmpty/countNotEmpty/
+countUniqueValues/percentageEmpty/percentageNotEmptyTargetProbe` across the five targets); attributed to
+`transpile_create_object` seeding only `name` (`metadata/api/service.rs:522`) plus fixture/cache state —
+the earlier blanket "aggregate family never generated over a relation" attribution is withdrawn
+(`rust/parity/backend/relation-aggregate-contract-2026-12-03.md`); owned by items 9–10 / tracker #146,
+not by this REST pass.
+
+## enum-rich-types lane — `core/dto` enum rows are graphql.rs-bound (measured 2026-12-03, tracker #149)
+
+The 15 `core/dto dto-field-type` rows of family `enum-flattened-to-string` and the 6 lane-attributed
+`core/dto dto-field-missing object-field` rows (all on the runtime `Probe` custom object) cannot be
+closed from the lane-owned files (`metadata/api/collections.rs`, `metadata/api/handlers.rs`,
+`metadata/api/events.rs`, `standard_objects/definitions.rs`). The differ's `portFileLine` for these
+rows is a token-index heuristic (`api-surface-diff.py:line_for` 758-784): it reports the first quoted
+occurrence of the field name across `INDEX_FILES`, not the emission site (e.g. `MessageParticipant.role`
+→ `collections.rs:25` is the `"role"` string in `TRACKED_COLLECTIONS`; the four `status` rows collapse
+to `events.rs:509`, a unit-test literal). Grep of all four lane files for `schema_type_specs`,
+`output_type`, `declared_object_type`, `FieldMetadataType::Select`, and any of the 15 `*Enum` names is
+empty, and the earlier "core rich type shapes" cluster (`7978a1ea`, `cc784f0a`) edited `graphql.rs`,
+not these files.
+
+Root cause of the 15 enum rows: `query/entry/graphql.rs:4751-4806`, the `output_type` match inside
+`schema_type_specs`, has no `FieldMetadataType::Select` arm, so Select falls through to
+`_ => scalar_type(graphql_scalar_name(...))` and `graphql_scalar_name` (`graphql.rs:5001`) returns
+`"String"`. The enum TYPE is already emitted in the same function (`graphql.rs:4922-4935`) and the
+create/update inputs already use `record_enum_type_name` (`schema.rs:1043-1046`) — only the object
+field's output type is flattened. A single arm closes all 15 (the 13 lane-attributed + `direction`
+@selection.rs + `stage` @service.rs share this cause):
+
+    FieldMetadataType::Select => declared_object_type(
+        field,
+        &super::schema::record_enum_type_name(&object.name_singular, &field.name),
+    ),
+
+`record_enum_type_name` reproduces all 15 reference names, and `declared_object_type` follows
+`field.is_nullable` (`Task.status` is nullable → `TaskStatusEnum`; the rest non-null → `…Enum!`). The
+owner must also prove the enum read + filter round-trip against the runner (this port has broken
+enum-vs-text select writes before).
+
+Two-sided core `/graphql` introspection captured live (reference `ws-17jjf9u2…:3001`, port `:3000`,
+whose `graphql.rs` is byte-identical to this base): all 13 fields report `String` on the port against
+the reference's named enum. Artifacts:
+`rust/parity/backend/enum-rich-types-2026-12-03/` (`findings.md`, `two-sided-verdict.md`,
+`enumrich-{ref,port}-types*.json`, `enumrich-{ref,port}-probe.json`).
+
+The 6 `Probe` `dto-field-missing object-field` rows are a separate cause and outside the lane files:
+`Probe` is a runtime custom object (not a `StandardFieldDefinition`), and per the integrator's
+`project-ledger-2026-12-03` notes they root to `metadata/api/service.rs:522` (`transpile_create_object`
+seeds only `name`), `service.rs:820` (inverse relation named from label vs object-plural) and
+`query/entry/schema.rs:1231/1713` (relation aggregates skipped) — and are "NOT provable on the live
+reference" (its `flatObjects` returns only `isSystem` objects), so they need a non-reference instance.
+
+No `.rs` was changed (graphql.rs is off-limits to this lane and is concurrently owned by
+`feature/arg-order`, which edits the same `schema_type_specs` for argument order).

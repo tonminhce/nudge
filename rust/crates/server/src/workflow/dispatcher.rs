@@ -19,6 +19,7 @@ use super::condition::DatabaseEventTriggerMatch;
 use super::condition_service::resolve_application_role_id;
 use super::condition_service::ConditionPermissionContext;
 use super::condition_service::WorkflowTriggerConditionService;
+use super::executor::run_workflow_job_consumer;
 use super::expression::fields::ValidationRuleBindings;
 use super::filter::evaluate_step_filters;
 use super::filter::StepFilter;
@@ -664,10 +665,12 @@ pub async fn run_stale_run_reconciler(dispatcher: Arc<WorkflowTriggerDispatcher>
 
 static WORKFLOW_DISPATCHER: OnceLock<Arc<WorkflowTriggerDispatcher>> = OnceLock::new();
 
-pub fn install(state: AppState) -> bool {
+pub fn install(state: AppState, consume: bool) -> bool {
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
     }
+
+    let consumer_state = state.clone();
 
     if WORKFLOW_DISPATCHER
         .set(Arc::new(WorkflowTriggerDispatcher::new(state)))
@@ -676,8 +679,11 @@ pub fn install(state: AppState) -> bool {
         return false;
     }
 
-    if let Some(dispatcher) = WORKFLOW_DISPATCHER.get() {
-        tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
+    if consume {
+        if let Some(dispatcher) = WORKFLOW_DISPATCHER.get() {
+            tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
+            tokio::spawn(run_workflow_job_consumer(consumer_state));
+        }
     }
 
     true

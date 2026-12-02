@@ -52,7 +52,7 @@ pub fn is_installed() -> bool {
     EMAIL_WORKER.get().is_some()
 }
 
-pub fn install(redis: Client, config: &EmailSendConfig) -> bool {
+pub fn install(redis: Client, config: &EmailSendConfig, consume: bool) -> bool {
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
     }
@@ -64,17 +64,20 @@ pub fn install(redis: Client, config: &EmailSendConfig) -> bool {
     let queue = RedisEmailQueue::new(redis);
     let (shutdown, shutdown_rx) = watch::channel(false);
     let (finished, _) = watch::channel(false);
-    let finished_tx = finished.clone();
-    let worker = EmailWorker {
-        queue: queue.clone(),
-        worker_id: Uuid::new_v4().to_string(),
-        delivery,
-    };
 
-    tokio::spawn(async move {
-        worker.run(shutdown_rx).await;
-        let _ = finished_tx.send(true);
-    });
+    if consume {
+        let finished_tx = finished.clone();
+        let worker = EmailWorker {
+            queue: queue.clone(),
+            worker_id: Uuid::new_v4().to_string(),
+            delivery,
+        };
+
+        tokio::spawn(async move {
+            worker.run(shutdown_rx).await;
+            let _ = finished_tx.send(true);
+        });
+    }
 
     EMAIL_WORKER
         .set(WorkerHandle {

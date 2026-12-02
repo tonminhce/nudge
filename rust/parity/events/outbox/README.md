@@ -70,12 +70,32 @@ update frame, which the read-only reference cannot give without a mutation.
 ## Open rows
 
 1. The relay is not started: `install_relay` (`events/outbox.rs:659`) and `shutdown_relay`
-   (`events/outbox.rs:697`) have no call site. `crates/server/src/main.rs` belongs to the
-   coordinator, so this lane did not touch it. Until it is installed, `PENDING` rows are
-   inert and only the synchronous publish path delivers.
+   (`events/outbox.rs:697`) have no call site. Re-checked on `0ea4c830` (the worker-split
+   merge), which moved the wiring out of `crates/server/src/main.rs`: that file is now a
+   4-line `#[tokio::main]` over `lib.rs`, so the row no longer blocks on the coordinator's
+   file. The live points are the worker boot block that spawns the other background loops
+   (`consumers.rs:78-80`, beside `auth::session::cleanup_loop`, `file::upload::cleanup_loop`
+   and `spawn_deferred_worker`) and the drain block in `consumers::shutdown`
+   (`consumers.rs:89-104`, beside `email::worker::shutdown()` at `:101`).
+   Where it is installed is a measured decision, not a free choice: `deliver` publishes
+   through `state.event_streams` (`outbox.rs:589` and `outbox.rs:632`), which is the
+   in-process registry, and `run_api` (`lib.rs:31`) only calls `consumers::register_producers`
+   (`lib.rs:45`) while `run_worker` (`lib.rs:66`) calls `consumers::start` (`lib.rs:80`).
+   So a relay inside `consumers::start` runs in the process that has no SSE subscribers: it
+   would claim rows, mark them `DISPATCHED` and deliver them nowhere, which is worse than the
+   present inert-`PENDING` state. Either install it on the API side (correct while one process
+   serves both the subscription and the mutation) or land the per-node Redis bus in open row 3
+   first and then put it in the worker.
+   Until it is installed, `PENDING` rows are inert and only the synchronous publish path
+   delivers.
 2. `query/runner/merge.rs:212,232,389,416` capture snapshots, so they write batches that
-   nothing marks. `merge.rs` belongs to another lane; either those sites mark after their
-   own publish, or the relay owns them once installed.
+   nothing marks. Mechanism, re-checked on `b8761cc9`: `run_mutation_in_transaction`
+   hard-codes `emit_events = true` (`query/runner/mutation.rs:273`, while the `_quiet`
+   variant passes `false` at `:306`), so each of those four calls inserts an
+   `event_outbox_batch` row and returns it inside `MutationExecution.outbox`
+   (`mutation.rs:95`), which `merge.rs` never reads — it has no reference to `outbox` at
+   all. `merge.rs` belongs to another lane; either those sites mark after their own
+   publish, or the relay owns them once installed.
 3. No per-node Redis event bus. The reference channel is
    `EVENT_STREAM_CHANNEL:{workspaceId}:{eventStreamChannelId}`
    (`subscription.service.ts:24-31`) where the id is
@@ -90,9 +110,15 @@ update frame, which the read-only reference cannot give without a mutation.
    is private (`metadata/api/events.rs:94`), so `deliver_metadata`
    (`events/outbox.rs:601`) has no token to attach. The change needed there is to make that
    helper reachable and call it from the relay.
-5. `publish_queue_job` (`events/registry.rs:500`) still has no production caller. The port
-   has no queue-job state at all: no `queueJob` table, no `broadcastTo` option anywhere in
-   `crates/server/src`. Upstream writes it in the driver — worker hooks `active`,
+5. `publish_queue_job` (`events/registry.rs:500`) still has no production caller. The
+   queue-job state the lane said was missing now exists: `queueJob` appears in seven files
+   under `crates/server/src` (`queue/store.rs`, `queue/tests.rs`, `events/payload.rs`,
+   `events/registry.rs`, `metadata/api.rs`, `metadata/api/selection.rs`,
+   `metadata/api/service.rs`), the `broadcastTo` column is mapped in `queue/job.rs:185` and
+   the builder `with_broadcast_to` exists at `queue/job.rs:118`. What is still missing is
+   any use of it: `with_broadcast_to` has zero callers outside `queue/job.rs`, and the
+   state constants (`ACTIVE`/`COMPLETED`/`FAILED`, `queue/job.rs:16-20`) are not hooked to
+   the event registry. Upstream writes it in the driver — worker hooks `active`,
    `progress`, `completed`, `failed` at `bullmq.driver.ts:472-484` call `emitJobChange`
    (`bullmq.driver.ts:590-613`), which drops the event unless `job.opts.broadcastTo` is set
    (`bullmq.driver.ts:616-621`, stored at `:645`, re-attached at `:1220`), the event name is
@@ -100,7 +126,6 @@ update frame, which the read-only reference cannot give without a mutation.
    `{jobId, state, attemptsMade, failedReason, progress, enqueuedAt, startedAt, finishedAt}`
    (`queue-job-event.listener.ts:25-66`). One producer in the whole server sets
    `broadcastTo`: `modules/emailing/services/add-people-to-message-list-job.service.ts:139`.
-   The call site belongs to the `feature/job-queue` lane once that state exists.
 6. Workflow database-event trigger matching
    (`computeTriggerEventNamesMatchingEvent`, `filterEventsMatchingDatabaseEventTrigger`) is
    unported, so an outbox row cannot start a workflow.

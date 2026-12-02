@@ -6308,12 +6308,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-obj-field, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-enumorder, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **420** (420 API divergences, 0 data-derived), collapsed into **196 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-obj-field.json`.
+Rows: **412** (412 API divergences, 0 data-derived), collapsed into **136 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-enumorder.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6326,18 +6326,19 @@ Measured coverage, replacing the hand-made estimate:
 
 Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 0 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 540 (after: 540); the port's `/metadata` ops come from its source registries, 477 before and 477 after.
 
-Enum declarations: `metadata` 37/110 compared enums identical (73 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
+Enum declarations: `metadata` 109/110 compared enums identical (1 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 
-REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 53 routes the port registers (0 templated), 94 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 6 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
+REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 86 routes the port registers (0 templated), 63 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 8 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
 Error battery: 42 cases executed across both planes, 7 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:24` | 80 | billing is a tracked todo cluster |
 | core/Mutation | arg-order | argument-order | data,upsert,shareWith | data,shareWith,upsert | `rust/crates/server/src/query/entry/schema.rs:561` | 76 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 30 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 30 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 71 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 71 |  |
+| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/applicati | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:29` | 47 | custom hostname provisioning is a tracked todo cluster |
+| core/dto | dto-field-extra | dto-field-extra | no such field on Probe | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 4 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | CallRecordingStatusEnum! (4 distinct) | String | `rust/crates/server/src/metadata/api/events.rs:509` | 4 |  |
 | metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED (3 distinct) | null (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:9` | 3 |  |
 | metadata/error | error-extensionKeys | error-extensionKeys | ["code"] (3 distinct) | [] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 3 |  |
@@ -6382,19 +6383,7 @@ Error battery: 42 cases executed across both planes, 7 differ. Every mutation ca
 | metadata/Mutation | arg-order | argument-order | messageId,emoji | emoji,messageId | `rust/crates/server/src/metadata/api/selection.rs:6637` | 1 |  |
 | metadata/Mutation | arg-order | argument-order | target,principal | principal,target | `rust/crates/server/src/metadata/api/selection.rs:6644` | 1 |  |
 | metadata/Mutation | arg-order | argument-order | email,affiliatePartnerName,origin | affiliatePartnerName,email,origin | `rust/crates/server/src/metadata/api/selection.rs:6675` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | threadId,modelId | modelId,threadId | `rust/crates/server/src/metadata/api/selection.rs:6698` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | handle,connectionParameters,id | connectionParameters,handle,id | `rust/crates/server/src/metadata/api/selection.rs:6739` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | threadId,text,messageId,browsingContext,modelId,fileAttachme | browsingContext,channelId,fileAttachments,isAssistantMention | `rust/crates/server/src/metadata/api/selection.rs:6761` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | target,isPrivate | isPrivate,target | `rust/crates/server/src/metadata/api/selection.rs:6838` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | target,principal,accessLevel | accessLevel,principal,target | `rust/crates/server/src/metadata/api/selection.rs:6845` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | email,password,captchaToken,locale,verifyEmailRedirectPath,a | affiliatePartnerName,captchaToken,email,locale,password,veri | `rust/crates/server/src/metadata/api/selection.rs:6868` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | email,password,workspaceId,workspaceInviteHash,workspacePers | captchaToken,email,locale,password,verifyEmailRedirectPath,w | `rust/crates/server/src/metadata/api/selection.rs:6888` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | threadId,snoozedUntil | snoozedUntil,threadId | `rust/crates/server/src/metadata/api/selection.rs:6905` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | manifest,dryRun,inferDeletionFromMissingEntities | dryRun,inferDeletionFromMissingEntities,manifest | `rust/crates/server/src/metadata/api/selection.rs:6943` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | threadIds,action,snoozedUntil | action,snoozedUntil,threadIds | `rust/crates/server/src/metadata/api/selection.rs:7030` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | key,value,applicationId | applicationId,key,value | `rust/crates/server/src/metadata/api/selection.rs:7197` | 1 |  |
-| metadata/Mutation | arg-order | argument-order | passwordResetToken,newPassword | newPassword,passwordResetToken | `rust/crates/server/src/metadata/api/selection.rs:7214` | 1 |  |
-| (remaining groups) | mixed | mixed | 136 further single-row divergences listed per row in the artifact | | | 136 | |
+| (remaining groups) | mixed | mixed | 76 further single-row divergences listed per row in the artifact | | | 76 | |
 
 Known rows carried from earlier lanes, now measured:
 
@@ -6554,14 +6543,22 @@ Residuals (measured, not closed here):
 
 - `probe-sort-anchor.json`: the port popup opens at x1029.36; a reposition pass moves it to
   x1044.36 = trigger right (1364.36) − 320, i.e. the reference value (1044.5).
-  `position_popover` (`front-ui/src/components/popover.rs:103`) reads the popup rect once,
-  in the frame before the 320px width lands, while the reference re-measures continuously.
+  `position_popover` (`front-ui/src/components/popover.rs:270`, cite was `:103` before the popover
+  merges moved the file) reads the popup rect once, in the frame before the 320px width lands,
+  while the reference re-measures continuously.
   Fix belongs to the front-ui/overlay lane; repro:
   `ANCHOR_ORIGIN=… ANCHOR_TOKEN_FILE=… ANCHOR_OUT=… node rust/tools/probe-sort-popup-anchor.mjs`.
+- Open, uncaptured: `4a66a640` reports the sort popup landing at (0,0) when it is opened after the
+  workspace-chip menu. No artifact in `rust/parity/popover/` covers that sequence — the captures open
+  the facets on `/objects/people` only, and `facets-port-light-2026-12-03-after2.json` contains no node
+  at x0/y0 — so the symptom is recorded from the lane's own run, not measured. Repro needed: CDP
+  open-chip-menu → close → open sort, then attribute between `position_popover`
+  (`popover.rs:270`) reading a rect while another overlay owns the portal, and the stack bookkeeping in
+  `overlay_support.rs:230`/`:247` (`push_overlay`, `is_top_overlay`).
 - The reference renders toolbar and sort-direction triggers as
   `<div role="button" tabindex="0" aria-haspopup="dialog" data-base-ui-click-trigger>`
-  (`probe-reference.json` → `sortPopupHtml`), whereas the primitive hardcodes
-  `button.t-popover-trigger` (`popover.rs:519`). That accounts for the remaining
+  (`probe-reference.json` → `sortPopupHtml`), whereas the primitive hardcodes a `button`
+  (`popover.rs:714` `type="button"` with `POPOVER_TRIGGER_CLASS` at `:716` and `:735`). That accounts for the remaining
   `filterButton`/`optionsButton` `display: flex` vs `inline-flex` pair (flex-item
   blockification) and the `toolbarRow` geometry/aria rows, where the capture pairs the
   reference's per-trigger wrapper against the port's toolbar row — a reference-side
@@ -7665,12 +7662,14 @@ document at `rust/crates/server/src/auth/routes.rs:269-307`.
 
 ### Open tasks
 
-1. **The 17 `arg-default` rows cannot close from the registry.** The differ hardcodes `"default": None`
-   for every port argument (`rust/tools/api-surface-diff.py:336`) and its args-coverage test compares only
-   type and requiredness (`rust/tools/api-surface-diff.py:1376-1381`), so a default declared in
-   `ARG_DEFAULTS` is invisible to the instrument. The row count also moved 15 → 17 because
-   `fields/arg:filter` and `fields/arg:paging` were previously swallowed by their op's `arg-missing` row.
-   Task: parse `const ARG_DEFAULTS` the way `const ARG_SPECS` is parsed and count `default` in coverage.
+1. **`arg-default` is now measured, and the registry leg reports 0 rows.** The differ parses
+   `const ARG_DEFAULTS` the way it parses `ARG_SPECS` (`arg_default_entries` at
+   `rust/tools/api-surface-diff.py:376`, wired at `:447-451`, compared at `:1368-1371`) since `d3928eaa`,
+   and `api-surface-diff-2026-12-03-enumorder.json` reports `portMetadataRegistries.ARG_DEFAULTS: 10`
+   (17 argument defaults) against 0 `arg-default` rows. Residual in the instrument itself: the test is
+   one-directional — it fires only when the reference declares a default and the port has none, so a
+   port-only default the reference does not have would not appear. Task: make it two-sided alongside the
+   remaining `arg-order` comparison.
 2. **13 of the 17 defaults are registry-level only.** `objects` and `fields` are port handlers that read
    `paging`/`filter` (`rust/crates/server/src/metadata/api/handlers.rs:3599-3642`), so their defaults
    change the wire answer — measured: a bare `fields` returns 10 edges and `paging:{first: 2}` returns 2

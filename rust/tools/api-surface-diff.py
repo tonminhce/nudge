@@ -2310,8 +2310,22 @@ def normalize_route(path):
     return _PARAM_SEGMENT_RE.sub("{}", path)
 
 
-_PORT_ROUTE_RE = re.compile(r'\.route\(\s*"([^"]+)"')
+_PORT_ROUTE_RE = re.compile(r'\.route\(\s*"([^"]+)"(?:\s*,\s*([a-z_]+(?:::[a-z_]+)?))?\s*\(')
 _PORT_VERB_RE = re.compile(r"\b(get|post|put|patch|delete|head|options|trace)\s*\(")
+_AXUM_METHODS = ("delete", "get", "head", "options", "patch", "post", "put", "trace")
+
+
+def route_methods(region, combinator):
+    methods = set(_PORT_VERB_RE.findall(region))
+    verb = (combinator or "").split("::")[-1]
+    if verb == "any":
+        methods.update(_AXUM_METHODS)
+    elif verb in _AXUM_METHODS:
+        methods.add(verb)
+    return sorted(methods)
+
+
+ROUTE_SCAN_MISSES = []
 
 
 def collect_port_routes():
@@ -2324,10 +2338,16 @@ def collect_port_routes():
         if ".route(" not in source:
             continue
         short = rel(source_path)
-        calls = [(match.group(1), match.start()) for match in _PORT_ROUTE_RE.finditer(source)]
-        for index, (path, start) in enumerate(calls):
-            end = calls[index + 1][1] if index + 1 < len(calls) else start + 600
-            methods = sorted(set(_PORT_VERB_RE.findall(source[start:end])))
+        sites = len(re.findall(r"\.route\(", source))
+        calls = [(match.group(1), match.group(2), match.start())
+                 for match in _PORT_ROUTE_RE.finditer(source)]
+        if sites > len(calls):
+            ROUTE_SCAN_MISSES.append({"file": short, "sites": sites, "parsed": len(calls)})
+        for index, (path, combinator, start) in enumerate(calls):
+            if "*" in path:
+                continue
+            end = calls[index + 1][2] if index + 1 < len(calls) else start + 600
+            methods = route_methods(source[start:end], combinator)
             if not methods:
                 continue
             entry = out.setdefault(normalize_route(path),
@@ -2471,6 +2491,7 @@ def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
             "referenceTemplated": sum(1 for e in ref_routes.values() if e.get("templated")),
             "pairedTemplated": sorted(paired_templated),
             "probed": probed,
+            "unparsedRouteCalls": sorted(ROUTE_SCAN_MISSES, key=lambda e: e["file"]),
             "referenceServesOutsideControllers": sorted(entry["path"] for entry in served_outside_controllers),
             "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}
 

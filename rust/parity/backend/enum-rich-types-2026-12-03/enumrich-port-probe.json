@@ -1,0 +1,6 @@
+{
+ "Probe": {
+  "id": "UUID!",
+  "name": "String"
+ }
+}

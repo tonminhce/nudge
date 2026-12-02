@@ -1,0 +1,197 @@
+{
+  "origin": "http://127.0.0.1:3010",
+  "rows": [
+    {
+      "label": "objects default page size",
+      "request": "query{ objects{ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-objects-omitted",
+        "http": 200,
+        "edgeCount": 10,
+        "messages": [],
+        "codes": []
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 10,
+        "messages": [],
+        "codes": [],
+        "extensionKeys": []
+      }
+    },
+    {
+      "label": "objects paging first 1",
+      "request": "query{ objects(paging:{first:1}){ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-objects-first1",
+        "http": 200,
+        "edgeCount": 1,
+        "messages": [],
+        "codes": []
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 1,
+        "messages": [],
+        "codes": [],
+        "extensionKeys": []
+      }
+    },
+    {
+      "label": "fields default page size",
+      "request": "query{ fields{ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-fields-omitted",
+        "http": 200,
+        "edgeCount": 10,
+        "messages": [],
+        "codes": []
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 10,
+        "messages": [],
+        "codes": [],
+        "extensionKeys": []
+      }
+    },
+    {
+      "label": "fields paging first 1",
+      "request": "query{ fields(paging:{first:1}){ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-fields-first1",
+        "http": 200,
+        "edgeCount": 1,
+        "messages": [],
+        "codes": []
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 1,
+        "messages": [],
+        "codes": [],
+        "extensionKeys": []
+      }
+    },
+    {
+      "label": "objects filter isActive true",
+      "request": "query{ objects(filter:{isActive:{is:true}}){ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-objects-active-true",
+        "http": 200,
+        "edgeCount": 10,
+        "messages": [],
+        "codes": []
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 10,
+        "messages": [],
+        "codes": [],
+        "extensionKeys": []
+      }
+    },
+    {
+      "label": "objects filter isActive false",
+      "request": "query{ objects(filter:{isActive:{is:false}}){ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-objects-active-false",
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [],
+        "codes": []
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [],
+        "codes": [],
+        "extensionKeys": []
+      }
+    },
+    {
+      "label": "fields filter null rejected",
+      "request": "query{ fields(filter:null){ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-fields-filter-null-2026-12-02",
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [
+          "Expected value of type \"FieldFilter!\", found null."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [
+          "Expected value of type \"FieldFilter!\", found null."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "extensionKeys": [
+          "code"
+        ]
+      }
+    },
+    {
+      "label": "objects filter null rejected",
+      "request": "query{ objects(filter:null){ edges{ node{ id } } } }",
+      "reference": {
+        "name": "ref-objects-filter-null-2026-12-02",
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [
+          "Expected value of type \"ObjectFilter!\", found null."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [
+          "Expected value of type \"ObjectFilter!\", found null."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "extensionKeys": [
+          "code"
+        ]
+      }
+    },
+    {
+      "label": "updateManyObjects inputs required",
+      "request": "mutation{ updateManyObjects{ id } }",
+      "reference": {
+        "name": "ref-updateManyObjects-noargs",
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [
+          "Field \"updateManyObjects\" argument \"inputs\" of type \"[UpdateOneObjectInput!]!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "port": {
+        "http": 200,
+        "edgeCount": 0,
+        "messages": [
+          "Field \"updateManyObjects\" argument \"inputs\" of type \"[UpdateOneObjectInput!]!\" is required, but it was not provided."
+        ],
+        "codes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "extensionKeys": [
+          "code"
+        ]
+      }
+    }
+  ]
+}
