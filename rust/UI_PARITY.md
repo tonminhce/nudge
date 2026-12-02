@@ -6570,7 +6570,7 @@ Task verdicts, with the record each one points at above:
 | 2 | `PageLayoutWidgetPosition` union read order | CLOSED | `selection.rs:691-695`, `page_layout_position.rs:3-21`, `service.rs:1681`, `position-contract-reference-2026-12-02.json` |
 | 3 | bulk save accepts new rows | SERVER CLOSED, CLIENT OPEN | `roles.rs:1700` test; `dashboard.rs:1246` still one mutation per op (`require_uuid`, `page_layouts.rs:189`) |
 | 4 | view-mode tabs own the URL hash | CLOSED | `dashboard.rs:952-997`, `routes-tab-url-port-2026-12-02.json` |
-| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | PARTIAL | picker groups and draft-view creation are ported (`dashboard.rs:926`, `:1017`, `:2366`, `:3222`); the add-tab dropdown is still open. The reference workspace has no dashboard, so the reference leg is source-derived (`widget-picker-grid-reference-2026-12-02.json`) and the port leg is the live `:3011` capture |
+| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | PARTIAL | picker groups and draft-view creation are ported (`dashboard.rs:926`, `:1017`, `:2366`, `:3222`) and the add-tab mode now matches the reference rule: `usePageLayoutAddTabStrategy.ts` picks `dropdown` only for a RECORD_PAGE that has inactive tabs, so a DASHBOARD is always `direct` — the port creates the tab and pushes its id (`dashboard.rs:1713`, test `a_dashboard_adds_a_tab_directly_like_the_reference`). The record-page dropdown variant stays open with the record-page layout work. The reference workspace has no dashboard, so the reference leg is source-derived (`widget-picker-grid-reference-2026-12-02.json`) and the port leg is the live `:3011` capture |
 | 6 | tab overflow measurement + More dropdown | CLOSED | `dashboard.rs:1798-1845`, `edit-nudge-tabs-overflow-after-after3.json`, `…-afternarrow.json` |
 | 7 | roving-focus keyboard model | CLOSED | `dashboard.rs:855`, keyboard capture cited in the task-7 section |
 | 8 | grid compaction/collision | CLOSED | `dashboard.rs:483`, `:587`, `:708`, `:729`; the Rust cases are measured from `react-grid-layout@2.2.4` and pinned at `dashboard.rs:5877`, `:5894`, `:5911` |
@@ -6883,8 +6883,8 @@ Evidence: `parity/dashboards/widget-picker-grid-port-2026-12-02.json`,
 Still open, with the owning site:
 
 - The record-table and front-component card bodies and the orphaned-view destroy are closed by the
-  `dashboard-record-table` lane below; the add-tab direct-vs-dropdown behavior and the widget/tab
-  settings side panels remain task 5/10 work.
+  `dashboard-record-table` lane below; the add-tab mode matches the reference rule (a DASHBOARD is
+  always `direct`), and the widget/tab settings side panels remain task 10 work.
 - The reference UI leg remains source-derived because the read-only workspace has no dashboard.
 
 ### GraphQL `orderBy` argument parity (2026-12-02, orderby-parity lane)

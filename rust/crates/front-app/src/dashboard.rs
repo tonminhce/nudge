@@ -5309,6 +5309,30 @@ mod tests {
     }
 
     #[test]
+    fn a_dashboard_adds_a_tab_directly_like_the_reference() {
+        Owner::default().with(|| {
+            let layout = two_tab_layout();
+            let (state, navigated) = route_recorder();
+            state.sync(&layout);
+            state.enter();
+            state.add_tab();
+            let draft = state.draft_layout();
+            assert_eq!(draft.len(), 3, "{draft:?}");
+            assert_eq!(draft[2].title, UNTITLED_TAB_LABEL);
+            assert_eq!(
+                navigated.get_untracked().last(),
+                Some(&(draft[2].id.clone(), false)),
+                "the reference creates the tab directly and pushes its id"
+            );
+            assert_eq!(
+                state.active_tab_id.get_untracked(),
+                draft[2].id,
+                "the new tab becomes the active one"
+            );
+        });
+    }
+
+    #[test]
     fn the_route_hash_keeps_only_the_tab_segment() {
         assert_eq!(route_tab_id("#0f9d6b1c"), "0f9d6b1c");
         assert_eq!(route_tab_id("#0f9d6b1c/deals"), "0f9d6b1c");
