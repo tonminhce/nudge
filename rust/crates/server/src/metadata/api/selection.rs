@@ -12958,6 +12958,239 @@ mod tests {
     }
 
     #[test]
+    fn the_reordered_roots_keep_the_reference_argument_declaration_order() {
+        let expected: &[(&str, &[&str])] = &[
+            ("addAgentChatMessageReaction", &["messageId", "emoji"]),
+            (
+                "agentChatChannelThreadIds",
+                &[
+                    "channelId",
+                    "status",
+                    "assignment",
+                    "filter",
+                    "first",
+                    "after",
+                ],
+            ),
+            (
+                "assignAgentChatThread",
+                &["threadId", "assigneeWorkspaceMemberId"],
+            ),
+            (
+                "authorizeApp",
+                &[
+                    "clientId",
+                    "codeChallenge",
+                    "redirectUrl",
+                    "state",
+                    "scope",
+                    "issuer",
+                    "resource",
+                ],
+            ),
+            (
+                "billingPortalSession",
+                &["returnUrlPath", "forPaymentMethodUpdate"],
+            ),
+            (
+                "chatMessages",
+                &["threadId", "agentUniversalIdentifier", "threadKey"],
+            ),
+            (
+                "chatStreamCatchupChunks",
+                &["threadId", "agentUniversalIdentifier", "threadKey"],
+            ),
+            ("completeNewWorkspaceLogoUpload", &["workspaceId", "fileId"]),
+            (
+                "createDevelopmentApplication",
+                &["universalIdentifier", "name"],
+            ),
+            (
+                "createFileUpload",
+                &[
+                    "filename",
+                    "size",
+                    "fileFolder",
+                    "fieldMetadataId",
+                    "fieldMetadataUniversalIdentifier",
+                ],
+            ),
+            (
+                "createNewWorkspaceLogoUpload",
+                &["workspaceId", "filename", "size"],
+            ),
+            (
+                "createObjectEvent",
+                &["event", "recordId", "objectMetadataId", "properties"],
+            ),
+            ("createPublicDomain", &["domain", "applicationId"]),
+            (
+                "emailPasswordResetLink",
+                &["email", "workspaceId", "captchaToken"],
+            ),
+            ("eventLogsLive", &["table", "fieldFilters"]),
+            (
+                "findApplicationRegistrationMonitoring",
+                &["id", "periodStart", "periodEnd"],
+            ),
+            (
+                "findApplicationRegistrationStats",
+                &["id", "periodStart", "periodEnd"],
+            ),
+            (
+                "findInstallApplicationJobStatus",
+                &["universalIdentifier", "jobId"],
+            ),
+            (
+                "findUninstallApplicationJobStatus",
+                &["universalIdentifier", "jobId"],
+            ),
+            (
+                "findUpgradeApplicationJobStatus",
+                &["universalIdentifier", "jobId"],
+            ),
+            (
+                "generateTwoFactorAuthenticationRecoveryCode",
+                &["userId", "otp"],
+            ),
+            (
+                "getAuthTokensFromOTP",
+                &["otp", "loginToken", "captchaToken", "origin"],
+            ),
+            (
+                "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+                &["recoveryCode", "loginToken", "captchaToken", "origin"],
+            ),
+            (
+                "getAutoCompleteAddress",
+                &["address", "token", "country", "isFieldCity"],
+            ),
+            (
+                "getLoginTokenFromCredentials",
+                &[
+                    "email",
+                    "password",
+                    "captchaToken",
+                    "locale",
+                    "verifyEmailRedirectPath",
+                    "origin",
+                ],
+            ),
+            ("moveAgentChatThreadToChannel", &["threadId", "channelId"]),
+            (
+                "onAgentChatEvent",
+                &["threadId", "agentUniversalIdentifier", "threadKey", "runId"],
+            ),
+            ("removeAgentChatMessageReaction", &["messageId", "emoji"]),
+            ("removeRecordShare", &["target", "principal"]),
+            (
+                "resendEmailVerificationToken",
+                &["email", "affiliatePartnerName", "origin"],
+            ),
+            ("retryChatMessage", &["threadId", "modelId"]),
+            (
+                "saveImapSmtpCaldavAccount",
+                &["handle", "connectionParameters", "id"],
+            ),
+            (
+                "sendChatMessage",
+                &[
+                    "threadId",
+                    "text",
+                    "messageId",
+                    "browsingContext",
+                    "modelId",
+                    "fileAttachments",
+                    "mentionedWorkspaceMemberIds",
+                    "channelId",
+                    "shouldAssistantReply",
+                    "isAssistantParticipant",
+                    "isAssistantMentioned",
+                    "recipientWorkspaceMemberIds",
+                ],
+            ),
+            ("setRecordPrivate", &["target", "isPrivate"]),
+            ("setRecordShare", &["target", "principal", "accessLevel"]),
+            (
+                "signUp",
+                &[
+                    "email",
+                    "password",
+                    "captchaToken",
+                    "locale",
+                    "verifyEmailRedirectPath",
+                    "affiliatePartnerName",
+                ],
+            ),
+            (
+                "signUpInWorkspace",
+                &[
+                    "email",
+                    "password",
+                    "workspaceId",
+                    "workspaceInviteHash",
+                    "workspacePersonalInviteToken",
+                    "captchaToken",
+                    "locale",
+                    "verifyEmailRedirectPath",
+                ],
+            ),
+            (
+                "snoozeAgentChatThreadInChannel",
+                &["threadId", "snoozedUntil"],
+            ),
+            (
+                "syncApplication",
+                &["manifest", "dryRun", "inferDeletionFromMissingEntities"],
+            ),
+            ("trackAnalytics", &["type", "name", "event", "properties"]),
+            (
+                "updateAgentChatThreadInboxState",
+                &["threadIds", "action", "snoozedUntil"],
+            ),
+            (
+                "updateOneApplicationVariable",
+                &["key", "value", "applicationId"],
+            ),
+            (
+                "updatePasswordViaResetToken",
+                &["passwordResetToken", "newPassword"],
+            ),
+            (
+                "uploadApplicationFile",
+                &[
+                    "file",
+                    "applicationUniversalIdentifier",
+                    "fileFolder",
+                    "filePath",
+                ],
+            ),
+            (
+                "uploadFilesFieldFileByUniversalIdentifier",
+                &["file", "fieldMetadataUniversalIdentifier"],
+            ),
+            ("uploadNewWorkspaceLogo", &["workspaceId", "file"]),
+            (
+                "verifyEmailAndGetLoginToken",
+                &["emailVerificationToken", "email", "captchaToken", "origin"],
+            ),
+            (
+                "verifyEmailAndGetWorkspaceAgnosticToken",
+                &["emailVerificationToken", "email", "captchaToken"],
+            ),
+        ];
+
+        for (root, names) in expected {
+            let (_, specs) = ARG_SPECS
+                .iter()
+                .find(|(name, _)| name == root)
+                .unwrap_or_else(|| panic!("{root} has no argument specs"));
+            let declared: Vec<&str> = specs.iter().map(|(name, ..)| *name).collect();
+            assert_eq!(declared, names.to_vec(), "{root} argument order drifted");
+        }
+    }
+
+    #[test]
     fn user_session_selection_accepts_exposed_fields_and_rejects_token_hash() {
         let (codes, _) = probe(
             "query{ currentUserSessions{ id isCurrent authProvider lastActiveAt } }",
