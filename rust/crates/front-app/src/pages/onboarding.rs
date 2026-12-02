@@ -264,7 +264,7 @@ pub const ONBOARDING_CSS: &str = r#"
 "#;
 
 #[cfg(target_arch = "wasm32")]
-fn ensure_onboarding_css() {
+pub(crate) fn ensure_onboarding_css() {
     let Some(document) = web_sys::window().and_then(|window| window.document()) else {
         return;
     };
@@ -286,7 +286,7 @@ fn ensure_onboarding_css() {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn ensure_onboarding_css() {}
+pub(crate) fn ensure_onboarding_css() {}
 
 fn auth_error_message(error: ClientError) -> String {
     match &error {

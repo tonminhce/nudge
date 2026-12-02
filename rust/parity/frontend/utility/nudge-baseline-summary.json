@@ -1,0 +1,18 @@
+[
+ {
+  "route": "/objects/people",
+  "url": "http://127.0.0.1:3077/objects/people",
+  "nodes": 830,
+  "interactive": 111,
+  "requests": 15,
+  "title": "People"
+ },
+ {
+  "route": "/not-found",
+  "url": "http://127.0.0.1:3077/not-found",
+  "nodes": 155,
+  "interactive": 21,
+  "requests": 9,
+  "title": "Page Not Found | Nudge"
+ }
+]

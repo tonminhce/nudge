@@ -1,0 +1,2925 @@
+{
+ "url": "http://127.0.0.1:3077/home",
+ "title": "Nudge",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "shellText": "",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 375,
+    "height": 908.9
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 375,
+    "height": 844
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0]",
+   "tag": "div",
+   "classes": [
+    "workspace-shell",
+    "is-rail"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 375,
+    "height": 844
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0]",
+   "tag": "header",
+   "classes": [
+    "app-header"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0]",
+   "tag": "div",
+   "classes": [
+    "header-brand"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0]",
+   "tag": "a",
+   "classes": [
+    "header-logo"
+   ],
+   "attrs": {
+    "href": "/objects/people"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0]",
+   "tag": "span",
+   "classes": [
+    "header-logo-art"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0]",
+   "tag": "svg",
+   "classes": [],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "viewBox": "437 180 1238 344",
+    "width": "1238",
+    "height": "344",
+    "role": "img",
+    "aria-labelledby": "title"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > title[0]",
+   "tag": "title",
+   "classes": [],
+   "attrs": {
+    "id": "title"
+   },
+   "text": "Nudge",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[1]",
+   "tag": "g",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[1] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M499 455 V380 A86.5 86.5 0 0 1 672 380 V455",
+    "fill": "none",
+    "stroke": "#8588FF",
+    "stroke-width": "76",
+    "stroke-linecap": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[1] > circle[1]",
+   "tag": "circle",
+   "classes": [],
+   "attrs": {
+    "cx": "723",
+    "cy": "242",
+    "r": "37.5",
+    "fill": "#8588FF"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[2]",
+   "tag": "g",
+   "classes": [],
+   "attrs": {
+    "fill": "#F4F4F5",
+    "fill-rule": "evenodd"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[2] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[2] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[2] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[2] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-brand[0] > a.header-logo[0] > span.header-logo-art[0] > svg[0] > g[2] > path[4]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > button.global-search[1]",
+   "tag": "button",
+   "classes": [
+    "global-search"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > button.global-search[1] > svg.tabler-icon.tabler-icon-search[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-search"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-secondary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > button.global-search[1] > svg.tabler-icon.tabler-icon-search[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > button.global-search[1] > svg.tabler-icon.tabler-icon-search[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M21 21l-6 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > button.global-search[1] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Search",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > button.global-search[1] > kbd[2]",
+   "tag": "kbd",
+   "classes": [],
+   "attrs": {},
+   "text": "⌘ K",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2]",
+   "tag": "div",
+   "classes": [
+    "header-actions"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button[0]",
+   "tag": "button",
+   "classes": [
+    "app-icon-button"
+   ],
+   "attrs": {
+    "aria-label": "Notifications"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button[0] > svg.tabler-icon.tabler-icon-bell[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-bell"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "18",
+    "height": "18",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button[0] > svg.tabler-icon.tabler-icon-bell[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button[0] > svg.tabler-icon.tabler-icon-bell[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 17v1a3 3 0 0 0 6 0v-1"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button.theme-toggle[1]",
+   "tag": "button",
+   "classes": [
+    "app-icon-button",
+    "theme-toggle"
+   ],
+   "attrs": {
+    "aria-label": "Toggle theme"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button.theme-toggle[1] > svg.tabler-icon.tabler-icon-sun[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-sun"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "18",
+    "height": "18",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button.theme-toggle[1] > svg.tabler-icon.tabler-icon-sun[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.app-icon-button.theme-toggle[1] > svg.tabler-icon.tabler-icon-sun[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.user-avatar[2]",
+   "tag": "button",
+   "classes": [
+    "user-avatar"
+   ],
+   "attrs": {
+    "aria-label": "Sign out probe",
+    "title": "probe"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.user-avatar[2] > svg.tabler-icon.tabler-icon-user[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-user"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "14",
+    "height": "14",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.user-avatar[2] > svg.tabler-icon.tabler-icon-user[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > header.app-header[0] > div.header-actions[2] > button.user-avatar[2] > svg.tabler-icon.tabler-icon-user[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1]",
+   "tag": "aside",
+   "classes": [
+    "navigation-drawer"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0]",
+   "tag": "div",
+   "classes": [
+    "drawer-header"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0]",
+   "tag": "div",
+   "classes": [
+    "t-popover",
+    "workspace-switcher-popover"
+   ],
+   "attrs": {
+    "data-state": "closed"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0]",
+   "tag": "div",
+   "classes": [
+    "t-popover-trigger"
+   ],
+   "attrs": {
+    "id": "t-popover-1-trigger",
+    "role": "button",
+    "tabindex": "0",
+    "aria-haspopup": "menu",
+    "aria-expanded": "false"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0] > div.workspace-switcher[0]",
+   "tag": "div",
+   "classes": [
+    "workspace-switcher"
+   ],
+   "attrs": {
+    "data-testid": "workspace-dropdown"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0] > div.workspace-switcher[0] > span.t-avatar-root[0]",
+   "tag": "span",
+   "classes": [
+    "t-avatar-root"
+   ],
+   "attrs": {
+    "data-size": "md",
+    "data-shape": "square"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0] > div.workspace-switcher[0] > span.t-avatar-root[0] > span.t-avatar-fallback[0]",
+   "tag": "span",
+   "classes": [
+    "t-avatar-fallback"
+   ],
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "text": "F",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0] > div.workspace-switcher[0] > span.workspace-switcher-label[1]",
+   "tag": "span",
+   "classes": [
+    "workspace-switcher-label"
+   ],
+   "attrs": {},
+   "text": "FK Scalar Proof",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0] > div.workspace-switcher[0] > svg.tabler-icon.tabler-icon-chevron-down[2]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-chevron-down"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-tertiary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.t-popover.workspace-switcher-popover[0] > div.t-popover-trigger[0] > div.workspace-switcher[0] > svg.tabler-icon.tabler-icon-chevron-down[2] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M6 9l6 6l6 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1]",
+   "tag": "div",
+   "classes": [
+    "drawer-header-actions"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[0]",
+   "tag": "button",
+   "classes": [
+    "drawer-header-button"
+   ],
+   "attrs": {
+    "aria-label": "Search",
+    "title": "Search"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[0] > svg.tabler-icon.tabler-icon-search[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-search"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "14",
+    "height": "14",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-secondary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[0] > svg.tabler-icon.tabler-icon-search[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[0] > svg.tabler-icon.tabler-icon-search[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M21 21l-6 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[1]",
+   "tag": "button",
+   "classes": [
+    "drawer-header-button"
+   ],
+   "attrs": {
+    "aria-label": "Expand sidebar",
+    "title": "Expand sidebar"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[1] > svg.tabler-icon.tabler-icon-chevron-right[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-chevron-right"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "14",
+    "height": "14",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-secondary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-header[0] > div.drawer-header-actions[1] > button.drawer-header-button[1] > svg.tabler-icon.tabler-icon-chevron-right[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 6l6 6l-6 6"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1]",
+   "tag": "div",
+   "classes": [
+    "drawer-tab-switcher"
+   ],
+   "attrs": {
+    "role": "group",
+    "aria-label": "Navigation modes"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0]",
+   "tag": "div",
+   "classes": [
+    "t-tooltip-trigger"
+   ],
+   "attrs": {
+    "aria-describedby": "t-tooltip-2-popup"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0]",
+   "tag": "button",
+   "classes": [
+    "drawer-tab",
+    "is-active"
+   ],
+   "attrs": {
+    "type": "button",
+    "aria-label": "Home",
+    "aria-current": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0] > span.drawer-tab-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-tab-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-home[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-home"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-home[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 12l-2 0l9 -9l9 9l-2 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-home[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-home[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[0] > button.drawer-tab.is-active[0] > span.drawer-tab-label[1]",
+   "tag": "span",
+   "classes": [
+    "drawer-tab-label"
+   ],
+   "attrs": {},
+   "text": "Home",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1]",
+   "tag": "div",
+   "classes": [
+    "t-tooltip-trigger"
+   ],
+   "attrs": {
+    "aria-describedby": "t-tooltip-3-popup"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1] > button.drawer-tab[0]",
+   "tag": "button",
+   "classes": [
+    "drawer-tab"
+   ],
+   "attrs": {
+    "type": "button",
+    "aria-label": "Settings"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1] > button.drawer-tab[0] > span.drawer-tab-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-tab-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1] > button.drawer-tab[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-settings[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-settings"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1] > button.drawer-tab[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-settings[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1] > button.drawer-tab[0] > span.drawer-tab-icon[0] > svg.tabler-icon.tabler-icon-settings[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > div.drawer-tab-switcher[1] > div.t-tooltip-trigger[1] > button.drawer-tab[0] > span.drawer-tab-label[1]",
+   "tag": "span",
+   "classes": [
+    "drawer-tab-label"
+   ],
+   "attrs": {},
+   "text": "Settings",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2]",
+   "tag": "nav",
+   "classes": [
+    "drawer-nav"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0]",
+   "tag": "div",
+   "classes": [
+    "drawer-section"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > div.drawer-section-label[0]",
+   "tag": "div",
+   "classes": [
+    "drawer-section-label"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > div.drawer-section-label[0] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Workspace",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > div.drawer-section-label[0] > button.drawer-section-action[1]",
+   "tag": "button",
+   "classes": [
+    "drawer-section-action"
+   ],
+   "attrs": {
+    "aria-label": "Edit navigation",
+    "title": "Edit navigation"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > div.drawer-section-label[0] > button.drawer-section-action[1] > svg.tabler-icon.tabler-icon-pencil[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-pencil"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "14",
+    "height": "14",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-tertiary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > div.drawer-section-label[0] > button.drawer-section-action[1] > svg.tabler-icon.tabler-icon-pencil[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > div.drawer-section-label[0] > button.drawer-section-action[1] > svg.tabler-icon.tabler-icon-pencil[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M13.5 6.5l4 4"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/companies"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-building-skyscraper"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-blue10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 21l18 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 21v-14l8 -4v18"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M19 21v-10l-6 -4"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 9l0 .01"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[4]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 12l0 .01"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[5]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 15l0 .01"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-building-skyscraper[0] > path[6]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 18l0 .01"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[1] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Companies",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/dashboards"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-layout-dashboard[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-layout-dashboard"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-gray10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-layout-dashboard[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-layout-dashboard[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-layout-dashboard[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-layout-dashboard[0] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[2] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Dashboards",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/notes"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-notes[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-notes"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-turquoise10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-notes[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -14"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-notes[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 7l6 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-notes[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 11l6 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-notes[0] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 15l4 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[3] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Notes",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/opportunities"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-target-arrow[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-target-arrow"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-red10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-target-arrow[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-target-arrow[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M12 7a5 5 0 1 0 5 5"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-target-arrow[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M13 3.055a9 9 0 1 0 7.941 7.945"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-target-arrow[0] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M15 6v3h3l3 -3h-3v-3l-3 3"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-target-arrow[0] > path[4]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M15 9l-3 3"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[4] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Opportunities",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[5]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/people"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[5] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[5] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-user[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-user"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-blue10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[5] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-user[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[5] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-user[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[5] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "People",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[6]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/probes"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[6] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[6] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-file[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-file"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-grass10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[6] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-file[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M14 3v4a1 1 0 0 0 1 1h4"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[6] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-file[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[6] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Probes",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[7]",
+   "tag": "a",
+   "classes": [
+    "drawer-item"
+   ],
+   "attrs": {
+    "href": "/objects/tasks"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[7] > span.drawer-item-icon[0]",
+   "tag": "span",
+   "classes": [
+    "drawer-item-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[7] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-checkbox[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-checkbox"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-color-turquoise10)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[7] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-checkbox[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 11l3 3l8 -8"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[7] > span.drawer-item-icon[0] > svg.tabler-icon.tabler-icon-checkbox[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > aside.navigation-drawer[1] > nav.drawer-nav[2] > div.drawer-section[0] > a.drawer-item[7] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "Tasks",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > main.workspace-main[2]",
+   "tag": "main",
+   "classes": [
+    "workspace-main"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 375,
+    "height": 844
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > main.workspace-main[2] > div.route-gate[0]",
+   "tag": "div",
+   "classes": [
+    "route-gate"
+   ],
+   "attrs": {
+    "data-route-gate": "home"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 375,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > span[3]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 844,
+    "width": 375,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4]",
+   "tag": "div",
+   "classes": [
+    "mobile-nav-bar"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 764.5,
+    "width": 375,
+    "height": 79.5
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0]",
+   "tag": "nav",
+   "classes": [
+    "mobile-nav-pill"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 12.9,
+    "y": 777.4,
+    "width": 102.1,
+    "height": 53.7
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > a.mobile-nav-button[0]",
+   "tag": "a",
+   "classes": [
+    "mobile-nav-button"
+   ],
+   "attrs": {
+    "href": "/getting-started",
+    "aria-label": "Home"
+   },
+   "text": "",
+   "box": {
+    "x": 18.2,
+    "y": 782.7,
+    "width": 43.1,
+    "height": 43.1
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > a.mobile-nav-button[0] > svg.tabler-icon.tabler-icon-home[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-home"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "20",
+    "height": "20",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-tertiary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 29,
+    "y": 793.5,
+    "width": 21.5,
+    "height": 21.5
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > a.mobile-nav-button[0] > svg.tabler-icon.tabler-icon-home[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 12l-2 0l9 -9l9 9l-2 0"
+   },
+   "text": "",
+   "box": {
+    "x": 31.7,
+    "y": 796.2,
+    "width": 16.1,
+    "height": 8.1
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > a.mobile-nav-button[0] > svg.tabler-icon.tabler-icon-home[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"
+   },
+   "text": "",
+   "box": {
+    "x": 33.5,
+    "y": 804.3,
+    "width": 12.6,
+    "height": 8.1
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > a.mobile-nav-button[0] > svg.tabler-icon.tabler-icon-home[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"
+   },
+   "text": "",
+   "box": {
+    "x": 37.1,
+    "y": 805.1,
+    "width": 5.4,
+    "height": 7.2
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > span.mobile-nav-separator[1]",
+   "tag": "span",
+   "classes": [
+    "mobile-nav-separator"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 63.4,
+    "y": 793.5,
+    "width": 1.1,
+    "height": 21.5
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > button.mobile-nav-button[2]",
+   "tag": "button",
+   "classes": [
+    "mobile-nav-button"
+   ],
+   "attrs": {
+    "type": "button",
+    "aria-label": "Search"
+   },
+   "text": "",
+   "box": {
+    "x": 66.6,
+    "y": 782.7,
+    "width": 43.1,
+    "height": 43.1
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > button.mobile-nav-button[2] > svg.tabler-icon.tabler-icon-search[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-search"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "20",
+    "height": "20",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-font-color-tertiary)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 77.4,
+    "y": 793.5,
+    "width": 21.5,
+    "height": 21.5
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > button.mobile-nav-button[2] > svg.tabler-icon.tabler-icon-search[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"
+   },
+   "text": "",
+   "box": {
+    "x": 80.1,
+    "y": 796.2,
+    "width": 12.6,
+    "height": 12.6
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.workspace-shell.is-rail[0] > div.mobile-nav-bar[4] > nav.mobile-nav-pill[0] > button.mobile-nav-button[2] > svg.tabler-icon.tabler-icon-search[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M21 21l-6 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 90.8,
+    "y": 806.9,
+    "width": 5.4,
+    "height": 5.4
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[2]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 844,
+    "width": 375,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[2] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 844,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[3]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 844,
+    "width": 375,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[3] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {
+    "hidden": ""
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[4]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 844,
+    "width": 375,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[4] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {
+    "hidden": ""
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[5]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 844,
+    "width": 375,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[5] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {
+    "hidden": ""
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  }
+ ]
+}

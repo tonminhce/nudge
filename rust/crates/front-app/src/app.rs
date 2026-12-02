@@ -32,6 +32,12 @@ use crate::pages::core_index::WorkflowShowPage;
 use crate::pages::onboarding::InvitePage;
 use crate::pages::onboarding::PasswordResetPage;
 use crate::pages::onboarding::VerifyEmailPage;
+use crate::pages::utility::AuthorizeGate;
+use crate::pages::utility::GatedStep;
+use crate::pages::utility::HomePage;
+use crate::pages::utility::InboxRedirect;
+use crate::pages::utility::OnboardingStepGate;
+use crate::pages::utility::PageLayoutGate;
 use crate::pages::NotFoundPage;
 use crate::pages::RecordShowPage;
 use crate::pages::StubPage;
@@ -293,11 +299,11 @@ pub fn App() -> impl IntoView {
                 <Route path=path!("/invite/:hash") view=InvitePage />
                 <Route path=path!("/workspace-activation") view=|| view! { <StubPage title="Activate workspace" /> } />
                 <Route path=path!("/create/profile") view=|| view! { <StubPage title="Create profile" /> } />
-                <Route path=path!("/sync/emails") view=|| view! { <StubPage title="Sync emails" /> } />
-                <Route path=path!("/invite-team") view=|| view! { <StubPage title="Invite team" /> } />
-                <Route path=path!("/book-call") view=|| view! { <StubPage title="Book a call" /> } />
-                <Route path=path!("/plan-required") view=|| view! { <StubPage title="Plan required" /> } />
-                <Route path=path!("/authorize") view=|| view! { <StubPage title="Authorize" /> } />
+                <Route path=path!("/sync/emails") view=|| view! { <OnboardingStepGate step=GatedStep::SyncEmails /> } />
+                <Route path=path!("/invite-team") view=|| view! { <OnboardingStepGate step=GatedStep::InviteTeam /> } />
+                <Route path=path!("/book-call") view=|| view! { <OnboardingStepGate step=GatedStep::BookCall /> } />
+                <Route path=path!("/plan-required") view=|| view! { <OnboardingStepGate step=GatedStep::PlanRequired /> } />
+                <Route path=path!("/authorize") view=AuthorizeGate />
                 <Route path=path!("/gallery") view=GalleryPage />
                 <ParentRoute path=path!("") view=WorkspaceLayout>
                     <Route path=path!("") view=IndexRedirect />
@@ -312,9 +318,9 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/agents") view=AgentIndexPage />
                     <Route path=path!("/agent/:id") view=AgentShowPage />
                     <Route path=path!("/chat/*rest") view=|| view! { <StubPage title="Chat" /> } />
-                    <Route path=path!("/inbox/*rest") view=|| view! { <StubPage title="Inbox" /> } />
-                    <Route path=path!("/home") view=|| view! { <StubPage title="Home" /> } />
-                    <Route path=path!("/page/:id") view=|| view! { <StubPage title="Page" /> } />
+                    <Route path=path!("/inbox/*rest") view=InboxRedirect />
+                    <Route path=path!("/home") view=HomePage />
+                    <Route path=path!("/page/:id") view=PageLayoutGate />
                     <Route path=path!("/dpa") view=|| view! { <StubPage title="Data processing" /> } />
                     <Route path=path!("*rest") view=NotFoundPage />
                 </ParentRoute>

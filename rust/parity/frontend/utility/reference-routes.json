@@ -1,0 +1,67 @@
+{
+ "authorize": {
+  "nodes": 982,
+  "title": "Page Not Found | Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found"
+ },
+ "authorize-client": {
+  "nodes": 982,
+  "title": "Page Not Found | Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found"
+ },
+ "book-call": {
+  "nodes": 379,
+  "title": "All Probes - Probes",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7"
+ },
+ "dpa": {
+  "nodes": 477,
+  "title": "Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/legal/dpa"
+ },
+ "home": {
+  "nodes": 379,
+  "title": "All Probes - Probes",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7"
+ },
+ "home-mobile": {
+  "nodes": 76,
+  "title": "Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/home"
+ },
+ "inbox": {
+  "nodes": 239,
+  "title": "Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat"
+ },
+ "inbox-thread": {
+  "nodes": 239,
+  "title": "Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/thread-0001"
+ },
+ "invite-team": {
+  "nodes": 379,
+  "title": "All Probes - Probes",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7"
+ },
+ "page-dashboard": {
+  "nodes": 982,
+  "title": "Page Not Found | Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found"
+ },
+ "page-id": {
+  "nodes": 982,
+  "title": "Page Not Found | Twenty",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found"
+ },
+ "plan-required": {
+  "nodes": 379,
+  "title": "All Probes - Probes",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7"
+ },
+ "sync-emails": {
+  "nodes": 379,
+  "title": "All Probes - Probes",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7"
+ }
+}

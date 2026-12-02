@@ -48,6 +48,9 @@ pub mod core_index;
 #[path = "pages/onboarding.rs"]
 pub mod onboarding;
 
+#[path = "pages/utility.rs"]
+pub mod utility;
+
 #[component]
 pub fn RecordShowPage() -> impl IntoView {
     let params = use_params_map();

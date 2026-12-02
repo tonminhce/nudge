@@ -1,0 +1,90 @@
+[
+ {
+  "route": "/home",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 16,
+  "title": "All Probes - Probes"
+ },
+ {
+  "route": "/sync/emails",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 14,
+  "title": "All Probes - Probes"
+ },
+ {
+  "route": "/invite-team",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 14,
+  "title": "All Probes - Probes"
+ },
+ {
+  "route": "/book-call",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 14,
+  "title": "All Probes - Probes"
+ },
+ {
+  "route": "/plan-required",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 14,
+  "title": "All Probes - Probes"
+ },
+ {
+  "route": "/authorize",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found",
+  "nodes": 982,
+  "interactive": 34,
+  "requests": 10,
+  "title": "Page Not Found | Twenty"
+ },
+ {
+  "route": "/authorize?clientId=00000000-0000-4000-8000-000000000001",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found",
+  "nodes": 982,
+  "interactive": 34,
+  "requests": 11,
+  "title": "Page Not Found | Twenty"
+ },
+ {
+  "route": "/inbox",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+  "nodes": 239,
+  "interactive": 20,
+  "requests": 11,
+  "title": "Twenty"
+ },
+ {
+  "route": "/inbox/thread-0001",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/thread-0001",
+  "nodes": 239,
+  "interactive": 20,
+  "requests": 11,
+  "title": "Twenty"
+ },
+ {
+  "route": "/page/00000000-0000-4000-8000-000000000001",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found",
+  "nodes": 982,
+  "interactive": 34,
+  "requests": 10,
+  "title": "Page Not Found | Twenty"
+ },
+ {
+  "route": "/dpa",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/legal/dpa",
+  "nodes": 477,
+  "interactive": 22,
+  "requests": 11,
+  "title": "Twenty"
+ }
+]
