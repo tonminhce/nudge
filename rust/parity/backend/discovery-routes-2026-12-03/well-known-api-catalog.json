@@ -1,0 +1,156 @@
+{
+  "route": "/.well-known/api-catalog",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/.well-known/api-catalog",
+    "status": 200,
+    "content_type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8",
+    "cache_control": "public, max-age=3600",
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\n  \"linkset\": [\n    {\n      \"anchor\": \"http://127.0.0.1:3001/rest\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://127.0.0.1:3001/rest/open-api/core\",\n          \"type\": \"application/json\"\n        }\n      ],\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/developers/extend/api\",\n          \"type\": \"text/html\"\n        }\n      ],\n      \"service-meta\": [\n        {\n          \"href\": \"http://127.0.0.1:3001/.well-known/oauth-protected-resource\",\n          \"type\": \"application/json\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"http://127.0.0.1:3001/rest/metadata\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://127.0.0.1:3001/rest/open-api/metadata\",\n          \"type\": \"application/json\"\n        }\n      ],\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/developers/extend/api\",\n          \"type\": \"text/html\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"http://127.0.0.1:3001/graphql\",\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/developers/extend/api\",\n          \"type\": \"text/html\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"http://127.0.0.1:3001/mcp\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://127.0.0.1:3001/.well-known/mcp/server-card.json\",\n          \"type\": \"application/json\"\n        }\n      ],\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/user-guide/ai/capabilities/mcp\",\n          \"type\": \"text/html\"\n        }\n      ]\n    }\n  ]\n}",
+    "error": null,
+    "byte_length": 1513,
+    "json": true,
+    "top_level_keys": [
+      "linkset"
+    ],
+    "key_shapes": {
+      "linkset": "list",
+      "linkset[0]": "dict",
+      "linkset[0].anchor": "str",
+      "linkset[0].service-desc": "list",
+      "linkset[0].service-desc[0]": "dict",
+      "linkset[0].service-desc[0].href": "str",
+      "linkset[0].service-desc[0].type": "str",
+      "linkset[0].service-doc": "list",
+      "linkset[0].service-doc[0]": "dict",
+      "linkset[0].service-doc[0].href": "str",
+      "linkset[0].service-doc[0].type": "str",
+      "linkset[0].service-meta": "list",
+      "linkset[0].service-meta[0]": "dict",
+      "linkset[0].service-meta[0].href": "str",
+      "linkset[0].service-meta[0].type": "str",
+      "linkset[1]": "dict",
+      "linkset[1].anchor": "str",
+      "linkset[1].service-desc": "list",
+      "linkset[1].service-desc[0]": "dict",
+      "linkset[1].service-desc[0].href": "str",
+      "linkset[1].service-desc[0].type": "str",
+      "linkset[1].service-doc": "list",
+      "linkset[1].service-doc[0]": "dict",
+      "linkset[1].service-doc[0].href": "str",
+      "linkset[1].service-doc[0].type": "str",
+      "linkset[2]": "dict",
+      "linkset[2].anchor": "str",
+      "linkset[2].service-doc": "list",
+      "linkset[2].service-doc[0]": "dict",
+      "linkset[2].service-doc[0].href": "str",
+      "linkset[2].service-doc[0].type": "str",
+      "linkset[3]": "dict",
+      "linkset[3].anchor": "str",
+      "linkset[3].service-desc": "list",
+      "linkset[3].service-desc[0]": "dict",
+      "linkset[3].service-desc[0].href": "str",
+      "linkset[3].service-desc[0].type": "str",
+      "linkset[3].service-doc": "list",
+      "linkset[3].service-doc[0]": "dict",
+      "linkset[3].service-doc[0].href": "str",
+      "linkset[3].service-doc[0].type": "str"
+    },
+    "parsed": {
+      "linkset": [
+        {
+          "anchor": "http://127.0.0.1:3001/rest",
+          "service-desc": [
+            {
+              "href": "http://127.0.0.1:3001/rest/open-api/core",
+              "type": "application/json"
+            }
+          ],
+          "service-doc": [
+            {
+              "href": "https://docs.twenty.com/developers/extend/api",
+              "type": "text/html"
+            }
+          ],
+          "service-meta": [
+            {
+              "href": "http://127.0.0.1:3001/.well-known/oauth-protected-resource",
+              "type": "application/json"
+            }
+          ]
+        },
+        {
+          "anchor": "http://127.0.0.1:3001/rest/metadata",
+          "service-desc": [
+            {
+              "href": "http://127.0.0.1:3001/rest/open-api/metadata",
+              "type": "application/json"
+            }
+          ],
+          "service-doc": [
+            {
+              "href": "https://docs.twenty.com/developers/extend/api",
+              "type": "text/html"
+            }
+          ]
+        },
+        {
+          "anchor": "http://127.0.0.1:3001/graphql",
+          "service-doc": [
+            {
+              "href": "https://docs.twenty.com/developers/extend/api",
+              "type": "text/html"
+            }
+          ]
+        },
+        {
+          "anchor": "http://127.0.0.1:3001/mcp",
+          "service-desc": [
+            {
+              "href": "http://127.0.0.1:3001/.well-known/mcp/server-card.json",
+              "type": "application/json"
+            }
+          ],
+          "service-doc": [
+            {
+              "href": "https://docs.twenty.com/user-guide/ai/capabilities/mcp",
+              "type": "text/html"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/.well-known/api-catalog",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /.well-known/api-catalog\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 86,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /.well-known/api-catalog",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "route": "/auth/apps/client-metadata.json",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/auth/apps/client-metadata.json",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "cache_control": "public, max-age=3600",
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"client_id\":\"http://localhost:3001/auth/apps/client-metadata.json\",\"client_name\":\"Twenty\",\"client_uri\":\"https://twenty.com\",\"logo_uri\":\"http://localhost:3001/images/icons/ios/192.png\",\"software_id\":\"twenty\",\"software_version\":\"2.61.0\",\"redirect_uris\":[\"http://localhost:3001/auth/apps/callback\"],\"grant_types\":[\"authorization_code\",\"refresh_token\"],\"response_types\":[\"code\"],\"token_endpoint_auth_method\":\"none\"}",
+    "error": null,
+    "byte_length": 412,
+    "json": true,
+    "top_level_keys": [
+      "client_id",
+      "client_name",
+      "client_uri",
+      "logo_uri",
+      "software_id",
+      "software_version",
+      "redirect_uris",
+      "grant_types",
+      "response_types",
+      "token_endpoint_auth_method"
+    ],
+    "key_shapes": {
+      "client_id": "str",
+      "client_name": "str",
+      "client_uri": "str",
+      "logo_uri": "str",
+      "software_id": "str",
+      "software_version": "str",
+      "redirect_uris": "list",
+      "redirect_uris[0]": "str",
+      "grant_types": "list",
+      "grant_types[0]": "str",
+      "grant_types[1]": "str",
+      "response_types": "list",
+      "response_types[0]": "str",
+      "token_endpoint_auth_method": "str"
+    },
+    "parsed": {
+      "client_id": "http://localhost:3001/auth/apps/client-metadata.json",
+      "client_name": "Twenty",
+      "client_uri": "https://twenty.com",
+      "logo_uri": "http://localhost:3001/images/icons/ios/192.png",
+      "software_id": "twenty",
+      "software_version": "2.61.0",
+      "redirect_uris": [
+        "http://localhost:3001/auth/apps/callback"
+      ],
+      "grant_types": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "response_types": [
+        "code"
+      ],
+      "token_endpoint_auth_method": "none"
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/auth/apps/client-metadata.json",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /auth/apps/client-metadata.json\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 93,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /auth/apps/client-metadata.json",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}
