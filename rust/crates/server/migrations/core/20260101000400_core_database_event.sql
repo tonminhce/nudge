@@ -8,7 +8,7 @@ CREATE TABLE core."databaseEvent" (
     "objectMetadataId" uuid,
     action character varying NOT NULL,
     "userId" uuid,
-    "actorSource" character varying,
+    "userWorkspaceId" uuid,
     "workspaceMemberId" uuid,
     payload jsonb NOT NULL,
     status character varying DEFAULT 'PENDING'::character varying NOT NULL,
