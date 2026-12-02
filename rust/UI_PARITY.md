@@ -7663,12 +7663,14 @@ document at `rust/crates/server/src/auth/routes.rs:269-307`.
 
 ### Open tasks
 
-1. **The 17 `arg-default` rows cannot close from the registry.** The differ hardcodes `"default": None`
-   for every port argument (`rust/tools/api-surface-diff.py:336`) and its args-coverage test compares only
-   type and requiredness (`rust/tools/api-surface-diff.py:1376-1381`), so a default declared in
-   `ARG_DEFAULTS` is invisible to the instrument. The row count also moved 15 → 17 because
-   `fields/arg:filter` and `fields/arg:paging` were previously swallowed by their op's `arg-missing` row.
-   Task: parse `const ARG_DEFAULTS` the way `const ARG_SPECS` is parsed and count `default` in coverage.
+1. **`arg-default` is now measured, and the registry leg reports 0 rows.** The differ parses
+   `const ARG_DEFAULTS` the way it parses `ARG_SPECS` (`arg_default_entries` at
+   `rust/tools/api-surface-diff.py:376`, wired at `:447-451`, compared at `:1368-1371`) since `d3928eaa`,
+   and `api-surface-diff-2026-12-03-enumorder.json` reports `portMetadataRegistries.ARG_DEFAULTS: 10`
+   (17 argument defaults) against 0 `arg-default` rows. Residual in the instrument itself: the test is
+   one-directional — it fires only when the reference declares a default and the port has none, so a
+   port-only default the reference does not have would not appear. Task: make it two-sided alongside the
+   remaining `arg-order` comparison.
 2. **13 of the 17 defaults are registry-level only.** `objects` and `fields` are port handlers that read
    `paging`/`filter` (`rust/crates/server/src/metadata/api/handlers.rs:3599-3642`), so their defaults
    change the wire answer — measured: a bare `fields` returns 10 edges and `paging:{first: 2}` returns 2
