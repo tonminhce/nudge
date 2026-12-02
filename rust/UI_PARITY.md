@@ -7409,3 +7409,102 @@ Gates on this branch: `cargo fmt --all --check` clean, `cargo clippy -j 2 --work
 -- -D warnings` clean, `cargo build -j 2 -p nudge-server --tests` clean,
 `bash rust/tools/test-workspace.sh` 2276 passed / 0 failed.
 
+## Argument surface + error contract (`feature/auth-error`, 2026-12-03)
+
+Two instrument legs from the same script copy (`rust/tools/api-surface-diff.py` at this branch's base),
+`OUT_DIR=/tmp/auth-error-surface`: before `api-surface-diff-2026-12-02-before.json` (captured 2026-12-02
+23:15) vs after `api-surface-diff-2026-12-03-after.json` (captured 2026-12-03 00:10).
+
+- `/metadata` args coverage 506/560 (90.4%) → 560/560 (100.0%).
+- `arg-missing` 52 → 0 rows; `arg-required` 2 → 0 rows; total rows 465 → 413.
+- `/metadata` ops stay 472/477 and that leg still reported `error battery: 8 cases differ` because it
+  probes the port instance on `127.0.0.1:3000`, which runs a build from before this branch.
+- Third leg `api-surface-diff-2026-12-03-after-mine.json` (captured 2026-12-03 00:15,
+  `PORT_ORIGIN=http://127.0.0.1:3117`, an instance built from this branch against a scratch database):
+  `error battery: 6 cases differ`, and the 11 metadata error rows
+  (`null-in-non-null-variable:metadata` 7, `literal-in-variable-position:metadata` 4) are absent, as is the
+  `missing-route:/auth/apps/client-metadata.json` row. That leg is not comparable on the route and
+  operation counts (28 `route-missing`, 119 `op-extra`) because the scratch instance has no
+  `NUDGE_FRONTEND_DIST` and a freshly signed-up workspace with no custom objects.
+
+Registers this lane added: 49 operations / 52 arguments appended to `ARG_SPECS`
+(`rust/crates/server/src/metadata/api/selection.rs:7431-7759`), the `objects` entry's `filter`/`paging`
+requiredness flipped at `rust/crates/server/src/metadata/api/selection.rs:5168-5174`, declared defaults in
+`ARG_DEFAULTS` (`rust/crates/server/src/metadata/api/selection.rs:7762`, read through
+`argument_default` at `rust/crates/server/src/metadata/api/selection.rs:12324`), default-aware argument
+validation plus the variable-definition scan at
+`rust/crates/server/src/metadata/api/selection.rs:11915`, coercion errors carrying the reference's
+extensions at `rust/crates/server/src/metadata/api/selection.rs:11815`, the execution-side default
+fallback at `rust/crates/server/src/metadata/api/handlers.rs:3750-3757`, and the OAuth client-metadata
+document at `rust/crates/server/src/auth/routes.rs:269-307`.
+
+### Open tasks
+
+1. **The 17 `arg-default` rows cannot close from the registry.** The differ hardcodes `"default": None`
+   for every port argument (`rust/tools/api-surface-diff.py:336`) and its args-coverage test compares only
+   type and requiredness (`rust/tools/api-surface-diff.py:1376-1381`), so a default declared in
+   `ARG_DEFAULTS` is invisible to the instrument. The row count also moved 15 → 17 because
+   `fields/arg:filter` and `fields/arg:paging` were previously swallowed by their op's `arg-missing` row.
+   Task: parse `const ARG_DEFAULTS` the way `const ARG_SPECS` is parsed and count `default` in coverage.
+2. **13 of the 17 defaults are registry-level only.** `objects` and `fields` are port handlers that read
+   `paging`/`filter` (`rust/crates/server/src/metadata/api/handlers.rs:3599-3642`), so their defaults
+   change the wire answer — measured: a bare `fields` returns 10 edges and `paging:{first: 2}` returns 2
+   on both sides. `agentRuns/limit`, `appKeyValue/scope`, `deleteAppKeyValue/scope`, the five
+   `exportApplication/shouldInclude*`, `checkoutSession/requirePaymentMethod`,
+   `createSubscriptionPaymentIntent/requirePaymentMethod`,
+   `completeBookCallOnboardingStep/{hasBookedCall,isAutoSkipped}` and
+   `skipSyncEmailOnboardingStep/isAutoSkipped` have no handler in `handlers.rs`; they resolve through the
+   stub table (`rust/crates/server/src/metadata/api/service.rs:11627`) whose responder
+   (`rust/crates/server/src/metadata/api/service.rs:11631`) returns a shape-derived constant and ignores
+   arguments entirely. Task: give those roots real resolvers before claiming their defaults take effect.
+3. **`ARG_SPECS` is keyed by operation name only, so a mutation root answers in query position.**
+   Measured 2026-12-03: `query { destroyView }` — the reference answers
+   `Cannot query field "destroyView" on type "Query". Did you mean "getView"?` while the port answers
+   `Field "destroyView" argument "id" of type "String!" is required, but it was not provided.` The
+   operation-kind split lives in `ROOT_FIELDS` / `TYPE_REGISTRY`
+   (`rust/crates/server/src/metadata/api/selection.rs`), which this lane may not edit. Task: make the
+   validated-root lookup kind-aware so query/mutation placement is checked before argument validation.
+4. **A declared object type missing from `OBJECT_FIELD_TYPES` hides the leaf rule.** Measured 2026-12-03:
+   `query { getRole(id: "...", bogus: 1) }` — the reference emits two errors (the missing selection set
+   `Field "getRole" of type "Role!" must have a selection of subfields. Did you mean "getRole { ... }"?`
+   plus `Unknown argument "bogus" on field "Query.getRole".`), the port emits only the second. Task: add
+   `Role` (and re-check the other 48 ops registered by this lane) to `OBJECT_FIELD_TYPES`
+   (`rust/crates/server/src/metadata/api/selection.rs`, the table the leaf rule reads).
+5. **18 core-plane (`/graphql`) error rows are outside this lane's files.**
+   `missing-required-argument:core` and the two `page-layout-*-bad-payload:core` cases: the port answers
+   `"{name} is required"` (`rust/crates/server/src/query/entry/graphql.rs:3398` and
+   `rust/crates/server/src/query/entry/graphql.rs:3406`) where the reference answers
+   `Missing required argument: "id" (UUID)` with `subCode: INVALID_QUERY_INPUT`,
+   `userFriendlyMessage: "An error occurred."` and no `data`.
+   `unknown-field-under-connection-node:core`: the port answers
+   `BAD_USER_INPUT` + `subCode: UNKNOWN_COLUMN` from
+   `rust/crates/server/src/query/repository/mod.rs:70-71` and
+   `rust/crates/server/src/query/runner/mod.rs:179-180` where the reference answers a plain validation
+   error with an empty extension set. `undeclared-variable:core` and
+   `anonymous-subscription-introspection:core`: the reference's parse/validation layer wins
+   (`Cannot query field "findManyPeople" on type "Query".` and
+   `Schema is not configured to execute subscription operation.`) before the port's own checks run.
+6. **The `introspection` row.** The reference serves `__schema`/`__type` on `/metadata` to an
+   authenticated caller (730 types measured 2026-12-02) while the port refuses both roots there; core
+   keeps its own `__schema` branch at `rust/crates/server/src/query/entry/graphql.rs:4962`. Closing this
+   needs introspection wired into the `/metadata` schema surface, which is not a registry edit.
+7. **5 metadata `op-missing` rows** (ops 472/477) need `ROOT_FIELDS` / `TYPE_REGISTRY` / `STUB_ROOTS`
+   changes, which this lane is not allowed to touch.
+8. **`union-unvalidated` (2) and `union-absent` (1)** stay with the rich-type-shape work: they are union
+   declarations, not arguments.
+
+### Reproduce
+
+```sh
+# registers + validation legs, measured against the running fixture instance
+REF_TOKEN_FILE=/tmp/auth-error-ref-token.json PORT_TOKEN_FILE=/tmp/auth-error-port-token.json \
+  OUT_DIR=/tmp/auth-error-surface RUN_DATE=2026-12-03 \
+  UI_PARITY_MD=/tmp/auth-error-surface/UI_PARITY-after.md python3 rust/tools/api-surface-diff.py
+
+# error-contract legs, measured against an instance built from this branch
+python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/auth-error-ref-token.json
+# boot this branch's binary against a scratch database, then /auth/sign-up for a workspace token
+CARGO_TARGET_DIR=/tmp/nudge-auth-error-target cargo build -j 2 -p nudge-server --bin nudge-server
+PORT_ORIGIN=http://127.0.0.1:3117 PORT_TOKEN_FILE=/tmp/auth-error-mine-token.json \
+  OUT_DIR=/tmp/auth-error-surface RUN_DATE=2026-12-03-after-mine python3 rust/tools/api-surface-diff.py
+```
