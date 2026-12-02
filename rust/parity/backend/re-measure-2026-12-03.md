@@ -36,6 +36,15 @@ python3 tools/capture-rest-cors-headers.py
 # #160 fixture evidence (SELECT-only)
 python3 tools/capture-parity-db-fixture.py nudge_ui_parity \
     parity/backend/parity-db-fixture-2026-12-03.json
+
+# REST re-classification: GET with a live token, two port instances (no build needed)
+python3 tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/re-measure-ref-token.json
+python3 tools/mint-port-token.py http://localhost:3000 /tmp/re-measure-port-token.json
+PORT_BINARY=":3000 pid 83099 …" python3 tools/capture-rest-auth-probe.py \
+    parity/backend/api-surface-diff-2026-12-03-re-measure.json \
+    /tmp/re-measure-ref-token.json /tmp/re-measure-port-token.json \
+    parity/backend/rest-auth-probe-3000-prebatchE-2026-12-03.json
+# then the same against a main-line instance booted on :3051 -> rest-auth-probe-mainline-2026-12-03.json
 ```
 
 Wrapper stdout for each leg is committed alongside:
@@ -166,6 +175,8 @@ the probes stayed read-only against the reference.
   Batch D's discovery-residuals merge (`09494855`) did not change this leg's row set at all,
   even though it touched route registration. `rest.portDeclared` is still 86 against the
   reference's 93, `probed` still 63, `portTemplated` still 0 against `referenceTemplated` 31.
+  **This leg is not measuring what its label says** — re-probed with a live token it resolves to
+  11 non-matching rows on the current main build, see "REST leg re-classified with a live token".
 - **`connection-aggregate-family` 50 rows**: the same generator that produced 92 of the rows no
   longer present still omits `countEmptyTargetProbe` / `countNotEmptyTargetProbe` /
   `countUniqueValuesTargetProbe` / `percentageEmptyTargetProbe` / `percentageNotEmptyTargetProbe`
@@ -190,6 +201,86 @@ the probes stayed read-only against the reference.
 - **`enum-flattened-to-string` 15 rows** and **`op-extra` 6 rows** are untouched.
 - **Unions 3 (2 union-unvalidated + 1 union-absent), enum-value-missing 1, introspection 1** are
   untouched.
+
+## REST leg re-classified with a live token (follow-up probe, same day)
+
+`tools/capture-rest-auth-probe.py` re-issues **GET with an `Authorization: Bearer` header** for
+each of the 85 REST rows against the read-only reference and two port instances, substitutes a nil
+UUID for the `:param` segments the differ leaves unprobed, and records the credential-less pair
+too. Two instances, because the classification depends on which build is answering:
+
+| instance | identity | provenance |
+|---|---|---|
+| `:3000` | pid 83099, started **2026-12-03 01:51:59**, mapped image 96,229,392 bytes | a **pre-`fdc0e5c4`** process; the file it was started from is now 107,444,640 bytes (md5 `4feb32e0…` → `76219b91…`, mtime 04:01:45). This lane did not start it and did not stop it |
+| `:3051` | pid 64284, booted by this lane from `rust/target/debug/nudge-server` md5 `76219b919ee504f5cfe2be5743d0d632`, main HEAD `5352a360`, `SKIP_MIGRATIONS=true`, same `NUDGE_FRONTEND_DIST` | carries `fdc0e5c4` (rest_metadata plane) and `c68567f5` (rest clusters) |
+
+Artifacts: `rest-auth-probe-3000-prebatchE-2026-12-03.json` (`:3000`) and `rest-auth-probe-mainline-2026-12-03.json`
+(`:3051`). Controls `/rest/people`, `/rest/companies` answer 200 with `data,pageInfo,totalCount` on
+both sides and both instances; `/rest/probes` answers 200 on `:3051` and 400 on the `:3000` process.
+
+| classification | `:3000` pre-`fdc0e5c4` | `:3051` main line |
+|---|---|---|
+| `identical-body` | 1 | **34** |
+| `port-method-gated` (ref 404 `Cannot GET …`, port 405) | 33 | 33 |
+| `same-status-same-shape-different-content` | 2 | **7** |
+| `port-serves-a-get-the-reference-does-not` | 4 | 4 |
+| `reference-serves-an-alias-the-port-parses-as-an-object-name` | 32 | **4** |
+| `port-answers-spa-shell` | 7 | **1** |
+| `port-answers-different-html` | 2 | 0 |
+| `same-status-different-shape` | 2 | 0 |
+| `differs` | 1 | 1 |
+| `instrument-artifact-not-a-registered-route` | 1 | 1 |
+
+23 rows moved from alias-gap to byte-identical and 5 to same-shape, 6 spa-shell rows moved to
+byte-identical, 2 different-html and 2 different-shape moved to byte-identical: that is the
+`fdc0e5c4` + `c68567f5` effect, and it is why the "REST did not move" line above is a property of
+the `da1faacb` artifact and the credential-less leg, not of the current branch.
+
+**Eleven rows are not matches on the main line**, measured with bodies:
+
+| path | reference | port (`:3051`) | reading |
+|---|---|---|---|
+| `/rest/sdk-client/metadata` | 200, a JS module body | 400 `object 'sdk-client' not found. eg: companies` | alias unimplemented; message emitted at `crates/server/src/rest_metadata/mod.rs:191`, the router is nested at `crates/server/src/routes/mod.rs:48,54` |
+| `/rest/sdk-client/{applicationId}/{moduleName}` | 404 `Application "…" not found in workspace "…"` | 400 `object 'sdk-client' not found` | ditto |
+| `/rest/front-components/{id}` | 404 | 400 `object 'front-components' not found` | ditto |
+| `/rest/front-component-shared-dependencies/{applicationId}` | 404 | 400 `object 'front-component-shared-dependencies' not found` | ditto |
+| `/rest/ai-front-components/drafts/{id}` | **403** | 400 | status pair differs, unexplained |
+| `/application-registration-claim/github/callback` | 404 on `Cannot GET /settings/developers?error=…` (the reference redirects to a frontend error route) | 200 SPA shell | #163's fallback still swallows this one path |
+| `/rest` (a `route-extra` row) | 404 `Cannot GET /rest` | 200 SPA shell | the path was harvested from `crates/server/src/api_rate_limit/middleware.rs:244`, not from a mount — a false `portDeclared` member |
+| `/auth/me`, `/auth/roles`, `/auth/workspace-invitations`, `/auth/otp/backup-codes/status` | 404 | 200 with payloads (`authContext,permissions,user,workspace` / `roles` / `invitations` / `remainingBackupCodeCount`) | port-only GET surface |
+| 33 further `/auth/*` `route-extra` rows | 404 `Cannot GET …` | **405** | the port registers them for other methods; upstream has no REST auth surface at all, so they are port-only names rather than method mismatches |
+
+Corrections to the classification handed into this lane (measurement over the prior read):
+
+1. *"Where both sides answer 403 that is identity, not a gap."* Not as stated. The differ's REST
+   leg is **credential-less** — `run_rest_surface(add, ref_meta_url, ref_creds)` at
+   `rust/tools/api-surface-diff.py:2210` receives neither token — so every 403/403 pair is two
+   auth gates answering before any routing. Authenticated, the 17 rows that read `403/403` in the
+   ledger split into identical bodies, same-shape-different-content, and 4 real alias gaps. The
+   conclusion "not a gap" was right for some of them on the main line and wrong for the reason.
+2. *"The differ fails to name a wildcard mount."* Stronger: it drops the path on purpose —
+   `rust/tools/api-surface-diff.py:2347-2348` is `if "*" in path: continue`. The port's mount is
+   `Router::new().route("/{*path}", any(rest_endpoint))`
+   (`da1faacb:crates/server/src/query/entry/rest.rs:78`), so it can never enter `portDeclared`,
+   and every reference `/rest/...` path is reported `route-missing` with "no .route() registers
+   this path". Measured count of that cluster: **38 route-missing + 1 route-extra = 39 rows**, not
+   29. Zero of the 38 answer 404 on the port: the catch-all is reached and the REST engine replies
+   in its own vocabulary (`BadRequestException`, `statusCode`, `messages`), which is also why
+   `/rest/dashboards/{id}/duplicate` matches upstream byte-for-byte.
+3. *The SPA-shell cluster is confirmed and now largely closed.* On `da1faacb` and on the `:3000`
+   process, 6–7 rows are the fallback answering `index.html` where the reference 404s a method-gated
+   route (`/apps/connections/get|list`, `/cloudflare/custom-hostname-webhooks`,
+   `/emailing/unsubscribe`, `/unsubscribe/all`, `/unsubscribe/preferences`). On the main-line build
+   the same paths answer with the reference's own `Cannot GET …` body → identical, and
+   `/emailing/o/{token}` now returns the same `GIF89a` pixel the reference does. So #161 (`1ab2f3b4`
+   via `c68567f5`) and #163 both moved this leg on `be3c3e7b`+, which the `da1faacb` capture cannot
+   see.
+4. *New attribution trap, beyond the md5 lesson.* The **process**, not the file, answers. Rebuilding
+   `rust/target/debug/nudge-server` leaves a live server running the old image; the only way to tell
+   is process start time against the mapped image size (`lsof -p <pid>` txt entry). `/rest/probes`
+   illustrates the residual ambiguity: 200 on `:3051`, 400 on the 01:51 `:3000` process — an older
+   binary and a metadata cache warmed before the `probe` object existed at 03:27 are not separable
+   without restarting that instance, which this lane will not do to a server it does not own.
 
 ## Determinism — and the one thing that is not stable
 
@@ -251,6 +342,13 @@ it is *not* the `da1faacb` capture.
    introspection against the port's Rust registries; a registry that lies about a route the
    server does serve (or vice versa) is not caught by that leg — only the core `/graphql` types
    (629 port vs 664 reference, 8 excluded on each side) are introspected live.
+8. **The REST leg sends no credentials.** `api-surface-diff.py:2210` receives neither token, so a
+   403 on either side is the auth gate, never evidence about the route. Its 85 rows re-classify
+   under a live token (see the re-classification section): 17 of them read `ref=403 / port=403` in
+   the ledger and none of them survive that pairing authenticated.
+9. **Paths containing `*` are dropped before the router map is built** (`api-surface-diff.py:2347-2348`),
+   so the port's `/rest` catch-all is structurally invisible: `portDeclared` 86 and the 38
+   `route-missing` `/rest/*` rows are both consequences of that one line.
 
 ## #162, measured by hand because the ledger cannot see it
 
@@ -278,6 +376,7 @@ the port refuses it. A browser on a non-loopback origin cannot reach any of thes
 | `api-surface-diff-2026-12-03-main-worktree-binary.json` / `-ledger.md` | run 3, the batch-E-era main-worktree binary — kept for the 6-row REST contrast only |
 | `re-measure-2026-12-03-differ-run1.log`, `-run2.log`, `-run4-canonical.log`, `-run3-main-worktree-binary.log` | wrapper stdout per run, including the coverage lines quoted above |
 | `rest-cors-headers-2026-12-03.json` + `tools/capture-rest-cors-headers.py` | #162 preflight/headers evidence |
+| `rest-auth-probe-3000-prebatchE-2026-12-03.json` / `rest-auth-probe-mainline-2026-12-03.json` + `tools/capture-rest-auth-probe.py` | the 85 REST rows re-probed with a live token, against the pre-`fdc0e5c4` `:3000` process and a main-line `:3051` instance |
 | `parity-db-fixture-2026-12-03.json` + `tools/capture-parity-db-fixture.py` | #160 evidence: 14 probe fields, 510 `searchFieldMetadata` rows over 26 objects with `probe` absent, and `workspace_2190d9uoeg8tjf8kgv258ik1y._probe` generating `to_tsvector('simple'::regconfig, NULL::text)` |
 | `re-measure-2026-12-03.md` | this document |
 
@@ -300,6 +399,12 @@ the port refuses it. A browser on a non-loopback origin cannot reach any of thes
 - #162 needs the differ extended, not just re-run: the REST leg issues `GET` only, so a CORS
   layer landing would not move a single row in this ledger. `tools/capture-rest-cors-headers.py`
   is the stand-in until someone adds an `OPTIONS` leg to `api-surface-diff.py`.
+- The REST leg's wildcard blind spot is a two-line change: stop dropping paths containing `*`
+  (`api-surface-diff.py:2347-2348`) so the catch-all mount enters `portDeclared`, and pass the
+  tokens the run already loads at `:1225-1226` into `run_rest_surface`. Until then the 85 REST rows
+  are not a route-gap count. `tools/capture-rest-auth-probe.py` is the stand-in — it needs no build,
+  only a live port instance whose **process start time and mapped image size** (not just the file
+  md5) are recorded next to the artifact.
 - What the 100% figures in the coverage table do and do not say, so none of them reads as fuller
   than it is. `ops 477/477` and `arguments 569/569` on `/metadata` are registry-name sets compared
   to the reference's introspection — they exclude declaration order (a separate 92/92 leg),
