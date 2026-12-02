@@ -77,14 +77,47 @@ index, which is the isolation rule already recorded for redis-using families in
 neighbouring webhook fixtures use for themselves (`isolated_queue_client`, `service.rs:673`,
 databases 7/8/9).
 
+## Second A/B, on the row the host review named (2026-12-03)
+
+Same private redis (a `redis-server` on 127.0.0.1:6392 started for this probe) and the same
+isolated database, one case per server start, `/private/tmp/nudge-gate-leg-e-target/debug/nudge-server`
+on `NODE_PORT=3144`, `SKIP_MIGRATIONS=true`:
+
+- shared keyspace, the old harness config (`REDIS_URL=redis://127.0.0.1:6392`, database 0),
+  `/tmp/gl2-case-a.log`, server log `/tmp/gl2-server-a.log`:
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 0.84s`
+- isolated keyspace, the shipped change (`REDIS_URL=redis://127.0.0.1:6392/1`, database 1),
+  `/tmp/gl2-case-b.log`, server log `/tmp/gl2-server-b.log`:
+  `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 0.57s`
+
+Both servers logged `webhook dispatcher installed`, so the four competing workers were live and
+polling in the first case; after the second case the census was 60 `nudge:webhook:delivery:v1:*`
+keys on database 0 (the test's own) and 0 on database 1, which is the isolation working.
+
+So the exhausted-bucket row is **not** the discriminating pair: it is green with the shared keyspaces
+too. That is a race, not an absence of interference — the test claims in a tight loop right after
+`dispatch_record_events`, while the server workers poll every 250 ms, so on an idle machine the test
+usually wins all 60 claims. `service.rs:1448` asserts on `delivered_jobs`, the count of jobs *the test
+itself* claimed, so a `left: 2, right: 60` reading still means another consumer took 58 of them; the
+parent's complete serial leg recorded exactly that and passed the same row on the next leg. Under the
+loaded leg the race goes the other way, and the database-1 isolation removes the competing consumer for
+it. This row stays open as timing-dependent; it was not made deterministic by either configuration here.
+
+The deterministic pair remains the one in the Commands section above: with the harness server on the
+tests' database the fixture goes red at `service.rs:949` (a foreign consumer finished the job and
+deleted the counter), and the same fixture on a server holding its own database goes green.
+
 ## Still open
 
-- `webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`
-  fails with `left: 2, right: 60` (`service.rs:1448`) under the same collision — the background
-  workers claimed 58 of the 60 jobs. It passed in the complete `gate-probe3.log` leg, so it is
-  timing-dependent rather than deterministic; the database-1 isolation removes the competing
-  consumer for it as well. It was not separately A/B captured here.
+- Two live consumers on one redis keyspace do claim each other's entries — measured, not inferred:
+  the harness server re-claimed a job the `process_claimed_retries` fixture had enqueued and leased,
+  and its finish path deleted that job's attempts field under the fixture's feet (`queue.rs:66` is the
+  only writer of that deletion). The lease-token fence (`queue.rs:58`) correctly stops the fixture from
+  clobbering the foreign lease, so nothing in the queue misbehaves per entry; what is missing is any
+  namespacing of the queue per consumer. The harness change only removes the *test harness's* second
+  consumer; it does not address the behaviour itself.
 - The port runs its queue consumers inside the API server process: `rust/crates/` declares one
   server binary and no worker binary, so two server replicas sharing one redis already share
-  these queues. Upstream 2.61.0 runs the message-queue consumers in the worker app. Splitting
-  that topology is a design row, not part of this leg.
+  these queues, which is the production shape of the row above. Upstream 2.61.0 runs the
+  message-queue consumers in the worker app. Splitting that topology is a design row, not part
+  of this leg.
