@@ -1634,15 +1634,36 @@ it a row rather than a guess.
 5. **Queue topology** (`webhook-queue-consumer-collision-2026-12-03.md`): the port runs its consumers
    inside the API server and shares one redis keyspace, so two replicas claim each other's jobs. The
    harness isolation merged at `827fa9b9` removes only the test harness's second consumer. The durable
-   Postgres-claim queue that would answer this is uncommitted in `.worktrees/job-queue` (now a lane of
-   its own). Related: `workflow-actions` still holds its uncommitted executor slice, and
-   `morph-publication` its uncommitted entry-layer half.
-6. **Metadata argument order and `__typename`**: three roots' argument declaration order came from the
-   alphabetized SDK file rather than the live schema, and the differ compares arguments as a SET, so
-   placement divergence is invisible to its rows; `__typename` still inflates the `/metadata` root
-   count. Both are instrument rows — fix the instrument, then re-measure (the merged re-measure was
-   blocked once already by an expired reference token, which is why the token legs are re-minted per
-   run).
+   Postgres-claim queue landed as `b821d500` (`queue/{registry,store,worker,backoff,job,error}.rs`,
+   `crates/server/migrations/core/20260101000600_core_queue_job.sql`, `+1904` lines of
+   `queue/tests.rs`): claims are now restricted to the job names a consumer registered, with backoff
+   and the email/webhook producers rewired through it. What is still open is the *deployment* half —
+   the consumers run in the API process, so a second replica still competes until queue/webhook
+   consumption moves to its own worker binary (task #128), and the colliding redis keyspace is
+   unchanged. Related: `workflow-actions` still holds its uncommitted executor slice.
+6. **Argument order — now measured, 122 rows, handed to a lane.** The differ-fidelity work merged as
+   `867795c1` makes argument *order* a counted leg (it previously compared arguments as a SET, so
+   placement divergence produced no rows at all) and strips `__`-prefixed fields and arguments before
+   counting. Its first run on merged main: `/metadata` `argOrder` **44/92 (47.8 %)**, core `/graphql`
+   `argOrder` **187/261 (71.6 %)**, `totals.byKind["arg-order"] = 122` rows across 49 groups; total
+   rows therefore moved 249 → 377 (`groups` 81 → 131) — a sharper instrument, not a regression, and
+   the error battery shows 11 of 40 cases differ where the pre-fidelity run reported 9. The `__typename`
+   half of this item is closed by the same merge: `is_meta`/`strip_meta` drop it from the fetch and from
+   the parsed port registries, and the root counts are unchanged by that (`/metadata` ops stay 477/477),
+   so no `__typename` rows remain in this build's ledger.
+   The root cause is one rule: the port emits arguments in alphabetical order, the reference emits its
+   declared order. Evidence from `rust/parity/backend/api-surface-diff-2026-12-03.json`: the core plane
+   is a single group of **74 rows** — reference `data,upsert,shareWith` against the port's
+   `data,shareWith,upsert`, emitted at `rust/crates/server/src/query/entry/schema.rs:561` — and the
+   metadata plane is 48 single-row groups in `rust/crates/server/src/metadata/api/selection.rs`
+   (`:5194` `type,name,event,properties` vs `type,event,name,properties`; `:6001` `messageId,emoji` vs
+   `emoji,messageId`; `:6029` `threadId,assigneeWorkspaceMemberId` reversed; `:6059`
+   `clientId,codeChallenge,redirectUrl,state,scope,issuer,resource` vs alphabetical; `:6122`
+   `workspaceId,fileId` vs `fileId,workspaceId`). Session `31d4c8e5-8db8-5f98-a0ad-39921d28cca1` owns
+   the fix in `.worktrees/arg-order` (`feature/arg-order`); it closes only when both legs read 261/261
+   and 92/92 on a live two-sided measure, with a test pinning the order so it cannot drift back to
+   alphabetical. Order must come from the reference's introspection — an alphabetised capture is the
+   bug, not the contract.
 7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
    `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
    against an instance built from main with `RUN_LABEL=2026-12-03-merged`
