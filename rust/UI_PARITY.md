@@ -6054,3 +6054,96 @@ Open rows:
   not produce a reference render to diff; `:checked { appearance: auto }` keeps the native
   check).
 - vertical scrollbar geometry not measured (only the horizontal band).
+
+### Task 6 closed: tab overflow measurement + More dropdown (2026-12-02, dashboard-open-tasks lane)
+
+Commit `13642a7b`. The recorded gap was accurate: `.page-layout-tab-list` rendered every tab and
+had no horizontal bound, so a wide row pushed past its container. Baseline capture
+`parity/dashboards/edit-nudge-tabs-overflow-overflow18-2026-12-02.json` measured the strip at
+`clientW 1171 / scrollW 1731`, `overflow-x: visible`, list `left -222` and **no** overflow control
+(`more: []`) with 20 tabs on the row.
+
+Reference contract, source-derived — the reference workspace has no dashboard and no reachable
+`[role=tab]` (see the task-7 note above), and it is read-only, so there is no reference pixel leg
+for this row. `calculateVisibleTabCount.ts:16-59` is the whole decision: bail to "all tabs" while
+nothing is measured, stand the widest known tab in for an unmeasured one, subtract
+`horizontalPadding + rightPadding + (add + gap)` from the container, then walk the tabs adding
+`gap + width` and return the first index that no longer fits beside the overflow button.
+`useTabListMeasurements.ts:31-66` holds `tabWidthsById`/`containerWidth`/`moreButtonWidth`/
+`addButtonWidth` and derives `hiddenTabs = visibleTabs.slice(visibleTabCount)`.
+`TabListHiddenMeasurements.tsx:23-79` is the offscreen mirror that feeds it: `visibility: hidden`,
+`top: -9999px`, `pointer-events: none`, `aria-hidden` + `inert`, one clone per tab, the More button
+measured with the **highest count it can ever show** and `disableTestId` so the live test id stays
+unique, and the add control measured through `addButtonMeasurement` (`PageLayoutTabList.tsx:402-408`).
+The mirror renders only when `tabsWithIcons.length > 1 && !shouldScrollTabs`
+(`PageLayoutTabList.tsx:392`).
+
+Port changes, all in `crates/front-app/src/dashboard.rs` + `assets/dashboard.css`:
+
+- `:90-92` `MORE_TAB_LABEL` / `TAB_LIST_GAP_PX` 4 / `TAB_LIST_HORIZONTAL_PADDING_PX` 8, matching
+  `TabListGap.ts` and `TabListPadding.ts`.
+- `:679-683` `tab_widths` / `list_width` / `more_width` / `add_width` / `overflow_open`.
+- `:1798-1845` `visible_tab_count` — the arithmetic above, argument-for-argument.
+- `:1848-1900` `child_widths` / `mounted_width` / `measure_strip` / `bind_strip_listener`: the
+  mirror is read one animation frame after paint (NodeRefs are empty during render) and re-read on
+  window resize.
+- `:872-910` `visible_count` / `hidden_tabs` / `active_tab_hidden`; `:844` `select_tab` closes the
+  dropdown (reference `handleSelectTab` → `setInnerOpen(false)` on select); `:855` `move_tab_focus`
+  clamps the roving range to the **rendered** prefix so a hidden tab cannot take the stop.
+- `:2052-2093` the mirror row, `:2130-2196` the overflow control: `Popover` with
+  `placement=BottomEnd`, trigger `span.page-layout-tab` carrying `+{n} More` + chevron and the
+  active marker when the selected tab is hidden, content `div.page-layout-tab-more-items[role=menu]`
+  of `button.command-menu-item[data-testid="tab-<id>"]` rows with `aria-selected` — the reference
+  rows are `TabListItem`s (`TabListItem.tsx:13,48,70`), no icons on dashboard tabs.
+- CSS: `.page-layout-tab-list` gained `overflow-x: hidden` (reference `TabListRow.tsx:12`), plus
+  `.page-layout-tab-measure*` / `.page-layout-tab-more` blocks; `.page-layout-tab-new` shares its
+  rule with the mirror's `.page-layout-tab-measure-new`.
+
+Two bugs the capture caught, not the code read:
+
+1. The add clone first reused the live `page-layout-tab-new` class, so the probe's
+   `document.querySelector('.page-layout-tab-new button')` hit the inert mirror node — 18 clicks,
+   `result: true` each, tab count unchanged at 6. The clone is now
+   `.page-layout-tab-measure-new` and `the_tab_strip_lists_every_tab_and_the_new_tab_action`
+   asserts the live class renders **exactly once**.
+2. A `Popover` given the controlled `open` prop only reports through `on_open_change`
+   (`front-ui/src/components/popover.rs:216-223`); without it the menu could never open. Wired with
+   `Callback::new`, and the probe moved from `triggerState: "closed"`, `items: []` to
+   `triggerState: "open"`.
+
+After-measurement, live port captures (`:3010`, lane DB `nudge_dash_route_cap`, theme light):
+
+- `parity/dashboards/edit-nudge-tabs-overflow-after-after3.json` at 1440x900: `clientW 1156`,
+  `scrollW 1156` (equal ⇒ nothing clipped), `overflow-x: hidden`, list `left 245 / right 1401`,
+  24 tabs, **14 rendered + `+10 More`** (14 + 10 = 24), `beyondRow 0`, `pastViewport 0`, More
+  `withinRow true`; mirror 24 nodes, `visibility: hidden`, `top: -9999px`, `inert`, `aria-hidden`.
+  Menu open: 10 items = the hidden tabs, one `aria-selected="true"`, `expanded="true"`,
+  `gapX -106 / offsetY 8 / alignEnd 0 / inViewport true`. Pick: menu gone, `moreActive true` — the
+  selected tab stays in the overflow and the control carries the active mark, which is what
+  `PageLayoutTabList.tsx:184-189` does. Roving right from the last rendered tab wraps to index 0
+  and never selects (`sel` unchanged). Cancel restores the 6-tab fixture, so the added tabs were
+  staged only.
+- `parity/dashboards/edit-nudge-tabs-overflow-after-afternarrow.json` at 520x900: `clientW 421`,
+  `scrollW 421`, **3 rendered + `+21 More`**, 21 menu items, `beyondRow 0`, `withinRow true`.
+- Screenshots `…-overflow-after3.png` / `…-menu-after3.png` (and the `afternarrow` pair); steps in
+  `parity/dashboards/routes-tabs-overflow-after-2026-12-02.json`.
+
+`the_reference_overflow_table_decides_the_visible_count` ports the reference suite's own vectors
+(`calculateVisibleTabCount.test.ts:14-142`) — all ten table rows plus the unmeasured-list,
+widest-known-stand-in, default-padding and empty-list cases. Host suite: **63 passed / 0 failed**;
+`cargo fmt --check` clean, `RUSTFLAGS="-D warnings" cargo clippy -j 2 -p nudge-front-app --bins`
+clean, `trunk build --release` warning-free (served wasm `2d0528a09d295e38`).
+
+Still open in this row, deliberately left out of the arithmetic port:
+
+- `rightPadding: isInIdentifierBar ? 8 : 0` (`PageLayoutTabList.tsx:166`) and the edit-mode reserve
+  `width - PAGE_LAYOUT_TAB_LIST_END_DROP_ZONE_WIDTH` (`:294-310`, constant = gap = 4): the dashboard
+  is never in an identifier bar, so the port folds the 4 into `right_padding` and lands the same
+  number. A record-page tab strip would need the real split.
+- `horizontalPadding` is a parameter upstream (its test covers the `0` case); the port fixes it at 8,
+  the value the dashboard path uses.
+- `shouldScrollTabs = isMobile && !canReorderTabs` (`:364`) and the mobile scroll-with-chevron
+  variant are not ported; the port overflows on narrow viewports in both modes.
+- `handleSelectTab`'s edit-mode settings branches (`:320-340`: re-clicking the active tab opens tab
+  settings, and a pick while settings is open re-opens it) belong to task 10.
+- The dropdown popup's own width/typography is measured as geometry only; no reference pixels exist.
