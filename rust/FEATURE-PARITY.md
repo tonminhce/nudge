@@ -1851,6 +1851,47 @@ Open tasks this measurement created:
   seeded field count to nine and therefore has to update `service.rs:5568` and `:5594` in the same
   commit, or the next batch gate reads a correct test as a failure.
 
+### Measured checkpoints (2026-12-03, the full-surface re-measure row #145 asked for)
+
+Artifact set: `rust/parity/backend/re-measure-2026-12-03.md` (the write-up, with the collector
+invocations and the instrument's blind spots), `api-surface-diff-2026-12-03-re-measure.json` +
+`-ledger.md` (the capture), `api-surface-diff-2026-12-03-re-measure-2.*` (the repeat run),
+`rest-cors-headers-2026-12-03.json`, `parity-db-fixture-2026-12-03.json`, four wrapper logs. Base
+`da1faacb` (= `origin/main` at capture time), port binary md5
+`7079307cd1e8c30ae6e7ef206d9b6fa3` from `CARGO_TARGET_DIR=/tmp/nudge-target-re-measure`, reference
+:3001 read-only, instrument unchanged between the 412-row baseline commit `dad61f14` and this base.
+
+| measure | baseline `dad61f14` | `da1faacb` |
+|---|---|---|
+| ledger rows | 412 | 163 |
+| groups | 136 | 66 |
+| rows no longer present (case-identity) | — | 249 |
+| rows appearing only in the new capture | — | 0 |
+| `/metadata` argument order | 44/92 (47.8%) | 92/92 (100%) |
+| core argument order | 192/268 (71.6%) | 268/268 (100%) |
+| core DTO fields | 14952/15226 (98.2%) | 15176/15226 (99.7%) |
+| error rows / battery cases differing | 20 / 7 of 42 | 2 / 2 of 42 |
+| REST rows | 85 | 85 |
+| `core/dto/connection-aggregate-family` | 142 | 50 |
+| `core/dto/enum-flattened-to-string` | 15 | 15 |
+| `op-extra` / unions / enum-value / introspection | 6 / 3 / 1 / 1 | 6 / 3 / 1 / 1 |
+
+The two error rows that survive are the same message on both planes — `expired-token:metadata/message`
+and `expired-token:core/message`, reference `Token invalid.` against port `Token has expired.` in the
+expired-token arm of `crates/server/src/metadata/api/errors.rs`.
+
+Open rows this measurement creates or re-points, none of them closed here:
+
+| row | what is measured | where |
+|---|---|---|
+| #145 | the capture is now on the branch, but it is a `da1faacb` number; `origin/main` has moved to `be3c3e7b` (batch E) with no differ run, so a capture on that tip is still owed | `rust/parity/backend/re-measure-2026-12-03.md` |
+| #160 | the port's `probe` object carries 14 field rows including `searchVector` (`TS_VECTOR`), yet `core."searchFieldMetadata"` holds 510 rows over 26 object names and `probe` is not one of them; the column therefore generates `to_tsvector('simple'::regconfig, NULL::text)` in `workspace_2190d9uoeg8tjf8kgv258ik1y._probe` while `person` and `company` generate full `unaccent_immutable` concatenations | seed path `crates/server/src/workspace_migrations/runner.rs:746-756` (reads `core."searchFieldMetadata"`, INSERT at `:2934`) and `crates/server/src/workspace_migrations/tsvector.rs:58`/`:80`; upstream `engine/workspace-manager/utils/get-ts-vector-column-expression.util.ts:20`/`:129-133`; evidence `rust/parity/backend/parity-db-fixture-2026-12-03.json` |
+| #161 | this capture still answers the SPA shell for `/emailing/unsubscribe{,/all,/preferences}`, `/apps/connections/{get,list}` and `/cloudflare/custom-hostname-webhooks`; the same instrument against the main worktree's batch-E-era binary answered 404/400 for those six paths, which is `1ab2f3b4` (merged as `c68567f5`, in `origin/main`, not this base) changing the shape of #163 rather than the ledger moving on its own | `crates/server/src/routes/rest_clusters/**` on `origin/main`; contrast artifact `rust/parity/backend/api-surface-diff-2026-12-03-main-worktree-binary.json` |
+| #162 | 10 legs (GET + OPTIONS over `/client-config`, `/.well-known/api-catalog`, `/healthz`, `/graphql`, `/metadata`), 10 differ. On GET the reference emits `access-control-allow-origin`, `-allow-credentials`, `-allow-methods` and `vary: Origin`; the port emits `vary: Origin` on the two config routes and `vary: accept-encoding` on the three GraphQL/health routes, and no `access-control-*` anywhere. On OPTIONS the reference answers 204 with `access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE` while the port answers 404 (`/client-config`, `/.well-known/api-catalog`) or 405 (`/healthz`, `/graphql`, `/metadata`). Preflight is refused, not merely unheaded, and the differ's GET-only REST leg reports 0 rows for any of it | collector `rust/tools/capture-rest-cors-headers.py`, evidence `rust/parity/backend/rest-cors-headers-2026-12-03.json`; GET-only probe in `rust/tools/api-surface-diff.py` |
+| #163 | six rows in this capture carry `probed http 200 (the SPA shell)` where the reference answers 400/404; the fallback is registered at `crates/server/src/routes/mod.rs:57`, defined at `:64`, with the extension test at `:89` | `crates/server/src/routes/mod.rs:57`, `:64`, `:89` |
+| new: relation aggregates on inverse connections | 50 `core/dto` rows — `countEmpty`/`countNotEmpty`/`countUniqueValues`/`percentageEmpty`/`percentageNotEmpty` + `TargetProbe` missing on the `Attachment`, `NoteTarget`, `TaskTarget`, `TimelineActivity` and `AgentChatThreadTarget` connections and their `GroupBy` twins. None of them is a missing field row: 0 of the 50 name a non-connection path, so the port declares `Attachment.targetProbe` and gives no aggregates over it. The rows do exist in metadata (`MORPH_RELATION`, `MANY_TO_ONE`, `isActive=true`, `morphId=NULL`), so `is_morph_relation_head` classifies them as `MorphChild` and the `RelationColumn`/`MorphHead` skip cannot be the cause; the siblings that do get aggregates (`targetPerson`, `targetCompany`) differ by carrying `isSystemSideEffect=true`. `66d0384a` is already an ancestor of this base, so the family survived that lane | `crates/server/src/query/entry/schema.rs:1225-1236` (`group_by_aggregate_output_fields`) consumed at `:377`, `:406`, `:475`; `crates/server/src/query/repository/table_shape.rs:78-81` (`is_morph_relation_head`); evidence `rust/parity/backend/re-measure-2026-12-03.md` |
+| new: instrument gaps | `rest.unparsedRouteCalls` reports `routes/provider_webhooks.rs` at 18 `.route(` sites / 17 parsed on both runs, so `portDeclared` 86 under-counts and the 38 `route-extra` rows are a lower bound; arguments are compared as a set (only the `argOrder` leg sees order); ledger examples are unordered and capped at 50; `portFileLine` is a first-quoted-token name match, not the emission site | `rust/tools/api-surface-diff.py:2331` (`collect_port_routes`) and the `rest` block of any capture JSON |
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
@@ -2071,7 +2112,10 @@ The numbered list above was written 2026-11-28 and no longer describes the tree:
 "awaiting independent verification" in item 5 is merged (`file-upload`, `validation`,
 `rls-criteria-deny`, `titles-favicon`), and items 6–7 are largely landed. This section is the current
 ordering, from the worktree audit and the merges in this batch; each row names the evidence that makes
-it a row rather than a guess.
+it a row rather than a guess. The coverage figures quoted in it are batch-C's; the newest
+full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-measure.json`
+(163 rows / 66 groups on `da1faacb`) with the per-family breakdown in
+`rust/parity/backend/re-measure-2026-12-03.md`.
 
 1. **The batch gate — CLOSED 2026-12-02 against `2041236a`.** All three canonical legs ran on merged
    main with the working tree clean: `cargo fmt --all --check` → `FMT_RC=0`;
@@ -2363,7 +2407,12 @@ it a row rather than a guess.
    `one-sided user objects: reference=['probes','probe'] port=[] rows reclassified=61` — those are
    custom objects an earlier mutation battery persisted in the reference's parity workspace, and the
    instrument reclassifies their rows as data-derived rather than counting them as port gaps.
-   Any future merge still owes its own run before its numbers are quoted.
+   Any future merge still owes its own run before its numbers are quoted. That run landed on
+   2026-12-03 against `da1faacb`: `rust/parity/backend/api-surface-diff-2026-12-03-re-measure.json`
+   (163 rows / 66 groups, core ops 534/534, args 1296/1296, DTO fields 15176/15226 = 99.7%, DTO
+   types 534/534, `/metadata` DTO fields 3777/3777, argument order 92/92 and 268/268, REST 85).
+   The `237 → 231` / `520/534` / `14779/14949` figures in this item are the batch-C-tree state, and
+   batch E (`be3c3e7b`) still owes its own run.
 8. **The 377-row snapshot over-counts the error battery — 9 of its rows are a token artifact, and two
    real error divergences surfaced while proving it.** `rust/tools/api-surface-diff.py:29-30` defaults
    `PORT_TOKEN_FILE` to `/tmp/nudge-token-mine.json`, whose recorded `origin` is
