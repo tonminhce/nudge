@@ -140,7 +140,10 @@ pub fn format_template_variable_with_fallback(variable: &TemplateVariableWithFal
                 escaped.push(character);
             }
 
-            format!("{{{{{name} | default: \"{escaped}\"}}}}", name = variable.name)
+            format!(
+                "{{{{{name} | default: \"{escaped}\"}}}}",
+                name = variable.name
+            )
         }
         _ => format!("{{{{{name}}}}}", name = variable.name),
     }
@@ -174,7 +177,9 @@ pub fn replace_template_variables(
 pub fn find_malformed_template_variable(template: &str) -> Option<String> {
     let without_valid = replace_template_variables(template, &|_| String::new());
     let start = without_valid.find("{{")?;
-    let end = without_valid[start..].find("}}").map(|offset| start + offset + 2);
+    let end = without_valid[start..]
+        .find("}}")
+        .map(|offset| start + offset + 2);
 
     Some(without_valid[start..end.unwrap_or(without_valid.len())].to_string())
 }

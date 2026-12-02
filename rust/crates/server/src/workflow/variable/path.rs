@@ -2,8 +2,8 @@ use serde_json::Map;
 use serde_json::Number;
 use serde_json::Value;
 
-use super::value::VariableValue;
 use super::value::json_round_trip;
+use super::value::VariableValue;
 
 const WHOLE_CONTEXT_PATHS: [&str; 3] = [".", "this", "@root"];
 const CONTEXT_PREFIXES: [&str; 3] = ["./", "this.", "@root."];
@@ -40,15 +40,15 @@ pub fn is_number_literal(text: &str) -> bool {
 
     match fraction {
         Some(fraction) => {
-            !fraction.is_empty()
-                && fraction.chars().all(|character| character.is_ascii_digit())
+            !fraction.is_empty() && fraction.chars().all(|character| character.is_ascii_digit())
         }
         None => true,
     }
 }
 
 pub fn is_js_whitespace(character: char) -> bool {
-    matches!(        character,
+    matches!(
+        character,
         ' ' | '\t'
             | '\n'
             | '\r'
@@ -203,7 +203,7 @@ pub fn parse_path_segments(path: &str) -> Option<Vec<PathSegment>> {
     Some(segments)
 }
 
-fn utf16_length(text: &str) -> usize {
+pub fn utf16_length(text: &str) -> usize {
     text.encode_utf16().count()
 }
 

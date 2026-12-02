@@ -458,13 +458,22 @@ pub async fn load_workflow_run(
     let schema_name = nudge_core::ids::workspace_schema_name(&workspace_id);
     let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
 
-    let row = sqlx::query_as::<_, (Uuid, String, Value, Option<Value>, Option<chrono::DateTime<chrono::Utc>>, Option<chrono::DateTime<chrono::Utc>>, Option<Uuid>)>(
-        sqlx::AssertSqlSafe(format!(
-            "SELECT id, status::text, state, \"stepLogs\", \"startedAt\", \"endedAt\", \
+    let row = sqlx::query_as::<
+        _,
+        (
+            Uuid,
+            String,
+            Value,
+            Option<Value>,
+            Option<chrono::DateTime<chrono::Utc>>,
+            Option<chrono::DateTime<chrono::Utc>>,
+            Option<Uuid>,
+        ),
+    >(sqlx::AssertSqlSafe(format!(
+        "SELECT id, status::text, state, \"stepLogs\", \"startedAt\", \"endedAt\", \
                     \"coreWorkflowVersionId\" \
              FROM {table} WHERE id = $1"
-        )),
-    )
+    )))
     .bind(workflow_run_id)
     .fetch_optional(pool)
     .await

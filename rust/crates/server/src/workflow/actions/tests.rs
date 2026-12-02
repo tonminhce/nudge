@@ -1,0 +1,1778 @@
+use super::action_type::{WorkflowActionType, ALL_WORKFLOW_ACTION_TYPES};
+use super::email_document::{
+    is_canonical_email_document, is_valid_email_document, EMAIL_DOCUMENT_SCHEMA_VERSION,
+};
+use super::settings::*;
+use serde_json::{json, Value};
+
+const STEP_ID: &str = "8d5a0b6c-3f1e-4e4a-9a3b-2f6d1c0e7a11";
+const OTHER_ID: &str = "2b7c4e1a-5d3f-4a8b-9c6e-1f0a2d3b4c5e";
+const BODY_ISSUE: &str = "must be a serialized email document";
+
+fn serialisable_input(input: Value) -> Value {
+    settings_with(input, None)
+}
+
+fn settings_with(input: Value, extra: Option<Value>) -> Value {
+    let mut settings = json!({
+        "input": input,
+        "outputSchema": {},
+        "errorHandlingOptions": {
+            "retryOnFailure": { "value": 0 },
+            "continueOnFailure": { "value": false }
+        }
+    });
+    if let Some(Value::Object(extra)) = extra {
+        if let Value::Object(target) = &mut settings {
+            for (key, value) in extra {
+                target.insert(key, value);
+            }
+        }
+    }
+    settings
+}
+
+fn step(kind: &str, name: &str, input: Value) -> Value {
+    json!({
+        "id": STEP_ID,
+        "name": name,
+        "type": kind,
+        "valid": true,
+        "nextStepIds": [OTHER_ID],
+        "settings": serialisable_input(input)
+    })
+}
+
+fn issues_of(step: &Value) -> Vec<StepValidationIssue> {
+    validate_steps_params(&json!([step]))
+}
+
+fn messages_of(step: &Value) -> Vec<String> {
+    issues_of(step)
+        .iter()
+        .map(|issue| issue.message.clone())
+        .collect()
+}
+
+fn assert_only(step: &Value, code: &str, message: &str) {
+    let issues = issues_of(step);
+    assert_eq!(issues.len(), 1, "expected one issue, got {issues:?}");
+    assert_eq!(issues[0].code, code);
+    assert_eq!(issues[0].step_id.as_deref(), Some(STEP_ID));
+    assert_eq!(issues[0].message, message);
+}
+
+fn assert_names(step: &Value, needle: &str) -> Vec<String> {
+    let messages = messages_of(step);
+    assert!(
+        messages.iter().any(|message| message.contains(needle)),
+        "no message contains {needle:?} in {messages:?}"
+    );
+    messages
+}
+
+fn assert_accepted(step: &Value) {
+    assert_eq!(issues_of(step), Vec::new(), "unexpected issues for {step}");
+}
+
+fn body_document(version: bool) -> Value {
+    let content = json!([
+        { "type": "paragraph", "content": [{ "type": "text", "text": "Hi" }] }
+    ]);
+    if version {
+        json!({
+            "type": "doc",
+            "attrs": { "schemaVersion": EMAIL_DOCUMENT_SCHEMA_VERSION },
+            "content": content
+        })
+    } else {
+        json!({ "type": "doc", "content": content })
+    }
+}
+
+fn email_input(body: Value) -> Value {
+    json!({
+        "connectedAccountId": "",
+        "recipients": { "to": "ada@example.com" },
+        "body": body
+    })
+}
+
+fn code_input() -> Value {
+    json!({
+        "code": "export const main = async (params: { a: string }) => ({ a: params.a });",
+        "logicFunctionInput": {}
+    })
+}
+
+fn record_input() -> Value {
+    json!({ "objectName": "company", "objectRecord": { "name": "Acme" } })
+}
+
+fn update_input() -> Value {
+    json!({
+        "objectName": "company",
+        "objectRecordId": "{{trigger.id}}",
+        "objectRecord": { "name": "Acme" },
+        "fieldsToUpdate": ["name"]
+    })
+}
+
+fn filter_input() -> Value {
+    json!({
+        "stepFilterGroups": [{ "id": "group-1", "logicalOperator": "AND" }],
+        "stepFilters": [{
+            "id": "filter-1",
+            "type": "TEXT",
+            "stepOutputKey": "trigger",
+            "operand": "IS",
+            "value": "Acme",
+            "stepFilterGroupId": "group-1"
+        }]
+    })
+}
+
+fn reference(step: &Value, key: &str, value: Value) -> Value {
+    let mut mutated = step.clone();
+    if let Some(input) = mutated
+        .get_mut("settings")
+        .and_then(Value::as_object_mut)
+        .and_then(|settings| settings.get_mut("input"))
+        .and_then(Value::as_object_mut)
+    {
+        input.insert(key.to_string(), value);
+    }
+    mutated
+}
+
+fn without_reference(step: &Value, key: &str) -> Value {
+    let mut mutated = step.clone();
+    if let Some(input) = mutated
+        .get_mut("settings")
+        .and_then(Value::as_object_mut)
+        .and_then(|settings| settings.get_mut("input"))
+        .and_then(Value::as_object_mut)
+    {
+        input.remove(key);
+    }
+    mutated
+}
+
+fn without_step_key(step: &Value, key: &str) -> Value {
+    let mut mutated = step.clone();
+    if let Some(map) = mutated.as_object_mut() {
+        map.remove(key);
+    }
+    mutated
+}
+
+fn without_settings_key(step: &Value, key: &str) -> Value {
+    let mut mutated = step.clone();
+    if let Some(settings) = mutated.get_mut("settings").and_then(Value::as_object_mut) {
+        settings.remove(key);
+    }
+    mutated
+}
+
+#[test]
+fn every_action_type_name_round_trips() {
+    assert_eq!(WORKFLOW_ACTION_TYPE_NAMES.len(), 23);
+    for name in WORKFLOW_ACTION_TYPE_NAMES {
+        let parsed = WorkflowActionType::parse(name);
+        assert!(parsed.is_some(), "{name} is not parseable");
+        assert_eq!(parsed.expect("parsed").as_str(), name);
+        assert!(
+            ALL_WORKFLOW_ACTION_TYPES.contains(&parsed.expect("parsed")),
+            "{name} is missing from the action list"
+        );
+    }
+    assert_eq!(ALL_WORKFLOW_ACTION_TYPES.len(), 23);
+    assert!(WorkflowActionType::parse("NOT_A_REAL_ACTION").is_none());
+    assert!(WorkflowActionType::parse("send_email").is_none());
+}
+
+#[test]
+fn the_action_capability_flags_match_the_reference() {
+    assert_eq!(
+        WorkflowActionType::parse("SEND_CHAT_MESSAGE")
+            .expect("parsed")
+            .feature_flag_key(),
+        Some("IS_AI_CHAT_INBOX_ENABLED")
+    );
+    assert_eq!(
+        WorkflowActionType::parse("MCP_TOOL")
+            .expect("parsed")
+            .feature_flag_key(),
+        Some("IS_MCP_SERVERS_ENABLED")
+    );
+    assert_eq!(
+        WorkflowActionType::parse("SEND_EMAIL")
+            .expect("parsed")
+            .permission_flag(),
+        Some("SEND_EMAIL_TOOL")
+    );
+    assert_eq!(
+        WorkflowActionType::parse("CREATE_CALENDAR_EVENT")
+            .expect("parsed")
+            .permission_flag(),
+        Some("CREATE_CALENDAR_EVENT_TOOL")
+    );
+    assert_eq!(
+        WorkflowActionType::parse("CODE")
+            .expect("parsed")
+            .permission_flag(),
+        None
+    );
+    assert!(WorkflowActionType::parse("CREATE_RECORD")
+        .expect("parsed")
+        .is_record_crud());
+    assert!(WorkflowActionType::parse("FIND_RECORDS")
+        .expect("parsed")
+        .reads_records());
+    assert!(!WorkflowActionType::parse("FILTER")
+        .expect("parsed")
+        .is_record_crud());
+    for name in ["FORM", "DELAY", "WAIT_FOR_EVENT"] {
+        assert!(
+            WorkflowActionType::parse(name)
+                .expect("parsed")
+                .suspends_the_run(),
+            "{name} must suspend the run"
+        );
+    }
+    for name in ["AI_AGENT", "CLASSIFY"] {
+        assert!(
+            WorkflowActionType::parse(name)
+                .expect("parsed")
+                .needs_a_model_provider(),
+            "{name} must need a model provider"
+        );
+    }
+}
+
+#[test]
+fn a_valid_step_of_every_action_type_is_accepted() {
+    let fixtures = [
+        step("CODE", "Code step", code_input()),
+        step(
+            "LOGIC_FUNCTION",
+            "Logic function step",
+            json!({ "logicFunctionId": STEP_ID, "logicFunctionInput": {} }),
+        ),
+        step(
+            "MCP_TOOL",
+            "MCP step",
+            json!({ "mcpServerId": "server-1", "toolName": "search", "toolInput": {} }),
+        ),
+        step(
+            "SEND_EMAIL",
+            "Send email",
+            email_input(json!(body_document(true).to_string())),
+        ),
+        step(
+            "DRAFT_EMAIL",
+            "Draft email",
+            email_input(json!(body_document(false).to_string())),
+        ),
+        step(
+            "SEND_CHAT_MESSAGE",
+            "Chat step",
+            json!({
+                "workspaceMemberId": STEP_ID,
+                "title": "Weekly digest",
+                "text": "Hello",
+                "toolCall": { "toolName": "updateRecord", "arguments": { "name": "Acme" } },
+                "conversation": { "scope": "RUN" }
+            }),
+        ),
+        step(
+            "CREATE_CALENDAR_EVENT",
+            "Calendar step",
+            json!({
+                "connectedAccountId": "account-1",
+                "title": "Kickoff",
+                "startsAt": "2026-12-03T09:00:00.000Z",
+                "endsAt": "2026-12-03T09:30:00.000Z",
+                "isFullDay": false,
+                "sendInvitations": false,
+                "addConferencing": false
+            }),
+        ),
+        step("CREATE_RECORD", "Create record", record_input()),
+        step("UPDATE_RECORD", "Update record", update_input()),
+        step(
+            "DELETE_RECORD",
+            "Delete record",
+            json!({ "objectName": "company", "objectRecordId": "{{trigger.id}}" }),
+        ),
+        step("UPSERT_RECORD", "Upsert record", record_input()),
+        step(
+            "FIND_RECORDS",
+            "Find records",
+            json!({
+                "objectName": "company",
+                "limit": 10,
+                "offset": 0,
+                "filter": {
+                    "recordFilterGroups": [{ "id": "group-1", "logicalOperator": "AND" }],
+                    "recordFilters": [{
+                        "fieldMetadataId": "field-1",
+                        "operand": "IS",
+                        "value": "Acme",
+                        "recordFilterGroupId": "group-1"
+                    }]
+                },
+                "orderBy": {
+                    "recordSorts": [{ "fieldMetadataId": "field-1", "direction": "ASC" }]
+                }
+            }),
+        ),
+        step(
+            "PICK_RECORD",
+            "Pick record",
+            json!({
+                "objectName": "company",
+                "strategy": "RANDOM",
+                "recordIds": [STEP_ID, OTHER_ID]
+            }),
+        ),
+        step(
+            "FORM",
+            "Form step",
+            json!([{ "id": "field-1", "name": "reason", "label": "Reason", "type": "TEXT" }]),
+        ),
+        step("FILTER", "Filter step", filter_input()),
+        step(
+            "IF_ELSE",
+            "If else step",
+            json!({
+                "stepFilterGroups": [{ "id": "group-1", "logicalOperator": "AND" }],
+                "stepFilters": [],
+                "branches": [
+                    { "id": "branch-true", "nextStepIds": [STEP_ID], "filterGroupId": "group-1" },
+                    { "id": "branch-false", "nextStepIds": [] }
+                ]
+            }),
+        ),
+        step(
+            "HTTP_REQUEST",
+            "HTTP step",
+            json!({
+                "url": "https://example.com/hooks",
+                "method": "POST",
+                "headers": { "Content-Type": "application/json" },
+                "body": { "name": "Acme", "count": 3, "flag": true, "empty": null, "list": [1, "two"] }
+            }),
+        ),
+        step(
+            "AI_AGENT",
+            "Agent step",
+            json!({
+                "agentId": "agent-1",
+                "prompt": "Summarise the record",
+                "responseFormat": { "type": "text" },
+                "modelConfiguration": { "webSearch": { "enabled": true } },
+                "scope": { "canReadAllObjectRecords": true },
+                "conversation": { "scope": "KEY", "key": "thread-1" }
+            }),
+        ),
+        step(
+            "CLASSIFY",
+            "Classify step",
+            json!({
+                "state": "{{trigger.properties.after.description}}",
+                "questions": [{
+                    "id": STEP_ID,
+                    "name": "intent",
+                    "type": "choice",
+                    "instructions": "Pick the intent",
+                    "criteria": [{ "id": OTHER_ID, "name": "support", "description": "Needs help" }]
+                }]
+            }),
+        ),
+        step(
+            "ITERATOR",
+            "Iterator step",
+            json!({
+                "items": [1, 2, 3],
+                "initialLoopStepIds": [STEP_ID],
+                "shouldContinueOnIterationFailure": true
+            }),
+        ),
+        step(
+            "DELAY",
+            "Delay step",
+            json!({ "delayType": "DURATION", "duration": { "days": 1, "hours": "{{trigger.hours}}" } }),
+        ),
+        step(
+            "WAIT_FOR_EVENT",
+            "Wait step",
+            json!({
+                "eventName": "company.updated",
+                "recordId": null,
+                "updatedFields": null,
+                "timeout": null
+            }),
+        ),
+        step("EMPTY", "Empty step", json!({})),
+    ];
+    assert_eq!(fixtures.len(), 23);
+    for fixture in &fixtures {
+        assert_accepted(fixture);
+    }
+}
+
+#[test]
+fn an_unknown_action_type_is_a_bad_discriminator() {
+    let mut unknown = step("CODE", "Code step", code_input());
+    unknown["type"] = json!("NOT_A_REAL_ACTION");
+    let messages = assert_names(&unknown, "Invalid discriminator value");
+    assert_eq!(
+        messages.len(),
+        1,
+        "only the discriminator is reported: {messages:?}"
+    );
+    assert_names(&unknown, "'NOT_A_REAL_ACTION'");
+    assert_names(&unknown, "'CODE'");
+    assert_names(&unknown, "'WAIT_FOR_EVENT'");
+}
+
+#[test]
+fn a_missing_step_type_is_reported() {
+    let mut missing = step("CODE", "Code step", code_input());
+    missing.as_object_mut().expect("object").remove("type");
+    assert_names(&missing, "Invalid discriminator value");
+    assert_names(&missing, "received 'undefined'");
+}
+
+#[test]
+fn step_level_fields_are_required_and_typed() {
+    let base = step("CODE", "Code step", code_input());
+
+    let mut no_valid = without_step_key(&base, "valid");
+    assert_only(
+        &no_valid,
+        "INVALID_STEP_PARAMS",
+        "Step \"Code step\" configuration is invalid - valid: Invalid input: expected boolean, received undefined. Ensure the field \"valid\" exists at the correct nesting level in the step object (not inside \"input\").",
+    );
+    no_valid["valid"] = json!("true");
+    assert_names(
+        &no_valid,
+        "valid: Invalid input: expected boolean, received string",
+    );
+
+    let mut no_name = without_step_key(&base, "name");
+    assert_names(
+        &no_name,
+        "name: Invalid input: expected string, received undefined",
+    );
+    no_name["name"] = json!(42);
+    assert_names(
+        &no_name,
+        "name: Invalid input: expected string, received number",
+    );
+
+    let mut no_id = without_step_key(&base, "id");
+    assert_names(
+        &no_id,
+        "id: Invalid input: expected string, received undefined",
+    );
+    no_id["id"] = json!("not-a-uuid");
+    assert_names(&no_id, "id: Invalid UUID");
+    no_id["id"] = json!("8d5a0b6c-3f1e-4e4a-9a3b-2f6d1c0e7a1z");
+    assert_names(&no_id, "id: Invalid UUID");
+
+    let mut bad_next = base.clone();
+    bad_next["nextStepIds"] = json!([STEP_ID, "nope"]);
+    assert_names(&bad_next, "nextStepIds.1: Invalid UUID");
+    bad_next["nextStepIds"] = json!("");
+    assert_names(
+        &bad_next,
+        "nextStepIds: Invalid input: expected array, received string",
+    );
+}
+
+#[test]
+fn next_step_ids_may_be_null() {
+    let mut nullable = step("CODE", "Code step", code_input());
+    nullable["nextStepIds"] = Value::Null;
+    assert_accepted(&nullable);
+}
+
+#[test]
+fn position_axes_must_be_numbers() {
+    let mut step_with = step("CODE", "Code step", code_input());
+    step_with["position"] = json!({ "x": 12, "y": 40 });
+    assert_accepted(&step_with);
+    step_with["position"] = Value::Null;
+    assert_accepted(&step_with);
+    step_with["position"] = json!({ "x": "12" });
+    assert_names(
+        &step_with,
+        "position.x: Invalid input: expected number, received string",
+    );
+    assert_names(
+        &step_with,
+        "position.y: Invalid input: expected number, received undefined",
+    );
+}
+
+#[test]
+fn settings_and_its_shared_children_are_required() {
+    let mut no_settings = without_step_key(&step("CODE", "Code step", code_input()), "settings");
+    assert_names(
+        &no_settings,
+        "settings: Invalid input: expected object, received undefined",
+    );
+    no_settings["settings"] = json!("settings");
+    assert_names(
+        &no_settings,
+        "settings: Invalid input: expected object, received string",
+    );
+
+    let base = step("CODE", "Code step", code_input());
+    let no_output_schema = without_settings_key(&base, "outputSchema");
+    assert_names(
+        &no_output_schema,
+        "settings.outputSchema: Invalid input: expected object, received undefined",
+    );
+    let mut string_output_schema = base.clone();
+    string_output_schema["settings"]["outputSchema"] = json!("{}");
+    assert_names(
+        &string_output_schema,
+        "settings.outputSchema: Invalid input: expected object, received string",
+    );
+
+    let no_error_options = without_settings_key(&base, "errorHandlingOptions");
+    assert_names(
+        &no_error_options,
+        "settings.errorHandlingOptions: Invalid input: expected object, received undefined",
+    );
+}
+
+#[test]
+fn retry_attempts_precede_a_boolean_and_are_bounded() {
+    let base = step("CODE", "Code step", code_input());
+    assert!(
+        matches!(
+            base["settings"]["errorHandlingOptions"]["retryOnFailure"]["value"],
+            Value::Number(_)
+        ),
+        "the fixture carries a numeric retry value"
+    );
+
+    let mut boolean_retry = base.clone();
+    boolean_retry["settings"]["errorHandlingOptions"]["retryOnFailure"]["value"] = json!(true);
+    assert_accepted(&boolean_retry);
+
+    for (value, needle) in [
+        (json!(4), "Too big: number must be <= 3"),
+        (json!(-1), "Too small: number must be >= 0"),
+        (json!(1.5), "Invalid input: expected int, received 1.5"),
+        (
+            json!("2"),
+            "retryOnFailure.value: Invalid input: expected number, received string",
+        ),
+    ] {
+        let mut mutated = base.clone();
+        mutated["settings"]["errorHandlingOptions"]["retryOnFailure"]["value"] = value.clone();
+        assert_names(&mutated, needle);
+    }
+
+    let mut missing_retry = without_settings_key(&base, "errorHandlingOptions");
+    missing_retry["settings"]["errorHandlingOptions"] =
+        json!({ "continueOnFailure": { "value": false } });
+    assert_names(
+        &missing_retry,
+        "errorHandlingOptions.retryOnFailure: Invalid input: expected object, received undefined",
+    );
+
+    let mut bad_continue = base.clone();
+    bad_continue["settings"]["errorHandlingOptions"]["continueOnFailure"]["value"] = json!("no");
+    assert_names(
+        &bad_continue,
+        "continueOnFailure.value: Invalid input: expected boolean, received string",
+    );
+}
+
+#[test]
+fn create_and_upsert_record_reject_fields_to_update() {
+    for kind in ["CREATE_RECORD", "UPSERT_RECORD"] {
+        for fields in [json!(["name"]), json!([])] {
+            let mutated = reference(
+                &step(kind, "Record step", record_input()),
+                "fieldsToUpdate",
+                fields,
+            );
+            assert_only(
+                &mutated,
+                "INVALID_STEP_PARAMS",
+                "Step \"Record step\" configuration is invalid - settings.input: Unrecognized key: \"fieldsToUpdate\"",
+            );
+        }
+        assert_accepted(&step(kind, "Record step", record_input()));
+    }
+}
+
+#[test]
+fn record_steps_report_every_unrecognized_key() {
+    let mut mutated = step("CREATE_RECORD", "Record step", record_input());
+    mutated["settings"]["input"]["objectName"] = json!("company");
+    mutated["settings"]["input"]
+        .as_object_mut()
+        .expect("object")
+        .insert("extraA".to_string(), json!(1));
+    mutated["settings"]["input"]
+        .as_object_mut()
+        .expect("object")
+        .insert("extraB".to_string(), json!(2));
+    assert_only(
+        &mutated,
+        "INVALID_STEP_PARAMS",
+        "Step \"Record step\" configuration is invalid - settings.input: Unrecognized keys: \"extraA\", \"extraB\"",
+    );
+}
+
+#[test]
+fn record_steps_require_their_identity_fields() {
+    let missing_name = without_reference(
+        &step("CREATE_RECORD", "Create step", record_input()),
+        "objectName",
+    );
+    assert_names(
+        &missing_name,
+        "settings.input.objectName: Invalid input: expected string, received undefined",
+    );
+    let mut string_record = reference(
+        &step("CREATE_RECORD", "Create step", record_input()),
+        "objectRecord",
+        json!("Acme"),
+    );
+    string_record["settings"]["input"]["objectRecord"] = json!("Acme");
+    assert_names(
+        &string_record,
+        "settings.input.objectRecord: Invalid input: expected record, received string",
+    );
+
+    let delete = step(
+        "DELETE_RECORD",
+        "Delete record",
+        json!({ "objectName": "company", "objectRecordId": "{{trigger.id}}" }),
+    );
+    assert_accepted(&delete);
+    let missing_target = without_reference(&delete, "objectRecordId");
+    assert_names(
+        &missing_target,
+        "settings.input.objectRecordId: Invalid input: expected string, received undefined",
+    );
+    let untyped_target = reference(&delete, "objectRecordId", json!(42));
+    assert_names(
+        &untyped_target,
+        "settings.input.objectRecordId: Invalid input: expected string, received number",
+    );
+}
+
+#[test]
+fn update_record_without_a_field_to_update_is_blocked_on_its_own() {
+    let empty = reference(
+        &step("UPDATE_RECORD", "Update record", update_input()),
+        "fieldsToUpdate",
+        json!([]),
+    );
+    assert_only(
+        &empty,
+        "UPDATE_RECORD_MISSING_FIELDS_TO_UPDATE",
+        "Step \"Update record\" has no field to update: list the fields to write in settings.input.fieldsToUpdate, with their values in objectRecord.",
+    );
+    assert_accepted(&step("UPDATE_RECORD", "Update record", update_input()));
+
+    let mut non_string = reference(
+        &step("UPDATE_RECORD", "Update record", update_input()),
+        "fieldsToUpdate",
+        json!(["name", 4]),
+    );
+    non_string["settings"]["input"]["fieldsToUpdate"] = json!(["name", 4]);
+    assert_names(
+        &non_string,
+        "fieldsToUpdate.1: Invalid input: expected string, received number",
+    );
+}
+
+#[test]
+fn the_email_body_must_be_a_serialized_document() {
+    for kind in ["SEND_EMAIL", "DRAFT_EMAIL"] {
+        let label = if kind == "SEND_EMAIL" {
+            "Send email"
+        } else {
+            "Draft email"
+        };
+        assert_accepted(&step(
+            kind,
+            label,
+            email_input(json!(body_document(true).to_string())),
+        ));
+        assert_accepted(&step(
+            kind,
+            label,
+            email_input(json!(body_document(false).to_string())),
+        ));
+        assert_accepted(&step(kind, label, email_input(json!(""))));
+        assert_accepted(&step(kind, label, email_input(json!("  "))));
+
+        for body in [
+            json!("<p>Hi</p>"),
+            json!("Hi {{trigger.name}},\n\nThanks"),
+            json!("[1,2,3]"),
+            json!("{\"type\":\"doc\""),
+            json!(serde_json::to_string(&json!({
+                "type": "doc",
+                "content": [{ "type": "sparkles", "attrs": {} }]
+            }))
+            .expect("serialised")),
+        ] {
+            let mutated = step(kind, label, email_input(body));
+            let messages = assert_names(&mutated, BODY_ISSUE);
+            assert_eq!(messages.len(), 1, "one body issue: {messages:?}");
+            assert_only(
+                &mutated,
+                "INVALID_STEP_PARAMS",
+                &format!("Step \"{label}\" configuration is invalid - {EMAIL_BODY_ISSUE_SUFFIX}"),
+            );
+        }
+
+        let mut not_a_string = step(kind, label, email_input(json!({ "type": "doc" })));
+        not_a_string["settings"]["input"]["body"] = json!({ "type": "doc" });
+        assert_names(
+            &not_a_string,
+            "settings.input.body: Invalid input: expected string, received object",
+        );
+        assert!(
+            !messages_of(&not_a_string)
+                .iter()
+                .any(|message| message.contains(BODY_ISSUE)),
+            "the schema issue wins over the body rule: {:?}",
+            messages_of(&not_a_string)
+        );
+    }
+}
+
+#[test]
+fn the_email_recipients_and_files_keep_the_reference_shapes() {
+    let base = step(
+        "SEND_EMAIL",
+        "Send email",
+        email_input(json!(body_document(true).to_string())),
+    );
+    assert_accepted(&base);
+
+    let mut missing_recipients = without_reference(&base, "recipients");
+    assert_names(
+        &missing_recipients,
+        "settings.input.recipients: Invalid input: expected object, received undefined",
+    );
+    let mut numeric_to = reference(&base, "recipients", json!({ "to": 42 }));
+    numeric_to["settings"]["input"]["recipients"] = json!({ "to": 42 });
+    assert_names(
+        &numeric_to,
+        "recipients.to: Invalid input: expected string, received number",
+    );
+
+    let file = json!({
+        "id": STEP_ID,
+        "name": "deck.pdf",
+        "size": 1024,
+        "type": "application/pdf",
+        "createdAt": "2026-12-02T10:00:00.000Z"
+    });
+    assert_accepted(&reference(&base, "files", json!([file.clone()])));
+    assert_accepted(&reference(&base, "files", json!(["{{step-1.files}}"])));
+    let plain_string = reference(&base, "files", json!(["deck.pdf"]));
+    let messages = messages_of(&plain_string);
+    assert!(
+        messages
+            .iter()
+            .any(|message| message.contains("expected string matching /^{{[^{}]+}}$/")),
+        "a plain file name is rejected as a variable reference: {messages:?}"
+    );
+    let mut missing_name = reference(
+        &base,
+        "files",
+        json!([{ "id": STEP_ID, "size": 1, "type": "text/plain", "createdAt": "2026-12-02T10:00:00.000Z" }]),
+    );
+    missing_name["settings"]["input"]["files"] = json!([{ "id": STEP_ID, "size": 1, "type": "text/plain", "createdAt": "2026-12-02T10:00:00.000Z" }]);
+    assert_names(
+        &missing_name,
+        "files.0.name: Invalid input: expected string, received undefined",
+    );
+    let not_an_array = reference(&base, "files", json!("deck.pdf"));
+    assert_names(
+        &not_an_array,
+        "settings.input.files: Invalid input: expected array, received string",
+    );
+}
+
+#[test]
+fn a_code_step_needs_a_source_or_a_legacy_function() {
+    let base = step("CODE", "Code step", code_input());
+    assert_accepted(&base);
+    assert_only(
+        &reference(&base, "code", json!("")),
+        "INVALID_STEP_PARAMS",
+        "Step \"Code step\" configuration is invalid - settings.input: A CODE step needs a non-empty `code` (or, for legacy steps, a `logicFunctionId`).",
+    );
+    assert_names(
+        &reference(&base, "code", Value::Null),
+        "settings.input.code: Invalid input: expected string, received null",
+    );
+    let legacy = reference(
+        &without_reference(&base, "code"),
+        "logicFunctionId",
+        json!("function-1"),
+    );
+    assert_accepted(&legacy);
+    assert_only(
+        &without_reference(&base, "code"),
+        "INVALID_STEP_PARAMS",
+        "Step \"Code step\" configuration is invalid - settings.input: A CODE step needs a non-empty `code` (or, for legacy steps, a `logicFunctionId`).",
+    );
+    assert_names(
+        &reference(&base, "logicFunctionInput", json!("input")),
+        "settings.input.logicFunctionInput: Invalid input: expected record, received string",
+    );
+    assert_names(
+        &reference(&base, "code", json!(42)),
+        "settings.input.code: Invalid input: expected string, received number",
+    );
+    let missing_input = without_reference(&base, "logicFunctionInput");
+    assert_names(
+        &missing_input,
+        "settings.input.logicFunctionInput: Invalid input: expected record, received undefined",
+    );
+}
+
+#[test]
+fn a_code_source_is_length_bounded() {
+    let base = step("CODE", "Code step", code_input());
+    assert_eq!(CODE_STEP_SOURCE_MAX_LENGTH, 256_000);
+    let at_limit = "a".repeat(CODE_STEP_SOURCE_MAX_LENGTH);
+    assert_accepted(&reference(&base, "code", json!(at_limit)));
+    let over_limit = "a".repeat(CODE_STEP_SOURCE_MAX_LENGTH + 1);
+    assert_names(
+        &reference(&base, "code", json!(over_limit)),
+        "settings.input.code: Too big: string must be at most 256000 character(s)",
+    );
+}
+
+#[test]
+fn pick_record_requires_load_balance_for_the_load_balanced_strategy() {
+    let base = step(
+        "PICK_RECORD",
+        "Pick record",
+        json!({
+            "objectName": "company",
+            "strategy": "RANDOM",
+            "recordIds": [STEP_ID]
+        }),
+    );
+    assert_accepted(&base);
+
+    let mut load_balanced = reference(&base, "strategy", json!("LOAD_BALANCED"));
+    load_balanced["settings"]["input"]["loadBalance"] =
+        json!({ "objectNameSingular": "company", "fieldName": "domain" });
+    assert_accepted(&load_balanced);
+
+    let missing = reference(&base, "strategy", json!("LOAD_BALANCED"));
+    assert_only(
+        &missing,
+        "INVALID_STEP_PARAMS",
+        "Step \"Pick record\" configuration is invalid - settings.input.loadBalance: loadBalance is required when strategy is LOAD_BALANCED",
+    );
+
+    let mut partial = reference(&base, "strategy", json!("LOAD_BALANCED"));
+    partial["settings"]["input"]["loadBalance"] = json!({ "objectNameSingular": "company" });
+    assert_names(
+        &partial,
+        "loadBalance.fieldName: Invalid input: expected string, received undefined",
+    );
+
+    let bad_strategy = reference(&base, "strategy", json!("ROUND"));
+    assert_names(
+        &bad_strategy,
+        "settings.input.strategy: Invalid option: expected one of \"RANDOM\" | \"ROUND_ROBIN\" | \"LOAD_BALANCED\"",
+    );
+    let missing_ids = without_reference(&base, "recordIds");
+    assert_names(
+        &missing_ids,
+        "settings.input.recordIds: Invalid input: expected array, received undefined",
+    );
+}
+
+#[test]
+fn find_records_bounds_its_pagination_and_filter_shapes() {
+    let base = step(
+        "FIND_RECORDS",
+        "Find records",
+        json!({
+            "objectName": "company",
+            "limit": 10,
+            "offset": 0,
+            "filter": {
+                "recordFilterGroups": [{ "id": "group-1", "logicalOperator": "AND" }],
+                "recordFilters": [{
+                    "fieldMetadataId": "field-1",
+                    "operand": "IS",
+                    "value": "Acme",
+                    "recordFilterGroupId": "group-1"
+                }]
+            },
+            "orderBy": { "recordSorts": [{ "fieldMetadataId": "field-1", "direction": "ASC" }] }
+        }),
+    );
+    assert_accepted(&base);
+    assert_accepted(&reference(&base, "limit", json!("{{trigger.limit}}")));
+    assert_accepted(&reference(&base, "offset", json!(5)));
+
+    assert_names(
+        &reference(&base, "offset", json!(1.5)),
+        "settings.input.offset: Invalid input: expected int, received 1.5",
+    );
+    assert_names(
+        &reference(&base, "offset", json!(-1)),
+        "settings.input.offset: Too small: number must be >= 0",
+    );
+    assert_names(
+        &reference(&base, "offset", json!("5")),
+        "settings.input.offset: Expected a workflow variable reference like {{stepId.path}}",
+    );
+    assert_accepted(&reference(&base, "offset", json!("{{trigger.offset}}")));
+    let bad_operand = json!({
+        "objectName": "company",
+        "filter": {
+            "recordFilters": [{ "fieldMetadataId": "field-1", "operand": "EQUALS", "value": "x" }]
+        }
+    });
+    assert_names(
+        &step("FIND_RECORDS", "Find records", bad_operand.clone()),
+        "recordFilters.0.operand: Invalid option: expected one of \"IS\"",
+    );
+    let deprecated_operand = json!({
+        "objectName": "company",
+        "filter": {
+            "recordFilters": [{ "fieldMetadataId": "field-1", "operand": "isNotEmpty", "value": "x" }]
+        }
+    });
+    assert_names(
+        &step("FIND_RECORDS", "Find records", deprecated_operand),
+        "recordFilters.0.operand: Invalid option",
+    );
+    let bad_group_operator = json!({
+        "objectName": "company",
+        "filter": { "recordFilterGroups": [{ "id": "group-1", "logicalOperator": "NOT" }] }
+    });
+    assert_names(
+        &step("FIND_RECORDS", "Find records", bad_group_operator),
+        "recordFilterGroups.0.logicalOperator: Invalid option: expected one of \"AND\" | \"OR\"",
+    );
+    let bad_sort = json!({
+        "objectName": "company",
+        "orderBy": { "recordSorts": [{ "fieldMetadataId": "field-1", "direction": "UP" }] }
+    });
+    assert_names(
+        &step("FIND_RECORDS", "Find records", bad_sort),
+        "recordSorts.0.direction: Invalid option",
+    );
+    let mut stray_order_key = base.clone();
+    stray_order_key["settings"]["input"]["orderBy"]["other"] = json!(1);
+    assert_names(&stray_order_key, "orderBy: Unrecognized key: \"other\"");
+    let missing_object = without_reference(&base, "objectName");
+    assert_names(
+        &missing_object,
+        "settings.input.objectName: Invalid input: expected string, received undefined",
+    );
+}
+
+#[test]
+fn filter_and_if_else_steps_share_the_step_filter_shape() {
+    let filter = step("FILTER", "Filter step", filter_input());
+    assert_accepted(&filter);
+
+    let missing_groups = without_reference(&filter, "stepFilterGroups");
+    assert_names(
+        &missing_groups,
+        "settings.input.stepFilterGroups: Invalid input: expected array, received undefined",
+    );
+    let mut bad_operand = filter.clone();
+    bad_operand["settings"]["input"]["stepFilters"][0]["operand"] = json!("EQUALS");
+    assert_names(&bad_operand, "stepFilters.0.operand: Invalid input");
+    let mut legacy_operand = filter.clone();
+    legacy_operand["settings"]["input"]["stepFilters"][0]["operand"] = json!("isNotEmpty");
+    assert_accepted(&legacy_operand);
+    let mut stray_filter_key = filter.clone();
+    stray_filter_key["settings"]["input"]["stepFilters"][0]["extra"] = json!(1);
+    assert_accepted(&stray_filter_key);
+
+    let if_else = step(
+        "IF_ELSE",
+        "If else step",
+        json!({
+            "stepFilterGroups": [{ "id": "group-1", "logicalOperator": "AND" }],
+            "stepFilters": [],
+            "branches": [{ "id": "branch-true", "nextStepIds": [], "filterGroupId": "group-1" }]
+        }),
+    );
+    assert_accepted(&if_else);
+    let missing_branches = without_reference(&if_else, "branches");
+    assert_names(
+        &missing_branches,
+        "settings.input.branches: Invalid input: expected array, received undefined",
+    );
+    let mut untyped_branch = if_else.clone();
+    untyped_branch["settings"]["input"]["branches"][0]["nextStepIds"] = json!("step-1");
+    assert_names(
+        &untyped_branch,
+        "branches.0.nextStepIds: Invalid input: expected array, received string",
+    );
+}
+
+#[test]
+fn iterator_items_are_an_array_or_a_rendered_string() {
+    let base = step("ITERATOR", "Iterator step", json!({ "items": [1, 2] }));
+    assert_accepted(&base);
+    assert_accepted(&reference(&base, "items", json!("{{trigger.rows}}")));
+    assert_names(
+        &reference(&base, "items", Value::Null),
+        "settings.input.items: Invalid input",
+    );
+    assert_names(
+        &reference(&base, "items", json!(4)),
+        "settings.input.items: Invalid input",
+    );
+    let mut flag = base.clone();
+    flag["settings"]["input"]["shouldContinueOnIterationFailure"] = json!("yes");
+    assert_names(
+        &flag,
+        "shouldContinueOnIterationFailure: Invalid input: expected boolean, received string",
+    );
+    let mut step_ids = base.clone();
+    step_ids["settings"]["input"]["initialLoopStepIds"] = json!([STEP_ID, 4]);
+    assert_names(
+        &step_ids,
+        "initialLoopStepIds.1: Invalid input: expected string, received number",
+    );
+}
+
+#[test]
+fn an_http_request_checks_method_headers_and_body() {
+    let base = step(
+        "HTTP_REQUEST",
+        "HTTP step",
+        json!({ "url": "https://example.com", "method": "GET" }),
+    );
+    assert_accepted(&base);
+    assert_accepted(&reference(&base, "body", json!("raw string payload")));
+
+    let mut bad_method = base.clone();
+    bad_method["settings"]["input"]["method"] = json!("TRACE");
+    assert_names(
+        &bad_method,
+        "settings.input.method: Invalid option: expected one of \"GET\"",
+    );
+    let missing_method = without_reference(&base, "method");
+    assert_names(
+        &missing_method,
+        "settings.input.method: Invalid input: expected string, received undefined",
+    );
+    let mut nested_body = base.clone();
+    nested_body["settings"]["input"]["body"] = json!({ "nested": { "deep": 1 } });
+    assert_names(&nested_body, "settings.input.body.nested: Invalid input");
+    let mut array_body = base.clone();
+    array_body["settings"]["input"]["body"] = json!({ "list": [[1]] });
+    assert_names(&array_body, "body.list: Invalid input");
+    let mut numeric_header = base.clone();
+    numeric_header["settings"]["input"]["headers"] = json!({ "count": 3 });
+    assert_names(
+        &numeric_header,
+        "headers.count: Invalid input: expected string, received number",
+    );
+    let mut scalar_header = base.clone();
+    scalar_header["settings"]["input"]["headers"] = json!("none");
+    assert_names(
+        &scalar_header,
+        "settings.input.headers: Invalid input: expected record, received string",
+    );
+    let missing_url = without_reference(&base, "url");
+    assert_names(
+        &missing_url,
+        "settings.input.url: Invalid input: expected string, received undefined",
+    );
+}
+
+#[test]
+fn an_agent_step_checks_the_response_format_and_its_keys() {
+    let base = step(
+        "AI_AGENT",
+        "Agent step",
+        json!({ "prompt": "Summarise", "responseFormat": { "type": "text" } }),
+    );
+    assert_accepted(&base);
+    assert_accepted(&reference(
+        &base,
+        "responseFormat",
+        json!({
+            "type": "json",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "sentiment": { "type": "string", "description": "tone" },
+                    "score": { "type": "number" }
+                },
+                "required": ["sentiment"],
+                "additionalProperties": false
+            }
+        }),
+    ));
+
+    let mut bad_key = base.clone();
+    bad_key["settings"]["input"]["responseFormat"] = json!({
+        "type": "json",
+        "schema": { "type": "object", "properties": { "bad key!": { "type": "string" } } }
+    });
+    assert_names(
+        &bad_key,
+        "responseFormat.schema.properties: Output field names can only contain letters, numbers, underscores, dots or hyphens (max 64 characters)",
+    );
+    let mut bad_property_type = base.clone();
+    bad_property_type["settings"]["input"]["responseFormat"] = json!({
+        "type": "json",
+        "schema": { "type": "object", "properties": { "out": { "type": "array" } } }
+    });
+    assert_names(
+        &bad_property_type,
+        "responseFormat.schema.out.type: Invalid option: expected one of \"string\"",
+    );
+    let mut bad_discriminator = base.clone();
+    bad_discriminator["settings"]["input"]["responseFormat"] = json!({ "type": "yaml" });
+    assert_names(
+        &bad_discriminator,
+        "responseFormat.type: Invalid discriminator value",
+    );
+    let missing_schema = json!({ "type": "json", "schema": { "type": "object" } });
+    let mut no_schema = base.clone();
+    no_schema["settings"]["input"]["responseFormat"] = missing_schema;
+    assert_names(
+        &no_schema,
+        "schema.properties: Invalid input: expected record, received undefined",
+    );
+    let mut bad_literal = base.clone();
+    bad_literal["settings"]["input"]["responseFormat"] = json!({
+        "type": "json",
+        "schema": {
+            "type": "array",
+            "properties": {},
+            "additionalProperties": true
+        }
+    });
+    assert_names(
+        &bad_literal,
+        "schema.type: Invalid input: expected 'object'",
+    );
+    assert_names(
+        &bad_literal,
+        "schema.additionalProperties: Invalid input: expected 'false'",
+    );
+    for key in [
+        "agentId",
+        "instructions",
+        "modelId",
+        "prompt",
+        "workspaceMemberId",
+        "humanInputInstructions",
+    ] {
+        let mut mutated = reference(&base, key, json!(4));
+        mutated["settings"]["input"][key] = json!(4);
+        assert_names(
+            &mutated,
+            &format!("settings.input.{key}: Invalid input: expected string, received number"),
+        );
+    }
+}
+
+#[test]
+fn an_agent_step_bounds_its_scope_and_native_tools() {
+    let base = step("AI_AGENT", "Agent step", json!({ "prompt": "Summarise" }));
+    let mut stray_scope_key = base.clone();
+    stray_scope_key["settings"]["input"]["scope"] = json!({
+        "canReadAllObjectRecords": true,
+        "objectPermissions": [{ "objectUniversalIdentifier": "company", "canReadObjectRecords": true, "mystery": 1 }]
+    });
+    assert_names(
+        &stray_scope_key,
+        "scope.objectPermissions.0: Unrecognized key: \"mystery\"",
+    );
+    let mut stray_field_key = base.clone();
+    stray_field_key["settings"]["input"]["scope"] = json!({
+        "fieldPermissions": [{ "objectUniversalIdentifier": "company", "fieldUniversalIdentifier": "name", "canUpdateFieldValue": true, "extra": 1 }]
+    });
+    assert_names(
+        &stray_field_key,
+        "scope.fieldPermissions.0: Unrecognized key: \"extra\"",
+    );
+    let mut string_flag = base.clone();
+    string_flag["settings"]["input"]["scope"] = json!({ "canReadAllObjectRecords": "yes" });
+    assert_names(
+        &string_flag,
+        "scope.canReadAllObjectRecords: Invalid input: expected boolean, received string",
+    );
+    let mut bad_identifiers = base.clone();
+    bad_identifiers["settings"]["input"]["scope"] =
+        json!({ "permissionFlagUniversalIdentifiers": [1] });
+    assert_names(
+        &bad_identifiers,
+        "permissionFlagUniversalIdentifiers.0: Invalid input: expected string, received number",
+    );
+    let mut disabled_tool = base.clone();
+    disabled_tool["settings"]["input"]["modelConfiguration"] =
+        json!({ "webSearch": { "enabled": "true" } });
+    assert_names(
+        &disabled_tool,
+        "modelConfiguration.webSearch.enabled: Invalid input: expected boolean, received string",
+    );
+    let mut conversation = base.clone();
+    conversation["settings"]["input"]["conversation"] = json!({ "scope": "WORKSPACE" });
+    assert_names(
+        &conversation,
+        "conversation.scope: Invalid option: expected one of \"RUN\"",
+    );
+}
+
+#[test]
+fn a_classify_step_bounds_answer_names_and_question_rows() {
+    let base = step(
+        "CLASSIFY",
+        "Classify step",
+        json!({
+            "state": "{{trigger.body}}",
+            "questions": [{
+                "id": STEP_ID,
+                "name": "intent",
+                "type": "choice",
+                "instructions": "Pick the intent",
+                "criteria": [{ "id": OTHER_ID, "name": "support" }]
+            }]
+        }),
+    );
+    assert_accepted(&base);
+    assert_accepted(&reference(
+        &base,
+        "questions",
+        json!([{
+            "id": STEP_ID,
+            "name": "",
+            "type": "boolean",
+            "instructions": "Is it urgent",
+            "criteria": []
+        }]),
+    ));
+
+    let mut dotted = base.clone();
+    dotted["settings"]["input"]["questions"][0]["name"] = json!("a.b");
+    assert_only(
+        &dotted,
+        "INVALID_STEP_PARAMS",
+        "Step \"Classify step\" configuration is invalid - settings.input.questions.0.name: Answer name must be empty or contain 1 to 64 characters using only letters, digits, underscores and dashes",
+    );
+    let mut spliced = base.clone();
+    spliced["settings"]["input"]["questions"][0]["name"] = json!(42);
+    assert_names(
+        &spliced,
+        "questions.0.name: Invalid input: expected string, received number",
+    );
+    let mut bad_type = base.clone();
+    bad_type["settings"]["input"]["questions"][0]["type"] = json!("rank");
+    assert_names(
+        &bad_type,
+        "questions.0.type: Invalid option: expected one of \"choice\"",
+    );
+    let mut bad_question_id = base.clone();
+    bad_question_id["settings"]["input"]["questions"][0]["id"] = json!("question-1");
+    assert_names(&bad_question_id, "questions.0.id: Invalid UUID");
+    let mut bad_criterion_id = base.clone();
+    bad_criterion_id["settings"]["input"]["questions"][0]["criteria"][0]["id"] = json!("c-1");
+    assert_names(&bad_criterion_id, "criteria.0.id: Invalid UUID");
+    let missing_criteria = json!({
+        "state": "{{trigger.body}}",
+        "questions": [{
+            "id": STEP_ID,
+            "name": "intent",
+            "type": "choice",
+            "instructions": "Pick the intent"
+        }]
+    });
+    assert_names(
+        &step("CLASSIFY", "Classify step", missing_criteria),
+        "questions.0.criteria: Invalid input: expected array, received undefined",
+    );
+    let missing_questions = without_reference(&base, "questions");
+    assert_names(
+        &missing_questions,
+        "settings.input.questions: Invalid input: expected array, received undefined",
+    );
+    let missing_state = without_reference(&base, "state");
+    assert_names(
+        &missing_state,
+        "settings.input.state: Invalid input: expected string, received undefined",
+    );
+}
+
+#[test]
+fn a_chat_message_step_requires_the_member_title_and_text() {
+    let base = step(
+        "SEND_CHAT_MESSAGE",
+        "Chat step",
+        json!({ "workspaceMemberId": STEP_ID, "title": "Digest", "text": "Body" }),
+    );
+    assert_accepted(&base);
+    for key in ["workspaceMemberId", "title", "text"] {
+        let missing = without_reference(&base, key);
+        assert_names(
+            &missing,
+            &format!("settings.input.{key}: Invalid input: expected string, received undefined"),
+        );
+    }
+    let mut scalar_tool = base.clone();
+    scalar_tool["settings"]["input"]["toolCall"] = json!("tool");
+    assert_names(
+        &scalar_tool,
+        "settings.input.toolCall: Invalid input: expected object, received string",
+    );
+    let mut arguments_missing = base.clone();
+    arguments_missing["settings"]["input"]["toolCall"] = json!({ "toolName": "updateRecord" });
+    assert_names(
+        &arguments_missing,
+        "toolCall.arguments: Invalid input: expected record, received undefined",
+    );
+    let mut arguments_scalar = base.clone();
+    arguments_scalar["settings"]["input"]["toolCall"] =
+        json!({ "toolName": "updateRecord", "arguments": "name" });
+    assert_names(
+        &arguments_scalar,
+        "toolCall.arguments: Invalid input: expected record, received string",
+    );
+}
+
+#[test]
+fn a_calendar_step_requires_the_three_booleans() {
+    let valid = json!({
+        "connectedAccountId": "account-1",
+        "title": "Kickoff",
+        "startsAt": "2026-12-03T09:00:00.000Z",
+        "endsAt": "2026-12-03T09:30:00.000Z",
+        "isFullDay": false,
+        "sendInvitations": true,
+        "addConferencing": false,
+        "description": "Sync",
+        "location": "Room",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "attendees": "ada@example.com"
+    });
+    let base = step("CREATE_CALENDAR_EVENT", "Calendar step", valid.clone());
+    assert_accepted(&base);
+    for key in ["isFullDay", "sendInvitations", "addConferencing"] {
+        let mut mutated = base.clone();
+        mutated["settings"]["input"][key] = json!("true");
+        assert_names(
+            &mutated,
+            &format!("settings.input.{key}: Invalid input: expected boolean, received string"),
+        );
+        let removed = without_reference(&base, key);
+        assert_names(
+            &removed,
+            &format!("settings.input.{key}: Invalid input: expected boolean, received undefined"),
+        );
+    }
+    let mut optional_number = base.clone();
+    optional_number["settings"]["input"]["location"] = json!(5);
+    assert_names(
+        &optional_number,
+        "settings.input.location: Invalid input: expected string, received number",
+    );
+}
+
+#[test]
+fn a_delay_step_checks_its_type_and_unit_bounds() {
+    let base = step(
+        "DELAY",
+        "Delay step",
+        json!({ "delayType": "DURATION", "duration": { "minutes": 5 } }),
+    );
+    assert_accepted(&base);
+    assert_accepted(&reference(&base, "delayType", json!("SCHEDULED_DATE")));
+    let mut negative = base.clone();
+    negative["settings"]["input"]["duration"]["minutes"] = json!(-1);
+    assert_names(
+        &negative,
+        "duration.minutes: Too small: number must be >= 0",
+    );
+    let mut scalar_duration = base.clone();
+    scalar_duration["settings"]["input"]["duration"] = json!(5);
+    assert_names(
+        &scalar_duration,
+        "settings.input.duration: Invalid input: expected object, received number",
+    );
+    let mut bad_unit = base.clone();
+    bad_unit["settings"]["input"]["duration"]["weeks"] = json!(1);
+    assert_accepted(&bad_unit);
+    let mut string_unit = base.clone();
+    string_unit["settings"]["input"]["duration"]["hours"] = json!("{{trigger.hours}}");
+    assert_accepted(&string_unit);
+    let mut object_unit = base.clone();
+    object_unit["settings"]["input"]["duration"]["hours"] = json!({ "v": 1 });
+    assert_names(&object_unit, "duration.hours: Invalid input");
+    let bad_type = reference(&base, "delayType", json!("HOURS"));
+    assert_names(
+        &bad_type,
+        "settings.input.delayType: Invalid option: expected one of \"SCHEDULED_DATE\"",
+    );
+    let missing_type = without_reference(&base, "delayType");
+    assert_names(
+        &missing_type,
+        "settings.input.delayType: Invalid input: expected string, received undefined",
+    );
+}
+
+#[test]
+fn a_wait_step_requires_an_event_name_and_accepts_nullable_options() {
+    let base = step(
+        "WAIT_FOR_EVENT",
+        "Wait step",
+        json!({ "eventName": "task.created", "recordId": "{{trigger.id}}" }),
+    );
+    assert_accepted(&base);
+    assert_accepted(&reference(&base, "recordId", Value::Null));
+    let missing_event = without_reference(&base, "eventName");
+    assert_names(
+        &missing_event,
+        "settings.input.eventName: Invalid input: expected string, received undefined",
+    );
+    let mut scalar_fields = base.clone();
+    scalar_fields["settings"]["input"]["updatedFields"] = json!("name");
+    assert_names(
+        &scalar_fields,
+        "settings.input.updatedFields: Invalid input: expected array, received string",
+    );
+    let mut bad_field_item = base.clone();
+    bad_field_item["settings"]["input"]["updatedFields"] = json!(["name", 2]);
+    assert_names(
+        &bad_field_item,
+        "updatedFields.1: Invalid input: expected string, received number",
+    );
+    let mut negative_timeout = base.clone();
+    negative_timeout["settings"]["input"]["timeout"] = json!({ "hours": -2 });
+    assert_names(
+        &negative_timeout,
+        "timeout.hours: Too small: number must be >= 0",
+    );
+    let mut null_timeout = base.clone();
+    null_timeout["settings"]["input"]["timeout"] = Value::Null;
+    assert_accepted(&null_timeout);
+}
+
+#[test]
+fn a_form_step_takes_an_array_of_fields() {
+    let mut base = step(
+        "FORM",
+        "Form step",
+        json!([{ "id": "field-1", "name": "reason", "label": "Reason", "type": "TEXT" }]),
+    );
+    base["settings"]["instructions"] = json!("Fill this in");
+    assert_accepted(&base);
+    assert_accepted(&without_settings_key(&base, "instructions"));
+    assert_accepted(&step("FORM", "Form step", json!([])));
+
+    let object_input = step(
+        "FORM",
+        "Form step",
+        json!({ "0": { "id": "field-1", "name": "reason", "label": "Reason", "type": "TEXT" } }),
+    );
+    assert_names(
+        &object_input,
+        "settings.input: Invalid input: expected array, received object",
+    );
+
+    let mut scalar_field = base.clone();
+    scalar_field["settings"]["input"][0] = json!("field-1");
+    assert_names(
+        &scalar_field,
+        "settings.input.0: Invalid input: expected object, received string",
+    );
+
+    let mut bad_type = base.clone();
+    bad_type["settings"]["input"][0]["type"] = json!("BOOL");
+    assert_names(&bad_type, "settings.input.0.type: Invalid input");
+    assert_eq!(issues_of(&bad_type).len(), 1);
+
+    let mut missing_label = base.clone();
+    missing_label["settings"]["input"][0]
+        .as_object_mut()
+        .expect("object")
+        .remove("label");
+    assert_names(
+        &missing_label,
+        "input.0.label: Invalid input: expected string, received undefined",
+    );
+
+    let mut value_field = base.clone();
+    value_field["settings"]["input"][0]["value"] = json!({ "anything": true });
+    assert_accepted(&value_field);
+
+    let mut scalar_settings = base.clone();
+    scalar_settings["settings"]["input"][0]["settings"] = json!("none");
+    assert_names(
+        &scalar_settings,
+        "input.0.settings: Invalid input: expected record, received string",
+    );
+
+    let mut bad_instructions = base.clone();
+    bad_instructions["settings"]["instructions"] = json!(4);
+    assert_names(
+        &bad_instructions,
+        "settings.instructions: Invalid input: expected string, received number",
+    );
+}
+
+#[test]
+fn an_empty_step_only_needs_an_input_object() {
+    assert_accepted(&step("EMPTY", "Empty step", json!({})));
+    assert_names(
+        &step("EMPTY", "Empty step", json!("x")),
+        "settings.input: Invalid input: expected object, received string",
+    );
+    assert_names(
+        &without_settings_key(&step("EMPTY", "Empty step", json!({})), "input"),
+        "settings.input: Invalid input: expected object, received undefined",
+    );
+    assert_accepted(&step("EMPTY", "Empty step", json!({ "anything": 1 })));
+}
+
+#[test]
+fn optional_output_schemas_only_apply_to_four_action_types() {
+    for kind in ["CODE", "LOGIC_FUNCTION", "MCP_TOOL", "HTTP_REQUEST"] {
+        let mut mutated = step(
+            kind,
+            "Step",
+            if kind == "CODE" {
+                code_input()
+            } else if kind == "LOGIC_FUNCTION" {
+                json!({ "logicFunctionId": STEP_ID, "logicFunctionInput": {} })
+            } else if kind == "MCP_TOOL" {
+                json!({ "mcpServerId": "s", "toolName": "t", "toolInput": {} })
+            } else {
+                json!({ "url": "https://example.com", "method": "GET" })
+            },
+        );
+        mutated["settings"]["expectedOutputSchema"] = json!({ "type": "object" });
+        assert_accepted(&mutated);
+        mutated["settings"]["expectedOutputSchema"] = json!("schema");
+        assert_names(
+            &mutated,
+            "settings.expectedOutputSchema: Invalid input: expected object, received string",
+        );
+    }
+    let mut stray = step("CREATE_RECORD", "Record step", record_input());
+    stray["settings"]["stray"] = json!(1);
+    assert_accepted(&stray);
+}
+
+#[test]
+fn issues_carry_the_reference_json_shape() {
+    let bad = step(
+        "CREATE_RECORD",
+        "Record step",
+        json!({ "objectName": "company" }),
+    );
+    let issues = issues_of(&bad);
+    assert_eq!(issues.len(), 1);
+    let json = issues[0].to_json();
+    assert_eq!(
+        json.as_object()
+            .expect("object")
+            .keys()
+            .cloned()
+            .collect::<Vec<String>>(),
+        vec!["severity", "code", "message", "stepId"]
+    );
+    assert_eq!(json["severity"], json!("error"));
+    assert_eq!(json["code"], json!("INVALID_STEP_PARAMS"));
+    assert_eq!(json["stepId"], json!(STEP_ID));
+}
+
+#[test]
+fn a_step_without_a_name_is_labelled_by_its_id() {
+    let mut unnamed = without_step_key(&step("CODE", "Code step", code_input()), "name");
+    unnamed
+        .as_object_mut()
+        .expect("object")
+        .insert("name".to_string(), json!(""));
+    let messages = messages_of(&unnamed);
+    assert!(
+        messages
+            .iter()
+            .all(|message| message.contains(&format!("Step \"\""))),
+        "an empty name is used verbatim: {messages:?}"
+    );
+    let removed = without_step_key(&step("CODE", "Code step", code_input()), "name");
+    assert_names(
+        &removed,
+        &format!("Step \"{STEP_ID}\" configuration is invalid"),
+    );
+}
+
+#[test]
+fn validation_walks_the_steps_in_order() {
+    let good = step("CODE", "Code step", code_input());
+    let mut bad = step("CODE", "Bad step", code_input());
+    bad.as_object_mut().expect("object")["id"] = json!("nope");
+    let issues = validate_steps_params(&json!([good, bad]));
+    assert_eq!(issues.len(), 1);
+    assert_eq!(issues[0].step_id.as_deref(), Some("nope"));
+    assert_eq!(
+        issues[0].message,
+        "Step \"Bad step\" configuration is invalid - id: Invalid UUID"
+    );
+    assert_eq!(
+        validate_steps_params(&Value::Null),
+        Vec::<StepValidationIssue>::new()
+    );
+    assert_eq!(
+        validate_steps_params(&json!({})),
+        Vec::<StepValidationIssue>::new()
+    );
+    assert_eq!(
+        validate_steps_params(&json!([])),
+        Vec::<StepValidationIssue>::new()
+    );
+    let scalar = validate_steps_params(&json!(["step"]));
+    assert_eq!(scalar.len(), 1);
+    assert_eq!(
+        scalar[0].message,
+        "Step \"undefined\" configuration is invalid - Invalid input: expected object, received string"
+    );
+    assert_eq!(scalar[0].step_id, None);
+}
+
+#[test]
+fn uuid_and_reference_predicates_match_the_reference() {
+    assert!(is_valid_uuid(STEP_ID));
+    assert!(is_valid_uuid(OTHER_ID));
+    assert!(!is_valid_uuid(""));
+    assert!(!is_valid_uuid(&"a".repeat(36)));
+    assert!(!is_valid_uuid("8d5a0b6c-3f1e-4e4a-9a3b-2f6d1c0e7a1"));
+    assert!(is_email_document_json(&body_document(true).to_string()));
+    assert!(!is_email_document_json(""));
+    assert!(!is_email_document_json("null"));
+    assert!(is_canonical_email_document_json(
+        &body_document(true).to_string()
+    ));
+    assert!(!is_canonical_email_document_json(
+        &body_document(false).to_string()
+    ));
+    assert_eq!(parse_json_loose("{\"a\":1}"), Some(json!({ "a": 1 })));
+    assert_eq!(parse_json_loose("{"), None);
+}
+
+#[test]
+fn the_email_document_recogniser_covers_the_reference_block_set() {
+    for node in [
+        json!({ "type": "paragraph", "content": [{ "type": "text", "text": "Hi" }] }),
+        json!({ "type": "heading", "attrs": { "level": 2 } }),
+        json!({ "type": "bulletList", "content": [{ "type": "listItem", "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "one" }] }
+        ] }] }),
+        json!({ "type": "orderedList", "content": [{ "type": "listItem", "content": [
+            { "type": "paragraph" }
+        ] }] }),
+        json!({ "type": "blockquote", "content": [{ "type": "paragraph" }] }),
+        json!({ "type": "image", "attrs": { "src": "https://example.com/a.png", "fileId": STEP_ID } }),
+        json!({ "type": "section", "attrs": { "style": {} }, "content": [{ "type": "paragraph" }] }),
+        json!({ "type": "columns", "attrs": { "style": {} }, "content": [
+            { "type": "column", "attrs": { "width": 50 }, "content": [{ "type": "paragraph" }] },
+            { "type": "column", "attrs": { "width": 50 }, "content": [{ "type": "paragraph" }] }
+        ] }),
+        json!({ "type": "button", "attrs": { "href": "https://example.com" }, "content": [
+            { "type": "text", "text": "Open" }
+        ] }),
+        json!({ "type": "divider", "attrs": { "style": {} } }),
+        json!({ "type": "html", "attrs": { "html": "<p>Hi</p>" } }),
+        json!({ "type": "htmlDocument", "attrs": { "html": "<p>Hi</p>" } }),
+        json!({ "type": "htmlDocument", "attrs": { "html": "" } }),
+    ] {
+        let document = json!({ "type": "doc", "content": [node] });
+        assert!(
+            is_valid_email_document(&document),
+            "the reference accepts {document}"
+        );
+    }
+}
+
+#[test]
+fn the_email_document_recogniser_rejects_out_of_shape_nodes() {
+    for node in [
+        json!({ "type": "sparkles" }),
+        json!({ "type": "paragraph", "content": [{ "type": "sparkles" }] }),
+        json!({ "type": "heading", "attrs": { "level": 7 } }),
+        json!({ "type": "heading", "attrs": {} }),
+        json!({ "type": "image", "attrs": { "src": "https://a", "fileId": "not-a-uuid" } }),
+        json!({ "type": "button", "attrs": {} }),
+        json!({ "type": "html", "attrs": {} }),
+        json!({ "type": "htmlDocument", "attrs": { "html": 42 } }),
+        json!({ "type": "html", "attrs": { "html": "a".repeat(100_001) } }),
+        json!({ "type": "bulletList", "content": [] }),
+        json!({ "type": "columns", "attrs": { "style": {} }, "content": [
+            { "type": "column", "attrs": { "width": 50 }, "content": [{ "type": "paragraph" }] }
+        ] }),
+        json!({ "type": "section", "attrs": { "style": "inline" } }),
+        json!({ "type": "text" }),
+    ] {
+        let document = json!({ "type": "doc", "content": [node] });
+        assert!(
+            !is_valid_email_document(&document),
+            "the reference rejects {document}"
+        );
+    }
+    assert!(!is_valid_email_document(&json!("<p>Hi</p>")));
+    assert!(!is_valid_email_document(&json!({ "type": "page" })));
+    assert!(!is_valid_email_document(&json!({
+        "type": "doc",
+        "attrs": { "schemaVersion": 2 }
+    })));
+    assert!(!is_valid_email_document(&json!({
+        "type": "doc",
+        "attrs": { "canvasTheme": { "textAlign": "justify" } }
+    })));
+    assert!(is_valid_email_document(&json!({
+        "type": "doc",
+        "attrs": { "canvasTheme": { "textAlign": "center", "background": "#fff" }, "schemaVersion": 1 }
+    })));
+    assert!(is_valid_email_document(&json!({ "type": "doc" })));
+}
+
+#[test]
+fn a_canonical_document_carries_the_current_schema_version() {
+    let versioned = body_document(true);
+    let unversioned = body_document(false);
+    assert_eq!(
+        email_document_attrs_version_of(&versioned),
+        Some(EMAIL_DOCUMENT_SCHEMA_VERSION)
+    );
+    assert_eq!(email_document_attrs_version_of(&unversioned), None);
+    assert!(is_canonical_email_document(&versioned));
+    assert!(!is_canonical_email_document(&unversioned));
+    assert!(!is_canonical_email_document(&json!({
+        "type": "doc",
+        "attrs": { "schemaVersion": 0 }
+    })));
+}
+
+fn email_document_attrs_version_of(value: &Value) -> Option<i64> {
+    super::email_document::email_document_attrs_version(value)
+}

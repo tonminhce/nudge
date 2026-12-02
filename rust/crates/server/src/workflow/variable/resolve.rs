@@ -19,7 +19,11 @@ fn find_variable_tokens(input: &str) -> Vec<(usize, usize, String)> {
         let inner = &input[start + 2..inner_end];
 
         if !inner.is_empty() && !inner.contains('{') && !inner.contains('}') {
-            tokens.push((start, inner_end + 2, input[start..inner_end + 2].to_string()));
+            tokens.push((
+                start,
+                inner_end + 2,
+                input[start..inner_end + 2].to_string(),
+            ));
             search_from = inner_end + 2;
             continue;
         }
@@ -84,9 +88,7 @@ pub fn resolve_string(input: &str, context: &Value) -> VariableValue {
         return eval_from_context(input, context);
     }
 
-    VariableValue::Json(Value::String(resolve_string_template(
-        input, context,
-    )))
+    VariableValue::Json(Value::String(resolve_string_template(input, context)))
 }
 
 pub fn resolve_input(input: &Value, context: &Value) -> VariableValue {

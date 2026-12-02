@@ -155,9 +155,7 @@ impl WorkflowActionType {
 }
 
 pub fn parse_action_type(settings: Option<&Value>) -> Option<WorkflowActionType> {
-    settings?
-        .as_str()
-        .and_then(WorkflowActionType::parse)
+    settings?.as_str().and_then(WorkflowActionType::parse)
 }
 
 pub fn step_type_of(step: &Value) -> Option<WorkflowActionType> {

@@ -122,7 +122,9 @@ pub fn step_retry_delay_ms(retry_attempt: u32) -> Option<u64> {
         return None;
     }
 
-    STEP_RETRY_DELAYS_MS.get((retry_attempt - 1) as usize).copied()
+    STEP_RETRY_DELAYS_MS
+        .get((retry_attempt - 1) as usize)
+        .copied()
 }
 
 pub fn next_step_retry_attempt(current: u32) -> u32 {

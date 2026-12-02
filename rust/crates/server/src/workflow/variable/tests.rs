@@ -6,11 +6,11 @@ use super::path::parse_path_segments;
 use super::resolve::is_variable_reference;
 use super::resolve::resolve_input;
 use super::resolve::resolve_string_template;
-use super::template::TemplateVariableWithFallback;
 use super::template::find_malformed_template_variable;
 use super::template::format_template_variable_with_fallback;
 use super::template::parse_template_variable_with_fallback;
 use super::template::replace_template_variables;
+use super::template::TemplateVariableWithFallback;
 use super::value::VariableValue;
 
 fn core_context() -> Value {
@@ -77,11 +77,9 @@ fn assert_eval(context: &Value, input: &str, expected: Expected) {
             actual.is_undefined(),
             "eval {input} => {actual:?}, expected undefined"
         ),
-        Expected::Json(value) => assert_eq!(
-            actual.as_json(),
-            Some(&value),
-            "eval {input} => {actual:?}"
-        ),
+        Expected::Json(value) => {
+            assert_eq!(actual.as_json(), Some(&value), "eval {input} => {actual:?}")
+        }
     }
 }
 
@@ -108,10 +106,7 @@ fn eval_from_context_matches_the_upstream_fixture_table() {
         ("{{user.hasOwnProperty}}", Expected::Undefined),
         ("{{text.length}}", expected_json(json!(2))),
         ("{{list.length}}", expected_json(json!(2))),
-        (
-            "{{date}}",
-            expected_json(json!("2020-01-02T03:04:05.000Z")),
-        ),
+        ("{{date}}", expected_json(json!("2020-01-02T03:04:05.000Z"))),
         ("{{notANumber}}", expected_json(json!(null))),
         ("{{fn}}", Expected::Undefined),
         ("{{this}}", expected_json(core_context())),
@@ -241,7 +236,10 @@ fn resolve_input_matches_the_upstream_fixture_table() {
         ("{{specialValues.undefinedValue}}", Expected::Undefined),
         ("{{specialValues.emptyString}}", expected_json(json!(""))),
         ("{{specialValues.zero}}", expected_json(json!(0))),
-        ("{{specialValues.booleanFalse}}", expected_json(json!(false))),
+        (
+            "{{specialValues.booleanFalse}}",
+            expected_json(json!(false)),
+        ),
         ("{{specialValues.booleanTrue}}", expected_json(json!(true))),
         ("{{user.name}}", expected_json(json!("John Doe"))),
         (
@@ -249,7 +247,10 @@ fn resolve_input_matches_the_upstream_fixture_table() {
             expected_json(json!("Name: John Doe, Age: 30")),
         ),
         ("{{user.email}}", Expected::Undefined),
-        ("{{user}}", expected_json(json!({ "name": "John Doe", "age": 30 }))),
+        (
+            "{{user}}",
+            expected_json(json!({ "name": "John Doe", "age": 30 })),
+        ),
     ];
 
     for (input, expected) in rows {
@@ -378,7 +379,10 @@ fn resolve_input_matches_the_upstream_fixture_table() {
 fn resolve_string_template_matches_the_upstream_fixture_table() {
     let context = json!({ "trigger": { "amount": 42, "meta": { "source": "form" } } });
 
-    assert_eq!(resolve_string_template("{{trigger.amount}}", &context), "42");
+    assert_eq!(
+        resolve_string_template("{{trigger.amount}}", &context),
+        "42"
+    );
     assert_eq!(
         resolve_string_template("Amount: {{trigger.amount}} EUR", &context),
         "Amount: 42 EUR"
@@ -488,12 +492,9 @@ fn parse_template_variable_matches_the_upstream_fixture_table() {
     for (raw, expected) in rows {
         let actual = parse_template_variable_with_fallback(raw);
 
-        let rendered = actual.as_ref().map(|variable| {
-            (
-                variable.name.as_str(),
-                variable.fallback.as_deref(),
-            )
-        });
+        let rendered = actual
+            .as_ref()
+            .map(|variable| (variable.name.as_str(), variable.fallback.as_deref()));
 
         assert_eq!(rendered, expected, "parse {raw} => {rendered:?}");
     }
@@ -506,7 +507,10 @@ fn format_template_variable_matches_the_upstream_fixture_table() {
         fallback: Some(String::new()),
     };
 
-    assert_eq!(format_template_variable_with_fallback(&bare), "{{jobTitle}}");
+    assert_eq!(
+        format_template_variable_with_fallback(&bare),
+        "{{jobTitle}}"
+    );
 
     let absent = TemplateVariableWithFallback {
         name: String::from("jobTitle"),
@@ -550,7 +554,9 @@ fn malformed_template_variables_match_the_upstream_fixture_table() {
         None
     );
     assert_eq!(
-        find_malformed_template_variable("Hi {{name.firstName}}, {{jobTitle | there}} and {{oops!}}"),
+        find_malformed_template_variable(
+            "Hi {{name.firstName}}, {{jobTitle | there}} and {{oops!}}"
+        ),
         Some(String::from("{{jobTitle | there}}"))
     );
     assert_eq!(
