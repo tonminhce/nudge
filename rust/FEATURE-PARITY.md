@@ -404,12 +404,12 @@ a deliberate architectural deviation, not as parity.
     divergence. A selected name absent from the object's metadata now projects as `null` while the
     rest of the selection still resolves, matching the reference (`people{edges{node{id bogusZzz}}}`
     → `data.people.edges[0].node = { id, bogusZzz: null }`, no `errors`). The null-projection column
-    is built in `select_columns` (`crates/server/src/query/runner/base.rs:1076`, marker
+    is built in `select_columns` (`crates/server/src/query/runner/base.rs:1087`, marker
     `ColumnShape::is_null_projection` at `crates/server/src/query/repository/table_shape.rs:35`) and
     rendered as a literal `NULL AS "…"` in `render_select_list`
-    (`crates/server/src/query/runner/base.rs:1161`), so it never references a physical column.
+    (`crates/server/src/query/runner/base.rs:1201`), so it never references a physical column.
     Preserved distinction: a name that IS in metadata but has no physical column still returns
-    UNKNOWN_COLUMN (`crates/server/src/query/runner/base.rs:1076`). Upstream basis: the reference's
+    UNKNOWN_COLUMN (`crates/server/src/query/runner/base.rs:1087`). Upstream basis: the reference's
     direct-execution skips validation and shapes the null at response time
     (`graphql-format-result-from-selected-fields.util.ts:156`), never adding an unknown name to the
     SELECT (`common-selected-fields.parser.ts:87-153`), while a metadata field missing its column
