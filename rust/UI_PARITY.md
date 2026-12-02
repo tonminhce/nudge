@@ -7506,12 +7506,18 @@ reference's own workspace, not from Twenty:
 - `targetProbe` occurs in 0 files under `twenty-v2.61.0/packages` (node_modules excluded), and the
   string `"Probe"` occurs in 0 `.ts` files there.
 
-No lane implements them. The 12 remaining `missing-op:*Probe*` rows (`probes`, `createProbe`,
-`updateProbes`, …) carry the same provenance and are already annotated `data-derived` by the differ:
-record roots come from each workspace's own object metadata, so the port would serve them if its
-fixture declared the object. What stays open in this cluster is the ordinary surface the same rows
-sit next to — `workspaceMemberId`, `targetCompanyId`, `targetOpportunityId`, `targetPersonId`,
-`messageId` as connection-level FK-id scalars.
+No lane implements them. The `op-missing` rows in the same cluster carry the same provenance, and
+measured against the artifact they are the whole of two clusters: `core/Mutation | op-missing` is
+**11 rows and all 11 are `*Probe*`** (`createProbe`, `createProbes`, `deleteProbe`, `deleteProbes`,
+`destroyProbe`, `destroyProbes`, `mergeProbes`, `restoreProbe`, `restoreProbes`, `updateProbe`,
+`updateProbes`), and `core/Query | op-missing` is **3 rows and all 3 are `probe`, `probes`,
+`probesGroupBy`**. They are already annotated `data-derived` by the differ: record roots come from
+each workspace's own object metadata, so the port would serve them if its fixture declared the
+object. That makes **74 of the 461 rows reference-workspace data rather than missing product
+surface** (60 dto + 14 op), leaving the `target` over-declaration as the only real work in this
+cluster. What stays open beside it is ordinary surface those rows happen to sit next to —
+`workspaceMemberId`, `targetCompanyId`, `targetOpportunityId`, `targetPersonId`, `messageId` as
+connection-level FK-id scalars, owned by the core DTO scalar foreign-key lane.
 
 Open task, for the instrument rather than the product: `rust/tools/api-surface-diff.py` should skip
 reference objects whose `objectMetadata` row is `isSystem=false` **and** whose `applicationId` is
