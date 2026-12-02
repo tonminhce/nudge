@@ -379,7 +379,7 @@
   {
    "case": "unknown-field-under-connection-node:core",
    "surface": "core",
-   "action": "documented",
+   "action": "fixed",
    "request": {
     "query": "query{ people(first:1){ edges { node { id bogusZzz } } } }",
     "variables": null
@@ -406,19 +406,20 @@
     "http": 200,
     "body": {
      "data": {
-      "people": null
-     },
-     "errors": [
-      {
-       "message": "Column \"bogusZzz\" does not exist on \"person\"",
-       "extensions": {
-        "userFriendlyMessage": "An error occurred.",
-        "subCode": "UNKNOWN_COLUMN",
-        "code": "BAD_USER_INPUT"
-       }
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "id": "58bebf79-38be-4642-9a52-3dc6bd61d25f",
+          "bogusZzz": null
+         }
+        }
+       ]
       }
-     ]
-    }
+     }
+    },
+    "provenance": "live-port-capture",
+    "provenance_note": "Captured 2026-12-03 against the fixed build (binary /tmp/nudge-error-contract-target, HEAD caa7b1ac) on a freshly provisioned parity workspace (sign-up + one createPerson) served on http://localhost:3119. Node keys/order/id+null byte-match the reference leg A except the person uuid, which is this workspace's row."
    },
    "reference": {
     "http": 200,
@@ -445,8 +446,8 @@
      "reference": null,
      "reference_source": "ledger-diff",
      "matched_pre_fix": false,
-     "post_fix": "BAD_USER_INPUT",
-     "matched_post_fix": false
+     "post_fix": null,
+     "matched_post_fix": true
     },
     {
      "field": "subCode",
@@ -454,8 +455,8 @@
      "reference": null,
      "reference_source": "ledger-diff",
      "matched_pre_fix": false,
-     "post_fix": "UNKNOWN_COLUMN",
-     "matched_post_fix": false
+     "post_fix": null,
+     "matched_post_fix": true
     },
     {
      "field": "extensionKeys",
@@ -467,12 +468,8 @@
      "reference": [],
      "reference_source": "ledger-diff",
      "matched_pre_fix": false,
-     "post_fix": [
-      "code",
-      "subCode",
-      "userFriendlyMessage"
-     ],
-     "matched_post_fix": false
+     "post_fix": [],
+     "matched_post_fix": true
     },
     {
      "field": "userFriendlyMessage",
@@ -480,8 +477,8 @@
      "reference": null,
      "reference_source": "ledger-diff",
      "matched_pre_fix": false,
-     "post_fix": "An error occurred.",
-     "matched_post_fix": false
+     "post_fix": null,
+     "matched_post_fix": true
     },
     {
      "field": "httpExtension",
@@ -498,8 +495,8 @@
      "reference": "",
      "reference_source": "ledger-diff",
      "matched_pre_fix": false,
-     "post_fix": "Column \"bogusZzz\" does not exist on \"person\"",
-     "matched_post_fix": false
+     "post_fix": "",
+     "matched_post_fix": true
     },
     {
      "field": "http",
@@ -520,8 +517,8 @@
      "matched_post_fix": true
     }
    ],
-   "all_fields_match_post_fix": false,
-   "note": "Reference core /graphql TOLERATES an unknown scalar under a connection node and returns it as null (no error, data present). Port raises UNKNOWN_COLUMN at query/repository/mod.rs:71. Matching would make every unknown node column resolve to NULL, masking real projection errors; left as an intentional divergence."
+   "all_fields_match_post_fix": true,
+   "note": "Reference core /graphql TOLERATES an unknown selection name under a connection node and returns it as null (no error, data present). IMPLEMENTED: a metadata-absent selection name now projects as NULL in query/runner/base.rs select_columns (is_null_projection marker, render_select_list emits NULL AS <alias>), so the node body matches the reference. A metadata-KNOWN field missing its physical column STILL raises UNKNOWN_COLUMN (base.rs). Filter/orderBy unknown names STILL error (INVALID_ARGS_FILTER / FIELD_NOT_FOUND), unchanged. Live two-sided: port node {id, bogusZzz:null} no errors == reference leg A (bc41a498…); deeper companyX null == leg B; filter/orderBy still error == legs C/D."
   },
   {
    "case": "missing-required-argument:core",
