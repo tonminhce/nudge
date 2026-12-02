@@ -6308,19 +6308,19 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-probe-fields, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-obj-field, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **517** (517 API divergences, 0 data-derived), collapsed into **208 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-probe-fields.json`.
+Rows: **420** (420 API divergences, 0 data-derived), collapsed into **196 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-obj-field.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
 | plane | operations | arguments | argument order | DTO fields | DTO types |
 | --- | --- | --- | --- | --- | --- |
 | `/metadata` | 477/477 (100.0%) | 569/569 (100.0%) | 44/92 (47.8%) | 3777/3777 (100.0%) | 356/356 (100.0%) |
-| core `/graphql` | 534/534 (100.0%) | 1296/1296 (100.0%) | 192/268 (71.6%) | 14952/15226 (98.2%) | 534/534 (100.0%) |
+| core `/graphql` | 534/534 (100.0%) | 1296/1296 (100.0%) | 192/268 (71.6%) | 15166/15226 (99.6%) | 534/534 (100.0%) |
 
 `arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 44/92 roots match, 48 rows emitted, `core` 192/268 roots match, 76 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
 
@@ -6334,11 +6334,10 @@ Error battery: 42 cases executed across both planes, 7 differ. Every mutation ca
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 on the port | `rust/crates/server/src/routes/mod.rs:24` | 80 | billing is a tracked todo cluster |
+| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:24` | 80 | billing is a tracked todo cluster |
 | core/Mutation | arg-order | argument-order | data,upsert,shareWith | data,shareWith,upsert | `rust/crates/server/src/query/entry/schema.rs:561` | 76 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 71 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 71 |  |
-| core/dto | dto-field-extra | dto-field-extra | no such field on Probe | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 4 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 30 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 30 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | CallRecordingStatusEnum! (4 distinct) | String | `rust/crates/server/src/metadata/api/events.rs:509` | 4 |  |
 | metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED (3 distinct) | null (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:9` | 3 |  |
 | metadata/error | error-extensionKeys | error-extensionKeys | ["code"] (3 distinct) | [] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 3 |  |
@@ -6351,24 +6350,13 @@ Error battery: 42 cases executed across both planes, 7 differ. Every mutation ca
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4205` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares DateTime! | absent from the port type | `rust/crates/server/src/metadata/api/chart_data.rs:704` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares Position! | absent from the port type | `rust/crates/server/src/metadata/api/collections.rs:1134` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares DateTime! | absent from the port type | `rust/crates/server/src/metadata/api/collections.rs:311` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares DateTime | absent from the port type | `rust/crates/server/src/metadata/api/handlers.rs:2162` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares TSVector | absent from the port type | `rust/crates/server/src/metadata/api/service.rs:5113` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares Actor! | absent from the port type | `rust/crates/server/src/metadata/names.rs:784` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares NoteTargetConnection | absent from the port type | `rust/crates/server/src/query/entry/graphql.rs:6640` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares Actor! | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:587` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares AgentChatThreadTargetConnection | absent from the port type | `rust/crates/server/src/standard_objects/definitions.rs:6552` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares TaskTargetConnection | absent from the port type | `rust/crates/server/src/standard_objects/definitions.rs:6706` | 1 |  |
-| core/dto | dto-field-missing | object-field | reference declares TimelineActivityConnection | absent from the port type | `rust/crates/server/src/standard_objects/definitions.rs:6728` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | MessageParticipantRoleEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:25` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | BlocklistScopeEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:443` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberDateFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2057` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberTimeFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2058` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberNumberFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2059` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | MessageChannelMessageAssociationDirectionEnum! | String | `rust/crates/server/src/metadata/api/selection.rs:871` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | OpportunityStageEnum! | String | `rust/crates/server/src/metadata/api/service.rs:5560` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | OpportunityStageEnum! | String | `rust/crates/server/src/metadata/api/service.rs:6173` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | AgentChatThreadConversationTypeEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:131` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | AttachmentFileCategoryEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:3120` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | CalendarEventParticipantResponseStatusEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:4825` | 1 |  |
@@ -6394,7 +6382,19 @@ Error battery: 42 cases executed across both planes, 7 differ. Every mutation ca
 | metadata/Mutation | arg-order | argument-order | messageId,emoji | emoji,messageId | `rust/crates/server/src/metadata/api/selection.rs:6637` | 1 |  |
 | metadata/Mutation | arg-order | argument-order | target,principal | principal,target | `rust/crates/server/src/metadata/api/selection.rs:6644` | 1 |  |
 | metadata/Mutation | arg-order | argument-order | email,affiliatePartnerName,origin | affiliatePartnerName,email,origin | `rust/crates/server/src/metadata/api/selection.rs:6675` | 1 |  |
-| (remaining groups) | mixed | mixed | 148 further single-row divergences listed per row in the artifact | | | 148 | |
+| metadata/Mutation | arg-order | argument-order | threadId,modelId | modelId,threadId | `rust/crates/server/src/metadata/api/selection.rs:6698` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | handle,connectionParameters,id | connectionParameters,handle,id | `rust/crates/server/src/metadata/api/selection.rs:6739` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | threadId,text,messageId,browsingContext,modelId,fileAttachme | browsingContext,channelId,fileAttachments,isAssistantMention | `rust/crates/server/src/metadata/api/selection.rs:6761` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | target,isPrivate | isPrivate,target | `rust/crates/server/src/metadata/api/selection.rs:6838` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | target,principal,accessLevel | accessLevel,principal,target | `rust/crates/server/src/metadata/api/selection.rs:6845` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | email,password,captchaToken,locale,verifyEmailRedirectPath,a | affiliatePartnerName,captchaToken,email,locale,password,veri | `rust/crates/server/src/metadata/api/selection.rs:6868` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | email,password,workspaceId,workspaceInviteHash,workspacePers | captchaToken,email,locale,password,verifyEmailRedirectPath,w | `rust/crates/server/src/metadata/api/selection.rs:6888` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | threadId,snoozedUntil | snoozedUntil,threadId | `rust/crates/server/src/metadata/api/selection.rs:6905` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | manifest,dryRun,inferDeletionFromMissingEntities | dryRun,inferDeletionFromMissingEntities,manifest | `rust/crates/server/src/metadata/api/selection.rs:6943` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | threadIds,action,snoozedUntil | action,snoozedUntil,threadIds | `rust/crates/server/src/metadata/api/selection.rs:7030` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | key,value,applicationId | applicationId,key,value | `rust/crates/server/src/metadata/api/selection.rs:7197` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | passwordResetToken,newPassword | newPassword,passwordResetToken | `rust/crates/server/src/metadata/api/selection.rs:7214` | 1 |  |
+| (remaining groups) | mixed | mixed | 136 further single-row divergences listed per row in the artifact | | | 136 | |
 
 Known rows carried from earlier lanes, now measured:
 

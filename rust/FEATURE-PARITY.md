@@ -2055,3 +2055,97 @@ it a row rather than a guess.
    removed with SQL. A warm instance keeps serving the deleted field because `load_flat_maps` reads the
    workspace's flat maps through `metadata_cache`
    (`rust/crates/server/src/metadata/api/service.rs:140`), so this half must be measured on a cold instance.
+11. **Custom-object field naming and reserved-field seeding — the 15 rows of item 10 are off the ledger,
+   60 remain and they are not this surface.** Two emission sites changed, both inside this lane's
+   ownership, and nothing else in `metadata/api` or `metadata/names.rs` was touched.
+   - *Relation inverse name (8 rows).* The inverse's `name` now comes from the object that owns the
+     forward relation — `parent_object.name_plural` for a MANY_TO_ONE, `parent_object.name_singular`
+     otherwise (`rust/crates/server/src/metadata/api/service.rs:821-824`, consumed as the field name at
+     `:876`) — taken directly when it is a valid field name, with the label derivation kept only as the
+     fallback for a metadata name that is not one (`:826-836`). The caller-supplied `targetFieldLabel` is
+     still what the inverse carries as `label` (`:877`), which is the reference's arrangement:
+     `probe-fields-reference-2026-12-03.json` `referenceFieldLabels.probeInverseFields` pairs name
+     `noteTargets` with label `Notes`, `agentChatThreadTargets` with `Chats`, and names `taskTargets`,
+     `timelineActivities`, `attachments` the same way. Compounding it, `slugify`
+     (`rust/crates/server/src/metadata/names.rs:534`) no longer lowercases its folded input, so
+     `compute_metadata_name_from_label` (`:565`) keeps the boundaries `camel_case` needs;
+     `is_valid_object_name_format` is exported at `:596`. Call sites checked before changing it: `slugify`
+     has one caller (`names.rs:565`), and that one has the two label validators plus this branch — the
+     golden vectors in `names.rs::tests` were rewritten case-preserving
+     (`Rocket_Model`, `New_App`, `3D_Printer`, `R_D_Projects`, `ACCRUEL`) rather than loosened, and the
+     forward side is unchanged because the field `name` still comes from the caller's `name`/`fieldName`
+     and the object's `nameSingular`/`namePlural` derivation was not modified. The base artifact shows the
+     old behaviour as `Probe.notetargets` / `.tasktargets` / `.timelineactivities` /
+     `.agentchatthreadtargets` (`dto-field-extra`, reported at `query/entry/schema.rs:254`); those four and
+     the four `dto-field-missing` pairs are all absent from the re-measure.
+   - *Reserved system fields (7 rows).* `normalize_create_action_entities`
+     (`rust/crates/server/src/metadata/api/service.rs:2319`), which `metadata/api/handlers.rs:390` calls
+     only on the metadata mutation path, now seeds the seven reserved custom-object fields in the
+     reference's order (`seed_reserved_system_fields` call at `:2338`, definition `:2453`, spec
+     `reserved_system_fields` `:2353`), and `fold_fields_into_object_creates` (`:2531`) moves a field
+     create that belongs to a not-yet-created object into that object's create payload instead of leaving
+     it as a standalone action (`object_field_names_in_batch` `:2428` is the dedupe that keeps a field the
+     caller already named alone). `transpile_create_object` (`:471-571`) itself still builds only the
+     `name` field. Standard objects are created through `standard_objects.rs`, not this path, and in the
+     re-measure no `byKind` bucket grew, so the standard-object surface moved nowhere.
+   Re-measure: `rust/parity/backend/api-surface-diff-2026-12-03-obj-field.json` +
+   `-ledger.md`, produced by `RUN_LABEL=2026-12-03-obj-field bash rust/tools/differ-fidelity-run.sh`
+   (lane-owned instance, both tokens minted by the script, `UI_PARITY.md` block synced by the same run).
+   `totals.rows 517 → 420`, groups `208 → 196`, `dto-field-missing 153 → 60`, `dto-field-extra 4 → 0`,
+   `coverage.core.dtoFields 14952/15226 (98.2%) → 15166/15226 (99.6%)`, `dataDerived` held at `0`.
+   Port-side live evidence: `rust/parity/backend/obj-field-naming-port-verify-2026-12-03.json`
+   (reproducer `rust/parity/backend/capture-obj-field-verify.py`, run against the lane instance on 3025).
+   The re-seeded `probe` answers `attachments`, `taskTargets`, `timelineActivities`,
+   `agentChatThreadTargets` with the supplied labels, and a scratch object made through the port's own
+   `createOneObject` carries `name, createdAt, updatedAt, deletedAt, createdBy, updatedBy, position,
+   searchVector` with the reference's types and nullability (`createdAt`/`updatedAt`/`createdBy`/
+   `updatedBy`/`position` non-null, `deletedAt`/`searchVector` nullable, matching the order and labels in
+   `referenceFieldLabels.probeStandardFields`) and the matching DDL — `_probe` and `_recordprobe` both
+   answered the same 17 columns (`…|uuid`, `createdAt|timestamp with time zone`, `name|text`,
+   `createdBySource|USER-DEFINED`, `position|double precision`, `searchVector|tsvector`,
+   `_accessGroupIds|ARRAY`, `_isPrivate|boolean`). The scratch object was then removed with the port's own
+   `deleteOneObject(input:{id})`: `core.objectMetadata` `556 → 557 → 556`, `core.fieldMetadata`
+   `9558 → 9566 → 9558`, and no `_recordprobe` table remains. The fixture changed with the rule:
+   `seed-parity-fixture.py` now passes the display labels (`Attachments`, `Notes`, `Tasks`,
+   `Timeline Activities`, `Chats`) instead of smuggling a plural into the label, so the naming path is
+   exercised rather than hidden. Tests live in `metadata::api::service::custom_object_field_naming_tests`
+   (`service.rs:2619`, 6 tests) plus `names.rs:917`; non-vacuity was captured by flipping production code
+   only — label-derived naming back to `compute_metadata_name_from_label(&target_field_label, true)`,
+   the seed call to `seed_reserved_system_fields(&mut Vec::new())`, and `slugify` back to
+   `fold_to_slug_characters(label).to_lowercase()` — which failed 7 of the 8 targeted tests with
+   `noteTargetsOnTheProbeSide ≠ noteTargets`, `chats ≠ agentChatThreadTargets`, `probes ≠ probe`,
+   `["name"] ≠ the eight-name order`, `0 ≠ 1` for the dedupe case, `notetargets ≠ noteTargets` and
+   `rocket_model ≠ Rocket_Model`; the restored code answers `25 passed; 0 failed` on
+   `metadata::names metadata::api::service`.
+   Open, measured here but not closed:
+   - The 60 surviving `core/dto dto-field-missing` rows are the relation-aggregate family: 12 connection
+     types (`ProbeConnection`, `ProbeGroupByConnection` and the same pair for `Attachment`, `NoteTarget`,
+     `TaskTarget`, `TimelineActivity`, `AgentChatThreadTarget`) × 5 aggregates, half over `targetProbe` and
+     half over `id`, reported at `rust/crates/server/src/query/entry/schema.rs:377` (30) and `:472` (30).
+     `schema.rs` is another lane's file.
+   - Field ORDER is asserted only by the unit test. The live `/metadata fields(filter:{objectMetadataId})`
+     answer is unordered on the port (`attachments, timelineActivities, createdBy, name, taskTargets,
+     updatedAt, agentChatThreadTargets, updatedBy, searchVector, createdAt`) while the reference lists
+     `id, createdAt, updatedAt, deletedAt, createdBy, updatedBy, position, searchVector, name`; the
+     listing order is produced by the flat maps, and the instrument has no dto field-order row kind, so
+     neither side is measured on this axis today.
+   - `searchVector` gets its column but no GIN index and no `searchFieldMetadata` row, unlike upstream's
+     side-effect handler (`object-search-vector-on-create-side-effect-handler.service.ts:22-70` in the
+     pinned checkout). The index half belongs to `metadata/builders/index.rs`, outside this lane.
+   - Re-seeding a fixture hit an unrelated blocker: `deleteOneObject` leaves the relation's
+     system-side-effect index rows, and `deleteOneIndex` refuses them
+     (`metadata/api/handlers.rs:1322-1328`, `metadata/builders/index.rs:187`), so the parity database
+     needed SQL cleanup of five orphan `core."indexMetadata"` rows before the fixture could be re-created.
+   - Custom-object records remain unreachable, measured identically before this lane's changes: on
+     `/graphql` the `probes` root answers `Column "id" does not exist on "probe"` although the created
+     table is `_probe` (`query/repository/table_shape.rs:91-97` resolves the stored
+     `targetTableName = "DEPRECATED"` through `compute_object_target_table`, and `company` carries the same
+     `DEPRECATED` value), while `/metadata` exposes no `probes`/`createProbe` root at all. The seeded
+     `position` is also a single `double precision` column (`workspace_migrations/column_defs.rs:208`)
+     while the record create path injects `_positionFirstIndex`/`_positionLastIndex`
+     (`query/runner/create.rs:116-123`) — a write-side consequence that cannot be measured until the table
+     name resolves.
+   - `updatedAt` carries `Updated at`, the label the live capture of the reference's `probe` answers; the
+     upstream constant says `Last update`
+     (`build-reserved-system-flat-field-metadatas-for-custom-object.util.ts:14-100`), so which of the two is
+     the contract is still unresolved and the unit test pins only the name/type/nullability pair.
