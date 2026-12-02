@@ -385,12 +385,20 @@ fn error_response_for_key(
     errors: &[GraphQlError],
 ) -> Response {
     let errors = errors.iter().map(GraphQlError::to_json).collect::<Vec<_>>();
+    let request_error = !errors.is_empty()
+        && errors.iter().all(|error| {
+            matches!(
+                error["extensions"]["code"].as_str(),
+                Some(crate::metadata::api::errors::GRAPHQL_VALIDATION_FAILED)
+                    | Some(crate::metadata::api::errors::GRAPHQL_PARSE_FAILED)
+            )
+        });
     let payload = match root_key {
-        Some(key) => json!({
+        Some(key) if !request_error => json!({
             "data": { key: Value::Null },
             "errors": errors,
         }),
-        None => json!({ "errors": errors }),
+        _ => json!({ "errors": errors }),
     };
     (
         StatusCode::OK,
