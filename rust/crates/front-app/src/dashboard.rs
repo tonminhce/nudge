@@ -112,8 +112,7 @@ const VIEW_CALENDAR_WIDGET: &str = "CALENDAR_WIDGET";
 const FRONT_COMPONENTS_QUERY: &str = "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }";
 const CREATE_VIEW_MUTATION: &str =
     "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }";
-const DESTROY_VIEW_MUTATION: &str =
-    "mutation DestroyView($id: String!) { destroyView(id: $id) }";
+const DESTROY_VIEW_MUTATION: &str = "mutation DestroyView($id: String!) { destroyView(id: $id) }";
 const GET_VIEW_FIELDS_QUERY: &str = "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }";
 const CREATE_VIEW_FIELDS_MUTATION: &str = "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }";
 const FRONT_COMPONENT_TILE_ICON: &str = "apps";

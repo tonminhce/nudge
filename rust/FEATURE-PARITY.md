@@ -119,7 +119,18 @@ a deliberate architectural deviation, not as parity.
   - 69 metadata argument rows — 52 roots accept no argument the reference declares (mostly
     `id: UUID!`, `filter`/`paging` with defaults), 15 declared defaults are missing, 2 required
     flags differ. Lane `feature/meta-args`; an argument that is accepted but ignored does not close
-    a row.
+    a row. **Merged 2026-12-02 as `d5eca20d`:** `metadata/api/selection.rs` now carries the argument
+    specs the reference introspection captured for 58 roots (`parity/backend/metadata-args-2026-12-02.json`)
+    in `ARG_SPECS`, plus an `ARG_DEFAULTS` table of 10 roots / 17 declared defaults, `argument_default()`
+    feeding `handlers.rs::argument_value`, and the required/defaulted split in `validate_arguments`
+    (a defaulted argument stays omittable and still type-checks). The frontend `destroyView` document
+    was re-pointed at the reference shape `destroyView(id: String!)` (no `input:` wrapper, no
+    subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. NOT YET CLOSED: the
+    reference leg is measured, the post-change port leg is not — the row closes when
+    `rust/tools/probe-metadata-args-port.py <origin> <token-file> <out>` is re-run against a build
+    containing `d5eca20d` and `api-surface-diff.py` shows the 52/15/2 rows gone. `objects`/`fields`
+    paging is the one behaviour change to watch: with the default `{"first": 10}` an unbounded
+    `objects{}` read now answers 10 rows like the reference instead of the port's previous limit.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
