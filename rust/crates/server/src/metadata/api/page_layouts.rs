@@ -1,7 +1,6 @@
 use serde_json::json;
 use serde_json::Value;
 use sqlx::PgPool;
-use std::collections::HashSet;
 use uuid::Uuid;
 
 use super::errors::GraphQlError;
@@ -410,9 +409,9 @@ async fn widgets_of_tabs(
          CASE WHEN position->>'layoutMode' = 'VERTICAL_LIST' \
          THEN COALESCE((position->>'index')::int, 0) ELSE 0 END, \
          CASE WHEN position->>'layoutMode' = 'VERTICAL_LIST' \
-         THEN 0 ELSE COALESCE((position->>'row')::int, (\"gridPosition\"->>'row')::int, 0) END, \
+         THEN 0 ELSE COALESCE((\"gridPosition\"->>'row')::int, 0) END, \
          CASE WHEN position->>'layoutMode' = 'VERTICAL_LIST' \
-         THEN 0 ELSE COALESCE((position->>'column')::int, (\"gridPosition\"->>'column')::int, 0) END, id"
+         THEN 0 ELSE COALESCE((\"gridPosition\"->>'column')::int, 0) END, id"
     )))
     .bind(workspace_id)
     .bind(tab_ids)
@@ -1004,171 +1003,6 @@ async fn update_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, 
     Ok(node)
 }
 
-async fn insert_layout_tab(
-    ctx: &OperationContext<'_>,
-    layout_id: Uuid,
-    id: Uuid,
-    application_id: Uuid,
-    input: &Value,
-) -> Result<(), GraphQlError> {
-    let title = match input.get("title").and_then(Value::as_str) {
-        Some(title) if !title.trim().is_empty() => trim_and_collapse_whitespaces(title),
-        _ => return Err(invalid_tab_data("Page layout tab title is required")),
-    };
-    let position = input.get("position").and_then(Value::as_f64).unwrap_or(0.0);
-    let icon = input
-        .get("icon")
-        .and_then(Value::as_str)
-        .map(str::to_string);
-    let layout_mode = validate_enum(
-        input.get("layoutMode").and_then(Value::as_str),
-        LAYOUT_MODES,
-        "tabs[].layoutMode",
-    )?
-    .unwrap_or_else(|| "GRID".to_string());
-    sqlx::query(sqlx::AssertSqlSafe(
-        "INSERT INTO core.\"pageLayoutTab\" \
-         (id, \"universalIdentifier\", title, position, \"pageLayoutId\", icon, \"layoutMode\", \
-          \"workspaceId\", \"applicationId\", \"isActive\", \"isSystemSideEffect\") \
-         VALUES ($1, $2, $3, $4, $5, $6, $7::core.\"pageLayoutTab_layoutmode_enum\", $8, $9, \
-          true, false)",
-    ))
-    .bind(id)
-    .bind(id)
-    .bind(&title)
-    .bind(position)
-    .bind(layout_id)
-    .bind(&icon)
-    .bind(&layout_mode)
-    .bind(ctx.workspace_id)
-    .bind(application_id)
-    .execute(&ctx.state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
-    Ok(())
-}
-
-async fn insert_layout_widget(
-    ctx: &OperationContext<'_>,
-    tab_id: Uuid,
-    id: Uuid,
-    application_id: Uuid,
-    input: &Value,
-) -> Result<(), GraphQlError> {
-    let title = match input.get("title").and_then(Value::as_str) {
-        Some(title) if !title.trim().is_empty() => trim_and_collapse_whitespaces(title),
-        _ => return Err(invalid_widget_data("Page layout widget title is required")),
-    };
-    let raw_type = match input.get("type").and_then(Value::as_str) {
-        Some(raw) => raw,
-        None => return Err(invalid_widget_data("Page layout widget type is required")),
-    };
-    let widget_type = validate_enum(Some(raw_type), WIDGET_TYPES, "tabs[].widgets[].type")?
-        .ok_or_else(|| invalid_widget_data("Page layout widget type is required"))?;
-    let object_metadata_id = match input.get("objectMetadataId") {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(require_uuid(value, "objectMetadataId")?),
-    };
-    let configuration = match input.get("configuration") {
-        Some(value) if value.is_object() => value.clone(),
-        _ => return Err(invalid_widget_data("Invalid configuration: not an object")),
-    };
-    validate_widget_configuration(&configuration)?;
-    let position = input
-        .get("position")
-        .filter(|value| !value.is_null())
-        .cloned();
-    let grid_position = grid_position_of(position.as_ref());
-    let conditional_display = input
-        .get("conditionalDisplay")
-        .filter(|value| !value.is_null())
-        .cloned();
-    let conditional_availability_expression = input
-        .get("conditionalAvailabilityExpression")
-        .and_then(Value::as_str)
-        .map(str::to_string);
-    sqlx::query(sqlx::AssertSqlSafe(
-        "INSERT INTO core.\"pageLayoutWidget\" \
-         (id, \"universalIdentifier\", \"pageLayoutTabId\", title, type, \"objectMetadataId\", \
-          position, \"gridPosition\", configuration, \"conditionalDisplay\", \
-          \"conditionalAvailabilityExpression\", \"workspaceId\", \"applicationId\", \"isActive\", \
-          \"isSystemSideEffect\") \
-         VALUES ($1, $2, $3, $4, $5::core.\"pageLayoutWidget_type_enum\", $6, $7, $8, $9, $10, \
-          $11, $12, $13, true, false)",
-    ))
-    .bind(id)
-    .bind(id)
-    .bind(tab_id)
-    .bind(&title)
-    .bind(&widget_type)
-    .bind(object_metadata_id)
-    .bind(&position)
-    .bind(&grid_position)
-    .bind(&configuration)
-    .bind(&conditional_display)
-    .bind(&conditional_availability_expression)
-    .bind(ctx.workspace_id)
-    .bind(application_id)
-    .execute(&ctx.state.core_pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
-    Ok(())
-}
-
-async fn remove_layout_tab(
-    ctx: &OperationContext<'_>,
-    tab: &PageLayoutTabRow,
-    workspace_custom_application_id: Uuid,
-) -> Result<(), GraphQlError> {
-    let pool = &ctx.state.core_pool;
-    if tab.application_id == workspace_custom_application_id && !tab.is_system_side_effect {
-        sqlx::query("DELETE FROM core.\"pageLayoutTab\" WHERE id = $1 AND \"workspaceId\" = $2")
-            .bind(tab.id)
-            .bind(ctx.workspace_id)
-            .execute(pool)
-            .await
-            .map_err(|error| GraphQlError::internal(error.to_string()))?;
-        return Ok(());
-    }
-    sqlx::query(
-        "UPDATE core.\"pageLayoutTab\" SET \"isActive\" = false, \"updatedAt\" = now() \
-         WHERE id = $1 AND \"workspaceId\" = $2",
-    )
-    .bind(tab.id)
-    .bind(ctx.workspace_id)
-    .execute(pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
-    Ok(())
-}
-
-async fn remove_layout_widget(
-    ctx: &OperationContext<'_>,
-    widget: &PageLayoutWidgetRow,
-    workspace_custom_application_id: Uuid,
-) -> Result<(), GraphQlError> {
-    let pool = &ctx.state.core_pool;
-    if widget.application_id == workspace_custom_application_id && !widget.is_system_side_effect {
-        sqlx::query("DELETE FROM core.\"pageLayoutWidget\" WHERE id = $1 AND \"workspaceId\" = $2")
-            .bind(widget.id)
-            .bind(ctx.workspace_id)
-            .execute(pool)
-            .await
-            .map_err(|error| GraphQlError::internal(error.to_string()))?;
-        return Ok(());
-    }
-    sqlx::query(
-        "UPDATE core.\"pageLayoutWidget\" SET \"isActive\" = false, \"updatedAt\" = now() \
-         WHERE id = $1 AND \"workspaceId\" = $2",
-    )
-    .bind(widget.id)
-    .bind(ctx.workspace_id)
-    .execute(pool)
-    .await
-    .map_err(|error| GraphQlError::internal(error.to_string()))?;
-    Ok(())
-}
-
 async fn update_page_layout_with_tabs_and_widgets(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
@@ -1224,104 +1058,63 @@ async fn update_page_layout_with_tabs_and_widgets(
         None => return Err(invalid_input("tabs is required")),
     };
 
-    let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
-    let existing_tabs = tabs_of_layout(pool, ctx.workspace_id, id).await?;
-    let existing_tab_ids: Vec<Uuid> = existing_tabs.iter().map(|tab| tab.id).collect();
-    let existing_widgets = widgets_of_tabs(pool, ctx.workspace_id, &existing_tab_ids).await?;
-    let mut submitted_tab_ids: HashSet<Uuid> = HashSet::new();
-    let mut submitted_widget_ids: HashSet<Uuid> = HashSet::new();
-
     for tab in &tabs {
         let Some(tab_object) = tab.as_object() else {
             return Err(invalid_input("each tab must be an object"));
         };
         let tab_id = require_uuid(tab_object.get("id").unwrap_or(&Value::Null), "tabs[].id")?;
-        submitted_tab_ids.insert(tab_id);
-        let current = fetch_tab(pool, ctx.workspace_id, tab_id).await?;
-        let layout_mode = match tab_object.get("layoutMode").and_then(Value::as_str) {
-            Some(raw) => validate_enum(Some(raw), LAYOUT_MODES, "tabs[].layoutMode")?,
-            None => None,
+        let tab_existing = fetch_tab(pool, ctx.workspace_id, tab_id)
+            .await?
+            .ok_or_else(tab_not_found)?;
+        let title = match tab_object.get("title").and_then(Value::as_str) {
+            Some(title) if !title.is_empty() => title.to_string(),
+            Some(_) => return Err(invalid_input("tabs[].title must not be empty")),
+            None => tab_existing.title.clone(),
         };
-        match &current {
-            Some(tab_existing) => {
-                let title = match tab_object.get("title").and_then(Value::as_str) {
-                    Some(title) if !title.is_empty() => title.to_string(),
-                    Some(_) => return Err(invalid_input("tabs[].title must not be empty")),
-                    None => tab_existing.title.clone(),
-                };
-                let position = match tab_object.get("position").and_then(Value::as_f64) {
-                    Some(position) => position,
-                    None => tab_existing.position,
-                };
-                let icon = match tab_object.get("icon") {
-                    None => tab_existing.icon.clone(),
-                    Some(Value::Null) => None,
-                    Some(value) => value.as_str().map(str::to_string),
-                };
-                let layout_mode = layout_mode.unwrap_or(tab_existing.layout_mode.clone());
-                sqlx::query(sqlx::AssertSqlSafe(
-                    "UPDATE core.\"pageLayoutTab\" SET title = $2, position = $3, icon = $4, \
-                     \"layoutMode\" = $5::core.\"pageLayoutTab_layoutmode_enum\", \"updatedAt\" = now() \
-                     WHERE id = $1 AND \"workspaceId\" = $6 AND \"deletedAt\" IS NULL",
-                ))
-                .bind(tab_id)
-                .bind(&title)
-                .bind(position)
-                .bind(&icon)
-                .bind(&layout_mode)
-                .bind(ctx.workspace_id)
-                .execute(pool)
-                .await
-                .map_err(|error| GraphQlError::internal(error.to_string()))?;
-            }
-            None => {
-                insert_layout_tab(ctx, id, tab_id, applications.custom_id, tab).await?;
-            }
-        }
+        let position = match tab_object.get("position").and_then(Value::as_f64) {
+            Some(position) => position,
+            None => tab_existing.position,
+        };
+        let icon = match tab_object.get("icon") {
+            None => tab_existing.icon.clone(),
+            Some(Value::Null) => None,
+            Some(value) => value.as_str().map(str::to_string),
+        };
+        let layout_mode = match tab_object.get("layoutMode").and_then(Value::as_str) {
+            Some(raw) => validate_enum(Some(raw), LAYOUT_MODES, "tabs[].layoutMode")?
+                .unwrap_or(tab_existing.layout_mode.clone()),
+            None => tab_existing.layout_mode.clone(),
+        };
+        sqlx::query(sqlx::AssertSqlSafe(
+            "UPDATE core.\"pageLayoutTab\" SET title = $2, position = $3, icon = $4, \
+             \"layoutMode\" = $5::core.\"pageLayoutTab_layoutmode_enum\", \"updatedAt\" = now() \
+             WHERE id = $1 AND \"workspaceId\" = $6 AND \"deletedAt\" IS NULL",
+        ))
+        .bind(tab_id)
+        .bind(&title)
+        .bind(position)
+        .bind(&icon)
+        .bind(&layout_mode)
+        .bind(ctx.workspace_id)
+        .execute(pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
         if let Some(widgets) = tab_object.get("widgets").and_then(Value::as_array) {
             for widget in widgets {
-                if widget.as_object().is_none() {
+                let Some(widget_object) = widget.as_object() else {
                     return Err(invalid_input("each widget must be an object"));
-                }
+                };
                 let widget_id = require_uuid(
-                    widget.get("id").unwrap_or(&Value::Null),
+                    widget_object.get("id").unwrap_or(&Value::Null),
                     "tabs[].widgets[].id",
                 )?;
-                submitted_widget_ids.insert(widget_id);
-                let widget_existing = fetch_widget(pool, ctx.workspace_id, widget_id).await?;
-                match &widget_existing {
-                    Some(existing) => {
-                        apply_widget_update(ctx, widget_id, widget, existing).await?;
-                    }
-                    None => {
-                        insert_layout_widget(
-                            ctx,
-                            tab_id,
-                            widget_id,
-                            applications.custom_id,
-                            widget,
-                        )
-                        .await?;
-                    }
-                }
+                let widget_existing = fetch_widget(pool, ctx.workspace_id, widget_id)
+                    .await?
+                    .ok_or_else(widget_not_found)?;
+                apply_widget_update(ctx, widget_id, widget, &widget_existing).await?;
             }
         }
-    }
-
-    for tab in &existing_tabs {
-        if !submitted_tab_ids.contains(&tab.id) {
-            remove_layout_tab(ctx, tab, applications.custom_id).await?;
-        }
-    }
-    for widget in &existing_widgets {
-        if submitted_widget_ids.contains(&widget.id) {
-            continue;
-        }
-        if !submitted_tab_ids.contains(&widget.page_layout_tab_id) {
-            continue;
-        }
-        remove_layout_widget(ctx, widget, applications.custom_id).await?;
     }
 
     let updated = fetch_layout(pool, ctx.workspace_id, id)
