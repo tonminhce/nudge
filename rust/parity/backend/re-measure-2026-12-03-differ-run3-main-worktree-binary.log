@@ -1,0 +1,44 @@
+server pid 13070 on 3021
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/nudge-token-differ.json
+wrote /tmp/ref-token-creds.json token_len 668 workspaces 1
+fetching reference /metadata introspection ...
+  types=722 roots={'Query': 163, 'Mutation': 309, 'Subscription': 5}
+fetching reference core /graphql introspection ...
+  types=656 roots={'Query': 116, 'Mutation': 418}
+fetching port core /graphql introspection ...
+  types=629 roots={'Query': 119, 'Mutation': 421}
+parsing port /metadata registries ...
+  ops=477 registryTypes=246
+  accepted by the running port: 477/477
+  reference objects=38 words=76 user words=14
+  port objects=38 words=76 user words=14
+diffing metadata operation surface ...
+  rows so far 1; diffing metadata DTO field sets ...
+  rows so far 1; diffing union declarations on the metadata plane ...
+  rows so far 4; diffing enum value declarations ...
+  metadata enums: 109/110 same order, 1 rows
+  core enums: 21/21 same order, 0 rows
+  rows so far 5; diffing core operation surface ...
+  rows so far 11; diffing core DTO field sets ...
+  rows so far 76; running error battery ...
+error battery cases executed: 42
+one-sided user objects: reference=[] port=[] rows reclassified=0
+artifact: /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/re-measure/rust/parity/backend/api-surface-diff-2026-12-03-re-measure.json
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/re-measure/rust/parity/backend/api-surface-diff-2026-12-03-re-measure-ledger.md (66 groups)
+rows=163 apiDivergences=163 dataDerived=0 gaps=0
+  dto-field-missing  50
+  route-missing      47
+  route-extra        38
+  dto-field-type     15
+  op-extra           6
+  union-unvalidated  2
+  error-message      2
+  introspection      1
+  union-absent       1
+  enum-value-missing 1
+coverage metadata: ops 477/477=100.0% | args 569/569=100.0% | argOrder 92/92=100.0% | dtoFields 3777/3777=100.0% | dtoTypes 356/356=100.0%
+coverage core: ops 534/534=100.0% | args 1296/1296=100.0% | argOrder 268/268=100.0% | dtoFields 15176/15226=99.7% | dtoTypes 534/534=100.0%
+enum values: metadata 109/110 enums declare the reference's values in the reference's order (1 row(s)), core 21/21 enums declare the reference's values in the reference's order (0 row(s))
+error battery: 2 cases differ
+UI_PARITY ledger synced: rust/UI_PARITY.md
+stopped 13070

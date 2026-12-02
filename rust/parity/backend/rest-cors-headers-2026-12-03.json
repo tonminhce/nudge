@@ -1,0 +1,313 @@
+{
+ "differingLegs": 10,
+ "legs": 10,
+ "origin": "http://localhost:3000",
+ "portBase": "http://127.0.0.1:3023",
+ "portHeaderNames": [
+  "vary"
+ ],
+ "referenceBase": "http://127.0.0.1:3001",
+ "referenceHeaderNames": [
+  "access-control-allow-credentials",
+  "access-control-allow-methods",
+  "access-control-allow-origin",
+  "vary"
+ ],
+ "rows": [
+  {
+   "differs": true,
+   "method": "GET",
+   "path": "/client-config",
+   "port": {
+    "headers": {
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/client-config",
+    "status": 200
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/client-config",
+    "status": 200
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "GET",
+   "path": "/.well-known/api-catalog",
+   "port": {
+    "headers": {
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/.well-known/api-catalog",
+    "status": 200
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/.well-known/api-catalog",
+    "status": 200
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "GET",
+   "path": "/healthz",
+   "port": {
+    "headers": {
+     "vary": "accept-encoding"
+    },
+    "method": "GET",
+    "path": "/healthz",
+    "status": 200
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/healthz",
+    "status": 200
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "GET",
+   "path": "/graphql",
+   "port": {
+    "headers": {
+     "vary": "accept-encoding"
+    },
+    "method": "GET",
+    "path": "/graphql",
+    "status": 200
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "http://localhost:3000",
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/graphql",
+    "status": 200
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "GET",
+   "path": "/metadata",
+   "port": {
+    "headers": {
+     "vary": "accept-encoding"
+    },
+    "method": "GET",
+    "path": "/metadata",
+    "status": 200
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "http://localhost:3000",
+     "vary": "Origin"
+    },
+    "method": "GET",
+    "path": "/metadata",
+    "status": 200
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "OPTIONS",
+   "path": "/client-config",
+   "port": {
+    "headers": {
+     "vary": "Origin"
+    },
+    "method": "OPTIONS",
+    "path": "/client-config",
+    "status": 404
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+     "access-control-allow-origin": "*",
+     "vary": "Origin, Access-Control-Request-Headers"
+    },
+    "method": "OPTIONS",
+    "path": "/client-config",
+    "status": 204
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "OPTIONS",
+   "path": "/.well-known/api-catalog",
+   "port": {
+    "headers": {
+     "vary": "Origin"
+    },
+    "method": "OPTIONS",
+    "path": "/.well-known/api-catalog",
+    "status": 404
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+     "access-control-allow-origin": "*",
+     "vary": "Origin, Access-Control-Request-Headers"
+    },
+    "method": "OPTIONS",
+    "path": "/.well-known/api-catalog",
+    "status": 204
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-origin"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "OPTIONS",
+   "path": "/healthz",
+   "port": {
+    "headers": {},
+    "method": "OPTIONS",
+    "path": "/healthz",
+    "status": 405
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+     "access-control-allow-origin": "*",
+     "vary": "Origin, Access-Control-Request-Headers"
+    },
+    "method": "OPTIONS",
+    "path": "/healthz",
+    "status": 204
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-origin",
+    "vary"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "OPTIONS",
+   "path": "/graphql",
+   "port": {
+    "headers": {},
+    "method": "OPTIONS",
+    "path": "/graphql",
+    "status": 405
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+     "access-control-allow-origin": "*",
+     "vary": "Origin, Access-Control-Request-Headers"
+    },
+    "method": "OPTIONS",
+    "path": "/graphql",
+    "status": 204
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-origin",
+    "vary"
+   ]
+  },
+  {
+   "differs": true,
+   "method": "OPTIONS",
+   "path": "/metadata",
+   "port": {
+    "headers": {},
+    "method": "OPTIONS",
+    "path": "/metadata",
+    "status": 405
+   },
+   "portOnly": [],
+   "reference": {
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+     "access-control-allow-origin": "*",
+     "vary": "Origin, Access-Control-Request-Headers"
+    },
+    "method": "OPTIONS",
+    "path": "/metadata",
+    "status": 204
+   },
+   "referenceOnly": [
+    "access-control-allow-credentials",
+    "access-control-allow-methods",
+    "access-control-allow-origin",
+    "vary"
+   ]
+  }
+ ],
+ "tracked": [
+  "access-control-allow-origin",
+  "access-control-allow-credentials",
+  "access-control-allow-methods",
+  "access-control-allow-headers",
+  "access-control-max-age",
+  "vary"
+ ]
+}

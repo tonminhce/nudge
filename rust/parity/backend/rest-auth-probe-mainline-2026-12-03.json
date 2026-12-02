@@ -1,0 +1,2443 @@
+{
+ "classificationCounts": {
+  "differs": 1,
+  "identical-body": 34,
+  "instrument-artifact-not-a-registered-route": 1,
+  "port-answers-spa-shell": 1,
+  "port-method-gated": 33,
+  "port-serves-a-get-the-reference-does-not": 4,
+  "reference-serves-an-alias-the-port-parses-as-an-object-name": 4,
+  "same-status-same-shape-different-content": 7
+ },
+ "controls": [
+  {
+   "path": "/rest/people?page=1",
+   "port": [
+    200,
+    "json-keys:data,pageInfo,totalCount"
+   ],
+   "reference": [
+    200,
+    "json-keys:data,pageInfo,totalCount"
+   ]
+  },
+  {
+   "path": "/rest/companies?page=1",
+   "port": [
+    200,
+    "json-keys:data,pageInfo,totalCount"
+   ],
+   "reference": [
+    200,
+    "json-keys:data,pageInfo,totalCount"
+   ]
+  },
+  {
+   "path": "/rest/probes?page=1",
+   "port": [
+    200,
+    "json-keys:data,pageInfo,totalCount"
+   ],
+   "reference": [
+    200,
+    "json-keys:data,pageInfo,totalCount"
+   ]
+  }
+ ],
+ "ledgerRowsClassified": 85,
+ "method": "GET",
+ "portBinary": "main worktree rust/target/debug/nudge-server md5 76219b919ee504f5cfe2be5743d0d632 mtime 2026-12-03T04:01:45, local main HEAD 5352a360 (carries fdc0e5c4 rest_metadata + c68567f5 rest_clusters), booted by this lane on :3051 pid 64284",
+ "portOrigin": "http://localhost:3051",
+ "portWorkspaceId": "225e7928-607e-438c-b6c2-950a7b675206",
+ "readOnly": true,
+ "referenceOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "referenceWorkspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+ "rows": [
+  {
+   "classification": "port-answers-spa-shell",
+   "kind": "missing",
+   "ledgerPath": "/application-registration-claim/github/callback",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 200 on the reference (src/engine/core-modules/application/application-registration/application-registration-claim.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "spa-shell"
+    ],
+    "credentialLess": 200,
+    "restEngineMarker": false
+   },
+   "probePath": "/application-registration-claim/github/callback",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /settings/developers?errorMessage=Token+invalid."
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/apps/connections/get",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 404 on the reference (src/engine/core-modules/application/connection-provider/connections/application-connections.controller.ts)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /apps/connections/get"
+    ],
+    "credentialLess": 404,
+    "restEngineMarker": true
+   },
+   "probePath": "/apps/connections/get",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /apps/connections/get"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:error,message,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/apps/connections/list",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 404 on the reference (src/engine/core-modules/application/connection-provider/connections/application-connections.controller.ts)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /apps/connections/list"
+    ],
+    "credentialLess": 404,
+    "restEngineMarker": true
+   },
+   "probePath": "/apps/connections/list",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /apps/connections/list"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:error,message,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/api-keys",
+   "ledgerPort": "port registers /auth/api-keys (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/api-keys",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/api-keys"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/api-keys/revoke",
+   "ledgerPort": "port registers /auth/api-keys/revoke (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/api-keys/revoke",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/api-keys/revoke"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/api-keys/token",
+   "ledgerPort": "port registers /auth/api-keys/token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/api-keys/token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/api-keys/token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/check-user",
+   "ledgerPort": "port registers /auth/check-user (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/check-user",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/check-user"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/email-password-reset-link",
+   "ledgerPort": "port registers /auth/email-password-reset-link (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/email-password-reset-link",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/email-password-reset-link"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/impersonate",
+   "ledgerPort": "port registers /auth/impersonate (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/impersonate",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/impersonate"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/impersonation/tokens",
+   "ledgerPort": "port registers /auth/impersonation/tokens (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/impersonation/tokens",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/impersonation/tokens"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/login-token",
+   "ledgerPort": "port registers /auth/login-token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/login-token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/login-token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-serves-a-get-the-reference-does-not",
+   "kind": "extra",
+   "ledgerPath": "/auth/me",
+   "ledgerPort": "port registers /auth/me (get)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:authContext,permissions,user,workspace"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/me",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/me"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:authContext,permissions,user,workspace"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/backup-codes",
+   "ledgerPort": "port registers /auth/otp/backup-codes (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/backup-codes",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/backup-codes"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-serves-a-get-the-reference-does-not",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/backup-codes/status",
+   "ledgerPort": "port registers /auth/otp/backup-codes/status (get)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:remainingBackupCodeCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/backup-codes/status",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/backup-codes/status"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:remainingBackupCodeCount"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/method/delete",
+   "ledgerPort": "port registers /auth/otp/method/delete (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/method/delete",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/method/delete"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/provision",
+   "ledgerPort": "port registers /auth/otp/provision (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/provision",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/provision"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/provision-user",
+   "ledgerPort": "port registers /auth/otp/provision-user (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/provision-user",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/provision-user"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/recovery/generate",
+   "ledgerPort": "port registers /auth/otp/recovery/generate (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/recovery/generate",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/recovery/generate"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/recovery/tokens",
+   "ledgerPort": "port registers /auth/otp/recovery/tokens (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/recovery/tokens",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/recovery/tokens"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/tokens",
+   "ledgerPort": "port registers /auth/otp/tokens (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/tokens",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/tokens"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/otp/verify",
+   "ledgerPort": "port registers /auth/otp/verify (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/otp/verify",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/otp/verify"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/resend-email-verification-token",
+   "ledgerPort": "port registers /auth/resend-email-verification-token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/resend-email-verification-token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/resend-email-verification-token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-serves-a-get-the-reference-does-not",
+   "kind": "extra",
+   "ledgerPath": "/auth/roles",
+   "ledgerPort": "port registers /auth/roles (get)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:roles"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/roles",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/roles"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:roles"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/sign-out",
+   "ledgerPort": "port registers /auth/sign-out (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/sign-out",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/sign-out"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/sign-up",
+   "ledgerPort": "port registers /auth/sign-up (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/sign-up",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/sign-up"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/sso/exchange-token",
+   "ledgerPort": "port registers /auth/sso/exchange-token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/sso/exchange-token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/sso/exchange-token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/stop-impersonation",
+   "ledgerPort": "port registers /auth/stop-impersonation (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/stop-impersonation",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/stop-impersonation"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/token",
+   "ledgerPort": "port registers /auth/token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/tokens",
+   "ledgerPort": "port registers /auth/tokens (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/tokens",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/tokens"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/update-password-via-reset-token",
+   "ledgerPort": "port registers /auth/update-password-via-reset-token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/update-password-via-reset-token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/update-password-via-reset-token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/validate-password-reset-token",
+   "ledgerPort": "port registers /auth/validate-password-reset-token (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/validate-password-reset-token",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/validate-password-reset-token"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/verify-email",
+   "ledgerPort": "port registers /auth/verify-email (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/verify-email",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/verify-email"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace",
+   "ledgerPort": "port registers /auth/workspace (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace-from-invite-hash",
+   "ledgerPort": "port registers /auth/workspace-from-invite-hash (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace-from-invite-hash",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace-from-invite-hash"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-serves-a-get-the-reference-does-not",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace-invitations",
+   "ledgerPort": "port registers /auth/workspace-invitations (get,post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:invitations"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace-invitations",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace-invitations"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:invitations"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace-invitations/accept",
+   "ledgerPort": "port registers /auth/workspace-invitations/accept (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace-invitations/accept",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace-invitations/accept"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace-invitations/delete",
+   "ledgerPort": "port registers /auth/workspace-invitations/delete (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace-invitations/delete",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace-invitations/delete"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace-invitations/resend",
+   "ledgerPort": "port registers /auth/workspace-invitations/resend (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace-invitations/resend",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace-invitations/resend"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace-invite-hash-valid",
+   "ledgerPort": "port registers /auth/workspace-invite-hash-valid (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace-invite-hash-valid",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace-invite-hash-valid"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "port-method-gated",
+   "kind": "extra",
+   "ledgerPath": "/auth/workspace/activate",
+   "ledgerPort": "port registers /auth/workspace/activate (post)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     405,
+     ""
+    ],
+    "credentialLess": 405,
+    "restEngineMarker": false
+   },
+   "probePath": "/auth/workspace/activate",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /auth/workspace/activate"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/cloudflare/custom-hostname-webhooks",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 404 on the reference (src/engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /cloudflare/custom-hostname-webhooks"
+    ],
+    "credentialLess": 404,
+    "restEngineMarker": true
+   },
+   "probePath": "/cloudflare/custom-hostname-webhooks",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /cloudflare/custom-hostname-webhooks"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:error,message,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/emailing/c/:token",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/modules/emailing/controllers/campaign-tracking.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "spa-shell"
+    ],
+    "credentialLess": 400,
+    "restEngineMarker": false
+   },
+   "probePath": "/emailing/c/probe-token",
+   "reference": {
+    "authed": [
+     400,
+     "spa-shell"
+    ],
+    "credentialLess": 400
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/emailing/o/:token",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/modules/emailing/controllers/campaign-tracking.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     200,
+     "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;"
+    ],
+    "credentialLess": 200,
+    "restEngineMarker": false
+   },
+   "probePath": "/emailing/o/probe-token",
+   "reference": {
+    "authed": [
+     200,
+     "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;"
+    ],
+    "credentialLess": 200
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/emailing/unsubscribe",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 400 on the reference (src/modules/emailing/controllers/unsubscribe.controller.ts)",
+   "port": {
+    "authed": [
+     400,
+     "spa-shell"
+    ],
+    "credentialLess": 400,
+    "restEngineMarker": false
+   },
+   "probePath": "/emailing/unsubscribe",
+   "reference": {
+    "authed": [
+     400,
+     "spa-shell"
+    ],
+    "credentialLess": 400
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/emailing/unsubscribe/all",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 404 on the reference (src/modules/emailing/controllers/unsubscribe.controller.ts)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /emailing/unsubscribe/all"
+    ],
+    "credentialLess": 404,
+    "restEngineMarker": true
+   },
+   "probePath": "/emailing/unsubscribe/all",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /emailing/unsubscribe/all"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:error,message,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/emailing/unsubscribe/preferences",
+   "ledgerPort": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "ledgerReference": "http 404 on the reference (src/modules/emailing/controllers/unsubscribe.controller.ts)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /emailing/unsubscribe/preferences"
+    ],
+    "credentialLess": 404,
+    "restEngineMarker": true
+   },
+   "probePath": "/emailing/unsubscribe/preferences",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /emailing/unsubscribe/preferences"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:error,message,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "instrument-artifact-not-a-registered-route",
+   "kind": "extra",
+   "ledgerPath": "/rest",
+   "ledgerPort": "port registers /rest (get)",
+   "ledgerReference": "http 404 for GET on the reference, no upstream controller declares it",
+   "port": {
+    "authed": [
+     200,
+     "spa-shell"
+    ],
+    "credentialLess": 200,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Cannot GET /rest"
+    ],
+    "credentialLess": 404
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    null
+   ],
+   "templated": false
+  },
+  {
+   "classification": "differs",
+   "kind": "missing",
+   "ledgerPath": "/rest/ai-front-components/drafts/:draftId",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     403,
+     "statusCode=403 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/ai-front-components/drafts/:draftId/preview-error",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000/preview-error",
+   "reference": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:error,messages,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/ai/generate-text",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/ai/generate-text",
+   "reference": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:error,messages,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/apiKeys",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-array"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/apiKeys",
+   "reference": {
+    "authed": [
+     200,
+     "json-array"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "non-object",
+    "non-object"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/apiKeys/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/apiKeys/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/dashboards/:id/duplicate",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/modules/dashboard/controllers/dashboard.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/dashboards/00000000-0000-0000-0000-000000000000/duplicate",
+   "reference": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:error,messages,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "reference-serves-an-alias-the-port-parses-as-an-object-name",
+   "kind": "missing",
+   "ledgerPath": "/rest/front-component-shared-dependencies/:applicationId",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/front-component-shared-dependencies/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "reference-serves-an-alias-the-port-parses-as-an-object-name",
+   "kind": "missing",
+   "ledgerPath": "/rest/front-components/:frontComponentId",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/front-component/controllers/front-component.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/front-components/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/apiKeys",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/apiKeys",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/apiKeys/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/apiKeys/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/fields",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/fields",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:fields,item:applicationId,createdAt,description,disabledFieldPermissionActions,icon,id,isActive,isAuditLogged,isLabelSyncedWithName,isNullable,isSearchable,isSystem",
+    "object:data,pageInfo,totalCount|data:fields,item:applicationId,createdAt,description,disabledFieldPermissionActions,icon,id,isActive,isAuditLogged,isLabelSyncedWithName,isNullable,isSearchable,isSystem"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/fields/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/fields/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/objects",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/objects",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:objects,item:applicationId,createdAt,description,disabledObjectPermissionActions,fields,icon,id,isActive,isAuditLogged,isLabelSyncedWithName,isRemote,isSearchable",
+    "object:data,pageInfo,totalCount|data:objects,item:applicationId,createdAt,description,disabledObjectPermissionActions,fields,icon,id,isActive,isAuditLogged,isLabelSyncedWithName,isRemote,isSearchable"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/objects/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/objects/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/pageLayoutTabs",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/pageLayoutTabs",
+   "reference": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/pageLayoutTabs/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/pageLayoutTabs/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/pageLayoutWidgets",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/pageLayoutWidgets",
+   "reference": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/pageLayoutWidgets/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/pageLayoutWidgets/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/pageLayouts",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/pageLayouts",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/pageLayouts/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/pageLayouts/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewFields",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/view-field/controllers/view-field.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/viewFields",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewFields/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/view-field/controllers/view-field.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/viewFields/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewFilterGroups",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/viewFilterGroups",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewFilterGroups/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/viewFilterGroups/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewFilters",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/viewFilters",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewFilters/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/viewFilters/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewGroups",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/view-group/controllers/view-group.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/viewGroups",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewGroups/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/view-group/controllers/view-group.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/viewGroups/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewSorts",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/viewSorts",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/viewSorts/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/viewSorts/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "same-status-same-shape-different-content",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/views",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/view/controllers/view.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/views",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/views/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/view/controllers/view.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/metadata/views/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 None"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:code,error,messages,statusCode",
+    "object:code,error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/webhooks",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/webhooks",
+   "reference": {
+    "authed": [
+     200,
+     "json-keys:data,pageInfo,totalCount"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:data,pageInfo,totalCount|data:array",
+    "object:data,pageInfo,totalCount|data:array"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/metadata/webhooks/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/metadata/webhooks/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": true
+  },
+  {
+   "classification": "reference-serves-an-alias-the-port-parses-as-an-object-name",
+   "kind": "missing",
+   "ledgerPath": "/rest/sdk-client/metadata",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/sdk-client/metadata",
+   "reference": {
+    "authed": [
+     200,
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    null,
+    "object:error,messages,statusCode"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "reference-serves-an-alias-the-port-parses-as-an-object-name",
+   "kind": "missing",
+   "ledgerPath": "/rest/sdk-client/:applicationId/:moduleName",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     400,
+     "statusCode=400 None"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": true
+   },
+   "probePath": "/rest/sdk-client/00000000-0000-0000-0000-000000000000/core",
+   "reference": {
+    "authed": [
+     404,
+     "statusCode=404 Application \"00000000-0000-0000-0000-000000000000\" not found in workspace \"146e25fe-b7ca-4"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "object:error,message,statusCode",
+    "object:error,messages,statusCode"
+   ],
+   "templated": true
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/webhooks",
+   "ledgerPort": "no .route() registers this path (probed http 403 on the port)",
+   "ledgerReference": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "port": {
+    "authed": [
+     200,
+     "json-array"
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/webhooks",
+   "reference": {
+    "authed": [
+     200,
+     "json-array"
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    "non-object",
+    "non-object"
+   ],
+   "templated": false
+  },
+  {
+   "classification": "identical-body",
+   "kind": "missing",
+   "ledgerPath": "/rest/webhooks/:id",
+   "ledgerPort": "no .route() registers this path (declaration comparison only)",
+   "ledgerReference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)",
+   "port": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403,
+    "restEngineMarker": false
+   },
+   "probePath": "/rest/webhooks/00000000-0000-0000-0000-000000000000",
+   "reference": {
+    "authed": [
+     200,
+     ""
+    ],
+    "credentialLess": 403
+   },
+   "shapes": [
+    null,
+    null
+   ],
+   "templated": true
+  }
+ ],
+ "staticAnchors": {
+  "differRestLegIsCredentialLess": "rust/tools/api-surface-diff.py:2210 (run_rest_surface receives no token)",
+  "differSkipsWildcardPaths": "rust/tools/api-surface-diff.py:2347-2348 (if \"*\" in path: continue)",
+  "portRestMount": "crates/server/src/query/entry/rest.rs:78 (Router::new().route(\"/{*path}\", any(rest_endpoint)))",
+  "portSpaFallback": "crates/server/src/routes/mod.rs:57,64 (.fallback(not_found_fallback))"
+ }
+}
