@@ -71,7 +71,7 @@ impl AuthError {
     }
 
     pub fn invalid_jwt_token_type(message: impl Into<String>) -> Self {
-        Self::new(403, "INVALID_JWT_TOKEN_TYPE", message)
+        Self::new(401, "UNAUTHENTICATED", message)
     }
 
     pub fn internal(message: impl Into<String>) -> Self {
