@@ -12,8 +12,10 @@ use crate::state::AppState;
 
 use super::{access, chat, credits, errors, llm, step_loop, stream, turns};
 
-pub const RUN_THREAD_ID_NAMESPACE: Uuid = Uuid::from_u128(0xefa2_81f3_a348_4fde_9485_814f_b5d7_175a);
-pub const RUN_CHANNEL_ID_NAMESPACE: Uuid = Uuid::from_u128(0x202c_7b8e_183c_4693_9c43_550f_b7da_4e34);
+pub const RUN_THREAD_ID_NAMESPACE: Uuid =
+    Uuid::from_u128(0xefa2_81f3_a348_4fde_9485_814f_b5d7_175a);
+pub const RUN_CHANNEL_ID_NAMESPACE: Uuid =
+    Uuid::from_u128(0x202c_7b8e_183c_4693_9c43_550f_b7da_4e34);
 pub const APPLICATION_ONLY_CALLER: &str = "application";
 pub const WORKSPACE_MEMBER_OWNER_PREFIX: &str = "workspaceMember";
 pub const STOP_REQUEST_KEY_PREFIX: &str = "agent-run-stop-request";
@@ -126,7 +128,9 @@ fn root_argument<'a>(ctx: &'a OperationContext<'_>, name: &str) -> Option<&'a Va
 fn argument_object(ctx: &OperationContext<'_>, name: &str) -> Result<Value, GraphQlError> {
     match root_argument(ctx, name) {
         Some(value) if value.is_object() => Ok(value.clone()),
-        _ => Err(GraphQlError::validation(format!("{name} must be an object"))),
+        _ => Err(GraphQlError::validation(format!(
+            "{name} must be an object"
+        ))),
     }
 }
 
@@ -152,7 +156,9 @@ fn uuid_field(object: &Value, name: &str) -> Result<Option<Uuid>, GraphQlError> 
     };
 
     let Some(text) = raw.as_str() else {
-        return Err(GraphQlError::validation(format!("{name} must be a UUID string")));
+        return Err(GraphQlError::validation(format!(
+            "{name} must be a UUID string"
+        )));
     };
 
     Uuid::parse_str(text)
@@ -261,7 +267,10 @@ pub fn message_holds_payload(message: &Value) -> bool {
     has_content || has_attachments
 }
 
-pub fn message_list(value: Option<&Value>, empty_message: &str) -> Result<Vec<Value>, GraphQlError> {
+pub fn message_list(
+    value: Option<&Value>,
+    empty_message: &str,
+) -> Result<Vec<Value>, GraphQlError> {
     let Some(value) = value else {
         return Err(errors::invalid_agent_input(empty_message));
     };
@@ -316,10 +325,7 @@ pub fn resolve_run_messages(input: &Value) -> Result<Vec<Value>, GraphQlError> {
         };
     }
 
-    message_list(
-        field(input, "input"),
-        errors::RUN_AGENT_EMPTY_INPUT_MESSAGE,
-    )
+    message_list(field(input, "input"), errors::RUN_AGENT_EMPTY_INPUT_MESSAGE)
 }
 
 pub fn assert_thread_key(thread: &Value) -> Result<(), GraphQlError> {
@@ -351,9 +357,8 @@ pub fn assert_only_user_messages(messages: &[Value]) -> Result<(), GraphQlError>
 }
 
 pub fn assert_output_fields(response_format: Option<&Value>) -> Result<(), GraphQlError> {
-    let asks_for_json = response_format
-        .and_then(|format| text_field(format, "type"))
-        == Some("json");
+    let asks_for_json =
+        response_format.and_then(|format| text_field(format, "type")) == Some("json");
 
     if !asks_for_json {
         return Ok(());
@@ -572,15 +577,16 @@ pub async fn load_agent(
     }))
 }
 
-async fn workspace_custom_application_id(
+pub(crate) async fn workspace_custom_application_id(
     pool: &PgPool,
     workspace_id: Uuid,
 ) -> Result<Option<Uuid>, GraphQlError> {
-    let row = sqlx::query("SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1")
-        .bind(workspace_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(internal)?;
+    let row =
+        sqlx::query("SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1")
+            .bind(workspace_id)
+            .fetch_optional(pool)
+            .await
+            .map_err(internal)?;
 
     Ok(row
         .map(|row| row.try_get::<Option<Uuid>, _>(0).map_err(internal))
@@ -683,10 +689,7 @@ fn provider_messages(messages: &[Value]) -> Vec<llm::ChatMessage> {
         .collect()
 }
 
-async fn record_run_input(
-    c: &Caller<'_>,
-    spec: &RunSpec<'_>,
-) -> Result<(), GraphQlError> {
+async fn record_run_input(c: &Caller<'_>, spec: &RunSpec<'_>) -> Result<(), GraphQlError> {
     let Some(thread_id) = spec.thread_id else {
         return Ok(());
     };
@@ -723,14 +726,24 @@ async fn record_run_input(
     Ok(())
 }
 
-async fn record_run_output(c: &Caller<'_>, spec: &RunSpec<'_>, parts: &[Value]) -> Result<(), GraphQlError> {
+async fn record_run_output(
+    c: &Caller<'_>,
+    spec: &RunSpec<'_>,
+    parts: &[Value],
+) -> Result<(), GraphQlError> {
     let Some(thread_id) = spec.thread_id else {
         return Ok(());
     };
     let assistant_message_id = llm::assistant_message_id(&spec.run_id.to_string());
 
-    turns::upsert_assistant_message(c.pool, &c.schema, assistant_message_id, thread_id, spec.run_id)
-        .await?;
+    turns::upsert_assistant_message(
+        c.pool,
+        &c.schema,
+        assistant_message_id,
+        thread_id,
+        spec.run_id,
+    )
+    .await?;
     turns::replace_message_parts(c.pool, &c.schema, assistant_message_id, parts).await
 }
 
@@ -861,7 +874,11 @@ pub async fn run_agent(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError
 
     let custom_application_id = workspace_custom_application_id(c.pool, c.workspace_id).await?;
 
-    if !caller_reaches_application(c.application_id, agent.application_id, custom_application_id) {
+    if !caller_reaches_application(
+        c.application_id,
+        agent.application_id,
+        custom_application_id,
+    ) {
         return Err(errors::run_agent_not_allowed(format!(
             "Agent {raw_agent_id} belongs to another application"
         )));
@@ -971,7 +988,8 @@ pub async fn generate(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     }
 
     let Some(run_id) = uuid_field(&input, "runId")? else {
-        return run_and_report_generate(&c, &input, &messages, is_json_response, Uuid::new_v4()).await;
+        return run_and_report_generate(&c, &input, &messages, is_json_response, Uuid::new_v4())
+            .await;
     };
     let owner = resolve_stream_owner(c.application_id, c.member_id)?;
     let channel_id = run_channel_id(owner, run_id);
@@ -982,8 +1000,8 @@ pub async fn generate(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         ));
     }
 
-    let output = run_followed_generate(&c, &input, run_id, channel_id, &messages, is_json_response)
-        .await?;
+    let output =
+        run_followed_generate(&c, &input, run_id, channel_id, &messages, is_json_response).await?;
 
     stream::publish_event(
         c.redis,
@@ -1041,7 +1059,8 @@ async fn run_and_report_generate(
     let status = settled_status(&outcome);
     let error = settled_error(&outcome);
     let result = (status == RUN_STATUS_COMPLETED).then(|| json!({ "response": outcome.text }));
-    let output = read_generated_output(status, result.as_ref(), error.as_deref(), is_json_response)?;
+    let output =
+        read_generated_output(status, result.as_ref(), error.as_deref(), is_json_response)?;
 
     Ok(generate_result(run_id, &output, &outcome.usage))
 }
@@ -1052,9 +1071,8 @@ pub async fn stop_generate(ctx: &OperationContext<'_>) -> Result<Value, GraphQlE
         .await
         .map_err(|_| errors::permission_flag_denied())?;
     let input = argument_object(ctx, "input")?;
-    let run_id = uuid_field(&input, "runId")?.ok_or_else(|| {
-        GraphQlError::validation("runId must be a UUID string")
-    })?;
+    let run_id = uuid_field(&input, "runId")?
+        .ok_or_else(|| GraphQlError::validation("runId must be a UUID string"))?;
     let owner = resolve_stream_owner(c.application_id, c.member_id)?;
     let channel_id = run_channel_id(owner, run_id);
 
@@ -1076,9 +1094,14 @@ mod tests {
     fn keys(value: &Value) -> Vec<String> {
         value
             .as_object()
-            .map(|object| object.keys().cloned().collect::<BTreeSet<String>>()
-                .into_iter()
-                .collect())
+            .map(|object| {
+                object
+                    .keys()
+                    .cloned()
+                    .collect::<BTreeSet<String>>()
+                    .into_iter()
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
@@ -1176,8 +1199,10 @@ mod tests {
             errors::RUN_AGENT_ONE_SOURCE_MESSAGE
         );
         assert_eq!(
-            resolve_run_messages(&json!({ "prompt": null, "input": [{"role": "user", "content": "a"}] }))
-                .expect("a null source does not count"),
+            resolve_run_messages(
+                &json!({ "prompt": null, "input": [{"role": "user", "content": "a"}] })
+            )
+            .expect("a null source does not count"),
             vec![json!({"role": "user", "content": "a"})]
         );
     }
@@ -1313,7 +1338,10 @@ mod tests {
             suspended.message,
             "A run without a conversation ended SUSPENDED without a result"
         );
-        assert_eq!(errors::ai_code(&suspended), Some(errors::AGENT_EXECUTION_FAILED));
+        assert_eq!(
+            errors::ai_code(&suspended),
+            Some(errors::AGENT_EXECUTION_FAILED)
+        );
 
         let json_run = read_generated_output(
             RUN_STATUS_COMPLETED,
@@ -1360,7 +1388,11 @@ mod tests {
             cache_write_tokens: 3,
             reasoning_tokens: 0,
         };
-        let value = generate_result(vector("22222222-2222-2222-2222-222222222222"), &output, &usage);
+        let value = generate_result(
+            vector("22222222-2222-2222-2222-222222222222"),
+            &output,
+            &usage,
+        );
 
         assert_eq!(value["success"], json!(true));
         assert_eq!(value["text"], "hello");
@@ -1440,8 +1472,10 @@ mod tests {
             "an application token without a user may run as any member"
         );
         assert_eq!(
-            errors::ai_code(&assert_can_run_as(Some(member), None, None, None)
-                .expect_err("a session cannot impersonate a member")),
+            errors::ai_code(
+                &assert_can_run_as(Some(member), None, None, None)
+                    .expect_err("a session cannot impersonate a member")
+            ),
             Some(errors::RUN_AS_WORKSPACE_MEMBER_NOT_ALLOWED),
             "the impersonation refusal carries the run-as sub-code over FORBIDDEN"
         );
@@ -1459,8 +1493,16 @@ mod tests {
         let other = vector("22222222-2222-2222-2222-222222222222");
 
         assert!(caller_reaches_application(None, Some(other), Some(custom)));
-        assert!(caller_reaches_application(Some(custom), Some(other), Some(custom)));
-        assert!(caller_reaches_application(Some(other), Some(other), Some(custom)));
+        assert!(caller_reaches_application(
+            Some(custom),
+            Some(other),
+            Some(custom)
+        ));
+        assert!(caller_reaches_application(
+            Some(other),
+            Some(other),
+            Some(custom)
+        ));
         assert!(
             !caller_reaches_application(Some(other), Some(custom), Some(custom)),
             "a non-custom application reaches its own agents only"
@@ -1503,11 +1545,11 @@ mod tests {
 
     #[test]
     fn the_argument_names_are_the_reference_dto_fields() {
+        assert_eq!(RUN_AGENT_MESSAGE_SOURCES, ["input", "prompt", "messages"]);
         assert_eq!(
-            RUN_AGENT_MESSAGE_SOURCES,
-            ["input", "prompt", "messages"]
+            RUN_STATUSES,
+            ["COMPLETED", "SUSPENDED", "FAILED", "RUNNING"]
         );
-        assert_eq!(RUN_STATUSES, ["COMPLETED", "SUSPENDED", "FAILED", "RUNNING"]);
         assert_eq!(RUN_AGENT_RESULT_KEYS.len(), 7);
         assert_eq!(GENERATE_RESULT_KEYS.len(), 7);
         assert!(AI_GENERATE_USAGE_KEYS.contains(&"inputTokens"));

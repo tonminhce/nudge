@@ -303,9 +303,9 @@ pub async fn try_claim_stream_where_pending_question(
     stream_id: &str,
     message_id: Uuid,
 ) -> Result<bool, GraphQlError> {
-    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(claim_where_pending_question_sql(
-        schema_name,
-    )))
+    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(
+        claim_where_pending_question_sql(schema_name),
+    ))
     .bind(thread_id)
     .bind(stream_id)
     .bind(message_id)

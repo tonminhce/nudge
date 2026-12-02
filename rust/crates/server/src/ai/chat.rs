@@ -618,7 +618,12 @@ async fn deliver_to_inboxes(
     Ok((mentioned, recipient_ids))
 }
 
-pub(crate) async fn publish(s: &Session<'_>, thread_id: Uuid, event: &Value, should_keep_catchup: bool) {
+pub(crate) async fn publish(
+    s: &Session<'_>,
+    thread_id: Uuid,
+    event: &Value,
+    should_keep_catchup: bool,
+) {
     let _ = stream::publish(
         s.redis,
         s.workspace_id,
@@ -1030,7 +1035,10 @@ async fn close_answered_question(
 }
 
 pub(crate) async fn reap_dead_stream(
-    s: &Session<'_>,
+    pool: &sqlx::PgPool,
+    schema: &str,
+    redis: &redis::Client,
+    workspace_id: Uuid,
     thread_id: Uuid,
     active_stream_id: Option<&str>,
 ) -> Result<bool, GraphQlError> {
@@ -1038,7 +1046,7 @@ pub(crate) async fn reap_dead_stream(
         return Ok(false);
     };
 
-    if stream::is_alive(s.redis, active_stream_id).await {
+    if stream::is_alive(redis, active_stream_id).await {
         return Ok(false);
     }
 
@@ -1047,10 +1055,11 @@ pub(crate) async fn reap_dead_stream(
         "message": step_loop::AGENT_TURN_INTERRUPTED_ERROR,
     });
 
-    stream::reset_owned_stream_state(s.redis, thread_id, active_stream_id).await?;
+    stream::reset_owned_stream_state(redis, thread_id, active_stream_id).await?;
 
-    if !release_stream(
-        s,
+    if !stream::release_stream_claim(
+        pool,
+        schema,
         thread_id,
         active_stream_id,
         Some(turns::TURN_FAILED),
@@ -1061,9 +1070,10 @@ pub(crate) async fn reap_dead_stream(
         return Ok(false);
     }
 
-    stream::clear_heartbeat(s.redis, active_stream_id).await;
-    publish(
-        s,
+    stream::clear_heartbeat(redis, active_stream_id).await;
+    let _ = stream::publish(
+        redis,
+        workspace_id,
         thread_id,
         &json!({
             "type": "stream-error",
@@ -1077,7 +1087,10 @@ pub(crate) async fn reap_dead_stream(
     Ok(true)
 }
 
-pub(crate) async fn preflight(s: &Session<'_>, model_id: Option<&str>) -> Result<String, GraphQlError> {
+pub(crate) async fn preflight(
+    s: &Session<'_>,
+    model_id: Option<&str>,
+) -> Result<String, GraphQlError> {
     let model = llm::resolve_model(model_id)?;
 
     credits::assert_ai_execution_allowed(s.redis, s.pool, s.workspace_id, s.user_workspace_id)
@@ -1345,7 +1358,15 @@ pub async fn send_chat_message(ctx: &OperationContext<'_>) -> Result<Value, Grap
         turns::restore_thread(s.pool, &s.schema, thread_id).await?;
     }
 
-    let reaped = reap_dead_stream(&s, thread_id, head.active_stream_id.as_deref()).await?;
+    let reaped = reap_dead_stream(
+        s.pool,
+        &s.schema,
+        s.redis,
+        s.workspace_id,
+        thread_id,
+        head.active_stream_id.as_deref(),
+    )
+    .await?;
     let mut active_stream_id = head.active_stream_id.clone();
 
     if reaped {

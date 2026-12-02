@@ -1204,9 +1204,7 @@ pub async fn find_tool_part(
         return Ok(None);
     };
 
-    part_row(&row)
-        .map(Some)
-        .map_err(|error| error.into())
+    part_row(&row).map(Some).map_err(|error| error.into())
 }
 
 pub async fn awaiting_tool_parts(
@@ -1516,11 +1514,7 @@ pub async fn thread_exists(
     Ok(row.is_some())
 }
 
-pub async fn turn_exists(
-    pool: &PgPool,
-    schema: &str,
-    turn_id: Uuid,
-) -> Result<bool, GraphQlError> {
+pub async fn turn_exists(pool: &PgPool, schema: &str, turn_id: Uuid) -> Result<bool, GraphQlError> {
     let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT id FROM \"{schema}\".\"{TURN_TABLE}\" WHERE id = $1"
     )))

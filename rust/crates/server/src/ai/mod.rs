@@ -8,6 +8,7 @@ pub mod flags;
 pub mod llm;
 pub mod step_loop;
 pub mod stream;
+pub mod subscription;
 pub mod thread;
 pub mod turns;
 
@@ -28,6 +29,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         "generate" if !ctx.is_query => agent_run::generate(ctx).await,
         "stopGenerate" if !ctx.is_query => agent_run::stop_generate(ctx).await,
         "answerToolCall" if !ctx.is_query => answer::answer_tool_call(ctx).await,
+        "onAgentChatEvent" => subscription::on_agent_chat_event(ctx).await,
         name => Err(GraphQlError::validation(format!(
             "Cannot query field \"{name}\" on type."
         ))),

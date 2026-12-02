@@ -30,7 +30,10 @@ pub struct Question {
 #[derive(Clone, Debug, PartialEq)]
 pub enum PausingCall {
     Ask(Question),
-    Asks { raw: Value, questions: Vec<Question> },
+    Asks {
+        raw: Value,
+        questions: Vec<Question>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -200,10 +203,9 @@ pub fn validate_answer(question: &Question, response: &Value) -> Result<Answer, 
         seen.push(*index);
     }
 
-    if selected
-        .iter()
-        .any(|index| *index < 0 || usize::try_from(*index).unwrap_or(usize::MAX) >= question.options.len())
-    {
+    if selected.iter().any(|index| {
+        *index < 0 || usize::try_from(*index).unwrap_or(usize::MAX) >= question.options.len()
+    }) {
         issues.push(UNKNOWN_OPTION_MESSAGE);
     }
 
@@ -211,7 +213,9 @@ pub fn validate_answer(question: &Question, response: &Value) -> Result<Answer, 
         issues.push(SINGLE_SELECTION_MESSAGE);
     }
 
-    let has_free_text = free_text.as_deref().is_some_and(|text| !text.trim().is_empty());
+    let has_free_text = free_text
+        .as_deref()
+        .is_some_and(|text| !text.trim().is_empty());
 
     if !has_free_text && selected.is_empty() {
         issues.push(EMPTY_ANSWER_MESSAGE);
@@ -254,7 +258,9 @@ pub fn validate_answers(questions: &[Question], response: &Value) -> Result<Vec<
         };
 
         let index = usize::try_from(question_index).ok().and_then(|index| {
-            questions.get(index).map(|question| (question.clone(), index))
+            questions
+                .get(index)
+                .map(|question| (question.clone(), index))
         });
 
         let Some((question, _)) = index else {
@@ -275,10 +281,9 @@ pub fn validate_answers(questions: &[Question], response: &Value) -> Result<Vec<
 
         answered.push(question_index);
 
-        if selected
-            .iter()
-            .any(|option| *option < 0 || usize::try_from(*option).unwrap_or(usize::MAX) >= question.options.len())
-        {
+        if selected.iter().any(|option| {
+            *option < 0 || usize::try_from(*option).unwrap_or(usize::MAX) >= question.options.len()
+        }) {
             issues.push(UNKNOWN_OPTION_MESSAGE);
         }
 
@@ -305,7 +310,10 @@ pub fn validate_answers(questions: &[Question], response: &Value) -> Result<Vec<
 }
 
 pub fn answer_has_content(answer: &Answer) -> bool {
-    answer.free_text.as_deref().is_some_and(|text| !text.trim().is_empty())
+    answer
+        .free_text
+        .as_deref()
+        .is_some_and(|text| !text.trim().is_empty())
         || !answer.selected.is_empty()
 }
 
@@ -417,7 +425,8 @@ fn argument_uuid(ctx: &OperationContext<'_>, name: &str) -> Result<Uuid, GraphQl
         .and_then(Value::as_str)
         .ok_or_else(|| GraphQlError::validation(format!("{name} must be a UUID string")))?;
 
-    Uuid::parse_str(raw).map_err(|_| GraphQlError::validation(format!("{name} must be a valid UUID")))
+    Uuid::parse_str(raw)
+        .map_err(|_| GraphQlError::validation(format!("{name} must be a valid UUID")))
 }
 
 pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -437,8 +446,16 @@ pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, Graph
     let part = turns::find_tool_part(s.pool, &s.schema, thread_id, tool_call_id).await?;
     let call = match (&head, &part) {
         (Some(head), Some(part)) => {
-            parse_pausing_tool_call(part.tool_name.as_deref(), part.tool_input.as_ref())
-                .map(|call| (head.pending_question_message_id, head.active_stream_id.clone(), part.clone(), call))
+            parse_pausing_tool_call(part.tool_name.as_deref(), part.tool_input.as_ref()).map(
+                |call| {
+                    (
+                        head.pending_question_message_id,
+                        head.active_stream_id.clone(),
+                        part.clone(),
+                        call,
+                    )
+                },
+            )
         }
         _ => None,
     };
@@ -468,10 +485,17 @@ pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, Graph
         return Err(not_pending());
     }
 
-    let answers =
-        validate_call(&call, &response).map_err(errors::invalid_tool_call_output)?;
+    let answers = validate_call(&call, &response).map_err(errors::invalid_tool_call_output)?;
 
-    chat::reap_dead_stream(&s, thread_id, active_stream_id.as_deref()).await?;
+    chat::reap_dead_stream(
+        s.pool,
+        &s.schema,
+        s.redis,
+        s.workspace_id,
+        thread_id,
+        active_stream_id.as_deref(),
+    )
+    .await?;
 
     let stream_id = stream::new_stream_id();
     stream::mark_claimed(s.redis, &stream_id).await?;
@@ -578,7 +602,9 @@ pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, Graph
 
 fn validate_call(call: &PausingCall, response: &Value) -> Result<Vec<Answer>, String> {
     match call {
-        PausingCall::Ask(question) => validate_answer(question, response).map(|answer| vec![answer]),
+        PausingCall::Ask(question) => {
+            validate_answer(question, response).map(|answer| vec![answer])
+        }
         PausingCall::Asks { questions, .. } => validate_answers(questions, response),
     }
 }
@@ -696,7 +722,10 @@ mod tests {
             panic!("fixture is an ask_questions call");
         };
 
-        assert_eq!(questions[0].options, vec![" a ".to_string(), "b".to_string()]);
+        assert_eq!(
+            questions[0].options,
+            vec![" a ".to_string(), "b".to_string()]
+        );
         assert!(parse_pausing_tool_call(
             Some(step_loop::ASK_QUESTIONS_TOOL_NAME),
             Some(&json!({"questions": []})),
@@ -715,8 +744,11 @@ mod tests {
             None
         );
         assert_eq!(
-            step_loop::pending_pausing_output(step_loop::REQUEST_FORM_TOOL_NAME, &json!({"fields": []}))
-                .map(|output| output["message"].as_str().map(str::to_string)),
+            step_loop::pending_pausing_output(
+                step_loop::REQUEST_FORM_TOOL_NAME,
+                &json!({"fields": []})
+            )
+            .map(|output| output["message"].as_str().map(str::to_string)),
             Some(Some(step_loop::REQUEST_FORM_PENDING_MESSAGE.to_string()))
         );
         assert_eq!(
@@ -734,10 +766,7 @@ mod tests {
             {"label": "a"}, {"label": "b"}
         ]}));
 
-        assert_eq!(
-            output["message"],
-            step_loop::ASK_QUESTION_PENDING_MESSAGE
-        );
+        assert_eq!(output["message"], step_loop::ASK_QUESTION_PENDING_MESSAGE);
         assert_eq!(output["result"]["status"], step_loop::TOOL_STATUS_PENDING);
         assert_eq!(output["success"], true);
         assert!(step_loop::is_awaiting_pausing_tool_output(Some(&output)));
@@ -763,7 +792,9 @@ mod tests {
 
         assert_eq!(settled, 1);
         assert_eq!(parts[1]["state"], step_loop::PART_STATE_OUTPUT_AVAILABLE);
-        assert!(step_loop::is_awaiting_pausing_tool_output(Some(&parts[1]["output"])));
+        assert!(step_loop::is_awaiting_pausing_tool_output(Some(
+            &parts[1]["output"]
+        )));
     }
 
     #[test]
@@ -789,7 +820,11 @@ mod tests {
             Some(ANSWER_SHAPE_MESSAGE.to_string())
         );
         assert_eq!(
-            validate_answer(&single, &json!({"freeText": "  ", "selectedOptionIndices": []})).err(),
+            validate_answer(
+                &single,
+                &json!({"freeText": "  ", "selectedOptionIndices": []})
+            )
+            .err(),
             Some(EMPTY_ANSWER_MESSAGE.to_string())
         );
         assert_eq!(
@@ -824,12 +859,19 @@ mod tests {
                 ]}),
             )
             .err(),
-            Some(format!("{DUPLICATE_QUESTION_MESSAGE} {SINGLE_SELECTION_MESSAGE}"))
+            Some(format!(
+                "{DUPLICATE_QUESTION_MESSAGE} {SINGLE_SELECTION_MESSAGE}"
+            ))
         );
         assert_eq!(
-            validate_answers(&questions, &json!({"answers": [{"questionIndex": 5, "selectedOptionIndices": []}]}))
-                .err(),
-            Some(format!("{UNKNOWN_QUESTION_MESSAGE} {NO_MULTI_ANSWER_MESSAGE}"))
+            validate_answers(
+                &questions,
+                &json!({"answers": [{"questionIndex": 5, "selectedOptionIndices": []}]})
+            )
+            .err(),
+            Some(format!(
+                "{UNKNOWN_QUESTION_MESSAGE} {NO_MULTI_ANSWER_MESSAGE}"
+            ))
         );
         assert_eq!(
             validate_answers(
@@ -857,15 +899,18 @@ mod tests {
 
         assert!(answered.is_err());
 
-        let chosen = validate_answer(&single, &json!({"selectedOptionIndices": [2]}))
-            .unwrap_or(Answer {
+        let chosen =
+            validate_answer(&single, &json!({"selectedOptionIndices": [2]})).unwrap_or(Answer {
                 question_index: None,
                 selected: Vec::new(),
                 free_text: None,
             });
 
         assert_eq!(
-            build_answer_text(&PausingCall::Ask(single.clone()), std::slice::from_ref(&chosen)),
+            build_answer_text(
+                &PausingCall::Ask(single.clone()),
+                std::slice::from_ref(&chosen)
+            ),
             format!("{}\nOption 2", single.text)
         );
 
@@ -902,10 +947,10 @@ mod tests {
         )
         .expect("one answered question");
 
-        assert_eq!(build_answer_text(
-            &PausingCall::Asks { raw, questions },
-            &answers
-        ), "one?\ny");
+        assert_eq!(
+            build_answer_text(&PausingCall::Asks { raw, questions }, &answers),
+            "one?\ny"
+        );
     }
 
     #[test]
@@ -916,11 +961,15 @@ mod tests {
             selected: vec![1],
             free_text: None,
         };
-        let output = build_answered_output(&PausingCall::Ask(single), std::slice::from_ref(&answer));
+        let output =
+            build_answered_output(&PausingCall::Ask(single), std::slice::from_ref(&answer));
 
         assert_eq!(output["message"], ASK_QUESTION_ANSWERED_MESSAGE);
         assert_eq!(output["result"]["status"], TOOL_STATUS_ANSWERED);
-        assert_eq!(output["result"]["answer"]["selectedOptionIndices"], json!([1]));
+        assert_eq!(
+            output["result"]["answer"]["selectedOptionIndices"],
+            json!([1])
+        );
         assert!(output["result"]["answer"].get("freeText").is_none());
         assert_eq!(output["result"]["question"]["header"], "Email type");
         assert!(!step_loop::is_awaiting_pausing_tool_output(Some(&output)));
@@ -960,7 +1009,10 @@ mod tests {
         };
 
         assert!(is_last_answer(&[part(Uuid::new_v4())]));
-        assert!(!is_last_answer(&[part(Uuid::new_v4()), part(Uuid::new_v4())]));
+        assert!(!is_last_answer(&[
+            part(Uuid::new_v4()),
+            part(Uuid::new_v4())
+        ]));
         assert_eq!(answer_turn_placement(false, true), turns::TURN_RUNNING);
         assert_eq!(answer_turn_placement(false, false), turns::TURN_COMPLETED);
         assert_eq!(answer_turn_placement(true, true), turns::TURN_COMPLETED);
@@ -981,21 +1033,22 @@ mod tests {
     fn the_not_pending_exception_has_no_user_friendly_message() {
         let error = not_pending();
 
+        let value = serde_json::to_value(&error).expect("serializable");
+
         assert_eq!(
             crate::ai::errors::ai_code(&error),
             Some(errors::TOOL_CALL_NOT_PENDING)
         );
+        assert_eq!(value["extensions"]["code"], "BAD_USER_INPUT");
         assert_eq!(
-            error
-                .extensions
-                .get("code")
-                .and_then(Value::as_str),
-            Some(crate::metadata::api::errors::BAD_USER_INPUT)
+            value["extensions"]["subCode"],
+            Value::from(errors::TOOL_CALL_NOT_PENDING)
         );
-        assert!(error
-            .extensions
-            .get("userFriendlyMessage")
-            .is_none());
+        assert_eq!(
+            errors::extension_keys(&error),
+            vec!["code".to_string(), "subCode".to_string()]
+        );
+        assert!(value["extensions"].get("userFriendlyMessage").is_none());
     }
 
     #[test]
