@@ -1,0 +1,2571 @@
+[
+ {
+  "name": "non-null-null",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$n\" of non-null type \"Int!\" must not be null."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$n\" of non-null type \"Int!\" must not be null."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": {
+   "n": null
+  }
+ },
+ {
+  "name": "non-null-missing",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$n\" of required type \"Int!\" was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of required type \"Int!\" was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$n\" of required type \"Int!\" was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of required type \"Int!\" was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": {}
+ },
+ {
+  "name": "non-null-absent",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$n\" of required type \"Int!\" was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of required type \"Int!\" was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Variable \"$n\" of required type \"Int!\" was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of required type \"Int!\" was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": null
+ },
+ {
+  "name": "nullable-null",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+        }
+       },
+       {
+        "node": {
+         "id": "f8465a57-58d0-4814-92db-0af1932afa42"
+        }
+       },
+       {
+        "node": {
+         "id": "e4f055e1-e99c-4d15-963f-9a0dd413b744"
+        }
+       },
+       {
+        "node": {
+         "id": "e1221ae9-9cd8-4c2c-9908-77a315fc0ba3"
+        }
+       },
+       {
+        "node": {
+         "id": "e0ac684f-e39a-4251-91b8-b19f3b20ab1d"
+        }
+       },
+       {
+        "node": {
+         "id": "dd7f6c10-d51d-4f0c-847b-9e3f7a771618"
+        }
+       },
+       {
+        "node": {
+         "id": "dae9c63b-ad71-4573-bbe1-387995a4fee1"
+        }
+       },
+       {
+        "node": {
+         "id": "c415f762-85ef-4e33-a081-4014d95ff0d8"
+        }
+       },
+       {
+        "node": {
+         "id": "b94e27c0-a54a-40b9-9030-57b669bba281"
+        }
+       },
+       {
+        "node": {
+         "id": "b2353247-8982-4fc3-a260-fb841242259c"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       },
+       {
+        "node": {
+         "id": "e7a37dae-f54e-4418-af21-139020b5de4d"
+        }
+       },
+       {
+        "node": {
+         "id": "e1ae31ba-e2df-4577-926d-b4971e27d063"
+        }
+       },
+       {
+        "node": {
+         "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260"
+        }
+       },
+       {
+        "node": {
+         "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64"
+        }
+       },
+       {
+        "node": {
+         "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec"
+        }
+       },
+       {
+        "node": {
+         "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2"
+        }
+       },
+       {
+        "node": {
+         "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17"
+        }
+       },
+       {
+        "node": {
+         "id": "c84538d5-e204-4db4-8a59-87fda38b5069"
+        }
+       },
+       {
+        "node": {
+         "id": "c0247563-2502-4fd9-b755-0fdae4171c23"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "n": null
+  }
+ },
+ {
+  "name": "non-null-wrong-type",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Int cannot represent non-integer value: \"abc\""
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Int cannot represent non-integer value: \"abc\"",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Int cannot represent non-integer value: \"abc\""
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Int cannot represent non-integer value: \"abc\"",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": {
+   "n": "abc"
+  }
+ },
+ {
+  "name": "two-non-null-null",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$b\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$b\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($a:Int!,$b:Int!){ objects(paging:{first:$a}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 15,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$b\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$b\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "a": null,
+   "b": null
+  }
+ },
+ {
+  "name": "unused-with-unknown-root",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 21,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$unused\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($unused:Int){ bogusZzz { id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 21,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 7,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$unused\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "unused-under-typename-root",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ __typename }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 7,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "object-type-non-null-null",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$paging\" of type \"GetObjectsInput!\" used in position expecting type \"CursorPaging!\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$paging\" of type \"GetObjectsInput!\" used in position expecting type \"CursorPaging!\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($paging:GetObjectsInput!){ objects(paging:$paging){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 15,
+        "line": 1
+       }
+      ],
+      "message": "Unknown type \"GetObjectsInput\". Did you mean \"CreateObjectInput\", \"GenerateInput\", or \"GetApiKeyInput\"?"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Unknown type \"GetObjectsInput\". Did you mean \"CreateObjectInput\", \"GenerateInput\", or \"GetApiKeyInput\"?",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "paging": null
+  }
+ },
+ {
+  "name": "undeclared-variable-valid-root",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$undeclaredN\" is not defined."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$undeclaredN\" is not defined.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ objects(paging:{ first: $undeclaredN }){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 32,
+        "line": 1
+       },
+       {
+        "column": 1,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$undeclaredN\" is not defined."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$undeclaredN\" is not defined.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "undeclared-variable-unknown-root",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 8,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$undeclaredN\" is not defined."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ bogusZzz(limit: $undeclaredN){ id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 8,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"bogusZzz\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 24,
+        "line": 1
+       },
+       {
+        "column": 1,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$undeclaredN\" is not defined."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "mutation-non-null-null",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "mutation($data:CreateObjectsInput!){ createOneObject(data:$data){ id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 16,
+        "line": 1
+       }
+      ],
+      "message": "Unknown type \"CreateObjectsInput\". Did you mean \"CreateObjectInput\", \"CreateOneObjectInput\", \"CreateAgentInput\", \"CreateFieldInput\", or \"CreateIndexInput\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 54,
+        "line": 1
+       }
+      ],
+      "message": "Unknown argument \"data\" on field \"Mutation.createOneObject\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 38,
+        "line": 1
+       }
+      ],
+      "message": "Field \"createOneObject\" argument \"input\" of type \"CreateOneObjectInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Unknown type \"CreateObjectsInput\". Did you mean \"CreateObjectInput\", \"CreateOneObjectInput\", \"CreateAgentInput\", \"CreateFieldInput\", or \"CreateIndexInput\"?",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "data": null
+  }
+ },
+ {
+  "name": "unused-and-undeclared",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$undeclaredN\" is not defined."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$undeclaredN\" is not defined.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$undeclaredN}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 39,
+        "line": 1
+       },
+       {
+        "column": 1,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$undeclaredN\" is not defined."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 7,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$undeclaredN\" is not defined.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "two-typenames",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "data": {
+     "__typename": "Query"
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ __typename __typename }",
+  "reference": {
+   "body": {
+    "data": {
+     "__typename": "Query"
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "typename-after-data-root",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "data": {
+     "__typename": "Query",
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } __typename }",
+  "reference": {
+   "body": {
+    "data": {
+     "__typename": "Query",
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "typename-with-alias",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "data": {
+     "meta": "Query",
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ meta: __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "data": {
+     "meta": "Query",
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "two-data-roots",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Operation \"query\" has more than one root field.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } fields(paging:{first:1}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "data": {
+     "fields": {
+      "edges": [
+       {
+        "node": {
+         "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+        }
+       }
+      ]
+     },
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "typename-plus-two-data-roots",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Operation \"query\" has more than one root field.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } fields(paging:{first:1}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "data": {
+     "__typename": "Query",
+     "fields": {
+      "edges": [
+       {
+        "node": {
+         "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+        }
+       }
+      ]
+     },
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "typename-with-subselection",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ __typename { nope } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 19,
+        "line": 1
+       }
+      ],
+      "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "typename-with-argument",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Unknown argument \"bogus\" on field \"Query.__typename\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Unknown argument \"bogus\" on field \"Query.__typename\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ __typename(bogus: 1) objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 19,
+        "line": 1
+       }
+      ],
+      "message": "Unknown argument \"bogus\" on field \"Query.__typename\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Unknown argument \"bogus\" on field \"Query.__typename\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "null-in-non-null-variable",
+  "plane": "core",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Cannot query field \"findManyPeople\" on type \"Query\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ findManyPeople(limit:$n){ id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 17,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"findManyPeople\" on type \"Query\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "n": null
+  }
+ },
+ {
+  "name": "undeclared-variable-known-core-root",
+  "plane": "core",
+  "port": {
+   "body": {
+    "data": {
+     "currentWorkspace": {
+      "id": "225e7928-607e-438c-b6c2-950a7b675206",
+      "name": null
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ currentWorkspace { id name } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 8,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"currentWorkspace\" on type \"Query\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"currentWorkspace\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "undeclared-variable-core",
+  "plane": "core",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Cannot query field \"findManyPeople\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$undeclaredN\" is not defined."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ findManyPeople(limit: $undeclaredN){ id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 8,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"findManyPeople\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 30,
+        "line": 1
+       },
+       {
+        "column": 1,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$undeclaredN\" is not defined."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "typename-plus-core-root",
+  "plane": "core",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Operation \"query\" has more than one root field.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query{ __typename currentWorkspace { id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 19,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"currentWorkspace\" on type \"Query\"."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"currentWorkspace\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": null
+ },
+ {
+  "name": "unused-variable-core",
+  "plane": "core",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ currentWorkspace { id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 17,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"currentWorkspace\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 7,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"currentWorkspace\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {}
+ },
+ {
+  "name": "non-null-null-core",
+  "plane": "core",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ currentWorkspace { id } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 17,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"currentWorkspace\" on type \"Query\"."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 7,
+        "line": 1
+       }
+      ],
+      "message": "Variable \"$n\" is never used."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"currentWorkspace\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "n": null
+  }
+ },
+ {
+  "name": "string-var-number",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "String cannot represent a non string value: 5"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "String cannot represent a non string value: 5",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:String!){ isApplicationStopped(applicationUniversalIdentifier:$n) }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "String cannot represent a non string value: 5"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "String cannot represent a non string value: 5",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": {
+   "n": 5
+  }
+ },
+ {
+  "name": "id-var-bool",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "ID cannot represent value: true"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "ID cannot represent value: true",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:ID!){ appConnection(id:$n){ __typename } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "ID cannot represent value: true"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "ID cannot represent value: true",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": {
+   "n": true
+  }
+ },
+ {
+  "name": "boolean-var-string",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Field \"billingPortalSession\" of type \"BillingSession!\" must have a selection of subfields. Did you mean \"billingPortalSession { ... }\"?"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"billingPortalSession\" of type \"BillingSession!\" must have a selection of subfields. Did you mean \"billingPortalSession { ... }\"?",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Boolean!){ billingPortalSession(forPaymentMethodUpdate:$n) }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 21,
+        "line": 1
+       }
+      ],
+      "message": "Field \"billingPortalSession\" of type \"BillingSession!\" must have a selection of subfields. Did you mean \"billingPortalSession { ... }\"?"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"billingPortalSession\" of type \"BillingSession!\" must have a selection of subfields. Did you mean \"billingPortalSession { ... }\"?",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "n": "x"
+  }
+ },
+ {
+  "name": "int-var-object",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Int cannot represent non-integer value: { a: 1, b: \"x\" }"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Int cannot represent non-integer value: { a: 1, b: \"x\" }",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Int cannot represent non-integer value: { a: 1, b: \"x\" }"
+     }
+    ]
+   },
+   "envelope": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Int cannot represent non-integer value: { a: 1, b: \"x\" }",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "status": 400
+  },
+  "variables": {
+   "n": {
+    "a": 1,
+    "b": "x"
+   }
+  }
+ },
+ {
+  "name": "int-var-whole-float",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+        }
+       },
+       {
+        "node": {
+         "id": "f8465a57-58d0-4814-92db-0af1932afa42"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+  "reference": {
+   "body": {
+    "data": {
+     "objects": {
+      "edges": [
+       {
+        "node": {
+         "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+        }
+       },
+       {
+        "node": {
+         "id": "e7a37dae-f54e-4418-af21-139020b5de4d"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "envelope": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "n": 2.0
+  }
+ },
+ {
+  "name": "argument-validation-beats-coercion",
+  "plane": "metadata",
+  "port": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "query": "query($n:Int!){ agentRuns(limit:$n){ __typename } }",
+  "reference": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 17,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "envelope": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "status": 200
+  },
+  "variables": {
+   "n": "abc"
+  }
+ }
+]

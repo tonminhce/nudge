@@ -1,0 +1,18 @@
+{
+ "body": {
+  "data": {
+   "destroyPerson": null
+  },
+  "errors": [
+   {
+    "extensions": {
+     "code": "BAD_USER_INPUT",
+     "subCode": "INVALID_QUERY_INPUT",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "message": "Missing required argument: \"id\" (UUID)"
+   }
+  ]
+ },
+ "status": 200
+}

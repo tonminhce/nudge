@@ -1,0 +1,19 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ],
+    "message": "Field \"getPageLayoutWidget\" argument \"id\" of type \"String!\" is required, but it was not provided."
+   }
+  ]
+ },
+ "status": 200
+}

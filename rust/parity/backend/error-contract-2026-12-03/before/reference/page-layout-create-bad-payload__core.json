@@ -1,0 +1,18 @@
+{
+ "body": {
+  "data": {
+   "createPerson": null
+  },
+  "errors": [
+   {
+    "extensions": {
+     "code": "BAD_USER_INPUT",
+     "subCode": "INVALID_QUERY_INPUT",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "message": "Missing required argument: \"data\" (object)"
+   }
+  ]
+ },
+ "status": 200
+}

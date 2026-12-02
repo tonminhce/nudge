@@ -71,6 +71,13 @@ impl GraphQlError {
         .with_user_friendly_message("An error occurred.")
     }
 
+    pub fn variable_coercion(message: impl Into<String>) -> Self {
+        Self::user_input(message).with_extensions(json!({
+            "http": { "status": 400 },
+            "userFriendlyMessage": "An error occurred.",
+        }))
+    }
+
     pub fn validation(message: impl Into<String>) -> Self {
         Self::new(message, GRAPHQL_VALIDATION_FAILED)
     }

@@ -1,0 +1,19 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\"."
+   }
+  ]
+ },
+ "status": 200
+}

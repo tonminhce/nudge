@@ -1,0 +1,446 @@
+{
+ "Boolean! int": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"exportApplication\" of type \"ApplicationExport!\" must have a selection of subfields. Did you mean \"exportApplication { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"exportApplication\" of type \"ApplicationExport!\" must have a selection of subfields. Did you mean \"exportApplication { ... }\"?",
+   "Field \"exportApplication\" argument \"universalIdentifier\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Boolean!){ exportApplication(shouldIncludeDependencies:$n) }",
+  "status": 200,
+  "variables": {
+   "n": 1
+  }
+ },
+ "Boolean! string": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"exportApplication\" of type \"ApplicationExport!\" must have a selection of subfields. Did you mean \"exportApplication { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"exportApplication\" of type \"ApplicationExport!\" must have a selection of subfields. Did you mean \"exportApplication { ... }\"?",
+   "Field \"exportApplication\" argument \"universalIdentifier\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Boolean!){ exportApplication(shouldIncludeDependencies:$n) }",
+  "status": 200,
+  "variables": {
+   "n": "x"
+  }
+ },
+ "Enum! bad": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"getViews\" of type \"[View!]!\" must have a selection of subfields. Did you mean \"getViews { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"getViews\" of type \"[View!]!\" must have a selection of subfields. Did you mean \"getViews { ... }\"?",
+   "Variable \"$n\" of type \"ViewType!\" used in position expecting type \"[ViewType!]\"."
+  ],
+  "query": "query($n:ViewType!){ getViews(viewTypes:$n) }",
+  "status": 200,
+  "variables": {
+   "n": "zzz"
+  }
+ },
+ "ID! bool": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"appConnection\" of type \"AppConnection!\" must have a selection of subfields. Did you mean \"appConnection { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"appConnection\" of type \"AppConnection!\" must have a selection of subfields. Did you mean \"appConnection { ... }\"?"
+  ],
+  "query": "query($n:ID!){ appConnection(id:$n) }",
+  "status": 200,
+  "variables": {
+   "n": true
+  }
+ },
+ "ID! int": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"appConnection\" of type \"AppConnection!\" must have a selection of subfields. Did you mean \"appConnection { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"appConnection\" of type \"AppConnection!\" must have a selection of subfields. Did you mean \"appConnection { ... }\"?"
+  ],
+  "query": "query($n:ID!){ appConnection(id:$n) }",
+  "status": 200,
+  "variables": {
+   "n": 7
+  }
+ },
+ "ID! object": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"appConnection\" of type \"AppConnection!\" must have a selection of subfields. Did you mean \"appConnection { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"appConnection\" of type \"AppConnection!\" must have a selection of subfields. Did you mean \"appConnection { ... }\"?"
+  ],
+  "query": "query($n:ID!){ appConnection(id:$n) }",
+  "status": 200,
+  "variables": {
+   "n": {
+    "a": 1
+   }
+  }
+ },
+ "Int nullable string": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentChatChannelThreadIds\" of type \"AgentChatChannelThreadIds!\" must have a selection of subfields. Did you mean \"agentChatChannelThreadIds { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentChatChannelThreadIds\" of type \"AgentChatChannelThreadIds!\" must have a selection of subfields. Did you mean \"agentChatChannelThreadIds { ... }\"?",
+   "Field \"agentChatChannelThreadIds\" argument \"channelId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int){ agentChatChannelThreadIds(first:$n) }",
+  "status": 200,
+  "variables": {
+   "n": "abc"
+  }
+ },
+ "Int! array": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int!){ agentRuns(limit:$n) }",
+  "status": 200,
+  "variables": {
+   "n": [
+    1
+   ]
+  }
+ },
+ "Int! bool": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int!){ agentRuns(limit:$n) }",
+  "status": 200,
+  "variables": {
+   "n": true
+  }
+ },
+ "Int! float": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int!){ agentRuns(limit:$n) }",
+  "status": 200,
+  "variables": {
+   "n": 1.5
+  }
+ },
+ "Int! floatish": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int!){ agentRuns(limit:$n) }",
+  "status": 200,
+  "variables": {
+   "n": 2.0
+  }
+ },
+ "Int! object": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int!){ agentRuns(limit:$n) }",
+  "status": 200,
+  "variables": {
+   "n": {
+    "a": 1
+   }
+  }
+ },
+ "Int! string": {
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "httpExtension": null,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "messages": [
+   "Field \"agentRuns\" of type \"[AgentRun!]!\" must have a selection of subfields. Did you mean \"agentRuns { ... }\"?",
+   "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+  ],
+  "query": "query($n:Int!){ agentRuns(limit:$n) }",
+  "status": 200,
+  "variables": {
+   "n": "abc"
+  }
+ },
+ "String! bool": {
+  "envelope": {
+   "code": "BAD_USER_INPUT",
+   "extensionKeys": [
+    "code",
+    "http",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 400,
+   "httpExtension": {
+    "status": 400
+   },
+   "keys": [
+    "errors"
+   ],
+   "message": "String cannot represent a non string value: true",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "messages": [
+   "String cannot represent a non string value: true"
+  ],
+  "query": "query($n:String!){ isApplicationStopped(applicationUniversalIdentifier:$n) }",
+  "status": 400,
+  "variables": {
+   "n": true
+  }
+ },
+ "String! int": {
+  "envelope": {
+   "code": "BAD_USER_INPUT",
+   "extensionKeys": [
+    "code",
+    "http",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 400,
+   "httpExtension": {
+    "status": 400
+   },
+   "keys": [
+    "errors"
+   ],
+   "message": "String cannot represent a non string value: 5",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "messages": [
+   "String cannot represent a non string value: 5"
+  ],
+  "query": "query($n:String!){ isApplicationStopped(applicationUniversalIdentifier:$n) }",
+  "status": 400,
+  "variables": {
+   "n": 5
+  }
+ },
+ "String! object": {
+  "envelope": {
+   "code": "BAD_USER_INPUT",
+   "extensionKeys": [
+    "code",
+    "http",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 400,
+   "httpExtension": {
+    "status": 400
+   },
+   "keys": [
+    "errors"
+   ],
+   "message": "String cannot represent a non string value: []",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "messages": [
+   "String cannot represent a non string value: []"
+  ],
+  "query": "query($n:String!){ isApplicationStopped(applicationUniversalIdentifier:$n) }",
+  "status": 400,
+  "variables": {
+   "n": []
+  }
+ }
+}

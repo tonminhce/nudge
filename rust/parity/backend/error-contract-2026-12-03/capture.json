@@ -1,0 +1,728 @@
+{
+ "cases": [
+  {
+   "auth": "expired",
+   "case": "expired-token:metadata",
+   "control": false,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token has expired.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "query": "{ objects(paging: { first: 1 }) { edges { node { id } } } }",
+   "reference": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token has expired.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "null-in-non-null-variable:metadata",
+   "control": false,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+   "reference": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "http",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 400,
+    "httpExtension": {
+     "status": 400
+    },
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": "An error occurred."
+   },
+   "variables": {
+    "n": null
+   }
+  },
+  {
+   "auth": "good",
+   "case": "literal-in-variable-position:metadata",
+   "control": false,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query($n:Int!){ objects(paging:{first:1}){ edges{ node{ id } } } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Variable \"$n\" is never used.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "typename-alongside-root-field:metadata",
+   "control": false,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+   "reference": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "expired",
+   "case": "expired-token:core",
+   "control": false,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token has expired.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "query": "query($first:Int){ findManyPeople(paging:{first:$first}){ id } }",
+   "reference": {
+    "code": "UNAUTHENTICATED",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Token has expired.",
+    "path": "",
+    "subCode": "UNAUTHENTICATED",
+    "userFriendlyMessage": "You must be authenticated to perform this action."
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "unknown-field-under-connection-node:core",
+   "control": false,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ people(first:1){ edges { node { id bogusZzz } } } }",
+   "reference": {
+    "code": null,
+    "extensionKeys": [],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data"
+    ],
+    "message": "",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "missing-required-argument:core",
+   "control": false,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data",
+     "errors"
+    ],
+    "message": "Missing required argument: \"id\" (UUID)",
+    "path": "",
+    "subCode": "INVALID_QUERY_INPUT",
+    "userFriendlyMessage": "An error occurred."
+   },
+   "query": "mutation{ destroyPerson { id } }",
+   "reference": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data",
+     "errors"
+    ],
+    "message": "Missing required argument: \"id\" (UUID)",
+    "path": "",
+    "subCode": "INVALID_QUERY_INPUT",
+    "userFriendlyMessage": "An error occurred."
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "page-layout-create-bad-payload:core",
+   "control": false,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data",
+     "errors"
+    ],
+    "message": "Missing required argument: \"data\" (object)",
+    "path": "",
+    "subCode": "INVALID_QUERY_INPUT",
+    "userFriendlyMessage": "An error occurred."
+   },
+   "query": "mutation{ createPerson { id } }",
+   "reference": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code",
+     "subCode",
+     "userFriendlyMessage"
+    ],
+    "hasData": true,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "data",
+     "errors"
+    ],
+    "message": "Missing required argument: \"data\" (object)",
+    "path": "",
+    "subCode": "INVALID_QUERY_INPUT",
+    "userFriendlyMessage": "An error occurred."
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "undeclared-variable:core",
+   "control": false,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ findManyPeople(limit: $undeclaredN){ id } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "typename-alongside-root-field:core",
+   "control": false,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "This query cannot be executed as a single request. Please split it into separate queries.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ __typename people(first:1){ edges{ node{ id } } } }",
+   "reference": {
+    "code": "BAD_USER_INPUT",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "This query cannot be executed as a single request. Please split it into separate queries.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "unknown-field:core",
+   "control": true,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusRootZzz\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ bogusRootZzz { id } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusRootZzz\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "unknown-field:metadata",
+   "control": true,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Object\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "{ objects(paging: { first: 1 }) { edges { node { id bogusZzz } } } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Object\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "unknown-field-under-connection-node:metadata",
+   "control": true,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Object\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "{ objects(paging:{first:1}){ edges{ node{ id bogusZzz } } } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"bogusZzz\" on type \"Object\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "wrong-argument-type:core",
+   "control": true,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ findManyPeople(limit: \"one\"){ id } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "literal-in-variable-position:core",
+   "control": true,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query($n:Int!){ findManyPeople(limit:1){ id } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  },
+  {
+   "auth": "good",
+   "case": "null-in-non-null-variable:core",
+   "control": true,
+   "diffFields": [],
+   "plane": "core",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query($n:Int!){ findManyPeople(limit:$n){ id } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": {
+    "n": null
+   }
+  },
+  {
+   "auth": "good",
+   "case": "missing-required-argument:metadata",
+   "control": true,
+   "diffFields": [],
+   "plane": "metadata",
+   "port": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"getPageLayoutWidget\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "query": "query{ getPageLayoutWidget { id } }",
+   "reference": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "extensionKeys": [
+     "code"
+    ],
+    "hasData": false,
+    "http": 200,
+    "httpExtension": null,
+    "keys": [
+     "errors"
+    ],
+    "message": "Field \"getPageLayoutWidget\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+    "path": "",
+    "subCode": null,
+    "userFriendlyMessage": null
+   },
+   "variables": null
+  }
+ ],
+ "expiredRefSource": "REF_CREDS_FILE accessToken",
+ "portOrigin": "http://127.0.0.1:3155",
+ "refOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+}
