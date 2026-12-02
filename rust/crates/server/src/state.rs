@@ -57,7 +57,7 @@ impl AppState {
             signing_keys.clone(),
         ));
 
-        Ok(Self {
+        let state = Self {
             config: Arc::new(config.clone()),
             core_pool,
             redis,
@@ -66,6 +66,9 @@ impl AppState {
             metadata_cache: Arc::new(WorkspaceFlatMapsCache::new()),
             permission_cache: Arc::new(PermissionCache::new()),
             event_streams: EventStreamRegistry::default(),
-        })
+        };
+        crate::events::bus::attach(&state);
+
+        Ok(state)
     }
 }

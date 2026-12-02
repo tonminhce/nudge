@@ -660,6 +660,7 @@ async fn event_subscription_response(
         );
     };
     let heartbeat_registry = state.event_streams.clone();
+    let bus = crate::events::bus::subscribe(state, workspace_id, &event_stream_id).await;
     let cleanup = EventStreamCleanup {
         registry: state.event_streams.clone(),
         workspace_id,
@@ -667,6 +668,7 @@ async fn event_subscription_response(
     };
     let stream = async_stream::stream! {
         let _cleanup = cleanup;
+        let _bus = bus;
         let initial = json!({
             "data": {
                 "onEventSubscription": {
