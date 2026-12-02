@@ -1542,6 +1542,39 @@ it a row rather than a guess.
    so the aggregate is not a single vacuous line). Raw legs in `/tmp/gate-fmt.log`,
    `/tmp/gate-clippy.log`, `/tmp/gate-harness.log`. This item no longer holds the push; the items
    below are the open work, and every one of them still needs its own two-sided capture.
+
+   **Re-measured after the merge** (`rust/parity/backend/api-surface-diff-2026-12-03.json`, port
+   instance `:3000` restarted on the merged binary, PID 83099, against the read-only reference
+   `:3001`). `/metadata` is now at the ceiling: operations 472/477 (99.0 %) → **477/477 (100 %)**,
+   arguments 506/560 (90.4 %) → **569/569 (100 %)**, DTO fields 3756/3756 → 3777/3777, DTO types
+   351/351 → 356/356, all 100 %. Core `/graphql` is unchanged from the 2026-12-02 artifact:
+   operations 520/534 (97.4 %), arguments 1262/1262 (100 %), DTO fields 14779/14949 (98.9 %),
+   types 520/520. Error battery: 9 of 40 cases differ (was 8 of 38 — two cases were added, not two
+   regressions). Total rows 388 → **249**, groups 178 → **81**. The clusters that closed are exactly
+   the ones the batch targeted: `metadata/*/root-op-placement` (65 rows), the `/metadata` argument
+   family (52 `arg-missing`, 15 `arg-default`, 2 `arg-required`) and `core/dto/dto-field-extra` (77).
+
+   Two numbers moved in a way that is *not* a regression and must be read correctly. First, the REST
+   leg went from 1 `route-missing` to **80**: the differ now attributes the reference's
+   template-literal `@Controller(\`...\`)` paths, so `referenceDeclared` is 93 (31 of them templated)
+   where the previous run could only see a handful, while the port declares 53 (`rest.portDeclared`).
+   The port answers those paths with the SPA shell — HTTP 200 `text/html` instead of the JSON
+   document — so every one of the 80 is a real missing route, and `routes/mod.rs:24` is the wiring
+   point. Second, 135 of the 249 rows are not product surface at all: `workspaceDataRows` 61 plus
+   `dataDerived` 74, produced by the reference workspace's custom `probe`/`probes` objects
+   (`oneSidedUserObjects.reference: ["probes", "probe"]`) which the port's database has never had —
+   that is why the 50-row `connection-aggregate-family` group is all `*Probe` field names such as
+   `AttachmentConnection.countEmptyTargetProbe` and the 11 `op-missing` rows under `core/Mutation`
+   are `createProbe` and friends. Real product-surface divergence is therefore ~114 rows, 80 of them
+   REST routes.
+
+   Two open rows follow from this measurement. (a) The error battery's write guard is unproven on
+   this run: `writeGuard` reads `portBefore: null, portAfter: null` against `referenceBefore: 1,
+   referenceAfter: 1`, i.e. the port leg's row count did not resolve, yet `totals.measurementGaps`
+   still reports 0 — the differ should raise a gap for a null guard count (task #130). (b) Re-seed
+   the port database with `rust/tools/seed-parity-fixture.py`, including the `probe`/`probes`
+   objects, before the next measurement so the 135 data-derived rows become provable instead of
+   being argued away.
 2. **Frontend: 20 routes still render `StubPage`** — `front-app/src/app.rs:284-293` and `:302-311`
    (`StubPage` at `pages.rs:726`): the onboarding/auth chain (`/verify-email`,
    `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`, `/create/profile`), the
