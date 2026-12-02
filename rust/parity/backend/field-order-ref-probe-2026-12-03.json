@@ -1,0 +1,118 @@
+{
+  "object": "probe",
+  "plane": "ref",
+  "rows": [
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "updatedBy",
+      "ordinal": 0,
+      "type": "ACTOR"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "isUnique": false,
+      "name": "timelineActivities",
+      "ordinal": 1,
+      "type": "RELATION"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "position",
+      "ordinal": 2,
+      "type": "POSITION"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "isUnique": false,
+      "name": "agentChatThreadTargets",
+      "ordinal": 3,
+      "type": "RELATION"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "createdBy",
+      "ordinal": 4,
+      "type": "ACTOR"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "createdAt",
+      "ordinal": 5,
+      "type": "DATE_TIME"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "id",
+      "ordinal": 6,
+      "type": "UUID"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "isUnique": false,
+      "name": "noteTargets",
+      "ordinal": 7,
+      "type": "RELATION"
+    },
+    {
+      "isNullable": true,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "searchVector",
+      "ordinal": 8,
+      "type": "TS_VECTOR"
+    },
+    {
+      "isNullable": true,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "deletedAt",
+      "ordinal": 9,
+      "type": "DATE_TIME"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "isUnique": false,
+      "name": "attachments",
+      "ordinal": 10,
+      "type": "RELATION"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "isUnique": false,
+      "name": "name",
+      "ordinal": 11,
+      "type": "TEXT"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "isUnique": false,
+      "name": "taskTargets",
+      "ordinal": 12,
+      "type": "RELATION"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "isUnique": false,
+      "name": "updatedAt",
+      "ordinal": 13,
+      "type": "DATE_TIME"
+    }
+  ]
+}

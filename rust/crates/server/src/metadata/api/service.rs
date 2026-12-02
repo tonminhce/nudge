@@ -2350,8 +2350,18 @@ struct ReservedSystemFieldSpec {
     default_value: Option<Value>,
 }
 
-fn reserved_system_fields() -> [ReservedSystemFieldSpec; 7] {
+fn reserved_system_fields() -> [ReservedSystemFieldSpec; 8] {
     [
+        ReservedSystemFieldSpec {
+            name: "id",
+            label: "ID",
+            description: "ID",
+            icon: "Icon123",
+            field_type: FieldMetadataType::Uuid,
+            is_nullable: false,
+            is_audit_logged: true,
+            default_value: Some(json!("uuid")),
+        },
         ReservedSystemFieldSpec {
             name: "createdAt",
             label: "Creation date",
@@ -2509,7 +2519,6 @@ fn seed_reserved_system_fields(actions: &mut Vec<crate::metadata::actions::Unive
                         is_system: true,
                         is_system_side_effect: true,
                         is_nullable: spec.is_nullable,
-                        is_unique: false,
                         is_searchable: false,
                         is_audit_logged: spec.is_audit_logged,
                         is_ui_editable: false,
@@ -2943,6 +2952,7 @@ mod custom_object_field_naming_tests {
             names,
             vec![
                 "name",
+                "id",
                 "createdAt",
                 "updatedAt",
                 "deletedAt",
@@ -2965,6 +2975,7 @@ mod custom_object_field_naming_tests {
                 .collect::<Vec<FieldMetadataType>>(),
             vec![
                 FieldMetadataType::Text,
+                FieldMetadataType::Uuid,
                 FieldMetadataType::DateTime,
                 FieldMetadataType::DateTime,
                 FieldMetadataType::DateTime,
@@ -2979,14 +2990,21 @@ mod custom_object_field_naming_tests {
                 .iter()
                 .map(|field| field.is_nullable)
                 .collect::<Vec<bool>>(),
-            vec![true, false, false, true, false, false, false, true]
+            vec![true, false, false, false, true, false, false, false, true]
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .map(|field| field.is_unique)
+                .collect::<Vec<bool>>(),
+            vec![false; 9]
         );
         assert_eq!(
             fields
                 .iter()
                 .map(|field| field.is_audit_logged)
                 .collect::<Vec<bool>>(),
-            vec![true, true, true, true, true, true, false, true]
+            vec![true, true, true, true, true, true, true, false, true]
         );
         assert_eq!(
             fields
@@ -2995,6 +3013,7 @@ mod custom_object_field_naming_tests {
                 .map(|field| (field.name.as_str(), field.label.as_str(), field.is_system))
                 .collect::<Vec<(&str, &str, bool)>>(),
             vec![
+                ("id", "ID", true),
                 ("createdAt", "Creation date", true),
                 ("updatedAt", "Updated at", true),
                 ("deletedAt", "Deleted at", true),
@@ -3011,6 +3030,7 @@ mod custom_object_field_naming_tests {
                 .map(|value| value.to_string())
                 .collect::<Vec<String>>(),
             vec![
+                "\"uuid\"".to_string(),
                 "\"now\"".to_string(),
                 "\"now\"".to_string(),
                 "{\"name\":\"''\",\"source\":\"'MANUAL'\"}".to_string(),
@@ -3069,7 +3089,7 @@ mod custom_object_field_naming_tests {
                 .count(),
             1
         );
-        assert_eq!(fields.len(), 8);
+        assert_eq!(fields.len(), 9);
     }
 }
 
@@ -5570,13 +5590,14 @@ mod db_tests {
                 "createdAt",
                 "createdBy",
                 "deletedAt",
+                "id",
                 "name",
                 "position",
                 "searchVector",
                 "updatedAt",
                 "updatedBy"
             ],
-            "the create response carries the name field and the seven reserved system fields"
+            "the create response carries the name field and the eight reserved system fields"
         );
 
         let field_count = count_bound(
@@ -5590,8 +5611,34 @@ mod db_tests {
         .await;
 
         assert_eq!(
-            field_count, 8,
-            "the name field plus the seven reserved system fields are seeded"
+            field_count, 9,
+            "the name field plus the eight reserved system fields are seeded"
+        );
+
+        let seeded_names: Vec<String> = sqlx::query_scalar(
+            "SELECT f.name FROM core.\"fieldMetadata\" f \
+             JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
+             WHERE o.id = $1 AND o.\"workspaceId\" = $2 ORDER BY f.name",
+        )
+        .bind(Uuid::parse_str(row["id"].as_str().unwrap()).expect("object id"))
+        .bind(workspace_id)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the seeded field names");
+
+        assert_eq!(
+            seeded_names,
+            vec![
+                "createdAt",
+                "createdBy",
+                "deletedAt",
+                "id",
+                "name",
+                "position",
+                "searchVector",
+                "updatedAt",
+                "updatedBy",
+            ]
         );
 
         let rocket_object_id = Uuid::parse_str(row["id"].as_str().unwrap()).expect("object id");
@@ -5628,6 +5675,26 @@ mod db_tests {
             column_exists(&state, &schema_name, "_rocket", "id").await,
             "the physical rocket table carries the base id column"
         );
+
+        let rocket_columns: Vec<String> = sqlx::query_scalar(
+            "SELECT column_name FROM information_schema.columns \
+             WHERE table_schema = $1 AND table_name = '_rocket' ORDER BY column_name",
+        )
+        .bind(&schema_name)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the rocket table columns");
+
+        for base in ["id", "createdAt", "updatedAt", "deletedAt"] {
+            assert_eq!(
+                rocket_columns
+                    .iter()
+                    .filter(|column| column.as_str() == base)
+                    .count(),
+                1,
+                "the seeded {base} field row reuses the base column instead of adding a second one"
+            );
+        }
 
         let after = metadata_version(&state, workspace_id).await;
 
