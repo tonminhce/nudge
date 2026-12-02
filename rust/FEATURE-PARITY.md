@@ -191,9 +191,28 @@ a deliberate architectural deviation, not as parity.
   `rust/tools/mint-reference-token.py` mints a working token. Consequence: previously encrypted
   column secrets are unreadable, which does not affect wire/DTO/UI measurement.
 
-### Measured checkpoints (2026-12-02 evening, /metadata operation-kind gate)
+### Measured checkpoints (2026-12-02 evening, /metadata operation-kind gate, 2026-12-03 fold)
 
-- `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3010
+- `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3012
+  (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
+  `rows=310 apiDivergences=236 dataDerived=74 gaps=0`, artifacts
+  `parity/backend/api-surface-diff-2026-12-03-opkind.json` and the `UI_PARITY.md` generated ledger.
+  `op-placement` holds 0 rows, `metadata/Subscription` `op-missing` holds 0 rows, and the port
+  accepts 477/477 declared roots. Against the 393-row run below the fall comes from the merged
+  `feature/meta-args` argument contract: metadata arguments 515/569 → 569/569 (100.0%) and the error
+  battery from 8 differing cases to 4. `rest` is 44 rows (43 extra, 1 missing) once the probed
+  instance carries `NUDGE_FRONTEND_DIST`, `core` is unchanged at 225 DTO / 20 error / 20 operation rows.
+- First attempt at this number measured the wrong binary: `opkind-recheck.sh` started on 3010, which
+  the `feature/meta-args` instance already held, the branch build died on `binding 0.0.0.0:3010:
+  Address already in use`, the readiness probe passed because the foreign instance answered, and the
+  differ reported `op-placement 133` against a build without the gate. Both scripts now require the
+  port to be silent before starting and the recheck confirms its own process is alive
+  (`parity/backend/opkind-recheck.sh`, `parity/backend/opkind-port-capture.sh`).
+- Coverage from the same run: metadata plane 477/477 operations (100.0%), 569/569 arguments (100.0%),
+  DTO fields 3777/3777 and types 356/356 (100.0%); core plane unchanged at 520/534 operations,
+  1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
+- The 2026-12-02 run, kept because it is the one that closed the 65 rows:
+  `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3010
   (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
   `rows=393 apiDivergences=319 dataDerived=74 gaps=0`, 114 groups, artifacts
   `parity/backend/api-surface-diff-2026-12-02-opkind.json` and `-opkind-ledger.md`. Against the
@@ -201,7 +220,7 @@ a deliberate architectural deviation, not as parity.
   `metadata/Query`, 2 `metadata/Subscription`) and the 3 `metadata/Subscription` `op-missing` rows
   → 0. No other class moved: `rest` is still 44 rows (43 extra, 1 missing), `core` still 225 DTO /
   20 error / 20 operation rows, the error battery still answers 8 of 40 cases differently.
-- Coverage from the same run: metadata plane 477/477 operations (100.0%, was 472/477), 515/569
+- Coverage from that 2026-12-02 run: metadata plane 477/477 operations (100.0%, was 472/477), 515/569
   arguments (90.5%, was 506/560), DTO fields 3777/3777 and types 356/356 (100.0%); core plane
   unchanged at 520/534 operations, 1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
 - The reference contract, captured read-only into
@@ -219,8 +238,8 @@ a deliberate architectural deviation, not as parity.
   `-unknown-field-in-selection`). That is why the gate sits before `selection::validate`
   (`crates/server/src/metadata/api.rs:240` and `:248`).
 - The classification is registry data rather than a verb heuristic:
-  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (132 port-implemented
-  roots — 48 Query, 79 Mutation, 5 Subscription) and the generated `service::STUB_ROOTS`
+  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (133 port-implemented
+  roots — 48 Query, 80 Mutation, 5 Subscription) and the generated `service::STUB_ROOTS`
   (`crates/server/src/metadata/api/service.rs:9878`) supplies the rest, 477 names in total;
   `root_kind` and `serves_root` are `operation_kind.rs:157` and `:169`. The names a verb guess gets
   wrong are in the table on purpose: `validationRules` Query vs `createValidationRule` Mutation,
@@ -255,7 +274,11 @@ a deliberate architectural deviation, not as parity.
 - Two-sided wording check: `parity/backend/metadata-operation-kind-port-2026-12-02.json` is the same
   probe set run against the branch build (`parity/backend/opkind-port-capture.sh`). 11 of 18 probes
   agree byte-for-byte, and every misplacement and baseline case is among them; the 7 that differ are
-  listed below and are not placement rows.
+  listed below and are not placement rows. Re-run on the merged build
+  (`parity/backend/metadata-operation-kind-port-2026-12-03.json`, 28 probes) 20 of 28 agree: every
+  misplaced-root case matches except `event-logs-live-inside-query`, and the other 7 differences are
+  the six right-kind controls (the port serves the root where the reference answers its own argument
+  or authorization error) and the request-body row.
 - Open rows from this measurement:
   - `onAgentChatEvent` answers `Cannot subscribe to field "onAgentChatEvent".` on the port
     (`crates/server/src/metadata/api.rs:302`) where the reference answers
