@@ -1641,13 +1641,23 @@ it a row rather than a guess.
    the consumers run in the API process, so a second replica still competes until queue/webhook
    consumption moves to its own worker binary (task #128), and the colliding redis keyspace is
    unchanged. Related: `workflow-actions` still holds its uncommitted executor slice.
+   One regression from that merge surfaced in this batch's gate and is fixed here: `queue::install` is
+   called only from `main.rs`, so any process that builds `AppState` without it — the test harness, or
+   any future embedded consumer — had `spawn_record_event_delivery` and `spawn_metadata_event_delivery`
+   drop the batch outright (the enqueue fails because no worker pool exists), which is what timed out
+   `query::entry::graphql::tests::bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+   at `crates/server/src/query/entry/graphql.rs:8257`. Both functions now fall back to the installed
+   redis dispatcher when the durable enqueue fails (`webhook/service.rs:610`, `:641`), so no batch is
+   silently dropped, while the durable leg stays the primary path in the server binary. The email side
+   was only additive (`register_durable`/`enqueue_durable`) and never lost its send path.
 6. **Argument order — now measured, 122 rows, handed to a lane.** The differ-fidelity work merged as
    `867795c1` makes argument *order* a counted leg (it previously compared arguments as a SET, so
    placement divergence produced no rows at all) and strips `__`-prefixed fields and arguments before
    counting. Its first run on merged main: `/metadata` `argOrder` **44/92 (47.8 %)**, core `/graphql`
    `argOrder` **187/261 (71.6 %)**, `totals.byKind["arg-order"] = 122` rows across 49 groups; total
    rows therefore moved 249 → 377 (`groups` 81 → 131) — a sharper instrument, not a regression, and
-   the error battery shows 11 of 40 cases differ where the pre-fidelity run reported 9. The `__typename`
+   the error battery shows 11 of 40 cases differ where the pre-fidelity run reported 9 (item 8 shows
+   9 of those rows are a measurement artifact, not divergences). The `__typename`
    half of this item is closed by the same merge: `is_meta`/`strip_meta` drop it from the fetch and from
    the parsed port registries, and the root counts are unchanged by that (`/metadata` ops stay 477/477),
    so no `__typename` rows remain in this build's ledger.
@@ -1681,3 +1691,39 @@ it a row rather than a guess.
    custom objects an earlier mutation battery persisted in the reference's parity workspace, and the
    instrument reclassifies their rows as data-derived rather than counting them as port gaps.
    Any future merge still owes its own run before its numbers are quoted.
+8. **The 377-row snapshot over-counts the error battery — 9 of its rows are a token artifact, and two
+   real error divergences surfaced while proving it.** `rust/tools/api-surface-diff.py:29-30` defaults
+   `PORT_TOKEN_FILE` to `/tmp/nudge-token-mine.json`, whose recorded `origin` is
+   `http://127.0.0.1:3011`, while `PORT_ORIGIN` defaults to `http://127.0.0.1:3000`. Port tokens are
+   origin-bound, so every battery case on the core plane resolved to no workspace and the port answered
+   `User workspace not found` / `INTERNAL_SERVER_ERROR` where the reference answered the real validation
+   error. Diffing `api-surface-diff-2026-12-03.json` against the lane's own
+   `api-surface-diff-2026-12-03-differ-fidelity.json` isolates exactly 9 such rows — 2 `error-code`, 2
+   `error-extensionKeys`, 3 `error-message`, 1 `error-subCode`, 1 `error-userFriendlyMessage` — and both
+   runs agree on everything else (377 vs 359 rows, `arg-order` 122 on both sides).
+   Proven live, two-sided, with a token minted for the probed origin
+   (`python3 rust/tools/mint-port-token.py http://127.0.0.1:3000 /tmp/nudge-token-3000.json`):
+   `mutation{ createPerson }` now answers, identically on both sides,
+   `Missing required argument: "data" (object)` with
+   `{"subCode":"INVALID_QUERY_INPUT","userFriendlyMessage":"An error occurred.","code":"BAD_USER_INPUT"}`.
+   So the port's argument-validation contract is correct and the battery was measuring the transport.
+   **Rule going forward: mint the port token against the origin being probed, and never quote the error
+   battery from a run that used the stored `/tmp/nudge-token-mine.json`.** The clean re-measure is owed
+   after this batch's gate (task #138).
+   Two divergences that the same probe found for real:
+   - **an unknown root on a MUTATION document is reported against the wrong parent type, and without
+     `locations`** — reference `Cannot query field "updateOnePerson" on type "Mutation".` plus
+     `locations:[{line:1,column:11}]`; port `Cannot query field "updateOnePerson" on type "Query".` and
+     no `locations` key. Task #135, in the validation layer that builds `GRAPHQL_VALIDATION_FAILED`
+     messages for core `/graphql`.
+   - **`__typename` beside a root field is rejected on `/metadata`** — battery case
+     `typename-alongside-root-field` (4 rows): `query{ __typename objects(paging:{first:1}){ edges{
+     node{ id } } } }` answers `Operation "query" has more than one root field.` because
+     `rust/crates/server/src/metadata/api/graphql.rs:196` counts `__typename` where graphql-js excludes
+     introspection meta fields; the reference validates the document and stops at its auth guard. Task
+     #136. Related, already owned by `feature/error-contract`: the same document on core diverges only in
+     the envelope — the port adds `subCode: CORE_WORKSPACE_MIX` and extension keys `["code","subCode"]`
+     where the reference answers `["code"]` (2 rows).
+   - **enum-value order is still not measured at all** — the differ collects `enumValues` on both legs and
+     counts them in the artifact, but no leg compares them, so neither a missing nor a reordered value
+     produces a row. Same class of blindness the fidelity lane removed for arguments. Task #137.
