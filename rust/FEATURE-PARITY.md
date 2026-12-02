@@ -43,6 +43,37 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 - Auth surface checkpoint: the exact upstream Inter 400/500/600 font files are bundled. `parity/ui/welcome-reference.json`, `welcome-nudge.json` and `welcome-diff.json` are regenerated with the strict harness; full auth-surface parity remains open.
 - UI evidence: reference/Nudge auth captures are in `parity/auth/`; live People-table and record-show captures are in `parity/people-index/` and `parity/record-show/`. The reusable DOM/style/icon/animation harness is `tools/ui-parity-harness.mjs`; it records all attributes plus selector/tolerance/ignore metadata, and `tools/ui-parity-harness.test.mjs` covers strict diff behavior. Evidence under `parity/ui/` is not a full-parity certificate.
 
+### Measured checkpoints (2026-12-02, api-surface re-measure on the rebuilt reference)
+
+- `rust/tools/api-surface-diff.py` ran end-to-end against the live reference (`twenty-ref`,
+  :3001) and the port (:3000): 465 divergences in 180 groups, artifacts
+  `parity/backend/api-surface-diff-2026-12-02.json` and `-ledger.md`, and `UI_PARITY.md`
+  re-synced from it. Row classes: 133 `dto-field-missing` and 77 `dto-field-extra` (both on core),
+  73 `op-extra` / 43 `route-extra` / 19 `op-missing` (metadata), 52 `arg-missing`, 15 `arg-default`,
+  15 `dto-field-type`, 30 error-battery rows over 40 executed cases (8 differ), 2 `union-*`,
+  1 `introspection`, 1 `route-missing`.
+- Coverage from the same run: metadata plane 472/477 operations (99.0%), 506/560 arguments
+  (90.4%), DTO fields and types 100%; core plane 520/534 operations (97.4%), 1262/1262 arguments
+  (100%), 13903/14949 DTO fields (93.0%), 520/520 types (100%).
+- What moved since the morning run of the same instrument: metadata operations 26.8% → 99.0%
+  (349 raw agent-domain roots registered), core arguments 90.5% → 100%, metadata arguments
+  88.4% → 90.4%, core DTO field-shape diffs 330 → 15. The shape rule that produced the last two
+  is in the registry, not the SDL: a `TYPE_REGISTRY` entry contributes nothing unless its root is
+  also listed in `ROOT_FIELDS`, and a generated stub registry must not shadow a root the port
+  implements (`crates/server/src/metadata/api.rs:247`, `:462`).
+- Reference reproduction note, because a rebuilt container cannot sign tokens until this is done:
+  the surviving `core."signingKey"` row carried `enc:v2:08141e27:…`, and `08141e27` is the
+  sha256-prefix of a raw key derived from the previous `APP_SECRET`
+  (`twenty-2610/packages/twenty-server/src/engine/core-modules/secret-encryption/utils/resolve-encryption-keys-or-throw.util.ts`
+  takes `ENCRYPTION_KEY` when set, otherwise `APP_SECRET`; `compute-encryption-key-id.util.ts`
+  hashes it). None of the recoverable secret candidates produced that key id, so
+  `getCurrentSigningKey` returned null and `jwt-wrapper.service.ts:56` raised
+  `No active signing key available to sign asymmetric token`. Deleting that single row (approved
+  as a one-row exception to the read-only rule) makes `jwt-key-manager.service.ts` generate and
+  persist a fresh EC P-256 pair under the current secret, after which
+  `rust/tools/mint-reference-token.py` mints a working token. Consequence: previously encrypted
+  column secrets are unreadable, which does not affect wire/DTO/UI measurement.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
