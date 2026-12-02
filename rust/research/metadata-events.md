@@ -257,7 +257,7 @@ in-process SSE streams and never touches the table.
 | claim | evidence | status |
 | --- | --- | --- |
 | upstream `updated` carries `updatedFields`, `diff`, `before`, `after` | source, §1/§2 (`metadata-event.type.ts:31-43`, `derive-...-update-action.util.ts:36-58`) | closed |
-| port emits the same keys on `metadata.<name>.updated` | Rust tests in `events/gate.rs`, `metadata/api/events.rs`, plus a port-side SSE capture under `rust/parity/events/` | see `rust/parity/events/README.md` |
+| port emits the same keys on `metadata.<name>.updated` | Rust tests in `events/gate.rs`, `metadata/api/events.rs`, plus the live port-side SSE frames in `rust/parity/events/port-metadata-event-frames.json` (§12) | closed for the port side |
 | reference-side declared shape of the metadata frame | live introspection + SSE envelope, §11 | closed |
 | reference-side SSE frame for a real role update | would require a write to the read-only reference instance | **open — no two-sided capture** |
 | `metadata.role.*` handler decision logic | `events/role_access.rs` unit tests | closed for the predicate |
@@ -305,3 +305,31 @@ the payload through the selection set; the port emits its fixed four-key payload
 (`metadata/api.rs:687-696`) whatever was selected. A metadata event frame with a real `diff` cannot
 be observed this way — that needs a mutation on the read-only instance — so the two-sided frame
 comparison stays open and the row below is not closed by this section.
+
+## 12. Live port capture, 2026-12-03
+
+`rust/parity/events/run-port-capture.sh` starts this branch's `nudge-server` on `127.0.0.1:3041`
+against the lane database, then `rust/parity/events/capture-port-metadata-events.py` signs a fresh
+workspace up over `POST /auth/sign-up`, opens `onEventSubscription` on `/metadata` in a thread and
+drives four real mutations on one `view`: `createView` (`isPrivate: true`), `updateView` (rename +
+icon), `updateView` (same `name` again), `destroyView`. Artifact:
+`rust/parity/events/port-metadata-event-frames.json` (the writer refuses the dump if the access token
+appears in it).
+
+4 metadata frames reached the stream, all `metadataName: view` with `updatedCollectionHash` present:
+
+| event | `properties` key order | `updatedFields` | `diff` |
+| --- | --- | --- | --- |
+| `view.created` | `after` | absent | absent |
+| `view.updated` (rename) | `updatedFields`, `diff`, `before`, `after` | `["icon","name"]` | `{"icon":{"before":"IconList","after":"IconTable"},"name":{"before":"Shape view","after":"Renamed view"}}` |
+| `view.updated` (same name) | `updatedFields`, `diff`, `before`, `after` | `[]` | `{}` |
+| `view.deleted` | `before` | absent | absent |
+
+This is the §2 key order on the wire, produced by the publish funnel rather than by a unit test, and
+it shows the §9 bookkeeping suppression working on live data: the UPDATE statement bumped
+`updatedAt` between the two DTOs and `updatedAt` is still absent from both `updatedFields` and `diff`.
+The no-op row is the §9 under-fire case measured: the event is broadcast, with an empty `diff`, so a
+handler that keys off `diff` membership does not fire.
+
+The reference leg of this comparison is still the declared shape only (§11) — a non-empty reference
+`diff` frame needs a write to the read-only instance.
