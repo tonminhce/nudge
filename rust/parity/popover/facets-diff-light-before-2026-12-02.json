@@ -1,0 +1,1040 @@
+{
+  "reference": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-behavior/rust/parity/popover/facets-reference-light-2026-12-02.json",
+  "port": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-behavior/rust/parity/popover/facets-port-light-before-2026-12-02.json",
+  "referenceMeta": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "route": "/objects/people",
+    "theme": "system",
+    "prefersColorScheme": "light",
+    "resolvedThemeClass": "light",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2
+    }
+  },
+  "portMeta": {
+    "origin": "http://127.0.0.1:3011",
+    "route": "/objects/people",
+    "theme": "system",
+    "prefersColorScheme": "light",
+    "resolvedThemeClass": "light",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2
+    }
+  },
+  "tolerance": 0.5,
+  "differenceCount": 191,
+  "perSurface": [
+    {
+      "name": "workspace-chip",
+      "diffs": 60
+    },
+    {
+      "name": "column-header",
+      "diffs": 0
+    },
+    {
+      "name": "add-column",
+      "diffs": 0
+    },
+    {
+      "name": "filter",
+      "diffs": 1
+    },
+    {
+      "name": "sort",
+      "diffs": 130
+    }
+  ],
+  "differences": [
+    {
+      "path": "surface.workspace-chip.trigger.style.maxWidth",
+      "reference": "100%",
+      "port": "none"
+    },
+    {
+      "path": "surface.workspace-chip.trigger.style.borderColor",
+      "reference": "rgba(0, 0, 0, 0)",
+      "port": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "surface.workspace-chip.trigger.style.backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)",
+      "port": "color(display-p3 0 0 0 / 0.02)"
+    },
+    {
+      "path": "surface.workspace-chip.trigger.style.fontWeight",
+      "reference": "400",
+      "port": "500"
+    },
+    {
+      "path": "surface.workspace-chip.trigger.style.userSelect",
+      "reference": "none",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.popup.role",
+      "reference": "menu",
+      "port": "dialog"
+    },
+    {
+      "path": "surface.workspace-chip.popup.attr.data-dropdown-content",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.workspace-chip.popup.attr.data-open",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.workspace-chip.popup.attr.data-placement",
+      "reference": null,
+      "port": "bottom-start"
+    },
+    {
+      "path": "surface.workspace-chip.popup.attr.data-state",
+      "reference": null,
+      "port": "open"
+    },
+    {
+      "path": "surface.workspace-chip.popup.attr.data-type",
+      "reference": "menu",
+      "port": null
+    },
+    {
+      "path": "surface.workspace-chip.popup.attr.role",
+      "reference": "menu",
+      "port": "dialog"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.position",
+      "reference": "static",
+      "port": "fixed"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.top",
+      "reference": "auto",
+      "port": "45.5px"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.right",
+      "reference": "auto",
+      "port": "1227px"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.bottom",
+      "reference": "auto",
+      "port": "750.5px"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.left",
+      "reference": "auto",
+      "port": "8px"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.inset",
+      "reference": "auto",
+      "port": "45.5px 1227px 750.5px 8px"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.zIndex",
+      "reference": "auto",
+      "port": "2147483647"
+    },
+    {
+      "path": "surface.workspace-chip.popup.style.margin",
+      "reference": "0px",
+      "port": "-39px 0px 0px 5px"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain.depth",
+      "reference": 4,
+      "port": 3
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[0].position",
+      "reference": "static",
+      "port": "fixed"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[0].zIndex",
+      "reference": "auto",
+      "port": "2147483647"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[1].position",
+      "reference": "absolute",
+      "port": "static"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[1].zIndex",
+      "reference": "2147480000",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[1].rect.x",
+      "reference": 13,
+      "port": 0,
+      "delta": -13
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[1].rect.y",
+      "reference": 6.5,
+      "port": 900,
+      "delta": 893.5
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[1].rect.w",
+      "reference": 200,
+      "port": 1440,
+      "delta": 1240
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[1].rect.h",
+      "reference": 143,
+      "port": 0,
+      "delta": -143
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[2].tag",
+      "reference": "div",
+      "port": "body"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[2].position",
+      "reference": "absolute",
+      "port": "static"
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[2].rect.w",
+      "reference": 0,
+      "port": 1440,
+      "delta": 1440
+    },
+    {
+      "path": "surface.workspace-chip.popup.chain[2].rect.h",
+      "reference": 0,
+      "port": 900,
+      "delta": 900
+    },
+    {
+      "path": "surface.workspace-chip.items[0].attr.autofocus",
+      "reference": null,
+      "port": ""
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.position",
+      "reference": "relative",
+      "port": "static"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.top",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.right",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.bottom",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.left",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.inset",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.userSelect",
+      "reference": "none",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[0].style.textAlign",
+      "reference": "start",
+      "port": "left"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.position",
+      "reference": "relative",
+      "port": "static"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.top",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.right",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.bottom",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.left",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.inset",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.userSelect",
+      "reference": "none",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[1].style.textAlign",
+      "reference": "start",
+      "port": "left"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.position",
+      "reference": "relative",
+      "port": "static"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.top",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.right",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.bottom",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.left",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.inset",
+      "reference": "0px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.userSelect",
+      "reference": "none",
+      "port": "auto"
+    },
+    {
+      "path": "surface.workspace-chip.items[2].style.textAlign",
+      "reference": "start",
+      "port": "left"
+    },
+    {
+      "path": "surface.workspace-chip.escape.focusTag",
+      "reference": "div",
+      "port": "button"
+    },
+    {
+      "path": "surface.workspace-chip.portalChildren.count",
+      "reference": 8,
+      "port": 16
+    },
+    {
+      "path": "surface.filter.found",
+      "reference": true,
+      "port": false
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-color",
+      "reference": "neutral",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-emphasis",
+      "reference": "standard",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-popup-open",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-pressed",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-size",
+      "reference": "sm",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-state",
+      "reference": null,
+      "port": "open"
+    },
+    {
+      "path": "surface.sort.trigger.attr.data-variant",
+      "reference": "ghost",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.attr.tabindex",
+      "reference": "0",
+      "port": null
+    },
+    {
+      "path": "surface.sort.trigger.rect.y",
+      "reference": 55.5,
+      "port": 192.5,
+      "delta": 137
+    },
+    {
+      "path": "surface.sort.trigger.style.maxWidth",
+      "reference": "100%",
+      "port": "none"
+    },
+    {
+      "path": "surface.sort.trigger.style.flex",
+      "reference": "0 0 auto",
+      "port": "0 1 auto"
+    },
+    {
+      "path": "surface.sort.trigger.style.flexShrink",
+      "reference": "0",
+      "port": "1"
+    },
+    {
+      "path": "surface.sort.trigger.style.verticalAlign",
+      "reference": "middle",
+      "port": "baseline"
+    },
+    {
+      "path": "surface.sort.popup.attr.data-dropdown-content",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.popup.attr.data-open",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.popup.attr.data-placement",
+      "reference": null,
+      "port": "bottom-end"
+    },
+    {
+      "path": "surface.sort.popup.attr.data-state",
+      "reference": null,
+      "port": "open"
+    },
+    {
+      "path": "surface.sort.popup.attr.data-type",
+      "reference": "picker",
+      "port": null
+    },
+    {
+      "path": "surface.sort.popup.rect.x",
+      "reference": 1044.5,
+      "port": 1029.36,
+      "delta": -15.14
+    },
+    {
+      "path": "surface.sort.popup.rect.y",
+      "reference": 87.5,
+      "port": 224.5,
+      "delta": 137
+    },
+    {
+      "path": "surface.sort.popup.rect.h",
+      "reference": 566.28,
+      "port": 570,
+      "delta": 3.72
+    },
+    {
+      "path": "surface.sort.popup.style.position",
+      "reference": "static",
+      "port": "fixed"
+    },
+    {
+      "path": "surface.sort.popup.style.top",
+      "reference": "auto",
+      "port": "224.5px"
+    },
+    {
+      "path": "surface.sort.popup.style.right",
+      "reference": "auto",
+      "port": "90.6406px"
+    },
+    {
+      "path": "surface.sort.popup.style.bottom",
+      "reference": "auto",
+      "port": "105.5px"
+    },
+    {
+      "path": "surface.sort.popup.style.left",
+      "reference": "auto",
+      "port": "1029.36px"
+    },
+    {
+      "path": "surface.sort.popup.style.inset",
+      "reference": "auto",
+      "port": "224.5px 90.6406px 105.5px 1029.36px"
+    },
+    {
+      "path": "surface.sort.popup.style.zIndex",
+      "reference": "auto",
+      "port": "2147483647"
+    },
+    {
+      "path": "surface.sort.popup.style.height",
+      "reference": "566.281px",
+      "port": "570px"
+    },
+    {
+      "path": "surface.sort.popup.style.minWidth",
+      "reference": "0px",
+      "port": "320px"
+    },
+    {
+      "path": "surface.sort.popup.style.overflow",
+      "reference": "auto",
+      "port": "hidden auto"
+    },
+    {
+      "path": "surface.sort.popup.chain.depth",
+      "reference": 4,
+      "port": 3
+    },
+    {
+      "path": "surface.sort.popup.chain[0].position",
+      "reference": "static",
+      "port": "fixed"
+    },
+    {
+      "path": "surface.sort.popup.chain[0].zIndex",
+      "reference": "auto",
+      "port": "2147483647"
+    },
+    {
+      "path": "surface.sort.popup.chain[0].rect.x",
+      "reference": 1044.5,
+      "port": 1029.36,
+      "delta": -15.14
+    },
+    {
+      "path": "surface.sort.popup.chain[0].rect.y",
+      "reference": 87.5,
+      "port": 224.5,
+      "delta": 137
+    },
+    {
+      "path": "surface.sort.popup.chain[0].rect.h",
+      "reference": 566.28,
+      "port": 570,
+      "delta": 3.72
+    },
+    {
+      "path": "surface.sort.popup.chain[1].position",
+      "reference": "absolute",
+      "port": "static"
+    },
+    {
+      "path": "surface.sort.popup.chain[1].zIndex",
+      "reference": "2147480000",
+      "port": "auto"
+    },
+    {
+      "path": "surface.sort.popup.chain[1].rect.x",
+      "reference": 1044.5,
+      "port": 0,
+      "delta": -1044.5
+    },
+    {
+      "path": "surface.sort.popup.chain[1].rect.y",
+      "reference": 87.5,
+      "port": 900,
+      "delta": 812.5
+    },
+    {
+      "path": "surface.sort.popup.chain[1].rect.w",
+      "reference": 320,
+      "port": 1440,
+      "delta": 1120
+    },
+    {
+      "path": "surface.sort.popup.chain[1].rect.h",
+      "reference": 566.28,
+      "port": 0,
+      "delta": -566.28
+    },
+    {
+      "path": "surface.sort.popup.chain[2].tag",
+      "reference": "div",
+      "port": "body"
+    },
+    {
+      "path": "surface.sort.popup.chain[2].position",
+      "reference": "absolute",
+      "port": "static"
+    },
+    {
+      "path": "surface.sort.popup.chain[2].rect.w",
+      "reference": 0,
+      "port": 1440,
+      "delta": 1440
+    },
+    {
+      "path": "surface.sort.popup.chain[2].rect.h",
+      "reference": 0,
+      "port": 900,
+      "delta": 900
+    },
+    {
+      "path": "surface.sort.items.count",
+      "reference": 3,
+      "port": 6
+    },
+    {
+      "path": "surface.sort.items[0].role",
+      "reference": "separator",
+      "port": "menuitemradio"
+    },
+    {
+      "path": "surface.sort.items[0].text",
+      "reference": "",
+      "port": "Ascending"
+    },
+    {
+      "path": "surface.sort.items[0].attr.aria-checked",
+      "reference": null,
+      "port": "true"
+    },
+    {
+      "path": "surface.sort.items[0].attr.aria-orientation",
+      "reference": "horizontal",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[0].attr.data-accent",
+      "reference": null,
+      "port": "default"
+    },
+    {
+      "path": "surface.sort.items[0].attr.data-dropdown-separator",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[0].attr.data-highlighted",
+      "reference": null,
+      "port": ""
+    },
+    {
+      "path": "surface.sort.items[0].attr.data-orientation",
+      "reference": "horizontal",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[0].attr.data-selected",
+      "reference": null,
+      "port": ""
+    },
+    {
+      "path": "surface.sort.items[0].attr.role",
+      "reference": "separator",
+      "port": "menuitemradio"
+    },
+    {
+      "path": "surface.sort.items[0].attr.tabindex",
+      "reference": null,
+      "port": "0"
+    },
+    {
+      "path": "surface.sort.items[0].attr.type",
+      "reference": null,
+      "port": "button"
+    },
+    {
+      "path": "surface.sort.items[0].rect.x",
+      "reference": 1045.5,
+      "port": 0,
+      "delta": -1045.5
+    },
+    {
+      "path": "surface.sort.items[0].rect.y",
+      "reference": 149.5,
+      "port": 0,
+      "delta": -149.5
+    },
+    {
+      "path": "surface.sort.items[0].rect.w",
+      "reference": 318,
+      "port": 0,
+      "delta": -318
+    },
+    {
+      "path": "surface.sort.items[0].rect.h",
+      "reference": 1,
+      "port": 0,
+      "delta": -1
+    },
+    {
+      "path": "surface.sort.items[0].style.display",
+      "reference": "block",
+      "port": "flex"
+    },
+    {
+      "path": "surface.sort.items[0].style.width",
+      "reference": "318px",
+      "port": "100%"
+    },
+    {
+      "path": "surface.sort.items[0].style.height",
+      "reference": "1px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.sort.items[0].style.minWidth",
+      "reference": "auto",
+      "port": "0px"
+    },
+    {
+      "path": "surface.sort.items[0].style.gap",
+      "reference": "normal",
+      "port": "8px"
+    },
+    {
+      "path": "surface.sort.items[0].style.alignItems",
+      "reference": "normal",
+      "port": "center"
+    },
+    {
+      "path": "surface.sort.items[0].style.flex",
+      "reference": "0 0 auto",
+      "port": "0 1 auto"
+    },
+    {
+      "path": "surface.sort.items[0].style.flexShrink",
+      "reference": "0",
+      "port": "1"
+    },
+    {
+      "path": "surface.sort.items[0].style.borderRadius",
+      "reference": "0px",
+      "port": "12px"
+    },
+    {
+      "path": "surface.sort.items[0].style.borderColor",
+      "reference": "color(display-p3 0.2 0.2 0.2)",
+      "port": "color(display-p3 0.4 0.4 0.4)"
+    },
+    {
+      "path": "surface.sort.items[0].style.backgroundColor",
+      "reference": "color(display-p3 0.945 0.945 0.945)",
+      "port": "color(display-p3 0 0 0 / 0.039)"
+    },
+    {
+      "path": "surface.sort.items[0].style.color",
+      "reference": "color(display-p3 0.2 0.2 0.2)",
+      "port": "color(display-p3 0.4 0.4 0.4)"
+    },
+    {
+      "path": "surface.sort.items[0].style.outlineColor",
+      "reference": "color(display-p3 0.2 0.2 0.2)",
+      "port": "color(display-p3 0.4 0.4 0.4)"
+    },
+    {
+      "path": "surface.sort.items[0].style.cursor",
+      "reference": "auto",
+      "port": "pointer"
+    },
+    {
+      "path": "surface.sort.items[0].style.transitionProperty",
+      "reference": "all",
+      "port": "background"
+    },
+    {
+      "path": "surface.sort.items[0].style.transitionDuration",
+      "reference": "0s",
+      "port": "0.075s"
+    },
+    {
+      "path": "surface.sort.items[0].style.pointerEvents",
+      "reference": "auto",
+      "port": "none"
+    },
+    {
+      "path": "surface.sort.items[0].style.textAlign",
+      "reference": "start",
+      "port": "left"
+    },
+    {
+      "path": "surface.sort.items[1].role",
+      "reference": "separator",
+      "port": "menuitemradio"
+    },
+    {
+      "path": "surface.sort.items[1].text",
+      "reference": "",
+      "port": "Descending"
+    },
+    {
+      "path": "surface.sort.items[1].attr.aria-checked",
+      "reference": null,
+      "port": "false"
+    },
+    {
+      "path": "surface.sort.items[1].attr.aria-orientation",
+      "reference": "horizontal",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[1].attr.data-accent",
+      "reference": null,
+      "port": "default"
+    },
+    {
+      "path": "surface.sort.items[1].attr.data-dropdown-separator",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[1].attr.data-orientation",
+      "reference": "horizontal",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[1].attr.role",
+      "reference": "separator",
+      "port": "menuitemradio"
+    },
+    {
+      "path": "surface.sort.items[1].attr.tabindex",
+      "reference": null,
+      "port": "-1"
+    },
+    {
+      "path": "surface.sort.items[1].attr.type",
+      "reference": null,
+      "port": "button"
+    },
+    {
+      "path": "surface.sort.items[1].rect.x",
+      "reference": 1045.5,
+      "port": 0,
+      "delta": -1045.5
+    },
+    {
+      "path": "surface.sort.items[1].rect.y",
+      "reference": 186.5,
+      "port": 0,
+      "delta": -186.5
+    },
+    {
+      "path": "surface.sort.items[1].rect.w",
+      "reference": 318,
+      "port": 0,
+      "delta": -318
+    },
+    {
+      "path": "surface.sort.items[1].rect.h",
+      "reference": 1,
+      "port": 0,
+      "delta": -1
+    },
+    {
+      "path": "surface.sort.items[1].style.display",
+      "reference": "block",
+      "port": "flex"
+    },
+    {
+      "path": "surface.sort.items[1].style.width",
+      "reference": "318px",
+      "port": "100%"
+    },
+    {
+      "path": "surface.sort.items[1].style.height",
+      "reference": "1px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.sort.items[1].style.minWidth",
+      "reference": "auto",
+      "port": "0px"
+    },
+    {
+      "path": "surface.sort.items[1].style.gap",
+      "reference": "normal",
+      "port": "8px"
+    },
+    {
+      "path": "surface.sort.items[1].style.alignItems",
+      "reference": "normal",
+      "port": "center"
+    },
+    {
+      "path": "surface.sort.items[1].style.flex",
+      "reference": "0 0 auto",
+      "port": "0 1 auto"
+    },
+    {
+      "path": "surface.sort.items[1].style.flexShrink",
+      "reference": "0",
+      "port": "1"
+    },
+    {
+      "path": "surface.sort.items[1].style.borderRadius",
+      "reference": "0px",
+      "port": "12px"
+    },
+    {
+      "path": "surface.sort.items[1].style.borderColor",
+      "reference": "color(display-p3 0.2 0.2 0.2)",
+      "port": "color(display-p3 0.4 0.4 0.4)"
+    },
+    {
+      "path": "surface.sort.items[1].style.backgroundColor",
+      "reference": "color(display-p3 0.945 0.945 0.945)",
+      "port": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "surface.sort.items[1].style.color",
+      "reference": "color(display-p3 0.2 0.2 0.2)",
+      "port": "color(display-p3 0.4 0.4 0.4)"
+    },
+    {
+      "path": "surface.sort.items[1].style.outlineColor",
+      "reference": "color(display-p3 0.2 0.2 0.2)",
+      "port": "color(display-p3 0.4 0.4 0.4)"
+    },
+    {
+      "path": "surface.sort.items[1].style.cursor",
+      "reference": "auto",
+      "port": "pointer"
+    },
+    {
+      "path": "surface.sort.items[1].style.transitionProperty",
+      "reference": "all",
+      "port": "background"
+    },
+    {
+      "path": "surface.sort.items[1].style.transitionDuration",
+      "reference": "0s",
+      "port": "0.075s"
+    },
+    {
+      "path": "surface.sort.items[1].style.pointerEvents",
+      "reference": "auto",
+      "port": "none"
+    },
+    {
+      "path": "surface.sort.items[1].style.textAlign",
+      "reference": "start",
+      "port": "left"
+    },
+    {
+      "path": "surface.sort.items[2].attr.aria-orientation",
+      "reference": "horizontal",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[2].attr.data-dropdown-separator",
+      "reference": "",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[2].attr.data-orientation",
+      "reference": "horizontal",
+      "port": null
+    },
+    {
+      "path": "surface.sort.items[2].rect.x",
+      "reference": 1045.5,
+      "port": 0,
+      "delta": -1045.5
+    },
+    {
+      "path": "surface.sort.items[2].rect.y",
+      "reference": 487.64,
+      "port": 0,
+      "delta": -487.64
+    },
+    {
+      "path": "surface.sort.items[2].rect.w",
+      "reference": 318,
+      "port": 0,
+      "delta": -318
+    },
+    {
+      "path": "surface.sort.items[2].rect.h",
+      "reference": 1,
+      "port": 0,
+      "delta": -1
+    },
+    {
+      "path": "surface.sort.items[2].style.width",
+      "reference": "318px",
+      "port": "auto"
+    },
+    {
+      "path": "surface.sort.items[2].style.minWidth",
+      "reference": "auto",
+      "port": "0px"
+    },
+    {
+      "path": "surface.sort.items[2].style.margin",
+      "reference": "0px",
+      "port": "4px 0px"
+    },
+    {
+      "path": "surface.sort.items[2].style.flex",
+      "reference": "0 0 auto",
+      "port": "0 1 auto"
+    },
+    {
+      "path": "surface.sort.items[2].style.flexShrink",
+      "reference": "0",
+      "port": "1"
+    },
+    {
+      "path": "surface.sort.items[2].style.backgroundColor",
+      "reference": "color(display-p3 0.945 0.945 0.945)",
+      "port": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "surface.sort.items[2].style.pointerEvents",
+      "reference": "auto",
+      "port": "none"
+    },
+    {
+      "path": "surface.sort.focus.tag",
+      "reference": "input",
+      "port": "button"
+    },
+    {
+      "path": "surface.sort.portalChildren.count",
+      "reference": 8,
+      "port": 16
+    }
+  ]
+}

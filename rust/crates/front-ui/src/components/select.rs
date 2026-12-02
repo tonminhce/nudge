@@ -11,7 +11,7 @@ use crate::components::input::{InputSize, INPUT_CLASS};
 use crate::components::next_dom_id;
 use crate::components::overlay_support::overlay_portal;
 #[cfg(target_arch = "wasm32")]
-use crate::components::popover::{position_popover, PopoverPlacement};
+use crate::components::popover::{position_popup, PopoverPlacement};
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct SelectItem {
@@ -104,7 +104,7 @@ pub fn Select(
                         if let (Some(trigger), Some(popup)) =
                             (trigger_ref.get_untracked(), popup_ref.get_untracked())
                         {
-                            position_popover(
+                            position_popup(
                                 trigger.unchecked_ref(),
                                 popup.unchecked_ref(),
                                 PopoverPlacement::BottomStart,
@@ -138,7 +138,7 @@ pub fn Select(
             else {
                 return;
             };
-            position_popover(
+            position_popup(
                 trigger.unchecked_ref(),
                 popup.unchecked_ref(),
                 PopoverPlacement::BottomStart,

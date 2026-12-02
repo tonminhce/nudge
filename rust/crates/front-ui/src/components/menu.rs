@@ -13,7 +13,7 @@ use crate::components::overlay_support::restore_focus;
 use crate::components::overlay_support::window;
 use crate::components::overlay_support::{is_editable_target, keyboard_key};
 #[cfg(target_arch = "wasm32")]
-use crate::components::popover::position_popover;
+use crate::components::popover::position_popup;
 #[cfg(target_arch = "wasm32")]
 use crate::components::popover::PopoverPlacement;
 use crate::icons::{Icon, IconCheck, IconStroke};
@@ -289,7 +289,7 @@ pub fn Menu(
                         anchor_trigger.and_then(|trigger| trigger.get_untracked())
                     {
                         if menu_is_staticly_positioned(&root) {
-                            position_popover(&trigger, &root, anchor_placement.popover_placement());
+                            position_popup(&trigger, &root, anchor_placement.popover_placement());
                         }
                     }
                 }
