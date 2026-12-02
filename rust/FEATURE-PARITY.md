@@ -805,6 +805,57 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   block is left to that writer; a duplicate lane was stopped rather than have two implementations of
   the same 23 factory cases.
 
+### Live lane ownership map (2026-12-03, after batch B)
+
+Writers measured by file mtime against the repository clock; nothing here is a verdict about the work.
+
+- `.worktrees/workflow-actions` — active writer (its `workflow/actions/exec.rs` had been written 19
+  seconds before this note was taken). Uncommitted: `workflow/actions/exec.rs` (1,157 lines),
+  `workflow/actions/live.rs` (565), `workflow/executor.rs` (365) untracked, plus modified
+  `workflow/actions/{email_document,mod}.rs`, `workflow/dispatcher.rs`, `workflow/queue.rs`,
+  `workflow/mod.rs`, `workflow/runner/machine.rs`, `workflow/variable/resolve.rs`. Nobody else may
+  edit those paths. Tracked as an open task: commit that slice on `feature/workflow-actions`, then
+  merge it together with `feature/workflow-executor` and re-run
+  `rust/tools/workflow-executor-census.py` on the merged build.
+- `.worktrees/workflow-executor` — lane (session b5a9c3a7-a180-576e-a656-7cadba921d4e) gating the
+  9,890-line settings/variable/status-machine branch; forbidden from the ten paths above.
+- `.worktrees/core-fk-scalar` — active writer (its `query/entry/graphql.rs` had been written 4
+  seconds before this note; `query/runner/base.rs` and `query/runner/mod.rs` also dirty).
+- `.worktrees/gate-leg-e` — lane (session 98015f36-00f5-533e-af23-8d6732fdaca4) on
+  `query/visibility.rs` and `webhook/service.rs`. Its intermediate finding: the
+  `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  panic at `webhook/service.rs:949` does not reproduce when that test runs alone, so the failure is
+  a suite-ordering/state effect, not only the attempts-hash write.
+- `.worktrees/morph-publication` — idle dirt (~30 minutes at this note): `query/entry/graphql.rs`,
+  `query/entry/schema.rs`, `rust/UI_PARITY.md`, and untracked
+  `rust/parity/backend/morph-publication-{before,after}-2026-12-03.json`,
+  `morph-publication-probe.py`, `api-surface-diff-2026-12-03-before{,-ledger}.json,.md`. Its
+  `graphql.rs` overlaps the core-fk-scalar writer, so the two must be reconciled before either
+  merges.
+- `.worktrees/job-queue` — idle dirt (~68 minutes at this note): `email/service.rs`,
+  `email/worker.rs`, `main.rs`, `queue/worker.rs`, `webhook/dispatch.rs`, `webhook/service.rs`. Its
+  `webhook/service.rs` edit overlaps the gate-leg-e lane; salvage after that lane lands.
+- `.worktrees/rest-metadata` (session bdeb060a-0f33-5a3d-aab9-7d58169c7ec5) owns
+  `query/entry/rest.rs`, `routes/mod.rs` and a new `rest_metadata` module.
+- `.worktrees/api-surface-recheck` (session 70c70bfb-1ae9-5329-a417-781f0af3a3d5) owns
+  `rust/tools/api-surface-diff.py` and the generated block in `rust/UI_PARITY.md`.
+- `.worktrees/ui-behavior` (session 27571673-d445-5666-a10e-46ee7decdba2) owns
+  `front-ui/src/components/{popover,menu,select,tooltip}.rs`, `gallery.rs`,
+  `front-app/src/{layout,record_index}.rs` and the two front-app css assets.
+- `.worktrees/ai-agents` (session 2ff1aa73-b9e2-58d3-a9e3-e9442a5d65ce) owns the AI module, the
+  workspace-shape files its two commits already touch, and
+  `rust/parity/backend/ai-surface-2026-12-03/`.
+- `feature/auth-error-reconciled` (3030ae47) is an unreconciled alternative resolution of the same
+  auth-error work: against merge base 401ffddb it carries `metadata/api/selection.rs` +359,
+  `auth/routes.rs` +117 and `rust/UI_PARITY.md` +106. Batch B's merge (854d3fb) resolved the
+  conflict the other way, so before any argument row is read from this batch, compare 3030ae47's
+  `validate_arguments` hunks with main's `arg_default_text` path.
+- Batch B gate legs on main: `cargo fmt --all --check` returned 0 once a stray 0-byte untracked
+  `rust/crates/server/src/lib.rs` (created 00:39 local, no process held it) was removed — that empty
+  file was the only fmt diff and also made cargo auto-detect a lib target for `nudge-server`;
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` finished with no warnings; the
+  `bash rust/tools/test-workspace.sh` leg runs centrally on main and the push waits for it.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
