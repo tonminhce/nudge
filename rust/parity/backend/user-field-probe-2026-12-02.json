@@ -1,0 +1,565 @@
+{
+ "capturedAt": "2026-12-02T01:40:52Z",
+ "cases": {
+  "avatarUrl": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"avatarUrl\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"avatarUrl\" on type \"User\".",
+    "value": null
+   }
+  },
+  "availableWorkspaces": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"availableWorkspaces\" of type \"AvailableWorkspaces!\" must have a selection of subfields. Did you mean \"availableWorkspaces { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"availableWorkspaces\" of type \"AvailableWorkspaces!\" must have a selection of subfields. Did you mean \"availableWorkspaces { ... }\"?",
+    "value": null
+   }
+  },
+  "canAccessFullAdminPanel": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": true
+   }
+  },
+  "canImpersonate": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": true
+   }
+  },
+  "calendarStartDay": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"calendarStartDay\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"calendarStartDay\" on type \"User\".",
+    "value": null
+   }
+  },
+  "colorScheme": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"colorScheme\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"colorScheme\" on type \"User\".",
+    "value": null
+   }
+  },
+  "createdAt": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "2026-11-30T13:58:34.076Z"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "2026-12-01T12:12:09.687Z"
+   }
+  },
+  "currentUserWorkspace": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"currentUserWorkspace\" of type \"UserWorkspace\" must have a selection of subfields. Did you mean \"currentUserWorkspace { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"currentUserWorkspace\" of type \"UserWorkspace\" must have a selection of subfields. Did you mean \"currentUserWorkspace { ... }\"?",
+    "value": null
+   }
+  },
+  "currentWorkspace": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"currentWorkspace\" of type \"Workspace\" must have a selection of subfields. Did you mean \"currentWorkspace { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"currentWorkspace\" of type \"Workspace\" must have a selection of subfields. Did you mean \"currentWorkspace { ... }\"?",
+    "value": null
+   }
+  },
+  "dateFormat": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"dateFormat\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"dateFormat\" on type \"User\".",
+    "value": null
+   }
+  },
+  "deletedAt": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": null
+   }
+  },
+  "deletedWorkspaceMembers": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"deletedWorkspaceMembers\" of type \"[DeletedWorkspaceMember!]\" must have a selection of subfields. Did you mean \"deletedWorkspaceMembers { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"deletedWorkspaceMembers\" of type \"[DeletedWorkspaceMember!]\" must have a selection of subfields. Did you mean \"deletedWorkspaceMembers { ... }\"?",
+    "value": null
+   }
+  },
+  "disabled": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   }
+  },
+  "displayName": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"displayName\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"displayName\" on type \"User\".",
+    "value": null
+   }
+  },
+  "email": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "parity-probe-55ec671a@refhq.test"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "probe@local.test"
+   }
+  },
+  "firstName": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": ""
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": ""
+   }
+  },
+  "hasPassword": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": true
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": true
+   }
+  },
+  "id": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "af0aa949-a253-4280-be73-20b9b655161c"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6"
+   }
+  },
+  "isEmailVerified": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   }
+  },
+  "isWorkspaceCreator": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": false
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": true
+   }
+  },
+  "lastName": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": ""
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": ""
+   }
+  },
+  "locale": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "en"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "en"
+   }
+  },
+  "name": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"name\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"name\" on type \"User\".",
+    "value": null
+   }
+  },
+  "numberFormat": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"numberFormat\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"numberFormat\" on type \"User\".",
+    "value": null
+   }
+  },
+  "onboardingStatus": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "COMPLETED"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "COMPLETED"
+   }
+  },
+  "openRecordIn": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"openRecordIn\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"openRecordIn\" on type \"User\".",
+    "value": null
+   }
+  },
+  "previousOnboardingStatus": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "PROFILE_CREATION"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": null
+   }
+  },
+  "supportUserHash": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": null
+   }
+  },
+  "timeFormat": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"timeFormat\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"timeFormat\" on type \"User\".",
+    "value": null
+   }
+  },
+  "timeZone": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "value": null
+   }
+  },
+  "uiScale": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"uiScale\" on type \"User\". Did you mean \"locale\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"uiScale\" on type \"User\". Did you mean \"locale\"?",
+    "value": null
+   }
+  },
+  "updatedAt": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "2026-11-30T13:58:34.076Z"
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": "2026-12-01T12:12:09.687Z"
+   }
+  },
+  "userId": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"userId\" on type \"User\".",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"userId\" on type \"User\".",
+    "value": null
+   }
+  },
+  "userEmail": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"userEmail\" on type \"User\". Did you mean \"email\" or \"userVars\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"userEmail\" on type \"User\". Did you mean \"email\" or \"userVars\"?",
+    "value": null
+   }
+  },
+  "userVars": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": {}
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "ok",
+    "message": null,
+    "value": {}
+   }
+  },
+  "userWorkspaceId": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"userWorkspaceId\" on type \"User\". Did you mean \"userWorkspaces\", \"workspaces\", or \"currentWorkspace\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Cannot query field \"userWorkspaceId\" on type \"User\". Did you mean \"userWorkspaces\", \"workspaces\", or \"currentWorkspace\"?",
+    "value": null
+   }
+  },
+  "userWorkspaces": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"userWorkspaces\" of type \"[UserWorkspace!]!\" must have a selection of subfields. Did you mean \"userWorkspaces { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"userWorkspaces\" of type \"[UserWorkspace!]!\" must have a selection of subfields. Did you mean \"userWorkspaces { ... }\"?",
+    "value": null
+   }
+  },
+  "workspaceMember": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"workspaceMember\" of type \"WorkspaceMember\" must have a selection of subfields. Did you mean \"workspaceMember { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"workspaceMember\" of type \"WorkspaceMember\" must have a selection of subfields. Did you mean \"workspaceMember { ... }\"?",
+    "value": null
+   }
+  },
+  "workspaceMembers": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"workspaceMembers\" of type \"[WorkspaceMember!]\" must have a selection of subfields. Did you mean \"workspaceMembers { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"workspaceMembers\" of type \"[WorkspaceMember!]\" must have a selection of subfields. Did you mean \"workspaceMembers { ... }\"?",
+    "value": null
+   }
+  },
+  "workspaces": {
+   "reference": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"workspaces\" of type \"[UserWorkspace!]!\" must have a selection of subfields. Did you mean \"workspaces { ... }\"?",
+    "value": null
+   },
+   "port": {
+    "httpStatus": 200,
+    "status": "error",
+    "message": "Field \"workspaces\" of type \"[UserWorkspace!]!\" must have a selection of subfields. Did you mean \"workspaces { ... }\"?",
+    "value": null
+   }
+  }
+ }
+}

@@ -1,0 +1,4665 @@
+{
+ "capturedAt": "2026-12-02T01:18:27Z",
+ "types": [
+  "Agent",
+  "Analytics",
+  "Application",
+  "ApplicationContent",
+  "ApplicationRegistrationSummary",
+  "ApplicationTokenPair",
+  "ApplicationVariable",
+  "CheckUserExist",
+  "CollectionHash",
+  "CommandMenuItem",
+  "ConnectedAccountPublicDTO",
+  "UserSession",
+  "FrontComponent",
+  "FrontComponentWidgetAvailability",
+  "IframeMediaPermission",
+  "LogicFunction",
+  "MinimalMetadata",
+  "MinimalObjectMetadata",
+  "MinimalView",
+  "NavigationMenuItem",
+  "Object",
+  "ObjectConnection",
+  "ObjectEdge",
+  "PageInfo",
+  "PageLayout",
+  "PageLayoutTab",
+  "PublicImapSmtpCaldavConnectionParameters",
+  "RecordIdentifier",
+  "Role",
+  "SettingsMenuItem",
+  "Field",
+  "FieldEdge",
+  "GridPosition",
+  "Index",
+  "IndexEdge",
+  "IndexField",
+  "ObjectFieldsConnection",
+  "ObjectIndexMetadatasConnection",
+  "PageLayoutWidget",
+  "PageLayoutWidgetPosition",
+  "Relation",
+  "SearchField",
+  "View",
+  "ViewField",
+  "ViewFieldGroup",
+  "ViewFilter",
+  "ViewFilterGroup",
+  "ViewGroup",
+  "ViewSort",
+  "WidgetConfiguration",
+  "WorkspaceMember",
+  "RowLevelPermissionRule",
+  "RowLevelPermissionPredicateGroup",
+  "RowLevelPermissionPredicate",
+  "RolePermissionFlag",
+  "PublicConnectionParametersOutput",
+  "ObjectPermission",
+  "FullName",
+  "FieldPermission",
+  "AuthToken",
+  "ApplicationContentItem",
+  "ApiKeyForRole",
+  "BarChartData",
+  "BarChartSeries",
+  "PieChartData",
+  "PieChartDataItem",
+  "LineChartData",
+  "LineChartSeries",
+  "LineChartDataPoint",
+  "User",
+  "AvailableWorkspaces",
+  "AvailableWorkspace",
+  "DeletedWorkspaceMember",
+  "UserWorkspace",
+  "ObjectRecordsPermissions",
+  "RowLevelRecordsPermissions",
+  "TwoFactorAuthenticationMethodSummary"
+ ],
+ "missingTypes": [],
+ "fields": [
+  {
+   "type": "Agent",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Agent",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "avatarColor",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "avatarShape",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "prompt",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "modelId",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Agent",
+   "field": "responseFormat",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Agent",
+   "field": "roleId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Agent",
+   "field": "isSystem",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Agent",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Agent",
+   "field": "isPrivate",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Agent",
+   "field": "applicationId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Agent",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Agent",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Agent",
+   "field": "modelConfiguration",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Agent",
+   "field": "triggers",
+   "typeText": "[JSON!]!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Analytics",
+   "field": "success",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Application",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "logoFileId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "version",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "universalIdentifier",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "packageJsonChecksum",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "packageJsonFileId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "yarnLockChecksum",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "yarnLockFileId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "availablePackages",
+   "typeText": "JSON!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Application",
+   "field": "applicationRegistrationId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "canBeUninstalled",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Application",
+   "field": "autoUpgrade",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Application",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Application",
+   "field": "requestedRoleId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "settingsCustomTabFrontComponentId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "healthCheckLogicFunctionId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "runHealthCheckOnUserPreferences",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Application",
+   "field": "defaultLogicFunctionRole",
+   "typeText": "Role",
+   "namedType": "Role"
+  },
+  {
+   "type": "Application",
+   "field": "agents",
+   "typeText": "[Agent!]!",
+   "namedType": "Agent"
+  },
+  {
+   "type": "Application",
+   "field": "frontComponents",
+   "typeText": "[FrontComponent!]!",
+   "namedType": "FrontComponent"
+  },
+  {
+   "type": "Application",
+   "field": "commandMenuItems",
+   "typeText": "[CommandMenuItem!]!",
+   "namedType": "CommandMenuItem"
+  },
+  {
+   "type": "Application",
+   "field": "settingsMenuItems",
+   "typeText": "[SettingsMenuItem!]",
+   "namedType": "SettingsMenuItem"
+  },
+  {
+   "type": "Application",
+   "field": "logicFunctions",
+   "typeText": "[LogicFunction!]!",
+   "namedType": "LogicFunction"
+  },
+  {
+   "type": "Application",
+   "field": "objects",
+   "typeText": "[Object!]!",
+   "namedType": "Object"
+  },
+  {
+   "type": "Application",
+   "field": "applicationVariables",
+   "typeText": "[ApplicationVariable!]!",
+   "namedType": "ApplicationVariable"
+  },
+  {
+   "type": "Application",
+   "field": "content",
+   "typeText": "ApplicationContent",
+   "namedType": "ApplicationContent"
+  },
+  {
+   "type": "Application",
+   "field": "applicationRegistration",
+   "typeText": "ApplicationRegistrationSummary",
+   "namedType": "ApplicationRegistrationSummary"
+  },
+  {
+   "type": "Application",
+   "field": "requestedIframeMediaPermissions",
+   "typeText": "[IframeMediaPermission!]!",
+   "namedType": "IframeMediaPermission"
+  },
+  {
+   "type": "Application",
+   "field": "grantedIframeMediaPermissions",
+   "typeText": "[IframeMediaPermission!]!",
+   "namedType": "IframeMediaPermission"
+  },
+  {
+   "type": "Application",
+   "field": "logoUrl",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Application",
+   "field": "grantRoleId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Application",
+   "field": "isUninstallBlockedByOtherWorkspaceInstallations",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "objects",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "fields",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "indexes",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "views",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "viewFields",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "pageLayouts",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "pageLayoutTabs",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "navigationMenuItems",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "commandMenuItems",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "frontComponents",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "workflows",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "logicFunctions",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "agents",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "skills",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "roles",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "permissionFlags",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "connectionProviders",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "mcpServers",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "publicAssets",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationContent",
+   "field": "translations",
+   "typeText": "[ApplicationContentItem!]!",
+   "namedType": "ApplicationContentItem"
+  },
+  {
+   "type": "ApplicationRegistrationSummary",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ApplicationRegistrationSummary",
+   "field": "latestAvailableVersion",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationRegistrationSummary",
+   "field": "sourceType",
+   "typeText": "ApplicationRegistrationSourceType!",
+   "namedType": "ApplicationRegistrationSourceType"
+  },
+  {
+   "type": "ApplicationRegistrationSummary",
+   "field": "logoUrl",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationTokenPair",
+   "field": "applicationAccessToken",
+   "typeText": "AuthToken!",
+   "namedType": "AuthToken"
+  },
+  {
+   "type": "ApplicationTokenPair",
+   "field": "applicationRefreshToken",
+   "typeText": "AuthToken!",
+   "namedType": "AuthToken"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "key",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "value",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "description",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "isSecret",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "isDeprecated",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "isRequired",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "type",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "options",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "ApplicationVariable",
+   "field": "scope",
+   "typeText": "ApplicationVariableScope!",
+   "namedType": "ApplicationVariableScope"
+  },
+  {
+   "type": "CheckUserExist",
+   "field": "exists",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "CheckUserExist",
+   "field": "availableWorkspacesCount",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "CheckUserExist",
+   "field": "isEmailVerified",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "CollectionHash",
+   "field": "collectionName",
+   "typeText": "AllMetadataName!",
+   "namedType": "AllMetadataName"
+  },
+  {
+   "type": "CollectionHash",
+   "field": "hash",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "workflowVersionId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "coreWorkflowVersionId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "frontComponentId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "frontComponent",
+   "typeText": "FrontComponent",
+   "namedType": "FrontComponent"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "engineComponentKey",
+   "typeText": "EngineComponentKey!",
+   "namedType": "EngineComponentKey"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "shortLabel",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "isPinned",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "availabilityType",
+   "typeText": "CommandMenuItemAvailabilityType!",
+   "namedType": "CommandMenuItemAvailabilityType"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "payload",
+   "typeText": "CommandMenuItemPayload",
+   "namedType": "CommandMenuItemPayload"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "hotKeys",
+   "typeText": "[String!]",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "conditionalAvailabilityExpression",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "conditionalPinnedExpression",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "availabilityObjectMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "availabilityCoreObjectName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "navigationTargetObjectMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "pageLayoutId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "universalIdentifier",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "applicationId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "CommandMenuItem",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "handle",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "provider",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "lastCredentialsRefreshedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "authFailedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "authFailedReason",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "archivedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "handleAliases",
+   "typeText": "[String!]",
+   "namedType": "String"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "scopes",
+   "typeText": "[String!]",
+   "namedType": "String"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "lastSignedInAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "userWorkspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "connectionProviderId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "applicationId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "name",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "scope",
+   "typeText": "ConnectedAccountScope!",
+   "namedType": "ConnectedAccountScope"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "connectionParameters",
+   "typeText": "PublicImapSmtpCaldavConnectionParameters",
+   "namedType": "PublicImapSmtpCaldavConnectionParameters"
+  },
+  {
+   "type": "UserSession",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "UserSession",
+   "field": "workspaceId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "UserSession",
+   "field": "authProvider",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "UserSession",
+   "field": "isImpersonating",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "UserSession",
+   "field": "userAgent",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "UserSession",
+   "field": "ipAddress",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "UserSession",
+   "field": "country",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "UserSession",
+   "field": "region",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "UserSession",
+   "field": "city",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "UserSession",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "UserSession",
+   "field": "lastActiveAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "UserSession",
+   "field": "expiresAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "UserSession",
+   "field": "isCurrent",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "sourceComponentPath",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "builtComponentPath",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "componentName",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "builtComponentChecksum",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "universalIdentifier",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "isHeadless",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "widgetAvailability",
+   "typeText": "[FrontComponentWidgetAvailability!]!",
+   "namedType": "FrontComponentWidgetAvailability"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "usesSdkClient",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "applicationVariables",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "frontComponentSharedDependenciesChecksum",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "applicationName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "applicationGrantedCapabilities",
+   "typeText": "[String!]",
+   "namedType": "String"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "applicationGrantedIframeMediaPermissions",
+   "typeText": "[IframeMediaPermission!]",
+   "namedType": "IframeMediaPermission"
+  },
+  {
+   "type": "FrontComponentWidgetAvailability",
+   "field": "pageLayoutType",
+   "typeText": "PageLayoutType!",
+   "namedType": "PageLayoutType"
+  },
+  {
+   "type": "FrontComponentWidgetAvailability",
+   "field": "objectMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "IframeMediaPermission",
+   "field": "origin",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "IframeMediaPermission",
+   "field": "microphone",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "IframeMediaPermission",
+   "field": "camera",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "runtime",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "timeoutSeconds",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "executionMode",
+   "typeText": "LogicFunctionExecutionMode!",
+   "namedType": "LogicFunctionExecutionMode"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "sourceHandlerPath",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "handlerName",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "cronTriggerSettings",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "databaseEventTriggerSettings",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "httpRouteTriggerSettings",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "toolTriggerSettings",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "workflowActionTriggerSettings",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "applicationId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "universalIdentifier",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "LogicFunction",
+   "field": "canRunOnDemand",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "MinimalMetadata",
+   "field": "objectMetadataItems",
+   "typeText": "[MinimalObjectMetadata!]!",
+   "namedType": "MinimalObjectMetadata"
+  },
+  {
+   "type": "MinimalMetadata",
+   "field": "views",
+   "typeText": "[MinimalView!]!",
+   "namedType": "MinimalView"
+  },
+  {
+   "type": "MinimalMetadata",
+   "field": "collectionHashes",
+   "typeText": "[CollectionHash!]!",
+   "namedType": "CollectionHash"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "nameSingular",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "namePlural",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "labelSingular",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "labelPlural",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "color",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "isSystem",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "MinimalObjectMetadata",
+   "field": "isRemote",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "MinimalView",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "MinimalView",
+   "field": "type",
+   "typeText": "ViewType!",
+   "namedType": "ViewType"
+  },
+  {
+   "type": "MinimalView",
+   "field": "key",
+   "typeText": "ViewKey",
+   "namedType": "ViewKey"
+  },
+  {
+   "type": "MinimalView",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "userWorkspaceId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "targetRecordId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "targetObjectMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "viewId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "type",
+   "typeText": "NavigationMenuItemType!",
+   "namedType": "NavigationMenuItemType"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "name",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "link",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "nativePageKey",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "builtInSectionKey",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "color",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "parentId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "pageLayoutId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "agentChatChannelId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "workflowId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "agentId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "applicationId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "targetRecordIdentifier",
+   "typeText": "RecordIdentifier",
+   "namedType": "RecordIdentifier"
+  },
+  {
+   "type": "Object",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Object",
+   "field": "universalIdentifier",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "nameSingular",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "namePlural",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "labelSingular",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "labelPlural",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "shortcut",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "color",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "isRemote",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "isSystem",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "isAuditLogged",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "isUIEditable",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "isUICreatable",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "isSearchable",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "openRecordIn",
+   "typeText": "ObjectOpenRecordIn!",
+   "namedType": "ObjectOpenRecordIn"
+  },
+  {
+   "type": "Object",
+   "field": "disabledObjectPermissionActions",
+   "typeText": "[String!]",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Object",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Object",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Object",
+   "field": "labelIdentifierFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Object",
+   "field": "imageIdentifierFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Object",
+   "field": "isLabelSyncedWithName",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Object",
+   "field": "duplicateCriteria",
+   "typeText": "[[String!]!]",
+   "namedType": "String"
+  },
+  {
+   "type": "Object",
+   "field": "fields",
+   "typeText": "ObjectFieldsConnection!",
+   "namedType": "ObjectFieldsConnection"
+  },
+  {
+   "type": "Object",
+   "field": "indexMetadatas",
+   "typeText": "ObjectIndexMetadatasConnection!",
+   "namedType": "ObjectIndexMetadatasConnection"
+  },
+  {
+   "type": "Object",
+   "field": "fieldsList",
+   "typeText": "[Field!]!",
+   "namedType": "Field"
+  },
+  {
+   "type": "Object",
+   "field": "indexMetadataList",
+   "typeText": "[Index!]!",
+   "namedType": "Index"
+  },
+  {
+   "type": "Object",
+   "field": "searchFieldMetadataList",
+   "typeText": "[SearchField!]!",
+   "namedType": "SearchField"
+  },
+  {
+   "type": "ObjectConnection",
+   "field": "pageInfo",
+   "typeText": "PageInfo!",
+   "namedType": "PageInfo"
+  },
+  {
+   "type": "ObjectConnection",
+   "field": "edges",
+   "typeText": "[ObjectEdge!]!",
+   "namedType": "ObjectEdge"
+  },
+  {
+   "type": "ObjectEdge",
+   "field": "node",
+   "typeText": "Object!",
+   "namedType": "Object"
+  },
+  {
+   "type": "ObjectEdge",
+   "field": "cursor",
+   "typeText": "ConnectionCursor!",
+   "namedType": "ConnectionCursor"
+  },
+  {
+   "type": "PageInfo",
+   "field": "hasNextPage",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageInfo",
+   "field": "hasPreviousPage",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageInfo",
+   "field": "startCursor",
+   "typeText": "ConnectionCursor",
+   "namedType": "ConnectionCursor"
+  },
+  {
+   "type": "PageInfo",
+   "field": "endCursor",
+   "typeText": "ConnectionCursor",
+   "namedType": "ConnectionCursor"
+  },
+  {
+   "type": "PageLayout",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayout",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PageLayout",
+   "field": "type",
+   "typeText": "PageLayoutType!",
+   "namedType": "PageLayoutType"
+  },
+  {
+   "type": "PageLayout",
+   "field": "objectMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayout",
+   "field": "tabs",
+   "typeText": "[PageLayoutTab!]",
+   "namedType": "PageLayoutTab"
+  },
+  {
+   "type": "PageLayout",
+   "field": "defaultTabToFocusOnMobileAndSidePanelId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayout",
+   "field": "universalIdentifier",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayout",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayout",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageLayout",
+   "field": "isFirstTabPinned",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageLayout",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayout",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayout",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "universalIdentifier",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "title",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "pageLayoutId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "widgets",
+   "typeText": "[PageLayoutWidget!]",
+   "namedType": "PageLayoutWidget"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "layoutMode",
+   "typeText": "PageLayoutTabLayoutMode",
+   "namedType": "PageLayoutTabLayoutMode"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PublicImapSmtpCaldavConnectionParameters",
+   "field": "IMAP",
+   "typeText": "PublicConnectionParametersOutput",
+   "namedType": "PublicConnectionParametersOutput"
+  },
+  {
+   "type": "PublicImapSmtpCaldavConnectionParameters",
+   "field": "SMTP",
+   "typeText": "PublicConnectionParametersOutput",
+   "namedType": "PublicConnectionParametersOutput"
+  },
+  {
+   "type": "PublicImapSmtpCaldavConnectionParameters",
+   "field": "CALDAV",
+   "typeText": "PublicConnectionParametersOutput",
+   "namedType": "PublicConnectionParametersOutput"
+  },
+  {
+   "type": "RecordIdentifier",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RecordIdentifier",
+   "field": "labelIdentifier",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RecordIdentifier",
+   "field": "imageIdentifier",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Role",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Role",
+   "field": "universalIdentifier",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Role",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Role",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Role",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Role",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Role",
+   "field": "isEditable",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canBeAssignedToUsers",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canBeAssignedToAgents",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canBeAssignedToApiKeys",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "workspaceMembers",
+   "typeText": "[WorkspaceMember!]!",
+   "namedType": "WorkspaceMember"
+  },
+  {
+   "type": "Role",
+   "field": "agents",
+   "typeText": "[Agent!]!",
+   "namedType": "Agent"
+  },
+  {
+   "type": "Role",
+   "field": "apiKeys",
+   "typeText": "[ApiKeyForRole!]!",
+   "namedType": "ApiKeyForRole"
+  },
+  {
+   "type": "Role",
+   "field": "canUpdateAllSettings",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canAccessAllTools",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canAccessAllAgentChatChannels",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canReadAllObjectRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canUpdateAllObjectRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canSoftDeleteAllObjectRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "canDestroyAllObjectRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Role",
+   "field": "permissionFlags",
+   "typeText": "[RolePermissionFlag!]",
+   "namedType": "RolePermissionFlag"
+  },
+  {
+   "type": "Role",
+   "field": "objectPermissions",
+   "typeText": "[ObjectPermission!]",
+   "namedType": "ObjectPermission"
+  },
+  {
+   "type": "Role",
+   "field": "fieldPermissions",
+   "typeText": "[FieldPermission!]",
+   "namedType": "FieldPermission"
+  },
+  {
+   "type": "Role",
+   "field": "rowLevelPermissionFieldPermissions",
+   "typeText": "[FieldPermission!]",
+   "namedType": "FieldPermission"
+  },
+  {
+   "type": "Role",
+   "field": "rowLevelPermissionPredicates",
+   "typeText": "[RowLevelPermissionPredicate!]",
+   "namedType": "RowLevelPermissionPredicate"
+  },
+  {
+   "type": "Role",
+   "field": "rowLevelPermissionPredicateGroups",
+   "typeText": "[RowLevelPermissionPredicateGroup!]",
+   "namedType": "RowLevelPermissionPredicateGroup"
+  },
+  {
+   "type": "Role",
+   "field": "rowLevelPermissionRules",
+   "typeText": "[RowLevelPermissionRule!]",
+   "namedType": "RowLevelPermissionRule"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "frontComponentId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "title",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "scope",
+   "typeText": "SettingsMenuItemScope!",
+   "namedType": "SettingsMenuItemScope"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "slug",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "universalIdentifier",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "SettingsMenuItem",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Field",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Field",
+   "field": "universalIdentifier",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Field",
+   "field": "type",
+   "typeText": "FieldMetadataType!",
+   "namedType": "FieldMetadataType"
+  },
+  {
+   "type": "Field",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Field",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Field",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Field",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Field",
+   "field": "isActive",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "isSystem",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "isUIEditable",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "disabledFieldPermissionActions",
+   "typeText": "[String!]",
+   "namedType": "String"
+  },
+  {
+   "type": "Field",
+   "field": "isNullable",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "isUnique",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "isSearchable",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "isAuditLogged",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "defaultValue",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Field",
+   "field": "options",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Field",
+   "field": "settings",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "Field",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Field",
+   "field": "isLabelSyncedWithName",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Field",
+   "field": "morphId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Field",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Field",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Field",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Field",
+   "field": "object",
+   "typeText": "Object",
+   "namedType": "Object"
+  },
+  {
+   "type": "Field",
+   "field": "relation",
+   "typeText": "Relation",
+   "namedType": "Relation"
+  },
+  {
+   "type": "Field",
+   "field": "morphRelations",
+   "typeText": "[Relation!]",
+   "namedType": "Relation"
+  },
+  {
+   "type": "FieldEdge",
+   "field": "node",
+   "typeText": "Field!",
+   "namedType": "Field"
+  },
+  {
+   "type": "FieldEdge",
+   "field": "cursor",
+   "typeText": "ConnectionCursor!",
+   "namedType": "ConnectionCursor"
+  },
+  {
+   "type": "GridPosition",
+   "field": "row",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "GridPosition",
+   "field": "column",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "GridPosition",
+   "field": "rowSpan",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "GridPosition",
+   "field": "columnSpan",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "Index",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Index",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "Index",
+   "field": "isUnique",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Index",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "Index",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "Index",
+   "field": "indexWhereClause",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "Index",
+   "field": "indexType",
+   "typeText": "IndexType!",
+   "namedType": "IndexType"
+  },
+  {
+   "type": "Index",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Index",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "Index",
+   "field": "indexFieldMetadataList",
+   "typeText": "[IndexField!]!",
+   "namedType": "IndexField"
+  },
+  {
+   "type": "IndexEdge",
+   "field": "node",
+   "typeText": "Index!",
+   "namedType": "Index"
+  },
+  {
+   "type": "IndexEdge",
+   "field": "cursor",
+   "typeText": "ConnectionCursor!",
+   "namedType": "ConnectionCursor"
+  },
+  {
+   "type": "IndexField",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "IndexField",
+   "field": "fieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "IndexField",
+   "field": "order",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "IndexField",
+   "field": "subFieldName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "IndexField",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "IndexField",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ObjectFieldsConnection",
+   "field": "pageInfo",
+   "typeText": "PageInfo!",
+   "namedType": "PageInfo"
+  },
+  {
+   "type": "ObjectFieldsConnection",
+   "field": "edges",
+   "typeText": "[FieldEdge!]!",
+   "namedType": "FieldEdge"
+  },
+  {
+   "type": "ObjectIndexMetadatasConnection",
+   "field": "pageInfo",
+   "typeText": "PageInfo!",
+   "namedType": "PageInfo"
+  },
+  {
+   "type": "ObjectIndexMetadatasConnection",
+   "field": "edges",
+   "typeText": "[IndexEdge!]!",
+   "namedType": "IndexEdge"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "universalIdentifier",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "pageLayoutTabId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "title",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "type",
+   "typeText": "WidgetType!",
+   "namedType": "WidgetType"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "objectMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "position",
+   "typeText": "PageLayoutWidgetPosition",
+   "namedType": "PageLayoutWidgetPosition"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "configuration",
+   "typeText": "WidgetConfiguration!",
+   "namedType": "WidgetConfiguration"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "conditionalDisplay",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "conditionalAvailabilityExpression",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "applicationName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "applicationGrantedIframeMediaPermissions",
+   "typeText": "[IframeMediaPermission!]",
+   "namedType": "IframeMediaPermission"
+  },
+  {
+   "type": "Relation",
+   "field": "type",
+   "typeText": "RelationType!",
+   "namedType": "RelationType"
+  },
+  {
+   "type": "Relation",
+   "field": "sourceObjectMetadata",
+   "typeText": "Object!",
+   "namedType": "Object"
+  },
+  {
+   "type": "Relation",
+   "field": "targetObjectMetadata",
+   "typeText": "Object!",
+   "namedType": "Object"
+  },
+  {
+   "type": "Relation",
+   "field": "sourceFieldMetadata",
+   "typeText": "Field!",
+   "namedType": "Field"
+  },
+  {
+   "type": "Relation",
+   "field": "targetFieldMetadata",
+   "typeText": "Field!",
+   "namedType": "Field"
+  },
+  {
+   "type": "SearchField",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SearchField",
+   "field": "fieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SearchField",
+   "field": "tsVectorFieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "SearchField",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "SearchField",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "SearchField",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "View",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "universalIdentifier",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "View",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "View",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "type",
+   "typeText": "ViewType!",
+   "namedType": "ViewType"
+  },
+  {
+   "type": "View",
+   "field": "key",
+   "typeText": "ViewKey",
+   "namedType": "ViewKey"
+  },
+  {
+   "type": "View",
+   "field": "icon",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "View",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "View",
+   "field": "isCompact",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "View",
+   "field": "kanbanAggregateOperation",
+   "typeText": "AggregateOperations",
+   "namedType": "AggregateOperations"
+  },
+  {
+   "type": "View",
+   "field": "kanbanAggregateOperationFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "mainGroupByFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "shouldHideEmptyGroups",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "View",
+   "field": "shouldDisplayGroupsAsTabs",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "View",
+   "field": "kanbanColumnWidth",
+   "typeText": "Int",
+   "namedType": "Int"
+  },
+  {
+   "type": "View",
+   "field": "groupLoadLimit",
+   "typeText": "Int",
+   "namedType": "Int"
+  },
+  {
+   "type": "View",
+   "field": "calendarFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "calendarEndFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "anyFieldFilterValue",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "View",
+   "field": "calendarLayout",
+   "typeText": "ViewCalendarLayout",
+   "namedType": "ViewCalendarLayout"
+  },
+  {
+   "type": "View",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "View",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "View",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "View",
+   "field": "viewFields",
+   "typeText": "[ViewField!]!",
+   "namedType": "ViewField"
+  },
+  {
+   "type": "View",
+   "field": "viewFilters",
+   "typeText": "[ViewFilter!]!",
+   "namedType": "ViewFilter"
+  },
+  {
+   "type": "View",
+   "field": "viewFilterGroups",
+   "typeText": "[ViewFilterGroup!]!",
+   "namedType": "ViewFilterGroup"
+  },
+  {
+   "type": "View",
+   "field": "viewSorts",
+   "typeText": "[ViewSort!]!",
+   "namedType": "ViewSort"
+  },
+  {
+   "type": "View",
+   "field": "viewGroups",
+   "typeText": "[ViewGroup!]!",
+   "namedType": "ViewGroup"
+  },
+  {
+   "type": "View",
+   "field": "viewFieldGroups",
+   "typeText": "[ViewFieldGroup!]!",
+   "namedType": "ViewFieldGroup"
+  },
+  {
+   "type": "View",
+   "field": "visibility",
+   "typeText": "ViewVisibility!",
+   "namedType": "ViewVisibility"
+  },
+  {
+   "type": "View",
+   "field": "createdByUserWorkspaceId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "View",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewField",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "universalIdentifier",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "applicationId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "isSystemSideEffect",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewField",
+   "field": "isCanonical",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewField",
+   "field": "fieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "isVisible",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewField",
+   "field": "size",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "ViewField",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "ViewField",
+   "field": "aggregateOperation",
+   "typeText": "AggregateOperations",
+   "namedType": "AggregateOperations"
+  },
+  {
+   "type": "ViewField",
+   "field": "viewId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "viewFieldGroupId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "relationTargetFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewField",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewField",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewField",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewField",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "isVisible",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "viewId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "isActive",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "viewFields",
+   "typeText": "[ViewField!]!",
+   "namedType": "ViewField"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "fieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "operand",
+   "typeText": "ViewFilterOperand!",
+   "namedType": "ViewFilterOperand"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "value",
+   "typeText": "JSON!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "viewFilterGroupId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "positionInViewFilterGroup",
+   "typeText": "Float",
+   "namedType": "Float"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "subFieldName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "relationTargetFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "viewId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFilter",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "parentViewFilterGroupId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "logicalOperator",
+   "typeText": "ViewFilterGroupLogicalOperator!",
+   "namedType": "ViewFilterGroupLogicalOperator"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "positionInViewFilterGroup",
+   "typeText": "Float",
+   "namedType": "Float"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "viewId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewFilterGroup",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "isVisible",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "fieldValue",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "position",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "viewId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewGroup",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewSort",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewSort",
+   "field": "fieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewSort",
+   "field": "direction",
+   "typeText": "ViewSortDirection!",
+   "namedType": "ViewSortDirection"
+  },
+  {
+   "type": "ViewSort",
+   "field": "subFieldName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ViewSort",
+   "field": "relationTargetFieldMetadataId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewSort",
+   "field": "viewId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewSort",
+   "field": "workspaceId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ViewSort",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewSort",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ViewSort",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "name",
+   "typeText": "FullName!",
+   "namedType": "FullName"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "userEmail",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "colorScheme",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "uiScale",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "openRecordIn",
+   "typeText": "OpenRecordIn!",
+   "namedType": "OpenRecordIn"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "avatarUrl",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "locale",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "calendarStartDay",
+   "typeText": "Int",
+   "namedType": "Int"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "timeZone",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "dateFormat",
+   "typeText": "WorkspaceMemberDateFormatEnum",
+   "namedType": "WorkspaceMemberDateFormatEnum"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "timeFormat",
+   "typeText": "WorkspaceMemberTimeFormatEnum",
+   "namedType": "WorkspaceMemberTimeFormatEnum"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "roles",
+   "typeText": "[Role!]",
+   "namedType": "Role"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "userId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "userWorkspaceId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "WorkspaceMember",
+   "field": "numberFormat",
+   "typeText": "WorkspaceMemberNumberFormatEnum",
+   "namedType": "WorkspaceMemberNumberFormatEnum"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "canCreateRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "canReadRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "canUpdateRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "canSoftDeleteRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionRule",
+   "field": "canDestroyRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "id",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "parentRowLevelPermissionPredicateGroupId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "logicalOperator",
+   "typeText": "RowLevelPermissionPredicateGroupLogicalOperator!",
+   "namedType": "RowLevelPermissionPredicateGroupLogicalOperator"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "positionInRowLevelPermissionPredicateGroup",
+   "typeText": "Float",
+   "namedType": "Float"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "canReadRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "canUpdateRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "canSoftDeleteRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "canDestroyRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "roleId",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "objectMetadataId",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicateGroup",
+   "field": "rowLevelPermissionRuleId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "id",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "fieldMetadataId",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "relationFieldMetadataId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "objectMetadataId",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "operand",
+   "typeText": "RowLevelPermissionPredicateOperand!",
+   "namedType": "RowLevelPermissionPredicateOperand"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "subFieldName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "workspaceMemberFieldMetadataId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "workspaceMemberSubFieldName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "workspaceMemberRelationFieldMetadataId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "rowLevelPermissionPredicateGroupId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "positionInRowLevelPermissionPredicateGroup",
+   "typeText": "Float",
+   "namedType": "Float"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "roleId",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "value",
+   "typeText": "JSON",
+   "namedType": "JSON"
+  },
+  {
+   "type": "RowLevelPermissionPredicate",
+   "field": "rowLevelPermissionRuleId",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "RolePermissionFlag",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RolePermissionFlag",
+   "field": "roleId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RolePermissionFlag",
+   "field": "flag",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PublicConnectionParametersOutput",
+   "field": "host",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PublicConnectionParametersOutput",
+   "field": "port",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "PublicConnectionParametersOutput",
+   "field": "username",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "PublicConnectionParametersOutput",
+   "field": "connectionSecurity",
+   "typeText": "EmailConnectionSecurity",
+   "namedType": "EmailConnectionSecurity"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "canReadObjectRecords",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "canUpdateObjectRecords",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "canSoftDeleteObjectRecords",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "canDestroyObjectRecords",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "unreadableFields",
+   "typeText": "[UUID!]",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "uneditableFields",
+   "typeText": "[UUID!]",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "rowLevelPermissionPredicates",
+   "typeText": "[RowLevelPermissionPredicate!]",
+   "namedType": "RowLevelPermissionPredicate"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "rowLevelPermissionPredicateGroups",
+   "typeText": "[RowLevelPermissionPredicateGroup!]",
+   "namedType": "RowLevelPermissionPredicateGroup"
+  },
+  {
+   "type": "FullName",
+   "field": "firstName",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FullName",
+   "field": "lastName",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "fieldMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "roleId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "rowLevelPermissionPredicateGroupId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "canReadFieldValue",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "FieldPermission",
+   "field": "canUpdateFieldValue",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "AuthToken",
+   "field": "token",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "AuthToken",
+   "field": "expiresAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "universalIdentifier",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "id",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "icon",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "color",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "description",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "objectUniversalIdentifier",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "parentLabel",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "parentUniversalIdentifier",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "fieldUniversalIdentifier",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "tag",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "count",
+   "typeText": "Int",
+   "namedType": "Int"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "position",
+   "typeText": "Float",
+   "namedType": "Float"
+  },
+  {
+   "type": "ApplicationContentItem",
+   "field": "timeoutSeconds",
+   "typeText": "Int",
+   "namedType": "Int"
+  },
+  {
+   "type": "ApiKeyForRole",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ApiKeyForRole",
+   "field": "name",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "ApiKeyForRole",
+   "field": "expiresAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "ApiKeyForRole",
+   "field": "revokedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "BarChartData",
+   "field": "data",
+   "typeText": "[JSON!]!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "BarChartData",
+   "field": "indexBy",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "BarChartData",
+   "field": "keys",
+   "typeText": "[String!]!",
+   "namedType": "String"
+  },
+  {
+   "type": "BarChartData",
+   "field": "series",
+   "typeText": "[BarChartSeries!]!",
+   "namedType": "BarChartSeries"
+  },
+  {
+   "type": "BarChartData",
+   "field": "xAxisLabel",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "BarChartData",
+   "field": "yAxisLabel",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "BarChartData",
+   "field": "showLegend",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "BarChartData",
+   "field": "showDataLabels",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "BarChartData",
+   "field": "layout",
+   "typeText": "BarChartLayout!",
+   "namedType": "BarChartLayout"
+  },
+  {
+   "type": "BarChartData",
+   "field": "groupMode",
+   "typeText": "BarChartGroupMode!",
+   "namedType": "BarChartGroupMode"
+  },
+  {
+   "type": "BarChartData",
+   "field": "hasTooManyGroups",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "BarChartData",
+   "field": "formattedToRawLookup",
+   "typeText": "JSON!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "BarChartSeries",
+   "field": "key",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "BarChartSeries",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PieChartData",
+   "field": "data",
+   "typeText": "[PieChartDataItem!]!",
+   "namedType": "PieChartDataItem"
+  },
+  {
+   "type": "PieChartData",
+   "field": "showLegend",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PieChartData",
+   "field": "showDataLabels",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PieChartData",
+   "field": "showCenterMetric",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PieChartData",
+   "field": "hasTooManyGroups",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "PieChartData",
+   "field": "formattedToRawLookup",
+   "typeText": "JSON!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "PieChartDataItem",
+   "field": "key",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "PieChartDataItem",
+   "field": "value",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "LineChartData",
+   "field": "series",
+   "typeText": "[LineChartSeries!]!",
+   "namedType": "LineChartSeries"
+  },
+  {
+   "type": "LineChartData",
+   "field": "xAxisLabel",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LineChartData",
+   "field": "yAxisLabel",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LineChartData",
+   "field": "showLegend",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "LineChartData",
+   "field": "showDataLabels",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "LineChartData",
+   "field": "hasTooManyGroups",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "LineChartData",
+   "field": "formattedToRawLookup",
+   "typeText": "JSON!",
+   "namedType": "JSON"
+  },
+  {
+   "type": "LineChartSeries",
+   "field": "key",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LineChartSeries",
+   "field": "label",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LineChartSeries",
+   "field": "data",
+   "typeText": "[LineChartDataPoint!]!",
+   "namedType": "LineChartDataPoint"
+  },
+  {
+   "type": "LineChartDataPoint",
+   "field": "x",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "LineChartDataPoint",
+   "field": "y",
+   "typeText": "Float!",
+   "namedType": "Float"
+  },
+  {
+   "type": "User",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "User",
+   "field": "firstName",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "User",
+   "field": "lastName",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "User",
+   "field": "email",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "User",
+   "field": "isEmailVerified",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "User",
+   "field": "disabled",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "User",
+   "field": "canImpersonate",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "User",
+   "field": "canAccessFullAdminPanel",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "User",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "User",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "User",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "User",
+   "field": "locale",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "User",
+   "field": "workspaceMember",
+   "typeText": "WorkspaceMember",
+   "namedType": "WorkspaceMember"
+  },
+  {
+   "type": "User",
+   "field": "userWorkspaces",
+   "typeText": "[UserWorkspace!]!",
+   "namedType": "UserWorkspace"
+  },
+  {
+   "type": "User",
+   "field": "onboardingStatus",
+   "typeText": "OnboardingStatus",
+   "namedType": "OnboardingStatus"
+  },
+  {
+   "type": "User",
+   "field": "previousOnboardingStatus",
+   "typeText": "OnboardingStatus",
+   "namedType": "OnboardingStatus"
+  },
+  {
+   "type": "User",
+   "field": "currentWorkspace",
+   "typeText": "Workspace",
+   "namedType": "Workspace"
+  },
+  {
+   "type": "User",
+   "field": "currentUserWorkspace",
+   "typeText": "UserWorkspace",
+   "namedType": "UserWorkspace"
+  },
+  {
+   "type": "User",
+   "field": "userVars",
+   "typeText": "JSONObject",
+   "namedType": "JSONObject"
+  },
+  {
+   "type": "User",
+   "field": "workspaceMembers",
+   "typeText": "[WorkspaceMember!]",
+   "namedType": "WorkspaceMember"
+  },
+  {
+   "type": "User",
+   "field": "deletedWorkspaceMembers",
+   "typeText": "[DeletedWorkspaceMember!]",
+   "namedType": "DeletedWorkspaceMember"
+  },
+  {
+   "type": "User",
+   "field": "hasPassword",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "User",
+   "field": "supportUserHash",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "User",
+   "field": "isWorkspaceCreator",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "User",
+   "field": "workspaces",
+   "typeText": "[UserWorkspace!]!",
+   "namedType": "UserWorkspace"
+  },
+  {
+   "type": "User",
+   "field": "availableWorkspaces",
+   "typeText": "AvailableWorkspaces!",
+   "namedType": "AvailableWorkspaces"
+  },
+  {
+   "type": "AvailableWorkspaces",
+   "field": "availableWorkspacesForSignIn",
+   "typeText": "[AvailableWorkspace!]!",
+   "namedType": "AvailableWorkspace"
+  },
+  {
+   "type": "AvailableWorkspaces",
+   "field": "availableWorkspacesForSignUp",
+   "typeText": "[AvailableWorkspace!]!",
+   "namedType": "AvailableWorkspace"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "displayName",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "loginToken",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "personalInviteToken",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "inviteHash",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "workspaceUrls",
+   "typeText": "WorkspaceUrls!",
+   "namedType": "WorkspaceUrls"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "logo",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "AvailableWorkspace",
+   "field": "sso",
+   "typeText": "[SSOConnection!]!",
+   "namedType": "SSOConnection"
+  },
+  {
+   "type": "DeletedWorkspaceMember",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "DeletedWorkspaceMember",
+   "field": "name",
+   "typeText": "FullName!",
+   "namedType": "FullName"
+  },
+  {
+   "type": "DeletedWorkspaceMember",
+   "field": "userEmail",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "DeletedWorkspaceMember",
+   "field": "avatarUrl",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "DeletedWorkspaceMember",
+   "field": "userWorkspaceId",
+   "typeText": "UUID",
+   "namedType": "UUID"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "id",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "user",
+   "typeText": "User!",
+   "namedType": "User"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "userId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "locale",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "inboxNotificationLevel",
+   "typeText": "String",
+   "namedType": "String"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "isInboxNotificationPreviewEnabled",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "createdAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "updatedAt",
+   "typeText": "DateTime!",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "deletedAt",
+   "typeText": "DateTime",
+   "namedType": "DateTime"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "permissionFlags",
+   "typeText": "[PermissionFlagType!]",
+   "namedType": "PermissionFlagType"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "objectRecordsPermissions",
+   "typeText": "[ObjectRecordsPermissions!]",
+   "namedType": "ObjectRecordsPermissions"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "twoFactorAuthenticationMethodSummary",
+   "typeText": "[TwoFactorAuthenticationMethodSummary!]",
+   "namedType": "TwoFactorAuthenticationMethodSummary"
+  },
+  {
+   "type": "UserWorkspace",
+   "field": "isImpersonating",
+   "typeText": "Boolean",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "objectMetadataId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "canCreateAllRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "canReadAllRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "canUpdateAllRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "canSoftDeleteAllRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "canDestroyAllRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "unreadableFields",
+   "typeText": "[UUID!]!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "uneditableFields",
+   "typeText": "[UUID!]!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "rowLevelRecordsPermissions",
+   "typeText": "[RowLevelRecordsPermissions!]",
+   "namedType": "RowLevelRecordsPermissions"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "canReadSomeRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "ruleId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "canCreateRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "canReadRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "canUpdateRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "canSoftDeleteRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "canDestroyRecords",
+   "typeText": "Boolean!",
+   "namedType": "Boolean"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "predicates",
+   "typeText": "[RowLevelPermissionPredicate!]!",
+   "namedType": "RowLevelPermissionPredicate"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "predicateGroups",
+   "typeText": "[RowLevelPermissionPredicateGroup!]!",
+   "namedType": "RowLevelPermissionPredicateGroup"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "unreadableFields",
+   "typeText": "[UUID!]!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "RowLevelRecordsPermissions",
+   "field": "uneditableFields",
+   "typeText": "[UUID!]!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "TwoFactorAuthenticationMethodSummary",
+   "field": "twoFactorAuthenticationMethodId",
+   "typeText": "UUID!",
+   "namedType": "UUID"
+  },
+  {
+   "type": "TwoFactorAuthenticationMethodSummary",
+   "field": "status",
+   "typeText": "String!",
+   "namedType": "String"
+  },
+  {
+   "type": "TwoFactorAuthenticationMethodSummary",
+   "field": "strategy",
+   "typeText": "String!",
+   "namedType": "String"
+  }
+ ],
+ "fieldListDivergences": [
+  {
+   "type": "Agent",
+   "field": "isCustom",
+   "kind": "port-only"
+  },
+  {
+   "type": "Application",
+   "field": "defaultRoleId",
+   "kind": "port-only"
+  },
+  {
+   "type": "ConnectedAccountPublicDTO",
+   "field": "visibility",
+   "kind": "port-only"
+  },
+  {
+   "type": "FrontComponent",
+   "field": "applicationTokenPair",
+   "kind": "port-only"
+  },
+  {
+   "type": "NavigationMenuItem",
+   "field": "folderId",
+   "kind": "port-only"
+  },
+  {
+   "type": "Object",
+   "field": "isUIReadOnly",
+   "kind": "port-only"
+  },
+  {
+   "type": "PageLayoutTab",
+   "field": "isOverridden",
+   "kind": "port-only"
+  },
+  {
+   "type": "Field",
+   "field": "isUIReadOnly",
+   "kind": "port-only"
+  },
+  {
+   "type": "Index",
+   "field": "isCustom",
+   "kind": "port-only"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "gridPosition",
+   "kind": "port-only"
+  },
+  {
+   "type": "PageLayoutWidget",
+   "field": "isOverridden",
+   "kind": "port-only"
+  },
+  {
+   "type": "View",
+   "field": "isCustom",
+   "kind": "port-only"
+  },
+  {
+   "type": "View",
+   "field": "openRecordIn",
+   "kind": "port-only"
+  },
+  {
+   "type": "ViewField",
+   "field": "isOverridden",
+   "kind": "port-only"
+  },
+  {
+   "type": "ViewFieldGroup",
+   "field": "isOverridden",
+   "kind": "port-only"
+  },
+  {
+   "type": "ObjectPermission",
+   "field": "restrictedFields",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "avatarUrl",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "calendarStartDay",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "colorScheme",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "dateFormat",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "name",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "numberFormat",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "openRecordIn",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "timeFormat",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "timeZone",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "uiScale",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "userEmail",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "userId",
+   "kind": "port-only"
+  },
+  {
+   "type": "User",
+   "field": "userWorkspaceId",
+   "kind": "port-only"
+  },
+  {
+   "type": "ObjectRecordsPermissions",
+   "field": "restrictedFields",
+   "kind": "port-only"
+  }
+ ]
+}

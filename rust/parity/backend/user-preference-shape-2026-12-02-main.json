@@ -1,0 +1,144 @@
+{
+ "capturedAt": "2026-12-02T01:40:51Z",
+ "document": "query { currentUser { __typename id email firstName lastName isEmailVerified locale userVars workspaceMember { __typename id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags } } }",
+ "reference": {
+  "httpStatus": 200,
+  "status": "ok",
+  "message": null,
+  "code": null,
+  "nullLeaves": [],
+  "user": {
+   "__typename": "User",
+   "id": "af0aa949-a253-4280-be73-20b9b655161c",
+   "email": "parity-probe-55ec671a@refhq.test",
+   "firstName": "",
+   "lastName": "",
+   "isEmailVerified": false,
+   "locale": "en",
+   "userVars": {},
+   "workspaceMember": {
+    "__typename": "WorkspaceMember",
+    "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+    "name": {
+     "firstName": "Parity",
+     "lastName": "Probe"
+    },
+    "userEmail": "parity-probe-55ec671a@refhq.test",
+    "colorScheme": "System",
+    "uiScale": "Default",
+    "openRecordIn": "SIDE_PANEL",
+    "avatarUrl": "",
+    "locale": "en",
+    "calendarStartDay": 7,
+    "timeZone": "system",
+    "dateFormat": "SYSTEM",
+    "timeFormat": "SYSTEM",
+    "numberFormat": "SYSTEM",
+    "roles": [
+     {
+      "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+      "label": "Admin"
+     }
+    ],
+    "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+    "userWorkspaceId": "8da28b93-c1c3-44e6-83d7-bb211c287d37"
+   },
+   "currentUserWorkspace": {
+    "id": "8da28b93-c1c3-44e6-83d7-bb211c287d37",
+    "permissionFlags": [
+     "API_KEYS_AND_WEBHOOKS",
+     "WORKSPACE",
+     "WORKSPACE_MEMBERS",
+     "ROLES",
+     "DATA_MODEL",
+     "SECURITY",
+     "WORKFLOWS",
+     "IMPERSONATE",
+     "SSO_BYPASS",
+     "APPLICATIONS",
+     "MARKETPLACE_APPS",
+     "LAYOUTS",
+     "BILLING",
+     "AI_SETTINGS",
+     "READ_PRIVATE_CHANNELS"
+    ]
+   }
+  }
+ },
+ "port": {
+  "httpStatus": 200,
+  "status": "ok",
+  "message": null,
+  "code": null,
+  "nullLeaves": [],
+  "user": {
+   "__typename": "User",
+   "id": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6",
+   "email": "probe@local.test",
+   "firstName": "",
+   "lastName": "",
+   "isEmailVerified": false,
+   "locale": "en",
+   "userVars": {},
+   "workspaceMember": {
+    "__typename": "WorkspaceMember",
+    "id": "1f5a713a-0fa8-4b48-939e-29a5f51d41c8",
+    "name": {
+     "firstName": "",
+     "lastName": ""
+    },
+    "userEmail": "probe@local.test",
+    "colorScheme": "System",
+    "uiScale": "Default",
+    "openRecordIn": "SIDE_PANEL",
+    "avatarUrl": "",
+    "locale": "en",
+    "calendarStartDay": 7,
+    "timeZone": "system",
+    "dateFormat": "SYSTEM",
+    "timeFormat": "SYSTEM",
+    "numberFormat": "SYSTEM",
+    "roles": [
+     {
+      "id": "f2b27819-a2bf-4414-9f31-101cbe40cc34",
+      "label": "Admin"
+     }
+    ],
+    "userId": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6",
+    "userWorkspaceId": "e8d7f19e-3fca-4e71-85e9-17f89a73a3ef"
+   },
+   "currentUserWorkspace": {
+    "id": "e8d7f19e-3fca-4e71-85e9-17f89a73a3ef",
+    "permissionFlags": [
+     "AI",
+     "AI_SETTINGS",
+     "API_KEYS_AND_WEBHOOKS",
+     "APPLICATIONS",
+     "BILLING",
+     "CODE_INTERPRETER_TOOL",
+     "CONNECTED_ACCOUNTS",
+     "CREATE_CALENDAR_EVENT_TOOL",
+     "DATA_MODEL",
+     "DOWNLOAD_FILE",
+     "EXPORT_CSV",
+     "HTTP_REQUEST_TOOL",
+     "IMPERSONATE",
+     "IMPORT_CSV",
+     "LAYOUTS",
+     "MARKETPLACE_APPS",
+     "PROFILE_INFORMATION",
+     "READ_PRIVATE_CHANNELS",
+     "ROLES",
+     "SECURITY",
+     "SEND_EMAIL_TOOL",
+     "SSO_BYPASS",
+     "UPLOAD_FILE",
+     "VIEWS",
+     "WORKFLOWS",
+     "WORKSPACE",
+     "WORKSPACE_MEMBERS"
+    ]
+   }
+  }
+ }
+}

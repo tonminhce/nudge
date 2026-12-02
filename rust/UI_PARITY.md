@@ -3965,6 +3965,15 @@ nested "must have a selection of subfields" rule is not enforced under a tabled 
 on the port while the reference rejects them — because `TYPE_REGISTRY` stores names without type text; it
 needs per-field types, not another name list.
 
+**CLOSED 2026-12-02 (main, `ab0676fa`).** Every item of the paragraph above is closed and measured —
+the registry now carries the reference's 26 `User` fields (the 13 rejected names are gone), the two
+client documents (`crates/front-app/src/auth.rs:461`, `crates/front-app/src/settings.rs:37`) read the
+preference block from the nested `workspaceMember`, `userVars` / `previousOnboardingStatus` /
+`isWorkspaceCreator` / `supportUserHash` answer the reference's values, the leaf rule is enforced for
+every tabled type through the new `OBJECT_FIELD_TYPES` table, and the did-you-mean threshold matches
+graphql-js. `tools/user-field-probe.py` scores **40 / 40** identical field verdicts against the live
+reference; artifacts and derivation in `rust/parity/backend/user-type-parity-2026-12-02.md`.
+
 **Pinned by.** `the_user_type_is_tabled_with_the_reference_preference_block`,
 `user_selections_the_reference_accepts_stay_clean` and
 `a_bogus_field_under_the_tabled_user_reports_the_reference_wording` (`selection.rs:5115`, `:5171`,
@@ -6032,3 +6041,41 @@ record-visual-diff merge (`aa4ef14d`) at lines 4793 / 5761 / 5831 in the blob on
 `origin/main` and this branch; left unresolved (out of lane scope), flagged for that
 merge's owner.
 
+
+## User type, leaf rule and suggestion threshold (2026-12-02, main `ab0676fa`)
+
+Measured against the live reference; full artifact and derivation in
+`rust/parity/backend/user-type-parity-2026-12-02.md`.
+
+- **Field list.** `__type(name: "User")` returns 26 fields. The port's `User` registry carried 39:
+  the 13 extras the reference rejects (`avatarUrl`, `calendarStartDay`, `colorScheme`, `dateFormat`,
+  `displayName`, `name`, `numberFormat`, `openRecordIn`, `timeFormat`, `timeZone`, `uiScale`,
+  `userEmail`, `userId`, `userWorkspaceId`) are removed from `TYPE_REGISTRY` and from the
+  `current_user` DTO (`crates/server/src/metadata/api/handlers.rs`, `current_user`).
+- **Leaf rule.** `Field "X" of type "T" must have a selection of subfields. Did you mean "X { ... }"?`
+  is enforced for all 114 object-typed fields of the 77 tabled types through `OBJECT_FIELD_TYPES`
+  (`crates/server/src/metadata/api/selection.rs`); the table's type text is copied from the live
+  reference introspection (`tools/reference-type-fields.py`).
+- **Suggestion threshold.** `did_you_mean` and `enum_suggestion` now use graphql-js's
+  `floor(len * 0.4) + 1` threshold and sort equal-distance options lexicographically, so
+  `uiScale` answers `Did you mean "locale"?` and `userEmail` answers
+  `Did you mean "email" or "userVars"?`.
+- **Resolved values.** `userVars` (five-key allow-list, workspace < user < user+workspace merge),
+  `previousOnboardingStatus` (last entry of `ONBOARDING_REVERSIBLE_STEP_HISTORY`),
+  `isWorkspaceCreator` (the member whose `core."userWorkspace"."createdAt"` equals the workspace's
+  `createdAt`) and `supportUserHash` (`null`) now answer the reference's values.
+- **Client documents.** `crates/front-app/src/auth.rs:461` and
+  `crates/front-app/src/settings.rs:37` select the preference block from
+  `currentUser { workspaceMember { … } }`; the settings screen reads it through `member_field`.
+  `calendar_wire_day` accepts `7` (the reference's stored value) as Sunday.
+- **Proof.** `tools/user-field-probe.py` probes 40 names on both sides: 40 / 40 identical status
+  and message. `tools/user-shape-probe.py` answers the preference document `ok` with **no null
+  leaf** on both sides (`user-preference-shape-2026-12-02-main.json`).
+
+### Open rows this measurement produced
+
+| Row | Where | Note |
+| --- | --- | --- |
+| 17 port-only fields on 16 tabled types (the `User` 13 are closed above) | `rust/parity/backend/reference-type-fields-2026-12-02.json` → `fieldListDivergences` | `Agent.isCustom`, `Application.defaultRoleId`, `ConnectedAccountPublicDTO.visibility`, `FrontComponent.applicationTokenPair`, `NavigationMenuItem.folderId`, `Object.isUIReadOnly`, `Field.isUIReadOnly`, `Index.isCustom`, `PageLayoutTab.isOverridden`, `PageLayoutWidget.gridPosition`, `PageLayoutWidget.isOverridden`, `View.isCustom`, `View.openRecordIn`, `ViewField.isOverridden`, `ViewFieldGroup.isOverridden`, `ObjectPermission.restrictedFields`, `ObjectRecordsPermissions.restrictedFields` |
+| `PageLayoutWidget.gridPosition` is read by the dashboard lane | `crates/front-app/src/dashboard.rs:41`, `:1439` | the reference exposes `position` only; removing the port extra needs the dashboard query re-pointed |
+| `currentUser` list resolvers still answer `null` | `crates/server/src/metadata/api/handlers.rs`, `current_user` | `userWorkspaces`, `workspaces`, `workspaceMembers`, `deletedWorkspaceMembers`, `availableWorkspaces`, `currentWorkspace` are accepted by both sides but not resolved by the port |
