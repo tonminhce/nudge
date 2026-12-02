@@ -1,4 +1,5 @@
 pub mod access;
+pub mod agent_run;
 pub mod chat;
 pub mod credits;
 pub mod errors;
@@ -22,6 +23,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         "sendChatMessage" if !ctx.is_query => chat::send_chat_message(ctx).await,
         "retryChatMessage" if !ctx.is_query => chat::retry_chat_message(ctx).await,
         "stopAgentChatStream" if !ctx.is_query => chat::stop_agent_chat_stream(ctx).await,
+        "runAgent" if !ctx.is_query => agent_run::run_agent(ctx).await,
+        "generate" if !ctx.is_query => agent_run::generate(ctx).await,
+        "stopGenerate" if !ctx.is_query => agent_run::stop_generate(ctx).await,
         name => Err(GraphQlError::validation(format!(
             "Cannot query field \"{name}\" on type."
         ))),

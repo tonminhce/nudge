@@ -1273,6 +1273,21 @@ pub async fn thread_exists(
     Ok(row.is_some())
 }
 
+pub async fn turn_exists(
+    pool: &PgPool,
+    schema: &str,
+    turn_id: Uuid,
+) -> Result<bool, GraphQlError> {
+    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT id FROM \"{schema}\".\"{TURN_TABLE}\" WHERE id = $1"
+    )))
+    .bind(turn_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(internal)?;
+    Ok(row.is_some())
+}
+
 pub struct MemberMessageProbe {
     pub turn_id: Option<Uuid>,
     pub status: String,
