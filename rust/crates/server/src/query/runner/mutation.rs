@@ -42,6 +42,7 @@ use super::snapshots::readable_stored_columns;
 use super::snapshots::snapshot_from_stored_row;
 use super::snapshots::stored_column_names;
 use super::RunnerError;
+use crate::query::repository::table_shape::ColumnShape;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FilteredMutationKind {
@@ -58,6 +59,15 @@ impl FilteredMutationKind {
             Self::SoftDelete => MutationKind::SoftDelete,
             Self::Destroy => MutationKind::Delete,
             Self::Restore => MutationKind::Restore,
+        }
+    }
+
+    pub fn outbox_kind(self) -> crate::events::outbox::MutationKind {
+        match self {
+            Self::Update => crate::events::outbox::MutationKind::Update,
+            Self::SoftDelete => crate::events::outbox::MutationKind::SoftDelete,
+            Self::Destroy => crate::events::outbox::MutationKind::Delete,
+            Self::Restore => crate::events::outbox::MutationKind::Restore,
         }
     }
 
@@ -82,6 +92,7 @@ pub struct MutationSnapshot {
 pub struct MutationExecution {
     pub records: Vec<Value>,
     pub snapshots: Vec<MutationSnapshot>,
+    pub outbox: Option<crate::events::outbox::OutboxBatch>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -412,6 +423,8 @@ async fn run_mutation_inner(
     let mut where_clauses = where_clauses;
     let mut parameter_map = parameter_map;
     let mut snapshots = Vec::new();
+    let mut snapshots_filled = false;
+    let mut outbox: Option<crate::events::outbox::OutboxBatch> = None;
     let mut validation_before_records = std::collections::HashMap::new();
     if let Some(transaction) = connection.as_mut() {
         let access_condition = row_access_conditions.first().cloned().unwrap_or_default();
@@ -614,6 +627,49 @@ async fn run_mutation_inner(
                 RunnerError::new("ACCESS_GROUP_RECOMPUTE_FAILED", error.to_string())
             })?;
         }
+        if capture_snapshots {
+            let columns = snapshot_columns.as_ref().expect("snapshot columns");
+            let after = after_images(&rows, model, columns)?;
+            if kind != FilteredMutationKind::Destroy {
+                for snapshot in &mut snapshots {
+                    let id = snapshot
+                        .before
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .and_then(|id| Uuid::parse_str(id).ok());
+                    snapshot.after = id.and_then(|id| after.get(&id).cloned());
+                }
+            }
+            snapshots_filled = true;
+            let stored = snapshots
+                .iter()
+                .filter_map(|snapshot| {
+                    let record_id = snapshot.before.get("id")?.as_str()?;
+                    Some(serde_json::json!({
+                        "recordId": record_id,
+                        "before": snapshot.before,
+                        "after": snapshot.after,
+                    }))
+                })
+                .collect::<Vec<_>>();
+            let batches = crate::events::outbox::record_batches(
+                kind.outbox_kind(),
+                object_name_singular,
+                model.object.id,
+                &stored,
+            );
+            if !batches.is_empty() {
+                let batch = crate::events::outbox::OutboxBatch::new(
+                    model.object.workspace_id,
+                    actor,
+                    batches,
+                );
+                crate::events::outbox::insert(transaction, &batch)
+                    .await
+                    .map_err(RunnerError::database)?;
+                outbox = Some(batch);
+            }
+        }
         rows
     } else {
         query.fetch_all(pool).await.map_err(RunnerError::database)?
@@ -621,7 +677,7 @@ async fn run_mutation_inner(
     if let Some(transaction) = owned_transaction {
         transaction.commit().await.map_err(RunnerError::database)?;
     }
-    if capture_snapshots {
+    if capture_snapshots && !snapshots_filled {
         let columns = snapshot_columns.as_ref().expect("snapshot columns");
         let after = rows
             .iter()
@@ -670,7 +726,28 @@ async fn run_mutation_inner(
     Ok(MutationExecution {
         records: results,
         snapshots,
+        outbox,
     })
+}
+
+fn after_images(
+    rows: &[sqlx::postgres::PgRow],
+    model: &ObjectModel,
+    columns: &[ColumnShape],
+) -> Result<std::collections::HashMap<Uuid, Value>, RunnerError> {
+    rows.iter()
+        .map(|row| snapshot_from_stored_row(row, model, columns))
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
+        .filter_map(|record| {
+            let id = record
+                .get("id")
+                .and_then(Value::as_str)
+                .and_then(|id| Uuid::parse_str(id).ok())?;
+            Some((id, record))
+        })
+        .map(Ok)
+        .collect()
 }
 
 #[allow(clippy::too_many_arguments)]

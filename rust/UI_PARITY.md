@@ -6330,6 +6330,42 @@ Known rows carried from earlier lanes, now measured:
 - **unvalidated unions** (3 rows): `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and `CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the unknown type condition while the port reports a field error against the union itself, i.e. it never resolves a member type.
 <!-- END GENERATED api-surface-diff -->
 
+### Rows the capture at 2026-12-02 predates (committed, not yet re-measured)
+
+- `core/error | error-message` (5 rows) and the companion
+  `error-extensionKeys` / `error-subCode` / `error-userFriendlyMessage` rows (4 + 4 + 4): the core
+  `/graphql` required-argument path now builds the reference envelope through
+  `GraphQlError::missing_argument` (`rust/crates/server/src/metadata/api/errors.rs:66`), called from
+  `required_object` (`rust/crates/server/src/query/entry/graphql.rs:3416`) and `required_id`
+  (`rust/crates/server/src/query/entry/graphql.rs:3424`). Envelope shape is pinned by
+  `errors.rs:391`, `graphql.rs:5240` and `graphql.rs:5258`. These rows stay open until
+  `rust/tools/api-surface-diff.py` is re-run against a port built from this tree — the battery is
+  the only two-sided evidence.
+- `metadata/Subscription | op-missing` (3 rows) is untouched by this work. Measured 2026-12-02 16:44Z:
+  the reference's `/metadata` plane declares five Subscription roots —
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`
+  (`rust/parity/backend/subscription-refusal-reference-2026-12-02.json`). `/metadata` also rejects an
+  unknown root with `Cannot query field "X" on type "Subscription".` and `EventLogRecord` has no `id`
+  field (its seven fields are `event: String!`, `timestamp: DateTime!`, `userId`, `recordId`,
+  `objectMetadataId: String`, `properties: JSON`, `isCustom: Boolean`); `EventLogTable` is
+  `WORKSPACE_EVENT | PAGEVIEW | OBJECT_EVENT | USAGE_EVENT | APPLICATION_LOG`.
+  What changed instead is the core plane's refusal shape. The core schema has no Subscription root
+  (`__schema.subscriptionType` answers `null`), and the reference's answer to a subscription over
+  `/graphql` is now captured rather than inferred: HTTP 200, `application/json; charset=utf-8`, body
+  `{"errors":[{"message":"Schema is not configured to execute subscription operation.","locations":[{"line":1,"column":1}]}]}`
+  with no `extensions` and no `data` key (`rust/crates/server/src/query/entry/graphql.rs:272`, body at
+  `:410`, pinned by `graphql.rs:5278`) — byte-identical to the capture. Ordering matches too: core
+  answers the auth guard before validation (`Authentication required` / `UNAUTHENTICATED` with
+  `subCode` and the `userFriendlyMessage` object), `/metadata` validates first and its introspection
+  is disabled only for credential-less requests, served to a valid access token.
+  Open: whether the port serves all five `/metadata` roots with those argument shapes on the
+  WebSocket (the differ's HTTP leg cannot reach a stream), and whether it projects `EventLogRecord`
+  without an `id`.
+
 ### Reference write incident during the first battery (2026-12-02)
 
 The battery's `page-layout-create-bad-payload` case originally sent
@@ -7408,4 +7444,117 @@ PORT_ORIGIN=http://127.0.0.1:3016 RUN_DATE=2026-12-02-rich-type-shape \
 Gates on this branch: `cargo fmt --all --check` clean, `cargo clippy -j 2 --workspace --all-targets
 -- -D warnings` clean, `cargo build -j 2 -p nudge-server --tests` clean,
 `bash rust/tools/test-workspace.sh` 2276 passed / 0 failed.
+
+## The join-object `target` cluster, split by provenance (2026-12-02)
+
+150 of the differ's 461 rows are the seven record-join types (`NoteTarget`, `TaskTarget`,
+`Attachment`, `TimelineActivity`, `MessageThreadTarget`, `CalendarEventTarget`,
+`AgentChatThreadTarget`) and their connections. They are two different problems printed side by
+side, and each half is now measured with a live request behind it — not the introspection snapshot
+alone, because the `port-only-field-probe` correction above showed that snapshot omits queryable
+names.
+
+### 77 rows are a port over-declaration — real work
+
+`rust/tools/reference-target-relation-probe.py` →
+`rust/parity/backend/reference-target-relations-2026-12-02.json`:
+
+- **`target` is not queryable on the reference.** `query { noteTargets { edges { node { id target {
+  __typename } } } } }` answers HTTP 200 with `Column "target" does not exist on "noteTarget"`,
+  `code: BAD_USER_INPUT`. `joinTypesWithATargetField: []` across all seven types.
+- **No aggregate over a bare `target` is declared either.** `connectionTypesWithTargetAggregate:
+  []`: the reference's `NoteTargetConnection` declares `countEmptyTargetCompany`,
+  `countEmptyTargetOpportunity`, `countEmptyTargetPerson` (and `countEmptyTargetProbe`, see below)
+  with the matching `countNotEmpty*`, `countUniqueValues*`, `percentageEmpty*`, `percentageNotEmpty*`
+  — never `countEmptyTarget`. The 70 `dto-field-extra` rows are exactly those five names over the 14
+  Connection/GroupByConnection types.
+- **The reference still models the relation.** Read-only SQL (`SELECT DISTINCT` over
+  `core."fieldMetadata"` joined to `core."objectMetadata"`) returns `target | isSystem=false |
+  MORPH_RELATION` for all seven join objects. The reference keeps the morph component in metadata
+  and hides it at the API layer.
+
+- **The reference still models the relation, and the discriminator is measured.** Read-only SQL over
+  the fixture workspace `146e25fe-b7ca-4e0d-8e59-2c51e63d27e2` for `noteTargets`:
+
+  | fieldMetadata row | `relationTargetObjectMetadataId` | `isSystemSideEffect` | type |
+  | --- | --- | --- | --- |
+  | `target` | **NULL** | true | MORPH_RELATION |
+  | `targetCompany` | `104186ab-334c-4834-9f20-02fecd86a734` | true | MORPH_RELATION |
+  | `targetPerson` | `28e267a8-4be9-43e4-9556-aa3fe4a6f171` | true | MORPH_RELATION |
+  | `targetProbe` | `bbf1f80d-8042-4328-a986-8454ac75f6ee` | true | MORPH_RELATION |
+
+  So the rule is not a per-object exception: upstream publishes a `MORPH_RELATION` field only when
+  the row carries a concrete relation target — the parent polymorphic row has no target object, so
+  it never becomes a GraphQL field. Upstream creates those per-child rows in
+  `packages/twenty-server/src/engine/metadata-modules/object-metadata/utils/build-system-relation-flat-field-metadatas-for-object.util.ts:80`
+  (`target${capitalize(nameSingular)}`). `isSystemSideEffect` is **not** the hiding flag — it is
+  true on all four rows, and elsewhere it drives manifest-sync deletion inference
+  (`twenty-server/src/database/commands/upgrade-version-command/2-21/…-backfill-system-field-is-system-side-effect.command.ts:35`).
+
+The port publishes what the reference hides. The seven declarations are
+`rust/crates/server/src/standard_objects/definitions.rs:1332`, `:3406`, `:5250`, `:10534`, `:11160`,
+`:13269`, `:13867` (each `name: "target"`, `field_type: "MORPH_RELATION"`,
+`label: "Related to"`), sitting next to `targetCompany`, `targetPerson`, `targetOpportunity` — seven
+of each — which the reference does expose. The aggregate names are then generated by the generic
+builder at `rust/crates/server/src/query/entry/schema.rs:254`.
+
+One caution for whoever reads the group table: the `selection.rs:5958` line printed for the 7 bare
+`target` rows is not a declaration. `line_for()` falls back to an indexed occurrence of the field
+name (`rust/tools/api-surface-diff.py:620-630`), and the first hit for `target` is `recordSharing`'s
+argument row. For `dto-field-extra`/`dto-field-missing` rows the file:line is a name match unless a
+parsed declaration entry is available, so the definitions.rs lines above are the authoritative ones.
+
+Open task: apply the measured rule where the port turns field metadata into API fields — publish a
+`MORPH_RELATION` only when it has a concrete relation target object, which drops `target` and its
+five aggregate names from the seven join types and their 14 connection types while the enumerated
+`target<Child>` / `target<Child>Id` names stay. Pin it with a test that selects `target` on
+`noteTargets` and asserts the reference wording — message `Column "target" does not exist on
+"noteTarget"`, `code: BAD_USER_INPUT`, HTTP 200. Do not delete the `target` declarations in
+`definitions.rs`: the row is what the per-child relations and the runner join on, and the reference
+keeps it in metadata too.
+
+### 61 rows are reference-workspace customization — not product surface
+
+`targetProbe`, `targetProbeId` and their five aggregate names are 60 of the 133 `dto-field-missing`
+rows over 10 connection types, plus `missing-op:probesGroupBy`. They come from data in the
+reference's own workspace, not from Twenty:
+
+- `core."objectMetadata"`: `probes`, `isSystem=false`, `isRemote=false`,
+  `applicationId=a9a498ba-1890-4c8f-9899-fcbd305fe99d` — not the Standard application.
+- `core."fieldMetadata"`: `targetProbe` (`MORPH_RELATION`, `isSystem=false`) on
+  `agentChatThreadTargets`, `attachments`, `noteTargets`, `taskTargets`, `timelineActivities`.
+- `targetProbe` occurs in 0 files under `twenty-v2.61.0/packages` (node_modules excluded), and the
+  string `"Probe"` occurs in 0 `.ts` files there.
+
+No lane implements them. The `op-missing` rows in the same cluster carry the same provenance, and
+measured against the artifact they are the whole of two clusters: `core/Mutation | op-missing` is
+**11 rows and all 11 are `*Probe*`** (`createProbe`, `createProbes`, `deleteProbe`, `deleteProbes`,
+`destroyProbe`, `destroyProbes`, `mergeProbes`, `restoreProbe`, `restoreProbes`, `updateProbe`,
+`updateProbes`), and `core/Query | op-missing` is **3 rows and all 3 are `probe`, `probes`,
+`probesGroupBy`**. They are already annotated `data-derived` by the differ: record roots come from
+each workspace's own object metadata, so the port would serve them if its fixture declared the
+object. That makes **74 of the 461 rows reference-workspace data rather than missing product
+surface** (60 dto + 14 op), leaving the `target` over-declaration as the only real work in this
+cluster. What stays open beside it is ordinary surface those rows happen to sit next to —
+`workspaceMemberId`, `targetCompanyId`, `targetOpportunityId`, `targetPersonId`, `messageId` as
+connection-level FK-id scalars, owned by the core DTO scalar foreign-key lane.
+
+Open task, for the instrument rather than the product: `rust/tools/api-surface-diff.py` should skip
+reference objects whose `objectMetadata` row is `isSystem=false` **and** whose `applicationId` is
+not the Standard application, so a fixture customization cannot be booked as missing product
+surface. `isSystem=false` on its own is not a usable predicate — measured here, that filter matched
+`companies` under the Standard application and produced 2,540 duplicated rows before `SELECT
+DISTINCT` plus the application predicate fixed it. The edit goes in after `feature/meta-op-kind`
+merges; that lane is editing the same file now.
+
+### Reproduce
+
+```sh
+python3 rust/tools/reference-target-relation-probe.py
+python3 rust/tools/reference-subscription-probe.py
+```
+
+Both need a live reference token file (`REF_TOKEN_FILE`, default `/tmp/sub-ref-token.json`) minted
+through `renewToken(appToken:)` on `/metadata`; neither script stores credential values in the
+artifact, and neither sends a mutation.
 

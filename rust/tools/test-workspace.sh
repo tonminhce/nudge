@@ -31,10 +31,18 @@ print(urlunsplit((parts.scheme, parts.netloc, "/" + sys.argv[1], "", "")))
 PY
 )"
 
-if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
+if createdb --maintenance-db="$base_url" "$database_name" 2>/dev/null; then
+  :
+elif docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
   docker exec "$container" createdb -U postgres "$database_name"
 else
-  createdb --maintenance-db="$base_url" "$database_name"
+  printf 'Could not create the isolated database %s against %s\n' "$database_name" "$base_url" >&2
+  exit 1
+fi
+
+if ! psql "$database_url" -tAc 'select 1' >/dev/null 2>&1; then
+  printf 'The isolated database %s is not reachable at the URL the server will use\n' "$database_name" >&2
+  exit 1
 fi
 
 port_is_open() {
@@ -74,13 +82,29 @@ start_local_redis() {
 redis_port=""
 metadata_redis_container="nudge_test_redis_meta_$$"
 use_docker_redis=0
+
+harness_redis_port() {
+  for candidate in 6379 $(seq 6385 6399); do
+    if ! port_is_open "$candidate"; then
+      printf '%s' "$candidate"
+      return 0
+    fi
+  done
+  printf 'No free port for the isolated harness redis\n' >&2
+  exit 1
+}
+
 if docker info >/dev/null 2>&1 && docker image inspect redis:7 >/dev/null 2>&1; then
   use_docker_redis=1
-  docker run --detach --rm --name "$redis_container" --publish 127.0.0.1:6379:6379 redis:7 >/dev/null
-  redis_port=6379
+  redis_port="$(harness_redis_port)"
+  docker run --detach --rm --name "$redis_container" --publish "127.0.0.1:${redis_port}:6379" redis:7 >/dev/null
+  if ! wait_for_redis "$redis_port"; then
+    printf 'The isolated redis on port %s did not answer PING\n' "$redis_port" >&2
+    exit 1
+  fi
 else
-  start_local_redis 6379
-  redis_port="6379"
+  redis_port="$(harness_redis_port)"
+  start_local_redis "$redis_port"
   redis_pid="$REDIS_PID"
 fi
 
@@ -103,31 +127,49 @@ printf "Running workspace tests against isolated database %s (retained after the
 
 # The workspace resolution used by the auth round trip asks the workspace's own server, so the
 # server has to run against the same isolated database on the port the fixture declares.
-if [ ! -x target/debug/nudge-server ]; then
-  cargo build -j 2 -p nudge-server
-fi
+cargo build -j 2 -p nudge-server
 if [ -f "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}" ]; then
   set -a
   . "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}"
   set +a
 fi
 
+wait_for_port_free() {
+  for _ in $(seq 1 "${NUDGE_HARNESS_PORT_WAIT_STEPS:-120}"); do
+    if ! port_is_open "$1"; then
+      return 0
+    fi
+    sleep 30
+  done
+  return 1
+}
+
+if ! wait_for_port_free 3040; then
+  printf 'Another harness run still owns port 3040; refusing to test against a server this run did not start\n' >&2
+  exit 1
+fi
+
+server_log="${NUDGE_HARNESS_SERVER_LOG:-/tmp/nudge-harness-server.log}"
 NODE_PORT=3040 \
   SERVER_URL=http://127.0.0.1:3040 \
   FRONTEND_URL=http://127.0.0.1:3040 \
   PG_DATABASE_URL="$database_url" \
   REDIS_URL="redis://127.0.0.1:${redis_port}" \
   SKIP_MIGRATIONS=true \
-  ./target/debug/nudge-server >/dev/null 2>&1 &
+  ./target/debug/nudge-server >"$server_log" 2>&1 &
 app_pid=$!
-for _ in $(seq 1 60); do
+for _ in $(seq 1 90); do
+  if ! kill -0 "$app_pid" 2>/dev/null; then
+    printf 'The workspace server on port 3040 exited before it answered, see %s\n' "$server_log" >&2
+    exit 1
+  fi
   if port_is_open 3040; then
     break
   fi
   sleep 1
 done
 if ! port_is_open 3040; then
-  printf 'The workspace server on port 3040 did not start\n' >&2
+  printf 'The workspace server on port 3040 did not start, see %s\n' "$server_log" >&2
   exit 1
 fi
 
