@@ -6308,12 +6308,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-postbatchC, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-enumorder, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **484** (484 API divergences, 0 data-derived), collapsed into **208 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-postbatchC.json`.
+Rows: **412** (412 API divergences, 0 data-derived), collapsed into **136 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-enumorder.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6326,7 +6326,7 @@ Measured coverage, replacing the hand-made estimate:
 
 Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 0 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 540 (after: 540); the port's `/metadata` ops come from its source registries, 477 before and 477 after.
 
-Enum declarations: `metadata` 37/110 compared enums identical (73 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
+Enum declarations: `metadata` 109/110 compared enums identical (1 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 
 REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 86 routes the port registers (0 templated), 63 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 8 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
@@ -6394,7 +6394,7 @@ Error battery: 42 cases executed across both planes, 7 differ. Every mutation ca
 | metadata/Mutation | arg-order | argument-order | messageId,emoji | emoji,messageId | `rust/crates/server/src/metadata/api/selection.rs:6637` | 1 |  |
 | metadata/Mutation | arg-order | argument-order | target,principal | principal,target | `rust/crates/server/src/metadata/api/selection.rs:6644` | 1 |  |
 | metadata/Mutation | arg-order | argument-order | email,affiliatePartnerName,origin | affiliatePartnerName,email,origin | `rust/crates/server/src/metadata/api/selection.rs:6675` | 1 |  |
-| (remaining groups) | mixed | mixed | 148 further single-row divergences listed per row in the artifact | | | 148 | |
+| (remaining groups) | mixed | mixed | 76 further single-row divergences listed per row in the artifact | | | 76 | |
 
 Known rows carried from earlier lanes, now measured:
 
