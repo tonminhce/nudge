@@ -8,6 +8,7 @@ pub mod graphql;
 pub mod handlers;
 pub mod input;
 pub mod menus;
+pub mod operation_kind;
 pub mod page_layout_position;
 pub mod page_layouts;
 pub mod roles;
@@ -236,30 +237,12 @@ async fn execute_metadata_request(
             error_payload(&introspection_errors),
         );
     }
-    if selected.kind != OperationKind::Subscription && !is_metadata_root_field(&selected.field.name)
-    {
+    if !operation_kind::serves_root(&selected.field.name, selected.kind) {
         return graphql_json_response(
             StatusCode::OK,
             &parts.headers,
             unknown_root_rejection(&selected.field, selected.kind),
         );
-    }
-    if let Some(stub) = service::stub_root(&selected.field.name) {
-        if !port_metadata_root_field(&selected.field.name) {
-            let served_here = match stub.kind {
-                service::StubRootKind::Query => selected.kind == OperationKind::Query,
-                service::StubRootKind::Mutation => selected.kind == OperationKind::Mutation,
-                service::StubRootKind::Subscription => false,
-            };
-
-            if !served_here {
-                return graphql_json_response(
-                    StatusCode::OK,
-                    &parts.headers,
-                    unknown_root_rejection(&selected.field, selected.kind),
-                );
-            }
-        }
     }
     if selection::is_validated_root(&selected.field.name) {
         let mut outcome = selection::validate(
@@ -1029,5 +1012,229 @@ mod tests {
             record_export_payload("exported", &selected.field.selection, &update),
             json!({"data":{"exported":{"id":uuid::Uuid::nil(),"filename":"company.csv","progress":100,"errorMessage":null,"downloadPath":"/file/record-export/id?token=token"}}})
         );
+    }
+
+    #[test]
+    fn the_roots_that_answered_under_several_kinds_now_answer_one() {
+        for (root, kind) in [
+            ("addQueryToEventStream", OperationKind::Mutation),
+            ("barChartData", OperationKind::Query),
+            ("checkUserExists", OperationKind::Query),
+            ("createManyViewFields", OperationKind::Mutation),
+            ("createOneField", OperationKind::Mutation),
+            ("createOneIndex", OperationKind::Mutation),
+            ("createOneObject", OperationKind::Mutation),
+            ("createPageLayout", OperationKind::Mutation),
+            ("createPageLayoutTab", OperationKind::Mutation),
+            ("createPageLayoutWidget", OperationKind::Mutation),
+            ("createValidationRule", OperationKind::Mutation),
+            ("createView", OperationKind::Mutation),
+            ("createViewField", OperationKind::Mutation),
+            ("createViewFilter", OperationKind::Mutation),
+            ("createViewSort", OperationKind::Mutation),
+            ("createWebhook", OperationKind::Mutation),
+            ("deleteOneField", OperationKind::Mutation),
+            ("deleteOneIndex", OperationKind::Mutation),
+            ("deleteOneObject", OperationKind::Mutation),
+            ("deleteValidationRule", OperationKind::Mutation),
+            ("deleteViewField", OperationKind::Mutation),
+            ("deleteWebhook", OperationKind::Mutation),
+            ("destroyPageLayout", OperationKind::Mutation),
+            ("destroyPageLayoutTab", OperationKind::Mutation),
+            ("destroyPageLayoutWidget", OperationKind::Mutation),
+            ("exportRecords", OperationKind::Subscription),
+            ("field", OperationKind::Query),
+            ("getAuthTokensFromLoginToken", OperationKind::Mutation),
+            ("getLoginTokenFromCredentials", OperationKind::Mutation),
+            ("getPageLayout", OperationKind::Query),
+            ("getPageLayoutTab", OperationKind::Query),
+            ("getPageLayoutTabs", OperationKind::Query),
+            ("getPageLayoutWidget", OperationKind::Query),
+            ("getPageLayoutWidgets", OperationKind::Query),
+            ("getPublicWorkspaceDataByDomain", OperationKind::Query),
+            ("getView", OperationKind::Query),
+            ("getViewField", OperationKind::Query),
+            ("getViewFieldGroup", OperationKind::Query),
+            ("getViewFieldGroups", OperationKind::Query),
+            ("getViewFields", OperationKind::Query),
+            ("getViewFilter", OperationKind::Query),
+            ("getViewFilterGroup", OperationKind::Query),
+            ("getViewGroup", OperationKind::Query),
+            ("getViewSort", OperationKind::Query),
+            ("lineChartData", OperationKind::Query),
+            ("object", OperationKind::Query),
+            ("onEventSubscription", OperationKind::Subscription),
+            ("pieChartData", OperationKind::Query),
+            ("removeQueryFromEventStream", OperationKind::Mutation),
+            ("signIn", OperationKind::Mutation),
+            ("trackAnalytics", OperationKind::Mutation),
+            ("updateOneField", OperationKind::Mutation),
+            ("updateOneObject", OperationKind::Mutation),
+            ("updatePageLayout", OperationKind::Mutation),
+            ("updatePageLayoutTab", OperationKind::Mutation),
+            ("updatePageLayoutWidget", OperationKind::Mutation),
+            (
+                "updatePageLayoutWithTabsAndWidgets",
+                OperationKind::Mutation,
+            ),
+            ("updateValidationRule", OperationKind::Mutation),
+            ("updateView", OperationKind::Mutation),
+            ("updateViewField", OperationKind::Mutation),
+            ("updateViewFilter", OperationKind::Mutation),
+            ("updateViewSort", OperationKind::Mutation),
+            ("updateWebhook", OperationKind::Mutation),
+            ("validationRules", OperationKind::Query),
+            ("validationRulesReadingField", OperationKind::Query),
+        ] {
+            for other in [
+                OperationKind::Query,
+                OperationKind::Mutation,
+                OperationKind::Subscription,
+            ] {
+                assert_eq!(
+                    operation_kind::serves_root(root, other),
+                    other == kind,
+                    "{root} must answer {other:?} only"
+                );
+            }
+            assert!(
+                is_metadata_root_field(root),
+                "{root} stays a metadata root under its own kind"
+            );
+        }
+    }
+
+    #[test]
+    fn a_misplaced_root_gets_the_reference_rejection_with_its_location() {
+        for (document, root, type_name, column) in [
+            (
+                "query { createOneObject { id } }",
+                "createOneObject",
+                "Query",
+                9,
+            ),
+            ("mutation { getView { id } }", "getView", "Mutation", 12),
+            (
+                "query { onEventSubscription { eventStreamId } }",
+                "onEventSubscription",
+                "Query",
+                9,
+            ),
+            (
+                "mutation { exportRecords { id } }",
+                "exportRecords",
+                "Mutation",
+                12,
+            ),
+            (
+                "subscription { getView { id } }",
+                "getView",
+                "Subscription",
+                16,
+            ),
+            (
+                "subscription { createOneObject { id } }",
+                "createOneObject",
+                "Subscription",
+                16,
+            ),
+        ] {
+            let request = parse_request(GraphqlRequestBody {
+                query: Some(document.to_string()),
+                operation_name: None,
+                variables: Some(json!({})),
+                extensions: None,
+            })
+            .expect("parsing the document");
+            let selected = select_operation(&request).expect("selecting the misplaced root");
+
+            assert_eq!(selected.field.name, root);
+            assert_eq!(
+                selected.field.column, column,
+                "the reference reports column {column} for {document}"
+            );
+            assert!(!operation_kind::serves_root(root, selected.kind));
+
+            let Value::Object(payload) = unknown_root_rejection(&selected.field, selected.kind)
+            else {
+                panic!("the gate answers with an object");
+            };
+
+            assert_eq!(
+                payload["errors"][0]["message"],
+                json!(format!(
+                    "Cannot query field \"{root}\" on type \"{type_name}\"."
+                ))
+            );
+            assert_eq!(
+                payload["errors"][0]["locations"],
+                json!([{ "line": 1, "column": column }])
+            );
+            assert_eq!(
+                payload["errors"][0]["extensions"],
+                json!({ "code": "GRAPHQL_VALIDATION_FAILED" })
+            );
+            assert_eq!(
+                payload["errors"][0]
+                    .as_object()
+                    .expect("an error object")
+                    .keys()
+                    .collect::<Vec<_>>(),
+                vec!["message", "locations", "extensions"]
+            );
+        }
+    }
+
+    #[test]
+    fn a_root_still_answers_under_the_kind_the_reference_declares() {
+        for (document, root, kind) in [
+            ("query { getView { id } }", "getView", OperationKind::Query),
+            (
+                "mutation { createOneObject(input: {object: {nameSingular: \"probe\"}}) { id } }",
+                "createOneObject",
+                OperationKind::Mutation,
+            ),
+            (
+                "mutation { addQueryToEventStream(eventStreamId: \"stream\", query: \"q\", name: \"n\") { eventStreamId } }",
+                "addQueryToEventStream",
+                OperationKind::Mutation,
+            ),
+            (
+                "subscription { onEventSubscription(eventStreamId: \"stream\") { eventStreamId } }",
+                "onEventSubscription",
+                OperationKind::Subscription,
+            ),
+            (
+                "mutation { signIn(email: \"user@example.com\", password: \"password\") { __typename } }",
+                "signIn",
+                OperationKind::Mutation,
+            ),
+            (
+                "query { getPublicWorkspaceDataByDomain(origin: \"http://localhost:3000\") { id } }",
+                "getPublicWorkspaceDataByDomain",
+                OperationKind::Query,
+            ),
+            (
+                "query { agentChatChannelRoles { id } }",
+                "agentChatChannelRoles",
+                OperationKind::Query,
+            ),
+        ] {
+            let request = parse_request(GraphqlRequestBody {
+                query: Some(document.to_string()),
+                operation_name: None,
+                variables: Some(json!({})),
+                extensions: None,
+            })
+            .expect("parsing the document");
+            let selected = select_operation(&request).expect("selecting the root");
+
+            assert_eq!(selected.kind, kind, "{document}");
+            assert_eq!(selected.field.name, root, "{document}");
+            assert!(
+                operation_kind::serves_root(root, selected.kind),
+                "{root} must answer {document}"
+            );
+        }
     }
 }

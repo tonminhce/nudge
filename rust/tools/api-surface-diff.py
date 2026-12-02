@@ -1475,7 +1475,7 @@ def probe_port_metadata_ops(port_meta, url, token):
     ops = OrderedDict()
     for op, meta in port_meta["ops"].items():
         kinds = []
-        for kind in ("Query", "Mutation"):
+        for kind in ("Query", "Mutation", "Subscription"):
             query = "%s { %s { __typename } }" % (kind.lower(), op)
             status, body = post(url, token, None, query)
             msg = ((body.get("errors") or [{}])[0].get("message") or "")
