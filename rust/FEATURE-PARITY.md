@@ -879,6 +879,23 @@ Writers measured by file mtime against the repository clock; nothing here is a v
   file was the only fmt diff and also made cargo auto-detect a lib target for `nudge-server`;
   `cargo clippy -j 2 --workspace --all-targets -- -D warnings` finished with no warnings; the
   `bash rust/tools/test-workspace.sh` leg runs centrally on main and the push waits for it.
+- Batch B harness leg, measured: the leg (log `/tmp/gate-h.log`) was cut short while still in
+  `workflow::repository::db_tests` — no `test result:` line — after recording three reds:
+  `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`,
+  `webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`,
+  `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`.
+  Attribution by log comparison: the same three names failed in the gate-leg-e run captured in
+  `/tmp/gate-e-harness.log`, and rows 1 and 3 again in `/tmp/gate-e-rerun3.log` and
+  `/tmp/gate-workspace.log`, all of which predate batch B. Only `be4f05d6` touched
+  `query/visibility.rs` between 0563dfab and this batch, and it added `type_condition: None` to four
+  `db_tests` fixtures. So these are the pre-existing main reds assigned to the gate-leg-e lane, not
+  batch regressions, and the batch push is blocked on that lane.
+- Harness gotcha recorded for the next reader: `rust/tools/test-workspace.sh` ends with a hardcoded
+  `cargo test --workspace -- --test-threads=1`, so extra arguments handed to the script are dropped
+  silently and the caller gets a full serial suite run instead of the intended subset. To run one
+  test in isolation, export `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`
+  (`redis://127.0.0.1:6380/15`) and `NUDGE_REQUIRE_REDIS_TESTS=1` yourself and call
+  `cargo test -j 2 -p nudge-server --lib -- <name> --exact`.
 
 ## A. Data model and metadata engine
 
