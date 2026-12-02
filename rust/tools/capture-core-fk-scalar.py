@@ -8,6 +8,10 @@ relation is measured rather than assumed.
 
     python3 rust/tools/capture-core-fk-scalar.py [--side both]
 
+Once the ledger stops reporting the family, the case list is read back from OUT so the
+comparison keeps covering the same 73 fields; a single-leg run merges into the other leg
+already stored in OUT instead of dropping it.
+
 Environment overrides: REF_TOKEN_FILE, REF_CREDS_FILE, PORT_ORIGIN,
 PORT_TOKEN_FILE, LEDGER, OUT, RUN_DATE.
 """

@@ -116,11 +116,31 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
   sibling name is `compute_relation_join_column_name`, `crates/server/src/metadata/names.rs:147`,
   and the type is `ID` or `ID!` from the field's own `is_nullable`) with the already-declared
   collision filter at `schema.rs:952`. It is wired into the SDL object block at `schema.rs:365`
-  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4773`. An
-  explicitly selected sibling projects the relation's own join column under the requested key:
-  `crates/server/src/query/runner/base.rs:1040` plus `relation_scalar_projection` at `base.rs:1141`
-  (composite children excluded); the morph-head predicate is shared with the DDL builder, now
-  `pub` at `crates/server/src/query/repository/table_shape.rs:77`.
+  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4773`.
+- Declaring the sibling is not enough for the value to come back: the runner keys each record by the
+  column's registered `field_name`, and a many-to-one join column is registered under the *relation*
+  name, so a document selecting `companyId` read an absent key. Measured live: the pre-change build
+  (`:3000`) answers `{"companyId":null,"company":{"id":"52e4691d-…"}}` for a person that owns that
+  company, while this branch answers
+  `{"companyId":"52e4691d-d8a5-4b12-928d-7356d6e5fef3","company":{"id":"52e4691d-…"}}` for the same
+  document. The re-key happens on the record, not in the select list:
+  `crates/server/src/query/runner/base.rs:1130` (`project_requested_join_columns`, composite children
+  excluded) called after `format_result_rows` at `query/runner/find_one.rs:143`,
+  `query/runner/find_many.rs:339` and `query/runner/nested.rs:109`/`:212`. It keys off the caller's
+  requested names, so `find_one`'s own relation injection (`query/runner/find_one.rs:107`) keeps
+  projecting an injected join column under the relation name — the contract pinned by
+  `a_to_one_relation_name_still_projects_its_join_column` and asserted by the channel-visibility DB
+  test at `query/visibility.rs:3218` — and a document that selects both names gets both keys. The
+  generated SQL is unchanged, pinned by
+  `a_requested_join_column_re_keys_the_record_without_changing_the_selection`. The morph-head
+  predicate is shared with the DDL builder, now `pub` at
+  `crates/server/src/query/repository/table_shape.rs:77`.
+- The `__type` field-count oracle, measured on the pre-change build (`:3000`) against the reference
+  and re-measured on this branch (`:3100`): `Person` 27 → 28 of 28, `Opportunity` 22 → 25 of 25,
+  `TimelineActivity` 26 → 36 of 37, `NoteTarget` 13 → 17 of 18, `Attachment` 21 → 29 of 30. The three
+  short types are short by exactly the `targetProbe`/`targetProbeId` pair of the fixture `probe`
+  object, and each of them also carries a port-only `target` field that is already counted in
+  `dto-field-extra`; no relation-scalar name is missing on any of the five.
 - Reference type strings for all 73 cases are captured in `parity/backend/core-fk-scalar-2026-12-02.json`
   (`tools/capture-core-fk-scalar.py --side both`): 59 `ID`, 14 `ID!`, the non-null set being
   `AgentChatThreadParticipant.threadId`/`.workspaceMemberId`, `AgentChatThreadTarget.threadId`,
