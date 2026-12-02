@@ -896,6 +896,22 @@ Writers measured by file mtime against the repository clock; nothing here is a v
   test in isolation, export `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`
   (`redis://127.0.0.1:6380/15`) and `NUDGE_REQUIRE_REDIS_TESTS=1` yourself and call
   `cargo test -j 2 -p nudge-server --lib -- <name> --exact`.
+- Batch B harness leg, completed (log `/tmp/gate-probe3.log`, exit 101):
+  `test result: FAILED. 1638 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in
+  95.73s`. The stable count is two, not three —
+  `webhook::service::tests::an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`
+  passed in this full serial leg, so its appearance in the killed `/tmp/gate-h.log` was contention
+  inside a truncated run rather than a defect. The two remaining rows carry their measured panics:
+  `channel_visibility_masks_database_queries_and_injects_find_one_relation_columns` fails at
+  `crates/server/src/query/visibility.rs:3218` with `left: Null` against
+  `right: String("dcd75ed8-b52a-4fbe-91c6-f5d8266c242b")` — the FindOneArgs over the attachment
+  object selects `name` plus the relation scalar `targetMessage` and the relation column is missing
+  from the projected SELECT — and `process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
+  fails at `crates/server/src/webhook/service.rs:949` with `Response type not convertible to
+  numeric. (response was nil)` — the retry branch reads the bounded-attempt counter before the
+  first-failure write puts it there. Both panics were handed to the gate-leg-e lane (session
+  `98015f36-00f5-533e-af23-8d6732fdaca4`) as product-code fixes; batch B stays unpushed until they
+  go green.
 
 ## A. Data model and metadata engine
 
