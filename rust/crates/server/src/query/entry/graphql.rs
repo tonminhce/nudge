@@ -3258,7 +3258,6 @@ async fn core_operation(
     field: &FieldSelection,
 ) -> Result<Value, GraphQlError> {
     match field.name.as_str() {
-        "currentUser" => current_user(state, auth, &field.selection).await,
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
         "recordPermissions" => {
             record_permissions(state, workspace_id, schema, maps, auth, field).await
@@ -3299,8 +3298,8 @@ async fn core_operation(
             .await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
-        _ => Err(GraphQlError::user_input(format!(
-            "Core field \"{}\" is not implemented by this endpoint",
+        _ => Err(GraphQlError::validation(format!(
+            "Cannot query field \"{}\" on type \"Query\".",
             field.name
         ))),
     }
@@ -3987,7 +3986,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         )))),
     )]);
     let mut query_fields = vec![
-        field_entry("currentUser", non_null(named_type("User"))),
         field_entry("currentWorkspace", non_null(named_type("Workspace"))),
         search_field,
         record_permissions_field,

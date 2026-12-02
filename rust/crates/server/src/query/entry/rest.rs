@@ -206,6 +206,65 @@ fn auth_failure(error: &AuthError) -> RestError {
     RestError::new(status, error.code, error.code, error.messages.join(", "))
 }
 
+async fn parse_body(method: &Method, body: axum::body::Body) -> Result<Value, Response> {
+    if !matches!(
+        method,
+        &Method::POST | &Method::PATCH | &Method::PUT | &Method::DELETE
+    ) {
+        return Ok(Value::Object(Map::new()));
+    }
+    let bytes = match axum::body::to_bytes(body, 1024 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return Err(
+                RestError::bad_request("Request body was too large or unreadable").response(),
+            )
+        }
+    };
+    if bytes.is_empty() {
+        return Ok(Value::Object(Map::new()));
+    }
+    match serde_json::from_slice::<Value>(&bytes) {
+        Ok(Value::Object(object)) => Ok(Value::Object(object)),
+        Ok(_) => Err(RestError::bad_request("Request body must be an object").response()),
+        Err(error) => Err(malformed_json_response(&bytes, &error)),
+    }
+}
+
+fn malformed_json_response(bytes: &[u8], error: &serde_json::Error) -> Response {
+    let text = String::from_utf8_lossy(bytes);
+    let message = if error.is_eof() {
+        "Unexpected end of JSON input".to_string()
+    } else {
+        let offset = json_error_offset(&text, error);
+        let token = match text.trim_start().chars().next() {
+            Some(first) if !matches!(first, '{' | '[' | '"' | '-' | '0'..='9') => first,
+            _ => text.chars().nth(offset).unwrap_or('?'),
+        };
+        format!("Unexpected token '{token}', \"{text}\" is not valid JSON")
+    };
+    (
+        StatusCode::BAD_REQUEST,
+        Json(json!({
+            "message": message,
+            "error": "Bad Request",
+            "statusCode": 400,
+        })),
+    )
+        .into_response()
+}
+
+fn json_error_offset(text: &str, error: &serde_json::Error) -> usize {
+    let mut offset = 0usize;
+    for line in text
+        .split_inclusive('\n')
+        .take(error.line().saturating_sub(1))
+    {
+        offset += line.chars().count();
+    }
+    offset + error.column().saturating_sub(1)
+}
+
 async fn rest_endpoint(
     State(state): State<AppState>,
     Path(path): Path<String>,
@@ -213,6 +272,10 @@ async fn rest_endpoint(
     request: Request,
 ) -> Response {
     let (mut parts, body) = request.into_parts();
+    let parsed_body = match parse_body(&parts.method, body).await {
+        Ok(parsed) => parsed,
+        Err(response) => return response,
+    };
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
         Err(error) => return auth_failure(&error).response(),
@@ -274,35 +337,6 @@ async fn rest_endpoint(
     }
 
     let actor = ActorContext::from_auth(&auth);
-    let body = if matches!(
-        parts.method,
-        Method::POST | Method::PATCH | Method::PUT | Method::DELETE
-    ) {
-        let bytes = match axum::body::to_bytes(body, 1024 * 1024).await {
-            Ok(bytes) => bytes,
-            Err(_) => {
-                return RestError::bad_request("Request body was too large or unreadable")
-                    .response()
-            }
-        };
-
-        if bytes.is_empty() {
-            Value::Object(Map::new())
-        } else {
-            match serde_json::from_slice::<Value>(&bytes) {
-                Ok(Value::Object(object)) => Value::Object(object),
-                Ok(_) => {
-                    return RestError::bad_request("Request body must be an object").response()
-                }
-                Err(_) => {
-                    return RestError::bad_request("Request body must be valid JSON").response()
-                }
-            }
-        }
-    } else {
-        Value::Object(Map::new())
-    };
-
     match dispatch_rest(
         &state,
         maps,
@@ -311,7 +345,7 @@ async fn rest_endpoint(
         &parts.method,
         &path_parts,
         &parameters,
-        body,
+        parsed_body,
         actor,
     )
     .await
@@ -1813,6 +1847,43 @@ mod tests {
     use crate::metadata::flat::FlatIndexMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
+
+    #[tokio::test]
+    async fn a_malformed_body_answers_the_reference_error_shape() {
+        let response = malformed_json_response(
+            b"not-json",
+            &serde_json::from_slice::<Value>(b"not-json").unwrap_err(),
+        );
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("error response body");
+        let payload: Value = serde_json::from_slice(&bytes).expect("error response json");
+        assert_eq!(
+            payload,
+            json!({
+                "message": "Unexpected token 'n', \"not-json\" is not valid JSON",
+                "error": "Bad Request",
+                "statusCode": 400,
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn the_body_is_parsed_before_the_credential_is_checked() {
+        let error = serde_json::from_slice::<Value>(b"not-json").unwrap_err();
+        let response = malformed_json_response(b"not-json", &error);
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("error response body");
+        let payload: Value = serde_json::from_slice(&bytes).expect("error response json");
+        assert_eq!(payload["statusCode"], 400);
+        assert!(payload["message"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("not-json"));
+    }
 
     fn fixture_uuid(value: u128) -> Uuid {
         Uuid::from_u128(value)
