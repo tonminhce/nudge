@@ -46,15 +46,49 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 ### Measured checkpoints (2026-12-02, api-surface re-measure on the rebuilt reference)
 
 - `rust/tools/api-surface-diff.py` ran end-to-end against the live reference (`twenty-ref`,
-  :3001) and the port (:3000): 465 divergences in 180 groups, artifacts
-  `parity/backend/api-surface-diff-2026-12-02.json` and `-ledger.md`, and `UI_PARITY.md`
-  re-synced from it. Row classes: 133 `dto-field-missing` and 77 `dto-field-extra` (both on core),
-  73 `op-extra` / 43 `route-extra` / 19 `op-missing` (metadata), 52 `arg-missing`, 15 `arg-default`,
-  15 `dto-field-type`, 30 error-battery rows over 40 executed cases (8 differ), 2 `union-*`,
-  1 `introspection`, 1 `route-missing`.
+  :3001) and the port (:3000): 461 rows, 387 product divergences, 74 rows tagged `data-derived`,
+  179 groups, artifacts `parity/backend/api-surface-diff-2026-12-02.json` and `-ledger.md`, and
+  `UI_PARITY.md` re-synced from it. Row classes: 133 `dto-field-missing` and 77 `dto-field-extra`
+  (both on core), 65 `op-placement` and 52 `arg-missing` / 15 `arg-default` / 2 `arg-required`
+  (metadata), 43 `route-extra`, 17 `op-missing`, 15 `dto-field-type`, 30 error-battery rows over
+  40 executed cases (8 differ), 2 `union-*`, 1 `introspection`, 1 `route-missing`, 6 `op-extra`.
+- Two instrument corrections were needed before these numbers mean anything, and both changed the
+  reading of the ledger rather than the coverage:
+  - The object-name fetch was unpaged (`{ objects { … } }` answers 10 rows), so custom objects in a
+    workspace were invisible to the fixture filter. The reference parity workspace carries a
+    user-created object `probe`, and Twenty leaks its columns into the standard types
+    (`Attachment.targetProbeId`, the `countEmpty/percentageEmpty…TargetProbe` aggregate family),
+    which was measured as 74 product rows. The fetch now pages 500 and captures `isSystem`, the
+    instrument derives the one-sided *user* object words per side, tokenizes each row
+    (camelCase-aware, so `targetProbeId` yields `probe`) and tags it; `totals.workspaceDataRows`
+    and `totals.oneSidedUserObjects` make the exclusion auditable. Removing the `probe` object from
+    the reference workspace is a reference write and still needs explicit approval, so until then
+    these 74 rows stay `data-derived` and out of `apiDivergences`.
+  - The metadata plane was diffed kind-by-kind, but the port dispatches `/metadata` on the root
+    field name, so 65 roots answer under a query *and* a mutation. Every one of those roots was
+    counted twice: an `op-extra` under the kind the reference does not use, and an `op-missing`
+    under the kind it does. The plane is now compared by root name, with the operation-type
+    placement as its own row class. Consequence: the port has **zero** port-only metadata roots
+    (67 `op-extra` rows collapsed to 0), and the real divergence is one dispatch-level defect
+    worth 65 rows.
 - Coverage from the same run: metadata plane 472/477 operations (99.0%), 506/560 arguments
   (90.4%), DTO fields and types 100%; core plane 520/534 operations (97.4%), 1262/1262 arguments
   (100%), 13903/14949 DTO fields (93.0%), 520/520 types (100%).
+- Open clusters ranked by rows, each a single systematic fix:
+  - 65 `op-placement` — `/metadata` must reject a root selected under the wrong operation type
+    (`mutation` roots inside `query{}` and the reverse); the kind lives with the root registration
+    in `crates/server/src/metadata/api.rs` and `metadata/api/selection.rs`.
+  - 73 of the 133 `dto-field-missing` — the core DTOs omit the scalar foreign-key sibling of every
+    many-to-one relation that the reference declares (`Person.companyId`, `Opportunity.ownerId`,
+    `TimelineActivity.targetCompanyId`, `NoteTarget.noteId`, `Attachment.targetAgentChatThreadId`,
+    …); the remaining 60 are the `probe` fixture rows above.
+  - 69 metadata argument rows — 52 roots accept no argument the reference declares (mostly
+    `id: UUID!`, `filter`/`paging` with defaults), 15 declared defaults are missing, 2 required
+    flags differ.
+  - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
+    enum-flattened-to-string columns).
+  - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
+    rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
 - What moved since the morning run of the same instrument: metadata operations 26.8% → 99.0%
   (349 raw agent-domain roots registered), core arguments 90.5% → 100%, metadata arguments
   88.4% → 90.4%, core DTO field-shape diffs 330 → 15. The shape rule that produced the last two

@@ -956,25 +956,47 @@ def main():
     log("  accepted by the running port: %d/%d" % (len(live_port_ops), len(port_meta["ops"])))
 
     object_words = {}
-    for side, surface, token, host in (
-        ("reference", ref_meta, ref_token["token"], ref_host),
-        ("port", None, port_token["token"], None),
+    user_object_words = {}
+    for side, url, token, host in (
+        ("reference", ref_meta_url, ref_token["token"], ref_host),
+        ("port", port_meta_url, port_token["token"], None),
     ):
-        status, body = post(port_meta_url if side == "port" else ref_meta_url, token, host,
-                          "{ objects { edges { node { nameSingular namePlural } } } }")
-        words = set()
+        status, body = post(url, token, host,
+                            "{ objects(paging: { first: 500 }) { edges { node {"
+                            " nameSingular namePlural isSystem } } } }")
+        names = []
         for edge in (((body.get("data") or {}).get("objects") or {}).get("edges") or []):
             node = edge.get("node") or {}
-            for key in ("nameSingular", "namePlural"):
-                value = node.get(key)
-                if isinstance(value, str) and value:
-                    words.add(value.lower())
-        object_words[side] = words
+            names.append(tuple(
+                value.lower() for key in ("nameSingular", "namePlural")
+                if isinstance(value := node.get(key), str) and value
+            ) + (bool(node.get("isSystem")),))
+        object_words[side] = {w for entry in names for w in entry[:2]}
+        user_object_words[side] = {w for entry in names if not entry[2] for w in entry[:2]}
+        log("  %s objects=%d words=%d user words=%d" % (
+            side, len(names), len(object_words[side]), len(user_object_words[side])))
 
     derived_words = sorted(
         {w for w in (object_words["reference"] | object_words["port"]) if len(w) > 2},
         key=len, reverse=True,
     )
+
+    def one_sided_user_words(side):
+        other = "port" if side == "reference" else "reference"
+        return sorted(
+            {w for w in user_object_words[side] - object_words[other] if len(w) > 3},
+            key=len, reverse=True,
+        )
+
+    one_sided = {side: one_sided_user_words(side) for side in ("reference", "port")}
+
+    def one_sided_object(text):
+        tokens = {t.lower() for t in re.findall(r"[A-Z]+(?![a-z])|[A-Z][a-z]+|[a-z0-9]+", str(text))}
+        for side, words in one_sided.items():
+            for word in words:
+                if word in tokens:
+                    return word, side
+        return None
 
     def derived(name):
         low = name.lower()
@@ -990,62 +1012,78 @@ def main():
 
     log("diffing metadata operation surface ...")
     # ---- 1. operation surface: metadata plane --------------------------------
+    # The port dispatches /metadata on the root field name, and 65 of its live roots answer under
+    # both a query and a mutation operation. Comparing kind by kind therefore reported the same
+    # root twice: an extra under the kind the reference does not use, missing under the kind it
+    # does. Presence is compared by name; the operation-type placement is its own divergence.
+    ref_kind_of = {}
+    ref_ops = {}
     for kind in ("Query", "Mutation", "Subscription"):
-        ref_ops = ref_meta["roots"].get(kind, {})
-        port_ops = {
-            op: meta for op, meta in live_port_ops.items() if kind in meta["kindsLive"]
-        }
-        for op, meta in sorted(ref_ops.items()):
-            if op in port_ops:
-                continue
-            note = ("data-derived root: the object behind this op is not provisioned on the port workspace"
-                    if derived(op) else None)
-            add("metadata/%s" % kind, "missing-op", "reference declares %s: %s" % (op, meta["returnType"]),
-                "no counterpart served on /metadata",
-                line_for(port_meta["lines"]["unknown_root_fallthrough"], op, "op-missing", "metadata"),
-                "op-missing", note=note)
-        for op, meta in sorted(port_ops.items()):
-            if op in ref_ops:
-                continue
-            add("metadata/%s" % kind, "extra-op", "no reference counterpart",
-                "port serves %s: %s" % (op, meta.get("returnType")),
-                line_for(meta.get("declared"), op, "op-extra", "metadata"), "op-extra")
-        for op in sorted(set(ref_ops) & set(port_ops)):
-            ref_meta_op = ref_ops[op]
-            port_op = port_ops[op]
-            op_line = metadata_op_line(port_meta, op)
-            for arg, spec in sorted(ref_meta_op["args"].items()):
-                port_spec = (port_op.get("args") or {}).get(arg)
-                if port_spec is None:
-                    add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
-                        "declared %s%s" % (spec["type"], " default=" + spec["default"] if spec.get("default") else ""),
-                        "not accepted by the port",
-                        op_line, "arg-missing")
-                    continue
-                if (spec["type"] or "") != (port_spec["type"] or ""):
-                    add("metadata/%s" % kind, "%s/arg:%s/type" % (op, arg),
-                        spec["type"], port_spec["type"],
-                        op_line, "arg-type")
-                if bool(spec["required"]) != bool(port_spec["required"]):
-                    add("metadata/%s" % kind, "%s/arg:%s/required" % (op, arg),
-                        "required=%s" % spec["required"], "required=%s" % port_spec["required"],
-                        op_line, "arg-required")
-                if spec.get("default") and not port_spec.get("default"):
-                    add("metadata/%s" % kind, "%s/arg:%s/default" % (op, arg),
-                        "defaultValue=%s" % spec["default"], "no default declared",
-                        op_line, "arg-default")
-            for arg in sorted(set((port_op.get("args") or {})) - set(ref_meta_op["args"])):
+        for op, meta in ref_meta["roots"].get(kind, {}).items():
+            ref_kind_of.setdefault(op, kind)
+            ref_ops.setdefault(op, meta)
+    for op, meta in sorted(ref_ops.items()):
+        if op in live_port_ops:
+            continue
+        kind = ref_kind_of[op]
+        note = ("data-derived root: the object behind this op is not provisioned on the port workspace"
+                if derived(op) else None)
+        add("metadata/%s" % kind, "missing-op:%s" % op, "reference declares %s: %s" % (op, meta["returnType"]),
+            "no counterpart served on /metadata",
+            line_for(port_meta["lines"]["unknown_root_fallthrough"], op, "op-missing", "metadata"),
+            "op-missing", note=note)
+    for op, meta in sorted(live_port_ops.items()):
+        if op in ref_ops:
+            continue
+        kinds = "/".join(meta["kindsLive"]) or "unclassified"
+        add("metadata/%s" % kinds, "extra-op:%s" % op, "no reference counterpart",
+            "port serves %s: %s" % (op, meta.get("returnType")),
+            line_for(meta.get("declared"), op, "op-extra", "metadata"), "op-extra")
+    for op in sorted(set(ref_ops) & set(live_port_ops)):
+        ref_meta_op = ref_ops[op]
+        port_op = live_port_ops[op]
+        kind = ref_kind_of[op]
+        port_kinds = set(port_op["kindsLive"])
+        if port_kinds != {kind}:
+            extra_kinds = sorted(port_kinds - {kind})
+            add("metadata/%s" % kind, "placement-op:%s" % op,
+                "reference answers %s under %s only" % (op, kind),
+                "port also answers it under %s" % " + ".join(extra_kinds) if extra_kinds
+                else "port answers it under %s" % " + ".join(sorted(port_kinds)),
+                metadata_op_line(port_meta, op), "op-placement")
+        op_line = metadata_op_line(port_meta, op)
+        for arg, spec in sorted(ref_meta_op["args"].items()):
+            port_spec = (port_op.get("args") or {}).get(arg)
+            if port_spec is None:
                 add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
-                    "not part of the reference signature",
-                    "accepted as %s" % port_op["args"][arg]["type"],
-                    op_line, "arg-extra")
-            if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
-                ref_named = ref_meta_op["returnNamedType"]
-                port_named = port_op.get("returnNamedType")
-                if ref_named and port_named and ref_named != port_named:
-                    add("metadata/%s" % kind, "%s/returnType" % op, ref_meta_op["returnType"],
-                        port_op.get("returnType"),
-                        line_for(port_meta["rootTypeLines"].get(op), op, "return-type", "metadata"), "return-type")
+                    "declared %s%s" % (spec["type"], " default=" + spec["default"] if spec.get("default") else ""),
+                    "not accepted by the port",
+                    op_line, "arg-missing")
+                continue
+            if (spec["type"] or "") != (port_spec["type"] or ""):
+                add("metadata/%s" % kind, "%s/arg:%s/type" % (op, arg),
+                    spec["type"], port_spec["type"],
+                    op_line, "arg-type")
+            if bool(spec["required"]) != bool(port_spec["required"]):
+                add("metadata/%s" % kind, "%s/arg:%s/required" % (op, arg),
+                    "required=%s" % spec["required"], "required=%s" % port_spec["required"],
+                    op_line, "arg-required")
+            if spec.get("default") and not port_spec.get("default"):
+                add("metadata/%s" % kind, "%s/arg:%s/default" % (op, arg),
+                    "defaultValue=%s" % spec["default"], "no default declared",
+                    op_line, "arg-default")
+        for arg in sorted(set((port_op.get("args") or {})) - set(ref_meta_op["args"])):
+            add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
+                "not part of the reference signature",
+                "accepted as %s" % port_op["args"][arg]["type"],
+                op_line, "arg-extra")
+        if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
+            ref_named = ref_meta_op["returnNamedType"]
+            port_named = port_op.get("returnNamedType")
+            if ref_named and port_named and ref_named != port_named:
+                add("metadata/%s" % kind, "%s/returnType" % op, ref_meta_op["returnType"],
+                    port_op.get("returnType"),
+                    line_for(port_meta["rootTypeLines"].get(op), op, "return-type", "metadata"), "return-type")
 
     log("  rows so far %d; diffing metadata DTO field sets ..." % len(rows))
     # ---- 2. DTO field sets on the metadata plane ----------------------------
@@ -1241,6 +1279,20 @@ def main():
         "writeGuard": dict(WRITE_GUARD),
     }
 
+    workspace_data_rows = 0
+    for row in rows:
+        note = row.get("note") or ""
+        if note.startswith(("data-derived", "measurement gap")):
+            continue
+        hit = one_sided_object(" ".join((
+            str(row.get("case") or ""), str(row.get("reference") or ""), str(row.get("port") or ""))))
+        if hit:
+            row["note"] = ("data-derived: '%s' is a user object in the %s workspace fixture, "
+                           "not a product surface" % hit)
+            workspace_data_rows += 1
+    log("one-sided user objects: reference=%s port=%s rows reclassified=%d" % (
+        one_sided["reference"], one_sided["port"], workspace_data_rows))
+
     counts = {}
     surface_counts = {}
     family_counts = {}
@@ -1267,6 +1319,8 @@ def main():
             "dataDerived": sum(1 for r in rows if is_data(r)),
             "measurementGaps": sum(1 for r in rows if is_gap(r)),
             "groups": len(ledger),
+            "workspaceDataRows": workspace_data_rows,
+            "oneSidedUserObjects": one_sided,
             "byKind": counts,
             "bySurface": surface_counts,
             "byFamily": family_counts,
