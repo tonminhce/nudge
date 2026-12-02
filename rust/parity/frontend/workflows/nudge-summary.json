@@ -1,0 +1,18 @@
+[
+ {
+  "route": "/workflows",
+  "url": "http://127.0.0.1:3077/workflows",
+  "nodes": 182,
+  "interactive": 22,
+  "requests": 10,
+  "title": "Workflows"
+ },
+ {
+  "route": "/workflow/00000000-0000-4000-8000-000000000001",
+  "url": "http://127.0.0.1:3077/workflow/00000000-0000-4000-8000-000000000001",
+  "nodes": 156,
+  "interactive": 21,
+  "requests": 12,
+  "title": "Nudge"
+ }
+]

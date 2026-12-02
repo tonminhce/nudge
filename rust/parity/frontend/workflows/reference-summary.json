@@ -1,0 +1,18 @@
+[
+ {
+  "route": "/workflows",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflows",
+  "nodes": 157,
+  "interactive": 11,
+  "requests": 21,
+  "title": "Workflows"
+ },
+ {
+  "route": "/workflow/00000000-0000-4000-8000-000000000001",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflow/00000000-0000-4000-8000-000000000001",
+  "nodes": 106,
+  "interactive": 8,
+  "requests": 13,
+  "title": "Twenty"
+ }
+]

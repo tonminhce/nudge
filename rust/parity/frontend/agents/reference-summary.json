@@ -1,0 +1,18 @@
+[
+ {
+  "route": "/agents",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+  "nodes": 153,
+  "interactive": 11,
+  "requests": 10,
+  "title": "Agents"
+ },
+ {
+  "route": "/agent/00000000-0000-4000-8000-000000000001",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found",
+  "nodes": 1001,
+  "interactive": 35,
+  "requests": 11,
+  "title": "Page Not Found | Twenty"
+ }
+]

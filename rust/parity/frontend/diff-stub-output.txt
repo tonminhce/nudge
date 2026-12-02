@@ -1,0 +1,68 @@
+### workflows http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflows vs http://127.0.0.1:3077/workflows
+- nodes: reference 157, port 182
+- document title: reference `Workflows`, port `Workflows`
+- page card: `s1tjxzq8` "" vs `core-index-root` "" — flexDirection: column -> row
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- filter button: port only `core-index-button` 24x24@(1372,59.5)
+- empty headline: `s11r7lp4` "Add your first Workflow" vs `record-grid-empty-title` "Something went wrong" — width -5.5px, x +3.3px, y +52.1px
+- empty subtitle: `scrlcs1` "Create a Workflow to automate your work." vs `record-grid-empty-description` "We could not load your Workflows. Please try again later." — width -0.5px, x +0.7px, y +52.1px
+- empty action: reference only `_label_1tycy_217` 98.9x16@(790.1,562.5)
+
+### workflows http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflow/00000000-0000-4000-8000-000000000001 vs http://127.0.0.1:3077/workflow/00000000-0000-4000-8000-000000000001
+- nodes: reference 106, port 153
+- document title: reference `Twenty`, port `Nudge`
+- page card: port only `core-route-unavailable-host` 1219x852@(221,48)
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- unavailable message: `s19spo20` "Workflow not found." vs `core-route-unavailable` "Could not load this workflow." — width +53.4px, height -48px, x +1px, y +48px, gap: normal -> 8px, height: 900px -> 852px
+
+### agents http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents vs http://127.0.0.1:3077/agents
+- nodes: reference 153, port 197
+- document title: reference `Agents`, port `Agents`
+- page card: `s1tjxzq8` "" vs `core-index-root` "" — flexDirection: column -> row
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- filter button: port only `core-index-button` 77.4x24@(1286.6,59.5)
+- empty headline: `s11r7lp4` "Something went wrong" vs `record-grid-empty-title` "Add your first Agent" — width -22.5px, x +11.7px, y -4.1px
+- empty subtitle: `scrlcs1` "We could not load your Agents. Please try again later." vs `record-grid-empty-description` "Create an Agent to automate your work." — width -0.5px, x +0.7px, y -4.1px
+- empty action: port only `t-button-label` 84.4x16@(797.8,586.5)
+
+### agents http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found vs http://127.0.0.1:3077/not-found
+- nodes: reference 1001, port 155
+- document title: reference `Page Not Found | Twenty`, port `Page Not Found | Nudge`
+- page card: port only `not-found` 1219x852@(221,48)
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- created label: reference only `s1ewkxuh` 68.2x16@(599,95.5)
+
+### workflows http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflows vs http://127.0.0.1:3077/workflows
+- nodes: reference 157, port 182
+- document title: reference `Workflows`, port `Workflows`
+- page card: `s1tjxzq8` "" vs `core-index-root` "" — flexDirection: column -> row
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- filter button: port only `core-index-button` 24x24@(1372,59.5)
+- empty headline: `s11r7lp4` "Add your first Workflow" vs `record-grid-empty-title` "Something went wrong" — width -5.5px, x +3.3px, y +52.1px
+- empty subtitle: `scrlcs1` "Create a Workflow to automate your work." vs `record-grid-empty-description` "We could not load your Workflows. Please try again later." — width -0.5px, x +0.7px, y +52.1px
+- empty action: reference only `_label_1tycy_217` 98.9x16@(790.1,562.5)
+
+### workflows http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflow/00000000-0000-4000-8000-000000000001 vs http://127.0.0.1:3077/workflow/00000000-0000-4000-8000-000000000001
+- nodes: reference 106, port 153
+- document title: reference `Twenty`, port `Nudge`
+- page card: port only `core-route-unavailable-host` 1219x852@(221,48)
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- unavailable message: `s19spo20` "Workflow not found." vs `core-route-unavailable` "Could not load this workflow." — width +53.4px, height -48px, x +1px, y +48px, gap: normal -> 8px, height: 900px -> 852px
+
+### agents http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents vs http://127.0.0.1:3077/agents
+- nodes: reference 153, port 197
+- document title: reference `Agents`, port `Agents`
+- page card: `s1tjxzq8` "" vs `core-index-root` "" — flexDirection: column -> row
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- filter button: port only `core-index-button` 77.4x24@(1286.6,59.5)
+- empty headline: `s11r7lp4` "Something went wrong" vs `record-grid-empty-title` "Add your first Agent" — width -22.5px, x +11.7px, y -4.1px
+- empty subtitle: `scrlcs1` "We could not load your Agents. Please try again later." vs `record-grid-empty-description` "Create an Agent to automate your work." — width -0.5px, x +0.7px, y -4.1px
+- empty action: port only `t-button-label` 84.4x16@(797.8,586.5)
+
+### agents http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found vs http://127.0.0.1:3077/not-found
+- nodes: reference 1001, port 155
+- document title: reference `Page Not Found | Twenty`, port `Page Not Found | Nudge`
+- page card: port only `not-found` 1219x852@(221,48)
+- shell icon slot: `tabler-icon tabler-icon-chevron-down` "" vs `tabler-icon tabler-icon-search` "" — x +543.7px
+- created label: reference only `s1ewkxuh` 68.2x16@(599,95.5)
+

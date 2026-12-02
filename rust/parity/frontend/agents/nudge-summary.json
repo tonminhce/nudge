@@ -1,0 +1,18 @@
+[
+ {
+  "route": "/agents",
+  "url": "http://127.0.0.1:3077/agents",
+  "nodes": 195,
+  "interactive": 24,
+  "requests": 10,
+  "title": "Agents"
+ },
+ {
+  "route": "/agent/00000000-0000-4000-8000-000000000001",
+  "url": "http://127.0.0.1:3077/not-found",
+  "nodes": 155,
+  "interactive": 21,
+  "requests": 12,
+  "title": "Page Not Found | Nudge"
+ }
+]
