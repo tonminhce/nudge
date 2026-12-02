@@ -2082,7 +2082,7 @@ it a row rather than a guess.
    the fix in `.worktrees/arg-order` (`feature/arg-order`). That bar is met: a live two-sided measure
    on the branch reads `/metadata` `argOrder` **92/92** and core `/graphql` `argOrder` **268/268**
    (`declarationOrderDiffers: 0` on both planes) with `totals.byKind["arg-order"] = 0`, artifact
-   `rust/parity/backend/api-surface-diff-2026-12-03-argorder.json`. The core leg was the single
+   `rust/parity/backend/api-surface-diff-2026-12-03-argorder-final.json`. The core leg was the single
    `data,upsert,shareWith` rule emitted at `rust/crates/server/src/query/entry/graphql.rs:4568` and
    `:4612` (the `schema.rs:561` attribution was the instrument's name lookup, not the serving path);
    the metadata leg is 48 `ARG_SPECS` groups re-declared in `selection.rs`. Both are pinned so they
