@@ -3,12 +3,21 @@ use std::time::Duration;
 
 use redis::aio::MultiplexedConnection;
 use redis::Client;
+use serde::Serialize;
 use sqlx::PgPool;
 use tokio::time::sleep;
 use uuid::Uuid;
 
 use crate::metadata::cache::WorkspaceFlatMapsCache;
 use crate::permissions::PermissionCache;
+use crate::queue::backoff::Backoff;
+use crate::queue::backoff::BackoffStrategy;
+use crate::queue::job::ClaimedJob;
+use crate::queue::job::JobInput;
+use crate::queue::job::JobOptions;
+use crate::queue::registry::Queue;
+use crate::queue::worker::JobOutcome;
+use crate::queue::worker::QueueWorker;
 use crate::webhook::dispatch::{
     prepare_metadata_events, prepare_record_events_for_webhooks,
     transform_event_batch_to_webhook_requests, transform_metadata_event_batch_to_webhook_requests,
@@ -22,6 +31,7 @@ use crate::webhook::queue::{
     unix_millis, webhook_attempt_has_retry, webhook_retry_delay_ms, ClaimedWebhookJob,
     QueuedWebhookJob, RedisWebhookQueue, WebhookEnqueueCounts, WebhookQueueError,
     WEBHOOK_MAX_ATTEMPTS, WEBHOOK_QUEUE_LEASE_MS, WEBHOOK_QUEUE_POLL_INTERVAL_MS,
+    WEBHOOK_RETRY_INITIAL_DELAY_MS,
 };
 use crate::webhook::rate_limit::{
     admit_webhook_event, admit_webhook_event_count, build_webhook_response_event_properties,
@@ -35,6 +45,14 @@ use crate::webhook::sender::{
 pub const WEBHOOK_RESPONSE_EVENT: &str = "Webhook Response";
 pub const WEBHOOK_DELIVERY_WORKER_COUNT: usize = 4;
 pub const WEBHOOK_WORKER_RECONNECT_DELAY: Duration = Duration::from_secs(1);
+pub const DURABLE_RECORD_BATCH_JOB: &str = "webhook-record-event-batch";
+pub const DURABLE_METADATA_BATCH_JOB: &str = "webhook-metadata-event-batch";
+pub const DURABLE_BATCH_RETRY_LIMIT: u32 = WEBHOOK_MAX_ATTEMPTS - 1;
+pub const DURABLE_BATCH_BACKOFF: Backoff = Backoff {
+    strategy: BackoffStrategy::Exponential,
+    initial_delay_milliseconds: WEBHOOK_RETRY_INITIAL_DELAY_MS,
+    jitter: 0.0,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WebhookDispatchError {
@@ -590,20 +608,19 @@ pub fn spawn_record_event_batch(
 }
 
 pub fn spawn_record_event_delivery(batch: RecordEventBatchInput) -> bool {
-    let Some(dispatcher) = dispatcher() else {
+    if !is_installed() {
         return false;
-    };
+    }
 
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
     }
 
     tokio::spawn(async move {
-        if let Err(error) = dispatcher.dispatch_record_events(&batch).await {
+        if !enqueue_record_event_batch(&batch).await {
             tracing::error!(
                 workspace_id = batch.workspace_id.as_str(),
-                error_kind = error.log_kind(),
-                "enqueueing the webhook batch failed, dropping the batch"
+                "the durable webhook batch enqueue failed, dropping the batch"
             );
         }
     });
@@ -612,23 +629,87 @@ pub fn spawn_record_event_delivery(batch: RecordEventBatchInput) -> bool {
 }
 
 pub fn spawn_metadata_event_delivery(batch: MetadataEventBatchInput) -> bool {
-    let Some(dispatcher) = dispatcher() else {
+    if !is_installed() {
         return false;
-    };
+    }
 
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
     }
 
     tokio::spawn(async move {
-        if let Err(error) = dispatcher.dispatch_metadata_events(&batch).await {
+        if !enqueue_metadata_event_batch(&batch).await {
             tracing::error!(
                 workspace_id = batch.workspace_id.as_str(),
-                error_kind = error.log_kind(),
-                "enqueueing the metadata webhook batch failed, dropping the batch"
+                "the durable webhook metadata batch enqueue failed, dropping the batch"
             );
         }
     });
+
+    true
+}
+
+pub async fn enqueue_record_event_batch(batch: &RecordEventBatchInput) -> bool {
+    enqueue_batch_job(DURABLE_RECORD_BATCH_JOB, batch).await
+}
+
+pub async fn enqueue_metadata_event_batch(batch: &MetadataEventBatchInput) -> bool {
+    enqueue_batch_job(DURABLE_METADATA_BATCH_JOB, batch).await
+}
+
+async fn enqueue_batch_job(job_name: &str, batch: &impl Serialize) -> bool {
+    let Ok(payload) = serde_json::to_value(batch) else {
+        tracing::error!(job = job_name, "serialising the webhook batch job failed");
+
+        return false;
+    };
+    let input = JobInput::new(Queue::Webhook, job_name, &payload).with_options(
+        JobOptions::default().with_retry(DURABLE_BATCH_RETRY_LIMIT, Some(DURABLE_BATCH_BACKOFF)),
+    );
+
+    crate::queue::try_enqueue_job(&input).await
+}
+
+pub async fn register_durable(worker: &Arc<QueueWorker>) -> bool {
+    let Some(dispatcher) = dispatcher() else {
+        return false;
+    };
+
+    worker
+        .register(
+            Queue::Webhook,
+            DURABLE_RECORD_BATCH_JOB,
+            move |job: ClaimedJob, _pool: PgPool| async move {
+                let batch = serde_json::from_value::<RecordEventBatchInput>(job.row.payload)
+                    .map_err(|_| "the queued webhook record batch is not readable".to_string())?;
+
+                dispatcher
+                    .dispatch_record_events(&batch)
+                    .await
+                    .map_err(|error| error.to_string())?;
+
+                Ok(JobOutcome::Finished { return_value: None })
+            },
+        )
+        .await;
+
+    worker
+        .register(
+            Queue::Webhook,
+            DURABLE_METADATA_BATCH_JOB,
+            move |job: ClaimedJob, _pool: PgPool| async move {
+                let batch = serde_json::from_value::<MetadataEventBatchInput>(job.row.payload)
+                    .map_err(|_| "the queued webhook metadata batch is not readable".to_string())?;
+
+                dispatcher
+                    .dispatch_metadata_events(&batch)
+                    .await
+                    .map_err(|error| error.to_string())?;
+
+                Ok(JobOutcome::Finished { return_value: None })
+            },
+        )
+        .await;
 
     true
 }
