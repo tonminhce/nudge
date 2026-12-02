@@ -37,6 +37,7 @@ use std::collections::HashSet;
 use crate::app::server_url;
 use crate::app::spawn_scoped;
 use crate::app::AuthState;
+use crate::dashboard_settings::DashboardSettingsPanel;
 use crate::dashboard_widget_body::FrontComponentWidgetBody;
 use crate::dashboard_widget_body::RecordTableWidgetBody;
 use crate::head::PageTitle;
@@ -1386,6 +1387,44 @@ pub fn view_tab_id(viewed: &str, active: &str) -> String {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum SettingsPage {
+    Tab { tab_id: String },
+    Widget { widget_id: String },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TabSettingsFlags {
+    pub index: usize,
+    pub can_move_left: bool,
+    pub can_move_right: bool,
+    pub can_delete: bool,
+    pub is_reset_disabled: bool,
+    pub can_set_as_pinned: bool,
+    pub can_unpin: bool,
+}
+
+pub fn tab_settings_flags(tabs: &[DashboardTab], tab_id: &str) -> Option<TabSettingsFlags> {
+    let index = tabs.iter().position(|tab| tab.id == tab_id)?;
+    let count = tabs.len();
+    Some(TabSettingsFlags {
+        index,
+        can_move_left: index > 0,
+        can_move_right: index < count.saturating_sub(1),
+        can_delete: count > 1,
+        is_reset_disabled: true,
+        can_set_as_pinned: false,
+        can_unpin: false,
+    })
+}
+
+pub fn copy_suffix(title: &str) -> String {
+    if title.is_empty() || title.to_lowercase().ends_with("(copy)") {
+        return title.to_string();
+    }
+    format!("{title} (Copy)")
+}
+
 #[derive(Clone, Copy)]
 pub struct DashboardEditState {
     tabs: RwSignal<Vec<DashboardTab>>,
@@ -1420,6 +1459,9 @@ pub struct DashboardEditState {
     view_items: RwSignal<Vec<(&'static WidgetPickerItem, ObjectMetadata)>>,
     front_components: RwSignal<Vec<(String, String)>>,
     grid_ref: NodeRef<leptos::html::Div>,
+    settings_page: RwSignal<Option<SettingsPage>>,
+    focus_settings_title: RwSignal<bool>,
+    replace_target: RwSignal<Option<String>>,
 }
 
 impl Default for DashboardEditState {
@@ -1463,6 +1505,9 @@ impl DashboardEditState {
             view_items: RwSignal::new(Vec::new()),
             front_components: RwSignal::new(Vec::new()),
             grid_ref: NodeRef::new(),
+            settings_page: RwSignal::new(None),
+            focus_settings_title: RwSignal::new(false),
+            replace_target: RwSignal::new(None),
         }
     }
 
@@ -1506,6 +1551,9 @@ impl DashboardEditState {
         self.message.set(None);
         self.active_tab_id.set(active);
         self.persisted.set(layout.tabs.clone());
+        self.settings_page.set(None);
+        self.focus_settings_title.set(false);
+        self.replace_target.set(None);
         self.tabs.set(tabs);
     }
 
@@ -1577,6 +1625,9 @@ impl DashboardEditState {
         self.counter.set(0);
         self.message.set(None);
         self.active_tab_id.set(active.clone());
+        self.settings_page.set(None);
+        self.focus_settings_title.set(false);
+        self.replace_target.set(None);
         self.tabs.set(restored);
         if route == stale && stale != initial {
             self.route_tab.set(active.clone());
@@ -1588,10 +1639,21 @@ impl DashboardEditState {
 
     pub fn select_tab(self, id: &str) {
         self.overflow_open.set(false);
-        self.set_active_tab(id);
         if self.editing.get_untracked() {
+            if self.active_tab_id.get_untracked() == id {
+                self.open_tab_settings(id, false);
+                return;
+            }
+            if matches!(
+                self.settings_page.get_untracked(),
+                Some(SettingsPage::Tab { .. })
+            ) {
+                self.open_tab_settings(id, false);
+            }
+            self.set_active_tab(id);
             return;
         }
+        self.set_active_tab(id);
         self.route_tab.set(id.to_string());
         if let Some(sink) = self.route_sink.get_untracked() {
             sink.run((id.to_string(), false));
@@ -1723,8 +1785,220 @@ impl DashboardEditState {
         self.active_tab_id.set(id.clone());
         self.route_tab.set(id.clone());
         if let Some(sink) = self.route_sink.get_untracked() {
-            sink.run((id, false));
+            sink.run((id.clone(), false));
         }
+        self.open_tab_settings(&id, true);
+    }
+
+    pub fn open_tab_settings(self, tab_id: &str, focus_title: bool) {
+        self.settings_page.set(Some(SettingsPage::Tab {
+            tab_id: tab_id.to_string(),
+        }));
+        self.focus_settings_title.set(focus_title);
+    }
+
+    pub fn open_widget_settings(self, widget_id: &str) {
+        self.settings_page.set(Some(SettingsPage::Widget {
+            widget_id: widget_id.to_string(),
+        }));
+        self.focus_settings_title.set(false);
+    }
+
+    pub fn close_settings(self) {
+        self.settings_page.set(None);
+        self.focus_settings_title.set(false);
+        self.replace_target.set(None);
+    }
+
+    pub fn settings_page(self) -> Signal<Option<SettingsPage>> {
+        self.settings_page.into()
+    }
+
+    pub fn focus_settings_title(self) -> Signal<bool> {
+        self.focus_settings_title.into()
+    }
+
+    pub fn clear_settings_focus(self) {
+        self.focus_settings_title.set(false);
+    }
+
+    pub fn tab_settings_flags(self, tab_id: &str) -> Option<TabSettingsFlags> {
+        tab_settings_flags(&self.tabs.get_untracked(), tab_id)
+    }
+
+    pub fn tab_title(self, tab_id: &str) -> Option<String> {
+        self.tabs
+            .get_untracked()
+            .into_iter()
+            .find(|tab| tab.id == tab_id)
+            .map(|tab| tab.title)
+    }
+
+    pub fn widget_by_id_in_any_tab(self, widget_id: &str) -> Option<DashboardWidget> {
+        self.tabs
+            .get_untracked()
+            .into_iter()
+            .flat_map(|tab| tab.widgets)
+            .find(|widget| widget.id == widget_id)
+    }
+
+    pub fn rename_tab(self, tab_id: &str, title: &str) {
+        self.tabs.update(|tabs| {
+            if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
+                tab.title = title.to_string();
+            }
+        });
+    }
+
+    pub fn duplicate_tab(self, tab_id: &str) -> Option<String> {
+        let source_index = self
+            .tabs
+            .get_untracked()
+            .iter()
+            .position(|tab| tab.id == tab_id)?;
+        let source = self.tabs.get_untracked()[source_index].clone();
+        let new_tab_id = self.next_id();
+        let new_widgets: Vec<DashboardWidget> = source
+            .widgets
+            .iter()
+            .map(|widget| {
+                let new_widget_id = self.next_id();
+                let mut clone = widget.clone();
+                clone.id = new_widget_id;
+                clone.title = copy_suffix(&widget.title);
+                clone
+            })
+            .collect();
+        let new_tab = DashboardTab {
+            id: new_tab_id.clone(),
+            title: copy_suffix(&source.title),
+            layout_mode: source.layout_mode.clone(),
+            widgets: new_widgets,
+        };
+        self.tabs.update(|tabs| {
+            let insert_at = tabs
+                .iter()
+                .position(|tab| tab.id == tab_id)
+                .unwrap_or(tabs.len())
+                + 1;
+            tabs.insert(insert_at, new_tab);
+        });
+        self.active_tab_id.set(new_tab_id.clone());
+        self.route_tab.set(new_tab_id.clone());
+        if let Some(sink) = self.route_sink.get_untracked() {
+            sink.run((new_tab_id.clone(), false));
+        }
+        self.open_tab_settings(&new_tab_id, true);
+        Some(new_tab_id)
+    }
+
+    pub fn delete_tab(self, tab_id: &str) {
+        let tabs = self.tabs.get_untracked();
+        let active_count = tabs.len();
+        if active_count <= 1 {
+            return;
+        }
+        let index = match tabs.iter().position(|tab| tab.id == tab_id) {
+            Some(index) => index,
+            None => return,
+        };
+        let was_active = self.active_tab_id.get_untracked() == tab_id;
+        let fallback = if index > 0 {
+            tabs.get(index - 1)
+        } else {
+            tabs.get(index + 1)
+        }
+        .map(|tab| tab.id.clone())
+        .unwrap_or_default();
+        self.tabs.update(|tabs| tabs.retain(|tab| tab.id != tab_id));
+        self.close_settings();
+        if was_active {
+            self.select_tab(&fallback);
+        }
+    }
+
+    pub fn move_tab(self, tab_id: &str, offset: i64) {
+        self.tabs.update(|tabs| {
+            let index = match tabs.iter().position(|tab| tab.id == tab_id) {
+                Some(index) => index as i64,
+                None => return,
+            };
+            let target = index + offset;
+            if target < 0 || target as usize >= tabs.len() {
+                return;
+            }
+            tabs.swap(index as usize, target as usize);
+        });
+    }
+
+    pub fn pin_tab(self, tab_id: &str) {
+        self.tabs.update(|tabs| {
+            let index = match tabs.iter().position(|tab| tab.id == tab_id) {
+                Some(index) => index,
+                None => return,
+            };
+            if index == 0 {
+                return;
+            }
+            let tab = tabs.remove(index);
+            tabs.insert(0, tab);
+        });
+    }
+
+    pub fn unpin_tab(self, tab_id: &str) {
+        self.tabs.update(|tabs| {
+            let index = match tabs.iter().position(|tab| tab.id == tab_id) {
+                Some(index) => index,
+                None => return,
+            };
+            if index != 0 || tabs.len() < 2 {
+                return;
+            }
+            let tab = tabs.remove(0);
+            tabs.insert(1, tab);
+        });
+    }
+
+    pub fn begin_replace_widget(self, widget_id: &str) {
+        self.replace_target.set(Some(widget_id.to_string()));
+        self.picker_open.set(true);
+    }
+
+    pub fn delete_open_widget(self) {
+        if let Some(SettingsPage::Widget { widget_id }) = self.settings_page.get_untracked() {
+            self.remove_widget(&widget_id);
+            self.close_settings();
+        }
+    }
+
+    fn add_or_replace_widget(self, widget: DashboardWidget) {
+        let target_id = self.replace_target.get_untracked();
+        let existing = target_id
+            .as_deref()
+            .and_then(|id| self.widget_by_id_in_any_tab(id));
+        let Some(existing) = existing else {
+            self.replace_target.set(None);
+            self.add_widget(widget);
+            return;
+        };
+        let mut replacement = widget;
+        let keep_id = existing.id.clone();
+        let keep_geometry = existing.geometry;
+        replacement.id = keep_id.clone();
+        replacement.geometry = keep_geometry;
+        self.update_active_tab(|tab| {
+            if let Some(slot) = tab.widgets.iter_mut().find(|w| w.id == keep_id) {
+                *slot = replacement;
+            }
+        });
+        self.geometries.update(|map| {
+            map.insert(keep_id.clone(), keep_geometry);
+        });
+        self.replace_target.set(None);
+        self.picker_open.set(false);
+        self.dragged_area.set(None);
+        self.selected_cell.set(None);
+        self.open_widget_settings(&keep_id);
     }
 
     pub fn pick(self, item: &'static WidgetPickerItem) {
@@ -1732,7 +2006,7 @@ impl DashboardEditState {
         let dragged = self.dragged_area.get_untracked();
         let defaults = self.chart_defaults.get_untracked();
         let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id, &defaults);
-        self.add_widget(widget);
+        self.add_or_replace_widget(widget);
     }
 
     pub fn pick_view(self, item: &'static WidgetPickerItem, object: &ObjectMetadata) {
@@ -1740,14 +2014,14 @@ impl DashboardEditState {
         let view_id = self.next_id();
         let dragged = self.dragged_area.get_untracked();
         let widget = view_widget_from_picker(item, object, dragged, id, view_id);
-        self.add_widget(widget);
+        self.add_or_replace_widget(widget);
     }
 
     pub fn pick_front_component(self, component_id: &str, name: &str) {
         let id = self.next_id();
         let dragged = self.dragged_area.get_untracked();
         let widget = front_component_widget(id, component_id, name, dragged);
-        self.add_widget(widget);
+        self.add_or_replace_widget(widget);
     }
 
     fn add_widget(self, widget: DashboardWidget) {
@@ -2013,6 +2287,9 @@ impl DashboardEditState {
         self.picker_open.set(false);
         self.dragged_area.set(None);
         self.selected_cell.set(None);
+        self.settings_page.set(None);
+        self.focus_settings_title.set(false);
+        self.replace_target.set(None);
         self.saving.set(true);
         self.message.set(None);
         let state = self;
@@ -2592,6 +2869,38 @@ fn WidgetCardRemove(context: WidgetCardContext) -> impl IntoView {
                 <span class=BUTTON_CONTENT_CLASS>
                     <span class=ICON_BUTTON_ICON_CLASS aria-hidden="true">
                         <Icon name="trash" size=16 />
+                    </span>
+                    <span class=BUTTON_LABEL_CLASS>{""}</span>
+                </span>
+            </button>
+        </div>
+    }
+}
+
+#[component]
+fn WidgetCardSettings(context: WidgetCardContext) -> impl IntoView {
+    let hovered = context.state.is_hovered(&context.widget.id);
+    let resizing = context.state.is_resizing(&context.widget.id);
+    let open = context.clone();
+    view! {
+        <div
+            class="widget-card-settings"
+            data-visible=move || (hovered.get() && !resizing.get()).then_some("true")
+        >
+            <button
+                type="button"
+                class=join_classes(&[Some(BUTTON_CLASS), Some(ICON_BUTTON_CLASS)])
+                data-variant="ghost"
+                data-color="neutral"
+                data-size="sm"
+                data-icon-size="sm"
+                data-shape="square"
+                aria-label="Widget settings"
+                on:click=move |_| open.state.open_widget_settings(&open.widget.id)
+            >
+                <span class=BUTTON_CONTENT_CLASS>
+                    <span class=ICON_BUTTON_ICON_CLASS aria-hidden="true">
+                        <Icon name="dots-vertical" size=16 />
                     </span>
                     <span class=BUTTON_LABEL_CLASS>{""}</span>
                 </span>
@@ -3462,6 +3771,7 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
                 view! { <span /> }.into_any()
             }
         }}
+        <DashboardSettingsPanel state=body_state />
     }
 }
 
@@ -3807,16 +4117,21 @@ pub fn WidgetCardHeader(
         .clone()
         .filter(|_| !empty)
         .map(|card| view! { <WidgetGrip context=card /> }.into_any());
-    let remove = context
+    let remove = context.clone().filter(|_| !empty);
+    let settings = context
         .filter(|_| !empty)
-        .map(|card| view! { <WidgetCardRemove context=card /> }.into_any());
+        .map(|card| view! { <WidgetCardSettings context=card /> }.into_any());
+    let remove = remove.map(|card| view! { <WidgetCardRemove context=card /> }.into_any());
     view! {
         <div class="widget-card-header">
             {grip}
             <div class="widget-card-title">
                 <div class="widget-card-title-text">{title}</div>
             </div>
-            <div class="widget-card-header-actions">{remove}</div>
+            <div class="widget-card-header-actions">
+                {settings}
+                {remove}
+            </div>
         </div>
     }
 }

@@ -1,0 +1,34 @@
+[
+ {
+  "name": "tab-settings",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "waitFor": "document.querySelectorAll('[role=tab]').length > 0",
+  "steps": [
+   { "do": "clickSel", "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent||'').trim() === 'Edit')", "wait": 2000 },
+   { "do": "eval", "name": "01-editing", "expr": "({editing: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]')), tabs: [...document.querySelectorAll('[role=tab]')].map(t => (t.textContent||'').trim()+':'+t.getAttribute('aria-selected')), cards: document.querySelectorAll('.react-grid-item .widget').length})" },
+   { "do": "clickSel", "find": "document.querySelector('[role=tab][aria-selected=\"true\"]')", "wait": 1400 },
+   { "do": "probe", "name": "panel-single", "sel": ".dashboard-settings-shell" },
+   { "do": "eval", "name": "02-tab-single", "expr": "({open: Boolean(document.querySelector('.dashboard-settings-shell')), heading: document.querySelector('.dashboard-settings-heading')?.textContent, groups: [...document.querySelectorAll('.dashboard-settings-group-title')].map(g=>g.textContent), items: [...document.querySelectorAll('.dashboard-settings-item')].map(i=>((i.querySelector('.dashboard-settings-item-label')||{}).textContent)+':disabled='+(i.getAttribute('aria-disabled'))), pinShown: [...document.querySelectorAll('.dashboard-settings-item')].some(i=>/pin tab/i.test(i.textContent||'')), titleFocused: document.activeElement?.classList?.contains('dashboard-settings-title-input')})" },
+   { "do": "shot", "name": "tab-single" },
+   { "do": "clickSel", "find": "[...document.querySelectorAll('.dashboard-settings-item')].find(i=>/duplicate/i.test(i.textContent||''))", "wait": 1500 },
+   { "do": "eval", "name": "03-after-duplicate", "expr": "({tabs: [...document.querySelectorAll('[role=tab]')].map(t=>(t.textContent||'').trim()+':'+t.getAttribute('aria-selected')), items: [...document.querySelectorAll('.dashboard-settings-item')].map(i=>((i.querySelector('.dashboard-settings-item-label')||{}).textContent)), titleFocused: document.activeElement?.classList?.contains('dashboard-settings-title-input')})" },
+   { "do": "clickSel", "sel": ".page-layout-tab-new .page-layout-tab", "wait": 1500 },
+   { "do": "clickSel", "find": "[...document.querySelectorAll('[role=tab]')][1]", "wait": 1300 },
+   { "do": "probe", "name": "panel-middle", "sel": ".dashboard-settings-shell" },
+   { "do": "eval", "name": "04-middle-both-move", "expr": "({tabs: [...document.querySelectorAll('[role=tab]')].map(t=>(t.textContent||'').trim()+':'+t.getAttribute('aria-selected')), items: [...document.querySelectorAll('.dashboard-settings-item')].map(i=>((i.querySelector('.dashboard-settings-item-label')||{}).textContent)), pinShown: [...document.querySelectorAll('.dashboard-settings-item')].some(i=>/pin|unpin tab/i.test(i.textContent||''))})" },
+   { "do": "shot", "name": "tab-middle" },
+   { "do": "clickSel", "find": "[...document.querySelectorAll('.dashboard-settings-item')].find(i=>/move right/i.test(i.textContent||''))", "wait": 1200 },
+   { "do": "eval", "name": "05-after-move-right", "expr": "({tabs: [...document.querySelectorAll('[role=tab]')].map(t=>(t.textContent||'').trim())})" },
+   { "do": "clickSel", "find": "[...document.querySelectorAll('.dashboard-settings-item')].find(i=>/delete/i.test(i.textContent||''))", "wait": 1200 },
+   { "do": "eval", "name": "06-after-delete", "expr": "({tabs: [...document.querySelectorAll('[role=tab]')].map(t=>(t.textContent||'').trim()), panelOpen: Boolean(document.querySelector('.dashboard-settings-shell'))})" },
+   { "do": "clickSel", "find": "document.querySelector('[role=tab][aria-selected=\"true\"]')", "wait": 1200 },
+   { "do": "eval", "name": "07-reopened", "expr": "({panelOpen: Boolean(document.querySelector('.dashboard-settings-shell')), heading: document.querySelector('.dashboard-settings-heading')?.textContent})" },
+   { "do": "key", "key": "Escape", "wait": 900 },
+   { "do": "eval", "name": "08-after-escape", "expr": "({panelOpen: Boolean(document.querySelector('.dashboard-settings-shell'))})" },
+   { "do": "clickSel", "sel": "[role=tab]", "wait": 1200 },
+   { "do": "clickSel", "sel": ".widget-card-settings button", "wait": 1200 },
+   { "do": "eval", "name": "09-widget-settings", "expr": "({open: Boolean(document.querySelector('.dashboard-settings-shell')), heading: document.querySelector('.dashboard-settings-heading')?.textContent, groups: [...document.querySelectorAll('.dashboard-settings-group-title')].map(g=>g.textContent), items: [...document.querySelectorAll('.dashboard-settings-item')].map(i=>((i.querySelector('.dashboard-settings-item-label')||{}).textContent)+':disabled='+(i.getAttribute('aria-disabled')))})" },
+   { "do": "shot", "name": "widget-settings" }
+  ]
+ }
+]
