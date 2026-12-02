@@ -1,6 +1,6 @@
 # Objective completion audit — Twenty CRM 2.61.0 → Nudge (Rust)
 
-Audit date: 2026-12-02 (final revision of the 2026-12-01/02 wave). `origin/main` = `aa598e6a`, closing gate GREEN: fmt 0, clippy 0, harness 1549/0, front-app 323/0. Verdict: **PARTIAL** — the objective is not yet achieved; the open
+Audit date: 2026-12-02 (final revision of the 2026-12-01/02 wave). `origin/main` = `e09a9a5a`, closing gate GREEN: fmt 0, clippy 0, harness 1554/0, front-app 323/0. The credential probe now scores **80 / 80** on both bases and the `User` field probe **40 / 40**.
 rows are listed at the end with the lane that owns each one.
 
 Every row below names the artifact that proves (or fails to prove) the requirement. A row is
