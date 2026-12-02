@@ -2345,3 +2345,51 @@ Still open across the surface (not fixed here): the 124 `arg-order` rows (metada
 192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
 `dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, the 8 non-`/rest` route-missing
 paths needing new port routers, and the `/rest/*` wildcard rows awaiting the instrument change above.
+
+## enum-rich-types lane — `core/dto` enum rows are graphql.rs-bound (measured 2026-12-03, tracker #149)
+
+The 15 `core/dto dto-field-type` rows of family `enum-flattened-to-string` and the 6 lane-attributed
+`core/dto dto-field-missing object-field` rows (all on the runtime `Probe` custom object) cannot be
+closed from the lane-owned files (`metadata/api/collections.rs`, `metadata/api/handlers.rs`,
+`metadata/api/events.rs`, `standard_objects/definitions.rs`). The differ's `portFileLine` for these
+rows is a token-index heuristic (`api-surface-diff.py:line_for` 758-784): it reports the first quoted
+occurrence of the field name across `INDEX_FILES`, not the emission site (e.g. `MessageParticipant.role`
+→ `collections.rs:25` is the `"role"` string in `TRACKED_COLLECTIONS`; the four `status` rows collapse
+to `events.rs:509`, a unit-test literal). Grep of all four lane files for `schema_type_specs`,
+`output_type`, `declared_object_type`, `FieldMetadataType::Select`, and any of the 15 `*Enum` names is
+empty, and the earlier "core rich type shapes" cluster (`7978a1ea`, `cc784f0a`) edited `graphql.rs`,
+not these files.
+
+Root cause of the 15 enum rows: `query/entry/graphql.rs:4751-4806`, the `output_type` match inside
+`schema_type_specs`, has no `FieldMetadataType::Select` arm, so Select falls through to
+`_ => scalar_type(graphql_scalar_name(...))` and `graphql_scalar_name` (`graphql.rs:5001`) returns
+`"String"`. The enum TYPE is already emitted in the same function (`graphql.rs:4922-4935`) and the
+create/update inputs already use `record_enum_type_name` (`schema.rs:1043-1046`) — only the object
+field's output type is flattened. A single arm closes all 15 (the 13 lane-attributed + `direction`
+@selection.rs + `stage` @service.rs share this cause):
+
+    FieldMetadataType::Select => declared_object_type(
+        field,
+        &super::schema::record_enum_type_name(&object.name_singular, &field.name),
+    ),
+
+`record_enum_type_name` reproduces all 15 reference names, and `declared_object_type` follows
+`field.is_nullable` (`Task.status` is nullable → `TaskStatusEnum`; the rest non-null → `…Enum!`). The
+owner must also prove the enum read + filter round-trip against the runner (this port has broken
+enum-vs-text select writes before).
+
+Two-sided core `/graphql` introspection captured live (reference `ws-17jjf9u2…:3001`, port `:3000`,
+whose `graphql.rs` is byte-identical to this base): all 13 fields report `String` on the port against
+the reference's named enum. Artifacts:
+`rust/parity/backend/enum-rich-types-2026-12-03/` (`findings.md`, `two-sided-verdict.md`,
+`enumrich-{ref,port}-types*.json`, `enumrich-{ref,port}-probe.json`).
+
+The 6 `Probe` `dto-field-missing object-field` rows are a separate cause and outside the lane files:
+`Probe` is a runtime custom object (not a `StandardFieldDefinition`), and per the integrator's
+`project-ledger-2026-12-03` notes they root to `metadata/api/service.rs:522` (`transpile_create_object`
+seeds only `name`), `service.rs:820` (inverse relation named from label vs object-plural) and
+`query/entry/schema.rs:1231/1713` (relation aggregates skipped) — and are "NOT provable on the live
+reference" (its `flatObjects` returns only `isSystem` objects), so they need a non-reference instance.
+
+No `.rs` was changed (graphql.rs is off-limits to this lane and is concurrently owned by
+`feature/arg-order`, which edits the same `schema_type_specs` for argument order).
