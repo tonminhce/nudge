@@ -27,6 +27,7 @@ use crate::queue::store;
 
 pub const DEFAULT_POLL_INTERVAL: Duration = Duration::from_millis(250);
 pub const DEFAULT_SWEEP_INTERVAL: Duration = Duration::from_millis(5_000);
+pub const QUEUE_SHUTDOWN_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub type JobFuture = Pin<Box<dyn Future<Output = JobResult> + Send>>;
 pub type JobResult = Result<JobOutcome, String>;
