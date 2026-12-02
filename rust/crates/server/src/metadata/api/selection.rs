@@ -5168,8 +5168,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "objects",
         &[
-            ("paging", "CursorPaging!", false, "I:CursorPaging"),
-            ("filter", "ObjectFilter!", false, "I:ObjectFilter"),
+            ("paging", "CursorPaging!", true, "I:CursorPaging"),
+            ("filter", "ObjectFilter!", true, "I:ObjectFilter"),
         ],
     ),
     (
@@ -7427,6 +7427,417 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "onEventSubscription",
         &[("eventStreamId", "String!", true, "")],
+    ),
+    (
+        "commandMenuItem",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "navigationMenuItem",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "getRole",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "webhook",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "fields",
+        &[
+            ("paging", "CursorPaging!", true, "I:CursorPaging"),
+            ("filter", "FieldFilter!", true, "I:FieldFilter"),
+        ],
+    ),
+    (
+        "validationRules",
+        &[("objectMetadataId", "UUID!", true, "")],
+    ),
+    (
+        "validationRulesReadingField",
+        &[("fieldMetadataId", "UUID!", true, "")],
+    ),
+    (
+        "createCommandMenuItem",
+        &[(
+            "input",
+            "CreateCommandMenuItemInput!",
+            true,
+            "I:CreateCommandMenuItemInput",
+        )],
+    ),
+    (
+        "updateCommandMenuItem",
+        &[(
+            "input",
+            "UpdateCommandMenuItemInput!",
+            true,
+            "I:UpdateCommandMenuItemInput",
+        )],
+    ),
+    (
+        "deleteCommandMenuItem",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "resetCommandMenuItem",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "createNavigationMenuItem",
+        &[(
+            "input",
+            "CreateNavigationMenuItemInput!",
+            true,
+            "I:CreateNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "createManyNavigationMenuItems",
+        &[(
+            "inputs",
+            "[CreateNavigationMenuItemInput!]!",
+            true,
+            "I:CreateNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "updateNavigationMenuItem",
+        &[(
+            "input",
+            "UpdateOneNavigationMenuItemInput!",
+            true,
+            "I:UpdateOneNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "updateManyNavigationMenuItems",
+        &[(
+            "inputs",
+            "[UpdateOneNavigationMenuItemInput!]!",
+            true,
+            "I:UpdateOneNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "deleteNavigationMenuItem",
+        &[("id", "UUID!", true, "")],
+    ),
+    (
+        "deleteManyNavigationMenuItems",
+        &[("ids", "[UUID!]!", true, "")],
+    ),
+    (
+        "createOneRole",
+        &[(
+            "createRoleInput",
+            "CreateRoleInput!",
+            true,
+            "I:CreateRoleInput",
+        )],
+    ),
+    (
+        "updateOneRole",
+        &[(
+            "updateRoleInput",
+            "UpdateRoleInput!",
+            true,
+            "I:UpdateRoleInput",
+        )],
+    ),
+    (
+        "deleteOneRole",
+        &[("roleId", "UUID!", true, "")],
+    ),
+    (
+        "updateWorkspaceMemberRole",
+        &[
+            ("workspaceMemberId", "UUID!", true, ""),
+            ("roleId", "UUID!", true, ""),
+        ],
+    ),
+    (
+        "updateWorkspaceMemberSettings",
+        &[(
+            "input",
+            "UpdateWorkspaceMemberSettingsInput!",
+            true,
+            "I:UpdateWorkspaceMemberSettingsInput",
+        )],
+    ),
+    (
+        "upsertObjectPermissions",
+        &[(
+            "upsertObjectPermissionsInput",
+            "UpsertObjectPermissionsInput!",
+            true,
+            "I:UpsertObjectPermissionsInput",
+        )],
+    ),
+    (
+        "upsertFieldPermissions",
+        &[(
+            "upsertFieldPermissionsInput",
+            "UpsertFieldPermissionsInput!",
+            true,
+            "I:UpsertFieldPermissionsInput",
+        )],
+    ),
+    (
+        "upsertPermissionFlags",
+        &[(
+            "upsertPermissionFlagsInput",
+            "UpsertPermissionFlagsInput!",
+            true,
+            "I:UpsertPermissionFlagsInput",
+        )],
+    ),
+    (
+        "upsertRowLevelPermissionRules",
+        &[(
+            "input",
+            "UpsertRowLevelPermissionRulesInput!",
+            true,
+            "I:UpsertRowLevelPermissionRulesInput",
+        )],
+    ),
+    (
+        "updateManyObjects",
+        &[(
+            "inputs",
+            "[UpdateOneObjectInput!]!",
+            true,
+            "I:UpdateOneObjectInput",
+        )],
+    ),
+    (
+        "deleteView",
+        &[("id", "String!", true, "")],
+    ),
+    (
+        "destroyView",
+        &[("id", "String!", true, "")],
+    ),
+    (
+        "createViewFilterGroup",
+        &[(
+            "input",
+            "CreateViewFilterGroupInput!",
+            true,
+            "I:CreateViewFilterGroupInput",
+        )],
+    ),
+    (
+        "updateViewFilterGroup",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdateViewFilterGroupInput!",
+                true,
+                "I:UpdateViewFilterGroupInput",
+            ),
+        ],
+    ),
+    (
+        "deleteViewFilterGroup",
+        &[("id", "String!", true, "")],
+    ),
+    (
+        "destroyViewFilterGroup",
+        &[("id", "String!", true, "")],
+    ),
+    (
+        "deleteViewFilter",
+        &[(
+            "input",
+            "DeleteViewFilterInput!",
+            true,
+            "I:DeleteViewFilterInput",
+        )],
+    ),
+    (
+        "destroyViewFilter",
+        &[(
+            "input",
+            "DestroyViewFilterInput!",
+            true,
+            "I:DestroyViewFilterInput",
+        )],
+    ),
+    (
+        "destroyViewField",
+        &[(
+            "input",
+            "DestroyViewFieldInput!",
+            true,
+            "I:DestroyViewFieldInput",
+        )],
+    ),
+    (
+        "createViewGroup",
+        &[(
+            "input",
+            "CreateViewGroupInput!",
+            true,
+            "I:CreateViewGroupInput",
+        )],
+    ),
+    (
+        "createManyViewGroups",
+        &[(
+            "inputs",
+            "[CreateViewGroupInput!]!",
+            true,
+            "I:CreateViewGroupInput",
+        )],
+    ),
+    (
+        "updateViewGroup",
+        &[(
+            "input",
+            "UpdateViewGroupInput!",
+            true,
+            "I:UpdateViewGroupInput",
+        )],
+    ),
+    (
+        "updateManyViewGroups",
+        &[(
+            "inputs",
+            "[UpdateViewGroupInput!]!",
+            true,
+            "I:UpdateViewGroupInput",
+        )],
+    ),
+    (
+        "deleteViewGroup",
+        &[(
+            "input",
+            "DeleteViewGroupInput!",
+            true,
+            "I:DeleteViewGroupInput",
+        )],
+    ),
+    (
+        "destroyViewGroup",
+        &[(
+            "input",
+            "DestroyViewGroupInput!",
+            true,
+            "I:DestroyViewGroupInput",
+        )],
+    ),
+    (
+        "createViewFieldGroup",
+        &[(
+            "input",
+            "CreateViewFieldGroupInput!",
+            true,
+            "I:CreateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "createManyViewFieldGroups",
+        &[(
+            "inputs",
+            "[CreateViewFieldGroupInput!]!",
+            true,
+            "I:CreateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "updateViewFieldGroup",
+        &[(
+            "input",
+            "UpdateViewFieldGroupInput!",
+            true,
+            "I:UpdateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "deleteViewFieldGroup",
+        &[(
+            "input",
+            "DeleteViewFieldGroupInput!",
+            true,
+            "I:DeleteViewFieldGroupInput",
+        )],
+    ),
+    (
+        "destroyViewFieldGroup",
+        &[(
+            "input",
+            "DestroyViewFieldGroupInput!",
+            true,
+            "I:DestroyViewFieldGroupInput",
+        )],
+    ),
+    (
+        "deleteViewSort",
+        &[(
+            "input",
+            "DeleteViewSortInput!",
+            true,
+            "I:DeleteViewSortInput",
+        )],
+    ),
+    (
+        "destroyViewSort",
+        &[(
+            "input",
+            "DestroyViewSortInput!",
+            true,
+            "I:DestroyViewSortInput",
+        )],
+    ),
+];
+
+const ARG_DEFAULTS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "objects",
+        &[("filter", "{}"), ("paging", r#"{"first": 10}"#)],
+    ),
+    (
+        "fields",
+        &[("filter", "{}"), ("paging", r#"{"first": 10}"#)],
+    ),
+    ("agentRuns", &[("limit", "100")]),
+    (
+        "appKeyValue",
+        &[("scope", r#""WORKSPACE""#)],
+    ),
+    (
+        "deleteAppKeyValue",
+        &[("scope", r#""WORKSPACE""#)],
+    ),
+    (
+        "exportApplication",
+        &[
+            ("shouldIncludeDependencies", "false"),
+            ("shouldIncludeLogicFunctionSources", "false"),
+            ("shouldIncludePublicAssets", "false"),
+            ("shouldIncludeSourceDependencies", "false"),
+            ("shouldIncludeSourceFiles", "false"),
+        ],
+    ),
+    (
+        "checkoutSession",
+        &[("requirePaymentMethod", "true")],
+    ),
+    (
+        "createSubscriptionPaymentIntent",
+        &[("requirePaymentMethod", "true")],
+    ),
+    (
+        "completeBookCallOnboardingStep",
+        &[("hasBookedCall", "false"), ("isAutoSkipped", "false")],
+    ),
+    (
+        "skipSyncEmailOnboardingStep",
+        &[("isAutoSkipped", "false")],
     ),
 ];
 
@@ -11188,6 +11599,21 @@ fn is_required(type_ref: &str) -> bool {
     type_ref.ends_with('!')
 }
 
+fn arg_default_text(root: &str, arg: &str) -> Option<&'static str> {
+    ARG_DEFAULTS
+        .iter()
+        .find(|(name, _)| *name == root)
+        .and_then(|(_, args)| {
+            args.iter()
+                .find(|(name, _)| *name == arg)
+                .map(|(_, text)| *text)
+        })
+}
+
+pub fn argument_default(root: &str, arg: &str) -> Option<Value> {
+    arg_default_text(root, arg).and_then(|text| serde_json::from_str(text).ok())
+}
+
 fn variable_argument(raw: &str, argument: &str) -> Option<String> {
     let bytes = raw.as_bytes();
     let mut search = 0;
@@ -11804,7 +12230,7 @@ fn validate_arguments(
         let from_var = variable.is_some();
 
         let Some(value) = field.argument(arg) else {
-            if *required {
+            if *required && arg_default_text(field.name, arg).is_none() {
                 outcome.errors.push(GraphQlError::validation(format!(
                     "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
                     field.name
@@ -11825,7 +12251,9 @@ fn validate_arguments(
 
         if let Some(name) = &variable {
             if let Some(declared) = declared_type(raw, name) {
-                if !position_compatible(&declared, type_ref, is_required(type_ref) && !*required) {
+                let position_has_default = arg_default_text(field.name, arg).is_some();
+
+                if !position_compatible(&declared, type_ref, position_has_default) {
                     outcome.errors.push(GraphQlError::validation(format!(
                         "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
                     )));

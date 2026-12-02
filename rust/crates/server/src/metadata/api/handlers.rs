@@ -3752,6 +3752,7 @@ fn argument_value(ctx: &OperationContext<'_>, name: &str) -> Value {
         .argument(name)
         .cloned()
         .or_else(|| ctx.variables.get(name).cloned())
+        .or_else(|| super::selection::argument_default(&ctx.selection.name, name))
         .unwrap_or_else(|| json!({}))
 }
 
