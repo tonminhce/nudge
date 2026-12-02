@@ -1531,11 +1531,32 @@ it a row rather than a guess.
    `/getting-started`, `/home`, `/page/:id`, `/inbox/*rest`, `/dpa`). Handed to a dedicated lane with
    exclusive `app.rs` ownership, because three lanes previously needed that one mount table and
    produced zero commits.
-3. **REST surface: 38 `restAliases` routes with no `/rest/metadata` CRUD plane** (in flight), plus the
-   `routes/discovery/` module that exists only as uncommitted files in
-   `.worktrees/discovery-routes` (its captures merged at `304acf66`, its handler did not) and the
-   `/app/billing` cluster. `routes/mod.rs` is the union point for both, so they must land in order,
-   not in parallel.
+3. **REST surface: the 80 `route-missing` rows decompose into 13 clusters** (grouped out of
+   `rust/parity/backend/api-surface-diff-2026-12-03-merged.json`, `kind=route-missing`; the reference
+   status column is what the differ probed on `:3001`, so a 403/404 there means the controller exists
+   and only its guard is answering):
+
+   | cluster | rows | reference statuses | upstream controller | owner |
+   | --- | --- | --- | --- | --- |
+   | `/rest` | 38 | 403 ×17 | `api-key.controller.ts`, `sdk-client.controller.ts`, `front-component-shared-dependencies.controller.ts` | in flight (`/rest` metadata CRUD plane) |
+   | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | `feature/provider-routes` |
+   | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | `feature/provider-routes` |
+   | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | `.worktrees/discovery-routes` (uncommitted handler) |
+   | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
+   | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | `feature/provider-routes` |
+   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | open |
+   | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
+   | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | `.worktrees/discovery-routes` (captures at `304acf66`) |
+   | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | `.worktrees/discovery-routes` |
+   | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | `.worktrees/discovery-routes` |
+   | `/cloudflare` | 1 | 404 | `cloudflare/controllers/dns-cloudflare.controller.ts` | open |
+   | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | open, belongs with the AI/MCP surface (item 4) |
+
+   `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
+   land in order rather than in parallel: the discovery module first (its files already exist), then
+   `feature/provider-routes`, then the `/rest` plane. The `/emailing` and `/mcp` rows are the two the
+   instrument could not attribute to a controller — they need a manual read of upstream before they
+   can be scoped.
 4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
    (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
    skills surfaces have no measured parity capture.
