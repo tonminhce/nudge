@@ -139,6 +139,12 @@ a deliberate architectural deviation, not as parity.
     enum-flattened-to-string columns).
   - 40 `route-extra` on REST (the normalized census of 2026-12-02; 6 of the 46 were `:param`/`{param}` spelling artifacts), 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
     rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+  - 28 reference-only REST routes proven live by GET on the reference (2026-12-03 leg of
+    `rust/tools/rest-route-census.py`): 10 with no port route at all — `/client-config`,
+    `/open-api/{core,metadata}`, the 5 `/.well-known/*` discovery documents,
+    `/auth/apps/client-metadata.json`, `GET /mcp`, `/app/billing/credits` — and 18 `/rest/*` metadata
+    aliases that match only at the auth guard. Details and upstream file:line in the census bullets
+    below; the 21 `Cannot GET` answers are POST-only handlers and close as method artifacts.
   - New row, measured 2026-12-02 on `/metadata`: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
     answers `Operation "query" has more than one root field.` on the port
     (`crates/server/src/metadata/api/graphql.rs:196` counts `__typename` as a root field) while the
@@ -214,6 +220,51 @@ a deliberate architectural deviation, not as parity.
   also probes the live reference. The per-route verdict in *REST route superset (2026-12-02, live re-probe)*
   — 9 parity, 37 retained port-only, 3 deleted, 14 misfiled POST-only upstream controllers — remains the
   row to work from, with `parity/backend/rest-routes-2026-12-02.json` as its evidence.
+- Reference-only routes now have a live leg (2026-12-03, same artifact
+  `parity/backend/rest-route-surface-2026-12-02.json`, written 2026-12-02T17:42Z):
+  `rust/tools/rest-route-census.py` GET-probes the reference-only direction on the read-only reference
+  instead of leaving it declaration-only. Of the 81 reference-only paths, 25 are templated and stay
+  declaration-only, 7 are token/authorization-code exchanges and are deliberately **not** sent (`/emailing/unsubscribe`,
+  `/application-registration-claim/github/callback`, `/auth/apps/callback`, `/auth/apps/custom/callback`,
+  `/auth/oauth-propagator/callback`, `/auth/{google,microsoft}-apis/get-access-token` — listed in
+  `TOKEN_EXCHANGE_GETS`; a request there is a state transition even when a malformed one would be
+  rejected), leaving 49 probed: **28 are live routes**, 21 answer Nest `Cannot GET`/404 because the
+  handler is POST-only (`/oauth/*`, `/webhooks/*`, `/apps/connections/*`, `/cloudflare/*`,
+  `/emailing/unsubscribe/{all,preferences}`, `/app/billing/charge`) or is a browser redirect that a
+  bare GET does not reach (`/auth/apps/authorize`, `/auth/{google,microsoft}-apis`) — those rows are
+  method/alias artifacts, not missing endpoints.
+- The 28 live rows split into two very different defects, measured on both sides:
+  - **18 `/rest/*` aliases already agree on the unauthenticated body.** `GET /rest/metadata/objects`,
+    `/rest/apiKeys`, `/rest/webhooks` give `{"statusCode":403,"messages":["Missing authentication
+    token"],"error":"FORBIDDEN_EXCEPTION"}` on the reference and the same three fields in a different
+    key order on the port. That agreement is the auth guard firing first on both sides, not contract
+    equality: the port mounts `/rest` as one catch-all (`crates/server/src/query/entry/rest.rs:78`,
+    `/{*path}` behind `routes/mod.rs:38-44`), so an authenticated `/rest/metadata/objects` is resolved
+    as *record* `objects` of an object literally named `metadata`, while the reference routes it to the
+    metadata controllers (`engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts`,
+    `.../field-metadata/...`, the 5 `view*` controllers, `.../page-layout{,-tab,-widget}/...`,
+    `.../webhook/...`, `engine/core-modules/api-key/controllers/api-key.controller.ts`,
+    `engine/core-modules/sdk-client/controllers/sdk-client.controller.ts`,
+    `engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts`). The row
+    closes with a metadata-CRUD REST layer (or a reserved-segment rule that refuses an object named
+    `metadata`), not with the 403.
+  - **10 routes the port does not mount at all** — port 404 vs reference 200/403/405, measured on
+    :3000 and :3001 in the same pass: `/client-config` (ref 200 with the full client-config document,
+    `engine/core-modules/client-config/client-config.controller.ts:14`), `/open-api/core` and
+    `/open-api/metadata` (ref 200 OpenAPI 3.1.1 documents, also aliased as `/rest/open-api/*`,
+    `engine/core-modules/open-api/open-api.controller.ts:23,34`), the five discovery documents
+    `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`,
+    `/.well-known/oauth-protected-resource/mcp`
+    (`engine/core-modules/application/application-oauth/controllers/oauth-discovery.controller.ts:24,68,79`)
+    and `/.well-known/api-catalog`, `/.well-known/mcp/server-card.json`
+    (`engine/core-modules/well-known/controllers/well-known.controller.ts:21,37`),
+    `/auth/apps/client-metadata.json` (`.../connection-provider/connection-provider-oauth.controller.ts:62`),
+    `GET /mcp` (ref 405 with a JSON-RPC body: `HTTP method GET is not allowed. This MCP endpoint only
+    accepts POST requests.`, `engine/api/mcp/controllers/mcp-core.controller.ts`) and
+    `/app/billing/credits` (ref 403, `engine/core-modules/billing/app-billing/app-billing.controller.ts:71`).
+    The port's 404 bodies are the Nest-shaped fallback in `crates/server/src/routes/mod.rs:55-70`
+    because this instance runs without `NUDGE_FRONTEND_DIST`; with a dist the same paths answer the SPA
+    shell, which is why the census classifies by body shape rather than status alone.
 - Gate leg D (2026-12-02, `/tmp/gate-harness-d-raw.log`): the canonical harness on the batch-A merge
   measured 1618 passed / 13 failed. Every failure carries the same database error, not a logic
   difference: `column "actorSource" of relation "databaseEvent" does not exist`, raised from the outbox
