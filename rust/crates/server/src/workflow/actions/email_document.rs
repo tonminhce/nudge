@@ -588,10 +588,8 @@ pub fn resolve_email_document_node(
             template.insert("marks".to_string(), marks.clone());
         }
 
-        let resolved_template = transform_email_document_strings(
-            &Value::Object(template),
-            &passthrough_text(resolve),
-        );
+        let resolved_template =
+            transform_email_document_strings(&Value::Object(template), &passthrough_text(resolve));
         let marks = resolved_template.get("marks").cloned();
         let resolved_text = resolve(variable, "text");
 
@@ -785,4 +783,3 @@ pub fn resolve_email_body(body: &str, context: &Value) -> Result<Value, String> 
         _ => Ok(resolved),
     }
 }
-

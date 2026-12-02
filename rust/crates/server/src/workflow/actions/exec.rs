@@ -339,9 +339,9 @@ fn stringify_body(body: &Value) -> Option<String> {
     match body {
         Value::Null => None,
         Value::String(text) => Some(text.clone()),
-        Value::Object(_) | Value::Array(_) => {
-            Some(serde_json::to_string(&redact_body_tree(body)).unwrap_or_else(|_| js_to_string(body)))
-        }
+        Value::Object(_) | Value::Array(_) => Some(
+            serde_json::to_string(&redact_body_tree(body)).unwrap_or_else(|_| js_to_string(body)),
+        ),
         other => Some(js_to_string(other)),
     }
 }
@@ -439,10 +439,7 @@ pub fn build_http_request_step_log(
     let mut request = Map::new();
     request.insert(String::from("method"), json!(plan.method));
     request.insert(String::from("url"), json!(redact_url(&plan.url)));
-    request.insert(
-        String::from("headers"),
-        redact_headers(Some(&plan.headers)),
-    );
+    request.insert(String::from("headers"), redact_headers(Some(&plan.headers)));
     insert_if_some(
         &mut request,
         "body",
@@ -464,14 +461,14 @@ pub fn build_http_request_step_log(
 
     if has_response_metadata {
         let mut response = Map::new();
-        response.insert(
-            String::from("status"),
-            json!(output.status.unwrap_or(0)),
-        );
+        response.insert(String::from("status"), json!(output.status.unwrap_or(0)));
         insert_if_some(
             &mut response,
             "statusText",
-            output.status_text.as_ref().map(|text| Value::String(text.clone())),
+            output
+                .status_text
+                .as_ref()
+                .map(|text| Value::String(text.clone())),
         );
         response.insert(
             String::from("headers"),
@@ -515,9 +512,9 @@ pub fn redact_error_value(error: &Value) -> Value {
     match error {
         Value::String(text) => Value::String(redact_json_body_string(text)),
         Value::Null => Value::Null,
-        other => Value::String(serde_json::to_string(&redact_body_tree(other)).unwrap_or_else(
-            |_| js_to_string(other),
-        )),
+        other => Value::String(
+            serde_json::to_string(&redact_body_tree(other)).unwrap_or_else(|_| js_to_string(other)),
+        ),
     }
 }
 
@@ -561,7 +558,8 @@ pub fn http_failure_error(body: Option<&Value>) -> Value {
     }
 }
 
-pub fn error_text(error: &Value) -> Option<String> {    match error {
+pub fn error_text(error: &Value) -> Option<String> {
+    match error {
         Value::Null => None,
         Value::String(text) => Some(text.clone()),
         other => Some(other.to_string()),
@@ -608,7 +606,10 @@ pub fn parse_finite_number_input(value: Option<&Value>) -> Option<f64> {
                 return None;
             }
 
-            trimmed.parse::<f64>().ok().filter(|number| number.is_finite())
+            trimmed
+                .parse::<f64>()
+                .ok()
+                .filter(|number| number.is_finite())
         }
         Some(Value::Number(number)) => number.as_f64().filter(|value| value.is_finite()),
         Some(_) => None,
@@ -618,7 +619,12 @@ pub fn parse_finite_number_input(value: Option<&Value>) -> Option<f64> {
 pub fn resolve_limit_input(value: Option<&Value>) -> Option<usize> {
     let parsed = parse_finite_number_input(value)?;
 
-    Some(parsed.max(0f64).floor().clamp(1.0, QUERY_MAX_RECORDS as f64) as usize)
+    Some(
+        parsed
+            .max(0f64)
+            .floor()
+            .clamp(1.0, QUERY_MAX_RECORDS as f64) as usize,
+    )
 }
 
 pub fn resolve_offset_input(value: Option<&Value>) -> Option<i64> {
@@ -657,17 +663,19 @@ pub fn record_filter_to_gql(
     field_names: &HashMap<String, String>,
 ) -> Result<Option<Value>, WorkflowStepExecutorError> {
     for filter in record_filters {
-        let operand = filter.get("operand").and_then(Value::as_str).unwrap_or_default();
+        let operand = filter
+            .get("operand")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
         let field_metadata_id = filter
             .get("fieldMetadataId")
             .and_then(Value::as_str)
             .unwrap_or_default();
 
         if !is_record_filter_value_valid(operand, filter.get("value")) {
-            return Err(WorkflowStepExecutorError::invalid_step_input(empty_value_message(
-                field_metadata_id,
-                operand,
-            )));
+            return Err(WorkflowStepExecutorError::invalid_step_input(
+                empty_value_message(field_metadata_id, operand),
+            ));
         }
 
         if !field_names.contains_key(field_metadata_id) {
@@ -715,7 +723,11 @@ fn filter_groups_clause(
 
     let roots = record_filter_groups
         .iter()
-        .filter(|group| group.get("parentRecordFilterGroupId").is_none_or(Value::is_null))
+        .filter(|group| {
+            group
+                .get("parentRecordFilterGroupId")
+                .is_none_or(Value::is_null)
+        })
         .cloned()
         .collect::<Vec<Value>>();
 
@@ -761,22 +773,24 @@ fn group_clause(
 
     let mut clauses = Vec::new();
 
-    for filter in record_filters
-        .iter()
-        .filter(|filter| filter.get("recordFilterGroupId").and_then(Value::as_str) == Some(group_id))
-    {
+    for filter in record_filters.iter().filter(|filter| {
+        filter.get("recordFilterGroupId").and_then(Value::as_str) == Some(group_id)
+    }) {
         if let Some(clause) = single_filter_clause(filter, field_names)? {
             clauses.push(clause);
         }
     }
 
-    for child in record_filter_groups
-        .iter()
-        .filter(|group| group.get("parentRecordFilterGroupId").and_then(Value::as_str) == Some(group_id))
-    {
+    for child in record_filter_groups.iter().filter(|group| {
+        group
+            .get("parentRecordFilterGroupId")
+            .and_then(Value::as_str)
+            == Some(group_id)
+    }) {
         let child_id = child.get("id").and_then(Value::as_str).unwrap_or_default();
 
-        if let Some(clause) = group_clause(child_id, record_filters, record_filter_groups, field_names)?
+        if let Some(clause) =
+            group_clause(child_id, record_filters, record_filter_groups, field_names)?
         {
             clauses.push(clause);
         }
@@ -907,7 +921,9 @@ pub fn record_sorts_to_order_by(
             )));
         }
 
-        let sub_field = sort.get("compositeFieldSubFieldName").and_then(Value::as_str);
+        let sub_field = sort
+            .get("compositeFieldSubFieldName")
+            .and_then(Value::as_str);
         let key = match sub_field {
             Some(sub_field) => format!("{field_name}.{sub_field}"),
             None => field_name.clone(),
@@ -987,17 +1003,18 @@ pub fn record_request(
             }
 
             let record = object_record(&input);
-            let fields_to_update = input
-                .get("fieldsToUpdate")
-                .and_then(Value::as_array)
-                .map(|fields| {
-                    fields
-                        .iter()
-                        .filter_map(Value::as_str)
-                        .filter(|field| record.contains_key(*field))
-                        .map(str::to_string)
-                        .collect::<Vec<String>>()
-                });
+            let fields_to_update =
+                input
+                    .get("fieldsToUpdate")
+                    .and_then(Value::as_array)
+                    .map(|fields| {
+                        fields
+                            .iter()
+                            .filter_map(Value::as_str)
+                            .filter(|field| record.contains_key(*field))
+                            .map(str::to_string)
+                            .collect::<Vec<String>>()
+                    });
 
             if fields_to_update.as_ref().is_some_and(Vec::is_empty) {
                 return Err(WorkflowStepExecutorError::invalid_step_input(
@@ -1058,7 +1075,8 @@ pub fn record_request(
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            let computed = record_filter_to_gql(&record_filters, &record_filter_groups, field_names)?;
+            let computed =
+                record_filter_to_gql(&record_filters, &record_filter_groups, field_names)?;
             let record_sorts = input
                 .get("orderBy")
                 .and_then(|order| order.get("recordSorts"))
@@ -1141,13 +1159,8 @@ pub fn form_action_output() -> ActionOutput {
     output
 }
 
-pub enum ActionExecution {
-    Executed(ActionOutput),
-    Unsupported(&'static str),
-}
-
-pub fn unsupported_action(kind: WorkflowActionType) -> ActionExecution {
-    ActionExecution::Unsupported(kind.as_str())
+pub fn unsupported_action(kind: WorkflowActionType) -> &'static str {
+    kind.as_str()
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -1172,7 +1185,9 @@ pub struct EmailToolOutput {
 }
 
 fn is_non_empty_string(value: Option<&Value>) -> bool {
-    value.and_then(Value::as_str).is_some_and(|text| !text.is_empty())
+    value
+        .and_then(Value::as_str)
+        .is_some_and(|text| !text.is_empty())
 }
 
 pub fn parse_comma_separated_emails(value: Option<&str>) -> Vec<String> {
@@ -1207,7 +1222,11 @@ pub fn is_valid_email_address(value: &str) -> bool {
 }
 
 pub fn recipients_error(to: &[String], cc: &[String], bcc: &[String]) -> Option<String> {
-    let all = to.iter().chain(cc.iter()).chain(bcc.iter()).collect::<Vec<_>>();
+    let all = to
+        .iter()
+        .chain(cc.iter())
+        .chain(bcc.iter())
+        .collect::<Vec<_>>();
 
     if all.len() > MAX_EMAIL_RECIPIENTS {
         return Some(format!(
@@ -1430,11 +1449,7 @@ fn pick_recipients(output: &EmailToolOutput, key: &str, input: Option<&String>) 
     }
 }
 
-pub fn build_email_step_log(
-    plan: &EmailPlan,
-    output: &EmailToolOutput,
-    duration_ms: i64,
-) -> Value {
+pub fn build_email_step_log(plan: &EmailPlan, output: &EmailToolOutput, duration_ms: i64) -> Value {
     let to = pick_recipients(output, "recipients", plan.to.as_ref());
     let cc = pick_recipients(output, "ccRecipients", plan.cc.as_ref());
     let bcc = pick_recipients(output, "bccRecipients", plan.bcc.as_ref());
@@ -1442,9 +1457,10 @@ pub fn build_email_step_log(
         .or_else(|| output_string(output, "plainTextBody"))
         .or_else(|| Some(plan.body.clone()));
     let preview = match body_for_log {
-        Some(body) if !body.is_empty() => {
-            Some(truncate_string_to_utf8_byte_budget(&body, EMAIL_STEP_LOG_MAX_BODY_PREVIEW_BYTES))
-        }
+        Some(body) if !body.is_empty() => Some(truncate_string_to_utf8_byte_budget(
+            &body,
+            EMAIL_STEP_LOG_MAX_BODY_PREVIEW_BYTES,
+        )),
         _ => None,
     };
 

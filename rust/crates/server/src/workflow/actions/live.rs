@@ -11,7 +11,7 @@ use crate::email::templates::RenderedEmail;
 use crate::query::entry::workspace_cache::{cached_workspace, CachedWorkspace};
 use crate::query::runner::{
     create_one_with_snapshot, find_many, run_mutation_one, FilteredMutationKind, FindManyArgs,
-    NestedRelationSelection, RunnerSchema,
+    RunnerSchema,
 };
 use crate::secure_http::client::SecureHttpClient;
 use crate::secure_http::error::{OutboundRequestContext, OutboundRequestSource};
@@ -27,10 +27,10 @@ use super::email_document::get_full_html_email_if_whole_body;
 use super::exec::{
     build_email_step_log, build_http_request_step_log, delay_action_output, email_action_output,
     email_plan, empty_action_output, find_records_output, form_action_output, http_action_output,
-    http_request_plan, http_failure_error, if_else_action_output, iterator_action_output,
-    parse_comma_separated_emails, record_mutation_output, record_request, recipients_error,
-    run_context, unsupported_action, ActionExecution, EmailPlan, EmailToolOutput, HttpToolOutput,
-    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, RecordRequest,
+    http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
+    parse_comma_separated_emails, recipients_error, record_mutation_output, record_request,
+    run_context, unsupported_action, EmailPlan, EmailToolOutput, HttpToolOutput, RecordRequest,
+    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
 };
 
 pub const WORKFLOW_ACTION_UNAVAILABLE: &str = "action execution is not available in this build";
@@ -76,7 +76,9 @@ impl LiveStepRunner {
             .object_metadata_maps
             .by_universal_identifier
             .values()
-            .find(|object| object.name_singular == object_name || object.name_plural == object_name)
+            .find(|object| {
+                object.name_singular == object_name || object.name_plural == object_name
+            })
         else {
             return HashMap::new();
         };
@@ -89,7 +91,12 @@ impl LiveStepRunner {
             .collect()
     }
 
-    async fn run_record(&self, kind: WorkflowActionType, step: &Value, context: &Value) -> ActionOutput {
+    async fn run_record(
+        &self,
+        kind: WorkflowActionType,
+        step: &Value,
+        context: &Value,
+    ) -> ActionOutput {
         let Ok(cached) = self.cached().await else {
             return ActionOutput::system_failure("Workspace metadata could not be loaded");
         };
@@ -135,17 +142,23 @@ impl LiveStepRunner {
                 };
 
                 match find_many(pool, &schema, &object_name, &args, true, &[]).await {
-                    Ok(page) => {
-                        find_records_output(page.records, page.total_count.unwrap_or(0))
-                    }
+                    Ok(page) => find_records_output(page.records, page.total_count.unwrap_or(0)),
                     Err(error) => ActionOutput::system_failure(error.message().to_string()),
                 }
             }
             RecordRequest::Create {
                 object_name,
                 record,
-            } => match create_one_with_snapshot(pool, &schema, &object_name, record, false, false, None)
-                .await
+            } => match create_one_with_snapshot(
+                pool,
+                &schema,
+                &object_name,
+                record,
+                false,
+                false,
+                None,
+            )
+            .await
             {
                 Ok(created) => record_mutation_output(created),
                 Err(error) => ActionOutput::system_failure(error.message().to_string()),
@@ -153,8 +166,16 @@ impl LiveStepRunner {
             RecordRequest::Upsert {
                 object_name,
                 record,
-            } => match create_one_with_snapshot(pool, &schema, &object_name, record, true, false, None)
-                .await
+            } => match create_one_with_snapshot(
+                pool,
+                &schema,
+                &object_name,
+                record,
+                true,
+                false,
+                None,
+            )
+            .await
             {
                 Ok(upserted) => record_mutation_output(upserted),
                 Err(error) => ActionOutput::system_failure(error.message().to_string()),
@@ -332,52 +353,51 @@ impl LiveStepRunner {
         let to = parse_comma_separated_emails(plan.to.as_deref());
         let cc = parse_comma_separated_emails(plan.cc.as_deref());
         let bcc = parse_comma_separated_emails(plan.bcc.as_deref());
-        let output = match email_recipients_error(&plan, &to)
-            .or_else(|| recipients_error(&to, &cc, &bcc))
-        {
-            Some(error) => EmailToolOutput {
-                success: false,
-                result: None,
-                error: Some(error),
-            },
-            None => {
-                let document = serde_json::from_str::<Value>(&plan.body).unwrap_or(Value::Null);
-                let plain_text = email_document_to_plain_text(&document);
-                let rendered = RenderedEmail {
-                    html: get_full_html_email_if_whole_body(&document)
-                        .unwrap_or_else(|| plain_text.clone()),
-                    text: plain_text,
-                };
+        let output =
+            match email_recipients_error(&plan, &to).or_else(|| recipients_error(&to, &cc, &bcc)) {
+                Some(error) => EmailToolOutput {
+                    success: false,
+                    result: None,
+                    error: Some(error),
+                },
+                None => {
+                    let document = serde_json::from_str::<Value>(&plan.body).unwrap_or(Value::Null);
+                    let plain_text = email_document_to_plain_text(&document);
+                    let rendered = RenderedEmail {
+                        html: get_full_html_email_if_whole_body(&document)
+                            .unwrap_or_else(|| plain_text.clone()),
+                        text: plain_text,
+                    };
 
-                match send_transactional_email_with_from(
-                    plan.from_handle.as_deref(),
-                    to.join(", ").as_str(),
-                    &plan.subject,
-                    &rendered,
-                )
-                .await
-                {
-                    Ok(()) => EmailToolOutput {
-                        success: true,
-                        result: Some(json!({
-                            "recipients": to,
-                            "ccRecipients": cc,
-                            "bccRecipients": bcc,
-                            "subject": plan.subject.clone(),
-                            "sanitizedHtmlBody": rendered.html,
-                            "plainTextBody": rendered.text,
-                            "attachmentCount": plan.files.len(),
-                        })),
-                        error: None,
-                    },
-                    Err(error) => EmailToolOutput {
-                        success: false,
-                        result: None,
-                        error: Some(error.to_string()),
-                    },
+                    match send_transactional_email_with_from(
+                        plan.from_handle.as_deref(),
+                        to.join(", ").as_str(),
+                        &plan.subject,
+                        &rendered,
+                    )
+                    .await
+                    {
+                        Ok(()) => EmailToolOutput {
+                            success: true,
+                            result: Some(json!({
+                                "recipients": to,
+                                "ccRecipients": cc,
+                                "bccRecipients": bcc,
+                                "subject": plan.subject.clone(),
+                                "sanitizedHtmlBody": rendered.html,
+                                "plainTextBody": rendered.text,
+                                "attachmentCount": plan.files.len(),
+                            })),
+                            error: None,
+                        },
+                        Err(error) => EmailToolOutput {
+                            success: false,
+                            result: None,
+                            error: Some(error.to_string()),
+                        },
+                    }
                 }
-            }
-        };
+            };
         let duration_ms = started.elapsed().as_millis() as i64;
         let mut action_output = email_action_output(&output);
 
@@ -449,14 +469,19 @@ impl LiveStepRunner {
 
         if next_index >= items.len() as i64 {
             let mut output = iterator_action_output(next_index, Value::Null, true);
-            output.step_infos_patch =
-                Some(build_iterator_reset_patch(step, &machine.steps(), &infos, true));
+            output.step_infos_patch = Some(build_iterator_reset_patch(
+                step,
+                &machine.steps(),
+                &infos,
+                true,
+            ));
 
             return output;
         }
 
         let item = items[next_index as usize].clone();
-        let mut output = iterator_action_output(next_index, item, next_index + 1 >= items.len() as i64);
+        let mut output =
+            iterator_action_output(next_index, item, next_index + 1 >= items.len() as i64);
         output.step_infos_patch = Some(build_iterator_reset_patch(
             step,
             &machine.steps(),
@@ -522,10 +547,7 @@ fn read_typed<T: serde::de::DeserializeOwned>(value: Option<&Value>) -> Vec<T> {
         .unwrap_or_default()
 }
 
-fn branch_groups(
-    group_id: Option<&str>,
-    groups: &[StepFilterGroup],
-) -> Vec<StepFilterGroup> {
+fn branch_groups(group_id: Option<&str>, groups: &[StepFilterGroup]) -> Vec<StepFilterGroup> {
     let Some(group_id) = group_id else {
         return groups.to_vec();
     };
@@ -603,9 +625,7 @@ impl StepActionRunner for LiveStepRunner {
                 | WorkflowActionType::UpdateRecord
                 | WorkflowActionType::UpsertRecord
                 | WorkflowActionType::DeleteRecord
-                | WorkflowActionType::FindRecords => {
-                    self.run_record(kind, step, &context).await
-                }
+                | WorkflowActionType::FindRecords => self.run_record(kind, step, &context).await,
                 WorkflowActionType::HttpRequest => self.run_http(step, &context).await,
                 WorkflowActionType::SendEmail | WorkflowActionType::DraftEmail => {
                     self.run_email(kind, step, &context).await
@@ -616,12 +636,10 @@ impl StepActionRunner for LiveStepRunner {
                 WorkflowActionType::Delay => Self::run_delay(step, &context),
                 WorkflowActionType::Form => form_action_output(),
                 WorkflowActionType::Empty => empty_action_output(),
-                other => match unsupported_action(other) {
-                    ActionExecution::Unsupported(name) => {
-                        ActionOutput::system_failure(format!("{name} {WORKFLOW_ACTION_UNAVAILABLE}"))
-                    }
-                    ActionExecution::Executed(output) => output,
-                },
+                other => ActionOutput::system_failure(format!(
+                    "{} {WORKFLOW_ACTION_UNAVAILABLE}",
+                    unsupported_action(other)
+                )),
             }
         })
     }

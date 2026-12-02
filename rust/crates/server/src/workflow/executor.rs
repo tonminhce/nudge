@@ -123,11 +123,14 @@ impl WorkflowRunWriter for ProgressWriter {
                 finished,
             };
             let result =
-                persist_workflow_run_progress(&pool, workspace_id, workflow_run_id, &progress).await;
+                persist_workflow_run_progress(&pool, workspace_id, workflow_run_id, &progress)
+                    .await;
 
             match result {
                 Ok(()) => {
-                    *writes.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) += 1;
+                    *writes
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner()) += 1;
 
                     Ok(())
                 }
@@ -188,8 +191,11 @@ pub async fn execute_claimed_run(
         });
     }
 
-    let mut machine =
-        RunMachine::new(workflow_run_id.to_string(), record.status.clone(), record.state);
+    let mut machine = RunMachine::new(
+        workflow_run_id.to_string(),
+        record.status.clone(),
+        record.state,
+    );
 
     if record.step_logs.is_object() {
         machine.step_logs = record.step_logs;
@@ -210,12 +216,10 @@ pub async fn execute_claimed_run(
         "resume"
     };
     let first = match entry_mode {
-        "cancel" => cancel(&mut machine, &writer)
-            .await
-            .map(|status| RunReport {
-                final_status: status,
-                ..RunReport::default()
-            }),
+        "cancel" => cancel(&mut machine, &writer).await.map(|status| RunReport {
+            final_status: status,
+            ..RunReport::default()
+        }),
         "start" => run_command(&mut machine, &runner, &writer, RunCommand::Start).await,
         "retry" => {
             let step_ids = machine.awaiting_retry_step_ids();
