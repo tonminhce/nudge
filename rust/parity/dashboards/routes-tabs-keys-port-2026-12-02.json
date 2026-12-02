@@ -1,0 +1,159 @@
+[
+ {
+  "name": "tabs-keys",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "waitFor": "document.querySelectorAll('.page-layout-tab[role=tab]').length > 0",
+  "steps": [
+   {
+    "do": "eval",
+    "name": "01-open",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1800
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 1200
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 1200
+   },
+   {
+    "do": "eval",
+    "name": "02-added-tabs",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Save')",
+    "wait": 3000
+   },
+   {
+    "do": "eval",
+    "name": "03-saved",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "reload",
+    "wait": 5000
+   },
+   {
+    "do": "eval",
+    "name": "04-reloaded",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "focusSel",
+    "find": "document.querySelector('.page-layout-tab[role=tab]')",
+    "wait": 300
+   },
+   {
+    "do": "eval",
+    "name": "05-first-focused",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowRight",
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "06-arrow-right",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowRight",
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "07-arrow-right-again",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "Enter",
+    "wait": 1200
+   },
+   {
+    "do": "eval",
+    "name": "08-enter-activates",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowRight",
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "09-wraps-forward",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowLeft",
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "10-wraps-back",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "End",
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "11-end",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "Home",
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "12-home",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "Space",
+    "wait": 1200
+   },
+   {
+    "do": "eval",
+    "name": "13-space-activates",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowRight",
+    "shift": true,
+    "wait": 400
+   },
+   {
+    "do": "eval",
+    "name": "14-shift-ignored",
+    "expr": "({url: location.href, hash: location.hash, focus: (document.activeElement && document.activeElement.textContent || '').trim(), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map((t) => ({text: (t.textContent || '').trim(), tabindex: t.getAttribute('tabindex'), selected: t.getAttribute('aria-selected'), active: t === document.activeElement})), panel: ((document.querySelector('.dashboard-tab-panel') || {}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80)})"
+   },
+   {
+    "do": "shot",
+    "name": "keyboard",
+    "wait": 500
+   }
+  ]
+ }
+]

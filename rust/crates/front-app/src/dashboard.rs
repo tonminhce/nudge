@@ -670,6 +670,7 @@ pub struct DashboardEditState {
     token: RwSignal<String>,
     viewed_tab: RwSignal<String>,
     route_tab: RwSignal<String>,
+    focused_tab: RwSignal<Option<usize>>,
     route_sink: RwSignal<Option<Callback<(String, bool)>>>,
     grid_ref: NodeRef<leptos::html::Div>,
 }
@@ -704,6 +705,7 @@ impl DashboardEditState {
             token: RwSignal::new(String::new()),
             viewed_tab: RwSignal::new(String::new()),
             route_tab: RwSignal::new(String::new()),
+            focused_tab: RwSignal::new(None),
             route_sink: RwSignal::new(None),
             grid_ref: NodeRef::new(),
         }
@@ -835,8 +837,29 @@ impl DashboardEditState {
         }
     }
 
+    pub fn move_tab_focus(self, key: &str, enabled: &[bool]) -> Option<usize> {
+        let tabs = self.tabs.get_untracked();
+        let len = tabs.len();
+        if len == 0 {
+            return None;
+        }
+        let active_index = tabs
+            .iter()
+            .position(|tab| tab.id == self.active_tab_id.get_untracked())
+            .unwrap_or(0)
+            .min(len - 1);
+        let from = tab_stop_index(self.focused_tab.get_untracked(), active_index, len);
+        let next = next_tab_highlight(len, from, key, enabled, true)?;
+        self.focused_tab.set(Some(next));
+        Some(next)
+    }
+
     fn set_active_tab(self, id: &str) {
         self.active_tab_id.set(id.to_string());
+        self.focused_tab.set(tab_stop_after_selection(
+            self.focused_tab.get_untracked(),
+            focus_is_on_a_tab(),
+        ));
         if !self.editing.get_untracked() {
             self.viewed_tab.set(id.to_string());
         }
@@ -1657,34 +1680,212 @@ fn EditGridBody(state: DashboardEditState) -> impl IntoView {
     }
 }
 
+pub fn tab_stop_index(highlight: Option<usize>, active_index: usize, len: usize) -> usize {
+    if len == 0 {
+        return 0;
+    }
+    highlight
+        .filter(|index| *index < len)
+        .unwrap_or(active_index.min(len - 1))
+}
+
+pub fn tab_stop_after_selection(highlight: Option<usize>, focus_on_tab: bool) -> Option<usize> {
+    if focus_on_tab {
+        highlight
+    } else {
+        None
+    }
+}
+
+pub fn next_tab_highlight(
+    len: usize,
+    from: usize,
+    key: &str,
+    enabled: &[bool],
+    loop_focus: bool,
+) -> Option<usize> {
+    let is_enabled = |index: usize| enabled.get(index).copied().unwrap_or(true);
+    let min = (0..len).find(|index| is_enabled(*index))?;
+    let max = (0..len).rev().find(|index| is_enabled(*index))?;
+    let forward = key == "ArrowRight";
+    let backward = key == "ArrowLeft";
+    if key == "Home" || key == "End" {
+        let target = if key == "Home" { min } else { max };
+        return (target != from && target < len).then_some(target);
+    }
+    if !(forward || backward) {
+        return None;
+    }
+    if loop_focus && from == max && forward {
+        return Some(min);
+    }
+    if loop_focus && from == min && backward {
+        return Some(max);
+    }
+    let mut step = from as isize;
+    loop {
+        step += if backward { -1 } else { 1 };
+        if step < 0 || step as usize >= len {
+            break;
+        }
+        if is_enabled(step as usize) {
+            break;
+        }
+    }
+    let candidate = usize::try_from(step).ok().filter(|index| *index < len)?;
+    (candidate != from).then_some(candidate)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn tab_elements(list: &web_sys::Element) -> Vec<web_sys::Element> {
+    use wasm_bindgen::JsCast;
+
+    let Ok(nodes) = list.query_selector_all("[role=tab]") else {
+        return Vec::new();
+    };
+    (0..nodes.length())
+        .filter_map(|index| nodes.item(index))
+        .filter(|tab| {
+            tab.parent_element()
+                .is_some_and(|parent| parent.is_same_node(Some(&*list)))
+        })
+        .map(|tab| tab.unchecked_into::<web_sys::Element>())
+        .collect()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn tab_is_available(tab: &web_sys::Element) -> bool {
+    use wasm_bindgen::JsCast;
+
+    if tab.has_attribute("disabled")
+        || tab.get_attribute("aria-disabled").as_deref() == Some("true")
+        || tab.has_attribute("hidden")
+        || tab.closest("[hidden], [inert]").ok().flatten().is_some()
+    {
+        return false;
+    }
+    let box_size = tab
+        .unchecked_ref::<web_sys::HtmlElement>()
+        .get_bounding_client_rect();
+    box_size.width() > 0.0 || box_size.height() > 0.0
+}
+
+fn tab_availability(list: NodeRef<leptos::html::Div>) -> Vec<bool> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let Some(element) = list.get_untracked() else {
+            return Vec::new();
+        };
+        tab_elements(&element)
+            .iter()
+            .map(tab_is_available)
+            .collect()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = list;
+        Vec::new()
+    }
+}
+
+fn focus_tab(list: NodeRef<leptos::html::Div>, index: usize) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+
+        let Some(element) = list.get_untracked() else {
+            return;
+        };
+        if let Some(tab) = tab_elements(&element).get(index) {
+            let _ = tab.unchecked_ref::<web_sys::HtmlElement>().focus();
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (list, index);
+    }
+}
+
+fn rove_tab(
+    list: NodeRef<leptos::html::Div>,
+    state: DashboardEditState,
+    ev: &web_sys::KeyboardEvent,
+) {
+    if ev.alt_key() || ev.ctrl_key() || ev.meta_key() || ev.shift_key() {
+        return;
+    }
+    let Some(next) = state.move_tab_focus(&ev.key(), &tab_availability(list)) else {
+        return;
+    };
+    ev.prevent_default();
+    ev.stop_propagation();
+    focus_tab(list, next);
+}
+
+fn focus_is_on_a_tab() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.active_element())
+            .is_some_and(|node| node.closest("[role=tab]").ok().flatten().is_some())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        false
+    }
+}
+
 #[component]
 fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
     let tabs = state.tabs;
     let active = state.active_tab_id;
     let editing = state.editing;
-    let list_state = state;
+    let list_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let select_state = state;
+    let key_state = state;
     let new_tab_state = state;
+    let stop = Signal::derive(move || {
+        let list = tabs.get();
+        let active_id = active.get();
+        let active_index = list.iter().position(|tab| tab.id == active_id).unwrap_or(0);
+        tab_stop_index(state.focused_tab.get(), active_index, list.len())
+    });
     view! {
-        <div class="page-layout-tab-list" role="tablist">
+        <div
+            class="page-layout-tab-list"
+            role="tablist"
+            node_ref=list_ref
+            on:keydown=move |ev| rove_tab(list_ref, key_state, &ev)
+        >
             {move || {
-                let active_id = active.get();
                 tabs.get()
                     .into_iter()
-                    .map(|tab| {
+                    .enumerate()
+                    .map(|(index, tab)| {
                         let id = tab.id.clone();
-                        let select = list_state;
-                        let is_active = active_id == tab.id;
+                        let select = select_state;
+                        let title = tab.title.clone();
+                        let selected_attr = {
+                            let id = id.clone();
+                            move || if active.get() == id { "true" } else { "false" }
+                        };
+                        let active_attr = {
+                            let id = id.clone();
+                            move || (active.get() == id).then_some("")
+                        };
                         view! {
                             <button
                                 type="button"
                                 class="page-layout-tab"
                                 role="tab"
                                 data-testid=format!("tab-{id}")
-                                aria-selected=if is_active { "true" } else { "false" }
-                                data-active=is_active.then_some("")
+                                aria-selected=selected_attr
+                                data-active=active_attr
+                                tabindex=move || if stop.get() == index { "0" } else { "-1" }
                                 on:click=move |_| select.select_tab(&id)
                             >
-                                <span class="page-layout-tab-content">{tab.title}</span>
+                                <span class="page-layout-tab-content">{title.clone()}</span>
                             </button>
                         }
                         .into_any()
@@ -3949,6 +4150,136 @@ mod tests {
             state.start_editing();
             assert!(state.editing.get());
             assert!(state.picker_open.get(), "the placeholder picks a widget type");
+        });
+    }
+
+    #[test]
+    fn the_tab_stop_starts_at_the_active_tab() {
+        assert_eq!(tab_stop_index(None, 2, 4), 2);
+        assert_eq!(tab_stop_index(None, 9, 4), 3);
+        assert_eq!(tab_stop_index(Some(1), 3, 4), 1);
+        assert_eq!(
+            tab_stop_index(Some(7), 0, 4),
+            0,
+            "a stale highlight after a shrink falls back to the active tab"
+        );
+        assert_eq!(tab_stop_index(None, 0, 0), 0);
+    }
+
+    #[test]
+    fn the_arrows_move_only_the_focus() {
+        let enabled = [true, true, true, true];
+        assert_eq!(
+            next_tab_highlight(4, 0, "ArrowRight", &enabled, true),
+            Some(1)
+        );
+        assert_eq!(
+            next_tab_highlight(4, 2, "ArrowLeft", &enabled, true),
+            Some(1)
+        );
+        assert_eq!(
+            next_tab_highlight(4, 3, "ArrowRight", &enabled, true),
+            Some(0),
+            "loopFocus defaults to true"
+        );
+        assert_eq!(
+            next_tab_highlight(4, 0, "ArrowLeft", &enabled, true),
+            Some(3)
+        );
+        assert_eq!(next_tab_highlight(4, 1, "Home", &enabled, true), Some(0));
+        assert_eq!(next_tab_highlight(4, 1, "End", &enabled, true), Some(3));
+        assert_eq!(next_tab_highlight(4, 0, "Home", &enabled, true), None);
+        assert_eq!(
+            next_tab_highlight(4, 1, "ArrowUp", &enabled, true),
+            None,
+            "a horizontal list ignores the vertical keys"
+        );
+        assert_eq!(next_tab_highlight(4, 1, "a", &enabled, true), None);
+    }
+
+    #[test]
+    fn the_tab_stop_skips_unavailable_tabs() {
+        let enabled = [true, false, false, true];
+        assert_eq!(
+            next_tab_highlight(4, 0, "ArrowRight", &enabled, true),
+            Some(3),
+            "the step walks past both disabled neighbours"
+        );
+        assert_eq!(
+            next_tab_highlight(4, 3, "ArrowLeft", &enabled, true),
+            Some(0)
+        );
+        assert_eq!(next_tab_highlight(4, 0, "End", &enabled, true), Some(3));
+        assert_eq!(next_tab_highlight(4, 0, "Home", &enabled, true), None);
+        let all_off = [false, false];
+        assert_eq!(next_tab_highlight(2, 0, "ArrowRight", &all_off, true), None);
+        assert_eq!(next_tab_highlight(2, 0, "End", &all_off, true), None);
+    }
+
+    #[test]
+    fn the_tab_stop_stops_at_the_bounds_without_looping() {
+        let enabled = [true, true, true];
+        assert_eq!(
+            next_tab_highlight(3, 2, "ArrowRight", &enabled, false),
+            None,
+            "loopFocus=false leaves the last tab holding the tab stop"
+        );
+        assert_eq!(next_tab_highlight(3, 0, "ArrowLeft", &enabled, false), None);
+        assert_eq!(
+            next_tab_highlight(3, 1, "ArrowRight", &enabled, false),
+            Some(2)
+        );
+    }
+
+    #[test]
+    fn the_tab_stop_follows_an_external_selection_but_not_a_click() {
+        assert_eq!(tab_stop_after_selection(Some(2), true), Some(2));
+        assert_eq!(tab_stop_after_selection(Some(2), false), None);
+        assert_eq!(
+            tab_stop_index(tab_stop_after_selection(Some(2), true), 1, 3),
+            2,
+            "keyboard focus is inside the list, so navigation resumes from the focused tab"
+        );
+        assert_eq!(
+            tab_stop_index(tab_stop_after_selection(Some(2), false), 1, 3),
+            1,
+            "an async selection change moves the single tab stop to the active tab"
+        );
+    }
+
+    #[test]
+    fn move_tab_focus_commits_the_highlight_without_selecting() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-3", "title": "Three", "position": 2, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            let all = [true, true, true];
+            assert_eq!(state.move_tab_focus("ArrowRight", &all), Some(1));
+            assert_eq!(state.focused_tab.get(), Some(1));
+            assert_eq!(
+                state.active_tab_id.get(),
+                "tab-1",
+                "arrow keys move focus without selecting"
+            );
+            assert_eq!(state.move_tab_focus("ArrowUp", &all), None);
+            assert_eq!(
+                state.focused_tab.get(),
+                Some(1),
+                "a key the list ignores leaves the highlight alone"
+            );
+            assert_eq!(state.move_tab_focus("End", &all), Some(2));
+            assert_eq!(
+                state.move_tab_focus("ArrowRight", &all),
+                Some(0),
+                "loopFocus wraps from the last enabled tab"
+            );
         });
     }
 }
