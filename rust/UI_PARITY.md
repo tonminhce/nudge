@@ -6601,3 +6601,25 @@ What the two reverts actually removed from main, and what this branch puts back:
 
 `0563dfab` is an ancestor of this branch, so the batch merge is a normal merge and re-applies the
 content; a merge of the pre-revert lane tip would have been a no-op.
+
+Gate legs on this tree, all against the restored content:
+
+- `cargo fmt --all --check` - exit 0.
+- `RUSTFLAGS="-D warnings" cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` - exit 0.
+- `cargo build -j 2 -p nudge-front-app --tests` - exit 0.
+- `cargo build -j 2 -p nudge-server --tests` - exit 0 (the leg the two reverts were justified by; it
+  already exited 0 at `9b6c00eb`, at the merge `07b7e6d1` and at `e9d199d7`).
+- `bash rust/tools/test-workspace.sh` - 1979 tests reported `ok`, 0 `FAILED`, before that run's
+  `cargo test --workspace` process took an external `SIGTERM` inside `webhook::service::tests` (a
+  second harness was starting in another worktree at the time, and the lane worktree was then removed;
+  this document is carried on the branch tip, which is what `origin/feature/dashboard-open-tasks`
+  holds). The nudge-server leg had already cleared every page-layout assertion in harness order:
+  `page_layout_create_operations_return_the_reference_nodes`,
+  `page_layout_nodes_returns_typed_layouts_with_nested_tabs_and_widgets`,
+  `position_node_names_the_union_member_the_layout_mode_selects` and
+  `bulk_page_layout_save_reconciles_draft_rows_and_orders_by_position` - each after the whole
+  `metadata::api` module had run serially against the one shared database, which is the ordering the
+  two reverts were guarding against. The front-app leg finished earlier in the same run: 357 passed /
+  0 failed, including `the_reference_overflow_table_decides_the_visible_count` and
+  `the_tab_strip_lists_every_tab_and_the_new_tab_action`.
+
