@@ -12924,7 +12924,12 @@ mod tests {
             ),
             (
                 "checkoutSession",
-                &["recurringInterval", "plan", "requirePaymentMethod", "successUrlPath"],
+                &[
+                    "recurringInterval",
+                    "plan",
+                    "requirePaymentMethod",
+                    "successUrlPath",
+                ],
             ),
             (
                 "createSubscriptionPaymentIntent",

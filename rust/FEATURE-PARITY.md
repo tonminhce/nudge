@@ -131,11 +131,14 @@ a deliberate architectural deviation, not as parity.
     (`metadata/api/selection.rs:11565`) feeds `handlers.rs:3750 argument_value`, and
     `validate_arguments` (`metadata/api/selection.rs:12152`) keeps a defaulted argument omittable
     while it still type-checks. The row classes `arg-missing` / `arg-default` / `arg-required`
-    produce no rows on the post-change build: `/metadata` arguments 560/560
-    (`parity/backend/api-surface-diff-2026-12-03-args.json`), with the behaviour measured live on the
-    port and the reference side by side (`parity/backend/metadata-args-parity-2026-12-02.json`,
-    `parity/backend/metadata-args-effects-2026-12-02.json`,
-    `parity/backend/metadata-args-port-branch-2026-12-02.json`). The frontend `destroyView` document
+    produce no rows: `/metadata` arguments 560/560 on a build of this branch measured on a second
+    instance (`http://127.0.0.1:3010`, its own token, `:3000` left untouched) in
+    `parity/backend/api-surface-diff-2026-12-03-final.json` — rows 421, API divergences 347,
+    199 groups, against the 461 / 387 / 179 baseline in
+    `parity/backend/api-surface-diff-2026-12-02.json`. The behaviour is measured live on the port
+    and the reference side by side (`parity/backend/metadata-args-parity-final-2026-12-03.json`,
+    `parity/backend/metadata-args-effects-final-2026-12-03.json`,
+    `parity/backend/metadata-args-port-final-2026-12-03.json`). The frontend `destroyView` document
     was re-pointed at the reference shape `destroyView(id: String!)` (no `input:` wrapper, no
     subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. An unbounded
     `objects{}`/`fields{}` read now answers the declared default `{"first": 10}`, measured against
@@ -143,33 +146,42 @@ a deliberate architectural deviation, not as parity.
     - argument and enum-value ORDER is not measured by the differ: it compares arguments as a set,
       while the reference's live introspection order is the contract
       (`parity/backend/metadata-args-2026-12-02.json`). Handed from lane `feature/meta-op-kind` and
-      measured against the live reference in
-      `parity/backend/metadata-arg-order-2026-12-03.json`: 384 roots comparable, 46 whose
-      declaration order differs, 3 of them owned by this lane (`exportApplication`,
-      `checkoutSession`, `createSubscriptionPaymentIntent`) and now aligned, pinned by
-      `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The other 43 belong to
-      foreign roots and stay open, as does enum-value order.
+      measured by `rust/tools/measure-metadata-arg-order.py` into
+      `parity/backend/metadata-arg-order-final-2026-12-03.json`: of the 87 `/metadata` roots the
+      port declares with two or more arguments, 42 match the reference declaration order and 45 do
+      not; none of the 45 is among the 58 roots this lane tabled. The three that were
+      (`exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`) are aligned and
+      pinned by `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The 45 belong to
+      roots tabled by earlier work and stay open, as does enum-value order.
     - the denominator moves when the operation-kind gate lands: with `ROOT_KINDS` live the reference
       leg enumerates 569 arguments, so 9 argument rows are expected to appear once
       `feature/meta-op-kind` merges. Re-run `rust/tools/api-surface-diff.py` after that merge.
-    - the 8 `STUB_ROOTS` operations (`crates/server/src/metadata/service.rs:9878`, dispatched by
-      `crates/server/src/metadata/api/handlers.rs:11626 stub_root`) declare the reference's argument
-      defaults, but no resolver reads the value, so their behaviour against a real request is
-      unproven.
+    - 8 of the 10 `ARG_DEFAULTS` roots (`agentRuns`, `appKeyValue`, `deleteAppKeyValue`,
+      `exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`,
+      `completeBookCallOnboardingStep`, `skipSyncEmailOnboardingStep`) resolve through the
+      349-entry `STUB_ROOTS` table (`crates/server/src/metadata/api/service.rs:9878`, dispatched by
+      `crates/server/src/metadata/api/handlers.rs:253` into `handlers.rs:274 stub_root`), so they
+      declare the reference's argument defaults but no resolver reads the value — their behaviour
+      against a real request is unproven.
     - `rust/tools/validation-probe-rest.py` still carries `destroyView` `valid_input` and
       `destroyViewField` / `destroyViewFilter` / `destroyViewSort` `valid_id` cases written against
       the port's earlier shapes. The registry declares `destroyView(id: String!)`
       (`metadata/api/selection.rs:7592`) and `input: DestroyView{Field,Filter,Sort}Input!` for the
       other three (`metadata/api/selection.rs:7626`, `:7635`, `:7752`), so those PORT-only cases
       need re-reading before that probe's output is used.
-  - the REST rows move with the configuration of the instance that is probed: the same `:3000`
-    binary measured `route-missing` 1 with `NUDGE_FRONTEND_DIST` served and 29 without it, and
-    `rust/tools/api-surface-diff.py` probes REST with GET only, so an SPA fallback is counted as a
-    route.
+  - the REST leg now comes from route declarations, not from GET-probing every path
+    (`rust/tools/api-surface-diff.py:1857 run_rest_surface`, landed with main): it diffs the port's
+    `.route()` set against the pinned upstream controllers, and only records the probed status —
+    marking `(the SPA shell)` (`api-surface-diff.py:1925 is_spa_shell`) when the body is HTML — so an
+    SPA fallback no longer counts as a route. Measured on `:3010` with `NUDGE_FRONTEND_DIST` served:
+    `route-missing` 71, `route-extra` 41, with `rest_group_note` (`api-surface-diff.py:1918`)
+    attributing rows to the billing, MCP, AI-generate-text, webhook, OpenAPI, OAuth and
+    metadata-alias todo clusters.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
-  - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
-    rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+  - 111 metadata `op-placement` rows (waiting on `feature/meta-op-kind`), 17 core `op-missing` and
+    6 `op-extra`, 6 error-battery cases differ, 5 metadata `Subscription` roots, 3 union rows,
+    1 introspection row.
   - New row, measured 2026-12-02 on `/metadata`: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
     answers `Operation "query" has more than one root field.` on the port
     (`crates/server/src/metadata/api/graphql.rs:196` counts `__typename` as a root field) while the
