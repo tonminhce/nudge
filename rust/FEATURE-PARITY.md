@@ -82,9 +82,30 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
     many-to-one relation that the reference declares (`Person.companyId`, `Opportunity.ownerId`,
     `TimelineActivity.targetCompanyId`, `NoteTarget.noteId`, `Attachment.targetAgentChatThreadId`,
     …); the remaining 60 are the `probe` fixture rows above.
-  - 69 metadata argument rows — 52 roots accept no argument the reference declares (mostly
-    `id: UUID!`, `filter`/`paging` with defaults), 15 declared defaults are missing, 2 required
-    flags differ.
+  - metadata argument shape: the `arg-missing` / `arg-default` / `arg-required` classes no longer
+    produce rows (`parity/backend/api-surface-diff-2026-12-03-args.json`, arguments 560/560). What
+    is still open around them:
+    - 109 metadata `op-placement` rows. The port answers the same root under both `query{ … }` and
+      `mutation{ … }`; the reference answers `Cannot query field "<op>" on type "Query".` for the
+      wrong kind. Measured live on 2026-12-03: `mutation { commandMenuItem(id: …) }` answers on the
+      port and is rejected by the reference. The dispatch table that decides the kind is in
+      `crates/server/src/metadata/api.rs` (owned by the operation-kind lane), and
+      `api-surface-diff.py:1566 probe_port_metadata_ops` treats any answer that is not
+      `Cannot query field` as live, so 46 of the 109 rows are roots that only became visible once
+      `metadata/api/selection.rs:5167 ARG_SPECS` declared their arguments.
+    - the 8 `STUB_ROOTS` operations (`crates/server/src/metadata/service.rs:9878`, dispatched by
+      `crates/server/src/metadata/api/handlers.rs:11626 stub_root`) now carry the reference's
+      argument defaults in `metadata/api/selection.rs:7762 ARG_DEFAULTS`, but no resolver reads the
+      value, so their behaviour against a real request is unproven.
+    - the REST rows move with the server's own configuration: the same `:3000` binary measured
+      `route-missing` 1 with `NUDGE_FRONTEND_DIST` served and 29 without it, and
+      `api-surface-diff.py` probes REST with GET only, so an SPA fallback is counted as a route.
+    - `rust/tools/validation-probe-rest.py` still carries `destroyView` `valid_input` and
+      `destroyViewField` / `destroyViewFilter` / `destroyViewSort` `valid_id` cases written against
+      the port's earlier shapes. The registry declares `destroyView(id: String!)`
+      (`metadata/api/selection.rs:7592`) and `input: DestroyView{Field,Filter,Sort}Input!` for the
+      other three (`metadata/api/selection.rs:7626`, `:7635`, `:7752`), so those PORT-only cases
+      need re-reading before the probe's output is used.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery

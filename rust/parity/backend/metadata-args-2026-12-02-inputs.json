@@ -2267,5 +2267,348 @@
     "validationRules": "[!]!",
     "validationRulesReadingField": "[!]!",
     "webhook": "Webhook"
-  }
+  },
+  "cases": [
+    {
+      "name": "ref-fields-filter-null-2026-12-02",
+      "http": 200,
+      "request": "query{ fields(filter:null){ edges{ node{ id } } } }",
+      "response": {
+        "errors": [
+          {
+            "message": "Expected value of type \"FieldFilter!\", found null.",
+            "locations": [
+              {
+                "line": 1,
+                "column": 22
+              }
+            ],
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "capturedAt": "2026-12-02T23:59:27",
+      "edgeCount": 0
+    },
+    {
+      "name": "ref-objects-filter-null-2026-12-02",
+      "http": 200,
+      "request": "query{ objects(filter:null){ edges{ node{ id } } } }",
+      "response": {
+        "errors": [
+          {
+            "message": "Expected value of type \"ObjectFilter!\", found null.",
+            "locations": [
+              {
+                "line": 1,
+                "column": 23
+              }
+            ],
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "capturedAt": "2026-12-02T23:59:27",
+      "edgeCount": 0
+    },
+    {
+      "name": "ref-objects-omitted-2026-12-02",
+      "http": 200,
+      "request": "query{ objects{ edges{ node{ id } } totalCount } }",
+      "response": {
+        "errors": [
+          {
+            "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\".",
+            "locations": [
+              {
+                "line": 1,
+                "column": 37
+              }
+            ],
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "capturedAt": "2026-12-02T23:59:27",
+      "edgeCount": 0
+    },
+    {
+      "name": "ref-objects-first1-2026-12-02",
+      "http": 200,
+      "request": "query{ objects(paging:{first:1}){ edges{ node{ id } } totalCount } }",
+      "response": {
+        "errors": [
+          {
+            "message": "Cannot query field \"totalCount\" on type \"ObjectConnection\".",
+            "locations": [
+              {
+                "line": 1,
+                "column": 55
+              }
+            ],
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "capturedAt": "2026-12-02T23:59:27",
+      "edgeCount": 0
+    },
+    {
+      "name": "ref-objects-omitted",
+      "http": 200,
+      "request": "query{ objects{ edges{ node{ id } } } }",
+      "response": {
+        "data": {
+          "objects": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+                }
+              },
+              {
+                "node": {
+                  "id": "e7a37dae-f54e-4418-af21-139020b5de4d"
+                }
+              },
+              {
+                "node": {
+                  "id": "e1ae31ba-e2df-4577-926d-b4971e27d063"
+                }
+              },
+              {
+                "node": {
+                  "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260"
+                }
+              },
+              {
+                "node": {
+                  "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64"
+                }
+              },
+              {
+                "node": {
+                  "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec"
+                }
+              },
+              {
+                "node": {
+                  "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2"
+                }
+              },
+              {
+                "node": {
+                  "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17"
+                }
+              },
+              {
+                "node": {
+                  "id": "c84538d5-e204-4db4-8a59-87fda38b5069"
+                }
+              },
+              {
+                "node": {
+                  "id": "c0247563-2502-4fd9-b755-0fdae4171c23"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "edgeCount": 10,
+      "capturedAt": "2026-12-02T23:59:35"
+    },
+    {
+      "name": "ref-objects-first1",
+      "http": 200,
+      "request": "query{ objects(paging:{first:1}){ edges{ node{ id } } } }",
+      "response": {
+        "data": {
+          "objects": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "edgeCount": 1,
+      "capturedAt": "2026-12-02T23:59:35"
+    },
+    {
+      "name": "ref-objects-active-true",
+      "http": 200,
+      "request": "query{ objects(filter:{isActive:{is:true}}){ edges{ node{ id } } } }",
+      "response": {
+        "data": {
+          "objects": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+                }
+              },
+              {
+                "node": {
+                  "id": "e7a37dae-f54e-4418-af21-139020b5de4d"
+                }
+              },
+              {
+                "node": {
+                  "id": "e1ae31ba-e2df-4577-926d-b4971e27d063"
+                }
+              },
+              {
+                "node": {
+                  "id": "d8c7df1f-bf3a-4d21-bd2b-5147afee9260"
+                }
+              },
+              {
+                "node": {
+                  "id": "d52c1b41-dc6c-4e0c-8b46-45be78fd5c64"
+                }
+              },
+              {
+                "node": {
+                  "id": "cdfa4b92-b480-47ed-8f88-aba4427319ec"
+                }
+              },
+              {
+                "node": {
+                  "id": "ccb5ffef-220a-459a-bc6e-acd1515ec8b2"
+                }
+              },
+              {
+                "node": {
+                  "id": "c91973d6-d0c4-4a4b-96f3-93785333cb17"
+                }
+              },
+              {
+                "node": {
+                  "id": "c84538d5-e204-4db4-8a59-87fda38b5069"
+                }
+              },
+              {
+                "node": {
+                  "id": "c0247563-2502-4fd9-b755-0fdae4171c23"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "edgeCount": 10,
+      "capturedAt": "2026-12-02T23:59:35"
+    },
+    {
+      "name": "ref-objects-active-false",
+      "http": 200,
+      "request": "query{ objects(filter:{isActive:{is:false}}){ edges{ node{ id } } } }",
+      "response": {
+        "data": {
+          "objects": {
+            "edges": []
+          }
+        }
+      },
+      "edgeCount": 0,
+      "capturedAt": "2026-12-02T23:59:35"
+    },
+    {
+      "name": "ref-fields-first1",
+      "http": 200,
+      "request": "query{ fields(paging:{first:1}){ edges{ node{ id } } } }",
+      "response": {
+        "data": {
+          "fields": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "edgeCount": 1,
+      "capturedAt": "2026-12-02T23:59:35"
+    },
+    {
+      "name": "ref-fields-omitted",
+      "http": 200,
+      "request": "query{ fields{ edges{ node{ id } } } }",
+      "response": {
+        "data": {
+          "fields": {
+            "edges": [
+              {
+                "node": {
+                  "id": "fffd4ee6-683f-44f1-8461-5850d24c6457"
+                }
+              },
+              {
+                "node": {
+                  "id": "fff98bbe-7f74-438d-8e05-ae87906dcfee"
+                }
+              },
+              {
+                "node": {
+                  "id": "ff9b1d9a-69ba-4790-a237-10d066b10d90"
+                }
+              },
+              {
+                "node": {
+                  "id": "fea416d2-7317-43be-8510-999f99af6301"
+                }
+              },
+              {
+                "node": {
+                  "id": "fe792bba-804f-4de6-ad34-c17937820e7e"
+                }
+              },
+              {
+                "node": {
+                  "id": "fe0abcc3-c082-4ec1-9159-c7faab1de2f8"
+                }
+              },
+              {
+                "node": {
+                  "id": "fd7dcea3-95e2-43dc-b69c-32e13fa9621f"
+                }
+              },
+              {
+                "node": {
+                  "id": "fd6e47c2-95cd-4533-8681-7cb48c4686f6"
+                }
+              },
+              {
+                "node": {
+                  "id": "fd264509-ca90-42d6-bf4d-27943931e5ce"
+                }
+              },
+              {
+                "node": {
+                  "id": "fcfc1da7-2a2a-4a3f-b97b-8b02003e4dc0"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "edgeCount": 10,
+      "capturedAt": "2026-12-02T23:59:52"
+    }
+  ]
 }
