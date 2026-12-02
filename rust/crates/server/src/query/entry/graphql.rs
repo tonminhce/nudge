@@ -4706,7 +4706,10 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         let mut fields = vec![field_entry("id", non_null(scalar_type("UUID")))];
 
         for field in schema.fields(&object.name_singular) {
-            if field.name == "id" {
+            if field.name == "id"
+                || super::schema::core_relation_field_kind(field)
+                    == super::schema::CoreRelationFieldKind::MorphHead
+            {
                 continue;
             }
             let output_type = match field.field_type {
@@ -6448,6 +6451,166 @@ mod tests {
             sibling("assignee").is_some(),
             "the relation object field stays declared"
         );
+    }
+
+    fn morph_head_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let company_id = Uuid::new_v4();
+        let morph_id = Uuid::new_v4();
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let mut fields = Vec::new();
+
+        for (name, field_type, target) in [
+            ("company", FieldMetadataType::Relation, Some(company_id)),
+            ("target", FieldMetadataType::MorphRelation, None),
+            (
+                "targetCompany",
+                FieldMetadataType::MorphRelation,
+                Some(company_id),
+            ),
+        ] {
+            let mut field = FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                workspace_id,
+                field_type,
+                name: name.to_string(),
+                label: name.to_string(),
+                settings: Some(many_to_one()),
+                relation_target_object_metadata_id: target,
+                ..Default::default()
+            };
+            if name == "target" {
+                field.universal_identifier = morph_id.to_string();
+                field.morph_id = Some(morph_id);
+            } else if name == "targetCompany" {
+                field.morph_id = Some(morph_id);
+            }
+            fields.push(field);
+        }
+
+        let mut company_name = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: company_id,
+            workspace_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("name"),
+            label: String::from("name"),
+            ..Default::default()
+        };
+        company_name.universal_identifier = company_name.id.to_string();
+
+        let objects = [
+            (
+                object_id,
+                "noteTarget",
+                "noteTargets",
+                fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+            ),
+            (
+                company_id,
+                "company",
+                "companies",
+                vec![company_name.id.to_string()],
+            ),
+        ];
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in fields.iter().chain(std::iter::once(&company_name)) {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        for (id, name_singular, name_plural, field_ids) in objects {
+            let object = FlatObjectMetadata {
+                id,
+                workspace_id,
+                universal_identifier: format!("acs-{name_singular}"),
+                name_singular: String::from(name_singular),
+                name_plural: String::from(name_plural),
+                field_ids,
+                ..Default::default()
+            };
+            maps.object_metadata_maps.add(
+                object.id.to_string(),
+                object.clone(),
+                object.universal_identifier.clone(),
+                workspace_id.to_string(),
+            );
+        }
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_hides_the_morph_head_from_objects_and_connection_aggregates() {
+        let specs = schema_type_specs(&morph_head_schema());
+        let names_of = |type_name: &str| -> Vec<String> {
+            specs
+                .iter()
+                .find(|spec| spec["name"] == type_name)
+                .unwrap_or_else(|| panic!("{type_name} is not declared"))
+                .get("fields")
+                .and_then(Value::as_array)
+                .map(|entries| {
+                    entries
+                        .iter()
+                        .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let object = names_of("NoteTarget");
+        let connection = names_of("NoteTargetConnection");
+        let group_by = names_of("NoteTargetGroupByConnection");
+
+        assert!(
+            !object.iter().any(|name| name == "target"),
+            "the polymorphic head is declared on the port only: {object:?}"
+        );
+        assert!(
+            object.iter().any(|name| name == "targetCompany"),
+            "the morph child disappeared: {object:?}"
+        );
+        assert!(
+            object.iter().any(|name| name == "targetCompanyId"),
+            "the morph child lost its scalar sibling: {object:?}"
+        );
+        assert!(
+            object.iter().any(|name| name == "companyId"),
+            "the plain relation lost its scalar sibling: {object:?}"
+        );
+        for names in [&connection, &group_by] {
+            for operation in [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ] {
+                assert!(
+                    !names.iter().any(|name| name == &format!("{operation}Target")),
+                    "{operation}Target is declared on the port only: {names:?}"
+                );
+                assert!(
+                    names
+                        .iter()
+                        .any(|name| name == &format!("{operation}TargetCompany")),
+                    "the morph child lost {operation}: {names:?}"
+                );
+                assert!(
+                    !names.iter().any(|name| name == &format!("{operation}Company")),
+                    "a plain relation gained {operation}: {names:?}"
+                );
+            }
+        }
     }
 
     fn single_composite_field_schema(field_type: FieldMetadataType) -> WorkspaceSchema {
