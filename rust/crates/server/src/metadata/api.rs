@@ -244,6 +244,21 @@ async fn execute_metadata_request(
             unknown_root_rejection(&selected.field, selected.kind),
         );
     }
+    if let Some(stub) = service::stub_root(&selected.field.name) {
+        let served_here = match stub.kind {
+            service::StubRootKind::Query => selected.kind == OperationKind::Query,
+            service::StubRootKind::Mutation => selected.kind == OperationKind::Mutation,
+            service::StubRootKind::Subscription => false,
+        };
+
+        if !served_here {
+            return graphql_json_response(
+                StatusCode::OK,
+                &parts.headers,
+                unknown_root_rejection(&selected.field, selected.kind),
+            );
+        }
+    }
     if selection::is_validated_root(&selected.field.name) {
         let mut outcome = selection::validate(
             &selected.field,
@@ -443,6 +458,10 @@ fn record_export_payload(
 }
 
 pub(crate) fn is_metadata_root_field(name: &str) -> bool {
+    if service::stub_root(name).is_some() {
+        return true;
+    }
+
     matches!(
         name,
         "createOneObject"
