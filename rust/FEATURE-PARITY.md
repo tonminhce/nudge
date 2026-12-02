@@ -137,7 +137,7 @@ a deliberate architectural deviation, not as parity.
     `objects{}` read now answers 10 rows like the reference instead of the port's previous limit.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
-  - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
+  - 40 `route-extra` on REST (the normalized census of 2026-12-02; 6 of the 46 were `:param`/`{param}` spelling artifacts), 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
     rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
   - New row, measured 2026-12-02 on `/metadata`: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
     answers `Operation "query" has more than one root field.` on the port
@@ -168,37 +168,70 @@ a deliberate architectural deviation, not as parity.
   `parity/backend/rest-route-surface-2026-12-02.json`): both legs come from route *declarations* —
   axum `.route()` strings under `crates/server/src` against `@Controller`/`@Get`/`@Post` decorators
   under the pinned `twenty-server` src, with `ApiPath` values, template literals and
-  `{path: [...], version: …}` option objects resolved and `:param`/`*` handlers excluded. That gives
-  port 52, reference 62, 6 overlapping (`/auth/google`, `/auth/google/redirect`, `/auth/microsoft`,
-  `/auth/microsoft/redirect`, `/auth/oidc/callback`, `/healthz`), **56 reference-declared routes the
-  port does not register** and 46 port-declared routes upstream does not. The 56 group as
-  `restAliases` 17 (`/rest/metadata/*`, `/rest/apiKeys`, `/rest/webhooks`, `/rest/sdk-client/metadata`,
-  `/rest/ai/generate-text`), `webhooks` 9, `connectionProvider` 6, `providerApis` 5, `wellKnown` 5,
-  `oauthAuthorizationServer` 4, `emailing` 3, `discovery` 3, `billing` 2, `openApi` 2. The port-only
-  direction is GET-probed against the read-only reference (no mutating verb is ever sent): 40 of the
-  46 answer 404 there, 4 answer the SPA shell (`/` and the three templated `/auth/oidc/login/…`,
-  `/auth/saml/login/…`, `/auth/saml/metadata/…` paths, which cannot be probed literally), and 2 answer
-  something else — `/graphql` 200, mounted outside any `@Controller`, and the templated
-  `/file/{folder}/{id}` 403, which cannot be attributed to a route because the probe sends the braces
-  literally. `api-surface-diff.py` now
+  `{path: [...], version: …}` option objects resolved. A path segment carrying a value is compared
+  by *position*, not by spelling: axum writes `{param}` and Nest writes `:param`, and both normalize
+  to `{}`, so the two spellings pair instead of producing two false rows. Upstream `*` wildcard
+  mounts are not named paths and stay out of both legs. That gives port 52, reference 93, **12
+  overlapping** (`/auth/google`, `/auth/google/redirect`, `/auth/microsoft`, `/auth/microsoft/redirect`,
+  `/auth/oidc/callback`, `/auth/oidc/login/{}`, `/auth/saml/callback/{}`, `/auth/saml/login/{}`,
+  `/auth/saml/metadata/{}`, `/file-upload/{}`, `/file/{}/{}`, `/healthz`), **81 reference-declared
+  routes the port does not register** (25 of them templated) and 40 port-declared routes upstream
+  does not (none templated). The 81 group as
+  `restAliases` 38 (`/rest/metadata/*`, `/rest/apiKeys`, `/rest/apiKeys/{}`, `/rest/webhooks/{}`,
+  `/rest/dashboards/{}/duplicate`, `/rest/sdk-client/{}/{}`, `/rest/ai/generate-text`,
+  `/rest/ai-front-components/drafts/{}`), `webhooks` 10, `connectionProvider` 6, `providerApis` 5,
+  `wellKnown` 5, `oauthAuthorizationServer` 5, `emailing` 5, `discovery` 3, `billing` 2, `openApi` 2.
+  The port-only direction is GET-probed against the read-only reference (no mutating verb is ever
+  sent, and a templated path is never probed because it would need invented identifiers): 38 of the
+  40 answer 404 there, 1 answers the SPA shell (`/`, the catch-all in
+  `crates/server/src/routes/mod.rs:55-84`), and 1 answers something else — `/graphql` 200, which is
+  mounted outside any `@Controller`. `api-surface-diff.py` now
   drops a `route-extra` row when the reference answers non-404 and non-shell instead of trusting the
-  decorator scan. The 40 real extras are the port's own
+  decorator scan, and records the 6 templated pairs as declaration-only parity rows in
+  `restSummary.pairedTemplated` rather than as gaps. The 40 real extras are the port's own
   REST auth surface (`/auth/sign-up`, `/auth/token`, `/auth/otp/*`, `/auth/workspace-invitations/*`):
   Twenty 2.61.0 has no REST auth routes at all — its 18 `/auth/*` routes are SSO redirects and auth is
   GraphQL on `/metadata` — so each row closes when the caller moves to the `/metadata` operation
   (`crates/front-app/src/auth.rs:357,369,397` are the only product callers) or the route is deleted,
   not when a probe happens to 404.
-- Census reconciliation: the numbers in the census bullet above come from the differ's collectors,
-  which under-count the port leg (`rust/tools/port-route-surface.py`, reading multi-line `.route(`
-  calls, reports 49 `/auth` routes on the same source) and over-count the reference leg (a bare
-  `@Controller(ApiPath.X)` and `{param}`/`:param` spellings take it from 69 to 98 routes, see
-  `rust/tools/reference-rest-surface.py`). The per-route verdict in *REST route superset
-  (2026-12-02, live re-probe)* — 9 parity, 37 retained port-only, 3 deleted, 14 misfiled POST-only
-  upstream controllers — is the row to work from, and `parity/backend/rest-routes-2026-12-02.json`
-  carries the evidence. The census is kept as the reproducible declaration baseline; adopting the
-  better collectors into `api-surface-diff.py` is an open task.
-    rows, 3 union rows, 1 introspection row. The 5 metadata `Subscription` roots counted here were
-    an artifact of the instrument probing two operation kinds; see the checkpoint below.
+- Census reconciliation (2026-12-02, the earlier premise corrected by measurement): the census bullet
+  above previously claimed the differ under-counted the port leg and over-counted the reference leg.
+  That is falsified on the same source: the differ's collector finds 62 reference routes and the lane's
+  separate collector `rust/tools/reference-rest-surface.py` finds 60 under its own rules, so the differ
+  was not blind to routes — its return filter dropped every upstream `:param` route while the port leg
+  kept its `{param}` routes. The asymmetry, not a count gap, produced the 6 false `route-extra` rows
+  (`/auth/oidc/login/…`, `/auth/saml/login/…`, `/auth/saml/metadata/…`, `/auth/saml/callback/…`,
+  `/file-upload/…`, `/file/…`). Both collectors now normalize a parameter segment to `{}`, so the legs
+  are symmetric: port 52 declared with 6 templated, reference 93 declared with 31 templated. Set
+  algebra between the two reference collectors: the lane's 98 paths are 9 wildcard mounts (`/rest/*path`
+  and its 5 sub-paths, `/rest/batch/*path`, `/s/*path`, `/public-assets/:workspaceId/:applicationId/*path`,
+  `/files/application-registrations/:applicationRegistrationId/*path`) plus 89 named routes; the differ
+  covers those same 89 and adds the 4 paths that live in a `{path: [...]}` alias array the lane reads only
+  as its first element (`/rest/metadata/apiKeys`, `/rest/metadata/apiKeys/{}`, `/rest/metadata/webhooks` and
+  `/rest/metadata/webhooks/{}`), while excluding wildcards because a `*` mount is not a nameable path and
+  cannot be paired or probed. 93 = 98 - 9 + 4. Adopting the lane's collectors is therefore closed as
+  unnecessary: the differ counts the same named routes, keeps the alias-array routes, and is the leg that
+  also probes the live reference. The per-route verdict in *REST route superset (2026-12-02, live re-probe)*
+  — 9 parity, 37 retained port-only, 3 deleted, 14 misfiled POST-only upstream controllers — remains the
+  row to work from, with `parity/backend/rest-routes-2026-12-02.json` as its evidence.
+- Gate leg D (2026-12-02, `/tmp/gate-harness-d-raw.log`): the canonical harness on the batch-A merge
+  measured 1618 passed / 13 failed. Every failure carries the same database error, not a logic
+  difference: `column "actorSource" of relation "databaseEvent" does not exist`, raised from the outbox
+  write in `crates/server/src/events/outbox.rs:186` and reached through 13 record-mutation tests
+  (`query::entry::graphql::tests::bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+  and 12 others, list in the log). Cause: commit `b20e184c` added the column to the INSERT and the
+  read-back projection (`outbox.rs:247,310`) but no migration ever declared it, and `b20e184c` is not an
+  ancestor of the last green harness stamp `d90b7f39`, so no gate ran over it — the batch-A merges did not
+  introduce it. Fix forward: `crates/server/migrations/core/20260101000500_core_database_event_actor_source.sql`
+  adds `"actorSource" character varying` (nullable, matching `Option<&str>` and the four values the reader
+  maps at `outbox.rs:247-253`: MANUAL, API, APPLICATION, AGENT) as a NEW migration rather than editing
+  `20260101000400_core_database_event.sql`, because sqlx refuses a modified already-applied migration.
+  Proven on a scratch database before the gate re-run: applying the 6 core migrations in order yields the
+  column, and the exact INSERT column list from `outbox.rs:184-187` writes and reads back
+  `actorSource=AGENT` (script `/tmp/prove-actor-source.sh`). Upstream 2.61.0 has no `core.databaseEvent`
+  table at all — measured read-only against the reference: `core` holds 83 tables, none named like an event
+  table — so the outbox shape is the port's own durability design and this row closes on the port's internal
+  consistency plus the harness, not on a two-sided capture.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
