@@ -5168,8 +5168,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "objects",
         &[
-            ("paging", "CursorPaging!", false, "I:CursorPaging"),
-            ("filter", "ObjectFilter!", false, "I:ObjectFilter"),
+            ("paging", "CursorPaging!", true, "I:CursorPaging"),
+            ("filter", "ObjectFilter!", true, "I:ObjectFilter"),
         ],
     ),
     (
@@ -7428,6 +7428,367 @@ const ARG_SPECS: &[ArgSet] = &[
         "onEventSubscription",
         &[("eventStreamId", "String!", true, "")],
     ),
+    ("commandMenuItem", &[("id", "UUID!", true, "")]),
+    (
+        "createCommandMenuItem",
+        &[(
+            "input",
+            "CreateCommandMenuItemInput!",
+            true,
+            "I:CreateCommandMenuItemInput",
+        )],
+    ),
+    (
+        "createManyNavigationMenuItems",
+        &[(
+            "inputs",
+            "[CreateNavigationMenuItemInput!]!",
+            true,
+            "I:CreateNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "createManyViewFieldGroups",
+        &[(
+            "inputs",
+            "[CreateViewFieldGroupInput!]!",
+            true,
+            "I:CreateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "createManyViewGroups",
+        &[(
+            "inputs",
+            "[CreateViewGroupInput!]!",
+            true,
+            "I:CreateViewGroupInput",
+        )],
+    ),
+    (
+        "createNavigationMenuItem",
+        &[(
+            "input",
+            "CreateNavigationMenuItemInput!",
+            true,
+            "I:CreateNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "createOneRole",
+        &[(
+            "createRoleInput",
+            "CreateRoleInput!",
+            true,
+            "I:CreateRoleInput",
+        )],
+    ),
+    (
+        "createViewFieldGroup",
+        &[(
+            "input",
+            "CreateViewFieldGroupInput!",
+            true,
+            "I:CreateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "createViewFilterGroup",
+        &[(
+            "input",
+            "CreateViewFilterGroupInput!",
+            true,
+            "I:CreateViewFilterGroupInput",
+        )],
+    ),
+    (
+        "createViewGroup",
+        &[(
+            "input",
+            "CreateViewGroupInput!",
+            true,
+            "I:CreateViewGroupInput",
+        )],
+    ),
+    ("deleteCommandMenuItem", &[("id", "UUID!", true, "")]),
+    (
+        "deleteManyNavigationMenuItems",
+        &[("ids", "[UUID!]!", true, "")],
+    ),
+    ("deleteNavigationMenuItem", &[("id", "UUID!", true, "")]),
+    ("deleteOneRole", &[("roleId", "UUID!", true, "")]),
+    ("deleteView", &[("id", "String!", true, "")]),
+    (
+        "deleteViewFieldGroup",
+        &[(
+            "input",
+            "DeleteViewFieldGroupInput!",
+            true,
+            "I:DeleteViewFieldGroupInput",
+        )],
+    ),
+    (
+        "deleteViewFilter",
+        &[(
+            "input",
+            "DeleteViewFilterInput!",
+            true,
+            "I:DeleteViewFilterInput",
+        )],
+    ),
+    ("deleteViewFilterGroup", &[("id", "String!", true, "")]),
+    (
+        "deleteViewGroup",
+        &[(
+            "input",
+            "DeleteViewGroupInput!",
+            true,
+            "I:DeleteViewGroupInput",
+        )],
+    ),
+    (
+        "deleteViewSort",
+        &[(
+            "input",
+            "DeleteViewSortInput!",
+            true,
+            "I:DeleteViewSortInput",
+        )],
+    ),
+    ("destroyView", &[("id", "String!", true, "")]),
+    (
+        "destroyViewField",
+        &[(
+            "input",
+            "DestroyViewFieldInput!",
+            true,
+            "I:DestroyViewFieldInput",
+        )],
+    ),
+    (
+        "destroyViewFieldGroup",
+        &[(
+            "input",
+            "DestroyViewFieldGroupInput!",
+            true,
+            "I:DestroyViewFieldGroupInput",
+        )],
+    ),
+    (
+        "destroyViewFilter",
+        &[(
+            "input",
+            "DestroyViewFilterInput!",
+            true,
+            "I:DestroyViewFilterInput",
+        )],
+    ),
+    ("destroyViewFilterGroup", &[("id", "String!", true, "")]),
+    (
+        "destroyViewGroup",
+        &[(
+            "input",
+            "DestroyViewGroupInput!",
+            true,
+            "I:DestroyViewGroupInput",
+        )],
+    ),
+    (
+        "destroyViewSort",
+        &[(
+            "input",
+            "DestroyViewSortInput!",
+            true,
+            "I:DestroyViewSortInput",
+        )],
+    ),
+    (
+        "fields",
+        &[
+            ("paging", "CursorPaging!", true, "I:CursorPaging"),
+            ("filter", "FieldFilter!", true, "I:FieldFilter"),
+        ],
+    ),
+    ("getRole", &[("id", "UUID!", true, "")]),
+    ("navigationMenuItem", &[("id", "UUID!", true, "")]),
+    ("resetCommandMenuItem", &[("id", "UUID!", true, "")]),
+    (
+        "updateCommandMenuItem",
+        &[(
+            "input",
+            "UpdateCommandMenuItemInput!",
+            true,
+            "I:UpdateCommandMenuItemInput",
+        )],
+    ),
+    (
+        "updateManyNavigationMenuItems",
+        &[(
+            "inputs",
+            "[UpdateOneNavigationMenuItemInput!]!",
+            true,
+            "I:UpdateOneNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "updateManyObjects",
+        &[(
+            "inputs",
+            "[UpdateOneObjectInput!]!",
+            true,
+            "I:UpdateOneObjectInput",
+        )],
+    ),
+    (
+        "updateManyViewGroups",
+        &[(
+            "inputs",
+            "[UpdateViewGroupInput!]!",
+            true,
+            "I:UpdateViewGroupInput",
+        )],
+    ),
+    (
+        "updateNavigationMenuItem",
+        &[(
+            "input",
+            "UpdateOneNavigationMenuItemInput!",
+            true,
+            "I:UpdateOneNavigationMenuItemInput",
+        )],
+    ),
+    (
+        "updateOneRole",
+        &[(
+            "updateRoleInput",
+            "UpdateRoleInput!",
+            true,
+            "I:UpdateRoleInput",
+        )],
+    ),
+    (
+        "updateViewFieldGroup",
+        &[(
+            "input",
+            "UpdateViewFieldGroupInput!",
+            true,
+            "I:UpdateViewFieldGroupInput",
+        )],
+    ),
+    (
+        "updateViewFilterGroup",
+        &[
+            ("id", "String!", true, ""),
+            (
+                "input",
+                "UpdateViewFilterGroupInput!",
+                true,
+                "I:UpdateViewFilterGroupInput",
+            ),
+        ],
+    ),
+    (
+        "updateViewGroup",
+        &[(
+            "input",
+            "UpdateViewGroupInput!",
+            true,
+            "I:UpdateViewGroupInput",
+        )],
+    ),
+    (
+        "updateWorkspaceMemberRole",
+        &[
+            ("workspaceMemberId", "UUID!", true, ""),
+            ("roleId", "UUID!", true, ""),
+        ],
+    ),
+    (
+        "updateWorkspaceMemberSettings",
+        &[(
+            "input",
+            "UpdateWorkspaceMemberSettingsInput!",
+            true,
+            "I:UpdateWorkspaceMemberSettingsInput",
+        )],
+    ),
+    (
+        "upsertFieldPermissions",
+        &[(
+            "upsertFieldPermissionsInput",
+            "UpsertFieldPermissionsInput!",
+            true,
+            "I:UpsertFieldPermissionsInput",
+        )],
+    ),
+    (
+        "upsertObjectPermissions",
+        &[(
+            "upsertObjectPermissionsInput",
+            "UpsertObjectPermissionsInput!",
+            true,
+            "I:UpsertObjectPermissionsInput",
+        )],
+    ),
+    (
+        "upsertPermissionFlags",
+        &[(
+            "upsertPermissionFlagsInput",
+            "UpsertPermissionFlagsInput!",
+            true,
+            "I:UpsertPermissionFlagsInput",
+        )],
+    ),
+    (
+        "upsertRowLevelPermissionRules",
+        &[(
+            "input",
+            "UpsertRowLevelPermissionRulesInput!",
+            true,
+            "I:UpsertRowLevelPermissionRulesInput",
+        )],
+    ),
+    (
+        "validationRules",
+        &[("objectMetadataId", "UUID!", true, "")],
+    ),
+    (
+        "validationRulesReadingField",
+        &[("fieldMetadataId", "UUID!", true, "")],
+    ),
+    ("webhook", &[("id", "UUID!", true, "")]),
+];
+
+const ARG_DEFAULTS: &[(&str, &str, &str)] = &[
+    ("agentRuns", "limit", "100"),
+    ("appKeyValue", "scope", "WORKSPACE"),
+    ("checkoutSession", "requirePaymentMethod", "true"),
+    ("completeBookCallOnboardingStep", "hasBookedCall", "false"),
+    ("completeBookCallOnboardingStep", "isAutoSkipped", "false"),
+    (
+        "createSubscriptionPaymentIntent",
+        "requirePaymentMethod",
+        "true",
+    ),
+    ("deleteAppKeyValue", "scope", "WORKSPACE"),
+    ("exportApplication", "shouldIncludeDependencies", "false"),
+    (
+        "exportApplication",
+        "shouldIncludeLogicFunctionSources",
+        "false",
+    ),
+    ("exportApplication", "shouldIncludePublicAssets", "false"),
+    (
+        "exportApplication",
+        "shouldIncludeSourceDependencies",
+        "false",
+    ),
+    ("exportApplication", "shouldIncludeSourceFiles", "false"),
+    ("fields", "filter", "{}"),
+    ("fields", "paging", "{first: 10}"),
+    ("objects", "filter", "{}"),
+    ("objects", "paging", "{first: 10}"),
+    ("skipSyncEmailOnboardingStep", "isAutoSkipped", "false"),
 ];
 
 const ENUM_VALUES: &[(&str, &[&str])] = &[
@@ -11445,10 +11806,199 @@ pub fn hide_suggestions(errors: &mut [GraphQlError]) {
 
 fn push(outcome: &mut ValidationOutcome, from_var: bool, message: String) {
     if from_var {
-        outcome.coercion.push(GraphQlError::user_input(message));
+        outcome.coercion.push(coercion_error(message));
     } else {
         outcome.errors.push(GraphQlError::validation(message));
     }
+}
+
+fn coercion_error(message: String) -> GraphQlError {
+    GraphQlError::user_input(message).with_extensions(serde_json::json!({
+        "http": { "status": 400 },
+        "userFriendlyMessage": "An error occurred."
+    }))
+}
+
+struct VariableDefinition {
+    name: String,
+    declared: String,
+    has_default: bool,
+}
+
+fn variable_section(raw: &str) -> Option<(String, usize)> {
+    let body_start = raw.find('{')?;
+    let header = &raw[..body_start];
+    let open = header.find('(')?;
+    let close = header.rfind(')')?;
+
+    if close < open {
+        return None;
+    }
+
+    Some((header[open + 1..close].to_string(), close + 1))
+}
+
+fn variable_definitions(raw: &str) -> Vec<VariableDefinition> {
+    let Some((section, _)) = variable_section(raw) else {
+        return Vec::new();
+    };
+
+    let mut definitions = Vec::new();
+    let mut depth = 0usize;
+    let mut entry = String::new();
+
+    for byte in section.bytes() {
+        match byte {
+            b'[' => depth += 1,
+            b']' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                push_definition(&mut definitions, &entry);
+                entry.clear();
+                continue;
+            }
+            _ => {}
+        }
+        entry.push(byte as char);
+    }
+    push_definition(&mut definitions, &entry);
+
+    definitions
+}
+
+fn push_definition(definitions: &mut Vec<VariableDefinition>, entry: &str) {
+    let Some(entry) = entry.trim().strip_prefix('$') else {
+        return;
+    };
+    let Some((name, rest)) = entry.split_once(':') else {
+        return;
+    };
+    let name = name.trim();
+
+    if name.is_empty() || !name.bytes().all(is_identifier_byte) {
+        return;
+    }
+
+    let rest = rest.trim();
+    let declared = rest.split('=').next().unwrap_or("").trim();
+
+    if declared.is_empty() {
+        return;
+    }
+
+    definitions.push(VariableDefinition {
+        name: name.to_string(),
+        declared: declared.to_string(),
+        has_default: rest.contains('='),
+    });
+}
+
+fn references_variable(raw: &str, from: usize, name: &str) -> bool {
+    let region = &raw[from..];
+    let needle = format!("${name}");
+    let mut search = 0;
+
+    while let Some(offset) = region[search..].find(&needle) {
+        let start = search + offset;
+        let end = start + needle.len();
+        let after = region.as_bytes().get(end);
+
+        if after.is_none_or(|byte| !is_identifier_byte(*byte)) {
+            return true;
+        }
+
+        search = end;
+    }
+
+    false
+}
+
+fn validate_variable_definitions(
+    field: &FieldSelection,
+    raw: &str,
+    variables: &Value,
+    outcome: &mut ValidationOutcome,
+) {
+    let definitions = variable_definitions(raw);
+
+    if definitions.is_empty() {
+        return;
+    }
+
+    let usage_from = variable_section(raw).map(|(_, start)| start).unwrap_or(0);
+    let directly_bound: Vec<String> = ARG_SPECS
+        .iter()
+        .find(|(name, _)| *name == field.name)
+        .map(|(_, args)| *args)
+        .unwrap_or(&[])
+        .iter()
+        .filter_map(|(arg, ..)| variable_argument(raw, arg))
+        .collect();
+
+    for definition in definitions {
+        if !references_variable(raw, usage_from, &definition.name) {
+            outcome.errors.push(GraphQlError::validation(format!(
+                "Variable \"${}\" is never used.",
+                definition.name
+            )));
+
+            continue;
+        }
+
+        if directly_bound.contains(&definition.name) {
+            continue;
+        }
+
+        let provided = variables.get(&definition.name);
+
+        if provided.map(Value::is_null).unwrap_or(true)
+            && is_required(&definition.declared)
+            && !definition.has_default
+        {
+            let message = match provided {
+                None => format!(
+                    "Variable \"${}\" of required type \"{}\" was not provided.",
+                    definition.name, definition.declared
+                ),
+                Some(_) => format!(
+                    "Variable \"${}\" of non-null type \"{}\" must not be null.",
+                    definition.name, definition.declared
+                ),
+            };
+
+            outcome.coercion.push(coercion_error(message));
+
+            continue;
+        }
+
+        let Some(value) = provided.filter(|value| !value.is_null()) else {
+            continue;
+        };
+
+        let named = named_type(&definition.declared);
+
+        if !SCALAR_TYPES.contains(&named) {
+            continue;
+        }
+
+        if let Some(message) = scalar_message(
+            named,
+            if is_list_type(&definition.declared) {
+                list_item_value(value)
+            } else {
+                value
+            },
+        ) {
+            outcome.errors.retain(|error| error.message != message);
+            outcome.coercion.push(coercion_error(message));
+        }
+    }
+}
+
+fn list_item_value(value: &Value) -> &Value {
+    value
+        .as_array()
+        .and_then(|items| items.first())
+        .unwrap_or(value)
 }
 
 fn validate_selection(
@@ -11771,6 +12321,72 @@ fn validate_input_object(
     }
 }
 
+pub fn argument_default(owner: &str, arg: &str) -> Option<Value> {
+    let literal = ARG_DEFAULTS
+        .iter()
+        .find(|(op, name, _)| *op == owner && *name == arg)
+        .map(|(_, _, default)| *default)?;
+
+    default_literal_value(literal)
+}
+
+fn default_literal_value(literal: &str) -> Option<Value> {
+    let text = literal.trim();
+
+    if text.is_empty() {
+        return None;
+    }
+
+    if let Some(body) = text
+        .strip_prefix('{')
+        .and_then(|rest| rest.strip_suffix('}'))
+    {
+        let mut object = serde_json::Map::new();
+
+        for pair in body.split(',') {
+            let pair = pair.trim();
+
+            if pair.is_empty() {
+                continue;
+            }
+
+            let (key, value) = pair.split_once(':')?;
+            object.insert(key.trim().to_string(), default_literal_value(value)?);
+        }
+
+        return Some(Value::Object(object));
+    }
+
+    if let Some(quoted) = text
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+    {
+        return Some(Value::String(quoted.to_string()));
+    }
+
+    if text == "true" {
+        return Some(Value::Bool(true));
+    }
+
+    if text == "false" {
+        return Some(Value::Bool(false));
+    }
+
+    if text == "null" {
+        return Some(Value::Null);
+    }
+
+    if let Ok(number) = text.parse::<i64>() {
+        return Some(serde_json::json!(number));
+    }
+
+    if let Ok(number) = text.parse::<f64>() {
+        return serde_json::Number::from_f64(number).map(Value::Number);
+    }
+
+    Some(Value::String(text.to_string()))
+}
+
 fn validate_arguments(
     field: &FieldSelection,
     is_mutation: bool,
@@ -11802,9 +12418,10 @@ fn validate_arguments(
     for (arg, type_ref, required, kind) in spec {
         let variable = variable_argument(raw, arg);
         let from_var = variable.is_some();
+        let default = argument_default(&field.name, arg);
 
         let Some(value) = field.argument(arg) else {
-            if *required {
+            if *required && default.is_none() {
                 outcome.errors.push(GraphQlError::validation(format!(
                     "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
                     field.name
@@ -11825,7 +12442,7 @@ fn validate_arguments(
 
         if let Some(name) = &variable {
             if let Some(declared) = declared_type(raw, name) {
-                if !position_compatible(&declared, type_ref, is_required(type_ref) && !*required) {
+                if !position_compatible(&declared, type_ref, default.is_some()) {
                     outcome.errors.push(GraphQlError::validation(format!(
                         "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
                     )));
@@ -11848,7 +12465,7 @@ fn validate_arguments(
             } else {
                 format!("Variable \"${name}\" of required type \"{type_ref}\" was not provided.")
             };
-            outcome.coercion.push(GraphQlError::user_input(message));
+            outcome.coercion.push(coercion_error(message));
             continue;
         }
 
@@ -12117,6 +12734,8 @@ pub fn validate(
         &mut outcome,
     );
 
+    validate_variable_definitions(field, raw, variables, &mut outcome);
+
     if !field.selection.is_empty() {
         if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
             validate_selection(&field.selection, type_name, &mut outcome.errors);
@@ -12179,6 +12798,37 @@ mod tests {
                         .get("subCode")
                         .and_then(Value::as_str)
                         .map(str::to_string),
+                )
+            })
+            .collect();
+        (shaped, outcome.coerce)
+    }
+
+    fn probe_errors(query: &str, variables: Value) -> (Vec<(String, String, Value)>, bool) {
+        let body = GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        };
+        let raw = query.to_string();
+        let request = parse_request(body).expect("parse");
+        let selected = select_operation(&request).expect("select");
+        let outcome = validate(
+            &selected.field,
+            selected.kind,
+            &raw,
+            &request.variables,
+            &selected.arg_lits,
+        );
+        let shaped = outcome
+            .errors
+            .iter()
+            .map(|error| {
+                (
+                    error.code.to_string(),
+                    error.message.clone(),
+                    error.to_json()["extensions"].clone(),
                 )
             })
             .collect();
@@ -12287,7 +12937,139 @@ mod tests {
         assert!(!is_validated_root("views"));
         assert!(!is_validated_root("viewFields"));
         assert!(!is_validated_root("commandMenuItems"));
-        assert!(!is_validated_root("destroyView"));
+        assert!(is_validated_root("destroyView"));
+        assert!(is_validated_root("fields"));
+        assert!(is_validated_root("webhook"));
+    }
+
+    #[test]
+    fn a_newly_declared_argument_reaches_the_reference_validation_wording() {
+        let (errors, coerce) = probe_errors("mutation{ destroyView{ id } }", json!({}));
+        assert!(!coerce);
+        assert_eq!(errors[0].0, GRAPHQL_VALIDATION_FAILED);
+        assert_eq!(
+            errors[0].1,
+            "Field \"destroyView\" argument \"id\" of type \"String!\" is required, but it was not provided."
+        );
+        assert_eq!(
+            errors[0].2.as_object().map(|map| map.len()),
+            Some(1),
+            "{:?}",
+            errors[0].2
+        );
+
+        let (errors, _) = probe_errors(
+            "query{ commandMenuItem(id:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+            json!({}),
+        );
+        assert!(errors.is_empty(), "{errors:?}");
+
+        let (errors, _) = probe_errors("query{ webhook{ id } }", json!({}));
+        assert_eq!(
+            errors[0].1,
+            "Field \"webhook\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+        );
+    }
+
+    #[test]
+    fn declared_argument_defaults_carry_the_reference_literals() {
+        assert_eq!(
+            argument_default("objects", "paging"),
+            Some(serde_json::json!({"first": 10}))
+        );
+        assert_eq!(
+            argument_default("fields", "filter"),
+            Some(serde_json::json!({}))
+        );
+        assert_eq!(
+            argument_default("agentRuns", "limit"),
+            Some(serde_json::json!(100))
+        );
+        assert_eq!(
+            argument_default("appKeyValue", "scope"),
+            Some(serde_json::json!("WORKSPACE"))
+        );
+        assert_eq!(
+            argument_default("checkoutSession", "requirePaymentMethod"),
+            Some(serde_json::json!(true))
+        );
+        assert_eq!(
+            argument_default("exportApplication", "shouldIncludeSourceFiles"),
+            Some(serde_json::json!(false))
+        );
+        assert_eq!(argument_default("destroyView", "id"), None);
+    }
+
+    #[test]
+    fn an_unused_variable_is_a_validation_error_before_coercion() {
+        let (errors, coerce) = probe_errors(
+            "query($n:Int!){ objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+        assert!(!coerce);
+        assert_eq!(errors[0].0, GRAPHQL_VALIDATION_FAILED);
+        assert_eq!(errors[0].1, "Variable \"$n\" is never used.");
+    }
+
+    #[test]
+    fn a_variable_nested_in_an_input_object_still_coerces_against_its_declaration() {
+        let (errors, coerce) = probe_errors(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({"n": Value::Null}),
+        );
+        assert!(coerce);
+        assert_eq!(errors[0].0, BAD_USER_INPUT);
+        assert_eq!(
+            errors[0].1,
+            "Variable \"$n\" of non-null type \"Int!\" must not be null."
+        );
+
+        let (errors, coerce) = probe_errors(
+            "query($n:Int){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({"n": "abc"}),
+        );
+        assert!(coerce);
+        assert_eq!(errors[0].0, BAD_USER_INPUT);
+        assert_eq!(
+            errors[0].1,
+            "Int cannot represent non-integer value: \"abc\""
+        );
+
+        let (errors, coerce) = probe_errors(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+        assert!(coerce);
+        assert_eq!(
+            errors[0].1,
+            "Variable \"$n\" of required type \"Int!\" was not provided."
+        );
+
+        let (errors, coerce) = probe_errors(
+            "query($p:CursorPaging!={first:2}){ objects(paging:$p){ edges{ node{ id } } } }",
+            json!({}),
+        );
+        assert!(errors.is_empty() && !coerce, "{errors:?}");
+    }
+
+    #[test]
+    fn coercion_errors_carry_the_reference_http_and_friendly_message() {
+        let (errors, _) = probe_errors(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({"n": Value::Null}),
+        );
+        let extensions = &errors[0].2;
+        assert_eq!(extensions["http"], serde_json::json!({"status": 400}));
+        assert_eq!(extensions["code"], serde_json::json!("BAD_USER_INPUT"));
+        assert_eq!(
+            extensions["userFriendlyMessage"],
+            serde_json::json!("An error occurred.")
+        );
+        assert_eq!(
+            extensions.as_object().map(|map| map.len()),
+            Some(3),
+            "{extensions:?}"
+        );
     }
 
     #[test]
