@@ -6308,12 +6308,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-probe-fields, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-postbatchC, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **517** (517 API divergences, 0 data-derived), collapsed into **208 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-probe-fields.json`.
+Rows: **484** (484 API divergences, 0 data-derived), collapsed into **208 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-postbatchC.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6328,16 +6328,16 @@ Introspection meta fields (`__`-prefixed names) are excluded from every numerato
 
 Enum declarations: `metadata` 37/110 compared enums identical (73 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 
-REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 53 routes the port registers (0 templated), 94 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 6 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
+REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 86 routes the port registers (0 templated), 63 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 8 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
 Error battery: 42 cases executed across both planes, 7 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 on the port | `rust/crates/server/src/routes/mod.rs:24` | 80 | billing is a tracked todo cluster |
 | core/Mutation | arg-order | argument-order | data,upsert,shareWith | data,shareWith,upsert | `rust/crates/server/src/query/entry/schema.rs:561` | 76 |  |
 | core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 71 |  |
 | core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 71 |  |
+| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/applicati | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:29` | 47 | custom hostname provisioning is a tracked todo cluster |
 | core/dto | dto-field-extra | dto-field-extra | no such field on Probe | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 4 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | CallRecordingStatusEnum! (4 distinct) | String | `rust/crates/server/src/metadata/api/events.rs:509` | 4 |  |
 | metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED (3 distinct) | null (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:9` | 3 |  |

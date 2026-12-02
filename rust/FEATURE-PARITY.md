@@ -2228,3 +2228,120 @@ Open rows (documented in that README): the framework-level malformed-JSON `400` 
 handling, Gmail/Graph notification persistence, SES allowlist matching, DCR `201` registration
 success — deliberately not probed to avoid writing a row to the read-only reference), and the
 deep `/auth/apps` authorize/callback branches that need a provisioned app connection.
+
+### Measured checkpoints (2026-12-03, the re-measure on 733eb3ed with the fixed route collector)
+
+Re-measured with `rust/tools/differ-fidelity-run.sh` (`RUN_LABEL=2026-12-03-postbatchC`, dedicated
+port instance on `NUDGE_PORT=3021` with `NUDGE_FRONTEND_DIST`, both tokens re-minted by the script)
+against the build from this merged tree (binary `rust/target/debug/nudge-server`, `cargo build -j 2
+-p nudge-server --bins`, exit 0). Artifacts:
+`parity/backend/api-surface-diff-2026-12-03-postbatchC.json` and `-ledger.md` (208 groups). The
+reference is read as the brief allows (authenticated `/metadata` + core `/graphql` introspection,
+rejected-by-construction payloads, GET probes); the reference database was not written.
+
+Headline: **484 rows, all API-derived (dataDerived 0, gaps 0), 208 groups.**
+
+| leg | operations | arguments | argument order | DTO fields | DTO types |
+| --- | --- | --- | --- | --- | --- |
+| `/metadata` | 477/477 (100.0%) | 569/569 (100.0%) | 44/92 (47.8%) | 3777/3777 (100.0%) | 356/356 (100.0%) |
+| core `/graphql` | 534/534 (100.0%) | 1296/1296 (100.0%) | 192/268 (71.6%) | 14952/15226 (98.2%) | 534/534 (100.0%) |
+
+Enum value lists compared per reference `ENUM`: `metadata` 37/110 identical (73 rows), `core` 21/21
+identical (0 rows). Error battery: 42 cases executed, 7 differ. `__`-prefixed meta fields excluded
+on both legs; the reference leg drops 8 names on `/metadata` and 8 on core, the port drops 0.
+
+By kind: `dto-field-missing` 153, `arg-order` 124, `enum-value-order` 72, `route-missing` 47,
+`route-extra` 38, `dto-field-type` 15, `op-extra` 6, `error-message` 6, `dto-field-extra` 4,
+`error-extensionKeys` 4, `error-code` 3, `error-hasData` 3, `union-unvalidated` 2,
+`introspection` 1, `union-absent` 1, `enum-value-missing` 1, `error-http` 1,
+`error-userFriendlyMessage` 1, `error-httpExtension` 1, `error-subCode` 1.
+
+Delta against the stale 308-row artifact
+(`parity/backend/api-surface-diff-2026-12-03-postbatch.json`): that artifact measured a **pre-batch-B
+tree** — its tip `9b1c3e26` is not an ancestor of the merged base `origin/main` `733eb3ed` — so its
+80 `route-missing` rows counted the discovery module, `/oauth/*`, `/webhooks/*` and `/auth/apps/*`
+clusters that main already registers, and it carried neither the argument-order leg nor the enum
+leg. Rows 308 → 484, groups 79 → 208, apiDivergences 234 → 484, dataDerived 74 → 0,
+route-missing 80 → 47, error battery 40/5 → 42/7, core ops 520/534 → 534/534, core args
+1262/1262 → 1296/1296, core DTO fields 14779/14949 → 14952/15226. The added rows are the two legs
+the stale run did not measure (`arg-order` 124, enum `73`+`1`) minus the 33 routes that are no
+longer missing.
+
+**Route-missing 80 → 47.** 33 paths left the set because the merged `collect_port_routes()` now
+expands `any(...)` combinators and reads `.merge(...)` sub-routers, and batch B landed the routes.
+Where each is now registered: `/auth/apps/{authorize,callback,custom/callback}`
+`routes/connection_provider.rs:14,15,17`; `/auth/google-apis`, `/auth/google-apis/get-access-token`,
+`/auth/microsoft-apis`, `/auth/microsoft-apis/get-access-token`, `/auth/oauth-propagator/callback`
+`routes/connection_provider.rs:20,25,31` (and the get-access-token children); `/oauth/{token,revoke,
+introspect,register,register/{clientId}}` `routes/oauth_server.rs:16-20`; the 9 `/webhooks/*`
+(stripe, google/{calendar,messaging}, microsoft/{calendar,messaging}, messaging/resend,
+messaging/ses/{inbound,outbound}, workflows/{workspaceId}/{workflowId})
+`routes/provider_webhooks.rs:15-23`; `/client-config`, `/open-api/core`, `/open-api/metadata`,
+`/app/billing/credits`, `/app/billing/charge`, `/mcp` and the 5 `/.well-known/*`
+`routes/discovery/mod.rs:37-54`. None of the 47 remaining were absent from the stale set (0 newly
+flagged), so the drop is entirely the collector fix plus the merged routes.
+
+The 47 remaining break into: **29 `/rest/*` sub-paths** (singular collections `/rest/{apiKeys,
+webhooks}`, `/rest/metadata/{apiKeys,fields,objects,views,viewFields,viewFilters,viewFilterGroups,
+viewGroups,viewSorts,pageLayouts,pageLayoutTabs,pageLayoutWidgets,webhooks}`, their `/:id` children,
+`/rest/dashboards/:id/duplicate`, `/rest/ai-front-components/drafts/:draftId[/preview-error]`,
+`/rest/front-components/:frontComponentId`, `/rest/front-component-shared-dependencies/:applicationId`,
+`/rest/sdk-client/{metadata,:applicationId/:moduleName}`, `/rest/ai/generate-text`, `/emailing/c/:token`,
+`/emailing/o/:token`). The port mounts REST as the wildcard `Router::new().route("/{*path}",
+any(rest_endpoint))` at `query/entry/rest.rs:78`, which the collector cannot expand to literal names,
+so each reference `/rest/<controller>` path is listed as a row. Closing these rows is an instrument
+change (treat a port wildcard mount as covering the prefix), not a registration gap; the port serves
+the path shape. **8 non-`/rest` paths have no port module** and would need a new router: `/emailing/
+unsubscribe`, `/emailing/unsubscribe/all`, `/emailing/unsubscribe/preferences` (upstream
+`modules/emailing/controllers/unsubscribe.controller.ts`); `/apps/connections/get`, `/apps/connections/
+list` (`application-connections.controller.ts`); `/application-registration-claim/github/callback`;
+`/cloudflare/custom-hostname-webhooks`. These are open rows, recorded with the upstream controller; no
+port `file:line` registers them.
+
+**Route-extra 38** (37 `/auth/*` + `/rest`). These are port-only REST transport; the port's own
+front-app and the harness call them, so they are kept, not deleted. Per authenticated introspection,
+the reference exposes **no core `/graphql` mutation** for any of them — the reference core plane
+declares 418 mutations / 116 queries, none auth-adjacent (capture `/tmp/ref-core-roots.json`) — the
+capability lives on the reference **`/metadata`** GraphQL plane instead (capture
+`/tmp/ref-meta-roots.json`, 309 mutations / 163 queries). Route → reference `/metadata` operation:
+`/auth/check-user`→`checkUserExists`(Q); `/auth/sign-up`→`signUp`(M); `/auth/me`→`currentUser`(Q);
+`/auth/login-token`→`getLoginTokenFromCredentials`(M); `/auth/tokens`→`getAuthTokensFromLoginToken`(M);
+`/auth/token`→`renewToken`(M); `/auth/sign-out`→`signOut`(M); `/auth/sso/exchange-token`→
+`getAuthTokensFromSSOExchangeToken`(M); `/auth/verify-email`→`verifyEmailAndGetLoginToken`/
+`verifyEmailAndGetWorkspaceAgnosticToken`(M); `/auth/resend-email-verification-token`→
+`resendEmailVerificationToken`(M); `/auth/email-password-reset-link`→`emailPasswordResetLink`(M);
+`/auth/validate-password-reset-token`→`validatePasswordResetToken`(Q); `/auth/update-password-via-reset-token`→
+`updatePasswordViaResetToken`(M); `/auth/workspace-invitations`→`findWorkspaceInvitations`(Q)/
+`sendInvitations`(M); `/auth/workspace-invitations/resend`→`resendWorkspaceInvitation`(M);
+`/auth/workspace-invitations/delete`→`deleteWorkspaceInvitation`(M); `/auth/workspace-invitations/accept`→
+`signUpInWorkspace`(M); `/auth/workspace-invite-hash-valid`→`checkWorkspaceInviteHashIsValid`(Q);
+`/auth/workspace-from-invite-hash`→`findWorkspaceFromInviteHash`(Q); `/auth/api-keys`→`createApiKey`(M)/
+`apiKeys`(Q); `/auth/api-keys/token`→`generateApiKeyToken`(M); `/auth/api-keys/revoke`→`revokeApiKey`(M);
+`/auth/otp/provision`→`initiateOTPProvisioning`(M); `/auth/otp/provision-user`→
+`initiateOTPProvisioningForAuthenticatedUser`(M); `/auth/otp/verify`→`getAuthTokensFromOTP`/
+`verifyTwoFactorAuthenticationMethodForAuthenticatedUser`(M); `/auth/otp/tokens`→`getAuthTokensFromOTP`(M);
+`/auth/otp/recovery/tokens`→`getAuthTokensFromTwoFactorAuthenticationRecoveryCode`(M); `/auth/otp/backup-codes`→
+`generateTwoFactorAuthenticationBackupCodes`(M); `/auth/otp/backup-codes/status`→
+`twoFactorAuthenticationBackupCodeStatus`(Q); `/auth/otp/method/delete`→
+`deleteTwoFactorAuthenticationMethod`(M); `/auth/otp/recovery/generate`→
+`generateTwoFactorAuthenticationRecoveryCode`(M); `/auth/impersonate`→`impersonate`(M);
+`/auth/impersonation/tokens`→`getAuthTokensFromLoginToken`(M, impersonation branch); `/auth/stop-impersonation`→
+`stopImpersonation`(M); `/auth/workspace/activate`→`activateWorkspace`(M). Two are ambiguous against a
+single reference op: `/auth/workspace` (nearest `currentWorkspace`(Q) / `signUpInNewWorkspace`(M)) and
+`/auth/roles` (nearest `getApiKeyRoles`(Q)); recorded as such. `/auth/*` file:line spans
+`auth/account_tokens.rs:58-95`, `auth/routes.rs:21-31`, `auth/sso.rs:135`, `auth/two_factor.rs:1845-1853`,
+`auth/workspace_lifecycle.rs:1575-1579`. The `/rest` extra is attributed by the collector to a stub
+router in `api_rate_limit/middleware.rs:244` (a test helper); the production mount is the `/{*path}`
+wildcard at `query/entry/rest.rs:78`, and the reference exposes no literal GET `/rest`.
+
+**`rest.summary.unparsedRouteCalls` holds exactly one entry: `routes/provider_webhooks.rs` parsed 17 /
+sites 18** — the variable path inside the test module at `routes/provider_webhooks.rs:295`
+(`for path in ["/webhooks/messaging/ses/inbound", ".../outbound"] { Router::new().route(path, …) }`).
+Nothing else, consistent with the 18/17 premise, so no new instrument blind spot was found in this
+run. REST enumeration counts: portDeclared 86, referenceDeclared 93 (31 templated), probed 63,
+pairedTemplated 8, referencePrefixes 12, referenceServesOutsideControllers `["/graphql"]`.
+
+Still open across the surface (not fixed here): the 124 `arg-order` rows (metadata 44/92, core
+192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
+`dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, the 8 non-`/rest` route-missing
+paths needing new port routers, and the `/rest/*` wildcard rows awaiting the instrument change above.

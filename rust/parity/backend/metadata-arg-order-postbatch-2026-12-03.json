@@ -1,0 +1,767 @@
+{
+  "divergent": [
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5547",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "after",
+        "assignment",
+        "channelId",
+        "filter",
+        "first",
+        "status"
+      ],
+      "reference": [
+        "channelId",
+        "status",
+        "assignment",
+        "filter",
+        "first",
+        "after"
+      ],
+      "root": "agentChatChannelThreadIds"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5651",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "forPaymentMethodUpdate",
+        "returnUrlPath"
+      ],
+      "reference": [
+        "returnUrlPath",
+        "forPaymentMethodUpdate"
+      ],
+      "root": "billingPortalSession"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5663",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "agentUniversalIdentifier",
+        "threadId",
+        "threadKey"
+      ],
+      "reference": [
+        "threadId",
+        "agentUniversalIdentifier",
+        "threadKey"
+      ],
+      "root": "chatMessages"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5671",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "agentUniversalIdentifier",
+        "threadId",
+        "threadKey"
+      ],
+      "reference": [
+        "threadId",
+        "agentUniversalIdentifier",
+        "threadKey"
+      ],
+      "root": "chatStreamCatchupChunks"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5721",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "id",
+        "periodEnd",
+        "periodStart"
+      ],
+      "reference": [
+        "id",
+        "periodStart",
+        "periodEnd"
+      ],
+      "root": "findApplicationRegistrationMonitoring"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5729",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "id",
+        "periodEnd",
+        "periodStart"
+      ],
+      "reference": [
+        "id",
+        "periodStart",
+        "periodEnd"
+      ],
+      "root": "findApplicationRegistrationStats"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5748",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "jobId",
+        "universalIdentifier"
+      ],
+      "reference": [
+        "universalIdentifier",
+        "jobId"
+      ],
+      "root": "findInstallApplicationJobStatus"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5790",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "jobId",
+        "universalIdentifier"
+      ],
+      "reference": [
+        "universalIdentifier",
+        "jobId"
+      ],
+      "root": "findUninstallApplicationJobStatus"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5797",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "jobId",
+        "universalIdentifier"
+      ],
+      "reference": [
+        "universalIdentifier",
+        "jobId"
+      ],
+      "root": "findUpgradeApplicationJobStatus"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5821",
+      "kind": "Query",
+      "ownedByThisLane": false,
+      "port": [
+        "address",
+        "country",
+        "isFieldCity",
+        "token"
+      ],
+      "reference": [
+        "address",
+        "token",
+        "country",
+        "isFieldCity"
+      ],
+      "root": "getAutoCompleteAddress"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6001",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "emoji",
+        "messageId"
+      ],
+      "reference": [
+        "messageId",
+        "emoji"
+      ],
+      "root": "addAgentChatMessageReaction"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6029",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "assigneeWorkspaceMemberId",
+        "threadId"
+      ],
+      "reference": [
+        "threadId",
+        "assigneeWorkspaceMemberId"
+      ],
+      "root": "assignAgentChatThread"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6059",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "clientId",
+        "codeChallenge",
+        "issuer",
+        "redirectUrl",
+        "resource",
+        "scope",
+        "state"
+      ],
+      "reference": [
+        "clientId",
+        "codeChallenge",
+        "redirectUrl",
+        "state",
+        "scope",
+        "issuer",
+        "resource"
+      ],
+      "root": "authorizeApp"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6122",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "fileId",
+        "workspaceId"
+      ],
+      "reference": [
+        "workspaceId",
+        "fileId"
+      ],
+      "root": "completeNewWorkspaceLogoUpload"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6209",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "name",
+        "universalIdentifier"
+      ],
+      "reference": [
+        "universalIdentifier",
+        "name"
+      ],
+      "root": "createDevelopmentApplication"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6234",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "fieldMetadataId",
+        "fieldMetadataUniversalIdentifier",
+        "fileFolder",
+        "filename",
+        "size"
+      ],
+      "reference": [
+        "filename",
+        "size",
+        "fileFolder",
+        "fieldMetadataId",
+        "fieldMetadataUniversalIdentifier"
+      ],
+      "root": "createFileUpload"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6271",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "filename",
+        "size",
+        "workspaceId"
+      ],
+      "reference": [
+        "workspaceId",
+        "filename",
+        "size"
+      ],
+      "root": "createNewWorkspaceLogoUpload"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6283",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "event",
+        "objectMetadataId",
+        "properties",
+        "recordId"
+      ],
+      "reference": [
+        "event",
+        "recordId",
+        "objectMetadataId",
+        "properties"
+      ],
+      "root": "createObjectEvent"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6305",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "applicationId",
+        "domain"
+      ],
+      "reference": [
+        "domain",
+        "applicationId"
+      ],
+      "root": "createPublicDomain"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6453",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "email",
+        "workspaceId"
+      ],
+      "reference": [
+        "email",
+        "workspaceId",
+        "captchaToken"
+      ],
+      "root": "emailPasswordResetLink"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6501",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "otp",
+        "userId"
+      ],
+      "reference": [
+        "userId",
+        "otp"
+      ],
+      "root": "generateTwoFactorAuthenticationRecoveryCode"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6512",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "loginToken",
+        "origin",
+        "otp"
+      ],
+      "reference": [
+        "otp",
+        "loginToken",
+        "captchaToken",
+        "origin"
+      ],
+      "root": "getAuthTokensFromOTP"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6525",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "loginToken",
+        "origin",
+        "recoveryCode"
+      ],
+      "reference": [
+        "recoveryCode",
+        "loginToken",
+        "captchaToken",
+        "origin"
+      ],
+      "root": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6543",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "email",
+        "locale",
+        "origin",
+        "password",
+        "verifyEmailRedirectPath"
+      ],
+      "reference": [
+        "email",
+        "password",
+        "captchaToken",
+        "locale",
+        "verifyEmailRedirectPath",
+        "origin"
+      ],
+      "root": "getLoginTokenFromCredentials"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6615",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "channelId",
+        "threadId"
+      ],
+      "reference": [
+        "threadId",
+        "channelId"
+      ],
+      "root": "moveAgentChatThreadToChannel"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6637",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "emoji",
+        "messageId"
+      ],
+      "reference": [
+        "messageId",
+        "emoji"
+      ],
+      "root": "removeAgentChatMessageReaction"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6644",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "principal",
+        "target"
+      ],
+      "reference": [
+        "target",
+        "principal"
+      ],
+      "root": "removeRecordShare"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6675",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "affiliatePartnerName",
+        "email",
+        "origin"
+      ],
+      "reference": [
+        "email",
+        "affiliatePartnerName",
+        "origin"
+      ],
+      "root": "resendEmailVerificationToken"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6698",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "modelId",
+        "threadId"
+      ],
+      "reference": [
+        "threadId",
+        "modelId"
+      ],
+      "root": "retryChatMessage"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6739",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "connectionParameters",
+        "handle",
+        "id"
+      ],
+      "reference": [
+        "handle",
+        "connectionParameters",
+        "id"
+      ],
+      "root": "saveImapSmtpCaldavAccount"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6761",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "browsingContext",
+        "channelId",
+        "fileAttachments",
+        "isAssistantMentioned",
+        "isAssistantParticipant",
+        "mentionedWorkspaceMemberIds",
+        "messageId",
+        "modelId",
+        "recipientWorkspaceMemberIds",
+        "shouldAssistantReply",
+        "text",
+        "threadId"
+      ],
+      "reference": [
+        "threadId",
+        "text",
+        "messageId",
+        "browsingContext",
+        "modelId",
+        "fileAttachments",
+        "mentionedWorkspaceMemberIds",
+        "channelId",
+        "shouldAssistantReply",
+        "isAssistantParticipant",
+        "isAssistantMentioned",
+        "recipientWorkspaceMemberIds"
+      ],
+      "root": "sendChatMessage"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6838",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "isPrivate",
+        "target"
+      ],
+      "reference": [
+        "target",
+        "isPrivate"
+      ],
+      "root": "setRecordPrivate"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6845",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "accessLevel",
+        "principal",
+        "target"
+      ],
+      "reference": [
+        "target",
+        "principal",
+        "accessLevel"
+      ],
+      "root": "setRecordShare"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6868",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "affiliatePartnerName",
+        "captchaToken",
+        "email",
+        "locale",
+        "password",
+        "verifyEmailRedirectPath"
+      ],
+      "reference": [
+        "email",
+        "password",
+        "captchaToken",
+        "locale",
+        "verifyEmailRedirectPath",
+        "affiliatePartnerName"
+      ],
+      "root": "signUp"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6888",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "email",
+        "locale",
+        "password",
+        "verifyEmailRedirectPath",
+        "workspaceId",
+        "workspaceInviteHash",
+        "workspacePersonalInviteToken"
+      ],
+      "reference": [
+        "email",
+        "password",
+        "workspaceId",
+        "workspaceInviteHash",
+        "workspacePersonalInviteToken",
+        "captchaToken",
+        "locale",
+        "verifyEmailRedirectPath"
+      ],
+      "root": "signUpInWorkspace"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6905",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "snoozedUntil",
+        "threadId"
+      ],
+      "reference": [
+        "threadId",
+        "snoozedUntil"
+      ],
+      "root": "snoozeAgentChatThreadInChannel"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:6943",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "dryRun",
+        "inferDeletionFromMissingEntities",
+        "manifest"
+      ],
+      "reference": [
+        "manifest",
+        "dryRun",
+        "inferDeletionFromMissingEntities"
+      ],
+      "root": "syncApplication"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7030",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "action",
+        "snoozedUntil",
+        "threadIds"
+      ],
+      "reference": [
+        "threadIds",
+        "action",
+        "snoozedUntil"
+      ],
+      "root": "updateAgentChatThreadInboxState"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7197",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "applicationId",
+        "key",
+        "value"
+      ],
+      "reference": [
+        "key",
+        "value",
+        "applicationId"
+      ],
+      "root": "updateOneApplicationVariable"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7214",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "newPassword",
+        "passwordResetToken"
+      ],
+      "reference": [
+        "passwordResetToken",
+        "newPassword"
+      ],
+      "root": "updatePasswordViaResetToken"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7366",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "email",
+        "emailVerificationToken",
+        "origin"
+      ],
+      "reference": [
+        "emailVerificationToken",
+        "email",
+        "captchaToken",
+        "origin"
+      ],
+      "root": "verifyEmailAndGetLoginToken"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7375",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "captchaToken",
+        "email",
+        "emailVerificationToken"
+      ],
+      "reference": [
+        "emailVerificationToken",
+        "email",
+        "captchaToken"
+      ],
+      "root": "verifyEmailAndGetWorkspaceAgnosticToken"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7388",
+      "kind": "Subscription",
+      "ownedByThisLane": false,
+      "port": [
+        "fieldFilters",
+        "table"
+      ],
+      "reference": [
+        "table",
+        "fieldFilters"
+      ],
+      "root": "eventLogsLive"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:7418",
+      "kind": "Subscription",
+      "ownedByThisLane": false,
+      "port": [
+        "agentUniversalIdentifier",
+        "runId",
+        "threadId",
+        "threadKey"
+      ],
+      "reference": [
+        "threadId",
+        "agentUniversalIdentifier",
+        "threadKey",
+        "runId"
+      ],
+      "root": "onAgentChatEvent"
+    },
+    {
+      "declaredAt": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs:5194",
+      "kind": "Mutation",
+      "ownedByThisLane": false,
+      "port": [
+        "type",
+        "event",
+        "name",
+        "properties"
+      ],
+      "reference": [
+        "type",
+        "name",
+        "event",
+        "properties"
+      ],
+      "root": "trackAnalytics"
+    }
+  ],
+  "laneRootFile": "/tmp/ma-lane-roots.json",
+  "orderDiffers": 45,
+  "orderMatches": 42,
+  "portRootsWithMultipleArgs": 87,
+  "referenceOrigin": "http://127.0.0.1:3001",
+  "referenceRootsWithArgs": 389,
+  "referenceSelection": "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-args-recheck/rust/crates/server/src/metadata/api/selection.rs"
+}
