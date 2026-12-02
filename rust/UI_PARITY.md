@@ -5890,6 +5890,101 @@ Tooling: `tools/capture-dashboard-edit.mjs:21` adds `PARITY_POST_DATA_LIMIT` (de
 so existing captures are byte-identical); the proving run used `20000` to record the whole
 bulk payload at `:225`.
 
+### Task 7 closed: roving tab focus (2026-12-02, dashboard-open-tasks lane)
+
+Commit `8f8ec393`. The recorded gap was accurate: the port's tabs were plain buttons inside a
+`role="tablist"` div, so every tab joined the Tab sequence and no arrow key did anything.
+
+Reference contract, source-derived. `TabListRow.tsx:41-49` renders the strip as
+`Tabs.List activateOnFocus={false}` plus `Tabs.Indicator`; `TabsList.tsx:10-41` defaults
+`loopFocus` to true. Twenty's own `focusNextEnabledTab.ts` bails on alt/ctrl/meta/shift
+(`:29`), collects `[role=tab]` scoped to the event's list (`:35-41`), and returns without
+acting when the candidate is available (`:82`) so Base UI handles the move. Base UI 1.9.0 then
+owns the rest: `useCompositeItem.mjs:21` emits `tabIndex: isHighlighted ? 0 : -1` — the single
+stop follows the *highlighted* item, not the selected one; `useCompositeRoot.mjs` handles the
+keydown (arrow/Home/End keys, `enableHomeAndEndKeys: true`, aborts when any modifier is set
+because `modifierKeys = EMPTY_ARRAY`, Home/End → min/max enabled index, wraps at the bounds
+under `loopFocus`, otherwise `findNonDisabledListIndex`, then `preventDefault()` +
+`queueMicrotask(focus)`); `TabsTab.mjs:80-105` moves the highlight to the active tab *unless*
+focus is already inside the list, `:180` `data-composite-item-active`, `:182`
+`onKeyDownCapture` sets `isNavigatingRef`. `twenty-docs/ui/primitives/navigation/tabs.mdx:155`
+and `Tabs/__tests__/Tabs.behavior.test.tsx:40-59` state the same contract: ArrowRight focuses
+without selecting, Enter activates.
+
+The reference leg could not be captured live. The probe workspace answers `getPageLayouts` with
+RECORD_PAGE + RECORD_FORM only (no dashboard ⇒ no strip on `/objects/dashboards`), has 0 people
+and 2 companies whose show pages render header-only, and no settings page carries a
+`[role=tablist]` — there is no `[role=tab]` anywhere reachable, and the reference is read-only
+so no dashboard was provisioned to make one. `parity/dashboards/routes-tabs-keys-reference-2026-12-02.json`
+is the probe written for this task (it waits on `[role=tab]` count > 1); it is committed as the
+record of that dead end.
+
+Port changes, all in `crates/front-app/src/dashboard.rs`:
+
+- `:672`/`:707` `focused_tab: RwSignal<Option<usize>>` — the highlighted item, kept apart from
+  `active_tab_id`.
+- `:1683` `tab_stop_index`, `:1692` `tab_stop_after_selection`, `:1700` `next_tab_highlight` —
+  pure index math (arrow whitelist, Home/End resolved before the step path, wrap at the bounds,
+  unavailable items skipped, `None` when the highlight cannot move).
+- `:840` `move_tab_focus(key, enabled)` resolves the stop, asks `next_tab_highlight`, commits
+  the highlight and returns the index; selection is untouched.
+- `:1809` `rove_tab` runs the modifier guard, calls `move_tab_focus`, then
+  `prevent_default()` + `stop_propagation()` + focus. `:1773` `tab_availability` / `:1791`
+  `focus_tab` are the only DOM legs; `:1740` `tab_elements` scopes to this list's children and
+  `:1757` `tab_is_available` reads `disabled` / `aria-disabled=true` / `[hidden]` / `[inert]`
+  ancestor / zero-size rect. `:1825` `focus_is_on_a_tab` is the `TabsTab.mjs:80-105` guard.
+- `:857` `set_active_tab` keeps the highlight only while focus is inside the list, so a
+  router/async selection moves the single stop to the active tab and a click does not.
+- `:1840-1895` `DashboardTabBar` binds one `tabindex="0"` from the derived stop (`:1885`),
+  handles keydown on the `role="tablist"` container, and updates `aria-selected` /
+  `data-active` through dynamic attribute closures so the button nodes — and DOM focus —
+  survive a selection change instead of being rebuilt.
+
+Measured on the running app (`:3010`, viewport 1440x900, theme light, trusted
+`Input.dispatchKeyEvent` steps): `parity/dashboards/edit-nudge-tabs-keys-keys-recheck-2026-12-02.json`
+(6 tabs, the bundle that is committed) and
+`parity/dashboards/edit-nudge-tabs-keys-keys-2026-12-02.json` (4 tabs, same flow pre-refactor —
+the two agree index-for-index); `…-keyboard-…png` shows the strip after the sequence.
+
+| step | stop | selection | focus | verdict |
+| --- | --- | --- | --- | --- |
+| 04-reloaded | 5 | 5 | – | stop starts at the active tab |
+| 05-first-focused | 5 | 5 | 0 | focus alone does not move the stop |
+| 06-arrow-right | 0 | 5 | 0 | wraps at the bound (`loopFocus`), selection held |
+| 07-arrow-right-again | 1 | 5 | 1 | arrows move focus only |
+| 08-enter-activates | 1 | 1 | 1 | Enter selects, URL hash follows |
+| 09-wraps-forward | 2 | 1 | 2 | selection stays behind the focus |
+| 11-end / 12-home | 5 / 0 | 1 | 5 / 0 | Home/End jump to the enabled bounds |
+| 13-space-activates | 0 | 0 | 0 | Space selects the highlighted tab |
+| 14-shift-ignored | 0 | 0 | 0 | a modified arrow is left to the page |
+
+Host tests (53/0 with `cargo test -j 2 -p nudge-front-app --bins dashboard`):
+`the_tab_stop_starts_at_the_active_tab`, `the_arrows_move_only_the_focus`,
+`the_tab_stop_skips_unavailable_tabs`, `the_tab_stop_stops_at_the_bounds_without_looping`,
+`the_tab_stop_follows_an_external_selection_but_not_a_click`,
+`move_tab_focus_commits_the_highlight_without_selecting`. `cargo fmt --check` and
+`cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` are clean.
+
+Tooling: `tools/capture-dashboard-edit.mjs` gains `focusSel` and `rawKey` steps (`RAW_KEY` map
+above `:30`, handlers after `key`) — the existing `clickSel` calls `node.click()` without
+focusing, and `Input.insertText`-style synthetic keys are not trusted, so the keyboard model
+needed a real focus plus `Input.dispatchKeyEvent`.
+
+Residuals (not defects this task closes):
+
+- `.page-layout-tab-new` stays inside the `role="tablist"` container (`dashboard.rs:1896`),
+  whereas the reference nests the tablist (`TabListRow`) and puts the add button beside it
+  (`PageLayoutTabList.tsx:444-502`). The add button is not `[role=tab]`, so the stop math and
+  `tab_elements` scope are unaffected; the split is deferred with the overflow work (task 6)
+  because it changes strip geometry.
+- The highlight is an index, which is stable while no tab can be removed or reordered — no such
+  path exists yet. When it lands, `tab_elements` must also skip the items the overflow dropdown
+  owns (task 6).
+- The port draws the active underline with `.page-layout-tab[data-active]::after`
+  (`crates/front-app/assets/dashboard.css:325-339`) instead of the reference's `Tabs.Indicator`
+  element; pixel-equivalent per the earlier dashboards captures, different DOM shape.
+- `data-orientation="vertical"` arrow pairing is not ported; the dashboard strip is horizontal.
+
 ## Record-index row chrome + scrollbar render (2026-12-02, record-visual-diff lane)
 
 Authenticated people and companies grids captured on both sides (same viewport 1440x900,
