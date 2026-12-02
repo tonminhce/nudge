@@ -1697,6 +1697,163 @@ mod surface_tests {
     }
 
     #[tokio::test]
+    async fn bulk_page_layout_save_reconciles_draft_rows_and_orders_by_position() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+        let (layout_id, tab_id, widget_id) = insert_page_layout(&fx).await;
+        let draft_tab_id = Uuid::new_v4();
+        let draft_widget_id = Uuid::new_v4();
+        let selection = "id name tabs { id title position widgets { id gridPosition { row column rowSpan \
+                         columnSpan } position { __typename layoutMode row column index rowSpan columnSpan } } }";
+
+        let (data, codes) = run(
+            &fx,
+            &format!(
+                "mutation($id: UUID!, $input: JSON!) {{ updatePageLayoutWithTabsAndWidgets(id: $id, \
+                 input: $input) {{ {selection} }} }}"
+            ),
+            json!({
+                "id": layout_id.to_string(),
+                "input": {
+                    "name": "Draft board",
+                    "type": "RECORD_PAGE",
+                    "tabs": [
+                        {
+                            "id": tab_id.to_string(),
+                            "title": "Overview",
+                            "position": 0,
+                            "layoutMode": "GRID",
+                            "widgets": [
+                                {
+                                    "id": widget_id.to_string(),
+                                    "pageLayoutTabId": tab_id.to_string(),
+                                    "title": "Files",
+                                    "type": "FILES",
+                                    "configuration": { "fieldNames": [] },
+                                    "position": { "layoutMode": "GRID", "row": 3, "column": 2,
+                                                  "rowSpan": 4, "columnSpan": 4 }
+                                },
+                                {
+                                    "id": draft_widget_id.to_string(),
+                                    "pageLayoutTabId": tab_id.to_string(),
+                                    "title": "Draft iframe",
+                                    "type": "IFRAME",
+                                    "configuration": { "configurationType": "IFRAME",
+                                                       "url": "https://example.test" },
+                                    "position": { "layoutMode": "GRID", "row": 0, "column": 6,
+                                                  "rowSpan": 2, "columnSpan": 6 }
+                                }
+                            ]
+                        },
+                        {
+                            "id": draft_tab_id.to_string(),
+                            "title": "Draft tab",
+                            "position": 1,
+                            "layoutMode": "VERTICAL_LIST",
+                            "widgets": []
+                        }
+                    ]
+                }
+            }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let layout = &data["updatePageLayoutWithTabsAndWidgets"];
+        assert_eq!(layout["name"], "Draft board");
+        assert_eq!(layout["tabs"].as_array().map(Vec::len), Some(2));
+        let widgets = layout["tabs"][0]["widgets"].as_array().expect("widgets");
+        assert_eq!(widgets.len(), 2);
+        assert_eq!(
+            widgets[0]["id"],
+            json!(draft_widget_id.to_string()),
+            "the grid rows sort on position, which the stale gridPosition column no longer carries"
+        );
+        assert_eq!(
+            widgets[0]["position"]["__typename"],
+            "PageLayoutWidgetGridPosition"
+        );
+        assert_eq!(widgets[0]["position"]["column"], 6);
+        assert_eq!(widgets[0]["gridPosition"]["rowSpan"], 2);
+        assert_eq!(widgets[0]["gridPosition"]["columnSpan"], 6);
+        assert_eq!(widgets[1]["position"]["row"], 3);
+        assert_eq!(widgets[1]["position"]["column"], 2);
+        assert_eq!(
+            widgets[1]["gridPosition"],
+            json!({ "row": Value::Null, "column": Value::Null, "rowSpan": Value::Null, "columnSpan": Value::Null }),
+            "the update path leaves the deprecated column alone, as the reference does"
+        );
+        assert_eq!(layout["tabs"][1]["id"], json!(draft_tab_id.to_string()));
+        assert_eq!(layout["tabs"][1]["position"], 1);
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getPageLayoutTab(id: $id) { id title layoutMode isActive \
+             applicationId isSystemSideEffect } }",
+            json!({ "id": draft_tab_id.to_string() }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        assert_eq!(data["getPageLayoutTab"]["layoutMode"], "VERTICAL_LIST");
+        assert_eq!(data["getPageLayoutTab"]["isActive"], true);
+        assert_eq!(
+            data["getPageLayoutTab"]["applicationId"],
+            json!(fx.application_id.to_string())
+        );
+
+        let (data, codes) = run(
+            &fx,
+            &format!(
+                "mutation($id: UUID!, $input: JSON!) {{ updatePageLayoutWithTabsAndWidgets(id: $id, \
+                 input: $input) {{ {selection} }} }}"
+            ),
+            json!({
+                "id": layout_id.to_string(),
+                "input": {
+                    "name": "Draft board",
+                    "type": "RECORD_PAGE",
+                    "tabs": [
+                        {
+                            "id": tab_id.to_string(),
+                            "title": "Overview",
+                            "position": 0,
+                            "layoutMode": "GRID",
+                            "widgets": [
+                                {
+                                    "id": widget_id.to_string(),
+                                    "pageLayoutTabId": tab_id.to_string(),
+                                    "title": "Files",
+                                    "type": "FILES",
+                                    "configuration": { "configurationType": "FILES" },
+                                    "position": { "layoutMode": "GRID", "row": 3, "column": 2,
+                                                  "rowSpan": 4, "columnSpan": 4 }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }),
+        )
+        .await;
+        assert!(codes.is_empty(), "{codes:?}");
+        let layout = &data["updatePageLayoutWithTabsAndWidgets"];
+        assert_eq!(layout["tabs"].as_array().map(Vec::len), Some(1));
+        assert_eq!(
+            layout["tabs"][0]["widgets"].as_array().map(Vec::len),
+            Some(1)
+        );
+
+        let (data, codes) = run(
+            &fx,
+            "query($id: UUID!) { getPageLayoutWidget(id: $id) { id } }",
+            json!({ "id": draft_widget_id.to_string() }),
+        )
+        .await;
+        assert_eq!(codes, vec!["NOT_FOUND".to_string()]);
+        assert_eq!(data, Value::Null);
+    }
+
+    #[tokio::test]
     async fn command_menu_item_crud_round_trip() {
         let Some(fx) = fixture().await else {
             return;
