@@ -6559,3 +6559,45 @@ Still open in this row, deliberately left out of the arithmetic port:
 - `handleSelectTab`'s edit-mode settings branches (`:320-340`: re-clicking the active tab opens tab
   settings, and a pick while settings is open re-opens it) belong to task 10.
 - The dropdown popup's own width/typography is measured as geometry only; no reference pixels exist.
+
+### Lane close-out: what the reverts took and what this branch restores (2026-12-02, dashboard-open-tasks lane)
+
+Task verdicts, with the record each one points at above:
+
+| # | Task | Verdict | Evidence |
+|---|------|---------|----------|
+| 1 | persist grid position on widget update | CLOSED (reader-first) | `page_layouts.rs:906-963`, `edit-nudge-tab-url-taburl4-2026-12-02.json` steps `03`/`05`/`06` |
+| 2 | `PageLayoutWidgetPosition` union read order | CLOSED | `selection.rs:691-695`, `page_layout_position.rs:3-21`, `service.rs:1681`, `position-contract-reference-2026-12-02.json` |
+| 3 | bulk save accepts new rows | SERVER CLOSED, CLIENT OPEN | `roles.rs:1700` test; `dashboard.rs:1246` still one mutation per op (`require_uuid`, `page_layouts.rs:189`) |
+| 4 | view-mode tabs own the URL hash | CLOSED | `dashboard.rs:952-997`, `routes-tab-url-port-2026-12-02.json` |
+| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | OPEN | not started; needs a `frontComponents` root in `metadata/api/**` |
+| 6 | tab overflow measurement + More dropdown | CLOSED | `dashboard.rs:1798-1845`, `edit-nudge-tabs-overflow-after-after3.json`, `…-afternarrow.json` |
+| 7 | roving-focus keyboard model | CLOSED | `dashboard.rs:855`, keyboard capture cited in the task-7 section |
+| 8 | grid compaction/collision | OPEN | not started |
+| 9 | chart default field selection | OPEN | not started |
+| 10 | widget/tab settings side-panel pages | OPEN | not started; also carries the `handleSelectTab` edit-mode branches |
+
+The audit row in `parity/objective-completion-audit.md:42` states the branch "did not compile the
+server TEST target (`position_node` was out of scope)". That is not reproducible on the branch:
+`cargo build -j 2 -p nudge-server --tests` exits 0 at `9b6c00eb`, at the merge `07b7e6d1` and at the
+lane tip `e9d199d7`. The break lived in the *merge resolution* the task 1-4 note above predicts -
+resolving `service.rs` toward main keeps the `db_tests` assertion and drops the function and its call
+site, which is exactly six `E0425: cannot find function 'position_node' in this scope`.
+
+What the two reverts actually removed from main, and what this branch puts back:
+
+- `04ca7c0f` reverts `ae89b2c4` (+591 lines): the `__typename` pins in
+  `collections.rs:1162-1166` and `handlers.rs:5386-5396`, the 157-line
+  `roles.rs:1700` bulk-save reconciliation test, the service-side call site, the two
+  `position-contract-*.json` captures and `tools/probe-widget-position-contract.py`. Its
+  `dashboard.rs` hunk was taken from main: the tree already carried both the URL-hash work and the
+  overflow work, and the incoming side added nothing.
+- `d3fad6e4` reverts `ad2b6947` (+282/-45): the draft-save reconciliation in `page_layouts.rs`, the
+  union registration hunks in `selection.rs` and the widget-dto projection in `service.rs`.
+- `ec274ffd` deletes the duplicate `position_node` (and its duplicate `db_tests` assertion) that the
+  revert-of-revert reintroduced inside `service.rs`, leaving `page_layout_position.rs:3` as the only
+  definition, imported by path at `service.rs:21` and called at `service.rs:1681`. A helper in its own
+  module cannot be stranded from its caller the way an in-file helper can.
+
+`0563dfab` is an ancestor of this branch, so the batch merge is a normal merge and re-applies the
+content; a merge of the pre-revert lane tip would have been a no-op.
