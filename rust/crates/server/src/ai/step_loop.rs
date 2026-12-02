@@ -35,8 +35,7 @@ pub const CHUNK_TEXT_DELTA: &str = "text-delta";
 pub const CHUNK_REASONING_DELTA: &str = "reasoning-delta";
 pub const CHUNK_MESSAGE_METADATA: &str = "message-metadata";
 pub const PART_TYPES_SHOWN_TO_OTHERS: [&str; 1] = ["text"];
-pub const PUBLIC_MESSAGE_METADATA_FIELDS: [&str; 3] =
-    ["agentId", "isBuiltInAssistant", "turnId"];
+pub const PUBLIC_MESSAGE_METADATA_FIELDS: [&str; 3] = ["agentId", "isBuiltInAssistant", "turnId"];
 pub const TURN_ERROR_STREAM_ERROR: &str = "STREAM_ERROR";
 pub const TURN_ERROR_QUOTA_EXHAUSTED: &str = "QUOTA_EXHAUSTED";
 
@@ -177,7 +176,11 @@ pub fn mask_stream_chunk_of_turn_acted_by_others(chunk: &Value) -> Value {
         None => Value::Null,
     };
 
-    if public.as_object().map(|map| !map.is_empty()).unwrap_or(false) {
+    if public
+        .as_object()
+        .map(|map| !map.is_empty())
+        .unwrap_or(false)
+    {
         visible.insert("messageMetadata".to_string(), public);
     }
 
@@ -250,7 +253,7 @@ pub struct Billing<'a> {
     pub operation_type: &'a str,
 }
 
-pub struct ChatSink<'a> {
+pub struct ChatSink {
     pub thread_id: Uuid,
     pub is_claimed: bool,
     pub workspace_member_id: Option<Uuid>,
@@ -268,7 +271,7 @@ pub struct Loop<'a> {
     pub billing: Billing<'a>,
     pub request: llm::ProviderRequest,
     pub assistant_message_id: Uuid,
-    pub chat: Option<ChatSink<'a>>,
+    pub chat: Option<ChatSink>,
     pub turn: Option<TurnSink<'a>>,
     pub agent_id: Option<Uuid>,
     pub is_built_in_assistant: bool,
@@ -376,24 +379,24 @@ pub fn awaiting_call(
 ) -> Option<ToolCall> {
     let step = steps.last()?;
 
-    step.tool_calls.iter().find(|call| {
-        let outcome = step
-            .outcomes
-            .iter()
-            .find(|candidate| candidate.tool_call_id == call.tool_call_id);
-        let is_offered = match offered_tool_names {
-            Some(names) => names.contains(&call.tool_name),
-            None => is_pausing_tool_name(&call.tool_name),
-        };
+    step.tool_calls
+        .iter()
+        .find(|call| {
+            let outcome = step
+                .outcomes
+                .iter()
+                .find(|candidate| candidate.tool_call_id == call.tool_call_id);
+            let is_offered = match offered_tool_names {
+                Some(names) => names.contains(&call.tool_name),
+                None => is_pausing_tool_name(&call.tool_name),
+            };
 
-        is_offered && is_awaiting_pausing_tool_output(outcome.map(|resolved| &resolved.output))
-    })
+            is_offered && is_awaiting_pausing_tool_output(outcome.map(|resolved| &resolved.output))
+        })
+        .cloned()
 }
 
-pub fn settle_turn(
-    outcome: &LoopOutcome,
-    is_paused: bool,
-) -> (&'static str, Option<&'static str>) {
+pub fn settle_turn(outcome: &LoopOutcome, is_paused: bool) -> (&'static str, Option<&'static str>) {
     if outcome.stop_reason.is_none() && !is_paused {
         return ("COMPLETED", None);
     }
@@ -432,7 +435,8 @@ pub fn split_credits_micro(
     model_id: &str,
     usage: &llm::TokenUsage,
 ) -> Result<(i64, i64), GraphQlError> {
-    let model = credits::find_model_cost(model_id).ok_or_else(|| errors::unknown_model(model_id))?;
+    let model =
+        credits::find_model_cost(model_id).ok_or_else(|| errors::unknown_model(model_id))?;
     let input = credits::convert_dollars_to_credits_micro(credits::cost_in_dollars(
         model,
         &llm::TokenUsage {
@@ -598,7 +602,9 @@ impl Loop<'_> {
         })
     }
 
-    async fn read_step(&self) -> Result<(StepRecord, Vec<Value>, Option<GraphQlError>), GraphQlError> {
+    async fn read_step(
+        &self,
+    ) -> Result<(StepRecord, Vec<Value>, Option<GraphQlError>), GraphQlError> {
         let mut receiver = self.provider.stream(self.request.clone()).await;
         let mut record = StepRecord::new();
         let mut text = String::new();
@@ -639,11 +645,8 @@ impl Loop<'_> {
                     text.push_str(&delta);
 
                     if has_sink {
-                        publish_chunk(
-                            self,
-                            &json!({"type": CHUNK_TEXT_DELTA, "text": delta}),
-                        )
-                        .await?;
+                        publish_chunk(self, &json!({"type": CHUNK_TEXT_DELTA, "text": delta}))
+                            .await?;
                     }
                 }
                 Ok(llm::ProviderEvent::ReasoningDelta { text: delta }) => {
@@ -654,11 +657,8 @@ impl Loop<'_> {
                     reasoning.push_str(&delta);
 
                     if has_sink {
-                        publish_chunk(
-                            self,
-                            &json!({"type": CHUNK_REASONING_DELTA, "text": delta}),
-                        )
-                        .await?;
+                        publish_chunk(self, &json!({"type": CHUNK_REASONING_DELTA, "text": delta}))
+                            .await?;
                     }
                 }
                 Ok(llm::ProviderEvent::ToolCall {
@@ -671,7 +671,7 @@ impl Loop<'_> {
                         tool_name: tool_name.clone(),
                         input: input.clone(),
                     });
-                    tool_names.push((tool_call_id, tool_name));
+                    tool_names.push((tool_call_id.clone(), tool_name.clone()));
 
                     if has_sink {
                         publish_chunk(
@@ -749,9 +749,10 @@ impl Loop<'_> {
         let Some(sink) = self.chat.as_ref() else {
             return;
         };
-        let (Some(member_id), Some(renews_at)) =
-            (sink.workspace_member_id, debit.user_allowance_exhausted_until)
-        else {
+        let (Some(member_id), Some(renews_at)) = (
+            sink.workspace_member_id,
+            debit.user_allowance_exhausted_until,
+        ) else {
             return;
         };
 
@@ -812,7 +813,12 @@ mod tests {
     fn the_pausing_tool_names_are_the_four_upstream_pausing_calls() {
         assert_eq!(
             pausing_tool_names(),
-            ["ask_question", "ask_questions", "propose_tool_call", "request_form"]
+            [
+                "ask_question",
+                "ask_questions",
+                "propose_tool_call",
+                "request_form"
+            ]
         );
         assert!(!is_pausing_tool_name(WAIT_FOR_EVENT_TOOL_NAME));
         assert!(is_pausing_tool_name(REQUEST_FORM_TOOL_NAME));
@@ -826,14 +832,20 @@ mod tests {
         assert!(!is_awaiting_pausing_tool_output(Some(
             &json!({"result": {"status": "running"}})
         )));
-        assert!(!is_awaiting_pausing_tool_output(Some(&json!({"status": "pending"}))));
+        assert!(!is_awaiting_pausing_tool_output(Some(
+            &json!({"status": "pending"})
+        )));
         assert!(!is_awaiting_pausing_tool_output(None));
     }
 
     #[test]
     fn only_the_last_step_decides_whether_a_pausing_call_ended_the_loop() {
         let steps = vec![
-            step(vec![outcome(ASK_QUESTION_TOOL_NAME, "a", TOOL_STATUS_PENDING)]),
+            step(vec![outcome(
+                ASK_QUESTION_TOOL_NAME,
+                "a",
+                TOOL_STATUS_PENDING,
+            )]),
             step(vec![outcome(ASK_QUESTION_TOOL_NAME, "b", "completed")]),
         ];
 
@@ -847,7 +859,11 @@ mod tests {
 
     #[test]
     fn an_offered_tool_name_list_overrides_the_pausing_tool_registry() {
-        let offered = vec![step(vec![outcome("custom_pause", "a", TOOL_STATUS_PENDING)])];
+        let offered = vec![step(vec![outcome(
+            "custom_pause",
+            "a",
+            TOOL_STATUS_PENDING,
+        )])];
 
         assert!(ends_on_pausing_tool_call(
             &offered,
@@ -855,8 +871,11 @@ mod tests {
         ));
         assert!(!ends_on_pausing_tool_call(&offered, None));
 
-        let registered =
-            vec![step(vec![outcome(ASK_QUESTION_TOOL_NAME, "b", TOOL_STATUS_PENDING)])];
+        let registered = vec![step(vec![outcome(
+            ASK_QUESTION_TOOL_NAME,
+            "b",
+            TOOL_STATUS_PENDING,
+        )])];
 
         assert!(
             !ends_on_pausing_tool_call(&registered, Some(&["custom_pause".to_string()])),
@@ -877,9 +896,19 @@ mod tests {
         ));
         assert!(!stop_after_step(&steps, None, None, 300, None));
         assert!(stop_after_step(&steps, None, None, 1, None));
-        assert!(stop_after_step(&steps, None, None, 300, Some(&|_: &[StepRecord]| true)));
+        assert!(stop_after_step(
+            &steps,
+            None,
+            None,
+            300,
+            Some(&|_: &[StepRecord]| true)
+        ));
         assert!(ends_on_pausing_tool_call(
-            &vec![step(vec![outcome(REQUEST_FORM_TOOL_NAME, "r", TOOL_STATUS_PENDING)])],
+            &vec![step(vec![outcome(
+                REQUEST_FORM_TOOL_NAME,
+                "r",
+                TOOL_STATUS_PENDING
+            )])],
             None
         ));
     }
@@ -921,7 +950,10 @@ mod tests {
     fn the_streamed_part_type_strips_the_framing_suffix() {
         assert_eq!(to_streamed_part_type("text-delta"), "text");
         assert_eq!(to_streamed_part_type("reasoning-start"), "reasoning");
-        assert_eq!(to_streamed_part_type("tool-ask_question"), "tool-ask_question");
+        assert_eq!(
+            to_streamed_part_type("tool-ask_question"),
+            "tool-ask_question"
+        );
     }
 
     #[test]
@@ -936,7 +968,10 @@ mod tests {
             turn_without_text_reason(false, false, Some(credits::StopReason::WorkspaceAllowance)),
             "credits-exhausted"
         );
-        assert_eq!(turn_without_text_reason(false, false, None), "empty-completion");
+        assert_eq!(
+            turn_without_text_reason(false, false, None),
+            "empty-completion"
+        );
     }
 
     #[test]
@@ -1037,7 +1072,10 @@ mod tests {
 
         merge_or_push(&mut parts, text_part("one "));
         merge_or_push(&mut parts, text_part("two"));
-        merge_or_push(&mut parts, tool_part(&call(ASK_QUESTION_TOOL_NAME, "q1"), None));
+        merge_or_push(
+            &mut parts,
+            tool_part(&call(ASK_QUESTION_TOOL_NAME, "q1"), None),
+        );
         merge_or_push(
             &mut parts,
             tool_part(
@@ -1056,7 +1094,11 @@ mod tests {
     #[test]
     fn the_awaiting_call_is_read_from_the_last_step_only() {
         let steps = vec![
-            step(vec![outcome(ASK_QUESTION_TOOL_NAME, "old", TOOL_STATUS_PENDING)]),
+            step(vec![outcome(
+                ASK_QUESTION_TOOL_NAME,
+                "old",
+                TOOL_STATUS_PENDING,
+            )]),
             step(Vec::new()),
         ];
 
@@ -1114,7 +1156,10 @@ mod tests {
             split_credits_micro("openai/gpt-4o-mini", &mirrored).expect("priced");
 
         assert_eq!(mirror_input, 0);
-        assert_eq!(mirror_output, input, "reasoning tokens are priced as output");
+        assert_eq!(
+            mirror_output, input,
+            "reasoning tokens are priced as output"
+        );
     }
 
     #[tokio::test]

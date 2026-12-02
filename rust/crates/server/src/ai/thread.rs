@@ -40,7 +40,10 @@ pub fn chat_thread_json(row: &ChatThreadRow) -> Value {
         "totalOutputCredits": to_display_credits(row.total_output_credits),
         "createdAt": format_timestamp(row.created_at),
         "updatedAt": format_timestamp(row.updated_at),
-        "deletedAt": row.deleted_at.map(format_timestamp).unwrap_or(Value::Null),
+        "deletedAt": row
+            .deleted_at
+            .map(|value| json!(format_timestamp(value)))
+            .unwrap_or(Value::Null),
     })
 }
 

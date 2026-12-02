@@ -17,7 +17,9 @@ pub const AI_SDK_OPENAI: &str = "@ai-sdk/openai";
 pub const AI_SDK_AZURE: &str = "@ai-sdk/azure";
 pub const AI_SDK_BEDROCK: &str = "@ai-sdk/amazon-bedrock";
 
-pub const BEDROCK_CACHE_POINT: Value = json!({"cachePoint": {"type": "default"}});
+pub fn bedrock_cache_point() -> Value {
+    json!({"cachePoint": {"type": "default"}})
+}
 
 pub const ENV_BASE_URL: &str = "NUDGE_AI_BASE_URL";
 pub const ENV_API_KEY: &str = "NUDGE_AI_API_KEY";
@@ -111,8 +113,12 @@ pub struct ProviderRequest {
 
 #[derive(Clone, Debug)]
 pub enum ProviderEvent {
-    TextDelta { text: String },
-    ReasoningDelta { text: String },
+    TextDelta {
+        text: String,
+    },
+    ReasoningDelta {
+        text: String,
+    },
     ToolCall {
         tool_call_id: String,
         tool_name: String,
@@ -124,7 +130,10 @@ pub enum ProviderEvent {
 pub type ProviderStream = mpsc::Receiver<Result<ProviderEvent, GraphQlError>>;
 
 pub trait LlmProvider: Send + Sync {
-    fn stream(&self, request: ProviderRequest) -> Pin<Box<dyn Future<Output = ProviderStream> + Send + '_>>;
+    fn stream(
+        &self,
+        request: ProviderRequest,
+    ) -> Pin<Box<dyn Future<Output = ProviderStream> + Send + '_>>;
 }
 
 pub fn supports_bedrock_cache_point(sdk_package: &str) -> bool {
@@ -132,7 +141,8 @@ pub fn supports_bedrock_cache_point(sdk_package: &str) -> bool {
 }
 
 pub fn system_cache_provider_options(sdk_package: &str) -> Option<Value> {
-    supports_bedrock_cache_point(sdk_package).then(|| json!({"bedrock": {"cachePoint": {"type": "default"}}}))
+    supports_bedrock_cache_point(sdk_package)
+        .then(|| json!({"bedrock": {"cachePoint": {"type": "default"}}}))
 }
 
 pub fn call_level_provider_options(
@@ -154,10 +164,7 @@ pub fn call_level_provider_options(
             Some(merged)
         }
         AI_SDK_OPENAI => {
-            let mut openai = existing
-                .get("openai")
-                .cloned()
-                .unwrap_or_else(|| json!({}));
+            let mut openai = existing.get("openai").cloned().unwrap_or_else(|| json!({}));
             openai["store"] = json!(false);
             if let Some(key) = prompt_cache_key {
                 openai["promptCacheKey"] = json!(key);
@@ -167,10 +174,7 @@ pub fn call_level_provider_options(
             Some(merged)
         }
         AI_SDK_AZURE => {
-            let mut azure = existing
-                .get("azure")
-                .cloned()
-                .unwrap_or_else(|| json!({}));
+            let mut azure = existing.get("azure").cloned().unwrap_or_else(|| json!({}));
             azure["store"] = json!(false);
             let mut merged = existing;
             merged["azure"] = azure;
@@ -321,25 +325,29 @@ pub fn parse_sse_event(raw: &str) -> Result<Vec<ProviderEvent>, GraphQlError> {
                     .or_else(|| usage.get("output_tokens").and_then(Value::as_i64))
                     .unwrap_or(0),
                 cache_read_tokens: usage
-                    .pointer(["prompt_tokens_details", "cached_tokens"])
+                    .pointer("/prompt_tokens_details/cached_tokens")
                     .and_then(Value::as_i64)
                     .unwrap_or(0),
                 cache_write_tokens: usage
-                    .pointer(["prompt_tokens_details", "cache_write_tokens"])
+                    .pointer("/prompt_tokens_details/cache_write_tokens")
                     .and_then(Value::as_i64)
                     .unwrap_or(0),
                 reasoning_tokens: usage
-                    .pointer(["completion_tokens_details", "reasoning_tokens"])
+                    .pointer("/completion_tokens_details/reasoning_tokens")
                     .and_then(Value::as_i64)
                     .unwrap_or(0),
             }));
         }
 
-        let Some(choice) = value.get("choices").and_then(Value::as_array).and_then(|choices| {
-            choices
-                .iter()
-                .find(|choice| choice.get("delta").is_some() || choice.get("message").is_some())
-        }) else {
+        let Some(choice) = value
+            .get("choices")
+            .and_then(Value::as_array)
+            .and_then(|choices| {
+                choices
+                    .iter()
+                    .find(|choice| choice.get("delta").is_some() || choice.get("message").is_some())
+            })
+        else {
             continue;
         };
 
@@ -374,14 +382,14 @@ pub fn parse_sse_event(raw: &str) -> Result<Vec<ProviderEvent>, GraphQlError> {
             .unwrap_or_default()
         {
             let Some(tool_name) = call
-                .pointer(["function", "name"])
+                .pointer("/function/name")
                 .and_then(Value::as_str)
                 .map(str::to_string)
             else {
                 continue;
             };
             let raw_arguments = call
-                .pointer(["function", "arguments"])
+                .pointer("/function/arguments")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
             let input = if raw_arguments.trim().is_empty() {
@@ -445,7 +453,10 @@ pub struct HttpProvider {
 
 impl HttpProvider {
     pub fn from_env() -> Option<Self> {
-        let base_url = std::env::var(ENV_BASE_URL).ok()?.trim_end_matches('/').to_string();
+        let base_url = std::env::var(ENV_BASE_URL)
+            .ok()?
+            .trim_end_matches('/')
+            .to_string();
         let api_key = std::env::var(ENV_API_KEY).ok()?;
 
         Some(Self {
@@ -547,7 +558,6 @@ impl LlmProvider for HttpProvider {
                                 }
                             }
                             Err(error) => {
-                                failed = true;
                                 let _ = sender.send(Err(error)).await;
                                 return receiver;
                             }
@@ -601,7 +611,7 @@ fn parse_sse_buffer(event: &str) -> Vec<Result<ProviderEvent, GraphQlError>> {
     }
 }
 
-#[derive(Clone, Default)]
+#[derive(Default)]
 pub struct MockProvider {
     steps: std::sync::Mutex<Vec<Vec<ProviderEvent>>>,
     pub fail_with: Option<GraphQlError>,
@@ -661,9 +671,11 @@ impl LlmProvider for MockProvider {
                     }
                 }
                 None => {
-                    let _ = sender.send(Ok(ProviderEvent::TextDelta {
-                        text: "mock reply".to_string(),
-                    })).await;
+                    let _ = sender
+                        .send(Ok(ProviderEvent::TextDelta {
+                            text: "mock reply".to_string(),
+                        }))
+                        .await;
                     let _ = sender
                         .send(Ok(ProviderEvent::Usage(TokenUsage {
                             input_tokens: 10,
@@ -933,7 +945,10 @@ mod tests {
 
     #[test]
     fn a_rejected_key_surfaces_as_an_execution_failure_naming_the_key() {
-        let error = provider_error(HTTP_UNAUTHORIZED_STATUS, "{\"error\":{\"message\":\"Incorrect API key\"}}");
+        let error = provider_error(
+            HTTP_UNAUTHORIZED_STATUS,
+            "{\"error\":{\"message\":\"Incorrect API key\"}}",
+        );
         assert_eq!(
             errors::ai_code(&error),
             Some(errors::AGENT_EXECUTION_FAILED)
@@ -985,7 +1000,10 @@ mod tests {
             .expect("failure delivered")
             .expect("channel alive");
         let error = received.err().expect("the driver failed the step");
-        assert_eq!(errors::ai_code(&error), Some(errors::AGENT_EXECUTION_FAILED));
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::AGENT_EXECUTION_FAILED)
+        );
         assert_eq!(error.message, errors::MODEL_DISABLED_MESSAGE);
     }
 }
