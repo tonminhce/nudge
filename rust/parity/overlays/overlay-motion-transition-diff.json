@@ -1,0 +1,281 @@
+{
+ "generatedFrom": {
+  "port": "rust/parity/overlays/u1auth-motion-before-port.json",
+  "reference": "rust/parity/overlays/u1auth-reference.json",
+  "portCapturedAt": "2026-12-02T00:07:17.889Z",
+  "refCapturedAt": "2026-12-01T17:55:29.319Z"
+ },
+ "note": "Transition-only comparison. reference rows for menu-options/popover-filter are tool node mis-grabs (listbox) not the animated popup; port rows are current main aa4ef14d.",
+ "surfaces": {
+  "menu-workspace": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-popover-content workspace-switcher-popover",
+     "ref": "opacity 0.15s ease-out"
+    },
+    "container": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-popover-content workspace-switcher-popover",
+     "ref": "opacity 0.15s ease-out"
+    },
+    "positioner": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-popover-content workspace-switcher-popover",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-popover-content workspace-switcher-popover",
+     "ref": "opacity 0.15s ease-out"
+    }
+   },
+   "portSurfaceClass": "t-popover-content workspace-switcher-popover"
+  },
+  "menu-options": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "all 0s ease"
+    },
+    "container": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "all 0s ease"
+    },
+    "positioner": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "all 0s ease"
+    }
+   },
+   "portSurfaceClass": "t-menu-root"
+  },
+  "menu-column-header": {
+   "portFound": false,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": null,
+     "portCls": null,
+     "ref": "opacity 0.15s ease-out"
+    },
+    "container": {
+     "port": null,
+     "portCls": null,
+     "ref": "opacity 0.15s ease-out"
+    },
+    "positioner": {
+     "port": null,
+     "portCls": null,
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": null,
+     "portCls": null,
+     "ref": "opacity 0.15s ease-out"
+    }
+   },
+   "portSurfaceClass": null
+  },
+  "popover-sort": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "all 0s ease",
+     "portCls": "record-sort-bar",
+     "ref": "opacity 0.15s ease-out"
+    },
+    "container": {
+     "port": "all 0s ease",
+     "portCls": "record-sort-bar",
+     "ref": "opacity 0.15s ease-out"
+    },
+    "positioner": {
+     "port": "all 0s ease",
+     "portCls": "record-index",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "all 0s ease",
+     "portCls": "record-sort-bar",
+     "ref": "opacity 0.15s ease-out"
+    }
+   },
+   "portSurfaceClass": "record-sort-bar"
+  },
+  "popover-filter": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "all 0s ease",
+     "portCls": "record-filter-bar",
+     "ref": "all 0s ease"
+    },
+    "container": {
+     "port": "all 0s ease",
+     "portCls": "record-filter-bar",
+     "ref": "all 0s ease"
+    },
+    "positioner": {
+     "port": "all 0s ease",
+     "portCls": "record-filter-bar",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "background 0.1s ease",
+     "portCls": "t-button",
+     "ref": "all 0s ease"
+    }
+   },
+   "portSurfaceClass": "t-button"
+  },
+  "dialog-add-column": {
+   "portFound": false,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": null,
+     "portCls": null,
+     "ref": "opacity 0.15s ease-out"
+    },
+    "container": {
+     "port": null,
+     "portCls": null,
+     "ref": "opacity 0.15s ease-out"
+    },
+    "positioner": {
+     "port": null,
+     "portCls": null,
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": null,
+     "portCls": null,
+     "ref": "opacity 0.15s ease-out"
+    }
+   },
+   "portSurfaceClass": null
+  },
+  "dialog-aggregate": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "opacity 0.15s ease-out"
+    },
+    "container": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "opacity 0.15s ease-out"
+    },
+    "positioner": {
+     "port": "all 0s ease",
+     "portCls": "record-aggregate-cell",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "opacity 0.15s ease-out",
+     "portCls": "t-menu-root",
+     "ref": "opacity 0.15s ease-out"
+    }
+   },
+   "portSurfaceClass": "t-menu-root"
+  },
+  "panel-command-menu": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "width 0.3s ease"
+    },
+    "container": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "width 0.3s ease"
+    },
+    "positioner": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "all 0s ease"
+    }
+   },
+   "portSurfaceClass": "command-menu-panel"
+  },
+  "panel-record-search": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "all 0s ease"
+    },
+    "container": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "all 0s ease"
+    },
+    "positioner": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "transform 0.3s ease",
+     "portCls": "command-menu-panel",
+     "ref": "opacity 0.15s ease-out"
+    }
+   },
+   "portSurfaceClass": "command-menu-panel"
+  },
+  "panel-side-panel": {
+   "portFound": true,
+   "refFound": true,
+   "layers": {
+    "leaf": {
+     "port": "width 0.3s ease",
+     "portCls": "record-side-panel-shell routed-record-side-panel-shell",
+     "ref": "width 0.3s ease"
+    },
+    "container": {
+     "port": "width 0.3s ease",
+     "portCls": "record-side-panel-shell routed-record-side-panel-shell",
+     "ref": "width 0.3s ease"
+    },
+    "positioner": {
+     "port": "width 0.3s ease",
+     "portCls": "record-side-panel-shell routed-record-side-panel-shell",
+     "ref": "all 0s ease"
+    },
+    "surface": {
+     "port": "all 0s ease",
+     "portCls": "record-side-panel routed-record-side-panel",
+     "ref": "all 0s ease"
+    }
+   },
+   "portSurfaceClass": "record-side-panel routed-record-side-panel"
+  }
+ }
+}
