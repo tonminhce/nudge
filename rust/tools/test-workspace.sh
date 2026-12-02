@@ -7,54 +7,130 @@ container="${NUDGE_TEST_DATABASE_CONTAINER:-infra-db-1}"
 database_name="nudge_workspace_test_$$"
 metadata_redis_url="${TEST_METADATA_REDIS_URL:-${NUDGE_TEST_METADATA_REDIS_URL:-redis://127.0.0.1:6380/15}}"
 redis_container="nudge_test_redis_$$"
-redis_image="${NUDGE_TEST_REDIS_IMAGE:-redis:7}"
+base_url="${NUDGE_TEST_BASE_DATABASE_URL:-postgres://postgres:postgres@127.0.0.1:5444/postgres}"
+redis_pid=""
+metadata_redis_pid=""
+app_pid=""
+
+cleanup() {
+  docker rm --force "$redis_container" >/dev/null 2>&1 || true
+  docker rm --force "$metadata_redis_container" >/dev/null 2>&1 || true
+  [ -n "$app_pid" ] && kill "$app_pid" >/dev/null 2>&1 || true
+  [ -n "$redis_pid" ] && kill "$redis_pid" >/dev/null 2>&1 || true
+  [ -n "$metadata_redis_pid" ] && kill "$metadata_redis_pid" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
 database_url="$(
-  python3 - "$database_name" "${NUDGE_TEST_BASE_DATABASE_URL:-}" <<'PY'
-import pathlib
-import re
+  python3 - "$database_name" "$base_url" <<'PY'
 import sys
 from urllib.parse import urlsplit, urlunsplit
 
-source = pathlib.Path("tools/run-same-db-server.py").read_text()
-patterns = (
-    r'NUDGE_PG_DATABASE_URL",\s*"([^"]+)"',
-    r'"PG_DATABASE_URL":\s*"([^"]+)"',
-    r'PG_DATABASE_URL[^\n]*?"(postgres(?:ql)?://[^"]+)"',
-)
-url = sys.argv[2] or next(
-    (match.group(1) for pattern in patterns if (match := re.search(pattern, source))),
-    None,
-)
-if url is None:
-    raise SystemExit("reference database url not found in tools/run-same-db-server.py")
-parts = urlsplit(url)
+parts = urlsplit(sys.argv[2])
 print(urlunsplit((parts.scheme, parts.netloc, "/" + sys.argv[1], "", "")))
 PY
 )"
 
-cleanup() {
-  docker rm --force "$redis_container" >/dev/null 2>&1 || true
+if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
+  docker exec "$container" createdb -U postgres "$database_name"
+else
+  createdb --maintenance-db="$base_url" "$database_name"
+fi
+
+port_is_open() {
+  python3 - "$1" <<'PY'
+import socket
+import sys
+
+with socket.socket() as probe:
+    probe.settimeout(0.3)
+    sys.exit(0 if probe.connect_ex(("127.0.0.1", int(sys.argv[1]))) == 0 else 1)
+PY
 }
-trap cleanup EXIT
 
-docker exec "$container" createdb -U postgres "$database_name"
+wait_for_redis() {
+  for _ in $(seq 1 60); do
+    if redis-cli -p "$1" ping 2>/dev/null | grep -q PONG; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
 
-docker run --detach --rm --name "$redis_container" --publish 127.0.0.1::6379 "$redis_image" >/dev/null
-redis_port="$(docker port "$redis_container" 6379/tcp)"
-redis_port="${redis_port##*:}"
+start_local_redis() {
+  if port_is_open "$1"; then
+    redis-cli -p "$1" ping 2>/dev/null | grep -q PONG && return 0 || return 1
+  fi
+  REDIS_PORT="$1"
+  redis-server --port "$1" --save '' --appendonly no >/dev/null 2>&1 &
+  REDIS_PID=$!
+  if ! wait_for_redis "$1"; then
+    printf 'Local redis on port %s did not answer PING\n' "$1" >&2
+    exit 1
+  fi
+}
+
+redis_port=""
+metadata_redis_container="nudge_test_redis_meta_$$"
+use_docker_redis=0
+if docker info >/dev/null 2>&1 && docker image inspect redis:7 >/dev/null 2>&1; then
+  use_docker_redis=1
+  docker run --detach --rm --name "$redis_container" --publish 127.0.0.1:6379:6379 redis:7 >/dev/null
+  redis_port=6379
+else
+  start_local_redis 6379
+  redis_port="6379"
+  redis_pid="$REDIS_PID"
+fi
+
+if ! port_is_open 6380; then
+  if [ "$use_docker_redis" = "1" ]; then
+    docker run --detach --rm --name "$metadata_redis_container" --publish 127.0.0.1:6380:6379 redis:7 >/dev/null
+  else
+    redis-server --port 6380 --save '' --appendonly no >/dev/null 2>&1 &
+    metadata_redis_pid=$!
+  fi
+  if ! wait_for_redis 6380; then
+    printf 'The metadata redis on port 6380 did not answer PING\n' >&2
+    exit 1
+  fi
+  metadata_redis_url="redis://127.0.0.1:6380/15"
+fi
+
+printf "Running workspace tests against isolated database %s (retained after the run), isolated redis %s and metadata redis %s\n" \
+  "$database_name" "$redis_port" "$metadata_redis_url"
+
+# The workspace resolution used by the auth round trip asks the workspace's own server, so the
+# server has to run against the same isolated database on the port the fixture declares.
+if [ ! -x target/debug/nudge-server ]; then
+  cargo build -j 2 -p nudge-server
+fi
+if [ -f "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}" ]; then
+  set -a
+  . "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}"
+  set +a
+fi
+
+NODE_PORT=3040 \
+  SERVER_URL=http://127.0.0.1:3040 \
+  FRONTEND_URL=http://127.0.0.1:3040 \
+  PG_DATABASE_URL="$database_url" \
+  REDIS_URL="redis://127.0.0.1:${redis_port}" \
+  SKIP_MIGRATIONS=true \
+  ./target/debug/nudge-server >/dev/null 2>&1 &
+app_pid=$!
 for _ in $(seq 1 60); do
-  if docker exec "$redis_container" redis-cli ping 2>/dev/null | grep -q PONG; then
+  if port_is_open 3040; then
     break
   fi
   sleep 1
 done
-if ! docker exec "$redis_container" redis-cli ping 2>/dev/null | grep -q PONG; then
-  printf 'Redis container %s did not answer PING\n' "$redis_container" >&2
+if ! port_is_open 3040; then
+  printf 'The workspace server on port 3040 did not start\n' >&2
   exit 1
 fi
 
-printf 'Running workspace tests against isolated database %s (retained after the run), isolated redis %s and metadata redis %s\n' \
-  "$database_name" "$redis_port" "$metadata_redis_url"
 TEST_METADATA_REDIS_URL="$metadata_redis_url" \
   TEST_REDIS_URL="redis://127.0.0.1:${redis_port}" \
   NUDGE_REQUIRE_REDIS_TESTS=1 \
