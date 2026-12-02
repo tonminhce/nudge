@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-02T17:50:56+00:00",
+  "measured": "2026-12-02T18:15:02+00:00",
   "method": "the step-type set and run-status set come from the running reference through __type introspection with a workspace token (member order is the server's order); each step type is then resolved to its factory case in workflow-action.factory.ts and to the production line count and thrown exception classes of its runnable directory under workflow-actions/. The port leg is the same two enums from the running port plus every whole-word uppercase step-type literal in crates/server/src/workflow outside test files.",
   "notes": [
     "A step type can be accepted by the port's metadata enum and still have no executable runnable: enum declaration rows and executor rows close separately.",
@@ -15,38 +15,11 @@
     },
     "liveEnums": {
       "WorkflowActionType": {
-        "error": [
-          {
-            "extensions": {
-              "code": "GRAPHQL_VALIDATION_FAILED"
-            },
-            "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\"."
-          },
-          {
-            "extensions": {
-              "code": "GRAPHQL_VALIDATION_FAILED"
-            },
-            "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\"."
-          },
-          {
-            "extensions": {
-              "code": "GRAPHQL_VALIDATION_FAILED"
-            },
-            "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\"."
-          }
-        ],
+        "error": "URLError: <urlopen error [Errno 61] Connection refused>",
         "plane": "/metadata"
       },
       "WorkflowRunStatusEnum": {
-        "members": [
-          "NOT_STARTED",
-          "RUNNING",
-          "COMPLETED",
-          "FAILED",
-          "ENQUEUED",
-          "STOPPING",
-          "STOPPED"
-        ],
+        "error": "URLError: <urlopen error [Errno 61] Connection refused>",
         "plane": "/graphql"
       }
     },

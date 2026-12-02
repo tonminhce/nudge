@@ -250,6 +250,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "currentWorkspace" if ctx.is_query => super::workspace::current_workspace_dto(ctx).await,
         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
+        "chatThread" if ctx.is_query => crate::ai::dispatch(ctx).await,
         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
