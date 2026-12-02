@@ -691,7 +691,19 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             ("position", "PageLayoutWidgetPosition"),
         ],
     ),
-    ("PageLayoutWidgetPosition", &[], &[]),
+    (
+        "PageLayoutWidgetPosition",
+        &[
+            "column",
+            "columnSpan",
+            "heightBehavior",
+            "index",
+            "layoutMode",
+            "row",
+            "rowSpan",
+        ],
+        &[],
+    ),
     (
         "Relation",
         &[
