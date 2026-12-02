@@ -1,0 +1,178 @@
+legs: 55 (47 plain + 8 conditional)  matching: 5  diverging: 50  beyond-header-order-and-x-powered-by: 9
+
+field tally (legs where the field diverges):
+  header-order: 50/55
+  content-length: 9/55
+  body: 4/55
+  etag: 4/55
+  status: 1/55
+
+GET /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+PUT /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+HEAD /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+HEAD /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+OPTIONS /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']
+
+OPTIONS /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-allow-headers', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary', 'access-control-allow-headers']
+
+OPTIONS /graphql
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']
+
+GET /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+PUT /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+DELETE /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+PATCH /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+OPTIONS /metadata
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']
+
+GET /healthz
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /healthz
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+PUT /rest
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+HEAD /people
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /client-config
+  content-length: reference='2382' port='1936'
+  etag: reference='W/"94e-l+f5gM70Zq+/fPXruVmyjAvQGGs"' port='W/"790-t7kNq78nVZb/+iePwfZ1U0nXXDM"'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']
+  body: reference='{"appVersion":"v2.61.0","billing":{"isBillingEnabled":false,"trialPeriods":[{"duration":30,"isCreditCardRequired":true},{"duration":7,"isCreditCardRequired":fal' port='{"appVersion":"v2.61.0","billing":{"isBillingEnabled":false,"trialPeriods":[{"duration":30,"isCreditCardRequired":true},{"duration":7,"isCreditCardRequired":fal'
+
+OPTIONS /app/billing
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']
+
+GET /app/billing
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /rest
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /rest/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /rest/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /auth/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /auth/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /graphql/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /graphql/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /metadata/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /metadata/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+PUT /metadata/nope
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /api/nope
+  content-length: reference='103235' port='6286'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /assets/missing.js
+  content-length: reference='103235' port='6286'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /assets/missing.js
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /people
+  content-length: reference='103235' port='6286'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /some/deep/route
+  content-length: reference='103235' port='6286'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /graphql authed
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /graphql authed
+  content-length: reference='149' port='103'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+  body: reference='{"errors":[{"message":"Syntax Error: Expected Name, found <EOF>.","locations":[{"line":1,"column":8}],"extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}' port='{"errors":[{"message":"Syntax Error: Unexpected <EOF>.","extensions":{"code":"GRAPHQL_PARSE_FAILED"}}]}'
+
+POST /graphql authed
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /graphql?query=%7B__typename%7D authed
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+POST /metadata authed
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /rest/people?limit=1 authed
+  content-length: reference='1017' port='957'
+  etag: reference='W/"3f9-i5HNJH/vL/Wzrm49JVICVdV0rOw"' port='W/"3bd-G+7AN6r8qD9TQXA+RoPuBNuDKR8"'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+  body: reference='{"data":{"people":[{"id":"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed","createdAt":"2026-11-28T16:44:12.635Z","phones":{"primaryPhoneNumber":"","primaryPhoneCountryCod' port='{"data":{"people":[{"avatarUrl":"","position":0,"avatarFile":null,"jobTitle":"","id":"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed","deletedAt":null,"searchVector":"\'bo'
+
+HEAD /rest/people?limit=1 authed
+  status: reference=200 port=405
+  content-length: reference='1017' port='91'
+  etag: reference='W/"3f9-i5HNJH/vL/Wzrm49JVICVdV0rOw"' port='W/"5b-q+YOnPYvD4WyKx0o/ULQrhY5TFU"'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /rest/nope authed
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /client-config authed
+  content-length: reference='2382' port='1936'
+  etag: reference='W/"94e-l+f5gM70Zq+/fPXruVmyjAvQGGs"' port='W/"790-t7kNq78nVZb/+iePwfZ1U0nXXDM"'
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type'] port=['content-type', 'vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']
+  body: reference='{"appVersion":"v2.61.0","billing":{"isBillingEnabled":false,"trialPeriods":[{"duration":30,"isCreditCardRequired":true},{"duration":7,"isCreditCardRequired":fal' port='{"appVersion":"v2.61.0","billing":{"isBillingEnabled":false,"trialPeriods":[{"duration":30,"isCreditCardRequired":true},{"duration":7,"isCreditCardRequired":fal'
+
+GET /healthz if-none-match
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /healthz if-none-match
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+GET /rest/people?limit=1 if-none-match authed
+  header-order: reference=['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers'] port=['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']
+
+artifact: /tmp/cors-envelope-i2.json

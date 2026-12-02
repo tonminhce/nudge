@@ -1,0 +1,2443 @@
+{
+  "instrument": "rust/tools/measure-cors-fallback.py",
+  "reference": "http://127.0.0.1:3001",
+  "port": "http://127.0.0.1:3000",
+  "legs": [
+    {
+      "leg": "GET /graphql",
+      "origin": false,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /graphql",
+      "origin": false,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /graphql",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /graphql",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "PUT /graphql",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "HEAD /graphql",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "HEAD /metadata",
+      "origin": true,
+      "reference": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "OPTIONS /graphql",
+      "origin": true,
+      "reference": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "OPTIONS /graphql",
+      "origin": true,
+      "reference": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-allow-headers": "authorization, content-type, apollo-require-preflight",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-allow-headers",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-allow-headers": "authorization, content-type, apollo-require-preflight",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers",
+          "vary",
+          "access-control-allow-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-allow-headers', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary', 'access-control-allow-headers']"
+      ]
+    },
+    {
+      "leg": "OPTIONS /graphql",
+      "origin": false,
+      "reference": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /metadata",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 89,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 89,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "diffs": [
+        "allow\t'GET, POST'\tNone",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /metadata",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 31,
+        "body_kind": "json",
+        "body": "{\"data\":{\"__typename\":\"Query\"}}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 31,
+        "body_kind": "json",
+        "body": "{\"data\":{\"__typename\":\"Query\"}}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "PUT /metadata",
+      "origin": true,
+      "reference": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 107,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "port": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 107,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "DELETE /metadata",
+      "origin": true,
+      "reference": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 107,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "port": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 107,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "PATCH /metadata",
+      "origin": true,
+      "reference": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 107,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "port": {
+        "status": 405,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "allow": "GET, POST",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 107,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "OPTIONS /metadata",
+      "origin": true,
+      "reference": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /healthz",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+          "cache-control": "no-cache, no-store, must-revalidate",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 49,
+        "body_kind": "json",
+        "body": "{\"status\":\"ok\",\"info\":{},\"error\":{},\"details\":{}}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+          "cache-control": "no-cache, no-store, must-revalidate",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 49,
+        "body_kind": "json",
+        "body": "{\"status\":\"ok\",\"info\":{},\"error\":{},\"details\":{}}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /healthz",
+      "origin": false,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+          "cache-control": "no-cache, no-store, must-revalidate",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 49,
+        "body_kind": "json",
+        "body": "{\"status\":\"ok\",\"info\":{},\"error\":{},\"details\":{}}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+          "cache-control": "no-cache, no-store, must-revalidate",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 49,
+        "body_kind": "json",
+        "body": "{\"status\":\"ok\",\"info\":{},\"error\":{},\"details\":{}}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "PUT /rest",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"43-cof5XZ8UfJUKRcM6w5nUTB6WNxU\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 67,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot PUT /rest\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"43-cof5XZ8UfJUKRcM6w5nUTB6WNxU\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 67,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot PUT /rest\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "HEAD /people",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "envelope": {
+          "cache-control": "no-store",
+          "cdn-cache-control": "no-store",
+          "cloudflare-cdn-cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "permissions-policy": "microphone=(self), camera=(self)",
+          "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"46-QtunDd3hNfsaEMW9T3dWKt9nNT8\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "status\t200\t404",
+        "content-type\t'text/html; charset=utf-8'\t'application/json; charset=utf-8'",
+        "etag\tNone\t'W/\"46-QtunDd3hNfsaEMW9T3dWKt9nNT8\"'",
+        "cache-control\t'no-store'\tNone",
+        "cdn-cache-control\t'no-store'\tNone",
+        "cloudflare-cdn-cache-control\t'no-store'\tNone",
+        "x-content-type-options\t'nosniff'\tNone",
+        "x-frame-options\t'SAMEORIGIN'\tNone",
+        "permissions-policy\t'microphone=(self), camera=(self)'\tNone",
+        "content-security-policy\t\"frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'\"\tNone",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /client-config",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"94e-l+f5gM70Zq+/fPXruVmyjAvQGGs\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 2382,
+        "body_kind": "json",
+        "body": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[{\"modelId\":\"typesafe-ai/jev-latest\",\"label\":\"Jev\",\"description\":\"Structured decisions in one round trip: classification, routing, scoring and verification. Returns calibrated probabilities instead of text.\",\"providerLabel\":\"TypeSafe AI\",\"isAvailable\":false,\"supportedQuestionTypes\":[\"choice\",\"score\",\"boolean\"],\"maxCriteriaPerQuestion\":255,\"maxScoreLevels\":10,\"medianLatencyMs\":200,\"inputCostPerMillionTokens\":0.042,\"outputCostPerMillionTokens\":0}],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"localhost\",\"serverUrl\":\"http://localhost:3001\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmentPreviewEnabled\":true,\"analyticsEnabled\":false,\"canManageFeatureFlags\":false,\"publicFeatureFlags\":[{\"key\":\"IS_AI_CHAT_INBOX_ENABLED\",\"metadata\":{\"label\":\"Inbox\",\"description\":\"Share AI chat threads with teammates and triage them from a shared inbox\",\"icon\":\"IconInbox\"}},{\"key\":\"IS_REST_METADATA_API_NEW_FORMAT_DIRECT\",\"metadata\":{\"label\":\"New REST Metadata API Format\",\"description\":\"Return objects and fields from /rest/metadata without the legacy data.objects / data.fields wrapper. The legacy format will be discontinued on November 15, 2026.\",\"icon\":\"IconApi\"}}],\"isCookieSessionEnabled\":true,\"isMicrosoftMessagingEnabled\":false,\"isMicrosoftCalendarEnabled\":false,\"isGoogleMessagingEnabled\":false,\"isGoogleCalendarEnabled\":false,\"isConfigVariablesInDbEnabled\":true,\"isImapSmtpCaldavEnabled\":true,\"isEmailingDomainInDemoMode\":true,\"allowRequestsToTwentyIcons\":true,\"isBookCallOnboardingStepEnabled\":false,\"isCompanyEnrichmentEnabled\":false,\"isCloudflareIntegrationEnabled\":false,\"isClickHouseConfigured\":false,\"isWorkspaceSchemaDDLLocked\":false,\"isOnboardingAiChatEnabled\":false,\"enterpriseInstanceType\":\"production\",\"webPushVapidPublicKey\":\"BMDu9lZlke4TIEoKTLLRUgJS2AteN1Fp14OGbeK_qn_otLN3SUXlPcbZhFrZCcgfBO45c02-ElsDTWl7eYQZwZY\"}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"790-t7kNq78nVZb/+iePwfZ1U0nXXDM\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers"
+        ],
+        "content_length": 1936,
+        "body_kind": "json",
+        "body": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3000\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmentPreviewEnabled\":true,\"analyticsEnabled\":false,\"canManageFeatureFlags\":false,\"publicFeatureFlags\":[{\"key\":\"IS_AI_CHAT_INBOX_ENABLED\",\"metadata\":{\"label\":\"Inbox\",\"description\":\"Share AI chat threads with teammates and triage them from a shared inbox\",\"icon\":\"IconInbox\"}},{\"key\":\"IS_REST_METADATA_API_NEW_FORMAT_DIRECT\",\"metadata\":{\"label\":\"New REST Metadata API Format\",\"description\":\"Return objects and fields from /rest/metadata without the legacy data.objects / data.fields wrapper. The legacy format will be discontinued on November 15, 2026.\",\"icon\":\"IconApi\"}}],\"isCookieSessionEnabled\":true,\"isMicrosoftMessagingEnabled\":false,\"isMicrosoftCalendarEnabled\":false,\"isGoogleMessagingEnabled\":false,\"isGoogleCalendarEnabled\":false,\"isConfigVariablesInDbEnabled\":true,\"isImapSmtpCaldavEnabled\":true,\"isEmailingDomainInDemoMode\":false,\"allowRequestsToTwentyIcons\":true,\"isBookCallOnboardingStepEnabled\":false,\"isCompanyEnrichmentEnabled\":false,\"isCloudflareIntegrationEnabled\":false,\"isClickHouseConfigured\":false,\"isWorkspaceSchemaDDLLocked\":false,\"isOnboardingAiChatEnabled\":false,\"enterpriseInstanceType\":\"production\",\"webPushVapidPublicKey\":\"BMh2PwanddEEd7OjBp6CaGOYQSJ0KhgOnBt0NEypLB5roaB8C-8up2nPOeKGvNGCY5Tog_IIhdu3ckCn8TK2ODk\"}"
+      },
+      "diffs": [
+        "etag\t'W/\"94e-l+f5gM70Zq+/fPXruVmyjAvQGGs\"'\t'W/\"790-t7kNq78nVZb/+iePwfZ1U0nXXDM\"'",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']",
+        "body\t'{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":fal'\t'{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":fal'"
+      ]
+    },
+    {
+      "leg": "OPTIONS /app/billing",
+      "origin": true,
+      "reference": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 204,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-methods": "GET,HEAD,PUT,PATCH,POST,DELETE",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin, Access-Control-Request-Headers"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-allow-methods",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-allow-methods', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /app/billing",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"4a-cjkZZpensM+ubFr2eIMi8Hr0vw0\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 74,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /app/billing\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"4a-cjkZZpensM+ubFr2eIMi8Hr0vw0\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 74,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /app/billing\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /rest",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"43-tRey4JHepc9tZcDvjfaQfPsR30s\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 67,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /rest\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"43-tRey4JHepc9tZcDvjfaQfPsR30s\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 67,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /rest\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /rest/nope",
+      "origin": true,
+      "reference": {
+        "status": 403,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 92,
+        "body_kind": "json",
+        "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+      },
+      "port": {
+        "status": 403,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "etag": "W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 92,
+        "body_kind": "json",
+        "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+      },
+      "diffs": [
+        "etag\tNone\t'W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"'",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /rest/nope",
+      "origin": true,
+      "reference": {
+        "status": 403,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 92,
+        "body_kind": "json",
+        "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+      },
+      "port": {
+        "status": 403,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "etag": "W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 92,
+        "body_kind": "json",
+        "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+      },
+      "diffs": [
+        "etag\tNone\t'W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"'",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /auth/nope",
+      "origin": false,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"48-oST/IwTzdsR9pGXm3dS74sygu4g\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 72,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /auth/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"48-oST/IwTzdsR9pGXm3dS74sygu4g\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 72,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /auth/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /auth/nope",
+      "origin": false,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"49-rKNqSvQpAnve1yZqEvpo3aElsfs\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 73,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot POST /auth/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"49-rKNqSvQpAnve1yZqEvpo3aElsfs\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 73,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot POST /auth/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /graphql/nope",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /graphql/nope",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "port": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 218,
+        "body_kind": "json",
+        "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /metadata/nope",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "POST /metadata/nope",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "PUT /metadata/nope",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "http://localhost:3000",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin"
+        },
+        "envelope": {
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 0,
+        "body_kind": "empty",
+        "body": ""
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /api/nope",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "envelope": {
+          "cache-control": "no-store",
+          "cdn-cache-control": "no-store",
+          "cloudflare-cdn-cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "permissions-policy": "microphone=(self), camera=(self)",
+          "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 103235,
+        "body_kind": "shell",
+        "body": "<shell>"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"47-k30VFhHVT4hFAlHfiubtx9OY9Us\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 71,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /api/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "status\t200\t404",
+        "content-type\t'text/html; charset=utf-8'\t'application/json; charset=utf-8'",
+        "etag\tNone\t'W/\"47-k30VFhHVT4hFAlHfiubtx9OY9Us\"'",
+        "cache-control\t'no-store'\tNone",
+        "cdn-cache-control\t'no-store'\tNone",
+        "cloudflare-cdn-cache-control\t'no-store'\tNone",
+        "x-content-type-options\t'nosniff'\tNone",
+        "x-frame-options\t'SAMEORIGIN'\tNone",
+        "permissions-policy\t'microphone=(self), camera=(self)'\tNone",
+        "content-security-policy\t\"frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'\"\tNone",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']",
+        "body-kind\tshell\tjson"
+      ]
+    },
+    {
+      "leg": "GET /assets/missing.js",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "envelope": {
+          "cache-control": "no-store",
+          "cdn-cache-control": "no-store",
+          "cloudflare-cdn-cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "permissions-policy": "microphone=(self), camera=(self)",
+          "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 103235,
+        "body_kind": "shell",
+        "body": "<shell>"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"50-PwqNJwtool4kOCQEz1v7i7MKPPk\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 80,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /assets/missing.js\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "status\t200\t404",
+        "content-type\t'text/html; charset=utf-8'\t'application/json; charset=utf-8'",
+        "etag\tNone\t'W/\"50-PwqNJwtool4kOCQEz1v7i7MKPPk\"'",
+        "cache-control\t'no-store'\tNone",
+        "cdn-cache-control\t'no-store'\tNone",
+        "cloudflare-cdn-cache-control\t'no-store'\tNone",
+        "x-content-type-options\t'nosniff'\tNone",
+        "x-frame-options\t'SAMEORIGIN'\tNone",
+        "permissions-policy\t'microphone=(self), camera=(self)'\tNone",
+        "content-security-policy\t\"frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'\"\tNone",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']",
+        "body-kind\tshell\tjson"
+      ]
+    },
+    {
+      "leg": "POST /assets/missing.js",
+      "origin": true,
+      "reference": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"51-+SYxz14PSRh5CO9yC81a2o3X4MA\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 81,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot POST /assets/missing.js\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"51-+SYxz14PSRh5CO9yC81a2o3X4MA\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 81,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot POST /assets/missing.js\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /people",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "envelope": {
+          "cache-control": "no-store",
+          "cdn-cache-control": "no-store",
+          "cloudflare-cdn-cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "permissions-policy": "microphone=(self), camera=(self)",
+          "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 103235,
+        "body_kind": "shell",
+        "body": "<shell>"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"45-P+3tqlfW6w66/g/u6GkKhqnEiKA\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 69,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /people\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "status\t200\t404",
+        "content-type\t'text/html; charset=utf-8'\t'application/json; charset=utf-8'",
+        "etag\tNone\t'W/\"45-P+3tqlfW6w66/g/u6GkKhqnEiKA\"'",
+        "cache-control\t'no-store'\tNone",
+        "cdn-cache-control\t'no-store'\tNone",
+        "cloudflare-cdn-cache-control\t'no-store'\tNone",
+        "x-content-type-options\t'nosniff'\tNone",
+        "x-frame-options\t'SAMEORIGIN'\tNone",
+        "permissions-policy\t'microphone=(self), camera=(self)'\tNone",
+        "content-security-policy\t\"frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'\"\tNone",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']",
+        "body-kind\tshell\tjson"
+      ]
+    },
+    {
+      "leg": "GET /some/deep/route",
+      "origin": true,
+      "reference": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "envelope": {
+          "cache-control": "no-store",
+          "cdn-cache-control": "no-store",
+          "cloudflare-cdn-cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "permissions-policy": "microphone=(self), camera=(self)",
+          "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "vary",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "content-type"
+        ],
+        "content_length": 103235,
+        "body_kind": "shell",
+        "body": "<shell>"
+      },
+      "port": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "vary": "Origin",
+          "content-type": "application/json; charset=utf-8"
+        },
+        "envelope": {
+          "etag": "W/\"4e-88qQbkQrvbmmMXU8UiNKQucas/I\"",
+          "x-powered-by": "Express"
+        },
+        "header_order": [
+          "content-type",
+          "access-control-allow-origin",
+          "access-control-allow-credentials",
+          "access-control-expose-headers",
+          "vary"
+        ],
+        "content_length": 78,
+        "body_kind": "json",
+        "body": "{\"message\":\"Cannot GET /some/deep/route\",\"error\":\"Not Found\",\"statusCode\":404}"
+      },
+      "diffs": [
+        "status\t200\t404",
+        "content-type\t'text/html; charset=utf-8'\t'application/json; charset=utf-8'",
+        "etag\tNone\t'W/\"4e-88qQbkQrvbmmMXU8UiNKQucas/I\"'",
+        "cache-control\t'no-store'\tNone",
+        "cdn-cache-control\t'no-store'\tNone",
+        "cloudflare-cdn-cache-control\t'no-store'\tNone",
+        "x-content-type-options\t'nosniff'\tNone",
+        "x-frame-options\t'SAMEORIGIN'\tNone",
+        "permissions-policy\t'microphone=(self), camera=(self)'\tNone",
+        "content-security-policy\t\"frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'\"\tNone",
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'content-type']\t['content-type', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']",
+        "body-kind\tshell\tjson"
+      ]
+    },
+    {
+      "leg": "GET /healthz if-none-match",
+      "origin": true,
+      "conditional": true,
+      "reference": {
+        "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+            "cache-control": "no-cache, no-store, must-revalidate",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "vary",
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 200
+      },
+      "port": {
+        "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+            "cache-control": "no-cache, no-store, must-revalidate",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "vary"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 200
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /healthz if-none-match",
+      "origin": false,
+      "conditional": true,
+      "reference": {
+        "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+            "cache-control": "no-cache, no-store, must-revalidate",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "vary",
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 200
+      },
+      "port": {
+        "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"31-dxKeoZI+mvmnahNSR0ys2MInE1I\"",
+            "cache-control": "no-cache, no-store, must-revalidate",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "vary"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 200
+      },
+      "diffs": [
+        "header-order\t['vary', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']\t['access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers', 'vary']"
+      ]
+    },
+    {
+      "leg": "GET /rest/nope if-none-match",
+      "origin": true,
+      "conditional": true,
+      "reference": {
+        "etag": null,
+        "conditional": null,
+        "initial_status": 403
+      },
+      "port": {
+        "etag": "W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "vary"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 403
+      },
+      "diffs": [
+        "etag-presence\tNone\t'W/\"5c-F9WHXQ9jve8mXBvErJoxYeP2lTo\"'"
+      ]
+    },
+    {
+      "leg": "GET /client-config if-none-match",
+      "origin": true,
+      "conditional": true,
+      "reference": {
+        "etag": "W/\"94e-l+f5gM70Zq+/fPXruVmyjAvQGGs\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"94e-l+f5gM70Zq+/fPXruVmyjAvQGGs\"",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "vary",
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 200
+      },
+      "port": {
+        "etag": "W/\"790-t7kNq78nVZb/+iePwfZ1U0nXXDM\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"790-t7kNq78nVZb/+iePwfZ1U0nXXDM\"",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "vary",
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 200
+      },
+      "diffs": []
+    },
+    {
+      "leg": "GET /metadata?query=%7B__typename%7D if-none-match",
+      "origin": true,
+      "conditional": true,
+      "reference": {
+        "etag": null,
+        "conditional": null,
+        "initial_status": 200
+      },
+      "port": {
+        "etag": null,
+        "conditional": null,
+        "initial_status": 200
+      },
+      "diffs": []
+    },
+    {
+      "leg": "GET /graphql?query=%7B__typename%7D if-none-match",
+      "origin": true,
+      "conditional": true,
+      "reference": {
+        "etag": null,
+        "conditional": null,
+        "initial_status": 200
+      },
+      "port": {
+        "etag": null,
+        "conditional": null,
+        "initial_status": 200
+      },
+      "diffs": []
+    },
+    {
+      "leg": "GET /people if-none-match",
+      "origin": true,
+      "conditional": true,
+      "reference": {
+        "etag": null,
+        "conditional": null,
+        "initial_status": 200
+      },
+      "port": {
+        "etag": "W/\"45-P+3tqlfW6w66/g/u6GkKhqnEiKA\"",
+        "conditional": {
+          "status": 304,
+          "headers": {
+            "access-control-allow-origin": "*",
+            "access-control-allow-credentials": "true",
+            "access-control-expose-headers": "WWW-Authenticate",
+            "vary": "Origin"
+          },
+          "envelope": {
+            "etag": "W/\"45-P+3tqlfW6w66/g/u6GkKhqnEiKA\"",
+            "x-powered-by": "Express"
+          },
+          "header_order": [
+            "access-control-allow-origin",
+            "access-control-allow-credentials",
+            "access-control-expose-headers",
+            "vary"
+          ],
+          "content_length": 0,
+          "body_kind": "empty",
+          "body": ""
+        },
+        "initial_status": 404
+      },
+      "diffs": [
+        "etag-presence\tNone\t'W/\"45-P+3tqlfW6w66/g/u6GkKhqnEiKA\"'"
+      ]
+    }
+  ],
+  "summary": {
+    "total": 45,
+    "matching": 3,
+    "diverging": 42
+  },
+  "errors": []
+}

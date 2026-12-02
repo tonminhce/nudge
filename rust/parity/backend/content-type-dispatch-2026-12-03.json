@@ -1,0 +1,745 @@
+{
+ "errors": [],
+ "instrument": "rust/tools/measure-content-type-dispatch.py",
+ "legs": [
+  {
+   "diffs": [],
+   "leg": "POST /graphql ct=none",
+   "port": {
+    "body_bytes": 218,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "transfer-encoding",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "none",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 218,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "none",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   }
+  },
+  {
+   "diffs": [],
+   "leg": "POST /graphql ct=application/json",
+   "port": {
+    "body_bytes": 218,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "transfer-encoding",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "",
+    "request_content_type": "application/json",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 218,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "",
+    "request_content_type": "application/json",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   }
+  },
+  {
+   "diffs": [
+    "content-type\tapplication/json; charset=utf-8\tapplication/json",
+    "content-length\t122\tNone",
+    "transfer-encoding\tNone\tchunked",
+    "etag\tW/\"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k\"\tNone",
+    "status\t400\t200",
+    "body\t{\"message\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"error\":\"Bad Request\",\"statusCode\":40\t{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z"
+   ],
+   "leg": "POST /graphql ct=application/json",
+   "port": {
+    "body_bytes": 218,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "transfer-encoding",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "{",
+    "request_content_type": "application/json",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 122,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "content-length",
+     "etag",
+     "date",
+     "connection",
+     "keep-alive"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "122",
+     "content-type": "application/json; charset=utf-8",
+     "etag": "W/\"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k\"",
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/graphql",
+    "request_body": "{",
+    "request_content_type": "application/json",
+    "response": "{\"message\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "status": 400
+   }
+  },
+  {
+   "diffs": [],
+   "leg": "POST /graphql ct=text/plain",
+   "port": {
+    "body_bytes": 218,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "transfer-encoding",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "query={__typename}",
+    "request_content_type": "text/plain",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 218,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "query={__typename}",
+    "request_content_type": "text/plain",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   }
+  },
+  {
+   "diffs": [],
+   "leg": "POST /graphql ct=application/graphql-response+json",
+   "port": {
+    "body_bytes": 218,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "transfer-encoding",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "application/graphql-response+json",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 218,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "application/graphql-response+json",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   }
+  },
+  {
+   "diffs": [],
+   "leg": "POST /graphql ct=application/x-www-form-urlencoded",
+   "port": {
+    "body_bytes": 218,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "transfer-encoding",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "query={__typename}",
+    "request_content_type": "application/x-www-form-urlencoded",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 218,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": "application/json",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/graphql",
+    "request_body": "query={__typename}",
+    "request_content_type": "application/x-www-form-urlencoded",
+    "response": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+    "status": 200
+   }
+  },
+  {
+   "diffs": [
+    "content-type\tNone\tapplication/json; charset=utf-8",
+    "content-length\tNone\t31",
+    "transfer-encoding\tchunked\tNone",
+    "status\t415\t200",
+    "body\t\t{\"data\":{\"__typename\":\"Query\"}}"
+   ],
+   "leg": "POST /metadata ct=none",
+   "port": {
+    "body_bytes": 31,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "content-length",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "none",
+    "response": "{\"data\":{\"__typename\":\"Query\"}}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 0,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": null,
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/metadata",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "none",
+    "response": "",
+    "status": 415
+   }
+  },
+  {
+   "diffs": [
+    "content-length\t195\t117",
+    "status\t400\t200",
+    "body\t{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxE\t{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   ],
+   "leg": "POST /metadata ct=application/json",
+   "port": {
+    "body_bytes": 117,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "content-length",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "",
+    "request_content_type": "application/json",
+    "response": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 195,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "content-length",
+     "date",
+     "connection",
+     "keep-alive"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "195",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "",
+    "request_content_type": "application/json",
+    "response": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected end of JSON input, \\\"\\\" is not valid JSON\"}}}]}",
+    "status": 400
+   }
+  },
+  {
+   "diffs": [
+    "content-length\t122\t117",
+    "etag\tW/\"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k\"\tNone",
+    "status\t400\t200",
+    "body\t{\"message\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"error\":\"Bad Request\",\"statusCode\":40\t{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   ],
+   "leg": "POST /metadata ct=application/json",
+   "port": {
+    "body_bytes": 117,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "content-length",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "{",
+    "request_content_type": "application/json",
+    "response": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 122,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "content-length",
+     "etag",
+     "date",
+     "connection",
+     "keep-alive"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "122",
+     "content-type": "application/json; charset=utf-8",
+     "etag": "W/\"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k\"",
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "{",
+    "request_content_type": "application/json",
+    "response": "{\"message\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "status": 400
+   }
+  },
+  {
+   "diffs": [
+    "content-type\tNone\tapplication/json; charset=utf-8",
+    "content-length\tNone\t117",
+    "transfer-encoding\tchunked\tNone",
+    "status\t415\t200",
+    "body\t\t{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   ],
+   "leg": "POST /metadata ct=text/plain",
+   "port": {
+    "body_bytes": 117,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "content-length",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "query={__typename}",
+    "request_content_type": "text/plain",
+    "response": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 0,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": null,
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/metadata",
+    "request_body": "query={__typename}",
+    "request_content_type": "text/plain",
+    "response": "",
+    "status": 415
+   }
+  },
+  {
+   "diffs": [
+    "content-type\tNone\tapplication/json; charset=utf-8",
+    "content-length\tNone\t31",
+    "transfer-encoding\tchunked\tNone",
+    "status\t415\t200",
+    "body\t\t{\"data\":{\"__typename\":\"Query\"}}"
+   ],
+   "leg": "POST /metadata ct=application/graphql-response+json",
+   "port": {
+    "body_bytes": 31,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "content-length",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "application/graphql-response+json",
+    "response": "{\"data\":{\"__typename\":\"Query\"}}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 0,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "date",
+     "connection",
+     "keep-alive",
+     "transfer-encoding"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": null,
+     "content-type": null,
+     "etag": null,
+     "status": null,
+     "transfer-encoding": "chunked"
+    },
+    "plane": "/metadata",
+    "request_body": "{\"query\":\"{__typename}\"}",
+    "request_content_type": "application/graphql-response+json",
+    "response": "",
+    "status": 415
+   }
+  },
+  {
+   "diffs": [
+    "content-length\t31\t117",
+    "body\t{\"data\":{\"__typename\":\"Query\"}}\t{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   ],
+   "leg": "POST /metadata ct=application/x-www-form-urlencoded",
+   "port": {
+    "body_bytes": 117,
+    "header_order": [
+     "content-type",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "vary",
+     "x-powered-by",
+     "content-length",
+     "date"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "query={__typename}",
+    "request_content_type": "application/x-www-form-urlencoded",
+    "response": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+    "status": 200
+   },
+   "reference": {
+    "body_bytes": 31,
+    "header_order": [
+     "x-powered-by",
+     "vary",
+     "access-control-allow-origin",
+     "access-control-allow-credentials",
+     "access-control-expose-headers",
+     "content-type",
+     "content-length",
+     "date",
+     "connection",
+     "keep-alive"
+    ],
+    "headers": {
+     "allow": null,
+     "content-length": "31",
+     "content-type": "application/json; charset=utf-8",
+     "etag": null,
+     "status": null,
+     "transfer-encoding": null
+    },
+    "plane": "/metadata",
+    "request_body": "query={__typename}",
+    "request_content_type": "application/x-www-form-urlencoded",
+    "response": "{\"data\":{\"__typename\":\"Query\"}}",
+    "status": 200
+   }
+  }
+ ],
+ "port": "http://127.0.0.1:3000",
+ "reference": "http://127.0.0.1:3001",
+ "summary": {
+  "diverging": 7,
+  "matching": 5,
+  "total": 12
+ }
+}

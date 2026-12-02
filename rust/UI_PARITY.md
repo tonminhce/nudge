@@ -7749,3 +7749,217 @@ CARGO_TARGET_DIR=/tmp/nudge-auth-error-target cargo build -j 2 -p nudge-server -
 PORT_ORIGIN=http://127.0.0.1:3117 PORT_TOKEN_FILE=/tmp/auth-error-mine-token.json \
   OUT_DIR=/tmp/auth-error-surface RUN_DATE=2026-12-03-after-mine python3 rust/tools/api-surface-diff.py
 ```
+
+## Response envelope — writers, framing, entity tags, origin reflection (measured 2026-12-03, main working tree)
+
+Instrument: `rust/tools/measure-cors-fallback.py`, 55 legs (47 plain + 8 conditional, 9 legs authenticated
+with an origin-matched token on each side). Artifacts:
+`rust/parity/backend/cors-envelope-2026-12-03h.json` (instance built before the framing layer) and
+`rust/parity/backend/cors-envelope-2026-12-03i.json` + `cors-envelope-2026-12-03i.txt` (instance with it).
+Both sides run the same fixture workspace: reference `http://127.0.0.1:3001`, port `http://127.0.0.1:3000`.
+
+Recounted from the two JSON files, over the same 55 legs, h → i:
+
+| field | h | i |
+| --- | --- | --- |
+| `transfer-encoding` | 12 | 0 |
+| `content-length` | 28 | 9 |
+| `etag` | 4 | 4 |
+| `body` | 4 | 4 |
+| `status` | 1 | 1 |
+| `header-order` | 50 | 50 |
+| substantive (`summary` minus `header-order`/`x-powered-by`) | 28 | 9 |
+
+`matching: 5 / diverging: 50` is unchanged because 50 of the 55 legs are only `header-order` rows on both
+sides (open task 1).
+
+### The reference has two writers and the wire says which one ran
+
+Twenty 2.61.0 runs on Express, and the envelope depends on which call wrote the response:
+
+| writer | call shape in the reference | `content-type` | `content-length` | `transfer-encoding` | `etag` |
+| --- | --- | --- | --- | --- | --- |
+| raw | `res.write(...)` + `res.end()` — the `graphql-http` handler on `/graphql`, the Apollo handler on `/metadata` | `application/json` | absent | `chunked` | absent |
+| framework | `res.json(...)` / `res.end(string)` — Nest controllers, `express.static`, the body parser | `application/json; charset=utf-8` | present | absent | `W/"<hex length>-<base64 sha1>"` unless the handler already wrote one |
+
+The discriminator that survives inside this stack: a **bare `application/json`** content-type can only come
+from a raw writer — Nest's `Json` serializer and `express.send` always append `; charset=utf-8`. Measured on
+artifact `i`: `POST /graphql` credential-less is bare + chunked + no length + no tag on both sides; `GET
+/healthz` is charset + declared length + `W/"…"` tag on both sides.
+
+Conditional legs (`If-None-Match`, 8 of them) agree on `status` 304 and on the payload headers being absent;
+the only rows they carry are `header-order`.
+
+### Framing rules that decide what reaches the wire (pinned axum 0.7.9 / hyper 1.13.0)
+
+- `RouteFuture::poll` (axum-0.7.9 `src/routing/route.rs:186-200`) runs **after** every router layer:
+  `set_content_length(res.size_hint(), res.headers_mut())` stamps a length the layer cannot remove afterwards
+  (it returns early when the header exists, writes `"0"` for an exact-zero body, nothing for an unknown
+  hint), then `if *this.strip_body { *res.body_mut() = Body::empty() }` for HEAD (`method_routing.rs:1128`).
+  So an outer layer suppresses the length only by handing back a body whose `size_hint().exact()` is `None`.
+- `Body::from_stream` uses axum-core's private `StreamBody`, which never overrides `size_hint`/`is_end_stream`
+  and therefore always reports `(0, None)` — an unmeasurable body the transport must chunk
+  (`streamed_without_length`, `rust/crates/server/src/routes/json_framing.rs:40`). `http_body_util::StreamBody`
+  is a different type whose hint follows the stream's item count, so it cannot be used for this; `with_hint`
+  does not exist in http-body-util 0.1.5.
+- hyper derives the framing from `body.is_end_stream()` and `size_hint().exact()`
+  (hyper-1.13.0 `src/proto/h1/dispatch.rs:386` → `src/proto/h1/role.rs`): unknown → `transfer-encoding:
+  chunked` when the version is HTTP/1.1 and `can_chunked`, else close-delimited; `None`/`Known(0)` → an
+  implicit `content-length: 0` only when `can_have_implicit_zero_content_length`; `Known(n)` → that length
+  when `can_have_content_length`.
+- **An explicit `content-length` written by the application is dropped** when the body reports
+  `is_end_stream()` and the request is not HEAD (`role.rs` header loop `continue`s). That is why a 204
+  preflight can declare zero only with a body that reports exact-0-but-not-finished:
+  `declared_empty_body` (`json_framing.rs:44-68`) used at `rust/crates/server/src/routes/cors.rs:63`, pinned
+  by the two body-shape assertions at `cors.rs:219-227`. Explicit lengths do survive for HEAD, which is how
+  the static-asset HEAD legs keep theirs.
+- `can_chunked` is false for HEAD, CONNECT 2xx, 1xx, 204 and 304, so a HEAD refusal carries neither a
+  declared length nor an encoding (`json_framing.rs:36`, pinned by
+  `a_head_leg_on_a_raw_plane_declares_neither_length_nor_encoding`).
+- The reference compresses none of these legs: with `accept-encoding: gzip, br`, `GET /healthz`,
+  `GET /client-config` and `POST /metadata` return no `content-encoding` on either side (measured 2026-12-03),
+  so the `tower-http` `compression-br`/`compression-gzip` features are dropped from
+  `rust/crates/server/Cargo.toml` (`http-body = "1"` at `:42`, `tower` moved from dev to runtime at `:64`).
+
+### Registers
+
+- origin reflection, preflight, `vary`: `rust/crates/server/src/routes/cors.rs:21` (reflected prefixes
+  `/graphql`, `/metadata`), `:22` (`GET,HEAD,PUT,PATCH,POST,DELETE`), `:23` (`WWW-Authenticate`), `:26-56`
+  (per-leg headers), `:58-91` (preflight), `:93-104` (`vary` merge that keeps a handler's `accept-encoding`
+  token behind `Origin`).
+- charset: `rust/crates/server/src/routes/json_charset.rs:8-9` (the two content-types), `:11` (bare-content-type
+  keep list), `:20-35` (framework writer gains the parameter).
+- entity tags: `rust/crates/server/src/routes/json_etag.rs:18` (`/graphql`, `/metadata` stay untagged), `:19`
+  (4 MiB tagging cap), `:57` (taggability), `:84` (`W/"hex(len)-base64(sha1)"`), `:92` (conditional request
+  matching), `:108` (opaque tag).
+- framing: `rust/crates/server/src/routes/json_framing.rs:20-21` (bare JSON, raw planes), `:23-38` (the layer),
+  `:40-42` (`streamed_without_length`), `:44-68` (`declared_empty_body` / `DeclaredEmpty`), `:70-86`
+  (`written_by_raw_transport`: 204/304 never, bare content-type always, no content-type only for an
+  exact-zero body on a raw plane), `:88-92` (`on_raw_plane`).
+- `x-powered-by: Express`: `rust/crates/server/src/routes/server_signature.rs:8-17`.
+- layer order (applied inside-out, so the outermost is listed last):
+  `rust/crates/server/src/routes/mod.rs:77-81` — charset → etag → framing → cors → signature. cors sits
+  outside framing, so an OPTIONS leg returns at `cors.rs:27` and never reaches the framing layer.
+- unmatched paths: `routes/mod.rs:30` (`/app /auth /file /graphql /metadata /rest`), `:103-121` (shell for a
+  non-API GET/HEAD, the Nest 404 envelope otherwise), `:124-130` (prefix boundary so `/restaurants` is not
+  `/rest`).
+- core GraphQL plane: `query/entry/graphql.rs:92-93` (the two content-type constants), `:95-97` (`any(...)`
+  so one handler owns every method), `:99-105` (GET/HEAD go to the read path, other methods are rewritten to
+  POST), `:107-113` (query-string extraction), `:182` (the auth-guard refusal is written as a transport leg:
+  bare JSON, streamed), `:423-430` (`error_response` / `transport_refusal_response`), `:439-465`
+  (`error_response_with`, the single payload writer that takes the content-type).
+- metadata plane: `metadata/api.rs:70-71` (bare JSON, `allow: GET, POST`), `:108-118` (`any(unsupported_method)
+  .get(...).post(...).head(...)` plus `fallback(unrouted_path)`), `:120-128` (query-less GET refusal),
+  `:130-142` (`GraphQL only supports GET and POST requests.` with the `allow` set), `:144-146` (404 with no
+  body and no content-type), `:866` (the payload writer), `:875-880`, `:882-893` (accept-side negotiation).
+  `metadata/api/graphql.rs:157` treats an explicit `variables: null` as absent.
+- auth refusal body key order: `auth/error.rs:104-108` and `:114-118` — `statusCode`, `messages`, `error`.
+- health: `routes/health.rs:12-13` (`no-cache, no-store, must-revalidate`), `:23-31`.
+- static shell/assets: `routes/frontend_assets.rs:42-46` (range plans), `:78` (a HEAD shell leg streams an
+  empty unmeasurable body), `:85` + `:205` (`etag: <size-hex>-<mtime-hex>`, the `express.send` shape),
+  `:175-203` (`set_shell_headers`, length only for a GET), `:94/:107/:126` (whole / partial / unsatisfiable
+  branches, all declaring their length as `express` does).
+- REST guard refusal: `query/entry/rest.rs:276` — the local `auth_failure` re-encoder is gone, so the refusal
+  comes from `AuthError::into_response` and carries the auth layer's key order.
+
+### Content-type dispatch, measured two-sided (2026-12-03)
+
+New instrument `rust/tools/measure-content-type-dispatch.py`, artifact
+`rust/parity/backend/content-type-dispatch-2026-12-03.json`: 12 legs (6 per plane), **5 matching, 7
+diverging**. Credential-less, so the core plane's answer is the guard refusal.
+
+| request | reference | port |
+| --- | --- | --- |
+| `POST /graphql`, no content-type, `{"query":"{__typename}"}` | 200 bare JSON, chunked, `Authentication required` | same |
+| `POST /graphql`, `application/json`, empty body | 200 bare JSON, chunked, same refusal | same |
+| `POST /graphql`, `application/json`, `{` | **400** `application/json; charset=utf-8`, `content-length: 122`, `etag W/"7a-/N2fvWWrahpz7QZkVEFOEuR+u4k"`, body `{"message":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error":"Bad Request","statusCode":400}` | 200 bare JSON, chunked, auth refusal |
+| `POST /graphql`, `text/plain`, `query=…` | 200 bare JSON, chunked, auth refusal | same |
+| `POST /graphql`, `application/graphql-response+json` | 200 bare JSON, chunked, auth refusal | same |
+| `POST /graphql`, `application/x-www-form-urlencoded` | 200 bare JSON, chunked, auth refusal | same |
+| `POST /metadata`, no content-type | **415**, no content-type, no length, `transfer-encoding: chunked`, empty body | 200 charset, `content-length: 31`, `{"data":{"__typename":"Query"}}` |
+| `POST /metadata`, `text/plain` | **415**, same shape | 200 charset, 117 bytes, `POST body missing, invalid, or not JSON.` |
+| `POST /metadata`, `application/graphql-response+json` | **415**, same shape | 200 charset, 31 bytes, data |
+| `POST /metadata`, `application/json`, empty body | **400** charset, `content-length: 195`, `{"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not valid JSON"}}}]}`, no tag | 200 charset, 117 bytes, `GRAPHQL_VALIDATION_FAILED` wording |
+| `POST /metadata`, `application/json`, `{` | **400** charset, `content-length: 122`, the Nest envelope, `etag W/"7a-…"` | 200 charset, 117 bytes, validation wording |
+| `POST /metadata`, `application/x-www-form-urlencoded`, `query={__typename}` | 200 charset, `content-length: 31`, `{"data":{"__typename":"Query"}}` | 200 charset, 117 bytes, validation wording |
+
+Two mechanisms are visible here: the reference's body parsers accept only `application/json` and
+`application/x-www-form-urlencoded` on `/metadata` (everything else is a 415 written by a raw writer, with a
+`transfer-encoding: chunked` empty body), and a document that cannot be JSON-decoded is answered by the
+**framework** writer — charset, declared length, and the Nest `Bad Request` envelope, with the ETag coming
+from the framework path. On the core plane the JSON body parser runs **before** the auth guard, so a
+malformed document never reaches `Authentication required`.
+
+### Open tasks
+
+1. **`header-order` on 50/55 legs.** The reference puts `vary` first (its CORS middleware runs before the
+   router writes payload headers); the port emits `content-type` first and `vary` last. `http::HeaderMap`
+   iterates internal slot order, not insertion order
+   (`routes/cors.rs:44-54`, `routes/json_charset.rs:34`), so no layering change fixes it. Task: decide
+   whether the JSON planes carry an insertion-ordered header map into the hyper writer, or whether this stays
+   a documented residual.
+2. **The 9 remaining `content-length` rows are payload rows, not framing rows.** Four are the shell document
+   (`GET /api/nope`, `GET /assets/missing.js`, `GET /people`, `GET /some/deep/route`: 6,286 vs 103,235), two
+   are `/client-config` (1,936 vs 2,382), two are `/rest/people?limit=1` (957 vs 1,017 plus its tag), one is
+   the authed `POST /graphql` parse refusal (103 vs 149). The chunking itself is measured clean:
+   `transfer-encoding` is 0/55.
+3. **Shell document length 6,286 vs 103,235** — `routes/frontend_assets.rs:175-203` serves the trunk bundle;
+   the reference inlines its Vite build. Task: capture the rendered DOM of both shells (not the byte length)
+   and record which nodes are missing before treating this as an envelope row.
+4. **`GET /client-config` 1,936 vs 2,382 (+ `etag`, + `body`)** — `routes/discovery/mod.rs:37`. Both documents
+   open identically (`appVersion`, `billing.trialPeriods`). Task: diff the key sets; the expected cause is
+   instance-derived feature-flag values, not the writer.
+5. **`HEAD /rest/people?limit=1` answers 405 where the reference answers 200 with the GET's
+   `content-length: 1017` and `etag`.** `any(rest_endpoint)` (`query/entry/rest.rs:76-77`) forwards HEAD into
+   the method match whose catch-all (`:860`) returns `METHOD_NOT_ALLOWED`. Task: treat HEAD as GET on REST
+   collection and item legs — same validators, same length and tag, empty body — while keeping
+   `json_framing.rs:36` so the streamed shell HEAD legs stay length-free.
+6. **`/metadata` content-type dispatch (3 × 415, 2 × 400, 1 × urlencoded).** Task: in
+   `metadata/api.rs:148-174` read the request content-type before `to_bytes` (`:150`) and accept only
+   `application/json` and `application/x-www-form-urlencoded` — anything else answers 415 with no
+   content-type and an empty body (the framing layer already streams an exact-zero body on a raw plane,
+   `json_framing.rs:84`), and `application/x-www-form-urlencoded` must be decoded into
+   `{query, variables, operationName}` so the urlencoded leg returns data as the reference does. Then replace
+   the single `POST body missing, invalid, or not JSON.` refusal (`metadata/api.rs:162-172`, status 200 today)
+   with the two measured envelopes: 400 `POST body sent invalid JSON.` + `BAD_REQUEST` +
+   `originalError{name:"SyntaxError", …}` for an undecodable-but-present body, and the Nest `Bad Request`
+   envelope (charset + `content-length: 122` + `W/"7a-…"`) for a JSON parse failure. The sibling refusal at
+   `metadata/api.rs:152-159` (`Request body was too large or could not be read.`) is also answered at 200 and
+   has no two-sided capture yet.
+7. **Core plane: JSON body parsing runs before the auth guard.** `query/entry/graphql.rs:182` writes the
+   transport refusal for a leg the reference answers with the framework 400 envelope. Task: decode the JSON
+   body first and, on failure, emit the Nest envelope as a framework leg — the same 122-byte document the
+   metadata plane produces.
+8. **`POST /graphql` (authed, unparseable document) 103 vs 149 bytes.** Reference
+   `Syntax Error: Expected Name, found <EOF>.` with `locations:[{line:1,column:8}]`; port
+   `Syntax Error: Unexpected <EOF>.` with no `locations`. Task: parser wording plus `locations` emission on
+   the core plane; `locations` is `Option<Box<Value>>` in the error type, so the shape already exists.
+9. **The 4 MiB tagging cap has no wire counterpart yet.** `json_etag.rs:19` refuses to tag a body the layer
+   will not buffer, but the largest JSON leg in either artifact is 2,382 bytes. Task: capture a >4 MiB
+   framework-writer leg (a wide `select` on `findManyPeople`) on both sides before treating the cap as parity.
+10. **The role-denied REST leg is still uncaptured.** `auth/error.rs:104-108` now writes
+    `statusCode, messages, error` — the order measured credential-less on the guard refusal — but the
+    reference's non-admin REST 403 has not been captured, so the controller-level shape is unproven. Task: a
+    restricted-role token on both planes, then re-measure `query/entry/rest.rs:276`.
+11. **`x-powered-by` is written on every leg** (`routes/server_signature.rs:11-17`) while the reference writes
+    it only where Express does. The differ filters the name, so the count is invisible in the tally. Task:
+    either drop the filter and count it, or scope the layer to the planes that carry it.
+
+### Reproduce
+
+```sh
+# both instances serve the same fixture workspace; tokens are /tmp handles, mode 0600
+python3 rust/tools/measure-cors-fallback.py \
+  --reference http://127.0.0.1:3001 --port http://127.0.0.1:3000 \
+  --reference-token /tmp/envi-ref-token.json --port-token /tmp/envi-port-token.json \
+  --json rust/parity/backend/cors-envelope-2026-12-03i.json
+
+python3 rust/tools/measure-content-type-dispatch.py \
+  --reference http://127.0.0.1:3001 --port http://127.0.0.1:3000 \
+  --json rust/parity/backend/content-type-dispatch-2026-12-03.json
+```
+
+The port instance is built with `CARGO_TARGET_DIR=/tmp/nudge-target-envelope` and started against
+`/tmp/nudge-server.env` with `NUDGE_FRONTEND_DIST` set (the static-shell legs answer 404 without it). The
+framing layer's own legs are pinned in `rust/crates/server/src/routes/json_framing.rs:173-270`, the preflight
+body shape in `routes/cors.rs:182-228`, the HEAD shell/asset split in `routes/frontend_assets.rs`.
