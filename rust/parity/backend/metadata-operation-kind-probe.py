@@ -7,13 +7,17 @@ correct-kind mutation control omits the required argument so it also fails befor
 """
 
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
 from collections import OrderedDict
 
-REF_METADATA = "http://127.0.0.1:3001/metadata"
-REF_HOST = "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+REF_METADATA = os.environ.get("OPERATION_KIND_ORIGIN", "http://127.0.0.1:3001/metadata")
+REF_HOST = os.environ.get(
+    "OPERATION_KIND_HOST", "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+)
+SKIP_INTROSPECTION = os.environ.get("OPERATION_KIND_SKIP_INTROSPECTION") == "1"
 
 ROOT_DOC = (
     "query($n:String!){ __type(name:$n){ name kind fields(includeDeprecated: true)"
@@ -120,6 +124,28 @@ PROBES = OrderedDict(
                 "note": "baseline wording for a name the reference never declares",
             },
         ),
+        (
+            "misplaced-root-plus-unknown-argument",
+            {
+                "query": 'mutation { getView(id: "00000000-0000-0000-0000-000000000000") { id } }',
+                "note": "two validation problems in one document: does the reference report only "
+                        "the placement or the placement plus the argument?",
+            },
+        ),
+        (
+            "misplaced-root-plus-missing-required-argument",
+            {
+                "query": "query { createOneObject(input: {}) { id } }",
+                "note": "placement error alongside a required-argument error",
+            },
+        ),
+        (
+            "misplaced-root-plus-unknown-field-in-selection",
+            {
+                "query": "mutation { getView { definitlyNotAField } }",
+                "note": "placement error alongside an unknown sub-field error",
+            },
+        ),
     ]
 )
 
@@ -191,6 +217,24 @@ def main():
     }
 
     kind_table = OrderedDict()
+    if SKIP_INTROSPECTION:
+        artifact = OrderedDict(
+            [
+                ("plane", "metadata"),
+                ("reference", REF_METADATA),
+                ("referenceHost", REF_HOST or None),
+                ("readOnly", True),
+                ("probes", results),
+                ("note", "the target serves no introspection on /metadata, so the kind table "
+                         "comes from the reference capture"),
+            ]
+        )
+        with open(sys.argv[2], "w", encoding="utf-8") as handle:
+            json.dump(artifact, handle, indent=1)
+            handle.write("\n")
+        print("wrote", sys.argv[2])
+        return
+
     for kind in ("Query", "Mutation", "Subscription"):
         status, fields, errors = root_fields(kind, token)
         kind_table[kind] = fields
