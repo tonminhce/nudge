@@ -463,19 +463,19 @@ mod tests {
 }
 
 #[cfg(test)]
-mod db_tests {
+pub(crate) mod db_tests {
     use super::*;
     use crate::auth::jwt_service::TokenType;
     use crate::query::runner::test_support::SeededWorkspace;
     use crate::query::runner::test_support::DB_TEST_LOCK;
 
-    struct Caller {
-        user_id: Uuid,
-        user_workspace_id: Uuid,
-        workspace_member_id: Uuid,
+    pub(crate) struct Caller {
+        pub(crate) user_id: Uuid,
+        pub(crate) user_workspace_id: Uuid,
+        pub(crate) workspace_member_id: Uuid,
     }
 
-    async fn seed_member_row(seeded: &SeededWorkspace, member_id: Uuid, user_id: Uuid) {
+    pub(crate) async fn seed_member_row(seeded: &SeededWorkspace, member_id: Uuid, user_id: Uuid) {
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{}\".\"workspaceMember\" (id, \"userId\") \
              VALUES ($1, $2) ON CONFLICT (id) DO NOTHING",
@@ -488,7 +488,7 @@ mod db_tests {
         .expect("inserting a workspace member row");
     }
 
-    async fn fresh_member(seeded: &SeededWorkspace) -> Uuid {
+    pub(crate) async fn fresh_member(seeded: &SeededWorkspace) -> Uuid {
         let user_id = Uuid::new_v4();
         sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
             .bind(user_id)
@@ -501,7 +501,7 @@ mod db_tests {
         member_id
     }
 
-    async fn seed_caller(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) -> Caller {
+    pub(crate) async fn seed_caller(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) -> Caller {
         let pool = &seeded.state.core_pool;
         let user_id = Uuid::new_v4();
         sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
@@ -541,7 +541,7 @@ mod db_tests {
         }
     }
 
-    fn auth(seeded: &SeededWorkspace, caller: &Caller) -> AuthContext {
+    pub(crate) fn auth(seeded: &SeededWorkspace, caller: &Caller) -> AuthContext {
         AuthContext {
             token_type: TokenType::Access,
             user_id: Some(caller.user_id),
@@ -557,7 +557,7 @@ mod db_tests {
         }
     }
 
-    async fn fixture_role(seeded: &SeededWorkspace) -> (Uuid, Uuid) {
+    pub(crate) async fn fixture_role(seeded: &SeededWorkspace) -> (Uuid, Uuid) {
         let (role_id, application_id): (Uuid, Uuid) = sqlx::query_as(
             "SELECT id, \"applicationId\" FROM core.role \
              WHERE \"workspaceId\" = $1 AND label = $2 LIMIT 1",
@@ -570,7 +570,7 @@ mod db_tests {
         (role_id, application_id)
     }
 
-    async fn thread_object_id(seeded: &SeededWorkspace) -> Uuid {
+    pub(crate) async fn thread_object_id(seeded: &SeededWorkspace) -> Uuid {
         let object_id: Uuid = sqlx::query_scalar(
             "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = $2",
         )
@@ -582,7 +582,7 @@ mod db_tests {
         object_id
     }
 
-    async fn grant_ai_flag(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) {
+    pub(crate) async fn grant_ai_flag(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) {
         let pool = &seeded.state.core_pool;
         let flag_id = Uuid::new_v4();
         sqlx::query(
@@ -612,7 +612,7 @@ mod db_tests {
         .expect("granting the AI flag to the role");
     }
 
-    async fn grant_object_operations(
+    pub(crate) async fn grant_object_operations(
         seeded: &SeededWorkspace,
         role_id: Uuid,
         application_id: Uuid,
@@ -639,7 +639,7 @@ mod db_tests {
         .expect("granting chat object operations");
     }
 
-    async fn insert_thread(
+    pub(crate) async fn insert_thread(
         seeded: &SeededWorkspace,
         thread_id: Uuid,
         owner_member_id: Option<Uuid>,
@@ -658,7 +658,7 @@ mod db_tests {
         .expect("inserting a chat thread");
     }
 
-    async fn insert_share(
+    pub(crate) async fn insert_share(
         seeded: &SeededWorkspace,
         thread_id: Uuid,
         object_id: Uuid,
@@ -687,7 +687,7 @@ mod db_tests {
         .expect("inserting a chat thread share");
     }
 
-    fn refresh_permissions(seeded: &SeededWorkspace) {
+    pub(crate) fn refresh_permissions(seeded: &SeededWorkspace) {
         seeded
             .state
             .permission_cache

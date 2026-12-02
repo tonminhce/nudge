@@ -192,10 +192,12 @@ pub fn is_addressed_within_pair(
     sender: Uuid,
     addressed: &[Uuid],
 ) -> bool {
-    [pair.0, pair.1]
-        .iter()
-        .flatten()
-        .any(|member_id| *member_id == sender || addressed.contains(member_id))
+    let members: Vec<Uuid> = pair.0.into_iter().chain(pair.1).collect();
+
+    members.contains(&sender)
+        && addressed
+            .iter()
+            .all(|member_id| members.contains(member_id))
 }
 
 pub fn direct_message_recipients(pair: (Option<Uuid>, Option<Uuid>), sender: Uuid) -> Vec<Uuid> {
@@ -1433,8 +1435,6 @@ pub async fn send_chat_message(ctx: &OperationContext<'_>) -> Result<Value, Grap
     Ok(result)
 }
 
-const DEFAULT_FALLBACK_MODEL: &str = "claude-sonnet-4-5-20250929";
-
 async fn restart_failed_turn(
     s: &Session<'_>,
     provider: &dyn llm::LlmProvider,
@@ -1541,4 +1541,653 @@ pub async fn stop_agent_chat_stream(ctx: &OperationContext<'_>) -> Result<Value,
     }
 
     Ok(json!(true))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::auth::jwt_service::TokenType;
+
+    const AUTOMATIC: &str = turns::ASSISTANT_MODE_AUTOMATIC;
+    const MENTION_ONLY: &str = turns::ASSISTANT_MODE_MENTION_ONLY;
+    const NEVER: &str = turns::ASSISTANT_MODE_NEVER;
+
+    fn member() -> Uuid {
+        Uuid::new_v4()
+    }
+
+    fn auth_context(api_key_id: Option<Uuid>, application_id: Option<Uuid>) -> AuthContext {
+        AuthContext {
+            token_type: TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: Some(Uuid::new_v4()),
+            workspace_member_id: Some(Uuid::new_v4()),
+            api_key_id,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: application_id
+                .map(|application_id| crate::auth::middleware::ApplicationIdentity {
+                    application_id,
+                    application_authorization_id: None,
+                    universal_identifier: None,
+                    name: None,
+                }),
+            is_impersonating: false,
+        }
+    }
+
+    #[test]
+    fn an_assistant_chat_joins_before_the_workspace_mode_is_consulted() {
+        assert!(
+            resolve_participation(NEVER, Audience::AssistantChat, false, false, Some(false), true),
+            "resolve-agent-chat-assistant-participation.util.ts:19-21 returns true for the audience \
+             ahead of the mode check at :23"
+        );
+    }
+
+    #[test]
+    fn a_never_workspace_leaves_the_assistant_out_of_every_other_audience() {
+        assert!(
+            !resolve_participation(
+                NEVER,
+                Audience::Conversation,
+                true,
+                true,
+                Some(true),
+                true,
+            ),
+            "resolve-agent-chat-assistant-participation.util.ts:23-25"
+        );
+        assert!(
+            !resolve_participation(NEVER, Audience::DirectMessage, true, true, Some(true), true),
+            "resolve-agent-chat-assistant-participation.util.ts:23-25 outranks the direct-message rule"
+        );
+    }
+
+    #[test]
+    fn an_automatic_workspace_joins_a_direct_message_without_a_mention() {
+        assert!(
+            resolve_participation(AUTOMATIC, Audience::DirectMessage, false, false, None, false),
+            "resolve-agent-chat-assistant-participation.util.ts:27-32"
+        );
+    }
+
+    #[test]
+    fn a_mention_only_direct_message_joins_only_an_initial_mention() {
+        assert!(
+            resolve_participation(MENTION_ONLY, Audience::DirectMessage, false, true, None, true),
+            "resolve-agent-chat-assistant-participation.util.ts:34-36"
+        );
+        assert!(
+            !resolve_participation(
+                MENTION_ONLY,
+                Audience::DirectMessage,
+                false,
+                false,
+                Some(true),
+                true,
+            ),
+            "resolve-agent-chat-assistant-participation.util.ts:34-36 requires the mention"
+        );
+        assert!(
+            !resolve_participation(MENTION_ONLY, Audience::DirectMessage, true, true, Some(true), false),
+            "resolve-agent-chat-assistant-participation.util.ts:34-36 is limited to the initial message"
+        );
+    }
+
+    #[test]
+    fn the_initial_participation_argument_only_answers_for_the_first_message() {
+        assert!(
+            !resolve_participation(
+                AUTOMATIC,
+                Audience::Conversation,
+                true,
+                false,
+                Some(false),
+                true,
+            ),
+            "resolve-agent-chat-assistant-participation.util.ts:38-40 prefers the argument when \
+             the message is the first"
+        );
+        assert!(
+            resolve_participation(AUTOMATIC, Audience::Conversation, true, false, Some(false), false),
+            "resolve-agent-chat-assistant-participation.util.ts:38-40 falls back to the stored flag \
+             once the thread has messages"
+        );
+    }
+
+    #[test]
+    fn a_mention_pulls_the_assistant_into_an_unselected_conversation() {
+        assert!(
+            resolve_participation(AUTOMATIC, Audience::Conversation, false, true, None, false),
+            "resolve-agent-chat-assistant-participation.util.ts:42"
+        );
+    }
+
+    #[test]
+    fn an_assistant_chat_reply_ignores_a_declined_reply_and_a_never_mode() {
+        assert_eq!(
+            resolve_reply_decision(NEVER, Audience::AssistantChat, false, false, false),
+            ReplyDecision::AssistantChatReply,
+            "resolve-agent-chat-reply-decision.util.ts:19-21 returns before both :23 and :27"
+        );
+    }
+
+    #[test]
+    fn a_declined_reply_skips_a_participating_assistant() {
+        assert_eq!(
+            resolve_reply_decision(AUTOMATIC, Audience::Conversation, true, false, false),
+            ReplyDecision::Skip,
+            "resolve-agent-chat-reply-decision.util.ts:23-25"
+        );
+    }
+
+    #[test]
+    fn a_never_workspace_skips_a_mentioned_assistant() {
+        assert_eq!(
+            resolve_reply_decision(NEVER, Audience::Conversation, true, true, true),
+            ReplyDecision::Skip,
+            "resolve-agent-chat-reply-decision.util.ts:27-29 outranks the mention at :31"
+        );
+    }
+
+    #[test]
+    fn a_mention_answers_before_the_participation_is_consulted() {
+        assert_eq!(
+            resolve_reply_decision(AUTOMATIC, Audience::DirectMessage, false, true, true),
+            ReplyDecision::Reply,
+            "resolve-agent-chat-reply-decision.util.ts:31-33"
+        );
+    }
+
+    #[test]
+    fn a_mention_only_workspace_skips_an_unmentioned_message() {
+        assert_eq!(
+            resolve_reply_decision(MENTION_ONLY, Audience::Conversation, true, false, true),
+            ReplyDecision::Skip,
+            "resolve-agent-chat-reply-decision.util.ts:35-37"
+        );
+    }
+
+    #[test]
+    fn a_participating_unmentioned_message_is_left_for_the_evaluator() {
+        assert_eq!(
+            resolve_reply_decision(AUTOMATIC, Audience::Conversation, true, false, true),
+            ReplyDecision::Evaluate,
+            "resolve-agent-chat-reply-decision.util.ts:39-48"
+        );
+        assert_eq!(
+            resolve_reply_decision(AUTOMATIC, Audience::Conversation, false, false, true),
+            ReplyDecision::Skip,
+            "resolve-agent-chat-reply-decision.util.ts:46-48 when the participation resolves false"
+        );
+    }
+
+    #[test]
+    fn a_workspace_without_the_inbox_flag_generates_whatever_the_decision() {
+        assert!(
+            should_generate_reply(ReplyDecision::Skip, false, false, false),
+            "agent-chat-reply-policy.service.ts:37-39 returns true before the decision is read"
+        );
+    }
+
+    #[test]
+    fn an_evaluate_decision_answers_a_pending_question_and_waits_otherwise() {
+        assert!(
+            should_generate_reply(ReplyDecision::Evaluate, true, true, false),
+            "agent-chat-reply-policy.service.ts:77-79"
+        );
+        assert!(
+            !should_generate_reply(ReplyDecision::Evaluate, false, true, false),
+            "agent-chat-reply-policy.service.ts:81-83 answers false when no evaluation provider is \
+             configured, which is the branch the port always takes"
+        );
+    }
+
+    #[test]
+    fn a_direct_message_follows_the_decision_without_the_inbox_flag() {
+        assert!(
+            should_generate_reply(ReplyDecision::Reply, false, false, true),
+            "agent-chat-reply-policy.service.ts:66-71"
+        );
+        assert!(
+            !should_generate_reply(ReplyDecision::Skip, false, false, true),
+            "agent-chat-reply-policy.service.ts:73-75"
+        );
+    }
+
+    #[test]
+    fn the_audience_is_the_direct_message_then_the_channel_then_the_shared_audience() {
+        let owner = member();
+        let other = member();
+        let channel = member();
+
+        assert_eq!(
+            audience_of(turns::CONVERSATION_DIRECT_MESSAGE, Some(owner), None, false, &[], false, 1),
+            Audience::DirectMessage,
+            "agent-chat-assistant-policy.service.ts:193-197"
+        );
+        assert_eq!(
+            audience_of("GROUP_CHAT", Some(owner), None, false, &[], false, 1),
+            Audience::Conversation,
+            "agent-chat-assistant-policy.service.ts:199-206 redirects a non-standard conversation type"
+        );
+        assert_eq!(
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                Some(owner),
+                Some(channel),
+                true,
+                &[],
+                true,
+                5,
+            ),
+            Audience::Conversation,
+            "agent-chat-assistant-policy.service.ts:199-206 files a channel thread as a conversation"
+        );
+        assert_eq!(
+            audience_of(turns::CONVERSATION_STANDARD, None, None, false, &[], false, 1),
+            Audience::Conversation,
+            "agent-chat-assistant-policy.service.ts:203 requires an owner"
+        );
+        assert_eq!(
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                Some(owner),
+                None,
+                true,
+                &[owner],
+                true,
+                9,
+            ),
+            Audience::AssistantChat,
+            "agent-chat-assistant-policy.service.ts:208-217 counts the set of owner plus candidates, \
+             and the reference ignores sharing and participants until the thread is committed"
+        );
+        assert_eq!(
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                Some(owner),
+                None,
+                true,
+                &[other],
+                false,
+                1,
+            ),
+            Audience::Conversation,
+            "agent-chat-assistant-policy.service.ts:214 grows the set past one"
+        );
+        assert_eq!(
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                Some(owner),
+                None,
+                false,
+                &[],
+                false,
+                1,
+            ),
+            Audience::AssistantChat,
+            "agent-chat-assistant-policy.service.ts:250-252"
+        );
+        assert_eq!(
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                Some(owner),
+                None,
+                false,
+                &[],
+                true,
+                1,
+            ),
+            Audience::Conversation,
+            "agent-chat-assistant-policy.service.ts:250 when the record is shared beyond its member"
+        );
+        assert_eq!(
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                Some(owner),
+                None,
+                false,
+                &[],
+                false,
+                2,
+            ),
+            Audience::Conversation,
+            "agent-chat-assistant-policy.service.ts:250 counts the participants"
+        );
+    }
+
+    #[test]
+    fn a_direct_message_needs_the_sender_in_the_pair_and_only_pair_recipients() {
+        let sender = member();
+        let peer = member();
+        let stranger = member();
+
+        assert!(
+            is_addressed_within_pair((Some(sender), Some(peer)), sender, &[]),
+            "is-agent-chat-direct-message-addressed-within-pair.util.ts:20-25 accepts the sender as \
+             a pair member with nobody addressed"
+        );
+        assert!(
+            is_addressed_within_pair((Some(peer), Some(sender)), sender, &[peer]),
+            "the pair order does not matter, only membership"
+        );
+        assert!(
+            !is_addressed_within_pair((Some(peer), Some(stranger)), sender, &[stranger]),
+            "the util requires the sender in the pair even when every recipient is one"
+        );
+        assert!(
+            !is_addressed_within_pair((Some(sender), Some(peer)), sender, &[stranger]),
+            "an addressed member outside the pair fails the every-clause"
+        );
+        assert!(
+            !is_addressed_within_pair((Some(sender), None), sender, &[peer]),
+            "an unset pair side cannot carry an addressed member"
+        );
+    }
+
+    #[test]
+    fn a_uuid_argument_loses_its_case_like_the_reference_lowercasing() {
+        let id = Uuid::new_v4();
+        let upper = id.to_string().to_uppercase();
+        let parsed = Uuid::parse_str(&upper).expect("an upper-case uuid parses");
+
+        assert_eq!(
+            parsed.to_string(),
+            id.to_string(),
+            "the util compares addressed ids after toLowerCase(), which the port gets from parsing \
+             the uuid before comparing"
+        );
+    }
+
+    #[test]
+    fn a_direct_message_reply_goes_to_the_other_side_of_the_pair_only() {
+        let sender = member();
+        let peer = member();
+        let ids = direct_message_recipients((Some(sender), Some(peer)), sender);
+
+        assert_eq!(
+            ids,
+            vec![peer],
+            "agent-chat-member-message-sender.service.ts:158-163 filters the actor out"
+        );
+        assert_eq!(
+            direct_message_recipients((None, Some(peer)), sender),
+            vec![peer],
+            "an unset side of the pair is dropped"
+        );
+    }
+
+    #[test]
+    fn a_null_channel_is_provided_but_not_defined() {
+        let absent = ChannelArg::Absent;
+        let null = ChannelArg::Null;
+        let defined = ChannelArg::Id(member());
+
+        assert!(
+            !absent.is_defined() && !absent.is_provided(),
+            "an omitted channelId is undefined for both checks"
+        );
+        assert!(
+            !null.is_defined() && null.is_provided(),
+            "agent-chat-member-message-sender.service.ts:93 treats null as no channel while :167 \
+             treats it as an instruction to file the chat in no channel"
+        );
+        assert!(
+            defined.is_defined() && defined.is_provided() && defined.id().is_some(),
+            "a UUID channelId is defined for both checks"
+        );
+    }
+
+    #[test]
+    fn recipients_are_validated_only_when_the_assistant_is_left_out_and_no_channel_is_given() {
+        let recipient = member();
+
+        assert!(
+            should_validate_recipients(false, false, ChannelArg::Null, &[recipient], &[]),
+            "agent-chat-member-message-sender.service.ts:90-95 reads isDefined(channelId), so null \
+             keeps the validation on"
+        );
+        assert!(
+            !should_validate_recipients(false, false, ChannelArg::Id(recipient), &[recipient], &[]),
+            "agent-chat-member-message-sender.service.ts:93 skips it once a channel carries the message"
+        );
+        assert!(
+            !should_validate_recipients(true, false, ChannelArg::Absent, &[recipient], &[]),
+            "agent-chat-member-message-sender.service.ts:91 skips it when the assistant is included"
+        );
+        assert!(
+            !should_validate_recipients(false, true, ChannelArg::Absent, &[recipient], &[]),
+            "agent-chat-member-message-sender.service.ts:92 skips it when the assistant is mentioned"
+        );
+        assert!(
+            !should_validate_recipients(false, false, ChannelArg::Absent, &[], &[]),
+            "agent-chat-member-message-sender.service.ts:94-95 needs a requested member"
+        );
+    }
+
+    #[test]
+    fn an_assistant_chat_with_only_unfit_recipients_cannot_be_created() {
+        assert!(
+            is_left_out_of_an_assistant_chat(true, false, false, true, Audience::AssistantChat),
+            "agent-chat-assistant-policy.service.ts:77-89"
+        );
+        assert!(
+            !is_left_out_of_an_assistant_chat(false, false, false, true, Audience::AssistantChat),
+            "agent-chat-assistant-policy.service.ts:78 limits the check to the first message"
+        );
+        assert!(
+            !is_left_out_of_an_assistant_chat(true, true, false, true, Audience::AssistantChat),
+            "agent-chat-assistant-policy.service.ts:79 lets an opted-in assistant through"
+        );
+        assert!(
+            !is_left_out_of_an_assistant_chat(true, false, true, true, Audience::AssistantChat),
+            "agent-chat-assistant-policy.service.ts:80 lets a mention through"
+        );
+        assert!(
+            !is_left_out_of_an_assistant_chat(true, false, false, true, Audience::Conversation),
+            "agent-chat-assistant-policy.service.ts:81 only guards a one-to-one assistant chat"
+        );
+    }
+
+    #[test]
+    fn addressing_survives_only_for_an_inbox_or_a_direct_message() {
+        assert!(keeps_addressing(true, false), "the inbox delivers mentions to participants");
+        assert!(keeps_addressing(false, true), "a direct message always addresses its pair");
+        assert!(
+            !keeps_addressing(false, false),
+            "without the inbox flag the participant rows are not written, so nothing is delivered"
+        );
+    }
+
+    #[test]
+    fn a_replayed_message_only_recarries_the_first_message_or_pair_recipients() {
+        let recipient = member();
+
+        assert_eq!(
+            replay_recipients(true, true, false, &[recipient]),
+            vec![recipient],
+            "the first message of an inbox workspace carries its requested recipients"
+        );
+        assert_eq!(
+            replay_recipients(true, false, false, &[recipient]),
+            Vec::<Uuid>::new(),
+            "a later message does not re-add the initial recipients"
+        );
+        assert_eq!(
+            replay_recipients(false, true, true, &[recipient]),
+            vec![recipient],
+            "a direct message re-derives the pair on every replay"
+        );
+    }
+
+    #[test]
+    fn delivered_ids_keep_the_requested_order_and_stop_at_the_delivered_count() {
+        let first = member();
+        let second = member();
+        let third = member();
+
+        assert_eq!(
+            delivered_intersection(&[second, third], &[third, second, third], None),
+            vec![third, second],
+            "the request order is kept and a repeat is dropped once"
+        );
+        assert_eq!(
+            delivered_intersection(&[first, second], &[first, second, third], Some(1)),
+            vec![first],
+            "a partial delivery reports only the members that received it"
+        );
+        assert_eq!(
+            delivered_intersection(&[first], &[first], Some(0)),
+            Vec::<Uuid>::new(),
+            "no delivery reports nobody"
+        );
+        assert_eq!(
+            delivered_intersection(&[second], &[first], None),
+            Vec::<Uuid>::new(),
+            "a member outside the eligible set is never reported as delivered"
+        );
+    }
+
+    #[test]
+    fn the_thread_preview_keeps_the_reference_length() {
+        assert_eq!(turns::LAST_MESSAGE_TEXT_MAX_LENGTH, 280);
+        assert_eq!(
+            truncated_text(&"x".repeat(400)).chars().count(),
+            280,
+            "agent-chat-thread-last-message-text-max-length.constant.ts:1 caps the preview"
+        );
+        assert_eq!(truncated_text("short"), "short", "a short preview is untouched");
+        assert_eq!(truncated_text(""), "", "an empty message previews as empty");
+    }
+
+    #[test]
+    fn the_send_result_carries_the_reference_field_set() {
+        let message_id = member();
+        let recipient = member();
+        let result = send_result(message_id, true, Some("stream-1"), &[recipient], &[]);
+        let object = result
+            .as_object()
+            .expect("sendChatMessage answers with an object");
+
+        for key in [
+            "messageId",
+            "queued",
+            "streamId",
+            "mentionedParticipantWorkspaceMemberIds",
+            "recipientParticipantWorkspaceMemberIds",
+        ] {
+            assert!(
+                object.contains_key(key),
+                "send-chat-message-result.dto.ts declares {key}"
+            );
+        }
+
+        assert_eq!(
+            object.len(),
+            5,
+            "the port adds no field beyond the reference DTO"
+        );
+        assert_eq!(object["messageId"], json!(message_id.to_string()));
+        assert_eq!(object["queued"], json!(true));
+        assert_eq!(object["streamId"], json!("stream-1"));
+        assert_eq!(
+            object["mentionedParticipantWorkspaceMemberIds"],
+            json!([recipient.to_string()])
+        );
+        assert_eq!(object["recipientParticipantWorkspaceMemberIds"], json!([]));
+    }
+
+    #[test]
+    fn an_unqueued_send_reports_the_live_stream_and_no_queue_flag() {
+        let message_id = member();
+        let result = send_result(message_id, false, None, &[], &[]);
+
+        assert_eq!(result["queued"], json!(false));
+        assert_eq!(
+            result["streamId"],
+            Value::Null,
+            "a send that started a reply reports no stream id"
+        );
+    }
+
+    #[test]
+    fn the_retry_result_nulls_the_addressing_lists() {
+        let message_id = member();
+        let result = retry_result(Some(message_id), Some("stream-2"));
+        let missing = retry_result(None, None);
+
+        assert_eq!(result["messageId"], json!(message_id.to_string()));
+        assert_eq!(result["queued"], json!(false), "retryChatMessage never re-queues");
+        assert_eq!(result["streamId"], json!("stream-2"));
+        assert_eq!(
+            result["mentionedParticipantWorkspaceMemberIds"],
+            Value::Null,
+            "the retry does not restate addressing"
+        );
+        assert_eq!(missing["messageId"], Value::Null);
+    }
+
+    #[test]
+    fn a_human_owner_is_not_reported_as_an_application_sender() {
+        let auth = auth_context(None, None);
+        let actor = auth
+            .workspace_member_id
+            .expect("the fixture auth carries a member");
+
+        assert_eq!(
+            sender_application_id(&auth, actor),
+            None,
+            "a human context writing its own message leaves the application attribution empty"
+        );
+
+        let application_id = member();
+        let app_auth = auth_context(None, Some(application_id));
+        let stranger = member();
+
+        assert_eq!(
+            sender_application_id(&app_auth, stranger),
+            Some(application_id),
+            "an application context is attributed to the calling application"
+        );
+
+        let key_auth = auth_context(Some(member()), None);
+
+        assert_eq!(
+            sender_application_id(&key_auth, stranger),
+            None,
+            "an api key without an application row has nothing to attribute"
+        );
+    }
+
+    #[test]
+    fn the_system_prompt_is_the_ported_assistant_identity() {
+        assert_eq!(
+            CHAT_SYSTEM_PROMPT,
+            "You are a helpful AI assistant integrated into Nudge, a CRM.",
+            "the prompt the port sends ahead of the conversation history"
+        );
+        assert_eq!(
+            AGENT_CHAT_FILE_FOLDER, "agent-chat",
+            "the folder an attachment must be uploaded under to be accepted"
+        );
+        assert_eq!(QUEUE_DRAIN_LIMIT, 8, "the backlog a single send may drain");
+    }
+
+    #[test]
+    fn a_thread_id_argument_must_be_a_uuid_and_an_absent_one_is_a_validation_error() {
+        assert_eq!(
+            errors::thread_not_found().code,
+            crate::metadata::api::errors::NOT_FOUND,
+            "every grant and lookup failure launders to THREAD_NOT_FOUND as the reference does"
+        );
+        assert_eq!(
+            errors::no_failed_turn_to_retry().code,
+            crate::metadata::api::errors::CONFLICT,
+            "retryChatMessage reports an absent failed turn as a conflict"
+        );
+    }
 }

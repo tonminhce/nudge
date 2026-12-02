@@ -111,7 +111,7 @@ pub struct ProviderRequest {
     pub is_aborted: Arc<AtomicBool>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum ProviderEvent {
     TextDelta {
         text: String,

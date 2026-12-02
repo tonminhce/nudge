@@ -370,6 +370,17 @@ fn merge_or_push(parts: &mut Vec<Value>, part: Value) {
         }
     }
 
+    if let Some(call_id) = part.get("toolCallId").and_then(Value::as_str) {
+        if let Some(existing) = parts
+            .iter_mut()
+            .find(|candidate| candidate.get("toolCallId").and_then(Value::as_str) == Some(call_id))
+        {
+            *existing = part;
+
+            return;
+        }
+    }
+
     parts.push(part);
 }
 
@@ -397,12 +408,12 @@ pub fn awaiting_call(
 }
 
 pub fn settle_turn(outcome: &LoopOutcome, is_paused: bool) -> (&'static str, Option<&'static str>) {
-    if outcome.stop_reason.is_none() && !is_paused {
-        return ("COMPLETED", None);
-    }
-
     if outcome.is_aborted {
         return ("FAILED", Some(AGENT_RUN_STOPPED_ERROR));
+    }
+
+    if outcome.stop_reason.is_none() && !is_paused {
+        return ("COMPLETED", None);
     }
 
     ("FAILED", Some(AGENT_RUN_OUT_OF_CREDITS_ERROR))
@@ -1015,7 +1026,10 @@ mod tests {
             ("FAILED", Some(AGENT_RUN_OUT_OF_CREDITS_ERROR))
         );
         assert_eq!(outcome.turn_status(), turns::TURN_FAILED);
-        assert_eq!(outcome.turn_error()["code"], TURN_ERROR_QUOTA_EXHAUSTED);
+        assert_eq!(
+            outcome.turn_error().expect("a quota outcome reports a turn error")["code"],
+            TURN_ERROR_QUOTA_EXHAUSTED
+        );
 
         let completed = LoopOutcome {
             stop_reason: None,
@@ -1127,37 +1141,49 @@ mod tests {
             stream_error: Some(GraphQlError::internal("provider answered 503")),
         };
 
-        assert_eq!(outcome.turn_error()["code"], TURN_ERROR_STREAM_ERROR);
-        assert_eq!(outcome.turn_error()["message"], "provider answered 503");
+        let error = outcome.turn_error().expect("a stream error reports a turn error");
+
+        assert_eq!(error["code"], TURN_ERROR_STREAM_ERROR);
+        assert_eq!(error["message"], "provider answered 503");
     }
 
     #[test]
     fn the_input_and_output_credit_split_prices_only_its_own_side() {
-        let usage = llm::TokenUsage {
+        let model = "openai/gpt-4o-mini";
+        let inputs = llm::TokenUsage {
             input_tokens: 1_000_000,
-            output_tokens: 0,
-            cache_read_tokens: 0,
-            cache_write_tokens: 0,
-            reasoning_tokens: 0,
+            ..llm::TokenUsage::zero()
         };
-        let (input, output) = split_credits_micro("openai/gpt-4o-mini", &usage).expect("priced");
+        let (input, output) = split_credits_micro(model, &inputs).expect("priced");
 
-        assert!(input > 0, "the input leg carries the million-token cost");
+        assert_eq!(input, 150_000, "one million tokens at 0.15 dollars per million");
         assert_eq!(output, 0, "no output tokens means no output credits");
 
-        let mirrored = llm::TokenUsage {
-            input_tokens: 0,
-            output_tokens: usage.output_tokens,
-            cache_read_tokens: 0,
-            cache_write_tokens: 0,
-            reasoning_tokens: usage.input_tokens,
+        let written = llm::TokenUsage {
+            output_tokens: 1_000_000,
+            ..llm::TokenUsage::zero()
         };
-        let (mirror_input, mirror_output) =
-            split_credits_micro("openai/gpt-4o-mini", &mirrored).expect("priced");
+        let (written_input, written_output) =
+            split_credits_micro(model, &written).expect("priced");
 
-        assert_eq!(mirror_input, 0);
+        assert_eq!(written_input, 0);
+        assert_eq!(written_output, 600_000, "one million tokens at 0.6 dollars per million");
+
+        let (reasoning_input, reasoning_output) = split_credits_micro(
+            model,
+            &llm::TokenUsage {
+                input_tokens: 0,
+                output_tokens: 0,
+                cache_read_tokens: 0,
+                cache_write_tokens: 0,
+                reasoning_tokens: 1_000_000,
+            },
+        )
+        .expect("priced");
+
+        assert_eq!(reasoning_input, 0);
         assert_eq!(
-            mirror_output, input,
+            reasoning_output, written_output,
             "reasoning tokens are priced as output"
         );
     }

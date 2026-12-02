@@ -10,6 +10,7 @@ use crate::metadata::api::errors::GraphQlError;
 
 pub const INTERNAL_CREDITS_PER_DISPLAY_CREDIT: i64 = 1_000_000;
 pub const DOLLAR_TO_CREDIT_MULTIPLIER: f64 = 1_000_000.0;
+pub const TOKENS_PER_MILLION: f64 = 1_000_000.0;
 pub const USAGE_LIMIT_NAMESPACE: &str = "engine:usage-limit";
 pub const ABSENT_SPENDER: &str = "-";
 pub const USER_CREDITS_FALLBACK_WORKSPACE: &str = "workspaceCredits";
@@ -186,7 +187,7 @@ pub const MODEL_COSTS: &[ModelCost] = &[
                 input: 0.5,
                 output: 2.5,
                 cache_read: Some(0.05),
-                cache_write: None,
+                cache_write: Some(0.625),
             },
         )),
     },
@@ -213,7 +214,7 @@ pub const MODEL_COSTS: &[ModelCost] = &[
             Rates {
                 input: 2.5,
                 output: 15.0,
-                cache_read: None,
+                cache_read: Some(0.25),
                 cache_write: None,
             },
         )),
@@ -231,7 +232,7 @@ pub const MODEL_COSTS: &[ModelCost] = &[
             Rates {
                 input: 4.0,
                 output: 12.0,
-                cache_read: None,
+                cache_read: Some(0.6),
                 cache_write: None,
             },
         )),
@@ -276,13 +277,13 @@ pub fn cost_in_dollars(model: &ModelCost, usage: &TokenUsage) -> f64 {
 
     let cached_rate = rates.cache_read.unwrap_or(rates.input);
     let cache_creation_rate = rates.cache_write.unwrap_or(rates.input);
+    let input_cost = (adjusted_input / TOKENS_PER_MILLION) * rates.input
+        + (cache_read / TOKENS_PER_MILLION) * cached_rate
+        + (cache_write / TOKENS_PER_MILLION) * cache_creation_rate;
+    let output_cost = (adjusted_output / TOKENS_PER_MILLION) * rates.output
+        + (reasoning / TOKENS_PER_MILLION) * rates.output;
 
-    (adjusted_input * rates.input
-        + cache_read * cached_rate
-        + cache_write * cache_creation_rate
-        + adjusted_output * rates.output
-        + reasoning * rates.output)
-        / DOLLAR_TO_CREDIT_MULTIPLIER
+    input_cost + output_cost
 }
 
 pub fn convert_dollars_to_credits_micro(dollars: f64) -> i64 {
@@ -1130,6 +1131,50 @@ mod tests {
 
     #[test]
     fn a_long_context_row_without_a_cache_rate_falls_back_to_the_long_input_rate() {
+        let model = ModelCost {
+            model_id: "test-model",
+            base: Rates {
+                input: 1.0,
+                output: 2.0,
+                cache_read: Some(0.5),
+                cache_write: Some(3.0),
+            },
+            long_context: Some((
+                200_000,
+                Rates {
+                    input: 10.0,
+                    output: 20.0,
+                    cache_read: None,
+                    cache_write: Some(30.0),
+                },
+            )),
+        };
+        let with_read = TokenUsage {
+            input_tokens: 200_001,
+            output_tokens: 0,
+            cache_read_tokens: 1,
+            cache_write_tokens: 0,
+            reasoning_tokens: 0,
+        };
+        let without_read = TokenUsage {
+            input_tokens: 200_001,
+            output_tokens: 0,
+            cache_read_tokens: 0,
+            cache_write_tokens: 0,
+            reasoning_tokens: 0,
+        };
+        let micro = convert_dollars_to_credits_micro(cost_in_dollars(&model, &with_read));
+
+        assert_eq!(micro, 2_000_010);
+        assert_eq!(
+            micro,
+            convert_dollars_to_credits_micro(cost_in_dollars(&model, &without_read)),
+            "an absent cache rate prices a cache read exactly like a long-context input token"
+        );
+    }
+
+    #[test]
+    fn a_long_context_row_with_its_own_cache_rate_prices_the_read_at_that_rate() {
         let model = find_model_cost("google/gemini-2.5-pro").expect("gemini priced");
         let read = TokenUsage {
             input_tokens: 200_001,
@@ -1138,8 +1183,70 @@ mod tests {
             cache_write_tokens: 0,
             reasoning_tokens: 0,
         };
-        let micro = convert_dollars_to_credits_micro(cost_in_dollars(model, &read));
-        assert_eq!(micro, 500_005);
+        assert_eq!(
+            convert_dollars_to_credits_micro(cost_in_dollars(model, &read)),
+            500_000
+        );
+    }
+
+    #[test]
+    fn the_reference_cost_spec_cases_price_identically() {
+        let model = ModelCost {
+            model_id: "test-model",
+            base: Rates {
+                input: 1.0,
+                output: 2.0,
+                cache_read: Some(0.5),
+                cache_write: Some(3.0),
+            },
+            long_context: Some((
+                200_000,
+                Rates {
+                    input: 10.0,
+                    output: 20.0,
+                    cache_read: None,
+                    cache_write: Some(30.0),
+                },
+            )),
+        };
+        let sonnet = find_model_cost("anthropic/claude-sonnet-4-5").expect("sonnet priced");
+        let mut read_then_write = TokenUsage {
+            input_tokens: 21_200,
+            output_tokens: 6_000,
+            cache_read_tokens: 20_000,
+            cache_write_tokens: 0,
+            reasoning_tokens: 4_500,
+        };
+        let micro_read = convert_dollars_to_credits_micro(cost_in_dollars(sonnet, &read_then_write));
+
+        assert_eq!(micro_read, 99_600);
+
+        read_then_write.cache_read_tokens = 0;
+        read_then_write.cache_write_tokens = 20_000;
+        assert_eq!(
+            convert_dollars_to_credits_micro(cost_in_dollars(sonnet, &read_then_write)),
+            168_600
+        );
+        assert_eq!(
+            convert_dollars_to_credits_micro(cost_in_dollars(&model, &usage(300_000, 2_000))),
+            3_040_000
+        );
+        assert_eq!(
+            convert_dollars_to_credits_micro(cost_in_dollars(&model, &usage(150_000, 1_000))),
+            152_000
+        );
+
+        let writes = TokenUsage {
+            input_tokens: 100_000,
+            output_tokens: 0,
+            cache_read_tokens: 0,
+            cache_write_tokens: 100_000,
+            reasoning_tokens: 0,
+        };
+        assert_eq!(
+            convert_dollars_to_credits_micro(cost_in_dollars(&model, &writes)),
+            300_000
+        );
     }
 
     #[test]
