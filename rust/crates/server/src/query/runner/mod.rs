@@ -18,6 +18,7 @@ pub mod group_by;
 pub mod merge;
 pub mod mutation;
 pub mod nested;
+pub mod order_arg;
 pub mod permissions;
 pub mod position;
 pub mod relation_nested;
@@ -178,6 +179,10 @@ impl RunnerError {
             "UNKNOWN_COLUMN",
             format!("Column \"{column_name}\" does not exist on \"{object_name}\""),
         )
+    }
+
+    pub fn field_not_found(message: impl Into<String>) -> Self {
+        Self::new("FIELD_NOT_FOUND", message)
     }
 
     pub fn unknown_sub_field(field_name: &str, sub_field: &str, available: Vec<String>) -> Self {

@@ -1,0 +1,579 @@
+{
+  "referenceOrigin": "http://127.0.0.1:3001",
+  "portOrigin": "http://127.0.0.1:3011",
+  "documents": 19,
+  "matches": 18,
+  "rows": [
+    {
+      "name": "object-form",
+      "query": "query { people(orderBy: { name: { firstName: AscNullsLast } }, first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "array-form",
+      "query": "query { people(orderBy: [{ name: { firstName: AscNullsLast } }], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "invalid-direction",
+      "query": "query { people(orderBy: [{ id: Asc }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Scalar field \"id\" requires a direction value (AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast)",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Scalar field \"id\" requires a direction value (AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast)",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "unknown-field",
+      "query": "query { people(orderBy: [{ nope: AscNullsLast }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Field \"nope\" does not exist or is not sortable",
+            "code": "BAD_USER_INPUT",
+            "subCode": "FIELD_NOT_FOUND"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Field \"nope\" does not exist or is not sortable",
+            "code": "BAD_USER_INPUT",
+            "subCode": "FIELD_NOT_FOUND"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "relation-scalar",
+      "query": "query { people(orderBy: [{ company: AscNullsLast }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Relation field \"company\" requires nested field ordering (e.g., { company: { fieldName: 'AscNullsFirst' } })",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Relation field \"company\" requires nested field ordering (e.g., { company: { fieldName: 'AscNullsFirst' } })",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "relation-empty",
+      "query": "query { people(orderBy: [{ company: {} }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Relation field \"company\" requires nested field ordering (e.g., { company: { fieldName: 'AscNullsFirst' } })",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Relation field \"company\" requires nested field ordering (e.g., { company: { fieldName: 'AscNullsFirst' } })",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "relation-nested-unknown",
+      "query": "query { people(orderBy: [{ company: { nope: AscNullsLast } }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Nested field \"nope\" not found in target object \"company\"",
+            "code": "BAD_USER_INPUT",
+            "subCode": "FIELD_NOT_FOUND"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Nested field \"nope\" not found in target object \"company\"",
+            "code": "BAD_USER_INPUT",
+            "subCode": "FIELD_NOT_FOUND"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "relation-valid",
+      "query": "query { people(orderBy: [{ company: { name: AscNullsLast } }], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "composite-scalar",
+      "query": "query { people(orderBy: [{ name: AscNullsLast }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Composite field \"name\" requires subfield ordering (e.g., { name: { subFieldName: 'AscNullsFirst' } })",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Composite field \"name\" requires subfield ordering (e.g., { name: { subFieldName: 'AscNullsFirst' } })",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "composite-unknown",
+      "query": "query { people(orderBy: [{ name: { bogus: AscNullsLast } }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Sub field \"bogus\" not found for composite field \"name\"",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Sub field \"bogus\" not found for composite field \"name\"",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "composite-invalid-direction",
+      "query": "query { people(orderBy: [{ name: { firstName: Asc } }]) { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Composite sub field \"name.firstName\" requires a direction value (AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast)",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Composite sub field \"name.firstName\" requires a direction value (AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast)",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "composite-valid",
+      "query": "query { people(orderBy: [{ name: { firstName: AscNullsLast, lastName: DescNullsFirst } }], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "multiple",
+      "query": "query { people(orderBy: [{ jobTitle: AscNullsLast }, { id: DescNullsFirst }], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "duplicate-id",
+      "query": "query { people(orderBy: [{ id: AscNullsFirst }, { id: DescNullsLast }], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "join-column",
+      "query": "query { people(orderBy: [{ companyId: AscNullsFirst }], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "null",
+      "query": "query { people(orderBy: null, first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "empty-array",
+      "query": "query { people(orderBy: [], first: 5) { edges { node { id } } } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": [
+              {
+                "node": {
+                  "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [],
+        "data": {
+          "people": {
+            "edges": []
+          }
+        }
+      }
+    },
+    {
+      "name": "array-null",
+      "query": "query { people(orderBy: [null]) { totalCount } }",
+      "verdict": "DIFF",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Cannot convert undefined or null to object",
+            "code": "INTERNAL_SERVER_ERROR",
+            "subCode": null
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "orderBy must be an object",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    },
+    {
+      "name": "top-level-string",
+      "query": "query { people(orderBy: \"id\") { totalCount } }",
+      "verdict": "MATCH",
+      "reference": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Invalid argument: \"orderBy\" must be an array",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      },
+      "port": {
+        "status": 200,
+        "errors": [
+          {
+            "message": "Invalid argument: \"orderBy\" must be an array",
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT"
+          }
+        ],
+        "data": {
+          "people": null
+        }
+      }
+    }
+  ]
+}

@@ -6769,3 +6769,44 @@ Still open, with the owning site:
   `dashboard.rs:1062` only computes creations.
 - Add-tab direct-vs-dropdown behavior and widget/tab settings side panels remain task 5/10 work.
 - The reference UI leg remains source-derived because the read-only workspace has no dashboard.
+### GraphQL `orderBy` argument parity (2026-12-02, orderby-parity lane)
+
+The core runner accepted object and array forms but diverged on invalid directions, unknown
+fields, relation ordering, composite ordering and the empty/null cases. The reference contract is
+`OrderByArgProcessorService`, `resolveOrderByLeaves(strictValidation: true)` and
+`CommonQueryOrderFieldParser` in the 2.61.0 tree.
+
+Port changes:
+
+- `rust/crates/server/src/query/runner/order_arg.rs:23` owns the parser/validator. It keeps the
+  reference's object/array coercion, exact direction enum, relation/composite leaf rules,
+  first-duplicate-wins deduplication and error wording.
+- `rust/crates/server/src/query/runner/find_many.rs` and `group_by.rs` append the `id` tiebreaker
+  only when the caller did not already order by `id`.
+- `rust/crates/server/src/query/runner/mod.rs` adds `FIELD_NOT_FOUND`;
+  `rust/crates/server/src/query/entry/graphql.rs` maps it into the reference's friendly GraphQL
+  error set (`BAD_USER_INPUT` / `FIELD_NOT_FOUND`).
+- The live probe also caught the top-level scalar wording. `order_arg.rs` now returns
+  `Invalid argument: "orderBy" must be an array` for non-object/non-array top-level values.
+
+Two-sided evidence (`rust/tools/orderby-parity-probe.py`, 19 read-only documents):
+
+| leg | status + error verdicts |
+| --- | --- |
+| pristine `main` (`d2830617`) | 8 / 19 |
+| patched lane | 18 / 19 |
+
+The remaining row is `[null]`: the reference crashes with `INTERNAL_SERVER_ERROR` /
+`Cannot convert undefined or null to object`; the port keeps `BAD_USER_INPUT` /
+`INVALID_QUERY_INPUT` / `orderBy must be an object`. This is a deliberate safety divergence, not a
+passing parity row. One-to-many relation ordering also remains a runner-level rejection because
+the reference removes those fields at GraphQL validation.
+
+Successful documents returned the same shape on both sides. Row-order parity is not claimed from
+this capture: the reference fixture has one person and the lane database has none. The order plan
+is pinned by the nine parser tests instead.
+
+Artifacts: `rust/parity/backend/orderby-parity-before-2026-12-02.json`,
+`rust/parity/backend/orderby-parity-after-2026-12-02.json`, `orderby-parity.patch` and
+`orderby-parity-report.md`.
+
