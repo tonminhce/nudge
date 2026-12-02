@@ -441,9 +441,11 @@ a deliberate architectural deviation, not as parity.
   aggregates on both sides, `PersonGroupByConnection` 85/85, `CompanyConnection` 78/78,
   `CompanyGroupByConnection` 79/79, `OpportunityConnection` 75/75, `MessageThreadTargetConnection`
   78/78, `CalendarEventTargetConnection` 78/78.
-- No resolution code changed with the head suppression, and the record reads still answer the
-  reference values: the 10 documents in the artifact's `rowCompare` remain
-  `identicalAfterIdStripping: true`.
+- No resolution code changed with the head suppression, and the record reads were re-captured on
+  this build with the same document set (`tools/capture-core-fk-scalar.py --side both --aggregates`,
+  port `:3100`): all 10 entries of the artifact's `rowCompare` are `identicalAfterIdStripping: true`,
+  the port declares 73 of the 78 sibling cases (the 5 absent are `…targetProbeId`), the reference
+  declares 78 of 78.
 - Head queries fail on both sides but with different wording, which is not an equality the differ
   can see through field sets: the port raises `Unknown relation "target"` at
   `crates/server/src/query/runner/mod.rs:173` (`BAD_USER_INPUT` plus a subCode), the reference
