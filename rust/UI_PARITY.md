@@ -4790,7 +4790,6 @@ Gate on this lane's tip: `cargo fmt --all` clean, `cargo clippy -j 2 -p nudge-fr
 nudge-front-core --all-targets` 0 warnings, `cargo test -j 2 -p nudge-front-app -p
 nudge-front-core` 281/0 and 138/0.
 
-<<<<<<< HEAD
 ## Metadata introspection contract (2026-12-02, feature/introspection-contract lane)
 
 Evidence: `rust/parity/backend/introspection-contract-2026-12-02-before.json` and
@@ -5758,7 +5757,7 @@ bin build reported them as dead code. Both now carry
 10. The widget/tab settings side-panel pages (rename, colour, filters, layout mode) are
     outside this lane's files and are not ported
     (`side-panel/pages/page-layout/components/{SidePanelPageLayoutWidgetSettings,SidePanelPageLayoutTabSettings,ChartSettings,ChartFiltersSettings}.tsx`).
-=======
+
 ## Record-index row chrome + scrollbar render (2026-12-02, record-visual-diff lane)
 
 Authenticated people and companies grids captured on both sides (same viewport 1440x900,
@@ -5828,7 +5827,6 @@ Open rows:
   not produce a reference render to diff; `:checked { appearance: auto }` keeps the native
   check).
 - vertical scrollbar geometry not measured (only the horizontal band).
->>>>>>> origin/feature/record-visual-diff
 
 ## Overlay motion — two-sided capture (2026-12-02, `feature/overlay-motion`)
 
