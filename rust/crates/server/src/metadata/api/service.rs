@@ -9861,3 +9861,1787 @@ mod db_tests {
             .expect("delete test-created API key");
     }
 }
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum StubRootKind {
+    Query,
+    Mutation,
+    Subscription,
+}
+
+pub struct StubRoot {
+    pub name: &'static str,
+    pub kind: StubRootKind,
+    pub return_type: &'static str,
+}
+
+pub const STUB_ROOTS: &[StubRoot] = &[
+    StubRoot {
+        name: "agentChatChannelRoles",
+        kind: StubRootKind::Query,
+        return_type: "[AgentChatChannelRole!]!",
+    },
+    StubRoot {
+        name: "agentChatChannelSummaries",
+        kind: StubRootKind::Query,
+        return_type: "[AgentChatChannelSummary!]!",
+    },
+    StubRoot {
+        name: "agentChatChannelThreadIds",
+        kind: StubRootKind::Query,
+        return_type: "AgentChatChannelThreadIds!",
+    },
+    StubRoot {
+        name: "agentChatChannels",
+        kind: StubRootKind::Query,
+        return_type: "[AgentChatChannel!]!",
+    },
+    StubRoot {
+        name: "agentChatOpenThreadsSummary",
+        kind: StubRootKind::Query,
+        return_type: "AgentChatOpenThreadsSummary!",
+    },
+    StubRoot {
+        name: "agentRunInsights",
+        kind: StubRootKind::Query,
+        return_type: "AgentRunInsights!",
+    },
+    StubRoot {
+        name: "agentRunSummaries",
+        kind: StubRootKind::Query,
+        return_type: "[AgentRunSummary!]!",
+    },
+    StubRoot {
+        name: "agentRuns",
+        kind: StubRootKind::Query,
+        return_type: "[AgentRun!]!",
+    },
+    StubRoot {
+        name: "aiChatUsage",
+        kind: StubRootKind::Query,
+        return_type: "AiChatUsage",
+    },
+    StubRoot {
+        name: "aiChatUserCreditsUsage",
+        kind: StubRootKind::Query,
+        return_type: "AiChatUserCreditsUsage",
+    },
+    StubRoot {
+        name: "apiKey",
+        kind: StubRootKind::Query,
+        return_type: "ApiKey",
+    },
+    StubRoot {
+        name: "apiKeys",
+        kind: StubRootKind::Query,
+        return_type: "[ApiKey!]!",
+    },
+    StubRoot {
+        name: "appConnection",
+        kind: StubRootKind::Query,
+        return_type: "AppConnection!",
+    },
+    StubRoot {
+        name: "appConnections",
+        kind: StubRootKind::Query,
+        return_type: "[AppConnection!]!",
+    },
+    StubRoot {
+        name: "appKeyValue",
+        kind: StubRootKind::Query,
+        return_type: "AppKeyValue",
+    },
+    StubRoot {
+        name: "appMessageChannels",
+        kind: StubRootKind::Query,
+        return_type: "[MessageChannel!]!",
+    },
+    StubRoot {
+        name: "appMessageFolders",
+        kind: StubRootKind::Query,
+        return_type: "[MessageFolder!]!",
+    },
+    StubRoot {
+        name: "applicationConnectedAccounts",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationConnectedAccountDTO!]!",
+    },
+    StubRoot {
+        name: "applicationConnectionProviders",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationConnectionProvider!]!",
+    },
+    StubRoot {
+        name: "applicationCoreGraphqlSchema",
+        kind: StubRootKind::Query,
+        return_type: "String!",
+    },
+    StubRoot {
+        name: "applicationRegistrationTarballUrl",
+        kind: StubRootKind::Query,
+        return_type: "String",
+    },
+    StubRoot {
+        name: "applicationSdkClientChecksums",
+        kind: StubRootKind::Query,
+        return_type: "SdkClientChecksums",
+    },
+    StubRoot {
+        name: "billingPartnerCode",
+        kind: StubRootKind::Query,
+        return_type: "BillingPartnerCode!",
+    },
+    StubRoot {
+        name: "billingPlans",
+        kind: StubRootKind::Query,
+        return_type: "[BillingPlan!]!",
+    },
+    StubRoot {
+        name: "billingPortalSession",
+        kind: StubRootKind::Query,
+        return_type: "BillingSession!",
+    },
+    StubRoot {
+        name: "calendarChannels",
+        kind: StubRootKind::Query,
+        return_type: "[PublicCalendarChannel!]!",
+    },
+    StubRoot {
+        name: "callRecordingIdForCalendarEvent",
+        kind: StubRootKind::Query,
+        return_type: "UUID",
+    },
+    StubRoot {
+        name: "chatMessages",
+        kind: StubRootKind::Query,
+        return_type: "[AgentMessage!]!",
+    },
+    StubRoot {
+        name: "chatStreamCatchupChunks",
+        kind: StubRootKind::Query,
+        return_type: "ChatStreamCatchupChunks!",
+    },
+    StubRoot {
+        name: "chatThread",
+        kind: StubRootKind::Query,
+        return_type: "AgentChatThread!",
+    },
+    StubRoot {
+        name: "checkWorkspaceInviteHashIsValid",
+        kind: StubRootKind::Query,
+        return_type: "WorkspaceInviteHashValid!",
+    },
+    StubRoot {
+        name: "checkWorkspaceSubdomainAvailability",
+        kind: StubRootKind::Query,
+        return_type: "SubdomainAvailabilityDTO!",
+    },
+    StubRoot {
+        name: "currentUserApplicationAuthorizations",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationAuthorization!]!",
+    },
+    StubRoot {
+        name: "enterpriseCheckoutSession",
+        kind: StubRootKind::Query,
+        return_type: "String",
+    },
+    StubRoot {
+        name: "enterprisePortalSession",
+        kind: StubRootKind::Query,
+        return_type: "String",
+    },
+    StubRoot {
+        name: "enterpriseSubscriptionStatus",
+        kind: StubRootKind::Query,
+        return_type: "EnterpriseSubscriptionStatusDTO",
+    },
+    StubRoot {
+        name: "eventLogs",
+        kind: StubRootKind::Query,
+        return_type: "EventLogQueryResult!",
+    },
+    StubRoot {
+        name: "exportApplication",
+        kind: StubRootKind::Query,
+        return_type: "ApplicationExport!",
+    },
+    StubRoot {
+        name: "findApplicationRegistrationByClientId",
+        kind: StubRootKind::Query,
+        return_type: "PublicApplicationRegistration",
+    },
+    StubRoot {
+        name: "findApplicationRegistrationByUniversalIdentifier",
+        kind: StubRootKind::Query,
+        return_type: "ApplicationRegistration",
+    },
+    StubRoot {
+        name: "findApplicationRegistrationMonitoring",
+        kind: StubRootKind::Query,
+        return_type: "ApplicationMonitoring!",
+    },
+    StubRoot {
+        name: "findApplicationRegistrationStats",
+        kind: StubRootKind::Query,
+        return_type: "ApplicationRegistrationStats!",
+    },
+    StubRoot {
+        name: "findApplicationRegistrationVariables",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationRegistrationVariable!]!",
+    },
+    StubRoot {
+        name: "findClaimableApplicationRegistration",
+        kind: StubRootKind::Query,
+        return_type: "ClaimableApplicationRegistration",
+    },
+    StubRoot {
+        name: "findInstallApplicationJobStatus",
+        kind: StubRootKind::Query,
+        return_type: "JobStatus",
+    },
+    StubRoot {
+        name: "findManyAgents",
+        kind: StubRootKind::Query,
+        return_type: "[Agent!]!",
+    },
+    StubRoot {
+        name: "findManyApplicationRegistrations",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationRegistration!]!",
+    },
+    StubRoot {
+        name: "findManyMarketplaceApps",
+        kind: StubRootKind::Query,
+        return_type: "[MarketplaceApp!]!",
+    },
+    StubRoot {
+        name: "findManyPublicDomains",
+        kind: StubRootKind::Query,
+        return_type: "[PublicDomain!]!",
+    },
+    StubRoot {
+        name: "findMarketplaceAppDetail",
+        kind: StubRootKind::Query,
+        return_type: "MarketplaceAppDetail!",
+    },
+    StubRoot {
+        name: "findOneAgent",
+        kind: StubRootKind::Query,
+        return_type: "Agent!",
+    },
+    StubRoot {
+        name: "findOneApplication",
+        kind: StubRootKind::Query,
+        return_type: "Application!",
+    },
+    StubRoot {
+        name: "findOneApplicationRegistration",
+        kind: StubRootKind::Query,
+        return_type: "ApplicationRegistration!",
+    },
+    StubRoot {
+        name: "findOneLogicFunction",
+        kind: StubRootKind::Query,
+        return_type: "LogicFunction!",
+    },
+    StubRoot {
+        name: "findUninstallApplicationJobStatus",
+        kind: StubRootKind::Query,
+        return_type: "JobStatus",
+    },
+    StubRoot {
+        name: "findUpgradeApplicationJobStatus",
+        kind: StubRootKind::Query,
+        return_type: "JobStatus",
+    },
+    StubRoot {
+        name: "findWorkspaceAiStats",
+        kind: StubRootKind::Query,
+        return_type: "WorkspaceAiStats!",
+    },
+    StubRoot {
+        name: "findWorkspaceFromInviteHash",
+        kind: StubRootKind::Query,
+        return_type: "WorkspaceFromInviteHash!",
+    },
+    StubRoot {
+        name: "findWorkspaceInvitations",
+        kind: StubRootKind::Query,
+        return_type: "[WorkspaceInvitation!]!",
+    },
+    StubRoot {
+        name: "frontComponent",
+        kind: StubRootKind::Query,
+        return_type: "FrontComponent",
+    },
+    StubRoot {
+        name: "getAddressDetails",
+        kind: StubRootKind::Query,
+        return_type: "PlaceDetailsResult!",
+    },
+    StubRoot {
+        name: "getAiSystemPromptPreview",
+        kind: StubRootKind::Query,
+        return_type: "AiSystemPromptPreview!",
+    },
+    StubRoot {
+        name: "getApiKeyRoles",
+        kind: StubRootKind::Query,
+        return_type: "[Role!]!",
+    },
+    StubRoot {
+        name: "getApprovedAccessDomains",
+        kind: StubRootKind::Query,
+        return_type: "[ApprovedAccessDomain!]!",
+    },
+    StubRoot {
+        name: "getAutoCompleteAddress",
+        kind: StubRootKind::Query,
+        return_type: "[AutocompleteResult!]!",
+    },
+    StubRoot {
+        name: "getAvailablePackages",
+        kind: StubRootKind::Query,
+        return_type: "JSON!",
+    },
+    StubRoot {
+        name: "getConnectedImapSmtpCaldavAccount",
+        kind: StubRootKind::Query,
+        return_type: "ConnectedImapSmtpCaldavAccount!",
+    },
+    StubRoot {
+        name: "getEmailingDomains",
+        kind: StubRootKind::Query,
+        return_type: "[EmailingDomain!]!",
+    },
+    StubRoot {
+        name: "getInviteSuggestions",
+        kind: StubRootKind::Query,
+        return_type: "[InviteSuggestion!]!",
+    },
+    StubRoot {
+        name: "getJobs",
+        kind: StubRootKind::Query,
+        return_type: "[JobStatus!]!",
+    },
+    StubRoot {
+        name: "getLogicFunctionSourceCode",
+        kind: StubRootKind::Query,
+        return_type: "String",
+    },
+    StubRoot {
+        name: "getPublicWorkspaceDataByDomain",
+        kind: StubRootKind::Query,
+        return_type: "PublicWorkspaceData!",
+    },
+    StubRoot {
+        name: "getPublicWorkspaceDataById",
+        kind: StubRootKind::Query,
+        return_type: "PublicWorkspaceDataSummary!",
+    },
+    StubRoot {
+        name: "getResourceCreditUsage",
+        kind: StubRootKind::Query,
+        return_type: "[BillingResourceCreditUsage!]!",
+    },
+    StubRoot {
+        name: "getSSOIdentityProviders",
+        kind: StubRootKind::Query,
+        return_type: "[FindAvailableSSOIDP!]!",
+    },
+    StubRoot {
+        name: "getToolIndex",
+        kind: StubRootKind::Query,
+        return_type: "[ToolIndexEntry!]!",
+    },
+    StubRoot {
+        name: "getToolInputSchema",
+        kind: StubRootKind::Query,
+        return_type: "JSON",
+    },
+    StubRoot {
+        name: "getUsageAnalytics",
+        kind: StubRootKind::Query,
+        return_type: "UsageAnalytics!",
+    },
+    StubRoot {
+        name: "getWorkspaceCreationDefaults",
+        kind: StubRootKind::Query,
+        return_type: "WorkspaceCreationDefaultsDTO!",
+    },
+    StubRoot {
+        name: "gettingStartedProgress",
+        kind: StubRootKind::Query,
+        return_type: "GettingStartedProgress!",
+    },
+    StubRoot {
+        name: "gettingStartedWorkflowPreviews",
+        kind: StubRootKind::Query,
+        return_type: "[GettingStartedWorkflowPreview!]!",
+    },
+    StubRoot {
+        name: "githubClaimAuthorizationUrl",
+        kind: StubRootKind::Query,
+        return_type: "String!",
+    },
+    StubRoot {
+        name: "isApplicationStopped",
+        kind: StubRootKind::Query,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "listPlans",
+        kind: StubRootKind::Query,
+        return_type: "[BillingPlan!]!",
+    },
+    StubRoot {
+        name: "mcpServer",
+        kind: StubRootKind::Query,
+        return_type: "McpServer",
+    },
+    StubRoot {
+        name: "mcpServers",
+        kind: StubRootKind::Query,
+        return_type: "[McpServer!]!",
+    },
+    StubRoot {
+        name: "messageSuppressions",
+        kind: StubRootKind::Query,
+        return_type: "MessageSuppressionList!",
+    },
+    StubRoot {
+        name: "metadataTranslations",
+        kind: StubRootKind::Query,
+        return_type: "[MetadataTranslation!]!",
+    },
+    StubRoot {
+        name: "mostlyEmptyFieldMetadataIds",
+        kind: StubRootKind::Query,
+        return_type: "[UUID!]!",
+    },
+    StubRoot {
+        name: "myApplicationPreferences",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationPreferences!]!",
+    },
+    StubRoot {
+        name: "myCalendarChannels",
+        kind: StubRootKind::Query,
+        return_type: "[CalendarChannel!]!",
+    },
+    StubRoot {
+        name: "myMessageChannels",
+        kind: StubRootKind::Query,
+        return_type: "[MessageChannel!]!",
+    },
+    StubRoot {
+        name: "myMessageFolders",
+        kind: StubRootKind::Query,
+        return_type: "[MessageFolder!]!",
+    },
+    StubRoot {
+        name: "myUserApplicationVariables",
+        kind: StubRootKind::Query,
+        return_type: "[WorkspaceMemberApplicationVariables!]!",
+    },
+    StubRoot {
+        name: "objectRecordCounts",
+        kind: StubRootKind::Query,
+        return_type: "[ObjectRecordCount!]!",
+    },
+    StubRoot {
+        name: "previewMessageCampaignAudience",
+        kind: StubRootKind::Query,
+        return_type: "CampaignAudiencePreviewDTO!",
+    },
+    StubRoot {
+        name: "previewMessageCampaignSend",
+        kind: StubRootKind::Query,
+        return_type: "PreviewMessageCampaignSendOutputDTO!",
+    },
+    StubRoot {
+        name: "publicMarketplaceAppDetail",
+        kind: StubRootKind::Query,
+        return_type: "MarketplaceAppDetail!",
+    },
+    StubRoot {
+        name: "publicMarketplaceApps",
+        kind: StubRootKind::Query,
+        return_type: "[MarketplaceApp!]!",
+    },
+    StubRoot {
+        name: "recordPermissions",
+        kind: StubRootKind::Query,
+        return_type: "[RecordPermissionsResult!]!",
+    },
+    StubRoot {
+        name: "recordSharing",
+        kind: StubRootKind::Query,
+        return_type: "RecordSharingDTO!",
+    },
+    StubRoot {
+        name: "relatedRecordPaths",
+        kind: StubRootKind::Query,
+        return_type: "[RelatedRecordPath!]!",
+    },
+    StubRoot {
+        name: "skill",
+        kind: StubRootKind::Query,
+        return_type: "Skill",
+    },
+    StubRoot {
+        name: "skills",
+        kind: StubRootKind::Query,
+        return_type: "[Skill!]!",
+    },
+    StubRoot {
+        name: "timelineActivityTypes",
+        kind: StubRootKind::Query,
+        return_type: "[TimelineActivityType!]!",
+    },
+    StubRoot {
+        name: "twoFactorAuthenticationBackupCodeStatus",
+        kind: StubRootKind::Query,
+        return_type: "TwoFactorAuthenticationBackupCodeStatus!",
+    },
+    StubRoot {
+        name: "twoFactorAuthenticationRecoveryStatus",
+        kind: StubRootKind::Query,
+        return_type: "TwoFactorAuthenticationRecoveryStatus!",
+    },
+    StubRoot {
+        name: "unsubscribeTopics",
+        kind: StubRootKind::Query,
+        return_type: "[UnsubscribeTopic!]!",
+    },
+    StubRoot {
+        name: "usageLimits",
+        kind: StubRootKind::Query,
+        return_type: "[UsageLimit!]!",
+    },
+    StubRoot {
+        name: "usageQuotaDefinitions",
+        kind: StubRootKind::Query,
+        return_type: "UsageQuotaDefinitions!",
+    },
+    StubRoot {
+        name: "usageQuotaScopeConsumption",
+        kind: StubRootKind::Query,
+        return_type: "UsageQuotaScopeConsumption",
+    },
+    StubRoot {
+        name: "usageQuotasWithConsumption",
+        kind: StubRootKind::Query,
+        return_type: "[UsageQuotaWithConsumption!]!",
+    },
+    StubRoot {
+        name: "validatePasswordResetToken",
+        kind: StubRootKind::Query,
+        return_type: "ValidatePasswordResetToken!",
+    },
+    StubRoot {
+        name: "workspaceApplicationAuthorizations",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationAuthorization!]!",
+    },
+    StubRoot {
+        name: "workspaceApplicationConnectedMemberCounts",
+        kind: StubRootKind::Query,
+        return_type: "[ApplicationConnectedMemberCount!]!",
+    },
+    StubRoot {
+        name: "activateSkill",
+        kind: StubRootKind::Mutation,
+        return_type: "Skill!",
+    },
+    StubRoot {
+        name: "activateWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "addAgentChatMessageReaction",
+        kind: StubRootKind::Mutation,
+        return_type: "[AgentMessageReactionSummary!]!",
+    },
+    StubRoot {
+        name: "approveApplicationIframeMediaPermissions",
+        kind: StubRootKind::Mutation,
+        return_type: "Application!",
+    },
+    StubRoot {
+        name: "archiveInboxThread",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "assignAgentChatThread",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "assignRoleToAgent",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "assignRoleToApiKey",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "attachRecordToInboxThread",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "authorizeApp",
+        kind: StubRootKind::Mutation,
+        return_type: "AuthorizeApp!",
+    },
+    StubRoot {
+        name: "cancelMessageCampaign",
+        kind: StubRootKind::Mutation,
+        return_type: "CancelMessageCampaignOutputDTO!",
+    },
+    StubRoot {
+        name: "cancelSwitchBillingInterval",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingUpdate!",
+    },
+    StubRoot {
+        name: "cancelSwitchBillingPlan",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingUpdate!",
+    },
+    StubRoot {
+        name: "cancelSwitchResourceCreditPrice",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingUpdate!",
+    },
+    StubRoot {
+        name: "checkCustomDomainValidRecords",
+        kind: StubRootKind::Mutation,
+        return_type: "DomainValidRecords",
+    },
+    StubRoot {
+        name: "checkPublicDomainValidRecords",
+        kind: StubRootKind::Mutation,
+        return_type: "DomainValidRecords",
+    },
+    StubRoot {
+        name: "checkoutSession",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingSession!",
+    },
+    StubRoot {
+        name: "claimApplicationRegistrationOwnership",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationRegistration!",
+    },
+    StubRoot {
+        name: "completeAppTarballUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationRegistration!",
+    },
+    StubRoot {
+        name: "completeApplicationFileUploads",
+        kind: StubRootKind::Mutation,
+        return_type: "CompleteApplicationFileUploadsResult!",
+    },
+    StubRoot {
+        name: "completeBookCallOnboardingStep",
+        kind: StubRootKind::Mutation,
+        return_type: "OnboardingStepSuccess!",
+    },
+    StubRoot {
+        name: "completeFileUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "completeNewWorkspaceLogoUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "completeWorkspaceLogoUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "completeWorkspaceMemberProfilePictureUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "connectApplicationWithApiKey",
+        kind: StubRootKind::Mutation,
+        return_type: "UUID!",
+    },
+    StubRoot {
+        name: "createAgentChatChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "AgentChatChannel!",
+    },
+    StubRoot {
+        name: "createApiKey",
+        kind: StubRootKind::Mutation,
+        return_type: "ApiKey!",
+    },
+    StubRoot {
+        name: "createAppMessageChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageChannel!",
+    },
+    StubRoot {
+        name: "createApplicationFileUploads",
+        kind: StubRootKind::Mutation,
+        return_type: "CreateApplicationFileUploadsResult!",
+    },
+    StubRoot {
+        name: "createApplicationRegistration",
+        kind: StubRootKind::Mutation,
+        return_type: "CreateApplicationRegistration!",
+    },
+    StubRoot {
+        name: "createApprovedAccessDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "ApprovedAccessDomain!",
+    },
+    StubRoot {
+        name: "createBillingPaymentMethodSetupIntent",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingPaymentIntent!",
+    },
+    StubRoot {
+        name: "createCalendarEvent",
+        kind: StubRootKind::Mutation,
+        return_type: "CreateCalendarEventOutput!",
+    },
+    StubRoot {
+        name: "createChatThread",
+        kind: StubRootKind::Mutation,
+        return_type: "AgentChatThread!",
+    },
+    StubRoot {
+        name: "createDevelopmentApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "DevelopmentApplication!",
+    },
+    StubRoot {
+        name: "createEmailGroupChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "CreateEmailGroupChannelOutput!",
+    },
+    StubRoot {
+        name: "createEmailingDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "EmailingDomain!",
+    },
+    StubRoot {
+        name: "createFileUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "FileUploadTarget!",
+    },
+    StubRoot {
+        name: "createFrontComponent",
+        kind: StubRootKind::Mutation,
+        return_type: "FrontComponent!",
+    },
+    StubRoot {
+        name: "createMcpServer",
+        kind: StubRootKind::Mutation,
+        return_type: "McpServer!",
+    },
+    StubRoot {
+        name: "createMessageSuppression",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageSuppression!",
+    },
+    StubRoot {
+        name: "createNewWorkspaceLogoUpload",
+        kind: StubRootKind::Mutation,
+        return_type: "FileUploadTarget!",
+    },
+    StubRoot {
+        name: "createOIDCIdentityProvider",
+        kind: StubRootKind::Mutation,
+        return_type: "SetupSso!",
+    },
+    StubRoot {
+        name: "createObjectEvent",
+        kind: StubRootKind::Mutation,
+        return_type: "Analytics!",
+    },
+    StubRoot {
+        name: "createOneAgent",
+        kind: StubRootKind::Mutation,
+        return_type: "Agent!",
+    },
+    StubRoot {
+        name: "createOneLogicFunction",
+        kind: StubRootKind::Mutation,
+        return_type: "LogicFunction!",
+    },
+    StubRoot {
+        name: "createPublicDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "PublicDomain!",
+    },
+    StubRoot {
+        name: "createRelatedRecordPath",
+        kind: StubRootKind::Mutation,
+        return_type: "RelatedRecordPath!",
+    },
+    StubRoot {
+        name: "createSAMLIdentityProvider",
+        kind: StubRootKind::Mutation,
+        return_type: "SetupSso!",
+    },
+    StubRoot {
+        name: "createSkill",
+        kind: StubRootKind::Mutation,
+        return_type: "Skill!",
+    },
+    StubRoot {
+        name: "createSubscriptionPaymentIntent",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingPaymentIntent!",
+    },
+    StubRoot {
+        name: "createUnsubscribeTopic",
+        kind: StubRootKind::Mutation,
+        return_type: "UnsubscribeTopic!",
+    },
+    StubRoot {
+        name: "createUsageLimit",
+        kind: StubRootKind::Mutation,
+        return_type: "UsageLimit!",
+    },
+    StubRoot {
+        name: "deactivateSkill",
+        kind: StubRootKind::Mutation,
+        return_type: "Skill!",
+    },
+    StubRoot {
+        name: "deleteAgentChatChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteAppKeyValue",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteAppMessageChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageChannel!",
+    },
+    StubRoot {
+        name: "deleteApplicationRegistration",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteApprovedAccessDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteConnectedAccount",
+        kind: StubRootKind::Mutation,
+        return_type: "ConnectedAccountPublicDTO!",
+    },
+    StubRoot {
+        name: "deleteCurrentWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "deleteEmailGroupChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageChannel!",
+    },
+    StubRoot {
+        name: "deleteEmailingDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteFrontComponent",
+        kind: StubRootKind::Mutation,
+        return_type: "FrontComponent!",
+    },
+    StubRoot {
+        name: "deleteMcpServer",
+        kind: StubRootKind::Mutation,
+        return_type: "McpServer!",
+    },
+    StubRoot {
+        name: "deleteMessageSuppression",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteOneAgent",
+        kind: StubRootKind::Mutation,
+        return_type: "Agent!",
+    },
+    StubRoot {
+        name: "deleteOneLogicFunction",
+        kind: StubRootKind::Mutation,
+        return_type: "LogicFunction!",
+    },
+    StubRoot {
+        name: "deletePublicDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteQueuedChatMessage",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteRelatedRecordPath",
+        kind: StubRootKind::Mutation,
+        return_type: "RelatedRecordPath!",
+    },
+    StubRoot {
+        name: "deleteSSOIdentityProvider",
+        kind: StubRootKind::Mutation,
+        return_type: "DeleteSso!",
+    },
+    StubRoot {
+        name: "deleteSkill",
+        kind: StubRootKind::Mutation,
+        return_type: "Skill!",
+    },
+    StubRoot {
+        name: "deleteTwoFactorAuthenticationMethod",
+        kind: StubRootKind::Mutation,
+        return_type: "DeleteTwoFactorAuthenticationMethod!",
+    },
+    StubRoot {
+        name: "deleteUnsubscribeTopic",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteUsageLimit",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "deleteUser",
+        kind: StubRootKind::Mutation,
+        return_type: "User!",
+    },
+    StubRoot {
+        name: "deleteUserFromWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "UserWorkspace!",
+    },
+    StubRoot {
+        name: "deleteWorkspaceInvitation",
+        kind: StubRootKind::Mutation,
+        return_type: "String!",
+    },
+    StubRoot {
+        name: "detachRecordFromInboxThread",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "disconnectConnectedAccount",
+        kind: StubRootKind::Mutation,
+        return_type: "ConnectedAccountPublicDTO!",
+    },
+    StubRoot {
+        name: "duplicateDashboard",
+        kind: StubRootKind::Mutation,
+        return_type: "DuplicatedDashboard!",
+    },
+    StubRoot {
+        name: "duplicateMessageList",
+        kind: StubRootKind::Mutation,
+        return_type: "DuplicatedMessageList!",
+    },
+    StubRoot {
+        name: "editSSOIdentityProvider",
+        kind: StubRootKind::Mutation,
+        return_type: "EditSso!",
+    },
+    StubRoot {
+        name: "emailPasswordResetLink",
+        kind: StubRootKind::Mutation,
+        return_type: "EmailPasswordResetLink!",
+    },
+    StubRoot {
+        name: "endSubscriptionTrialPeriod",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingEndTrialPeriod!",
+    },
+    StubRoot {
+        name: "enqueueJob",
+        kind: StubRootKind::Mutation,
+        return_type: "EnqueueJobResult!",
+    },
+    StubRoot {
+        name: "enqueueJobs",
+        kind: StubRootKind::Mutation,
+        return_type: "EnqueueJobsResult!",
+    },
+    StubRoot {
+        name: "enrichWorkspaceCompany",
+        kind: StubRootKind::Mutation,
+        return_type: "WorkspaceCompanyEnrichmentResult!",
+    },
+    StubRoot {
+        name: "executeOneLogicFunction",
+        kind: StubRootKind::Mutation,
+        return_type: "LogicFunctionExecutionResult!",
+    },
+    StubRoot {
+        name: "generate",
+        kind: StubRootKind::Mutation,
+        return_type: "GenerateResult!",
+    },
+    StubRoot {
+        name: "generateApiKeyToken",
+        kind: StubRootKind::Mutation,
+        return_type: "ApiKeyToken!",
+    },
+    StubRoot {
+        name: "generateFrontComponentApplicationTokenPair",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationTokenPair!",
+    },
+    StubRoot {
+        name: "generatePlaygroundToken",
+        kind: StubRootKind::Mutation,
+        return_type: "AuthToken!",
+    },
+    StubRoot {
+        name: "generateTransientToken",
+        kind: StubRootKind::Mutation,
+        return_type: "TransientToken!",
+    },
+    StubRoot {
+        name: "generateTwoFactorAuthenticationBackupCodes",
+        kind: StubRootKind::Mutation,
+        return_type: "TwoFactorAuthenticationBackupCodes!",
+    },
+    StubRoot {
+        name: "generateTwoFactorAuthenticationRecoveryCode",
+        kind: StubRootKind::Mutation,
+        return_type: "TwoFactorAuthenticationRecoveryCode!",
+    },
+    StubRoot {
+        name: "getAuthTokensFromLoginToken",
+        kind: StubRootKind::Mutation,
+        return_type: "AuthTokens!",
+    },
+    StubRoot {
+        name: "getAuthTokensFromOTP",
+        kind: StubRootKind::Mutation,
+        return_type: "AuthTokens!",
+    },
+    StubRoot {
+        name: "getAuthTokensFromSSOExchangeToken",
+        kind: StubRootKind::Mutation,
+        return_type: "AuthTokens!",
+    },
+    StubRoot {
+        name: "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+        kind: StubRootKind::Mutation,
+        return_type: "TwoFactorAuthenticationRecoveryCodeRedemption!",
+    },
+    StubRoot {
+        name: "getAuthorizationUrlForSSO",
+        kind: StubRootKind::Mutation,
+        return_type: "GetAuthorizationUrlForSSO!",
+    },
+    StubRoot {
+        name: "getLoginTokenFromCredentials",
+        kind: StubRootKind::Mutation,
+        return_type: "LoginToken!",
+    },
+    StubRoot {
+        name: "goBackToPreviousOnboardingStep",
+        kind: StubRootKind::Mutation,
+        return_type: "OnboardingStepNavigation!",
+    },
+    StubRoot {
+        name: "grantApplicationCapabilities",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationCapabilityGrant!",
+    },
+    StubRoot {
+        name: "impersonate",
+        kind: StubRootKind::Mutation,
+        return_type: "Impersonate!",
+    },
+    StubRoot {
+        name: "ingestAppMessages",
+        kind: StubRootKind::Mutation,
+        return_type: "IngestAppMessagesOutput!",
+    },
+    StubRoot {
+        name: "initiateOTPProvisioning",
+        kind: StubRootKind::Mutation,
+        return_type: "InitiateTwoFactorAuthenticationProvisioning!",
+    },
+    StubRoot {
+        name: "initiateOTPProvisioningForAuthenticatedUser",
+        kind: StubRootKind::Mutation,
+        return_type: "InitiateTwoFactorAuthenticationProvisioning!",
+    },
+    StubRoot {
+        name: "installApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "Application!",
+    },
+    StubRoot {
+        name: "installMarketplaceApp",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "markAgentChatThreadAsDoneInChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "markAppChannelThreadAsRead",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "moveAgentChatThreadToChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "openDirectMessage",
+        kind: StubRootKind::Mutation,
+        return_type: "UUID!",
+    },
+    StubRoot {
+        name: "prepareGettingStartedWorkflow",
+        kind: StubRootKind::Mutation,
+        return_type: "GettingStartedWorkflow!",
+    },
+    StubRoot {
+        name: "refreshEnterpriseValidityToken",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "releaseEnterpriseServerBinding",
+        kind: StubRootKind::Mutation,
+        return_type: "EnterpriseLicenseInfoDTO!",
+    },
+    StubRoot {
+        name: "removeAgentChatMessageReaction",
+        kind: StubRootKind::Mutation,
+        return_type: "[AgentMessageReactionSummary!]!",
+    },
+    StubRoot {
+        name: "removeRecordShare",
+        kind: StubRootKind::Mutation,
+        return_type: "RecordSharingDTO!",
+    },
+    StubRoot {
+        name: "removeRoleFromAgent",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "renewApplicationToken",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationTokenPair!",
+    },
+    StubRoot {
+        name: "renewToken",
+        kind: StubRootKind::Mutation,
+        return_type: "AuthTokens!",
+    },
+    StubRoot {
+        name: "reopenAgentChatThreadInChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "reportAppConnectionAuthFailure",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "resendEmailVerificationToken",
+        kind: StubRootKind::Mutation,
+        return_type: "ResendEmailVerificationToken!",
+    },
+    StubRoot {
+        name: "resendWorkspaceInvitation",
+        kind: StubRootKind::Mutation,
+        return_type: "SendInvitations!",
+    },
+    StubRoot {
+        name: "resetAiChatAssistantProfile",
+        kind: StubRootKind::Mutation,
+        return_type: "AiChatAssistantProfile!",
+    },
+    StubRoot {
+        name: "resetPageLayoutTabToDefault",
+        kind: StubRootKind::Mutation,
+        return_type: "PageLayoutTab!",
+    },
+    StubRoot {
+        name: "resetPageLayoutToDefault",
+        kind: StubRootKind::Mutation,
+        return_type: "PageLayout!",
+    },
+    StubRoot {
+        name: "resetPageLayoutWidgetToDefault",
+        kind: StubRootKind::Mutation,
+        return_type: "PageLayoutWidget!",
+    },
+    StubRoot {
+        name: "resetTimelineActivityType",
+        kind: StubRootKind::Mutation,
+        return_type: "TimelineActivityType!",
+    },
+    StubRoot {
+        name: "retryChatMessage",
+        kind: StubRootKind::Mutation,
+        return_type: "SendChatMessageResult!",
+    },
+    StubRoot {
+        name: "revokeAllOtherUserSessions",
+        kind: StubRootKind::Mutation,
+        return_type: "Int!",
+    },
+    StubRoot {
+        name: "revokeApiKey",
+        kind: StubRootKind::Mutation,
+        return_type: "ApiKey",
+    },
+    StubRoot {
+        name: "revokeApplicationAuthorization",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "revokeTwoFactorAuthenticationRecoveryCode",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "revokeUserSession",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "revokeWorkspaceApplicationAuthorization",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "rotateApplicationRegistrationClientSecret",
+        kind: StubRootKind::Mutation,
+        return_type: "RotateClientSecret!",
+    },
+    StubRoot {
+        name: "runAgent",
+        kind: StubRootKind::Mutation,
+        return_type: "RunAgentResult!",
+    },
+    StubRoot {
+        name: "runApplicationHealthCheck",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationHealthCheckResult",
+    },
+    StubRoot {
+        name: "runMyApplicationHealthCheck",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationHealthCheckResult",
+    },
+    StubRoot {
+        name: "saveImapSmtpCaldavAccount",
+        kind: StubRootKind::Mutation,
+        return_type: "ImapSmtpCaldavConnectionSuccess!",
+    },
+    StubRoot {
+        name: "sendAppChannelMessage",
+        kind: StubRootKind::Mutation,
+        return_type: "SendAppChannelMessageOutput!",
+    },
+    StubRoot {
+        name: "sendChatMessage",
+        kind: StubRootKind::Mutation,
+        return_type: "SendChatMessageResult!",
+    },
+    StubRoot {
+        name: "sendEmail",
+        kind: StubRootKind::Mutation,
+        return_type: "SendEmailOutput!",
+    },
+    StubRoot {
+        name: "sendInboxMessage",
+        kind: StubRootKind::Mutation,
+        return_type: "SendInboxMessageResult!",
+    },
+    StubRoot {
+        name: "sendInvitations",
+        kind: StubRootKind::Mutation,
+        return_type: "SendInvitations!",
+    },
+    StubRoot {
+        name: "sendMessageCampaign",
+        kind: StubRootKind::Mutation,
+        return_type: "SendMessageCampaignOutputDTO!",
+    },
+    StubRoot {
+        name: "sendMessageCampaignTest",
+        kind: StubRootKind::Mutation,
+        return_type: "SendEmailViaDomainOutput!",
+    },
+    StubRoot {
+        name: "setAppKeyValue",
+        kind: StubRootKind::Mutation,
+        return_type: "AppKeyValue!",
+    },
+    StubRoot {
+        name: "setBillingPartnerCode",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingPartnerCode!",
+    },
+    StubRoot {
+        name: "setEnterpriseKey",
+        kind: StubRootKind::Mutation,
+        return_type: "EnterpriseLicenseInfoDTO!",
+    },
+    StubRoot {
+        name: "setRecordPrivate",
+        kind: StubRootKind::Mutation,
+        return_type: "RecordSharingDTO!",
+    },
+    StubRoot {
+        name: "setRecordShare",
+        kind: StubRootKind::Mutation,
+        return_type: "RecordSharingDTO!",
+    },
+    StubRoot {
+        name: "setResourceCreditSubscriptionPrice",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingUpdate!",
+    },
+    StubRoot {
+        name: "signOut",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "signUp",
+        kind: StubRootKind::Mutation,
+        return_type: "AvailableWorkspacesAndAccessTokens!",
+    },
+    StubRoot {
+        name: "signUpInNewWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "SignUp!",
+    },
+    StubRoot {
+        name: "signUpInWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "SignUp!",
+    },
+    StubRoot {
+        name: "skipSyncEmailOnboardingStep",
+        kind: StubRootKind::Mutation,
+        return_type: "OnboardingStepSuccess!",
+    },
+    StubRoot {
+        name: "snoozeAgentChatThreadInChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "startChannelSync",
+        kind: StubRootKind::Mutation,
+        return_type: "ChannelSyncSuccess!",
+    },
+    StubRoot {
+        name: "startWorkspaceSetupChat",
+        kind: StubRootKind::Mutation,
+        return_type: "StartWorkspaceSetupChatResult!",
+    },
+    StubRoot {
+        name: "stopAgentChatStream",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "stopGenerate",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "stopImpersonation",
+        kind: StubRootKind::Mutation,
+        return_type: "StopImpersonation!",
+    },
+    StubRoot {
+        name: "switchBillingPlan",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingUpdate!",
+    },
+    StubRoot {
+        name: "switchSubscriptionInterval",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingUpdate!",
+    },
+    StubRoot {
+        name: "syncAppMessageFolders",
+        kind: StubRootKind::Mutation,
+        return_type: "[MessageFolder!]!",
+    },
+    StubRoot {
+        name: "syncApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "WorkspaceMigration!",
+    },
+    StubRoot {
+        name: "syncMarketplaceCatalog",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "syncMcpServerTools",
+        kind: StubRootKind::Mutation,
+        return_type: "McpServer!",
+    },
+    StubRoot {
+        name: "transferApplicationRegistrationOwnership",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationRegistration!",
+    },
+    StubRoot {
+        name: "triggerAddPeopleToMessageListJob",
+        kind: StubRootKind::Mutation,
+        return_type: "TriggerAddPeopleToMessageListJobResult!",
+    },
+    StubRoot {
+        name: "triggerInstallApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "TriggerInstallApplicationResult!",
+    },
+    StubRoot {
+        name: "triggerInstallApplicationJob",
+        kind: StubRootKind::Mutation,
+        return_type: "TriggerInstallApplicationJobResult!",
+    },
+    StubRoot {
+        name: "triggerUninstallApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "TriggerUninstallApplicationResult!",
+    },
+    StubRoot {
+        name: "triggerUninstallApplicationJob",
+        kind: StubRootKind::Mutation,
+        return_type: "TriggerUninstallApplicationJobResult!",
+    },
+    StubRoot {
+        name: "triggerUpgradeApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "TriggerUpgradeApplicationResult!",
+    },
+    StubRoot {
+        name: "uninstallApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updateAgentChatChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "AgentChatChannel!",
+    },
+    StubRoot {
+        name: "updateAgentChatThreadInboxState",
+        kind: StubRootKind::Mutation,
+        return_type: "[AgentChatThreadParticipant!]!",
+    },
+    StubRoot {
+        name: "updateApiKey",
+        kind: StubRootKind::Mutation,
+        return_type: "ApiKey",
+    },
+    StubRoot {
+        name: "updateAppMessageChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageChannel!",
+    },
+    StubRoot {
+        name: "updateApplication",
+        kind: StubRootKind::Mutation,
+        return_type: "Application!",
+    },
+    StubRoot {
+        name: "updateApplicationRegistration",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationRegistration!",
+    },
+    StubRoot {
+        name: "updateApplicationRegistrationVariable",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationRegistrationVariable!",
+    },
+    StubRoot {
+        name: "updateCalendarChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "CalendarChannel!",
+    },
+    StubRoot {
+        name: "updateEmailGroupChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageChannel!",
+    },
+    StubRoot {
+        name: "updateFocusedTab",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updateFrontComponent",
+        kind: StubRootKind::Mutation,
+        return_type: "FrontComponent!",
+    },
+    StubRoot {
+        name: "updateGettingStarted",
+        kind: StubRootKind::Mutation,
+        return_type: "GettingStartedProgress!",
+    },
+    StubRoot {
+        name: "updateInboxNotificationSettings",
+        kind: StubRootKind::Mutation,
+        return_type: "UserWorkspace!",
+    },
+    StubRoot {
+        name: "updateLabPublicFeatureFlag",
+        kind: StubRootKind::Mutation,
+        return_type: "FeatureFlag!",
+    },
+    StubRoot {
+        name: "updateMcpServer",
+        kind: StubRootKind::Mutation,
+        return_type: "McpServer!",
+    },
+    StubRoot {
+        name: "updateMessageChannel",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageChannel!",
+    },
+    StubRoot {
+        name: "updateMessageFolder",
+        kind: StubRootKind::Mutation,
+        return_type: "MessageFolder!",
+    },
+    StubRoot {
+        name: "updateMessageFolders",
+        kind: StubRootKind::Mutation,
+        return_type: "[MessageFolder!]!",
+    },
+    StubRoot {
+        name: "updateMyUserApplicationVariable",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updateOneAgent",
+        kind: StubRootKind::Mutation,
+        return_type: "Agent!",
+    },
+    StubRoot {
+        name: "updateOneApplicationVariable",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updateOneLogicFunction",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updatePasswordViaResetToken",
+        kind: StubRootKind::Mutation,
+        return_type: "InvalidatePassword!",
+    },
+    StubRoot {
+        name: "updateSkill",
+        kind: StubRootKind::Mutation,
+        return_type: "Skill!",
+    },
+    StubRoot {
+        name: "updateTimelineActivityType",
+        kind: StubRootKind::Mutation,
+        return_type: "TimelineActivityType!",
+    },
+    StubRoot {
+        name: "updateUnsubscribeTopic",
+        kind: StubRootKind::Mutation,
+        return_type: "UnsubscribeTopic!",
+    },
+    StubRoot {
+        name: "updateUsageLimit",
+        kind: StubRootKind::Mutation,
+        return_type: "UsageLimit!",
+    },
+    StubRoot {
+        name: "updateUserCreditsFallback",
+        kind: StubRootKind::Mutation,
+        return_type: "BillingCustomer!",
+    },
+    StubRoot {
+        name: "updateUserEmail",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updateWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "updateWorkspaceAllowedEmbeddingOrigins",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "updateWorkspaceIframeMediaPermissions",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "uploadAppTarball",
+        kind: StubRootKind::Mutation,
+        return_type: "ApplicationRegistration!",
+    },
+    StubRoot {
+        name: "uploadApplicationFile",
+        kind: StubRootKind::Mutation,
+        return_type: "File!",
+    },
+    StubRoot {
+        name: "uploadFilesFieldFileByUniversalIdentifier",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "uploadNewWorkspaceLogo",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "uploadWorkspaceLogo",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "uploadWorkspaceMemberProfilePicture",
+        kind: StubRootKind::Mutation,
+        return_type: "FileWithSignedUrl!",
+    },
+    StubRoot {
+        name: "upsertFieldsWidget",
+        kind: StubRootKind::Mutation,
+        return_type: "View!",
+    },
+    StubRoot {
+        name: "upsertViewWidget",
+        kind: StubRootKind::Mutation,
+        return_type: "View!",
+    },
+    StubRoot {
+        name: "upsertWebPushSubscription",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "validateApprovedAccessDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "ApprovedAccessDomain!",
+    },
+    StubRoot {
+        name: "verifyEmailAndGetLoginToken",
+        kind: StubRootKind::Mutation,
+        return_type: "VerifyEmailAndGetLoginToken!",
+    },
+    StubRoot {
+        name: "verifyEmailAndGetWorkspaceAgnosticToken",
+        kind: StubRootKind::Mutation,
+        return_type: "AvailableWorkspacesAndAccessTokens!",
+    },
+    StubRoot {
+        name: "verifyEmailingDomain",
+        kind: StubRootKind::Mutation,
+        return_type: "EmailingDomain!",
+    },
+    StubRoot {
+        name: "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+        kind: StubRootKind::Mutation,
+        return_type: "VerifyTwoFactorAuthenticationMethod!",
+    },
+    StubRoot {
+        name: "eventLogsLive",
+        kind: StubRootKind::Subscription,
+        return_type: "[EventLogRecord!]",
+    },
+    StubRoot {
+        name: "exportRecords",
+        kind: StubRootKind::Subscription,
+        return_type: "RecordExport!",
+    },
+    StubRoot {
+        name: "logicFunctionLogs",
+        kind: StubRootKind::Subscription,
+        return_type: "LogicFunctionLogs!",
+    },
+    StubRoot {
+        name: "onAgentChatEvent",
+        kind: StubRootKind::Subscription,
+        return_type: "AgentChatEvent!",
+    },
+    StubRoot {
+        name: "onEventSubscription",
+        kind: StubRootKind::Subscription,
+        return_type: "EventSubscription",
+    },
+];
+
+pub fn stub_root(name: &str) -> Option<&'static StubRoot> {
+    STUB_ROOTS.iter().find(|root| root.name == name)
+}
+
+pub fn stub_root_value(return_type: &str) -> Value {
+    if return_type.starts_with('[') {
+        return json!([]);
+    }
+
+    let named = return_type.trim_end_matches('!');
+
+    if !return_type.ends_with('!') {
+        return Value::Null;
+    }
+
+    match named {
+        "Boolean" => json!(false),
+        "Int" | "Float" => json!(0),
+        "String" | "ID" | "UUID" | "DateTime" | "Timestamp" | "TSVector" => json!(""),
+        _ => json!({ "__typename": named }),
+    }
+}

@@ -250,6 +250,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "currentWorkspace" if ctx.is_query => super::workspace::current_workspace_dto(ctx).await,
         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
+        name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
         ))),
@@ -257,12 +258,40 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
 
     match result {
         Ok(node) => {
-            let projected = project(&node, &ctx.selection.selection);
+            let projected = if node.is_null() && super::service::stub_root(operation_name).is_some()
+            {
+                Value::Null
+            } else {
+                project(&node, &ctx.selection.selection)
+            };
 
             ResponsePayload::data(json!({ ctx.selection.response_key(): projected }))
         }
         Err(error) => ResponsePayload::errors(vec![error]),
     }
+}
+
+async fn stub_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let operation_name = ctx.selection.name.as_str();
+    let Some(root) = super::service::stub_root(operation_name) else {
+        return Err(GraphQlError::validation(format!(
+            "Cannot query field \"{operation_name}\" on type."
+        )));
+    };
+
+    let matches_kind = match root.kind {
+        super::service::StubRootKind::Query => ctx.is_query,
+        super::service::StubRootKind::Mutation => !ctx.is_query,
+        super::service::StubRootKind::Subscription => false,
+    };
+
+    if !matches_kind {
+        return Err(GraphQlError::validation(format!(
+            "Cannot query field \"{operation_name}\" on type."
+        )));
+    }
+
+    Ok(super::service::stub_root_value(root.return_type))
 }
 
 async fn add_query_to_event_stream(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
