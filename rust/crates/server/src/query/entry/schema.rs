@@ -2518,21 +2518,9 @@ mod tests {
         let company_id = uuid::Uuid::from_u128(22);
         let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
         let mut specs = vec![
-            (
-                "id",
-                FieldMetadataType::Uuid,
-                None,
-                false,
-                Some(company_id),
-            ),
+            ("id", FieldMetadataType::Uuid, None, false, Some(company_id)),
             ("name", FieldMetadataType::FullName, None, true, None),
-            (
-                "jobTitle",
-                FieldMetadataType::Text,
-                None,
-                true,
-                None,
-            ),
+            ("jobTitle", FieldMetadataType::Text, None, true, None),
             (
                 "company",
                 FieldMetadataType::Relation,
@@ -2557,7 +2545,13 @@ mod tests {
             ("noteId", FieldMetadataType::Uuid, None, true, None),
         ];
         if let Some(name) = extra_relation {
-            specs.push((name, FieldMetadataType::Relation, Some(many_to_one()), true, Some(company_id)));
+            specs.push((
+                name,
+                FieldMetadataType::Relation,
+                Some(many_to_one()),
+                true,
+                Some(company_id),
+            ));
         }
 
         let mut fields = Vec::new();
@@ -2690,20 +2684,14 @@ mod tests {
                     String::from("threadId"),
                     RELATION_SCALAR_SIBLING_TYPE_REQUIRED
                 ),
-                (
-                    String::from("targetPersonId"),
-                    RELATION_SCALAR_SIBLING_TYPE
-                ),
+                (String::from("targetPersonId"), RELATION_SCALAR_SIBLING_TYPE),
             ]
         );
     }
 
     #[test]
     fn the_core_object_sdl_gains_a_sibling_for_every_new_many_to_one_relation() {
-        let plain = object_sdl_block(
-            &sibling_fixture_schema(None).sdl(),
-            "type Person {\n",
-        );
+        let plain = object_sdl_block(&sibling_fixture_schema(None).sdl(), "type Person {\n");
 
         assert!(
             plain.contains("  companyId: ID\n"),

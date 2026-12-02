@@ -72,15 +72,21 @@ def post(url, token, host, query, variables=None):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
-            return resp.status, json.loads(resp.read())
+            raw = resp.read().decode("utf-8", "replace")
+            return resp.status, json.loads(raw), raw
     except urllib.error.HTTPError as err:
         raw = err.read().decode("utf-8", "replace")
         try:
-            return err.code, json.loads(raw)
+            return err.code, json.loads(raw), raw
         except ValueError:
-            return err.code, {"_raw": raw[:400]}
+            return err.code, {"_raw": raw[:400]}, raw
     except Exception as exc:
-        return 0, {"_transport": str(exc)[:200]}
+        return 0, {"_transport": str(exc)[:200]}, ""
+
+
+def post_json(url, token, host, query, variables=None):
+    status, body, _ = post(url, token, host, query, variables)
+    return status, body
 
 
 def type_text(node):
@@ -113,7 +119,7 @@ def type_names(cases):
 
 
 def fields_of(base, token, host, name):
-    status, body = post(base + "/graphql", token, host, FIELDS_QUERY, {"n": name})
+    status, body = post_json(base + "/graphql", token, host, FIELDS_QUERY, {"n": name})
     node = ((body.get("data") or {}).get("__type")) or {}
     out = {}
     for field in node.get("fields") or []:
@@ -168,6 +174,10 @@ def live_rows(side, base, token, host):
     documents = {
         "personWithCompany": "{ people(first:2){ edges { node { id name companyId jobTitle "
         "company { id name } } } } }",
+        "personScalarFirst": "{ people(first:2){ edges { node { id companyId company { id } "
+        "name } } } }",
+        "personRelationOnly": "{ people(first:2){ edges { node { id name company { id name } } "
+        "} } }",
         "personWithoutCompany": "{ people(first:60, filter:{companyId:{is:NULL}}){ edges { node "
         "{ id name companyId company { id name } } } } }",
         "timelineActivityTargets": "{ timelineActivities(first:5){ edges { node { id "
@@ -183,13 +193,71 @@ def live_rows(side, base, token, host):
         "messageThreadId targetCompanyId } } } }",
     }
     for label, query in documents.items():
-        status, body = post(base + "/graphql", token, host, query)
+        status, body, raw = post(base + "/graphql", token, host, query)
         out[label] = {
             "document": query,
             "httpStatus": status,
+            "rawBody": raw,
             "body": body,
         }
     return out
+
+
+def shape_of(node):
+    if isinstance(node, dict):
+        return {key: shape_of(value) for key, value in node.items()}
+    if isinstance(node, list):
+        return [shape_of(value) for value in node]
+    return type(node).__name__
+
+
+def without_ids(node):
+    if isinstance(node, dict):
+        return {
+            key: without_ids(value)
+            for key, value in node.items()
+            if not (key == "id" or key.endswith("Id"))
+        }
+    if isinstance(node, list):
+        return [without_ids(value) for value in node]
+    return node
+
+
+def compare_rows(result):
+    verdict = {}
+    ref = result["liveRows"].get("reference", {})
+    port = result["liveRows"].get("port", {})
+    for label in sorted(set(ref) & set(port)):
+        ref_body = ref[label]["body"]
+        port_body = port[label]["body"]
+        verdict[label] = {
+            "referenceShape": shape_of(ref_body),
+            "portShape": shape_of(port_body),
+            "identicalAfterIdStripping": without_ids(ref_body) == without_ids(port_body),
+        }
+    result["rowCompare"] = verdict
+    return verdict
+
+
+def nullability_agreement(result, cases):
+    ref = result["surfaces"].get("reference", {}).get("cases", {})
+    port = result["surfaces"].get("port", {}).get("cases", {})
+    summary = {"both": 0, "missingOnPort": [], "typeMismatch": [], "extraOnPort": []}
+    for case in cases:
+        declared_ref = ref.get(case, {}).get("declared")
+        declared_port = port.get(case, {}).get("declared")
+        if declared_ref and declared_port:
+            summary["both"] += 1
+            if ref[case]["type"] != port[case]["type"]:
+                summary["typeMismatch"].append(
+                    "%s ref=%s port=%s" % (case, ref[case]["type"], port[case]["type"])
+                )
+        elif declared_ref:
+            summary["missingOnPort"].append(case)
+        elif declared_port:
+            summary["extraOnPort"].append(case)
+    result["nullability"] = summary
+    return summary
 
 
 def main():
@@ -208,13 +276,19 @@ def main():
         "surfaces": {},
         "liveRows": {},
     }
-    ref_token = json.load(open(REF_TOKEN_FILE))
-    ref_creds = json.load(open(REF_CREDS_FILE))
-    ref_base, ref_host = loopback(ref_token.get("origin") or ref_creds["origin"])
-    result["referenceHostHeader"] = ref_host
-    port_token = json.load(open(PORT_TOKEN_FILE))
-    port_base, port_host = loopback(PORT_ORIGIN)
     probe = [case for case in fixture_cases if case.split(".")[1].endswith("ProbeId")]
+    if "reference" in sides:
+        ref_token = json.load(open(REF_TOKEN_FILE))
+        ref_creds = json.load(open(REF_CREDS_FILE))
+        ref_base, ref_host = loopback(ref_token.get("origin") or ref_creds["origin"])
+        result["referenceHostHeader"] = ref_host
+    else:
+        ref_token = ref_base = ref_host = None
+    if "port" in sides:
+        port_token = json.load(open(PORT_TOKEN_FILE))
+        port_base, port_host = loopback(PORT_ORIGIN)
+    else:
+        port_token = port_base = port_host = None
     for side in sides:
         if side == "reference":
             token, base, host = ref_token["token"], ref_base, ref_host
@@ -228,6 +302,9 @@ def main():
         }
         result["surfaces"][side] = surface
         result["liveRows"][side] = live_rows(side, base, token, host)
+    if len(sides) > 1:
+        result["rowCompare"] = compare_rows(result)
+        result["nullability"] = nullability_agreement(result, cases + fixture_cases)
     with open(OUT, "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=1, sort_keys=True)
     for side, surface in result["surfaces"].items():
@@ -237,6 +314,24 @@ def main():
             "%s: %d/%d cases declared; probe-shaped siblings: %s"
             % (side, wanted, len(cases), leaked)
         )
+    if "nullability" in result:
+        summary = result["nullability"]
+        print(
+            "agreement: %d/%d both declared, %d missing on port, %d type mismatches, %d extra"
+            % (summary["both"], len(cases) + len(fixture_cases), len(summary["missingOnPort"]),
+               len(summary["typeMismatch"]), len(summary["extraOnPort"]))
+        )
+        for detail in summary["typeMismatch"]:
+            print("  mismatch", detail)
+        for case in summary["extraOnPort"]:
+            print("  extra", case)
+    if "rowCompare" in result:
+        for label, entry in result["rowCompare"].items():
+            same = json.dumps(entry["referenceShape"], sort_keys=True) == json.dumps(
+                entry["portShape"], sort_keys=True
+            )
+            print("%s: shape %s, identical after id stripping: %s"
+                  % (label, "same" if same else "differs", entry["identicalAfterIdStripping"]))
     print("wrote", OUT)
 
 

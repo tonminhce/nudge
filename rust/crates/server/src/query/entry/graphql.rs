@@ -6401,10 +6401,7 @@ mod tests {
             universal_identifier: String::from("task-object"),
             name_singular: String::from("task"),
             name_plural: String::from("tasks"),
-            field_ids: fields
-                .iter()
-                .map(|field| field.id.to_string())
-                .collect(),
+            field_ids: fields.iter().map(|field| field.id.to_string()).collect(),
             ..Default::default()
         };
         maps.object_metadata_maps.add(
