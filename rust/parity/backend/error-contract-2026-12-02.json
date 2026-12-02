@@ -1,0 +1,1232 @@
+{
+ "generated": "2026-12-02",
+ "lane": "error-contract",
+ "reference_person_count_before": 1,
+ "reference_person_count_after": 1,
+ "cases": [
+  {
+   "case": "null-in-non-null-variable:metadata",
+   "surface": "metadata",
+   "action": "deferred",
+   "request": {
+    "query": "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+    "variables": {
+     "n": null
+    }
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+         }
+        },
+        {
+         "node": {
+          "id": "f8465a57-58d0-4814-92db-0af1932afa42"
+         }
+        },
+        {
+         "node": {
+          "id": "e4f055e1-e99c-4d15-963f-9a0dd413b744"
+         }
+        },
+        {
+         "node": {
+          "id": "e1221ae9-9cd8-4c2c-9908-77a315fc0ba3"
+         }
+        },
+        {
+         "node": {
+          "id": "e0ac684f-e39a-4251-91b8-b19f3b20ab1d"
+         }
+        },
+        {
+         "node": {
+          "id": "dd7f6c10-d51d-4f0c-847b-9e3f7a771618"
+         }
+        },
+        {
+         "node": {
+          "id": "dae9c63b-ad71-4573-bbe1-387995a4fee1"
+         }
+        },
+        {
+         "node": {
+          "id": "c415f762-85ef-4e33-a081-4014d95ff0d8"
+         }
+        },
+        {
+         "node": {
+          "id": "b94e27c0-a54a-40b9-9030-57b669bba281"
+         }
+        },
+        {
+         "node": {
+          "id": "b2353247-8982-4fc3-a260-fb841242259c"
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+         }
+        },
+        {
+         "node": {
+          "id": "f8465a57-58d0-4814-92db-0af1932afa42"
+         }
+        },
+        {
+         "node": {
+          "id": "e4f055e1-e99c-4d15-963f-9a0dd413b744"
+         }
+        },
+        {
+         "node": {
+          "id": "e1221ae9-9cd8-4c2c-9908-77a315fc0ba3"
+         }
+        },
+        {
+         "node": {
+          "id": "e0ac684f-e39a-4251-91b8-b19f3b20ab1d"
+         }
+        },
+        {
+         "node": {
+          "id": "dd7f6c10-d51d-4f0c-847b-9e3f7a771618"
+         }
+        },
+        {
+         "node": {
+          "id": "dae9c63b-ad71-4573-bbe1-387995a4fee1"
+         }
+        },
+        {
+         "node": {
+          "id": "c415f762-85ef-4e33-a081-4014d95ff0d8"
+         }
+        },
+        {
+         "node": {
+          "id": "b94e27c0-a54a-40b9-9030-57b669bba281"
+         }
+        },
+        {
+         "node": {
+          "id": "b2353247-8982-4fc3-a260-fb841242259c"
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "reference": {
+    "http": 400,
+    "body": {
+     "errors": [
+      {
+       "message": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+       "extensions": {
+        "http": {
+         "status": 400
+        },
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ]
+    },
+    "provenance": "live-probe"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": null,
+     "reference": "BAD_USER_INPUT",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": null,
+     "matched_post_fix": false
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [],
+     "reference": [
+      "code",
+      "http",
+      "userFriendlyMessage"
+     ],
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": [],
+     "matched_post_fix": false
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": "An error occurred.",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": null,
+     "matched_post_fix": false
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": {
+      "status": 400
+     },
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": null,
+     "matched_post_fix": false
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "",
+     "reference": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "",
+     "matched_post_fix": false
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 400,
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": 200,
+     "matched_post_fix": false
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": false,
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": true,
+     "matched_post_fix": false
+    }
+   ],
+   "all_fields_match_post_fix": false,
+   "note": "Reference rejects a null supplied to a non-null variable with HTTP 400 + code BAD_USER_INPUT + http {status:400} + userFriendlyMessage. Port /metadata does not detect null-in-non-null coercion; detection lives in metadata/api/selection.rs::validate (coercion set) which is outside this lane. Shared builder already supports with_user_friendly_message; the metadata lane must also emit with_http_status(400) and flip outcome.coerce."
+  },
+  {
+   "case": "literal-in-variable-position:metadata",
+   "surface": "metadata",
+   "action": "deferred",
+   "request": {
+    "query": "query($n:Int!){ objects(paging:{first:1}){ edges{ node{ id } } } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "objects": {
+       "edges": [
+        {
+         "node": {
+          "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "reference": {
+    "http": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Variable \"$n\" is never used.",
+       "locations": [
+        {
+         "line": 1,
+         "column": 7
+        }
+       ],
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       }
+      }
+     ]
+    },
+    "provenance": "live-probe"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": null,
+     "reference": "GRAPHQL_VALIDATION_FAILED",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": null,
+     "matched_post_fix": false
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [],
+     "reference": [
+      "code"
+     ],
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": [],
+     "matched_post_fix": false
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "",
+     "reference": "Variable \"$n\" is never used.",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "",
+     "matched_post_fix": false
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": false,
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": true,
+     "matched_post_fix": false
+    }
+   ],
+   "all_fields_match_post_fix": false,
+   "note": "Reference rejects an unused declared variable with GRAPHQL_VALIDATION_FAILED + message 'Variable \"$n\" is never used.'. Port ignores unused variables; belongs in metadata/api/selection.rs::validate."
+  },
+  {
+   "case": "unknown-field-under-connection-node:core",
+   "surface": "core",
+   "action": "documented",
+   "request": {
+    "query": "query{ people(first:1){ edges { node { id bogusZzz } } } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "people": null
+     },
+     "errors": [
+      {
+       "message": "Column \"bogusZzz\" does not exist on \"person\"",
+       "extensions": {
+        "userFriendlyMessage": "An error occurred.",
+        "subCode": "UNKNOWN_COLUMN",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "people": null
+     },
+     "errors": [
+      {
+       "message": "Column \"bogusZzz\" does not exist on \"person\"",
+       "extensions": {
+        "userFriendlyMessage": "An error occurred.",
+        "subCode": "UNKNOWN_COLUMN",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "reference": {
+    "http": 200,
+    "body": {
+     "data": {
+      "people": {
+       "edges": [
+        {
+         "node": {
+          "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+          "bogusZzz": null
+         }
+        }
+       ]
+      }
+     }
+    },
+    "provenance": "battery-ledger"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": "BAD_USER_INPUT",
+     "reference": null,
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "BAD_USER_INPUT",
+     "matched_post_fix": false
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": "UNKNOWN_COLUMN",
+     "reference": null,
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "UNKNOWN_COLUMN",
+     "matched_post_fix": false
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "reference": [],
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "matched_post_fix": false
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": "An error occurred.",
+     "reference": null,
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "An error occurred.",
+     "matched_post_fix": false
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "Column \"bogusZzz\" does not exist on \"person\"",
+     "reference": "",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "Column \"bogusZzz\" does not exist on \"person\"",
+     "matched_post_fix": false
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": true,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": true,
+     "matched_post_fix": true
+    }
+   ],
+   "all_fields_match_post_fix": false,
+   "note": "Reference core /graphql TOLERATES an unknown scalar under a connection node and returns it as null (no error, data present). Port raises UNKNOWN_COLUMN at query/repository/mod.rs:71. Matching would make every unknown node column resolve to NULL, masking real projection errors; left as an intentional divergence."
+  },
+  {
+   "case": "missing-required-argument:core",
+   "surface": "core",
+   "action": "fixed",
+   "request": {
+    "query": "mutation{ destroyPerson { id } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "destroyPerson": null
+     },
+     "errors": [
+      {
+       "message": "id is required",
+       "extensions": {
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "destroyPerson": null
+     },
+     "errors": [
+      {
+       "message": "Missing required argument: \"id\" (UUID)",
+       "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "reference": {
+    "http": 200,
+    "body": {
+     "data": {
+      "destroyPerson": null
+     },
+     "errors": [
+      {
+       "message": "Missing required argument: \"id\" (UUID)",
+       "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    },
+    "provenance": "live-probe"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": "BAD_USER_INPUT",
+     "reference": "BAD_USER_INPUT",
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": "BAD_USER_INPUT",
+     "matched_post_fix": true
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": "INVALID_QUERY_INPUT",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "INVALID_QUERY_INPUT",
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [
+      "code"
+     ],
+     "reference": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "matched_post_fix": true
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": "An error occurred.",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "An error occurred.",
+     "matched_post_fix": true
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "id is required",
+     "reference": "Missing required argument: \"id\" (UUID)",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "Missing required argument: \"id\" (UUID)",
+     "matched_post_fix": true
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": true,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": true,
+     "matched_post_fix": true
+    }
+   ],
+   "all_fields_match_post_fix": true,
+   "note": "Closed by required_id -> GraphQlError::missing_argument('id','UUID') in query/entry/graphql.rs plus the shared builder in metadata/api/errors.rs."
+  },
+  {
+   "case": "undeclared-variable:core",
+   "surface": "core",
+   "action": "documented",
+   "request": {
+    "query": "query{ findManyPeople(limit: $undeclaredN){ id } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Variable \"$undeclaredN\" is not defined.",
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       }
+      }
+     ]
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Variable \"$undeclaredN\" is not defined.",
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       }
+      }
+     ]
+    }
+   },
+   "reference": {
+    "http": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot query field \"findManyPeople\" on type \"Query\".",
+       "locations": [
+        {
+         "line": 1,
+         "column": 8
+        }
+       ],
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       }
+      },
+      {
+       "message": "Variable \"$undeclaredN\" is not defined.",
+       "locations": [
+        {
+         "line": 1,
+         "column": 30
+        },
+        {
+         "line": 1,
+         "column": 1
+        }
+       ],
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+       }
+      }
+     ]
+    },
+    "provenance": "live-probe"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": "GRAPHQL_VALIDATION_FAILED",
+     "reference": "GRAPHQL_VALIDATION_FAILED",
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": "GRAPHQL_VALIDATION_FAILED",
+     "matched_post_fix": true
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [
+      "code"
+     ],
+     "reference": [
+      "code"
+     ],
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": [
+      "code"
+     ],
+     "matched_post_fix": true
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "Variable \"$undeclaredN\" is not defined.",
+     "reference": "Cannot query field \"findManyPeople\" on type \"Query\".",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "Variable \"$undeclaredN\" is not defined.",
+     "matched_post_fix": false
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": false,
+     "reference": false,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": false,
+     "matched_post_fix": true
+    }
+   ],
+   "all_fields_match_post_fix": false,
+   "note": "Reference core /graphql has no findManyPeople on Query, so errors[0] is 'Cannot query field \"findManyPeople\" on type \"Query\".'. The port intentionally serves findManyPeople as a core alias, so its errors[0] is the undeclared-variable error. Code/extensionKeys already match; only the message text differs because of the alias."
+  },
+  {
+   "case": "anonymous-subscription-introspection:core",
+   "surface": "core",
+   "action": "fixed",
+   "request": {
+    "query": "subscription { __schema { queryType { name } } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "__schema": {
+       "queryType": {
+        "name": "Query"
+       }
+      }
+     }
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Schema is not configured to execute subscription operation.",
+       "locations": [
+        {
+         "line": 1,
+         "column": 1
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "reference": {
+    "http": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Schema is not configured to execute subscription operation.",
+       "locations": [
+        {
+         "line": 1,
+         "column": 1
+        }
+       ]
+      }
+     ]
+    },
+    "provenance": "live-probe"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [],
+     "reference": [],
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": [],
+     "matched_post_fix": true
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "",
+     "reference": "Schema is not configured to execute subscription operation.",
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": "Schema is not configured to execute subscription operation.",
+     "matched_post_fix": true
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "live-probe",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": false,
+     "reference_source": "live-probe",
+     "matched_pre_fix": false,
+     "post_fix": false,
+     "matched_post_fix": true
+    }
+   ],
+   "all_fields_match_post_fix": true,
+   "note": "Closed by the subscription guard in query/entry/graphql.rs::execute_graphql returning the bare 'Schema is not configured to execute subscription operation.' error (no data, no extensions). The port already advertises subscriptionType=null."
+  },
+  {
+   "case": "page-layout-create-bad-payload:core",
+   "surface": "core",
+   "action": "fixed",
+   "request": {
+    "query": "mutation{ createPerson { id } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "createPerson": null
+     },
+     "errors": [
+      {
+       "message": "data is required",
+       "extensions": {
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "createPerson": null
+     },
+     "errors": [
+      {
+       "message": "Missing required argument: \"data\" (object)",
+       "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "reference": {
+    "http": null,
+    "body": {
+     "_note": "reference not re-probed; values from the battery ledger",
+     "http": null
+    },
+    "provenance": "battery-ledger"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": "BAD_USER_INPUT",
+     "reference": "BAD_USER_INPUT",
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": "BAD_USER_INPUT",
+     "matched_post_fix": true
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": "INVALID_QUERY_INPUT",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "INVALID_QUERY_INPUT",
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [
+      "code"
+     ],
+     "reference": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "matched_post_fix": true
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": "An error occurred.",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "An error occurred.",
+     "matched_post_fix": true
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "data is required",
+     "reference": "Missing required argument: \"data\" (object)",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "Missing required argument: \"data\" (object)",
+     "matched_post_fix": true
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": true,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": true,
+     "matched_post_fix": true
+    }
+   ],
+   "all_fields_match_post_fix": true,
+   "note": "Closed by required_object -> GraphQlError::missing_argument(name,'object') for createPerson data."
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core",
+   "surface": "core",
+   "action": "fixed",
+   "request": {
+    "query": "mutation{ destroyPerson { id } }",
+    "variables": null
+   },
+   "port_pre_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "destroyPerson": null
+     },
+     "errors": [
+      {
+       "message": "id is required",
+       "extensions": {
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "port_post_fix": {
+    "http": 200,
+    "body": {
+     "data": {
+      "destroyPerson": null
+     },
+     "errors": [
+      {
+       "message": "Missing required argument: \"id\" (UUID)",
+       "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   },
+   "reference": {
+    "http": null,
+    "body": {
+     "_note": "reference not re-probed; values from the battery ledger",
+     "http": null
+    },
+    "provenance": "battery-ledger"
+   },
+   "fields": [
+    {
+     "field": "code",
+     "port_pre_fix": "BAD_USER_INPUT",
+     "reference": "BAD_USER_INPUT",
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": "BAD_USER_INPUT",
+     "matched_post_fix": true
+    },
+    {
+     "field": "subCode",
+     "port_pre_fix": null,
+     "reference": "INVALID_QUERY_INPUT",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "INVALID_QUERY_INPUT",
+     "matched_post_fix": true
+    },
+    {
+     "field": "extensionKeys",
+     "port_pre_fix": [
+      "code"
+     ],
+     "reference": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "matched_post_fix": true
+    },
+    {
+     "field": "userFriendlyMessage",
+     "port_pre_fix": null,
+     "reference": "An error occurred.",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "An error occurred.",
+     "matched_post_fix": true
+    },
+    {
+     "field": "httpExtension",
+     "port_pre_fix": null,
+     "reference": null,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": null,
+     "matched_post_fix": true
+    },
+    {
+     "field": "message",
+     "port_pre_fix": "id is required",
+     "reference": "Missing required argument: \"id\" (UUID)",
+     "reference_source": "ledger-diff",
+     "matched_pre_fix": false,
+     "post_fix": "Missing required argument: \"id\" (UUID)",
+     "matched_post_fix": true
+    },
+    {
+     "field": "http",
+     "port_pre_fix": 200,
+     "reference": 200,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": 200,
+     "matched_post_fix": true
+    },
+    {
+     "field": "hasData",
+     "port_pre_fix": true,
+     "reference": true,
+     "reference_source": "equal-at-capture",
+     "matched_pre_fix": true,
+     "post_fix": true,
+     "matched_post_fix": true
+    }
+   ],
+   "all_fields_match_post_fix": true,
+   "note": "Closed by required_id -> GraphQlError::missing_argument('id','UUID') for destroyPerson id."
+  }
+ ]
+}
