@@ -729,6 +729,10 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   they expect. Measured in isolation on a fresh seeded database (`/tmp/gate-leg-e-vis-isolated.log`):
   `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 1.19s`.
   The OUTSIDER redaction rows in the same test were not touched and still pass.
+  Scope proof that only product code moved: `git diff --name-only 539c954b..HEAD -- rust/crates/**`
+  lists `crates/server/src/query/runner/find_one.rs` and nothing else, so
+  `crates/server/src/query/visibility.rs` — which holds both assertions — is byte-identical to the
+  batch base, and no `#[ignore]` or attribute was added.
 - Red 2 — `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`,
   panicking at `crates/server/src/webhook/service.rs:949` (`.expect("reading bounded retry attempt
   count")`, redis reply nil). The stated hypothesis (the retry branch reads the bounded-attempt key
@@ -768,10 +772,25 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   `cargo clippy -j 2 -p nudge-server --bins --tests` → exit 0, 0 warning/error lines, `Finished dev
   profile … in 21.52s`; `cargo check -j 2 -p nudge-server --bins --tests` → exit 0, no warnings,
   `Finished dev profile … in 53.84s`.
-- Stays open from this leg: the third row the parent listed first, `an_exhausted_bucket_still_delivers_
-  the_admitted_events_through_the_worker` (`service.rs:1448`, `left: 2, right: 60`), which passed in the
-  parent's complete leg and was not investigated per instruction — the same consumer collision explains
-  it, so it is expected to stay intermittent until the queue-consumer topology question above is settled.
+- Stays open from this leg, measured rather than assumed: the row the review asked to A/B,
+  `an_exhausted_bucket_still_delivers_the_admitted_events_through_the_worker`, is green in *both*
+  harness-server configurations — shared database 0 (`/tmp/gl2-case-a.log`) and its own database 1
+  (`/tmp/gl2-case-b.log`) each give `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+  1630 filtered out; finished in 0.84s` and `… finished in 0.57s`, with `webhook dispatcher installed`
+  in both server logs, so the four competing workers were live. The assertion at `service.rs:1448`
+  counts the jobs the *test* claimed, so the batch leg's `left: 2, right: 60` still reads as another
+  consumer taking 58 claims; on an idle machine this fixture wins the claim race itself, which is why
+  the row is intermittent instead of deterministic. The isolation removes the competing consumer, it
+  does not make the row reproducible in either configuration.
+- Behaviour row, stated explicitly rather than designed around: two live consumers on one redis
+  keyspace do act on entries the other wrote. That part is measured on the deterministic fixture — the
+  harness server re-claimed a job `process_claimed_retries…` had enqueued and leased, and its finish
+  path deleted that job's attempts field (`queue.rs:66`, the only writer). The lease fence
+  (`queue.rs:58`) keeps the queue itself correct per entry; there is no per-consumer namespacing of
+  the queue keys. `tools/test-workspace.sh` no longer creates that second consumer, but the underlying
+  shape is untouched: this port has one binary and no worker app (`main.rs:47` installs the workers),
+  so two server replicas sharing one redis share these queues where upstream runs the consumers in the
+  worker app. Splitting that topology is a design row for the parent.
 
 ## A. Data model and metadata engine
 
