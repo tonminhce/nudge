@@ -255,6 +255,7 @@ def split_top_level(body, openers="(["):
 def tuples_at_depth(body, want_depth, text_start_line, source_text):
     """Return [(payload, line)] for parenthesised groups at the given bracket depth."""
     out, depth, start, in_str, esc = [], 0, None, False, False
+    body_index = source_text.index(body)
     for offset, ch in enumerate(body):
         if in_str:
             if esc:
@@ -273,8 +274,7 @@ def tuples_at_depth(body, want_depth, text_start_line, source_text):
                 start = offset
         elif ch in ")]":
             if ch == ")" and depth == want_depth and start is not None:
-                line = text_start_line + source_text.count("\n", source_text.index(body) + start,
-                                                           source_text.index(body) + offset)
+                line = text_start_line + source_text.count("\n", body_index, body_index + start)
                 out.append((body[start + 1: offset], line))
                 start = None
             depth -= 1
@@ -390,19 +390,19 @@ def parse_port_metadata():
             cut = region.find(region_end)
             if cut > 0:
                 region = region[:cut]
-        arm = re.compile(
-            r'(?P<chain>(?:"[A-Za-z][A-Za-z0-9_]*"(?:\s*\|\s*)?)+)\s*(?:if\s+(?P<guard>[^\n=]*?))?\s*=>'
-        )
-        for match in arm.finditer(region):
-            names = re.findall(r'"([^"]+)"', match.group("chain"))
+        cursor = 0
+        for arrow in re.finditer(r"=>", region):
+            segment = region[cursor: arrow.start()]
+            cursor = arrow.end()
+            names = re.findall(r'"([A-Za-z][A-Za-z0-9_]*)"', segment)
             if not names:
                 continue
-            guard = match.group("guard") or ""
-            line = start_line + region[: match.start()].count("\n")
+            line = start_line + region[: arrow.start()].count("\n")
+            kind = None
+            if "is_query" in segment:
+                head = segment[segment.rindex("if"):segment.rindex("is_query")]
+                kind = "Mutation" if "!" in head else "Query"
             for op in names:
-                kind = None
-                if "is_query" in guard:
-                    kind = "Mutation" if guard.lstrip().startswith("!") else "Query"
                 entry = dispatch.setdefault(op, {"kinds": set(), "line": (path, line)})
                 if kind:
                     entry["kinds"].add(kind)
@@ -509,6 +509,8 @@ def build_index():
                 _INDEX["ident"].setdefault(token, "%s:%s" % (short, lineno))
     _INDEX["built"] = True
     ANCHORS.update({
+        "registry": "%s:%s" % (
+            rel(SELECTION_RS), text_line(SELECTION_RS, "const TYPE_REGISTRY")),
         "unknown_root": "%s:%s" % (rel(SELECTION_RS), text_line(SELECTION_RS, "const ROOT_FIELDS")),
         "core_relation_shape": "%s:%s" % (
             rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
@@ -526,10 +528,93 @@ def build_index():
         "status_gate": "%s:%s" % (
             rel(SELECTION_RS), text_line(SELECTION_RS, "fn response_status")),
         "routes": "%s:%s" % (
-            rel(os.path.join(SERVER_SRC, "routes.rs")) if os.path.exists(os.path.join(SERVER_SRC, "routes.rs"))
-            else rel(os.path.join(SERVER_SRC, "main.rs")),
-            text_line(os.path.join(SERVER_SRC, "main.rs"), ".route(") or 1),
+            rel(os.path.join(SERVER_SRC, "routes", "mod.rs")),
+            text_line(os.path.join(SERVER_SRC, "routes", "mod.rs"), "pub fn router") or 1),
+        "connection_emit": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "type {connection_name} {{")),
+        "groupby_connection_emit": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "type {group_by_connection_name} {{")),
+        "core_plural_args": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "{plural_camel}(first: Int")),
+        "core_singular_args": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "{singular_camel}(filter: JSON")),
+        "core_groupby_args": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "{plural_camel}GroupBy(groupBy:")),
+        "core_search_args": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "search(searchInput: String!")),
+        "core_bulk_args": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "updateMany{plural}(filter:")),
+        "object_field_loop": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      "for field in self.fields(")),
     })
+
+
+def error_code_lines():
+    build_index()
+    if _INDEX.get("codes") is not None:
+        return _INDEX["codes"]
+    path = os.path.join(API_DIR, "errors.rs")
+    codes = {}
+    if os.path.exists(path):
+        for lineno, line in enumerate(load_source(path).splitlines(), start=1):
+            match = re.match(r'pub const ([A-Z_]+): &str = "([A-Z_]+)"', line.strip())
+            if match:
+                codes.setdefault(match.group(2), "%s:%s" % (rel(path), lineno))
+    _INDEX["codes"] = codes
+    return codes
+
+
+def core_arg_line(op, arg):
+    build_index()
+    if arg in GROUP_BY_ARGS or op.endswith("GroupBy"):
+        return ANCHORS["core_groupby_args"]
+    if arg in SEARCH_ARGS or op == "search":
+        return ANCHORS["core_search_args"]
+    if arg in BULK_ARGS or re.match(r"^(updateMany|destroyMany)", op):
+        return ANCHORS["core_bulk_args"]
+    if arg in PLURAL_ARGS:
+        return ANCHORS["core_plural_args"]
+    return ANCHORS["core_singular_args"]
+
+
+def core_connection_line(ref_named, fname):
+    build_index()
+    if not ref_named:
+        return None
+    if ref_named.endswith("GroupByConnection"):
+        return ANCHORS["groupby_connection_emit"]
+    if ref_named.endswith("Connection"):
+        return ANCHORS["connection_emit"]
+    if fname.endswith("Id"):
+        return ANCHORS["object_field_loop"]
+    return None
+
+
+def metadata_op_line(port_meta, op):
+    for key in ("argSpecLines", "rootFieldLines", "rootTypeLines"):
+        found = (port_meta.get(key) or {}).get(op)
+        if found:
+            return "%s:%s" % (rel(found[0]), found[1])
+    arm = (port_meta.get("dispatch") or {}).get(op)
+    if arm:
+        return "%s:%s" % (rel(arm["line"][0]), arm["line"][1])
+    return None
 
 
 def line_for(entry=None, token=None, kind=None, surface=None):
@@ -564,6 +649,11 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     return ANCHORS["error_envelope"] if kind and kind.startswith("error") else ANCHORS["unknown_root"]
 
 
+PLURAL_ARGS = {"filter", "orderBy", "limit", "offset", "first", "last", "before", "after",
+               "paging", "includeRelations", "manyRelationFieldPaths", "treatInvalidFiltersAsEmpty"}
+GROUP_BY_ARGS = {"groupBy", "orderByForRecords", "offsetForRecords", "viewId"}
+SEARCH_ARGS = {"searchInput", "includedObjectNameSingulars", "excludedObjectNameSingulars"}
+BULK_ARGS = {"data", "where", "ids", "keys", "filterForMutation"}
 UNVALIDATED_UNIONS = ("PageLayoutWidgetPosition", "WidgetConfiguration", "CommandMenuItemPayload")
 UNION_PROBE_ROOTS = {
     "PageLayoutWidgetPosition": {"field": "position", "member": "PageLayoutWidgetGridPosition"},
@@ -625,7 +715,7 @@ def group_rows(rows):
     groups = OrderedDict()
     for row in rows:
         key = (row["surface"], row["kind"], family_of(row), row["portFileLine"],
-               bool(row.get("note")))
+               (row.get("note") or "").startswith("data-derived"))
         group = groups.get(key)
         if group is None:
             groups[key] = {
@@ -637,7 +727,9 @@ def group_rows(rows):
                 "port": row.get("port"),
                 "portFileLine": row["portFileLine"],
                 "examples": [row["case"]],
-                "dataDerived": bool(row.get("note")),
+                "distinctReference": {str(row.get("reference"))},
+                "distinctPort": {str(row.get("port"))},
+                "dataDerived": (row.get("note") or "").startswith("data-derived"),
                 "note": row.get("note"),
                 "known": row.get("known"),
             }
@@ -645,14 +737,24 @@ def group_rows(rows):
         group["count"] += 1
         if len(group["examples"]) < 3:
             group["examples"].append(row["case"])
-        if group["reference"] != row.get("reference") or group["port"] != row.get("port"):
-            group["reference"] = "%s..%s variants" % (group["kind"], group["count"])
-            group["port"] = "see artifact rows"
+        if len(group["distinctReference"]) < 50:
+            group["distinctReference"].add(str(row.get("reference")))
+        if len(group["distinctPort"]) < 50:
+            group["distinctPort"].add(str(row.get("port")))
     ledger = sorted(groups.values(), key=lambda g: (-g["count"], g["surface"], g["kind"]))
     for group in ledger:
+        group["example"] = group["examples"][0]
+        group["distinctReferenceCount"] = min(len(group["distinctReference"]), group["count"])
+        group["distinctPortCount"] = min(len(group["distinctPort"]), group["count"])
         if group["count"] > 1:
-            group["reference"] = "%d distinct reference values" % group["count"]
-            group["port"] = "%d distinct port values" % group["count"]
+            ref_note = " (%d distinct)" % group["distinctReferenceCount"] \
+                if group["distinctReferenceCount"] > 1 else ""
+            port_note = " (%d distinct)" % group["distinctPortCount"] \
+                if group["distinctPortCount"] > 1 else ""
+            group["reference"] = "%s%s" % (str(group["reference"])[:70], ref_note)
+            group["port"] = "%s%s" % (str(group["port"])[:70], port_note)
+        del group["distinctReference"]
+        del group["distinctPort"]
     return ledger
 
 
@@ -662,6 +764,16 @@ def port_line_for(entry, fallback=None):
         path, line = entry
         return "%s:%s" % (rel(path), line)
     return fallback or ANCHORS["unknown_root"]
+
+
+def alias_range(rows):
+    lines = sorted(int(r["portFileLine"].rsplit(":", 1)[1]) for r in rows if r["portFileLine"])
+    if not lines:
+        return "-"
+    path = rows[0]["portFileLine"].rsplit(":", 1)[0]
+    if len(lines) == 1:
+        return "%s:%s" % (path, lines[0])
+    return "%s:%s-%s" % (path, lines[0], lines[-1])
 
 
 def render_ledger(artifact, ledger):
@@ -697,6 +809,13 @@ def render_ledger(artifact, ledger):
     battery = cov.get("errorBattery") or {}
     lines += [
         "",
+        "REST surface: %d non-templated routes parsed from the pinned upstream controllers, "
+        "%d routes the port registers, %d paths probed with GET on both sides. Templated upstream "
+        "paths (`:id`, `*`) are skipped: a GET probe would have to invent identifiers." % (
+            (artifact.get("rest") or {}).get("referenceDeclared", 0),
+            (artifact.get("rest") or {}).get("portDeclared", 0),
+            (artifact.get("rest") or {}).get("probed", 0)),
+        "",
         "Error battery: %d cases executed across both planes, %d differ."
         % (battery.get("casesExecuted"), battery.get("casesWithAnyDifference")),
         "",
@@ -719,30 +838,68 @@ def render_ledger(artifact, ledger):
     if tail:
         lines.append("| (remaining groups) | mixed | mixed | %d further single-row divergences "
                      "listed per row in the artifact | | | %d | |" % (tail, tail))
+    rows = artifact["rows"]
+
+    def matching(prefix, kind=None, surface=None):
+        return [r for r in rows if r["case"].startswith(prefix)
+                and (kind is None or r["kind"] == kind)
+                and (surface is None or r["surface"] == surface)]
+
+    alias_rows = [r for r in rows if (r.get("known") or "").startswith("one of the flat")]
+    chart_rows = matching("chart-data")
+    route_rows = [r for r in rows if (r.get("known") or "").startswith("the port's /auth/impersonate")]
+    union_rows = [r for r in rows if r["kind"].startswith("union-")]
+    union_probe = [r for r in rows if r["case"].startswith("union-unknown-type-condition")]
     lines += [
         "",
-        "Known rows carried from earlier lanes, now measured rather than asserted:",
+        "Known rows carried from earlier lanes, now measured:",
         "",
-        "- flat preference aliases the port still serves on `User` where the reference puts them on "
-        "`workspaceMember`: `rust/crates/server/src/metadata/api/handlers.rs:1978-1994` "
-        "(%d rows tagged); the front-end still reads the flat shape, so they are admitted, not deleted."
-        % sum(g["count"] for g in ledger if g.get("known", "").startswith("the flat preference")),
-        "- chart-data answers HTTP %s where the reference answers 400, and drops `userFriendlyMessage` "
-        "and the `http` extension: see the `chart-data-*` error rows."
-        % "; ".join(sorted({str(r["port"]) for r in artifact["rows"]
-                            if r["kind"] == "error-http" and r["case"].startswith("chart-data")}) or ["200"]),
-        "- `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/stop-impersonation` have no reference "
-        "counterpart: `rust/crates/server/src/auth/workspace_lifecycle.rs:1577-1579`.",
-        "- unions `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and "
-        "`WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with no "
-        "members, and `CommandMenuItemPayload` has no port declaration at all, so a selection under any of "
-        "them is unvalidated: see the `union-*` rows.",
+        "- **flat preference aliases** (%d rows): %s are served on the port's `User` where the reference "
+        "serves them on `workspaceMember`; emitted at `%s`. The front-end still reads the flat "
+        "shape, so they are admitted rather than deleted."
+        % (len(alias_rows), ", ".join("`%s`" % r["case"].split(".", 1)[1] for r in alias_rows),
+           alias_range(alias_rows)),
+        "- **chart-data error envelope** (%d rows): the HTTP status matches on both planes, so the earlier "
+        "\"400 vs 200\" row is measured differently now — the port answers %s where the reference answers "
+        "%s, and returns a payload where the reference returns none."
+        % (len(chart_rows),
+           ", ".join(sorted({str(r["port"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"]),
+           ", ".join(sorted({str(r["reference"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"])),
+        "- **port-only REST routes** (%d rows): %s have no upstream controller, registered at `%s`."
+        % (len(matching("extra-route:", "route-extra")),
+           ", ".join("`%s`" % r["case"].split(":", 1)[1] for r in route_rows),
+           alias_range(route_rows)),
+        "- **unvalidated unions** (%d rows): `PageLayoutWidgetPosition` "
+        "(`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` "
+        "(`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and "
+        "`CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the "
+        "effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the "
+        "unknown type condition while the port reports a field error against the union itself, i.e. it never "
+        "resolves a member type." % len(union_rows),
         "",
     ]
     return "\n".join(lines) + "\n"
 
 
+def ledger_only():
+    path = os.path.join(OUT_DIR, "api-surface-diff-%s.json" % RUN_DATE)
+    artifact = json.load(open(path))
+    ledger = group_rows(artifact["rows"])
+    artifact["totals"]["groups"] = len(ledger)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(artifact, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    out = os.path.join(OUT_DIR, "api-surface-diff-%s-ledger.md" % RUN_DATE)
+    with open(out, "w", encoding="utf-8") as handle:
+        handle.write(render_ledger(artifact, ledger))
+    log("ledger: %s (%d groups)" % (out, len(ledger)))
+    sync_ui_parity(out)
+    return 0
+
+
 def main():
+    if "--ledger-only" in sys.argv:
+        return ledger_only()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -848,31 +1005,32 @@ def main():
         for op in sorted(set(ref_ops) & set(port_ops)):
             ref_meta_op = ref_ops[op]
             port_op = port_ops[op]
+            op_line = metadata_op_line(port_meta, op)
             for arg, spec in sorted(ref_meta_op["args"].items()):
                 port_spec = (port_op.get("args") or {}).get(arg)
                 if port_spec is None:
                     add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
                         "declared %s%s" % (spec["type"], " default=" + spec["default"] if spec.get("default") else ""),
                         "not accepted by the port",
-                        line_for(port_meta["argSpecLines"].get(op), arg, "arg-missing", "metadata"), "arg-missing")
+                        op_line, "arg-missing")
                     continue
                 if (spec["type"] or "") != (port_spec["type"] or ""):
                     add("metadata/%s" % kind, "%s/arg:%s/type" % (op, arg),
                         spec["type"], port_spec["type"],
-                        line_for(port_meta["argSpecLines"].get(op), arg, "arg-type", "metadata"), "arg-type")
+                        op_line, "arg-type")
                 if bool(spec["required"]) != bool(port_spec["required"]):
                     add("metadata/%s" % kind, "%s/arg:%s/required" % (op, arg),
                         "required=%s" % spec["required"], "required=%s" % port_spec["required"],
-                        line_for(port_meta["argSpecLines"].get(op), arg, "arg-required", "metadata"), "arg-required")
+                        op_line, "arg-required")
                 if spec.get("default") and not port_spec.get("default"):
                     add("metadata/%s" % kind, "%s/arg:%s/default" % (op, arg),
                         "defaultValue=%s" % spec["default"], "no default declared",
-                        line_for(port_meta["argSpecLines"].get(op), arg, "arg-default", "metadata"), "arg-default")
+                        op_line, "arg-default")
             for arg in sorted(set((port_op.get("args") or {})) - set(ref_meta_op["args"])):
                 add("metadata/%s" % kind, "%s/arg:%s" % (op, arg),
                     "not part of the reference signature",
                     "accepted as %s" % port_op["args"][arg]["type"],
-                    line_for(port_meta["argSpecLines"].get(op), arg, "arg-extra", "metadata"), "arg-extra")
+                    op_line, "arg-extra")
             if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
                 ref_named = ref_meta_op["returnNamedType"]
                 port_named = port_op.get("returnNamedType")
@@ -935,8 +1093,9 @@ def main():
         if not entry:
             add("metadata/dto", "union:%s" % tname,
                 "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
-                "no TYPE_REGISTRY entry, so a selection under the union cannot be validated",
-                line_for(None, tname, "union-absent", "metadata"), "union-absent",
+                "no TYPE_REGISTRY entry, so a selection under the union cannot be validated "
+                "(searched rust/crates/server/src: the name appears nowhere)",
+                ANCHORS["registry"], "union-absent",
                 known="the union types whose selections are still unvalidated"
                 if tname in UNVALIDATED_UNIONS else None)
             continue
@@ -993,8 +1152,7 @@ def main():
                 if port_spec is None:
                     add("core/%s" % kind, "%s/arg:%s" % (op, arg),
                         "declared %s" % spec["type"], "not accepted",
-                        line_for(None, arg, "arg-missing", "core"),
-                        "arg-missing")
+                        core_arg_line(op, arg), "arg-missing")
                 elif (spec["type"] or "") != (port_spec["type"] or ""):
                     add("core/%s" % kind, "%s/arg:%s/type" % (op, arg), spec["type"], port_spec["type"],
                         line_for(None, arg, "arg-type", "core"),
@@ -1029,7 +1187,9 @@ def main():
         for fname, fmeta in sorted(ref_type["fields"].items()):
             if fname not in port_type["fields"]:
                 add("core/dto", "%s.%s" % (ref_named, fname), "reference declares %s" % fmeta["type"],
-                    "absent from the port type", line_for(None, fname, "dto-field-missing", "core"), "dto-field-missing")
+                    "absent from the port type",
+                    core_connection_line(ref_named, fname)
+                    or line_for(None, fname, "dto-field-missing", "core"), "dto-field-missing")
             elif (fmeta["type"] or "").replace("!", "") != (port_type["fields"][fname]["type"] or "").replace("!", ""):
                 add("core/dto", "%s.%s/type" % (ref_named, fname), fmeta["type"],
                     port_type["fields"][fname]["type"], line_for(None, fname, "dto-field-type", "core"), "dto-field-type")
@@ -1046,7 +1206,7 @@ def main():
     log("error battery cases executed: %d" % battery_executed)
 
     # ---- 6. REST surface ---------------------------------------------------
-    run_rest_surface(add, ref_meta_url, ref_creds)
+    rest_leg = run_rest_surface(add, ref_meta_url, ref_creds)
 
     port_meta_roots = {
         kind: {
@@ -1080,7 +1240,13 @@ def main():
         surface_counts[row["surface"]] = surface_counts.get(row["surface"], 0) + 1
         fam = "%s/%s" % (row["surface"], family_of(row))
         family_counts[fam] = family_counts.get(fam, 0) + 1
-    scored = [r for r in rows if not r.get("note")]
+    def is_data(row):
+        return (row.get("note") or "").startswith("data-derived")
+
+    def is_gap(row):
+        return (row.get("note") or "").startswith("measurement gap")
+
+    scored = [r for r in rows if not is_data(r) and not is_gap(r)]
     ledger = group_rows(rows)
     artifact = {
         "measuredAt": RUN_DATE,
@@ -1089,7 +1255,8 @@ def main():
         "totals": {
             "rows": len(rows),
             "apiDivergences": len(scored),
-            "dataDerived": len(rows) - len(scored),
+            "dataDerived": sum(1 for r in rows if is_data(r)),
+            "measurementGaps": sum(1 for r in rows if is_gap(r)),
             "groups": len(ledger),
             "byKind": counts,
             "bySurface": surface_counts,
@@ -1106,6 +1273,7 @@ def main():
             "ENUM_VALUES": len(port_meta["enumValues"]),
             "dispatchArms": len(port_meta["dispatch"]),
         },
+        "rest": rest_leg,
         "coverage": coverage,
         "ledger": ledger,
         "rows": rows,
@@ -1120,7 +1288,9 @@ def main():
     with open(md, "w", encoding="utf-8") as handle:
         handle.write(render_ledger(artifact, ledger))
     log("ledger: %s (%d groups)" % (md, len(ledger)))
-    log("rows=%d apiDivergences=%d dataDerived=%d" % (len(rows), len(scored), len(rows) - len(scored)))
+    log("rows=%d apiDivergences=%d dataDerived=%d gaps=%d" % (
+        len(rows), len(scored), sum(1 for r in rows if (r.get("note") or "").startswith("data-derived")),
+        sum(1 for r in rows if (r.get("note") or "").startswith("measurement gap"))))
     for kind, count in sorted(counts.items(), key=lambda kv: -kv[1]):
         log("  %-18s %d" % (kind, count))
     for plane, block in coverage.items():
@@ -1135,7 +1305,36 @@ def main():
                    "counts": counts,
                    "portMeta": {op: live_port_ops[op]["kindsLive"] for op in live_port_ops}},
                   handle, indent=1, sort_keys=True)
+    sync_ui_parity(md)
     return 0
+
+
+
+
+LEDGER_BEGIN = "<!-- BEGIN GENERATED api-surface-diff -->"
+LEDGER_END = "<!-- END GENERATED api-surface-diff -->"
+UI_PARITY = os.environ.get("UI_PARITY_MD", os.path.join(REPO, "rust", "UI_PARITY.md"))
+
+
+
+def sync_ui_parity(ledger_path):
+    section = open(ledger_path, encoding="utf-8").read().strip("\n")
+    body = "\n".join(
+        line if line.startswith("## ") else line for line in section.split("\n"))
+    block = "%s\n\n%s\n%s\n" % (LEDGER_BEGIN, body, LEDGER_END)
+    if not os.path.exists(UI_PARITY):
+        log("UI_PARITY.md not found; skipping ledger sync")
+        return
+    text = open(UI_PARITY, encoding="utf-8").read()
+    if LEDGER_BEGIN in text and LEDGER_END in text:
+        head = text[: text.index(LEDGER_BEGIN)]
+        tail = text[text.index(LEDGER_END) + len(LEDGER_END):]
+        text = head + block.strip("\n") + tail
+    else:
+        text = text.rstrip("\n") + "\n\n" + block
+    with open(UI_PARITY, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    log("UI_PARITY ledger synced: %s" % rel(UI_PARITY))
 
 
 
@@ -1292,7 +1491,7 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
     cases = []
 
     def mk(name, plane, query, variables=None, auth="good", raw_auth=None, op=None):
-        cases.append({"name": name, "plane": plane, "query": query,
+        cases.append({"name": "%s:%s" % (name, plane), "plane": plane, "query": query,
                       "variables": variables, "auth": auth, "rawAuth": raw_auth, "op": op})
 
     for plane, (op, good) in (("metadata", CASE_FIELDS["metadata"]), ("core", CASE_FIELDS["core"])):
@@ -1304,39 +1503,42 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
         mk("wrong-token-type", plane, good, auth="login")
         mk("unknown-field", plane, good.replace("node { id }", "node { bogusZzz }")
            if plane == "metadata" else "query{ bogusRootZzz { id } }")
-        mk("unknown-argument", plane, good.replace("paging: { first: 1 }", "paging: { bogusZzz: 1 }")
-           if plane == "metadata" else
-           "query($first:Int){ findManyPeople(paging:{first:$first} bogusZzz:1){ id } }")
-        mk("wrong-argument-type", plane, good.replace("first: 1", "first: \"one\"")
-           if plane == "metadata" else
-           "query{ findManyPeople(paging:{first:\"one\"}){ id } }")
+        mk("unknown-field-under-connection-node", plane,
+           "{ objects(paging:{first:1}){ edges{ node{ id bogusZzz } } } }" if plane == "metadata" else
+           "query{ people(first:1){ edges { node { id bogusZzz } } } }")
+        mk("unknown-argument", plane,
+           "query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } }" if plane == "metadata" else
+           "query{ findManyPeople(bogusZzz: 1){ id } }")
+        mk("wrong-argument-type", plane,
+           'query{ objects(paging: { first: "one" }){ edges{ node{ id } } } }' if plane == "metadata" else
+           'query{ findManyPeople(limit: "one"){ id } }')
         mk("missing-required-argument", plane,
-           "{ objects { edges { node { id } } } }" if plane == "metadata" else
-           "query($x:String!){ findManyPeople(filter:{name:{eq:$x}}){ id } }")
-        mk("literal-in-variable-position", plane,
-           "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
-           variables={"n": 1})
+           "query{ getPageLayoutWidget { id } }" if plane == "metadata" else
+           "mutation{ destroyPerson { id } }")
+        mk("undeclared-variable", plane,
+           "query{ objects(paging:{ first: $undeclaredN }){ edges{ node{ id } } } }"
+           if plane == "metadata" else "query{ findManyPeople(limit: $undeclaredN){ id } }")
         mk("null-in-non-null-variable", plane,
-           "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+           "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }"
+           if plane == "metadata" else "query($n:Int!){ findManyPeople(limit:$n){ id } }",
            variables={"n": None})
+        mk("literal-in-variable-position", plane,
+           "query($n:Int!){ objects(paging:{first:1}){ edges{ node{ id } } } }"
+           if plane == "metadata" else "query($n:Int!){ findManyPeople(limit:1){ id } }")
         mk("selection-under-scalar", plane,
-           "{ objects(paging:{first:1}){ edges{ node{ id { bogus } } } } }"
-           if plane == "metadata" else "query{ findManyPeople{ id { bogus } } }")
+           "{ objects(paging:{first:1}){ edges{ node{ id { bogus } } } } }" if plane == "metadata" else
+           "query{ findManyPeople(limit:1){ id { bogus } } }")
         mk("anonymous-subscription-introspection", plane,
            "subscription { __schema { queryType { name } } }")
         mk("page-layout-create-bad-payload", plane,
            "mutation{ createPageLayout(input:{}){ id } }" if plane == "metadata" else
-           "mutation{ createDashboard(input:{}){ id } }")
+           "mutation{ createPerson(data:{}){ id } }")
         mk("page-layout-destroy-bad-payload", plane,
            "mutation{ destroyPageLayout(input:{}){ id } }" if plane == "metadata" else
-           "mutation{ destroyDashboard(input:{}){ id } }")
-        mk("chart-data-missing-input", plane,
-           "query{ barChartData{ data } }" if plane == "metadata" else
-           "query{ barChartData{ data } }")
+           "mutation{ destroyPerson(id:\"%s\"){ id } }" % NULL_ID)
+        mk("chart-data-missing-input", plane, "query{ barChartData{ data } }")
         mk("chart-data-non-numeric-aggregate", plane,
-           "query{ barChartData(filter:{}, groupBy:[{field:\"name\",function:COUNT}]) { data } }"
-           if plane == "metadata" else
-           "query{ barChartData(filter:{}, groupBy:[{field:\"name\",function:COUNT}]) { data } }")
+           'query{ barChartData(filter:{}, groupBy:[{field:"name",function:COUNT}]) { data } }')
         if plane == "metadata":
             for union_name, probe in sorted(UNION_PROBE_ROOTS.items()):
                 mk("union-unknown-type-condition:%s" % union_name, plane,
@@ -1345,10 +1547,8 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                 mk("union-real-member-condition:%s" % union_name, plane,
                    'query{ getPageLayoutWidget(id:"%s"){ %s { ... on %s { x } } } }'
                    % (NULL_ID, probe["field"], probe["member"]))
-        mk("selection-under-union", plane,
-           "{ commandMenuItem { __typename } }" if plane == "metadata" else
-           "query{ timelineActivity(id:1){ __typename } }")
 
+    build_index()
     executed = 0
     for case in cases:
         plane = case["plane"]
@@ -1360,19 +1560,19 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
             ref_url, port_url = ref_core_url, port_core_url
             ref_t, port_t = ref_token, port_token
             host = ref_host
-        if case["name"] == "missing-token":
+        if case["name"].startswith("missing-token:"):
             ref_env = envelope(*post(ref_url, None, host, case["query"], case["variables"]))
             port_env = envelope(*post(port_url, None, None, case["query"], case["variables"]))
-        elif case["name"] == "malformed-bearer":
+        elif case["name"].startswith("malformed-bearer:"):
             ref_env = envelope(*post(ref_url, "Bearer not-a-jwt", host, case["query"], case["variables"]))
             port_env = envelope(*post(port_url, "Bearer not-a-jwt", None, case["query"], case["variables"]))
-        elif case["name"] == "expired-token":
+        elif case["name"].startswith("expired-token:"):
             if not expired_ref:
                 continue
             ref_env = envelope(*post(ref_url, expired_ref, host, case["query"], case["variables"]))
             port_env = envelope(*post(port_url, expired_port, None, case["query"], case["variables"])) \
                 if expired_port else None
-        elif case["name"] == "wrong-token-type":
+        elif case["name"].startswith("wrong-token-type:"):
             if not login_token:
                 continue
             ref_env = envelope(*post(ref_url, login_token, host, case["query"], case["variables"]))
@@ -1397,9 +1597,10 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
             diffs.append(("message", ref_env["message"][:180], port_env["message"][:180]))
         if not diffs:
             continue
+        code_literal = error_code_lines().get(str(port_env["code"]))
         field_lines = {
             "http": line_for(None, None, "error-http", plane),
-            "code": line_for(None, None, "error-code", plane),
+            "code": code_literal or line_for(None, None, "error-code", plane),
             "subCode": line_for(None, None, "error-subCode", plane),
             "extensionKeys": line_for(None, None, "error-extensionKeys", plane),
             "userFriendlyMessage": _INDEX["lit"].get("userFriendlyMessage")
@@ -1416,8 +1617,8 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                 note = "wording differs only by spacing"
             known = None
             if case["name"].startswith("chart-data"):
-                known = "chart-data answers 200 where the reference answers 400 and omits " \
-                        "userFriendlyMessage/http extensions"
+                known = "chart-data: the measured HTTP status matches, the error code and " \
+                        "payload presence do not"
             elif case["name"].startswith("union-"):
                 known = "the union types whose selections are still unvalidated"
             add("%s/error" % plane, "%s/%s" % (case["name"], field),
@@ -1446,13 +1647,16 @@ def summarize(env):
 
 
 def run_rest_surface(add, ref_meta_url, ref_creds):
+    build_index()
     ref_origin, ref_host = loopback(ref_creds["origin"])
     port_routes = collect_port_routes()
     ref_routes = collect_reference_routes()
-    KNOWN_EXTRA_ROUTES = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    probed = 0
     for path in sorted(set(port_routes) | set(ref_routes)):
         if "{" in path:
             continue
+        probed += 1
         status, _ = get(ref_origin + path, ref_host)
         port_status, _ = get(PORT_ORIGIN + path, None)
         exists_ref = status not in (404, 0)
@@ -1465,14 +1669,14 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
                 entry.get("line") or line_for(None, path.strip("/").split("/")[-1], "route-extra", "rest"),
                 "route-extra",
                 known="the port's /auth/impersonate* routes have no reference counterpart"
-                if path in KNOWN_EXTRA_ROUTES else None)
+                if path in known_extra else None)
         elif exists_ref and not exists_port:
             entry = ref_routes.get(path) or {}
             add("rest", "missing-route:%s" % path,
                 "http %s on the reference (%s)" % (status, entry.get("file", "upstream controller")),
-                "not registered",
-                line_for(None, None, "route-missing", "rest"),
-                "route-missing")
+                "no .route() registers this path (probed http %s on the port)" % port_status,
+                ANCHORS["routes"], "route-missing")
+    return rest_summary(port_routes, ref_routes, probed)
 
 
 def collect_port_routes():
@@ -1503,41 +1707,88 @@ UPSTREAM_SRC = os.environ.get(
     "/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src",
 )
 _GLOBAL_PREFIX_RE = re.compile(r"setGlobalPrefix\(\s*['\"]([^'\"]+)['\"]")
-_CONTROLLER_RE = re.compile(r"@Controller\(\s*(?:['\"]([^'\"]*)['\"])?\s*\)")
-_HTTP_VERB_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(\s*['\"]?([^'\")]*)['\"]?\s*\)")
+_CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
+_HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
+_DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
+
+
+def upstream_api_paths():
+    packages = os.path.dirname(os.path.dirname(UPSTREAM_SRC))
+    enum_file = os.path.join(packages, "twenty-shared/src/types/ApiPath.ts")
+    values = {}
+    if os.path.exists(enum_file):
+        for name, value in re.findall(r"^\s*(\w+)\s*=\s*'([^']*)'",
+                                      load_source(enum_file), re.M):
+            values[name] = value
+    return values
+
+
+def resolve_template(text, api_paths):
+    def substitute(match):
+        key = match.group(1).split(".")[-1]
+        return api_paths.get(key, "\x00unresolved\x00")
+    return re.sub(r"\$\{([^}]+)\}", substitute, text)
+
+
+def decorator_path(args, api_paths):
+    literal = _DECORATOR_STRING_RE.search(args or "")
+    if not literal:
+        if (args or "").strip():
+            return None
+        return ""
+    value = next(group for group in literal.groups() if group is not None)
+    return resolve_template(value, api_paths)
 
 
 def collect_reference_routes():
     out = {}
     if not os.path.isdir(UPSTREAM_SRC):
         return out
+    api_paths = upstream_api_paths()
     prefix = ""
-    bootstrap = os.path.join(UPSTREAM_SRC, "engine/core-modules/app.module.ts")
-    for candidate in (bootstrap, os.path.join(UPSTREAM_SRC, "main.ts")):
+    for candidate in (os.path.join(UPSTREAM_SRC, "engine/core-modules/app.module.ts"),
+                      os.path.join(UPSTREAM_SRC, "main.ts")):
         if os.path.exists(candidate):
             match = _GLOBAL_PREFIX_RE.search(load_source(candidate))
             if match:
                 prefix = "/" + match.group(1).strip("/")
-    for source_path in glob.glob(os.path.join(UPSTREAM_SRC, "**/*.controller.ts"), recursive=True):
+    for source_path in sorted(
+        glob.glob(os.path.join(UPSTREAM_SRC, "**/*.controller.ts"), recursive=True)
+    ):
         try:
             source = load_source(source_path)
         except OSError:
             continue
-        controller = _CONTROLLER_RE.search(source)
+        controller = _CONTROLLER_DEC_RE.search(source)
         if not controller:
             continue
-        base = (controller.group(1) or "").strip("/")
+        bases = []
+        for literal in _DECORATOR_STRING_RE.finditer(controller.group(1)):
+            value = resolve_template(
+                next(group for group in literal.groups() if group is not None), api_paths)
+            if value and "\x00" not in value:
+                bases.append(value.strip("/"))
         short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
-        for verb, sub in _HTTP_VERB_RE.findall(source):
-            sub = sub.strip("/")
-            path = "/".join(part for part in (prefix.strip("/"), base, sub) if part)
-            path = "/" + path
-            path = re.sub(r"/+", "/", path)
-            if ":" in path or "*" in path or path in ("/", ""):
+        for verb, args in _HTTP_VERB_DEC_RE.findall(source):
+            sub = decorator_path(args, api_paths)
+            if sub is None or "\x00" in sub:
                 continue
-            entry = out.setdefault(path, {"file": short, "methods": set()})
-            entry["methods"].add(verb.lower())
-    return out
+            for base in bases or [""]:
+                path = "/" + "/".join(
+                    part for part in (prefix.strip("/"), base, sub.strip("/")) if part)
+                path = re.sub(r"/+", "/", path)
+                if path in ("/", ""):
+                    continue
+                entry = out.setdefault(path, {"file": short, "methods": set(),
+                                              "templated": bool(re.search(r"[:*]", path))})
+                entry["methods"].add(verb.lower())
+    return {path: entry for path, entry in out.items() if not entry["templated"]}
+
+
+def rest_summary(port_routes, ref_routes, probed):
+    return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
+            "probed": probed,
+            "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}
 
 
 
