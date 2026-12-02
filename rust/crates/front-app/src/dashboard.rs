@@ -9,6 +9,8 @@ use front_ui::components::Button;
 use front_ui::components::ButtonColor;
 use front_ui::components::ButtonSize;
 use front_ui::components::ButtonVariant;
+use front_ui::components::Popover;
+use front_ui::components::PopoverPlacement;
 use front_ui::components::Skeleton;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
@@ -85,6 +87,9 @@ const ACTION_CANCEL_LABEL: &str = "Cancel";
 const ACTION_CANCEL_TOOLTIP: &str = "Cancel Edition";
 const REMOVE_WIDGET_LABEL: &str = "Remove widget";
 const NEW_TAB_LABEL: &str = "New Tab";
+const MORE_TAB_LABEL: &str = "More";
+const TAB_LIST_GAP_PX: f64 = 4.0;
+const TAB_LIST_HORIZONTAL_PADDING_PX: f64 = 8.0;
 const UNTITLED_TAB_LABEL: &str = "Untitled";
 const PICKER_TITLE: &str = "New widget";
 const PICKER_CHARTS_GROUP: &str = "Charts";
@@ -671,6 +676,11 @@ pub struct DashboardEditState {
     viewed_tab: RwSignal<String>,
     route_tab: RwSignal<String>,
     focused_tab: RwSignal<Option<usize>>,
+    tab_widths: RwSignal<Vec<f64>>,
+    list_width: RwSignal<f64>,
+    more_width: RwSignal<f64>,
+    add_width: RwSignal<f64>,
+    overflow_open: RwSignal<bool>,
     route_sink: RwSignal<Option<Callback<(String, bool)>>>,
     grid_ref: NodeRef<leptos::html::Div>,
 }
@@ -706,6 +716,11 @@ impl DashboardEditState {
             viewed_tab: RwSignal::new(String::new()),
             route_tab: RwSignal::new(String::new()),
             focused_tab: RwSignal::new(None),
+            tab_widths: RwSignal::new(Vec::new()),
+            list_width: RwSignal::new(0.0),
+            more_width: RwSignal::new(0.0),
+            add_width: RwSignal::new(0.0),
+            overflow_open: RwSignal::new(false),
             route_sink: RwSignal::new(None),
             grid_ref: NodeRef::new(),
         }
@@ -827,6 +842,7 @@ impl DashboardEditState {
     }
 
     pub fn select_tab(self, id: &str) {
+        self.overflow_open.set(false);
         self.set_active_tab(id);
         if self.editing.get_untracked() {
             return;
@@ -839,7 +855,10 @@ impl DashboardEditState {
 
     pub fn move_tab_focus(self, key: &str, enabled: &[bool]) -> Option<usize> {
         let tabs = self.tabs.get_untracked();
-        let len = tabs.len();
+        let len = match enabled.len() {
+            0 => tabs.len(),
+            rendered => tabs.len().min(rendered),
+        };
         if len == 0 {
             return None;
         }
@@ -852,6 +871,46 @@ impl DashboardEditState {
         let next = next_tab_highlight(len, from, key, enabled, true)?;
         self.focused_tab.set(Some(next));
         Some(next)
+    }
+
+    pub fn visible_count(self) -> Signal<usize> {
+        let tabs = self.tabs;
+        let widths = self.tab_widths;
+        let list = self.list_width;
+        let more = self.more_width;
+        let add = self.add_width;
+        let editing = self.editing;
+        Signal::derive(move || {
+            let items = tabs.get();
+            let add_button = if editing.get() { add.get() } else { 0.0 };
+            visible_tab_count(
+                items.len(),
+                &widths.get(),
+                list.get(),
+                more.get(),
+                add_button,
+                if editing.get() { TAB_LIST_GAP_PX } else { 0.0 },
+            )
+        })
+    }
+
+    pub fn hidden_tabs(self) -> Signal<Vec<DashboardTab>> {
+        let tabs = self.tabs;
+        let visible = self.visible_count();
+        Signal::derive(move || {
+            let list = tabs.get();
+            let count = visible.get().min(list.len());
+            list.iter().skip(count).cloned().collect()
+        })
+    }
+
+    pub fn active_tab_hidden(self) -> Signal<bool> {
+        let hidden = self.hidden_tabs();
+        let active = self.active_tab_id;
+        Signal::derive(move || {
+            let id = active.get();
+            hidden.get().iter().any(|tab| tab.id == id)
+        })
     }
 
     fn set_active_tab(self, id: &str) {
@@ -1736,6 +1795,117 @@ pub fn next_tab_highlight(
     (candidate != from).then_some(candidate)
 }
 
+pub fn visible_tab_count(
+    tab_count: usize,
+    widths: &[f64],
+    container: f64,
+    more: f64,
+    add: f64,
+    right_padding: f64,
+) -> usize {
+    let measured: Vec<f64> = widths
+        .iter()
+        .copied()
+        .filter(|width| *width > 0.0)
+        .collect();
+    if measured.is_empty() || container <= 0.0 {
+        return tab_count;
+    }
+    let unmeasured = measured.into_iter().fold(0.0, f64::max);
+    let available = container
+        - TAB_LIST_HORIZONTAL_PADDING_PX
+        - right_padding
+        - if add > 0.0 {
+            add + TAB_LIST_GAP_PX
+        } else {
+            0.0
+        };
+    let mut total = 0.0;
+    for index in 0..tab_count {
+        let width = widths
+            .get(index)
+            .copied()
+            .filter(|width| *width > 0.0)
+            .unwrap_or(unmeasured);
+        total = if index > 0 {
+            total + TAB_LIST_GAP_PX + width
+        } else {
+            width
+        };
+        let overflow = if index + 1 < tab_count {
+            TAB_LIST_GAP_PX + more
+        } else {
+            0.0
+        };
+        if total + overflow > available {
+            return index;
+        }
+    }
+    tab_count
+}
+
+#[cfg(target_arch = "wasm32")]
+fn child_widths(row: &web_sys::HtmlElement) -> Vec<f64> {
+    use wasm_bindgen::JsCast;
+
+    let children = row.children();
+    (0..children.length())
+        .filter_map(|index| children.item(index))
+        .filter_map(|child| child.dyn_into::<web_sys::HtmlElement>().ok())
+        .map(|child| child.offset_width() as f64)
+        .collect()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn mounted_width(node: NodeRef<leptos::html::Div>, client: bool) -> f64 {
+    let Some(element) = node.get_untracked() else {
+        return 0.0;
+    };
+    if client {
+        element.client_width() as f64
+    } else {
+        element.offset_width() as f64
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn measure_strip(
+    list: NodeRef<leptos::html::Div>,
+    row: NodeRef<leptos::html::Div>,
+    more: NodeRef<leptos::html::Div>,
+    add: NodeRef<leptos::html::Div>,
+    state: DashboardEditState,
+) {
+    let widths = match row.get_untracked() {
+        Some(element) => child_widths(&element),
+        None => Vec::new(),
+    };
+    state.tab_widths.set(widths);
+    state.list_width.set(mounted_width(list, true));
+    state.more_width.set(mounted_width(more, false));
+    state.add_width.set(mounted_width(add, false));
+}
+
+#[cfg(target_arch = "wasm32")]
+fn bind_strip_listener(
+    state: DashboardEditState,
+    list: NodeRef<leptos::html::Div>,
+    row: NodeRef<leptos::html::Div>,
+    more: NodeRef<leptos::html::Div>,
+    add: NodeRef<leptos::html::Div>,
+) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    bind_dom_listener(
+        &window,
+        "resize",
+        Box::new(move |_: web_sys::Event| {
+            measure_strip(list, row, more, add, state);
+        }),
+    );
+}
+
 #[cfg(target_arch = "wasm32")]
 fn tab_elements(list: &web_sys::Element) -> Vec<web_sys::Element> {
     use wasm_bindgen::JsCast;
@@ -1842,16 +2012,82 @@ fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
     let active = state.active_tab_id;
     let editing = state.editing;
     let list_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let row_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let more_ref: NodeRef<leptos::html::Div> = NodeRef::new();
+    let add_ref: NodeRef<leptos::html::Div> = NodeRef::new();
     let select_state = state;
     let key_state = state;
     let new_tab_state = state;
+    let overflow_state = state;
+    let overflow_open = state.overflow_open;
+    let overflow_sink = state.overflow_open;
+    let visible = state.visible_count();
+    let hidden = state.hidden_tabs();
+    let hidden_active = state.active_tab_hidden();
+    let widest_more = Signal::derive(move || format!("+{} {}", tabs.get().len(), MORE_TAB_LABEL));
+    let measurable = Signal::derive(move || tabs.get().len() > 1);
+    let more_label = Signal::derive(move || format!("+{} {}", hidden.get().len(), MORE_TAB_LABEL));
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        tabs.get();
+        editing.get();
+        request_animation_frame(move || {
+            measure_strip(list_ref, row_ref, more_ref, add_ref, state);
+        });
+    });
+    #[cfg(target_arch = "wasm32")]
+    bind_strip_listener(state, list_ref, row_ref, more_ref, add_ref);
     let stop = Signal::derive(move || {
         let list = tabs.get();
+        let shown = visible.get().min(list.len());
         let active_id = active.get();
-        let active_index = list.iter().position(|tab| tab.id == active_id).unwrap_or(0);
-        tab_stop_index(state.focused_tab.get(), active_index, list.len())
+        let active_index = list
+            .iter()
+            .position(|tab| tab.id == active_id)
+            .unwrap_or(0)
+            .min(shown.saturating_sub(1));
+        tab_stop_index(state.focused_tab.get(), active_index, shown)
     });
     view! {
+        <Show when=move || measurable.get() fallback=|| view! { <span /> }>
+            <div class="page-layout-tab-measure" aria-hidden="true" inert="">
+                <div class="page-layout-tab-measure-row" node_ref=row_ref>
+                    {move || {
+                        tabs.get()
+                            .into_iter()
+                            .map(|tab| {
+                                view! {
+                                    <button type="button" class="page-layout-tab" tabindex="-1">
+                                        <span class="page-layout-tab-content">{tab.title.clone()}</span>
+                                    </button>
+                                }
+                                .into_any()
+                            })
+                            .collect::<Vec<AnyView>>()
+                    }}
+                </div>
+                <div class="page-layout-tab-measure-node" node_ref=more_ref>
+                    <span class="page-layout-tab">
+                        <span class="page-layout-tab-content">
+                            {move || widest_more.get()}
+                            <Icon name="chevron-down" size=16 stroke=IconStroke::Sm />
+                        </span>
+                    </span>
+                </div>
+                <Show when=move || editing.get() fallback=|| view! { <span /> }>
+                    <div class="page-layout-tab-measure-node" node_ref=add_ref>
+                        <div class="page-layout-tab-measure-new">
+                            <button type="button" class="page-layout-tab" tabindex="-1">
+                                <span class="page-layout-tab-content">
+                                    <Icon name="plus" size=16 stroke=IconStroke::Sm />
+                                    {NEW_TAB_LABEL}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </Show>
+            </div>
+        </Show>
         <div
             class="page-layout-tab-list"
             role="tablist"
@@ -1859,8 +2095,10 @@ fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
             on:keydown=move |ev| rove_tab(list_ref, key_state, &ev)
         >
             {move || {
+                let shown = visible.get().min(tabs.get().len());
                 tabs.get()
                     .into_iter()
+                    .take(shown)
                     .enumerate()
                     .map(|(index, tab)| {
                         let id = tab.id.clone();
@@ -1891,6 +2129,72 @@ fn DashboardTabBar(state: DashboardEditState) -> impl IntoView {
                         .into_any()
                     })
                     .collect::<Vec<AnyView>>()
+            }}
+            {move || {
+                if hidden.get().is_empty() {
+                    return view! { <span /> }.into_any();
+                }
+                view! {
+                    <div class="page-layout-tab-more" data-testid="tab-tab-more-button">
+                        <Popover
+                            class="page-layout-tab-more-list"
+                            id="tab-overflow"
+                            open=move || overflow_open.get()
+                            on_open_change=Callback::new(move |next: bool| {
+                                overflow_sink.set(next);
+                            })
+                            placement=PopoverPlacement::BottomEnd
+                            trigger=view! {
+                                <span class="page-layout-tab" data-active=move || hidden_active.get().then_some("")>
+                                    <span class="page-layout-tab-content">
+                                        {move || more_label.get()}
+                                        <Icon name="chevron-down" size=16 stroke=IconStroke::Sm />
+                                    </span>
+                                </span>
+                            }
+                            .into_any()
+                            content=ChildrenFn::to_children(move || {
+                                let items = overflow_state
+                                    .hidden_tabs()
+                                    .get()
+                                    .into_iter()
+                                    .map(|tab| {
+                                        let id = tab.id.clone();
+                                        let select = overflow_state;
+                                        let selected_attr = {
+                                            let id = id.clone();
+                                            move || if active.get() == id { "true" } else { "false" }
+                                        };
+                                        let active_attr = {
+                                            let id = id.clone();
+                                            move || (active.get() == id).then_some("")
+                                        };
+                                        view! {
+                                            <button
+                                                type="button"
+                                                class="command-menu-item"
+                                                data-testid=format!("tab-{id}")
+                                                aria-selected=selected_attr
+                                                data-active=active_attr
+                                                on:click=move |_| select.select_tab(&id)
+                                            >
+                                                <span class="command-menu-item-label">
+                                                    <span class="command-menu-item-text">{tab.title.clone()}</span>
+                                                </span>
+                                            </button>
+                                        }
+                                        .into_any()
+                                    })
+                                    .collect::<Vec<AnyView>>();
+                                view! {
+                                    <div class="page-layout-tab-more-items" role="menu">{items}</div>
+                                }
+                                .into_any()
+                            })
+                        />
+                    </div>
+                }
+                .into_any()
             }}
             <Show when=move || editing.get() fallback=|| view! { <span /> }>
                 <div class="page-layout-tab-new">
@@ -3781,16 +4085,39 @@ mod tests {
         assert_eq!(
             nodes
                 .iter()
-                .filter(|node| node.has_class("page-layout-tab"))
+                .filter(|node| {
+                    node.has_class("page-layout-tab")
+                        && node.parent_role.as_deref() == Some("tablist")
+                })
                 .count(),
             3,
             "{html}"
         );
-        assert!(
+        assert_eq!(
             nodes
                 .iter()
-                .any(|node| node.has_class("page-layout-tab-new")),
+                .filter(|node| node.has_class("page-layout-tab-measure-row"))
+                .count(),
+            1,
             "{html}"
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("page-layout-tab-measure")
+                    && node.attribute("inert").is_some()
+                    && node.attribute("aria-hidden") == Some("true"))
+                .count(),
+            1,
+            "the measurement mirror stays out of the accessibility tree"
+        );
+        assert_eq!(
+            nodes
+                .iter()
+                .filter(|node| node.has_class("page-layout-tab-new"))
+                .count(),
+            1,
+            "the add control is rendered once, the measurement mirror uses its own class"
         );
         assert_eq!(
             tabs.iter()
@@ -4280,6 +4607,184 @@ mod tests {
                 Some(0),
                 "loopFocus wraps from the last enabled tab"
             );
+        });
+    }
+
+    #[test]
+    fn the_strip_shows_every_tab_until_the_row_is_measured() {
+        assert_eq!(visible_tab_count(3, &[], 0.0, 0.0, 0.0, 0.0), 3);
+        assert_eq!(
+            visible_tab_count(3, &[0.0, 0.0, 0.0], 300.0, 80.0, 0.0, 0.0),
+            3,
+            "an unmeasured row must not hide the tabs it cannot size"
+        );
+    }
+
+    #[test]
+    fn the_tabs_that_overflow_the_row_move_to_the_menu() {
+        let widths = [100.0, 100.0, 100.0, 100.0];
+        assert_eq!(visible_tab_count(4, &widths, 300.0, 80.0, 0.0, 0.0), 2);
+        assert_eq!(visible_tab_count(4, &widths, 700.0, 80.0, 0.0, 0.0), 4);
+    }
+
+    #[test]
+    fn the_last_tab_in_the_row_does_not_reserve_the_menu_button() {
+        let widths = [140.0, 140.0];
+        assert_eq!(visible_tab_count(2, &widths, 300.0, 80.0, 0.0, 0.0), 2);
+    }
+
+    #[test]
+    fn a_tab_touching_the_menu_button_still_overflows() {
+        let widths = [200.0, 200.0];
+        assert_eq!(
+            visible_tab_count(2, &widths, 210.0, 80.0, 0.0, 0.0),
+            0,
+            "a tab that fits only by clipping the menu button goes to the menu too"
+        );
+    }
+
+    #[test]
+    fn an_unmeasured_tab_counts_as_the_widest_known_one() {
+        let widths = [0.0, 120.0, 0.0];
+        assert_eq!(visible_tab_count(3, &widths, 300.0, 80.0, 0.0, 0.0), 1);
+    }
+
+    #[test]
+    fn the_add_button_is_reserved_before_the_tabs() {
+        let widths = [100.0, 100.0, 100.0];
+        assert_eq!(visible_tab_count(3, &widths, 300.0, 80.0, 0.0, 0.0), 2);
+        assert_eq!(visible_tab_count(3, &widths, 300.0, 80.0, 100.0, 0.0), 1);
+    }
+
+    #[test]
+    fn the_reference_overflow_table_decides_the_visible_count() {
+        let widths = [100.0, 100.0];
+        let cases = [
+            (212.0, 0.0, 0.0, 2),
+            (212.0, 8.0, 0.0, 1),
+            (220.0, 8.0, 0.0, 2),
+            (296.0, 8.0, 80.0, 1),
+            (304.0, 8.0, 80.0, 2),
+            (181.0, 0.0, 0.0, 0),
+            (182.0, 0.0, 0.0, 1),
+            (40.0, 0.0, 0.0, 0),
+            (200.0, 8.0, 80.0, 0),
+            (0.0, 0.0, 0.0, 2),
+        ];
+        for (container, right_padding, add, expected) in cases {
+            assert_eq!(
+                visible_tab_count(2, &widths, container, 70.0, add, right_padding),
+                expected,
+                "container {container} right_padding {right_padding} add {add}"
+            );
+        }
+        assert_eq!(
+            visible_tab_count(2, &[0.0, 0.0], 40.0, 70.0, 0.0, 0.0),
+            2,
+            "tabs stay visible until a tab is measured"
+        );
+        assert_eq!(
+            visible_tab_count(3, &[0.0, 100.0, 100.0], 212.0, 70.0, 0.0, 0.0),
+            1,
+            "a newly added tab stands in for the widest known tab"
+        );
+        assert_eq!(
+            visible_tab_count(2, &widths, 204.0, 70.0, 0.0, 0.0),
+            1,
+            "the default horizontal padding is reserved"
+        );
+        assert_eq!(
+            visible_tab_count(0, &widths, 212.0, 70.0, 0.0, 0.0),
+            0,
+            "an empty list has no visible tabs"
+        );
+    }
+
+    #[test]
+    fn the_overflow_reserves_the_add_button_only_while_editing() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            state.tab_widths.set(vec![100.0, 100.0]);
+            state.list_width.set(300.0);
+            state.more_width.set(80.0);
+            state.add_width.set(100.0);
+            assert_eq!(state.visible_count().get(), 2);
+            state.editing.set(true);
+            assert_eq!(
+                state.visible_count().get(),
+                1,
+                "the add button and the reorder drop zone take room the tabs lose"
+            );
+        });
+    }
+
+    #[test]
+    fn the_menu_holds_every_tab_beyond_the_visible_prefix() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-3", "title": "Three", "position": 2, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-4", "title": "Four", "position": 3, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            state.tab_widths.set(vec![100.0, 100.0, 100.0, 100.0]);
+            state.list_width.set(300.0);
+            state.more_width.set(80.0);
+            assert_eq!(state.visible_count().get(), 2);
+            let hidden = state.hidden_tabs().get();
+            assert_eq!(
+                hidden
+                    .iter()
+                    .map(|tab| tab.id.as_str())
+                    .collect::<Vec<&str>>(),
+                vec!["tab-3", "tab-4"]
+            );
+            assert!(!state.active_tab_hidden().get());
+            state.overflow_open.set(true);
+            state.select_tab("tab-3");
+            assert!(state.active_tab_hidden().get());
+            assert!(
+                !state.overflow_open.get(),
+                "selecting a tab closes the menu"
+            );
+        });
+    }
+
+    #[test]
+    fn the_focus_stop_stays_within_the_rendered_tabs() {
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "One", "position": 0, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-2", "title": "Two", "position": 1, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-3", "title": "Three", "position": 2, "layoutMode": "GRID", "widgets": [] },
+                { "id": "tab-4", "title": "Four", "position": 3, "layoutMode": "GRID", "widgets": [] }
+            ]
+        }));
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            state.sync(&layout);
+            let rendered = [true, true];
+            assert_eq!(state.move_tab_focus("ArrowRight", &rendered), Some(1));
+            assert_eq!(
+                state.move_tab_focus("ArrowRight", &rendered),
+                Some(0),
+                "the wrap stays inside the rendered prefix"
+            );
+            assert_eq!(state.focused_tab.get(), Some(0));
         });
     }
 }

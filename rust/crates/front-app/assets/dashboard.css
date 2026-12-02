@@ -263,10 +263,40 @@
   gap: 4px;
   height: var(--tab-list-row-height);
   min-inline-size: 0;
+  overflow-x: hidden;
   padding-left: var(--t-spacing-2);
   position: relative;
   user-select: none;
   width: 100%;
+}
+
+.page-layout-tab-measure {
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+  position: absolute;
+  top: -9999px;
+  visibility: hidden;
+  width: max-content;
+}
+
+.page-layout-tab-measure-row,
+.page-layout-tab-measure-node {
+  align-items: center;
+  display: flex;
+}
+
+.page-layout-tab-more {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.page-layout-tab-more .t-popover-trigger {
+  align-items: center;
+  display: flex;
+  height: var(--tab-list-row-height, var(--t-spacing-10));
+  padding: 0;
 }
 
 .page-layout-tab-list::after {
@@ -337,7 +367,8 @@
   z-index: 1;
 }
 
-.page-layout-tab-new {
+.page-layout-tab-new,
+.page-layout-tab-measure-new {
   align-items: center;
   display: flex;
   height: var(--tab-list-row-height, var(--t-spacing-10));

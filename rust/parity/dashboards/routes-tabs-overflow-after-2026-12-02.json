@@ -1,0 +1,174 @@
+[
+ {
+  "name": "tabs-overflow-after",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "waitFor": "document.querySelectorAll('.page-layout-tab[role=tab]').length > 0",
+  "steps": [
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1800
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 500
+   },
+   {
+    "do": "eval",
+    "name": "02-overflow-geometry",
+    "expr": "(() => {\n  const l = document.querySelector('.page-layout-tab-list');\n  const tabs = [...document.querySelectorAll('.page-layout-tab-list .page-layout-tab[role=tab]')];\n  if (!l) return { list: null };\n  const cs = getComputedStyle(l);\n  const lr = l.getBoundingClientRect();\n  const more = document.querySelector('.page-layout-tab-more');\n  const mr = more ? more.getBoundingClientRect() : null;\n  const measure = document.querySelector('.page-layout-tab-measure-row');\n  const mcs = measure ? getComputedStyle(measure.parentElement) : null;\n  return {\n    viewport: window.innerWidth,\n    list: { clientW: l.clientWidth, scrollW: l.scrollWidth, overflowX: cs.overflowX, left: Math.round(lr.left), right: Math.round(lr.right) },\n    tabs: tabs.map((t) => ({ w: Math.round(t.getBoundingClientRect().width), right: Math.round(t.getBoundingClientRect().right) })),\n    strip: tabs.length,\n    stop: tabs.findIndex((t) => t.getAttribute('tabindex') === '0'),\n    sel: tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'),\n    beyondRow: tabs.filter((t) => t.getBoundingClientRect().right > lr.right).length,\n    pastViewport: tabs.filter((t) => t.getBoundingClientRect().right > window.innerWidth).length,\n    more: more ? { text: (more.textContent || '').trim(), right: Math.round(mr.right), withinRow: mr.right <= lr.right + 1 } : null,\n    measure: measure ? { nodes: measure.children.length, visibility: mcs.visibility, top: mcs.top, inert: measure.parentElement.hasAttribute('inert'), ariaHidden: measure.parentElement.getAttribute('aria-hidden'), scrollW: measure.scrollWidth } : null\n  };\n})()"
+   },
+   {
+    "do": "shot",
+    "name": "overflow",
+    "wait": 400
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-more .t-popover-trigger')",
+    "wait": 900
+   },
+   {
+    "do": "eval",
+    "name": "04-menu-open",
+    "expr": "(() => {\n  const items = [...document.querySelectorAll('.page-layout-tab-more-items button')];\n  const trigger = document.querySelector('.page-layout-tab-more .t-popover-trigger');\n  const pop = document.querySelector('.page-layout-tab-more-list.t-popover-content');\n  const pr = pop ? pop.getBoundingClientRect() : null;\n  const tr = trigger ? trigger.getBoundingClientRect() : null;\n  return {\n    items: items.map((b) => (b.textContent || '').trim()),\n    selected: items.map((b) => b.getAttribute('aria-selected')),\n    expanded: trigger ? trigger.getAttribute('aria-expanded') : null,\n    triggerState: trigger ? trigger.dataset.state ?? null : null,\n    activeMark: !!document.querySelector('.page-layout-tab-more .page-layout-tab[data-active]'),\n    gapX: pr && tr ? Math.round(pr.left - tr.left) : null,\n    offsetY: pr && tr ? Math.round(pr.top - tr.bottom) : null,\n    alignEnd: pr && tr ? Math.round(pr.right - tr.right) : null,\n    inViewport: pr ? (pr.top >= 0 && pr.left >= 0 && pr.right <= window.innerWidth + 1 && pr.bottom <= window.innerHeight + 1) : null\n  };\n})()"
+   },
+   {
+    "do": "shot",
+    "name": "menu",
+    "wait": 300
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelectorAll('.page-layout-tab-more-items button')[0]",
+    "wait": 900
+   },
+   {
+    "do": "eval",
+    "name": "05-after-pick",
+    "expr": "(() => {\n  const tabs = [...document.querySelectorAll('.page-layout-tab-list .page-layout-tab[role=tab]')];\n  const items = [...document.querySelectorAll('.page-layout-tab-more-items button')];\n  const active = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');\n  return {\n    menuItems: items.length,\n    stripSelected: active,\n    stop: tabs.findIndex((t) => t.getAttribute('tabindex') === '0'),\n    panelTitle: (document.querySelector('.dashboard-tab-panel .page-layout-grid .widget-card-title-text') || {}).textContent ?? null,\n    moreActive: !!document.querySelector('.page-layout-tab-more .page-layout-tab[data-active]'),\n    hash: location.hash\n  };\n})()"
+   },
+   {
+    "do": "focusSel",
+    "find": "[...document.querySelectorAll('.page-layout-tab-list .page-layout-tab[role=tab]')].at(-1)",
+    "wait": 300
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowRight",
+    "wait": 300
+   },
+   {
+    "do": "eval",
+    "name": "06-roving-right",
+    "expr": "(() => {\n  const tabs = [...document.querySelectorAll('.page-layout-tab-list .page-layout-tab[role=tab]')];\n  return {\n    strip: tabs.length,\n    stop: tabs.findIndex((t) => t.getAttribute('tabindex') === '0'),\n    focused: tabs.findIndex((t) => t === document.activeElement),\n    sel: tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true')\n  };\n})()"
+   },
+   {
+    "do": "rawKey",
+    "key": "ArrowRight",
+    "wait": 300
+   },
+   {
+    "do": "eval",
+    "name": "07-roving-wrap",
+    "expr": "(() => {\n  const tabs = [...document.querySelectorAll('.page-layout-tab-list .page-layout-tab[role=tab]')];\n  return {\n    strip: tabs.length,\n    stop: tabs.findIndex((t) => t.getAttribute('tabindex') === '0'),\n    focused: tabs.findIndex((t) => t === document.activeElement),\n    sel: tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true')\n  };\n})()"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Cancel')",
+    "wait": 1500
+   },
+   {
+    "do": "eval",
+    "name": "08-after-cancel",
+    "expr": "document.querySelectorAll('.page-layout-tab[role=tab]').length"
+   }
+  ]
+ }
+]
