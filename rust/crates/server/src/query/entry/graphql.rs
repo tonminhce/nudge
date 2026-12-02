@@ -4567,11 +4567,11 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         );
         create_one["args"] = Value::Array(vec![
             input_value_entry("data", non_null(schema_type("INPUT_OBJECT", &create_type))),
+            input_value_entry("upsert", scalar_type("Boolean")),
             input_value_entry(
                 "shareWith",
                 list(non_null(schema_type("INPUT_OBJECT", "ShareWithInput"))),
             ),
-            input_value_entry("upsert", scalar_type("Boolean")),
         ]);
         mutation_fields.push(create_one);
 
@@ -4614,11 +4614,11 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 "data",
                 non_null(list(non_null(schema_type("INPUT_OBJECT", &create_type)))),
             ),
+            input_value_entry("upsert", scalar_type("Boolean")),
             input_value_entry(
                 "shareWith",
                 list(non_null(schema_type("INPUT_OBJECT", "ShareWithInput"))),
             ),
-            input_value_entry("upsert", scalar_type("Boolean")),
         ]);
         mutation_fields.push(create_many);
 
