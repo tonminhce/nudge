@@ -1,13 +1,15 @@
 {
-  "measured": "2026-12-02T17:34:15+00:00",
-  "method": "route declarations: axum .route() strings under crates/server/src versus @Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath enum values and template literals resolved and {path: [...], version: ...} option objects read from the path value only; a :param (upstream) and {param} (port) segment both normalize to {} so the two spellings compare equal, and upstream * wildcard mounts are excluded because they are not named paths",
+  "measured": "2026-12-02T17:42:38+00:00",
+  "method": "route declarations: axum .route() strings under crates/server/src versus @Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath enum values and template literals resolved and {path: [...], version: ...} option objects read from the path value only; a :param (upstream) and {param} (port) segment both normalize to {} so the two spellings compare equal, and upstream * wildcard mounts are excluded because they are not named paths. Both difference legs are then GET-probed against the running reference, literal paths only, recording status, body shape and whether the answer is the SPA shell.",
   "notes": [
     "A bare @Controller(ApiPath.X) contributes the enum value as its base; a template literal such as `${ApiPath.Auth}/apps` contributes only the resolved literal, so /auth/apps handlers do not also produce /auth routes.",
     "Multi-alias controllers legitimately declare several bases for the same handlers, so a reference-only path can be the cross product of an alias list rather than a gap.",
     "Declaration equality says a path exists, not that its contract matches. Route rows close with a two-sided capture of the response, not with a router entry.",
     "Not probed against the read-only reference: POST /oauth/register, POST /webhooks/stripe and the large GET /open-api/* documents.",
     "The port-only leg is probed with GET only (the reference is never sent a mutating verb), so a literal path is counted as served when the reference answers something other than 404 and other than the SPA shell. Measured 2026-12-02 the only such answer was /graphql (200), which is mounted outside any @Controller.",
-    "Templated paths are never probed on either leg: {} stands for a segment whose value would have to be invented, so those pairs are declaration equality only."
+    "Templated paths are never probed on either leg: {} stands for a segment whose value would have to be invented, so those pairs are declaration equality only.",
+    "The reference-only leg is classified by the GET answer, not by the decorator: a 401, 403 or 400 is the route existing behind an auth or validation gate (a real contract gap to close), a Nest \"Cannot GET\" body or a 404 is the route not being reachable by GET (usually a POST-only handler, so the declaration row is an alias/method artifact rather than a missing endpoint), and an HTML answer is the SPA fallback rather than an API.",
+    "Seven reference-only GETs are deliberately not sent: they exchange an authorization code or an unsubscribe token, so the request is a state transition even though a malformed one would be rejected. They stay declaration-only rows."
   ],
   "overlap": [
     "/auth/google",
@@ -282,6 +284,68 @@
     "/webhooks/stripe": "src/engine/core-modules/billing-webhook/billing-webhook.controller.ts",
     "/webhooks/workflows/{}/{}": "src/engine/core-modules/workflow/controllers/workflow-trigger.controller.ts"
   },
+  "referenceOnlyGetLive": [
+    "/.well-known/api-catalog",
+    "/.well-known/mcp/server-card.json",
+    "/.well-known/oauth-authorization-server",
+    "/.well-known/oauth-protected-resource",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/app/billing/credits",
+    "/auth/apps/client-metadata.json",
+    "/client-config",
+    "/mcp",
+    "/open-api/core",
+    "/open-api/metadata",
+    "/rest/ai/generate-text",
+    "/rest/apiKeys",
+    "/rest/metadata/apiKeys",
+    "/rest/metadata/fields",
+    "/rest/metadata/objects",
+    "/rest/metadata/pageLayoutTabs",
+    "/rest/metadata/pageLayoutWidgets",
+    "/rest/metadata/pageLayouts",
+    "/rest/metadata/viewFields",
+    "/rest/metadata/viewFilterGroups",
+    "/rest/metadata/viewFilters",
+    "/rest/metadata/viewGroups",
+    "/rest/metadata/viewSorts",
+    "/rest/metadata/views",
+    "/rest/metadata/webhooks",
+    "/rest/sdk-client/metadata",
+    "/rest/webhooks"
+  ],
+  "referenceOnlyGetSkipped": [
+    "/application-registration-claim/github/callback",
+    "/auth/apps/callback",
+    "/auth/apps/custom/callback",
+    "/auth/google-apis/get-access-token",
+    "/auth/microsoft-apis/get-access-token",
+    "/auth/oauth-propagator/callback",
+    "/emailing/unsubscribe"
+  ],
+  "referenceOnlyGetUnreachable": [
+    "/app/billing/charge",
+    "/apps/connections/get",
+    "/apps/connections/list",
+    "/auth/apps/authorize",
+    "/auth/google-apis",
+    "/auth/microsoft-apis",
+    "/cloudflare/custom-hostname-webhooks",
+    "/emailing/unsubscribe/all",
+    "/emailing/unsubscribe/preferences",
+    "/oauth/introspect",
+    "/oauth/register",
+    "/oauth/revoke",
+    "/oauth/token",
+    "/webhooks/google/calendar",
+    "/webhooks/google/messaging",
+    "/webhooks/messaging/resend",
+    "/webhooks/messaging/ses/inbound",
+    "/webhooks/messaging/ses/outbound",
+    "/webhooks/microsoft/calendar",
+    "/webhooks/microsoft/messaging",
+    "/webhooks/stripe"
+  ],
   "referenceOnlyGrouped": {
     "billing": [
       "/app/billing/charge",
@@ -385,6 +449,64 @@
       "/.well-known/oauth-protected-resource/mcp"
     ]
   },
+  "referenceOnlyLiteral": [
+    "/.well-known/api-catalog",
+    "/.well-known/mcp/server-card.json",
+    "/.well-known/oauth-authorization-server",
+    "/.well-known/oauth-protected-resource",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/app/billing/charge",
+    "/app/billing/credits",
+    "/application-registration-claim/github/callback",
+    "/apps/connections/get",
+    "/apps/connections/list",
+    "/auth/apps/authorize",
+    "/auth/apps/callback",
+    "/auth/apps/client-metadata.json",
+    "/auth/apps/custom/callback",
+    "/auth/google-apis",
+    "/auth/google-apis/get-access-token",
+    "/auth/microsoft-apis",
+    "/auth/microsoft-apis/get-access-token",
+    "/auth/oauth-propagator/callback",
+    "/client-config",
+    "/cloudflare/custom-hostname-webhooks",
+    "/emailing/unsubscribe",
+    "/emailing/unsubscribe/all",
+    "/emailing/unsubscribe/preferences",
+    "/mcp",
+    "/oauth/introspect",
+    "/oauth/register",
+    "/oauth/revoke",
+    "/oauth/token",
+    "/open-api/core",
+    "/open-api/metadata",
+    "/rest/ai/generate-text",
+    "/rest/apiKeys",
+    "/rest/metadata/apiKeys",
+    "/rest/metadata/fields",
+    "/rest/metadata/objects",
+    "/rest/metadata/pageLayoutTabs",
+    "/rest/metadata/pageLayoutWidgets",
+    "/rest/metadata/pageLayouts",
+    "/rest/metadata/viewFields",
+    "/rest/metadata/viewFilterGroups",
+    "/rest/metadata/viewFilters",
+    "/rest/metadata/viewGroups",
+    "/rest/metadata/viewSorts",
+    "/rest/metadata/views",
+    "/rest/metadata/webhooks",
+    "/rest/sdk-client/metadata",
+    "/rest/webhooks",
+    "/webhooks/google/calendar",
+    "/webhooks/google/messaging",
+    "/webhooks/messaging/resend",
+    "/webhooks/messaging/ses/inbound",
+    "/webhooks/messaging/ses/outbound",
+    "/webhooks/microsoft/calendar",
+    "/webhooks/microsoft/messaging",
+    "/webhooks/stripe"
+  ],
   "referenceOnlyMethods": {
     "/.well-known/api-catalog": [
       "get"
@@ -679,6 +801,302 @@
       "get",
       "post"
     ]
+  },
+  "referenceOnlyProbed": {
+    "/.well-known/api-catalog": {
+      "body": "{\n  \"linkset\": [\n    {\n      \"anchor\": \"http://127.0.0.1:3001/rest\",\n      \"service-desc\": [\n        {\n          \"href\":",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/.well-known/mcp/server-card.json": {
+      "body": "{\"$schema\":\"https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json\",\"name\":\"com.twenty/twenty\",\"versi",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/.well-known/oauth-authorization-server": {
+      "body": "{\"issuer\":\"http://127.0.0.1:3001\",\"authorization_endpoint\":\"http://127.0.0.1:3001/authorize\",\"token_endpoint\":\"http://12",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/.well-known/oauth-protected-resource": {
+      "body": "{\"resource\":\"http://127.0.0.1:3001\",\"authorization_servers\":[\"http://127.0.0.1:3001\"],\"scopes_supported\":[\"api\",\"profile",
+      "shape": "json",
+      "spaShell": false,
+      "status": 200
+    },
+    "/.well-known/oauth-protected-resource/mcp": {
+      "body": "{\"resource\":\"http://127.0.0.1:3001/mcp\",\"authorization_servers\":[\"http://127.0.0.1:3001\"],\"scopes_supported\":[\"api\",\"pro",
+      "shape": "json",
+      "spaShell": false,
+      "status": 200
+    },
+    "/app/billing/charge": {
+      "body": "{\"message\":\"Cannot GET /app/billing/charge\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/app/billing/credits": {
+      "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/apps/connections/get": {
+      "body": "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/apps/connections/list": {
+      "body": "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/auth/apps/authorize": {
+      "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    <link\n      rel",
+      "shape": "html",
+      "spaShell": true,
+      "status": 200
+    },
+    "/auth/apps/client-metadata.json": {
+      "body": "{\"client_id\":\"http://localhost:3001/auth/apps/client-metadata.json\",\"client_name\":\"Twenty\",\"client_uri\":\"https://twenty.",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/auth/google-apis": {
+      "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    <link\n      rel",
+      "shape": "html",
+      "spaShell": true,
+      "status": 200
+    },
+    "/auth/microsoft-apis": {
+      "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    <link\n      rel",
+      "shape": "html",
+      "spaShell": true,
+      "status": 200
+    },
+    "/client-config": {
+      "body": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/cloudflare/custom-hostname-webhooks": {
+      "body": "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/emailing/unsubscribe/all": {
+      "body": "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/emailing/unsubscribe/preferences": {
+      "body": "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/mcp": {
+      "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32600,\"message\":\"HTTP method GET is not allowed. This MCP endpoint only accepts POST r",
+      "shape": "json",
+      "spaShell": false,
+      "status": 405
+    },
+    "/oauth/introspect": {
+      "body": "{\"message\":\"Cannot GET /oauth/introspect\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/oauth/register": {
+      "body": "{\"message\":\"Cannot GET /oauth/register\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/oauth/revoke": {
+      "body": "{\"message\":\"Cannot GET /oauth/revoke\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/oauth/token": {
+      "body": "{\"message\":\"Cannot GET /oauth/token\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/open-api/core": {
+      "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n##",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/open-api/metadata": {
+      "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n##",
+      "shape": "json-truncated",
+      "spaShell": false,
+      "status": 200
+    },
+    "/rest/ai/generate-text": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/apiKeys": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/apiKeys": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/fields": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/objects": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/pageLayoutTabs": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/pageLayoutWidgets": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/pageLayouts": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/viewFields": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/viewFilterGroups": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/viewFilters": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/viewGroups": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/viewSorts": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/views": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/metadata/webhooks": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/sdk-client/metadata": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/rest/webhooks": {
+      "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+      "shape": "json",
+      "spaShell": false,
+      "status": 403
+    },
+    "/webhooks/google/calendar": {
+      "body": "{\"message\":\"Cannot GET /webhooks/google/calendar\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/google/messaging": {
+      "body": "{\"message\":\"Cannot GET /webhooks/google/messaging\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/messaging/resend": {
+      "body": "{\"message\":\"Cannot GET /webhooks/messaging/resend\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/messaging/ses/inbound": {
+      "body": "{\"message\":\"Cannot GET /webhooks/messaging/ses/inbound\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/messaging/ses/outbound": {
+      "body": "{\"message\":\"Cannot GET /webhooks/messaging/ses/outbound\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/microsoft/calendar": {
+      "body": "{\"message\":\"Cannot GET /webhooks/microsoft/calendar\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/microsoft/messaging": {
+      "body": "{\"message\":\"Cannot GET /webhooks/microsoft/messaging\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    },
+    "/webhooks/stripe": {
+      "body": "{\"message\":\"Cannot GET /webhooks/stripe\",\"error\":\"Not Found\",\"statusCode\":404}",
+      "shape": "nest-not-found",
+      "spaShell": false,
+      "status": 404
+    }
   },
   "referenceOnlyTemplated": [
     "/emailing/c/{}",

@@ -45,6 +45,17 @@ def cluster(path):
     return "unclustered"
 
 
+TOKEN_EXCHANGE_GETS = (
+    "/application-registration-claim/github/callback",
+    "/auth/apps/callback",
+    "/auth/apps/custom/callback",
+    "/auth/google-apis/get-access-token",
+    "/auth/microsoft-apis/get-access-token",
+    "/auth/oauth-propagator/callback",
+    "/emailing/unsubscribe",
+)
+
+
 def load_differ():
     spec = importlib.util.spec_from_file_location("api_surface_diff", DIFFER)
     module = importlib.util.module_from_spec(spec)
@@ -71,6 +82,41 @@ def probe_reference(differ, paths):
     return served, shell
 
 
+def shape(body):
+    text = (body or "").strip()
+    if not text:
+        return "empty"
+    if text.startswith("{") or text.startswith("["):
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            payload = None
+        if payload is None:
+            return "json-truncated"
+        if isinstance(payload, dict) and "Cannot GET" in json.dumps(payload):
+            return "nest-not-found"
+        return "json"
+    if "<!doctype" in text.lower() or "<html" in text.lower():
+        return "html"
+    return "text"
+
+
+def probe_reference_only(differ, paths):
+    """GET only, literal read-only paths: the reference is read-only and a template needs invented ids."""
+    probed = {}
+    for path in paths:
+        if templated(path) or path in TOKEN_EXCHANGE_GETS:
+            continue
+        status, body = differ.get(REFERENCE_ORIGIN + path, None)
+        probed[path] = {
+            "status": status,
+            "shape": shape(body),
+            "spaShell": differ.is_spa_shell(body),
+            "body": body[:120],
+        }
+    return probed
+
+
 def main():
     differ = load_differ()
     port = differ.collect_port_routes()
@@ -78,12 +124,20 @@ def main():
     ref_only = sorted(set(reference) - set(port))
     port_only = sorted(set(port) - set(reference))
     served, shell = probe_reference(differ, port_only)
+    ref_probed = probe_reference_only(differ, ref_only)
+    ref_only_lit = [path for path in ref_only if not templated(path)]
+    ref_get_skipped = sorted(path for path in ref_only_lit if path in TOKEN_EXCHANGE_GETS)
     port_only_lit = [path for path in port_only if not templated(path)]
     port_only_templated = [path for path in port_only if templated(path)]
     ref_only_templated = [path for path in ref_only if templated(path)]
     grouped = {}
     for path in ref_only:
         grouped.setdefault(cluster(path), []).append(path)
+    live = sorted(path for path, record in ref_probed.items()
+                  if record["status"] not in (None, 404)
+                  and not record["spaShell"]
+                  and record["shape"] != "nest-not-found")
+    get_unreachable = sorted(set(ref_probed) - set(live))
     payload = {
         "measured": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "method": (
@@ -92,7 +146,9 @@ def main():
             "enum values and template literals resolved and {path: [...], version: ...} option "
             "objects read from the path value only; a :param (upstream) and {param} (port) segment "
             "both normalize to {} so the two spellings compare equal, and upstream * wildcard "
-            "mounts are excluded because they are not named paths"
+            "mounts are excluded because they are not named paths. Both difference legs are then "
+            "GET-probed against the running reference, literal paths only, recording status, body "
+            "shape and whether the answer is the SPA shell."
         ),
         "upstreamSource": differ.UPSTREAM_SRC,
         "portDeclared": len(port),
@@ -105,6 +161,11 @@ def main():
         "referenceOnlyMethods": {path: sorted(reference[path].get("methods", []))
                                  for path in ref_only},
         "referenceOnlyGrouped": grouped,
+        "referenceOnlyLiteral": ref_only_lit,
+        "referenceOnlyProbed": ref_probed,
+        "referenceOnlyGetLive": live,
+        "referenceOnlyGetSkipped": ref_get_skipped,
+        "referenceOnlyGetUnreachable": get_unreachable,
         "portOnly": port_only,
         "portOnlyTemplated": port_only_templated,
         "referenceOnlyTemplated": ref_only_templated,
@@ -128,6 +189,14 @@ def main():
             "was /graphql (200), which is mounted outside any @Controller.",
             "Templated paths are never probed on either leg: {} stands for a segment whose value "
             "would have to be invented, so those pairs are declaration equality only.",
+            "The reference-only leg is classified by the GET answer, not by the decorator: a 401, "
+            "403 or 400 is the route existing behind an auth or validation gate (a real contract gap "
+            "to close), a Nest \"Cannot GET\" body or a 404 is the route not being reachable by GET "
+            "(usually a POST-only handler, so the declaration row is an alias/method artifact rather "
+            "than a missing endpoint), and an HTML answer is the SPA fallback rather than an API.",
+            "Seven reference-only GETs are deliberately not sent: they exchange an authorization "
+            "code or an unsubscribe token, so the request is a state transition even though a "
+            "malformed one would be rejected. They stay declaration-only rows.",
         ],
     }
     out = os.path.join(os.path.dirname(HERE), "parity", "backend",
@@ -144,6 +213,11 @@ def main():
     print("templated: portOnly %d refOnly %d paired %d" % (
         len(port_only_templated), len(ref_only_templated),
         len([path for path in payload["overlap"] if templated(path)])))
+    print("reference-only GET probe: literal %d probed %d live %d unreachable %d skipped %d templated %d" % (
+        len(ref_only_lit), len(ref_probed), len(live), len(get_unreachable),
+        len(ref_get_skipped), len(ref_only_templated)))
+    print("reference-only live", ", ".join(
+        "%s(%s)" % (path, ref_probed[path]["status"]) for path in live))
     print("groups", ", ".join("%s %d" % (k, len(v)) for k, v in sorted(grouped.items())))
     print("unclustered", grouped.get("unclustered"))
     print("wrote", out)
