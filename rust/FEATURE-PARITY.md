@@ -827,6 +827,18 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
 
 Writers measured by file mtime against the repository clock; nothing here is a verdict about the work.
 
+Closed since this map was written, worktrees and branches removed the same turn:
+`.worktrees/ui-behavior` (popover rewrite merged as `0f793d6e`, after `29b2880a` formatted
+`popover.rs`, `front-app/src/layout.rs` and `front-app/src/record_index.rs`, then
+`cargo clippy -j 2 -p nudge-front-ui -p nudge-front-app --all-targets -- -D warnings` = 0 and
+`cargo check -j 2 --target wasm32-unknown-unknown` for both crates = 0) and `.worktrees/ai-agents`
+(merged plus the `registration-patch.txt` seams applied by hand: `mod ai;` at `main.rs:1` and
+`"chatThread" if ctx.is_query => crate::ai::dispatch(ctx)` at `metadata/api/handlers.rs:253`).
+`.worktrees/core-fk-scalar` is no longer holding uncommitted work: the idle morph-head slice was
+salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and that branch now carries
+14 commits over main awaiting reconciliation with `feature/morph-publication` on
+`query/entry/graphql.rs`.
+
 - `.worktrees/workflow-actions` — active writer (its `workflow/actions/exec.rs` had been written 19
   seconds before this note was taken). Uncommitted: `workflow/actions/exec.rs` (1,157 lines),
   `workflow/actions/live.rs` (565), `workflow/executor.rs` (365) untracked, plus modified
