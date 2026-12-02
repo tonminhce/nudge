@@ -1,0 +1,71 @@
+{
+ "origin": "http://localhost:3062",
+ "legs": [
+  {
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "auth": true,
+   "status": 403,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "96",
+   "transfer_encoding": null,
+   "body_len": 96,
+   "body_head": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}"
+  },
+  {
+   "method": "POST",
+   "path": "/apps/connections/get",
+   "auth": true,
+   "status": 403,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "96",
+   "transfer_encoding": null,
+   "body_len": 96,
+   "body_head": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}"
+  },
+  {
+   "method": "POST",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "auth": true,
+   "status": 500,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "106",
+   "transfer_encoding": null,
+   "body_len": 106,
+   "body_head": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}"
+  },
+  {
+   "method": "POST",
+   "path": "/graphql",
+   "auth": true,
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "166",
+   "transfer_encoding": null,
+   "body_len": 166,
+   "body_head": "{\"errors\":[{\"message\":\"Cannot query field \\\"currentUser\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":3}],\"exten"
+  },
+  {
+   "method": "POST",
+   "path": "/metadata",
+   "auth": true,
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "87",
+   "transfer_encoding": null,
+   "body_len": 87,
+   "body_head": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\"}}]}}}"
+  },
+  {
+   "method": "GET",
+   "path": "/healthz",
+   "auth": true,
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "49",
+   "transfer_encoding": null,
+   "body_len": 49,
+   "body_head": "{\"status\":\"ok\",\"info\":{},\"error\":{},\"details\":{}}"
+  }
+ ]
+}
