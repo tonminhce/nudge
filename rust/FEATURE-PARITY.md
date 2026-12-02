@@ -449,10 +449,15 @@ a deliberate architectural deviation, not as parity.
   port `:3100`): all 10 entries of the artifact's `rowCompare` are `identicalAfterIdStripping: true`,
   the port declares 73 of the 78 sibling cases (the 5 absent are `…targetProbeId`), the reference
   declares 78 of 78.
-- Head queries fail on both sides but with different wording, which is not an equality the differ
-  can see through field sets: the port raises `Unknown relation "target"` at
-  `crates/server/src/query/runner/mod.rs:173` (`BAD_USER_INPUT` plus a subCode), the reference
-  raises `Column "target" does not exist on "noteTarget"`.
+- Head queries still fail on both sides but with different wording, an equality the field-set
+  comparison cannot see. Measured on this build with
+  `query { noteTargets { edges { node { id target } } } }`: the port answers HTTP 200
+  `Unknown relation "target"` (`crates/server/src/query/runner/mod.rs:173`, `extensions.code =
+  BAD_USER_INPUT`, `subCode = UNKNOWN_RELATION`) and the reference answers HTTP 200
+  `Column "target" does not exist on "noteTarget"` (`BAD_USER_INPUT`, no `subCode`). Neither side
+  rejects the selection at validation, so hiding the head from the declared surface does not turn
+  it into `Cannot query field` on either plane — the reference raises its error from the ORM layer
+  while still not publishing the field in `__type`.
 - Pins added for the rule: `the_relation_classifier_splits_heads_from_children_and_plain_relations`
   (`schema.rs:2858`, fixture `morph_target_fixture_schema` at `:2767`),
   `the_morph_head_stays_out_of_the_core_sdl_declarations` (`schema.rs:2925`) and
