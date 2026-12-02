@@ -3,6 +3,7 @@ use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::page_title::record_show_title;
+use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_ui::components::join_classes;
 use front_ui::components::Button;
@@ -41,6 +42,7 @@ use crate::record_empty_state::AnimatedPlaceholder;
 use crate::record_empty_state::PlaceholderType;
 use crate::records::WorkspaceMetadata;
 
+const OPPORTUNITY_OBJECT: &str = "opportunity";
 const DASHBOARD_OBJECT: &str = "dashboard";
 const DASHBOARDS_QUERY: &str = "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }";
 const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename layoutMode row column index rowSpan columnSpan heightBehavior } configuration } } } }";
@@ -532,7 +534,53 @@ pub fn current_graph_key(configuration: &Value) -> Option<&str> {
     }
 }
 
-pub fn default_widget_configuration(item: &WidgetPickerItem) -> Value {
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ChartDefaults {
+    pub object_metadata_id: String,
+    pub aggregate_field_metadata_id: String,
+    pub group_by_field_metadata_id: String,
+    pub timezone: Option<String>,
+    pub first_day_of_the_week: Option<i64>,
+}
+
+pub fn chart_defaults_from_objects(objects: &[ObjectMetadata]) -> ChartDefaults {
+    let Some(opportunity) = objects
+        .iter()
+        .find(|object| object.name_singular == OPPORTUNITY_OBJECT)
+    else {
+        return ChartDefaults::default();
+    };
+    let field_id = |name: &str| {
+        opportunity
+            .fields_list
+            .iter()
+            .find(|field| field.name == name)
+            .map(|field| field.id.clone())
+            .unwrap_or_default()
+    };
+    ChartDefaults {
+        object_metadata_id: opportunity.id.clone(),
+        aggregate_field_metadata_id: field_id("amount"),
+        group_by_field_metadata_id: field_id("stage"),
+        timezone: None,
+        first_day_of_the_week: None,
+    }
+}
+
+pub fn chart_user_preferences(user: &Value) -> (Option<String>, Option<i64>) {
+    let member = &user["workspaceMember"];
+    let timezone = member
+        .get("timeZone")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let first_day_of_the_week = member
+        .get("calendarStartDay")
+        .and_then(Value::as_f64)
+        .map(|day| day as i64);
+    (timezone, first_day_of_the_week)
+}
+
+pub fn default_widget_configuration(item: &WidgetPickerItem, defaults: &ChartDefaults) -> Value {
     if item.widget_type == IFRAME_TYPE {
         return json!({
             "__typename": "IframeConfiguration",
@@ -554,11 +602,13 @@ pub fn default_widget_configuration(item: &WidgetPickerItem) -> Value {
         "displayDataLabel": true,
         "displayLegend": true,
         "color": "auto",
-        "primaryAxisGroupByFieldMetadataId": "",
-        "aggregateFieldMetadataId": "",
+        "primaryAxisGroupByFieldMetadataId": defaults.group_by_field_metadata_id,
+        "aggregateFieldMetadataId": defaults.aggregate_field_metadata_id,
         "aggregateOperation": "SUM",
         "primaryAxisOrderBy": "FIELD_POSITION_ASC",
-        "axisNameDisplay": "NONE"
+        "axisNameDisplay": "NONE",
+        "timezone": defaults.timezone,
+        "firstDayOfTheWeek": defaults.first_day_of_the_week
     });
     let typename = match item.configuration_type {
         "PIE_CHART" => "PieChartConfiguration",
@@ -576,7 +626,10 @@ pub fn default_widget_configuration(item: &WidgetPickerItem) -> Value {
         json!(item.configuration_type),
     );
     if item.configuration_type == "PIE_CHART" {
-        body.insert("groupByFieldMetadataId".to_string(), json!(""));
+        body.insert(
+            "groupByFieldMetadataId".to_string(),
+            json!(defaults.group_by_field_metadata_id),
+        );
         body.insert("orderBy".to_string(), json!("FIELD_POSITION_ASC"));
     }
     configuration
@@ -612,6 +665,7 @@ pub fn widget_from_picker(
     tabs: &[DashboardTab],
     dragged_area: Option<WidgetGeometry>,
     id: String,
+    defaults: &ChartDefaults,
 ) -> DashboardWidget {
     let (default_size, minimum) = widget_size(item.widget_type, item.configuration_type);
     DashboardWidget {
@@ -619,7 +673,7 @@ pub fn widget_from_picker(
         title: widget_title_for_item(item, tabs),
         widget_type: item.widget_type.to_string(),
         object_metadata_id: String::new(),
-        configuration: default_widget_configuration(item),
+        configuration: default_widget_configuration(item, defaults),
         geometry: default_widget_position(dragged_area, default_size, minimum),
     }
 }
@@ -682,6 +736,7 @@ pub struct DashboardEditState {
     add_width: RwSignal<f64>,
     overflow_open: RwSignal<bool>,
     route_sink: RwSignal<Option<Callback<(String, bool)>>>,
+    chart_defaults: RwSignal<ChartDefaults>,
     grid_ref: NodeRef<leptos::html::Div>,
 }
 
@@ -722,6 +777,7 @@ impl DashboardEditState {
             add_width: RwSignal::new(0.0),
             overflow_open: RwSignal::new(false),
             route_sink: RwSignal::new(None),
+            chart_defaults: RwSignal::new(ChartDefaults::default()),
             grid_ref: NodeRef::new(),
         }
     }
@@ -926,6 +982,10 @@ impl DashboardEditState {
         self.selected_cell.set(None);
     }
 
+    pub fn set_chart_defaults(self, defaults: ChartDefaults) {
+        self.chart_defaults.set(defaults);
+    }
+
     pub fn set_route_sink(self, sink: Callback<(String, bool)>) {
         self.route_sink.set(Some(sink));
     }
@@ -973,7 +1033,8 @@ impl DashboardEditState {
     pub fn pick(self, item: &'static WidgetPickerItem) {
         let id = self.next_id();
         let dragged = self.dragged_area.get_untracked();
-        let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id);
+        let defaults = self.chart_defaults.get_untracked();
+        let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id, &defaults);
         self.update_active_tab(|tab| tab.widgets.push(widget));
         self.picker_open.set(false);
         self.dragged_area.set(None);
@@ -2539,13 +2600,19 @@ pub fn DashboardPage() -> impl IntoView {
         error.set(None);
         let cache = metadata_cache.clone();
         let state = edit_state;
+        let user = auth.user.get_untracked();
         spawn_scoped(async move {
             let result = fetch_dashboard(&token, &record_id, &cache).await;
             if generation.get_untracked() != current {
                 return;
             }
             match result {
-                Ok((dashboard, object, parsed)) => {
+                Ok((dashboard, object, parsed, mut defaults)) => {
+                    let (timezone, first_day_of_the_week) =
+                        chart_user_preferences(user.as_ref().unwrap_or(&Value::Null));
+                    defaults.timezone = timezone;
+                    defaults.first_day_of_the_week = first_day_of_the_week;
+                    state.set_chart_defaults(defaults);
                     let record_title = dashboard["title"].as_str().unwrap_or_default().to_string();
                     breadcrumb.set(object.label_plural.clone());
                     title.set(record_title.clone());
@@ -2611,7 +2678,7 @@ async fn fetch_dashboard(
     token: &str,
     record_id: &str,
     metadata_cache: &WorkspaceMetadata,
-) -> Result<(Value, ObjectMetadata, DashboardLayout), String> {
+) -> Result<(Value, ObjectMetadata, DashboardLayout, ChartDefaults), String> {
     let client = BrowserGraphQLClient::new();
     let metadata = metadata_cache.load(token).await?;
     let object = metadata
@@ -2660,6 +2727,7 @@ async fn fetch_dashboard(
         dashboard,
         object,
         parse_layout(&layout_response["getPageLayout"]),
+        chart_defaults_from_objects(&metadata.objects),
     ))
 }
 
@@ -3790,7 +3858,7 @@ mod tests {
             .find(|item| item.widget_type == IFRAME_TYPE)
             .expect("iframe picker item");
         assert_eq!(
-            default_widget_configuration(iframe),
+            default_widget_configuration(iframe, &ChartDefaults::default()),
             json!({
                 "__typename": "IframeConfiguration",
                 "configurationType": "IFRAME",
@@ -3801,11 +3869,70 @@ mod tests {
             .iter()
             .find(|item| item.configuration_type == "BAR_CHART" && item.bar_layout == "HORIZONTAL")
             .expect("horizontal bar picker item");
-        let configuration = default_widget_configuration(bar);
+        let configuration = default_widget_configuration(bar, &ChartDefaults::default());
         assert_eq!(configuration["configurationType"], "BAR_CHART");
         assert_eq!(configuration["layout"], "HORIZONTAL");
         assert_eq!(current_graph_key(&configuration), Some("HORIZONTAL_BAR"));
         assert_eq!(current_graph_key(&json!({})), None);
+    }
+
+    #[test]
+    fn the_chart_defaults_come_from_the_opportunity_fields() {
+        let objects = vec![ObjectMetadata {
+            id: "opportunity-1".to_string(),
+            name_singular: "opportunity".to_string(),
+            name_plural: "opportunities".to_string(),
+            fields_list: vec![
+                FieldMetadata {
+                    id: "amount-1".to_string(),
+                    name: "amount".to_string(),
+                    ..FieldMetadata::default()
+                },
+                FieldMetadata {
+                    id: "stage-1".to_string(),
+                    name: "stage".to_string(),
+                    ..FieldMetadata::default()
+                },
+            ],
+            ..ObjectMetadata::default()
+        }];
+        let defaults = chart_defaults_from_objects(&objects);
+        assert_eq!(defaults.object_metadata_id, "opportunity-1");
+        assert_eq!(defaults.aggregate_field_metadata_id, "amount-1");
+        assert_eq!(defaults.group_by_field_metadata_id, "stage-1");
+
+        let bar = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.configuration_type == "BAR_CHART")
+            .expect("bar picker item");
+        let configuration = default_widget_configuration(bar, &defaults);
+        assert_eq!(configuration["aggregateFieldMetadataId"], "amount-1");
+        assert_eq!(
+            configuration["primaryAxisGroupByFieldMetadataId"],
+            "stage-1"
+        );
+        assert_eq!(configuration["aggregateOperation"], "SUM");
+        assert_eq!(configuration["primaryAxisOrderBy"], "FIELD_POSITION_ASC");
+        assert_eq!(configuration["axisNameDisplay"], "NONE");
+        assert_eq!(configuration["timezone"], Value::Null);
+        assert_eq!(configuration["firstDayOfTheWeek"], Value::Null);
+
+        let pie = WIDGET_PICKER_ITEMS
+            .iter()
+            .find(|item| item.configuration_type == "PIE_CHART")
+            .expect("pie picker item");
+        let pie_configuration = default_widget_configuration(pie, &defaults);
+        assert_eq!(pie_configuration["groupByFieldMetadataId"], "stage-1");
+    }
+
+    #[test]
+    fn the_user_preferences_feed_the_chart_defaults() {
+        let user = json!({
+            "workspaceMember": { "timeZone": "system", "calendarStartDay": 7 }
+        });
+        let (timezone, first_day_of_the_week) = chart_user_preferences(&user);
+        assert_eq!(timezone.as_deref(), Some("system"));
+        assert_eq!(first_day_of_the_week, Some(7));
     }
 
     #[test]
@@ -3819,6 +3946,7 @@ mod tests {
             &[],
             Some(cell(4, 12)),
             "7da77a7a-0000-4000-8000-000000000001".to_string(),
+            &ChartDefaults::default(),
         );
         assert_eq!(widget.id, "7da77a7a-0000-4000-8000-000000000001");
         assert_eq!(widget.widget_type, IFRAME_TYPE);
