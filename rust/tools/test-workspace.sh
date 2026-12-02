@@ -150,11 +150,15 @@ if ! wait_for_port_free 3040; then
 fi
 
 server_log="${NUDGE_HARNESS_SERVER_LOG:-/tmp/nudge-harness-server.log}"
+# The server installs its own webhook delivery workers, so it has to keep its own redis database:
+# sharing the tests' database 0 lets those workers claim and finish the queue entries the webhook
+# fixtures drive themselves.
+server_redis_url="redis://127.0.0.1:${redis_port}/1"
 NODE_PORT=3040 \
   SERVER_URL=http://127.0.0.1:3040 \
   FRONTEND_URL=http://127.0.0.1:3040 \
   PG_DATABASE_URL="$database_url" \
-  REDIS_URL="redis://127.0.0.1:${redis_port}" \
+  REDIS_URL="$server_redis_url" \
   SKIP_MIGRATIONS=true \
   ./target/debug/nudge-server >"$server_log" 2>&1 &
 app_pid=$!

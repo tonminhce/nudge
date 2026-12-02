@@ -105,15 +105,14 @@ pub async fn find_one(
         injected_field_names.push(String::from("id"));
     }
     for field_name in &args.selected_field_names {
-        if let Some(relation) = model.shape.relation(field_name) {
-            if let Some(join_column) = relation.join_column_name.as_ref() {
-                if !args.selected_field_names.contains(join_column)
-                    && !selected_field_names.contains(join_column)
-                {
-                    selected_field_names.push(join_column.clone());
-                }
-            }
-        } else {
+        if model
+            .shape
+            .relation(field_name)
+            .is_some_and(|relation| relation.join_column_name.is_none())
+        {
+            continue;
+        }
+        if !selected_field_names.contains(field_name) {
             selected_field_names.push(field_name.clone());
         }
     }
