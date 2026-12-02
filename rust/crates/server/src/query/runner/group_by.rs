@@ -7,7 +7,8 @@ use crate::metadata::flat::RelationType;
 use crate::query::filter::Suffixes;
 use crate::query::order::OrderByDirection;
 
-use super::aggregate::aggregate_expression_with_field_expression;
+use super::aggregate::aggregate_columns;
+use super::aggregate::aggregate_expression;
 use super::aggregate::aggregate_result_name;
 use super::aggregate::physical_field;
 use super::aggregate::Aggregate;
@@ -1065,32 +1066,15 @@ async fn group_by_internal(
 
     for aggregate in aggregates {
         let name = aggregate_result_name(aggregate);
-        let field_expression =
-            if aggregate.operation == super::aggregate::AggregateOperation::TotalCount {
-                None
-            } else if let Some(field_name) = aggregate.field_name.as_deref() {
-                let (column_name, _) =
-                    physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
-                let column = quoted_column(alias, &column_name)?;
-                Some(
-                    crate::query::visibility::mask_channel_restricted_sql_expression(
-                        schema,
-                        object_name_singular,
-                        alias,
-                        field_name,
-                        &column,
-                        &mut parameter_map,
-                    )?,
-                )
-            } else {
-                None
-            };
-        let expression = aggregate_expression_with_field_expression(
+        let columns = aggregate_columns(
+            schema,
             model,
+            object_name_singular,
             alias,
             aggregate,
-            field_expression.as_deref(),
+            &mut parameter_map,
         )?;
+        let expression = aggregate_expression(aggregate, columns.as_ref())?;
         select_parts.push(format!(
             "{expression} AS {}",
             crate::query::repository::quote_identifier(&super::base::column_result_alias(

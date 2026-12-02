@@ -314,8 +314,16 @@ impl WorkspaceSchema {
             sdl.push_str(&format!(
                 "type {edge_name} {{\n  node: {type_name}!\n  cursor: String!\n}}\n\n"
             ));
+            sdl.push_str(&format!("type {connection_name} {{\n  totalCount: Int\n"));
+            for (aggregate_name, aggregate_type) in
+                group_by_aggregate_output_fields(self.fields(&object.name_singular))
+                    .into_iter()
+                    .skip(1)
+            {
+                sdl.push_str(&format!("  {aggregate_name}: {aggregate_type}\n"));
+            }
             sdl.push_str(&format!(
-                "type {connection_name} {{\n  edges: [{edge_name}!]\n  pageInfo: PageInfo!\n  totalCount: Int\n}}\n\n"
+                "  edges: [{edge_name}!]\n  pageInfo: PageInfo!\n}}\n\n"
             ));
             let group_by_connection_name = format!("{type_name}GroupByConnection");
             let group_by_input_name = format!("{type_name}GroupByInput");
@@ -356,14 +364,16 @@ impl WorkspaceSchema {
             }
             sdl.push_str("}\n\n");
             sdl.push_str(&format!("type {group_by_connection_name} {{\n"));
-            sdl.push_str(&format!("  edges: [{edge_name}!]\n"));
-            sdl.push_str("  pageInfo: PageInfo!\n  groupByDimensionValues: JSON!\n");
+            sdl.push_str("  totalCount: Int\n");
             for (aggregate_name, aggregate_type) in
                 group_by_aggregate_output_fields(self.fields(&object.name_singular))
+                    .into_iter()
+                    .skip(1)
             {
                 sdl.push_str(&format!("  {aggregate_name}: {aggregate_type}\n"));
             }
-            sdl.push_str("}\n\n");
+            sdl.push_str(&format!("  edges: [{edge_name}!]\n"));
+            sdl.push_str("  pageInfo: PageInfo!\n  groupByDimensionValues: JSON!\n}\n\n");
         }
 
         sdl.push_str("type SearchRecord {\n  recordId: UUID!\n  objectNameSingular: String!\n  objectLabelSingular: String!\n  label: String!\n  imageUrl: String\n  tsRankCD: Float!\n  tsRank: Float!\n}\n\n");
@@ -434,21 +444,6 @@ impl WorkspaceSchema {
         sdl.push_str("}\n");
         sdl
     }
-}
-
-pub fn is_group_by_aggregatable_field(field: &FlatFieldMetadata) -> bool {
-    !matches!(
-        field.field_type,
-        FieldMetadataType::Relation
-            | FieldMetadataType::MorphRelation
-            | FieldMetadataType::Currency
-            | FieldMetadataType::RawJson
-            | FieldMetadataType::TsVector
-            | FieldMetadataType::Files
-            | FieldMetadataType::Position
-    ) && !crate::workspace_migrations::column_defs::composite_types::is_composite_field_metadata_type(
-        crate::workspace_migrations::runner::ddl_field_type(field.field_type),
-    )
 }
 
 pub fn is_group_by_dimension_field(field: &FlatFieldMetadata) -> bool {
@@ -674,22 +669,40 @@ pub fn composite_type_name(field_type: FieldMetadataType) -> String {
     pascal_case(&field_type.as_str().to_ascii_lowercase())
 }
 
+pub fn aggregate_sub_fields(field_type: FieldMetadataType) -> Option<&'static [&'static str]> {
+    match field_type {
+        FieldMetadataType::Currency => Some(&["amountMicros", "currencyCode"]),
+        FieldMetadataType::FullName => Some(&["firstName", "lastName"]),
+        FieldMetadataType::Address => Some(&[
+            "addressStreet1",
+            "addressStreet2",
+            "addressCity",
+            "addressPostcode",
+            "addressState",
+            "addressCountry",
+            "addressLat",
+            "addressLng",
+        ]),
+        FieldMetadataType::Links => Some(&["primaryLinkUrl"]),
+        FieldMetadataType::Actor => Some(&["workspaceMemberId", "source"]),
+        FieldMetadataType::Emails => Some(&["primaryEmail"]),
+        FieldMetadataType::Phones => Some(&[
+            "primaryPhoneNumber",
+            "primaryPhoneCountryCode",
+            "primaryPhoneCallingCode",
+        ]),
+        FieldMetadataType::RichText => Some(&["blocknote", "markdown", "tiptap"]),
+        _ => None,
+    }
+}
+
 pub fn group_by_aggregate_output_fields(
     fields: &[FlatFieldMetadata],
 ) -> Vec<(String, &'static str)> {
     let mut output = vec![(String::from("totalCount"), "Int")];
 
     for field in fields {
-        if field.field_type == FieldMetadataType::Currency {
-            for operation in ["min", "max", "avg", "sum"] {
-                output.push((
-                    format!("{operation}{}AmountMicros", capitalize_first(&field.name)),
-                    "Float",
-                ));
-            }
-            continue;
-        }
-        if !is_group_by_aggregatable_field(field) {
+        if field.field_type == FieldMetadataType::Relation {
             continue;
         }
 
@@ -711,16 +724,20 @@ pub fn group_by_aggregate_output_fields(
             ));
         }
 
+        if matches!(
+            field.field_type,
+            FieldMetadataType::Date | FieldMetadataType::DateTime
+        ) {
+            output.push((format!("min{suffix}"), "DateTime"));
+            output.push((format!("max{suffix}"), "DateTime"));
+        }
+
         match field.field_type {
-            FieldMetadataType::Date | FieldMetadataType::DateTime => {
-                output.push((format!("min{suffix}"), "DateTime"));
-                output.push((format!("max{suffix}"), "DateTime"));
-            }
             FieldMetadataType::Boolean => {
                 output.push((format!("countTrue{suffix}"), "Int"));
                 output.push((format!("countFalse{suffix}"), "Int"));
             }
-            FieldMetadataType::Number | FieldMetadataType::Numeric => {
+            FieldMetadataType::Number => {
                 output.push((format!("min{suffix}"), "Float"));
                 output.push((format!("max{suffix}"), "Float"));
                 output.push((format!("avg{suffix}"), "Float"));
@@ -730,6 +747,11 @@ pub fn group_by_aggregate_output_fields(
                 output.push((format!("min{suffix}"), "Float"));
                 output.push((format!("max{suffix}"), "Float"));
                 output.push((format!("avg{suffix}"), "Float"));
+            }
+            FieldMetadataType::Currency => {
+                for operation in ["min", "max", "sum", "avg"] {
+                    output.push((format!("{operation}{suffix}AmountMicros"), "Float"));
+                }
             }
             _ => {}
         }
@@ -968,5 +990,205 @@ mod tests {
             value["roots"],
             json!(["Introspection", "Workspace", "Core"])
         );
+    }
+
+    fn field_named(
+        name: &str,
+        field_type: FieldMetadataType,
+        is_system: bool,
+    ) -> FlatFieldMetadata {
+        FlatFieldMetadata {
+            name: String::from(name),
+            field_type,
+            is_system,
+            ..FlatFieldMetadata::default()
+        }
+    }
+
+    #[test]
+    fn aggregate_output_fields_match_the_upstream_get_available_aggregations_rule() {
+        let fields = [
+            field_named("id", FieldMetadataType::Uuid, true),
+            field_named("name", FieldMetadataType::FullName, false),
+            field_named("jobTitle", FieldMetadataType::Text, false),
+            field_named("companyId", FieldMetadataType::Relation, false),
+            field_named("createdAt", FieldMetadataType::DateTime, true),
+            field_named("deletedAt", FieldMetadataType::DateTime, true),
+            field_named("searchVector", FieldMetadataType::TsVector, true),
+            field_named("position", FieldMetadataType::Position, true),
+            field_named("createdBy", FieldMetadataType::Actor, true),
+            field_named("amount", FieldMetadataType::Currency, false),
+            field_named("archived", FieldMetadataType::Boolean, false),
+            field_named("score", FieldMetadataType::Number, false),
+            field_named("grade", FieldMetadataType::Rating, false),
+            field_named("credits", FieldMetadataType::Numeric, false),
+        ];
+        let names = group_by_aggregate_output_fields(&fields)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect::<Vec<_>>();
+
+        assert_eq!(names.first().map(String::as_str), Some("totalCount"));
+        for suffix in [
+            "Id",
+            "Name",
+            "JobTitle",
+            "CreatedAt",
+            "DeletedAt",
+            "SearchVector",
+            "Position",
+            "CreatedBy",
+            "Credits",
+        ] {
+            for operation in [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ] {
+                assert!(
+                    names.contains(&format!("{operation}{suffix}")),
+                    "{operation}{suffix} must be declared"
+                );
+            }
+        }
+        assert!(
+            !names.iter().any(|name| name.ends_with("CompanyId")),
+            "relation fields get no aggregates"
+        );
+        assert!(names.contains(&String::from("minCreatedAt")));
+        assert!(names.contains(&String::from("maxCreatedAt")));
+        assert!(names.contains(&String::from("minDeletedAt")));
+        assert!(names.contains(&String::from("maxDeletedAt")));
+        assert!(!names.contains(&String::from("minJobTitle")));
+        assert!(!names.contains(&String::from("countTrueJobTitle")));
+        assert!(names.contains(&String::from("countTrueArchived")));
+        assert!(names.contains(&String::from("countFalseArchived")));
+        assert!(names.contains(&String::from("minScore")));
+        assert!(names.contains(&String::from("sumScore")));
+        assert!(names.contains(&String::from("minGrade")));
+        assert!(names.contains(&String::from("avgGrade")));
+        assert!(!names.contains(&String::from("sumGrade")));
+        for operation in ["min", "max", "avg", "sum"] {
+            assert!(
+                !names.contains(&format!("{operation}Credits")),
+                "NUMERIC fields only carry the count family upstream"
+            );
+        }
+        assert!(names.contains(&String::from("minAmountAmountMicros")));
+        assert!(names.contains(&String::from("maxAmountAmountMicros")));
+        assert!(names.contains(&String::from("sumAmountAmountMicros")));
+        assert!(names.contains(&String::from("avgAmountAmountMicros")));
+    }
+
+    fn person_connection_schema() -> WorkspaceSchema {
+        let workspace_id = uuid::Uuid::new_v4();
+        let object_id = uuid::Uuid::from_u128(1);
+        let fields = [
+            FieldMetadataType::FullName,
+            FieldMetadataType::Text,
+            FieldMetadataType::Relation,
+            FieldMetadataType::DateTime,
+        ]
+        .into_iter()
+        .zip(["name", "jobTitle", "companyId", "createdAt"])
+        .map(|(field_type, name)| {
+            let mut field = field_named(name, field_type, name == "createdAt");
+            field.id = uuid::Uuid::new_v4();
+            field.object_metadata_id = object_id;
+            field.workspace_id = workspace_id;
+            field
+        })
+        .collect::<Vec<_>>();
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            name_singular: String::from("person"),
+            name_plural: String::from("people"),
+            field_ids: fields
+                .iter()
+                .map(|field| field.id.to_string())
+                .collect::<Vec<_>>(),
+            ..FlatObjectMetadata::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn the_plain_connection_sdl_declares_the_reference_aggregate_fields() {
+        let sdl = person_connection_schema().sdl();
+        let connection = sdl
+            .split("type PersonConnection {")
+            .nth(1)
+            .and_then(|block| block.split("}").next())
+            .expect("PersonConnection block");
+
+        assert_eq!(
+            person_connection_schema()
+                .fields("person")
+                .iter()
+                .map(|field| field.name.as_str())
+                .collect::<Vec<_>>(),
+            ["name", "jobTitle", "companyId", "createdAt"],
+            "the fixture carries the fields the declarations are derived from"
+        );
+        assert!(connection.contains("  totalCount: Int\n"));
+        assert!(connection.contains("  countEmptyName: Int\n"));
+        assert!(connection.contains("  countNotEmptyName: Int\n"));
+        assert!(connection.contains("  countUniqueValuesName: Int\n"));
+        assert!(connection.contains("  percentageEmptyName: Float\n"));
+        assert!(connection.contains("  percentageNotEmptyJobTitle: Float\n"));
+        assert!(connection.contains("  minCreatedAt: DateTime\n"));
+        assert!(
+            !connection.contains("countEmptyCompanyId"),
+            "relation fields stay out of the connection's aggregate set"
+        );
+        assert!(connection.trim_end().ends_with("  pageInfo: PageInfo!"));
+        assert!(
+            connection.find("totalCount").unwrap() < connection.find("countEmptyName").unwrap()
+        );
+        assert!(
+            connection.find("countEmptyName").unwrap() < connection.find("  edges:").unwrap(),
+            "edges come after the aggregate fields like the reference introspection order"
+        );
+    }
+
+    #[test]
+    fn aggregate_sub_fields_match_the_upstream_concat_columns() {
+        assert_eq!(
+            aggregate_sub_fields(FieldMetadataType::FullName),
+            Some(&["firstName", "lastName"][..])
+        );
+        assert_eq!(
+            aggregate_sub_fields(FieldMetadataType::Currency),
+            Some(&["amountMicros", "currencyCode"][..])
+        );
+        assert_eq!(
+            aggregate_sub_fields(FieldMetadataType::Actor),
+            Some(&["workspaceMemberId", "source"][..])
+        );
+        assert_eq!(
+            aggregate_sub_fields(FieldMetadataType::Links),
+            Some(&["primaryLinkUrl"][..])
+        );
+        assert_eq!(aggregate_sub_fields(FieldMetadataType::Text), None);
+        assert_eq!(aggregate_sub_fields(FieldMetadataType::Relation), None);
     }
 }

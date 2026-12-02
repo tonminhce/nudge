@@ -96,6 +96,74 @@ pub struct AggregateValue {
     pub value: Value,
 }
 
+pub struct AggregateColumns {
+    pub field_type: FieldMetadataType,
+    pub nullif_source: String,
+    pub numeric: String,
+}
+
+pub fn aggregate_columns(
+    schema: &super::base::RunnerSchema,
+    model: &super::base::ObjectModel,
+    object_name: &str,
+    alias: &str,
+    aggregate: &Aggregate,
+    parameters: &mut serde_json::Map<String, Value>,
+) -> Result<Option<AggregateColumns>, RunnerError> {
+    let Some(field_name) = aggregate.field_name.as_deref() else {
+        return Ok(None);
+    };
+    if aggregate.operation == AggregateOperation::TotalCount {
+        return Ok(None);
+    }
+
+    let field_type = model
+        .fields_by_name
+        .get(field_name)
+        .map(|field| field.field_type)
+        .ok_or_else(|| RunnerError::unknown_column(field_name, &model.object.name_singular))?;
+    let column_names = match aggregate.sub_field_name.as_deref() {
+        Some(sub_field_name) => vec![physical_field(model, field_name, Some(sub_field_name))?.0],
+        None => match crate::query::entry::schema::aggregate_sub_fields(field_type) {
+            Some(sub_fields) => sub_fields
+                .iter()
+                .map(|sub_field_name| {
+                    let column_name = compute_composite_column_name(field_name, sub_field_name);
+                    model
+                        .shape
+                        .column(&column_name)
+                        .map(|column| column.column_name.clone())
+                        .ok_or_else(|| {
+                            RunnerError::unknown_column(&column_name, &model.object.name_singular)
+                        })
+                })
+                .collect::<Result<Vec<_>, RunnerError>>()?,
+            None => vec![physical_field(model, field_name, None)?.0],
+        },
+    };
+    let mut masked_columns = Vec::with_capacity(column_names.len());
+
+    for column_name in &column_names {
+        let column = super::base::quoted_column(alias, column_name)?;
+        masked_columns.push(
+            crate::query::visibility::mask_channel_restricted_sql_expression(
+                schema,
+                object_name,
+                alias,
+                field_name,
+                &column,
+                parameters,
+            )?,
+        );
+    }
+
+    Ok(Some(AggregateColumns {
+        field_type,
+        nullif_source: masked_columns.join(", "),
+        numeric: masked_columns.first().cloned().unwrap_or_default(),
+    }))
+}
+
 pub async fn aggregate(
     pool: &sqlx::PgPool,
     schema: &RunnerSchema,
@@ -183,7 +251,7 @@ pub async fn aggregate(
 
     for aggregate in aggregates {
         let name = aggregate_result_name(aggregate);
-        let field_expression = masked_aggregate_field_expression(
+        let columns = aggregate_columns(
             schema,
             model,
             object_name_singular,
@@ -191,12 +259,7 @@ pub async fn aggregate(
             aggregate,
             &mut parameter_map,
         )?;
-        let expression = aggregate_expression_with_field_expression(
-            model,
-            alias,
-            aggregate,
-            field_expression.as_deref(),
-        )?;
+        let expression = aggregate_expression(aggregate, columns.as_ref())?;
         expressions.push((name, expression));
     }
 
@@ -253,25 +316,17 @@ pub fn aggregate_result_name(aggregate: &Aggregate) -> String {
     }
 }
 
-pub fn aggregate_expression_with_field_expression(
-    model: &super::base::ObjectModel,
-    alias: &str,
+pub fn aggregate_expression(
     aggregate: &Aggregate,
-    field_expression: Option<&str>,
+    columns: Option<&AggregateColumns>,
 ) -> Result<String, RunnerError> {
-    let Some(field_name) = aggregate.field_name.as_deref() else {
+    let Some(columns) = columns else {
         return Ok(String::from("count(*)::bigint"));
     };
 
-    let (column_name, field_type) =
-        physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
-    let column = match field_expression {
-        Some(expression) => expression.to_string(),
-        None => super::base::quoted_column(alias, &column_name)?,
-    };
-
+    let empty_test = format!("NULLIF(CONCAT({}), '')", columns.nullif_source);
     let numeric_family = matches!(
-        field_type,
+        columns.field_type,
         FieldMetadataType::Number
             | FieldMetadataType::Numeric
             | FieldMetadataType::Position
@@ -301,37 +356,41 @@ pub fn aggregate_expression_with_field_expression(
     match aggregate.operation {
         AggregateOperation::TotalCount => Ok(String::from("count(*)::bigint")),
         AggregateOperation::CountEmpty => Ok(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE count(*) - count({column}) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE count(*) - count({empty_test}) END"
         )),
         AggregateOperation::CountNotEmpty => Ok(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE count(NULLIF(CONCAT({column}), '')) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE count({empty_test}) END"
         )),
         AggregateOperation::CountUniqueValues => Ok(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE count(DISTINCT {column}) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE count(DISTINCT {empty_test}) END"
         )),
         AggregateOperation::PercentageEmpty => Ok(project(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE CAST((count(*) - count({column})::decimal) / count(*) AS decimal) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE CAST((count(*) - count({empty_test})::decimal) / count(*) AS decimal) END"
         ))),
         AggregateOperation::PercentageNotEmpty => Ok(project(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE CAST(count({column})::decimal / count(*) AS decimal) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE CAST(count({empty_test})::decimal / count(*) AS decimal) END"
         ))),
         AggregateOperation::CountTrue => Ok(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {column}::boolean = TRUE THEN 1 END) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {empty_test}::boolean = TRUE THEN 1 END) END"
         )),
         AggregateOperation::CountFalse => Ok(format!(
-            "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {column}::boolean = FALSE THEN 1 END) END"
+            "CASE WHEN count(*) = 0 THEN NULL ELSE count(CASE WHEN {empty_test}::boolean = FALSE THEN 1 END) END"
         )),
         AggregateOperation::Min | AggregateOperation::Max => Ok(project(format!(
-            "{}({column})",
+            "{}({})",
             if aggregate.operation == AggregateOperation::Min {
                 "min"
             } else {
                 "max"
-            }
+            },
+            columns.numeric
         ))),
         AggregateOperation::Average | AggregateOperation::Sum => {
-            if field_type == FieldMetadataType::Rating {
-                let cast = format!("CAST(SPLIT_PART({column}::text, '_', 2) AS INTEGER)");
+            if columns.field_type == FieldMetadataType::Rating {
+                let cast = format!(
+                    "CAST(SPLIT_PART({}::text, '_', 2) AS INTEGER)",
+                    columns.numeric
+                );
                 return Ok(project(format!(
                     "{}({cast})",
                     if aggregate.operation == AggregateOperation::Average {
@@ -343,44 +402,16 @@ pub fn aggregate_expression_with_field_expression(
             }
 
             Ok(project(format!(
-                "{}({column})",
+                "{}({})",
                 if aggregate.operation == AggregateOperation::Average {
                     "avg"
                 } else {
                     "sum"
-                }
+                },
+                columns.numeric
             )))
         }
     }
-}
-
-fn masked_aggregate_field_expression(
-    schema: &RunnerSchema,
-    model: &super::base::ObjectModel,
-    object_name: &str,
-    alias: &str,
-    aggregate: &Aggregate,
-    parameters: &mut serde_json::Map<String, Value>,
-) -> Result<Option<String>, RunnerError> {
-    let Some(field_name) = aggregate.field_name.as_deref() else {
-        return Ok(None);
-    };
-    if aggregate.operation == AggregateOperation::TotalCount {
-        return Ok(None);
-    }
-
-    let (column_name, _) = physical_field(model, field_name, aggregate.sub_field_name.as_deref())?;
-    let column = super::base::quoted_column(alias, &column_name)?;
-    let masked = crate::query::visibility::mask_channel_restricted_sql_expression(
-        schema,
-        object_name,
-        alias,
-        field_name,
-        &column,
-        parameters,
-    )?;
-
-    Ok(Some(masked))
 }
 
 pub fn physical_field(
