@@ -1,0 +1,421 @@
+{
+  "reference": "http://127.0.0.1:3001",
+  "port": "http://127.0.0.1:3140",
+  "database": "nudge_ui_parity",
+  "total": 15,
+  "matched": 15,
+  "rows": [
+    {
+      "object": "AgentChatThread",
+      "field": "conversationType",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "AgentChatThreadConversationTypeEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "AgentChatThreadConversationTypeEnum"
+        }
+      ],
+      "reference_name": "AgentChatThreadConversationTypeEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "Attachment",
+      "field": "fileCategory",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "AttachmentFileCategoryEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "AttachmentFileCategoryEnum"
+        }
+      ],
+      "reference_name": "AttachmentFileCategoryEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "Blocklist",
+      "field": "scope",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "BlocklistScopeEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "BlocklistScopeEnum"
+        }
+      ],
+      "reference_name": "BlocklistScopeEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "CalendarEventParticipant",
+      "field": "responseStatus",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CalendarEventParticipantResponseStatusEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CalendarEventParticipantResponseStatusEnum"
+        }
+      ],
+      "reference_name": "CalendarEventParticipantResponseStatusEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "CallRecording",
+      "field": "recordingRequestStatus",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CallRecordingRecordingRequestStatusEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CallRecordingRecordingRequestStatusEnum"
+        }
+      ],
+      "reference_name": "CallRecordingRecordingRequestStatusEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "CallRecording",
+      "field": "status",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CallRecordingStatusEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CallRecordingStatusEnum"
+        }
+      ],
+      "reference_name": "CallRecordingStatusEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "MessageCampaign",
+      "field": "status",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageCampaignStatusEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageCampaignStatusEnum"
+        }
+      ],
+      "reference_name": "MessageCampaignStatusEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "MessageChannelMessageAssociation",
+      "field": "direction",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageChannelMessageAssociationDirectionEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageChannelMessageAssociationDirectionEnum"
+        }
+      ],
+      "reference_name": "MessageChannelMessageAssociationDirectionEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "MessageParticipant",
+      "field": "role",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageParticipantRoleEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageParticipantRoleEnum"
+        }
+      ],
+      "reference_name": "MessageParticipantRoleEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "Opportunity",
+      "field": "stage",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "OpportunityStageEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "OpportunityStageEnum"
+        }
+      ],
+      "reference_name": "OpportunityStageEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "Task",
+      "field": "status",
+      "reference_chain": [
+        {
+          "kind": "ENUM",
+          "name": "TaskStatusEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "ENUM",
+          "name": "TaskStatusEnum"
+        }
+      ],
+      "reference_name": "TaskStatusEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "WorkflowRun",
+      "field": "status",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkflowRunStatusEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkflowRunStatusEnum"
+        }
+      ],
+      "reference_name": "WorkflowRunStatusEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "WorkspaceMember",
+      "field": "dateFormat",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberDateFormatEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberDateFormatEnum"
+        }
+      ],
+      "reference_name": "WorkspaceMemberDateFormatEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "WorkspaceMember",
+      "field": "numberFormat",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberNumberFormatEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberNumberFormatEnum"
+        }
+      ],
+      "reference_name": "WorkspaceMemberNumberFormatEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    },
+    {
+      "object": "WorkspaceMember",
+      "field": "timeFormat",
+      "reference_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberTimeFormatEnum"
+        }
+      ],
+      "port_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberTimeFormatEnum"
+        }
+      ],
+      "reference_name": "WorkspaceMemberTimeFormatEnum",
+      "match": true,
+      "reference_object_present": true,
+      "port_object_present": true
+    }
+  ]
+}
