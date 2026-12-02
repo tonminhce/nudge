@@ -115,6 +115,15 @@ ROOT_ARGS = (
 )
 
 
+def is_meta(name):
+    """Introspection meta fields and meta types are not application surface."""
+    return str(name or "").startswith("__")
+
+
+def strip_meta(mapping):
+    return OrderedDict((k, v) for k, v in mapping.items() if not is_meta(k))
+
+
 def unwrap(node):
     while node and not node.get("name"):
         node = node.get("ofType")
@@ -159,12 +168,19 @@ def fetch_live_surface(label, url, token, host):
             % (label, status, json.dumps(body.get("errors"))[:200])
         )
     type_map = OrderedDict()
+    dropped = {"types": 0, "fields": 0, "inputFields": 0, "rootFields": 0, "rootArgs": 0}
     for node in types:
         name = node.get("name")
         if not name:
             continue
+        if is_meta(name):
+            dropped["types"] += 1
+            continue
         fields = OrderedDict()
         for field in node.get("fields") or []:
+            if is_meta(field["name"]):
+                dropped["fields"] += 1
+                continue
             fields[field["name"]] = {
                 "type": type_text(field.get("type")),
                 "namedType": unwrap(field.get("type")).get("name"),
@@ -172,6 +188,9 @@ def fetch_live_surface(label, url, token, host):
             }
         inputs = OrderedDict()
         for field in node.get("inputFields") or []:
+            if is_meta(field["name"]):
+                dropped["inputFields"] += 1
+                continue
             inputs[field["name"]] = {
                 "type": type_text(field.get("type")),
                 "namedType": unwrap(field.get("type")).get("name"),
@@ -197,14 +216,20 @@ def fetch_live_surface(label, url, token, host):
             )
         entries = OrderedDict()
         for field in args_node.get("fields") or []:
+            if is_meta(field["name"]):
+                dropped["rootFields"] += 1
+                continue
             meta = type_map[root_kind]["fields"].get(field["name"], {})
+            arg_specs = strip_meta(args_from_introspection(field))
+            dropped["rootArgs"] += len(field.get("args") or []) - len(arg_specs)
             entries[field["name"]] = {
                 "returnType": meta.get("type"),
                 "returnNamedType": meta.get("namedType"),
-                "args": args_from_introspection(field),
+                "args": arg_specs,
             }
         roots[root_kind] = entries
-    return {"label": label, "url": url, "roots": roots, "types": type_map}
+    return {"label": label, "url": url, "roots": roots, "types": type_map,
+            "metaExcluded": dropped}
 
 
 def load_source(path):
@@ -368,6 +393,7 @@ def arg_default_entries(body, start_line):
 def parse_port_metadata():
     text = load_source(SELECTION_RS)
     line_offset = {}
+    dropped = {"ops": 0, "args": 0, "registryTypes": 0, "registryFields": 0}
 
     def lines_of(marker, want_depth):
         body, start_line = const_block(text, marker)
@@ -458,12 +484,21 @@ def parse_port_metadata():
         blocks = re.findall(r"&\[(.*?)\]", payload, re.S)
         if blocks:
             for fname in string_literals(blocks[0]):
+                if is_meta(fname):
+                    dropped["registryFields"] += 1
+                    continue
                 fields[fname] = {"type": None, "namedType": None}
         if len(blocks) > 1:
             for pair in re.findall(r'"([A-Za-z0-9_]+)"\s*,\s*"([A-Za-z0-9_]+)"', blocks[1]):
+                if is_meta(pair[0]) or is_meta(pair[1]):
+                    dropped["registryFields"] += 1
+                    continue
                 children[pair[0]] = pair[1]
                 if pair[0] in fields:
                     fields[pair[0]] = {"type": pair[1], "namedType": pair[1]}
+        if is_meta(name):
+            dropped["registryTypes"] += 1
+            continue
         type_registry[name] = {"fields": fields, "children": children}
 
     dispatch = {}
@@ -512,17 +547,23 @@ def parse_port_metadata():
             scan_file(path, src[marker.start():][:40], None)
 
     ops = OrderedDict()
+    dropped_ops = set()
     for op in list(root_fields) + list(root_types) + list(arg_specs) + list(dispatch):
+        if is_meta(op):
+            dropped_ops.add(op)
+            continue
         type_text_port = root_types.get(op) or (root_fields.get(op) or "")
         named = re.sub(r"[\[\]!]", "", type_text_port) or root_fields.get(op) or ""
         kinds = dispatch.get(op, {}).get("kinds") or set()
         if not kinds or kinds == {"ANY"}:
             kinds = {"Query", "Mutation"} if not re.match(r"^(get|find|list|my|check|currentUser|objects|object|field|fields|minimal|command|navigation)", op) \
                 else {"Query"}
+        declared_args = strip_meta(arg_specs.get(op, OrderedDict()))
+        dropped["args"] += len(arg_specs.get(op, {})) - len(declared_args)
         ops[op] = {
             "returnType": type_text_port,
             "returnNamedType": named,
-            "args": arg_specs.get(op, OrderedDict()),
+            "args": declared_args,
             "kinds": sorted(kinds),
             "declared": (
                 arg_spec_lines.get(op)
@@ -532,10 +573,13 @@ def parse_port_metadata():
             ),
         }
 
+    dropped["ops"] = len(dropped_ops)
+
     return {
         "label": "port/metadata (source)",
         "ops": ops,
         "typeRegistry": type_registry,
+        "metaExcluded": dropped,
         "registryLines": registry_lines,
         "rootFieldLines": root_field_lines,
         "argSpecLines": arg_spec_lines,
@@ -729,7 +773,7 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     if kind in ("op-missing",) and surface and surface.startswith("metadata"):
         return ANCHORS["unknown_root"]
     if kind in ("op-missing", "op-extra", "arg-missing", "arg-extra", "arg-type",
-                "arg-required", "arg-default") and surface and surface.startswith("core"):
+                "arg-required", "arg-default", "arg-order") and surface and surface.startswith("core"):
         return ANCHORS["core_sdl"]
     if kind in ("dto-field-missing", "dto-field-extra") and surface and surface.startswith("core"):
         return ANCHORS["core_sdl"]
@@ -760,6 +804,17 @@ AGG_PREFIXES = (    "countEmpty", "countNotEmpty", "countUniqueValues", "percent
 )
 SCALAR_NAMES = ("String", "Float", "Int", "Boolean", "ID", "UUID", "DateTime", "JSON",
                 "RawJson", "TSVector", "Void")
+
+
+def ordered_arg_names(args):
+    return [name for name in (args or {}) if not is_meta(name)]
+
+
+def first_order_diff(ref_names, port_names):
+    for index in range(min(len(ref_names), len(port_names))):
+        if ref_names[index] != port_names[index]:
+            return index
+    return min(len(ref_names), len(port_names))
 
 
 def family_of(row):
@@ -793,6 +848,8 @@ def family_of(row):
         return kind
     if kind.startswith("op-"):
         return "root-" + kind
+    if kind == "arg-order":
+        return "argument-order"
     if kind.startswith("arg-"):
         return "argument-" + kind
     if kind.startswith("error-"):
@@ -803,6 +860,9 @@ def family_of(row):
 
 
 def group_rows(rows):
+    """Collapse rows into groups. Every value a group renders comes from the same
+    deterministically chosen representative member, so a re-run over an unchanged tree -
+    or the same rows in any order - yields byte-identical ledger text."""
     groups = OrderedDict()
     for row in rows:
         key = (row["surface"], row["kind"], family_of(row), row["portFileLine"],
@@ -813,39 +873,42 @@ def group_rows(rows):
                 "surface": row["surface"],
                 "kind": row["kind"],
                 "family": key[2],
-                "count": 1,
-                "reference": row.get("reference"),
-                "port": row.get("port"),
                 "portFileLine": row["portFileLine"],
-                "examples": [row["case"]],
-                "distinctReference": {str(row.get("reference"))},
-                "distinctPort": {str(row.get("port"))},
+                "count": 1,
                 "dataDerived": (row.get("note") or "").startswith("data-derived"),
-                "note": row.get("note"),
-                "known": row.get("known"),
+                "members": [row],
             }
             continue
         group["count"] += 1
-        if len(group["examples"]) < 3:
-            group["examples"].append(row["case"])
-        if len(group["distinctReference"]) < 50:
-            group["distinctReference"].add(str(row.get("reference")))
-        if len(group["distinctPort"]) < 50:
-            group["distinctPort"].add(str(row.get("port")))
-    ledger = sorted(groups.values(), key=lambda g: (-g["count"], g["surface"], g["kind"]))
-    for group in ledger:
-        group["example"] = group["examples"][0]
-        group["distinctReferenceCount"] = min(len(group["distinctReference"]), group["count"])
-        group["distinctPortCount"] = min(len(group["distinctPort"]), group["count"])
+        group["members"].append(row)
+    ledger = []
+    for group in groups.values():
+        members = sorted(
+            group["members"],
+            key=lambda r: (str(r["case"]), str(r.get("reference")), str(r.get("port"))),
+        )
+        representative = members[0]
+        distinct_reference = list(OrderedDict.fromkeys(str(r.get("reference")) for r in members))
+        distinct_port = list(OrderedDict.fromkeys(str(r.get("port")) for r in members))
+        group["examples"] = [r["case"] for r in members[:3]]
+        group["example"] = representative["case"]
+        group["reference"] = representative.get("reference")
+        group["port"] = representative.get("port")
+        group["note"] = representative.get("note")
+        group["known"] = next((r.get("known") for r in members if r.get("known")), None)
+        group["distinctReferenceCount"] = len(distinct_reference)
+        group["distinctPortCount"] = len(distinct_port)
         if group["count"] > 1:
-            ref_note = " (%d distinct)" % group["distinctReferenceCount"] \
-                if group["distinctReferenceCount"] > 1 else ""
-            port_note = " (%d distinct)" % group["distinctPortCount"] \
-                if group["distinctPortCount"] > 1 else ""
+            ref_note = " (%d distinct)" % len(distinct_reference) \
+                if len(distinct_reference) > 1 else ""
+            port_note = " (%d distinct)" % len(distinct_port) \
+                if len(distinct_port) > 1 else ""
             group["reference"] = "%s%s" % (str(group["reference"])[:70], ref_note)
             group["port"] = "%s%s" % (str(group["port"])[:70], port_note)
-        del group["distinctReference"]
-        del group["distinctPort"]
+        del group["members"]
+        ledger.append(group)
+    ledger.sort(key=lambda g: (-g["count"], g["surface"], g["kind"], g["family"],
+                               g["portFileLine"], g["example"]))
     return ledger
 
 
@@ -885,8 +948,8 @@ def render_ledger(artifact, ledger):
         "",
         "Measured coverage, replacing the hand-made estimate:",
         "",
-        "| plane | operations | arguments | DTO fields | DTO types |",
-        "| --- | --- | --- | --- | --- |",
+        "| plane | operations | arguments | argument order | DTO fields | DTO types |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for plane, label in (("metadata", "`/metadata`"), ("core", "core `/graphql`")):
         block = cov.get(plane) or {}
@@ -895,8 +958,44 @@ def render_ledger(artifact, ledger):
             v = block.get(key) or {}
             return "%s/%s (%s%%)" % (v.get("portMatches"), v.get("referenceDeclared"), v.get("pct"))
 
-        lines.append("| %s | %s | %s | %s | %s |" % (
-            label, cell("ops"), cell("args"), cell("dtoFields"), cell("dtoTypes")))
+        lines.append("| %s | %s | %s | %s | %s | %s |" % (
+            label, cell("ops"), cell("args"), cell("argOrder"),
+            cell("dtoFields"), cell("dtoTypes")))
+    order = totals.get("argOrder") or {}
+    meta = totals.get("metaFieldsExcluded") or {}
+    raw = totals.get("rawCountsBeforeMetaExclusion") or {}
+    lines += [
+        "",
+        "`arguments` is the per-argument shape match (name, type, required) and `argument order` is the "
+        "per-root declaration-order match over root fields declaring two or more arguments — the two are "
+        "counted separately on purpose, since a port can declare the reference's argument set in a "
+        "different order and score 100%% on the first while a client rendering `__Type.fields.args` sees a "
+        "different list. Order rows are emitted as `arg-order` with the root, the plane and the index where "
+        "the two lists first diverge: %s." % ", ".join(
+            "`%s` %d/%d roots match, %d row%s emitted" % (
+                plane, (order.get(plane) or {}).get("declarationOrderMatches", 0),
+                (order.get(plane) or {}).get("rootsWithTwoOrMoreArgs", 0),
+                (order.get(plane) or {}).get("orderRowsEmitted", 0),
+                "" if (order.get(plane) or {}).get("orderRowsEmitted") == 1 else "s")
+            for plane in ("metadata", "core")),
+        "",
+        "Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator "
+        "on both sides, so no side gains a phantom root or DTO field. This run dropped %d name(s) on the "
+        "reference `/metadata` leg, %d on reference core, %d on port core and %d from the port's `/metadata` "
+        "source registries. Root fields after/ before the exclusion: reference `/metadata` %d/ %d, reference "
+        "core %d/ %d, port `/metadata` served %d, port core %d/ %d." % (
+            sum((meta.get("referenceMetadata") or {}).values()),
+            sum((meta.get("referenceCore") or {}).values()),
+            sum((meta.get("portCore") or {}).values()),
+            sum((meta.get("portMetadataSource") or {}).values()),
+            sum((totals.get("referenceRoots") or {}).values()),
+            raw.get("referenceMetadataRootFields", 0),
+            sum((totals.get("referenceCoreRoots") or {}).values()),
+            raw.get("referenceCoreRootFields", 0),
+            totals.get("portMetadataOpsServed", 0),
+            sum((totals.get("portCoreRoots") or {}).values()),
+            raw.get("portCoreRootFields", 0)),
+    ]
     battery = cov.get("errorBattery") or {}
     guard = battery.get("writeGuard") or {}
     lines += [
@@ -981,8 +1080,24 @@ def render_ledger(artifact, ledger):
         "effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the "
         "unknown type condition while the port reports a field error against the union itself, i.e. it never "
         "resolves a member type." % len(union_rows),
-        "",
     ]
+    order_rows = [r for r in rows if r["kind"] == "arg-order"]
+    named = sorted(r["case"].split("/")[0] for r in order_rows)
+    if order_rows:
+        lines.append(
+            "- **argument declaration order** (%d rows): %s%s declare the reference's argument set in a "
+            "different order, so the set comparison used to pass them. Each row names the index where the "
+            "two lists first diverge; the divergence is open work, not a measurement artifact."
+            % (len(order_rows), ", ".join("`%s`" % name for name in named[:12]),
+               " (+%d more)" % (len(named) - 12) if len(named) > 12 else ""))
+    typename_rows = [r for r in rows if r["case"].startswith("typename-alongside-root-field")]
+    if typename_rows:
+        lines.append(
+            "- **`__typename` counted as a root field** (%d rows): on `query { __typename objects(…) { … } }` "
+            "the reference excludes the meta field from its root-field count and validates the document, the "
+            "port rejects it as having more than one root field "
+            "(`rust/crates/server/src/metadata/api/graphql.rs:196`)." % len(typename_rows))
+    lines.append("")
     return "\n".join(lines) + "\n"
 
 
@@ -1002,9 +1117,52 @@ def ledger_only():
     return 0
 
 
+def determinism_check():
+    """Re-render a stored artifact under shuffled row order. Any difference means a group renders
+    from the order rows happened to arrive in rather than from the rows themselves."""
+    import random
+
+    path = None
+    for arg in sys.argv[1:]:
+        if arg.endswith(".json"):
+            path = arg
+    if path is None:
+        path = os.path.join(OUT_DIR, "api-surface-diff-%s.json" % RUN_DATE)
+    artifact = json.load(open(path))
+    rows = artifact["rows"]
+
+    def render(ordered_rows):
+        ledger = group_rows(ordered_rows)
+        probe = dict(artifact)
+        probe["totals"] = dict(artifact["totals"])
+        probe["totals"]["groups"] = len(ledger)
+        return render_ledger(probe, ledger), json.dumps(ledger, sort_keys=True)
+
+    base_md, base_json = render(rows)
+    permutations = [list(reversed(rows))]
+    for seed in range(8):
+        shuffled = list(rows)
+        random.Random(seed).shuffle(shuffled)
+        permutations.append(shuffled)
+    for index, shuffled in enumerate(permutations):
+        md, ledger_json = render(shuffled)
+        if md != base_md or ledger_json != base_json:
+            log("permutation %d produced a different ledger" % index)
+            diff = [i for i, (a, b) in enumerate(zip(base_md.split("\n"), md.split("\n"))) if a != b]
+            for line in diff[:10]:
+                log("  line %d\n    base: %s\n    perm: %s"
+                    % (line, base_md.split("\n")[line][:160], md.split("\n")[line][:160]))
+            return 1
+    log("determinism: %d permutations of %d rows produced byte-identical ledger text and group json"
+        % (len(permutations), len(rows)))
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
+    if "--determinism-check" in sys.argv:
+        return determinism_check()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -1174,6 +1332,16 @@ def main():
                 "not part of the reference signature",
                 "accepted as %s" % port_op["args"][arg]["type"],
                 op_line, "arg-extra")
+        ref_order = ordered_arg_names(ref_meta_op["args"])
+        port_order = ordered_arg_names(port_op.get("args"))
+        if len(ref_order) > 1 and ref_order != port_order:
+            index = first_order_diff(ref_order, port_order)
+            add("metadata/%s" % kind, "%s/argOrder" % op,
+                ",".join(ref_order), ",".join(port_order),
+                op_line, "arg-order",
+                note="declaration order differs from index %d; the reference leg is live "
+                     "introspection order, the port leg is ARG_SPECS source order (the port "
+                     "serves no introspection on /metadata)" % index)
         if (ref_meta_op["returnType"] or "").replace("!", "") != (port_op.get("returnType") or "").replace("!", ""):
             ref_named = ref_meta_op["returnNamedType"]
             port_named = port_op.get("returnNamedType")
@@ -1310,12 +1478,21 @@ def main():
                     "accepted as %s" % port_ops[op]["args"][fname]["type"],
                     line_for(None, fname, "arg-extra", "core"),
                     "arg-extra")
+            ref_order = ordered_arg_names(ref_ops[op]["args"])
+            port_order = ordered_arg_names(port_ops[op]["args"])
+            if len(ref_order) > 1 and ref_order != port_order:
+                index = first_order_diff(ref_order, port_order)
+                add("core/%s" % kind, "%s/argOrder" % op,
+                    ",".join(ref_order), ",".join(port_order),
+                    core_arg_line(op, ref_order[0]), "arg-order",
+                    note="declaration order differs from index %d; both legs are live "
+                         "introspection order" % index)
 
     log("  rows so far %d; diffing core DTO field sets ..." % len(rows))
     # ---- 4. DTO field sets on the core plane --------------------------------
     core_types = [
         (op, kind) for kind in ("Query", "Mutation")
-        for op in set(ref_core["roots"].get(kind, {})) & set(port_core["roots"].get(kind, {}))
+        for op in sorted(set(ref_core["roots"].get(kind, {})) & set(port_core["roots"].get(kind, {})))
     ]
     seen_pairs = set()
     for op, kind in core_types:
@@ -1376,6 +1553,19 @@ def main():
         "writeGuard": dict(WRITE_GUARD),
     }
 
+    arg_order_summary = {}
+    for plane, prefix in (("metadata", "metadata/"), ("core", "core/")):
+        order = coverage[plane]["argOrder"]
+        arg_order_summary[plane] = {
+            "rootsWithTwoOrMoreArgs": order["referenceDeclared"],
+            "declarationOrderMatches": order["portMatches"],
+            "declarationOrderDiffers": order["referenceDeclared"] - order["portMatches"],
+            "argumentsShapeMatched": coverage[plane]["args"]["portMatches"],
+            "argumentsShapeTotal": coverage[plane]["args"]["referenceDeclared"],
+            "orderRowsEmitted": sum(1 for r in rows if r["kind"] == "arg-order"
+                                    and r["surface"].startswith(prefix)),
+        }
+
     workspace_data_rows = 0
     for row in rows:
         note = row.get("note") or ""
@@ -1425,6 +1615,25 @@ def main():
             "referenceCoreRoots": {k: len(v) for k, v in ref_core["roots"].items()},
             "portMetadataOpsServed": len(live_port_ops),
             "portCoreRoots": {k: len(v) for k, v in port_core["roots"].items()},
+            "metaFieldsExcluded": {
+                "referenceMetadata": ref_meta["metaExcluded"],
+                "referenceCore": ref_core["metaExcluded"],
+                "portCore": port_core["metaExcluded"],
+                "portMetadataSource": port_meta["metaExcluded"],
+            },
+            "rawCountsBeforeMetaExclusion": {
+                "referenceMetadataTypes": len(ref_meta["types"]) + ref_meta["metaExcluded"]["types"],
+                "referenceCoreTypes": len(ref_core["types"]) + ref_core["metaExcluded"]["types"],
+                "portCoreTypes": len(port_core["types"]) + port_core["metaExcluded"]["types"],
+                "referenceMetadataRootFields": sum(
+                    len(v) for v in ref_meta["roots"].values()) + ref_meta["metaExcluded"]["rootFields"],
+                "referenceCoreRootFields": sum(
+                    len(v) for v in ref_core["roots"].values()) + ref_core["metaExcluded"]["rootFields"],
+                "portCoreRootFields": sum(
+                    len(v) for v in port_core["roots"].values()) + port_core["metaExcluded"]["rootFields"],
+                "portMetadataOps": len(port_meta["ops"]) + port_meta["metaExcluded"]["ops"],
+            },
+            "argOrder": arg_order_summary,
         },
         "portMetadataRegistries": {
             "ROOT_FIELDS": len(port_meta["ops"]),
@@ -1510,9 +1719,9 @@ def sync_ui_parity(ledger_path):
 def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=None,
                      registry_types=None):
     """Ratio of the reference surface the port reproduces exactly."""
-    total = {"ops": 0, "args": 0, "dtoFields": 0, "dtoTypes": 0}
-    hit = {"ops": 0, "args": 0, "dtoFields": 0, "dtoTypes": 0}
-    mismatched = {"args": 0, "dtoFields": 0}
+    total = {"ops": 0, "args": 0, "argOrder": 0, "dtoFields": 0, "dtoTypes": 0}
+    hit = {"ops": 0, "args": 0, "argOrder": 0, "dtoFields": 0, "dtoTypes": 0}
+    mismatched = {"args": 0, "argOrder": 0, "dtoFields": 0}
     for kind, ref_ops in ref_surface["roots"].items():
         for op, meta in ref_ops.items():
             total["ops"] += 1
@@ -1520,7 +1729,16 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
             if port_op is None:
                 continue
             hit["ops"] += 1
-            for arg, spec in meta["args"].items():
+            ref_order = ordered_arg_names(meta["args"])
+            port_order = ordered_arg_names(port_op.get("args"))
+            if len(ref_order) > 1:
+                total["argOrder"] += 1
+                if ref_order == port_order:
+                    hit["argOrder"] += 1
+                else:
+                    mismatched["argOrder"] += 1
+            for arg in ref_order:
+                spec = meta["args"][arg]
                 total["args"] += 1
                 port_spec = (port_op.get("args") or {}).get(arg)
                 if port_spec is None:
@@ -1724,6 +1942,10 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
            "query{ findManyPeople(limit:1){ id { bogus } } }")
         mk("anonymous-subscription-introspection", plane,
            "subscription { __schema { queryType { name } } }")
+        mk("typename-alongside-root-field", plane,
+           "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }"
+           if plane == "metadata" else
+           "query{ __typename people(first:1){ edges{ node{ id } } } }")
         mk("page-layout-create-bad-payload", plane,
            "mutation{ createPageLayout { id } }" if plane == "metadata" else
            "mutation{ createPerson { id } }")
