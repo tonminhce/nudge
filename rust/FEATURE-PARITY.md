@@ -2188,7 +2188,7 @@ it a row rather than a guess.
    redis dispatcher when the durable enqueue fails (`webhook/service.rs:610`, `:641`), so no batch is
    silently dropped, while the durable leg stays the primary path in the server binary. The email side
    was only additive (`register_durable`/`enqueue_durable`) and never lost its send path.
-6. **Argument order — now measured, 122 rows, handed to a lane.** The differ-fidelity work merged as
+6. **Argument order — measured 122 rows, closed at 0 on `feature/arg-order`.** The differ-fidelity work merged as
    `867795c1` makes argument *order* a counted leg (it previously compared arguments as a SET, so
    placement divergence produced no rows at all) and strips `__`-prefixed fields and arguments before
    counting. Its first run on merged main: `/metadata` `argOrder` **44/92 (47.8 %)**, core `/graphql`
@@ -2208,10 +2208,19 @@ it a row rather than a guess.
    `emoji,messageId`; `:6029` `threadId,assigneeWorkspaceMemberId` reversed; `:6059`
    `clientId,codeChallenge,redirectUrl,state,scope,issuer,resource` vs alphabetical; `:6122`
    `workspaceId,fileId` vs `fileId,workspaceId`). Session `31d4c8e5-8db8-5f98-a0ad-39921d28cca1` owns
-   the fix in `.worktrees/arg-order` (`feature/arg-order`); it closes only when both legs read 261/261
-   and 92/92 on a live two-sided measure, with a test pinning the order so it cannot drift back to
-   alphabetical. Order must come from the reference's introspection — an alphabetised capture is the
-   bug, not the contract.
+   the fix in `.worktrees/arg-order` (`feature/arg-order`). That bar is met: a live two-sided measure
+   on the branch reads `/metadata` `argOrder` **92/92** and core `/graphql` `argOrder` **268/268**
+   (`declarationOrderDiffers: 0` on both planes) with `totals.byKind["arg-order"] = 0`, artifact
+   `rust/parity/backend/api-surface-diff-2026-12-03-argorder-final.json`. The core leg was the single
+   `data,upsert,shareWith` rule emitted at `rust/crates/server/src/query/entry/graphql.rs:4568` and
+   `:4612` (the `schema.rs:561` attribution was the instrument's name lookup, not the serving path);
+   the metadata leg is 48 `ARG_SPECS` groups re-declared in `selection.rs`. Both are pinned so they
+   cannot drift back to alphabetical — `the_reordered_roots_keep_the_reference_argument_declaration_order`
+   (48 roots) and `the_create_roots_declare_the_reference_argument_order` (literal for
+   `createPerson`/`createPeople` plus a sweep over every Mutation root declaring both `upsert` and
+   `shareWith`); flipping either emission site back to the pre-fix order turns both tests red, so the
+   pins are not vacuous. Order must come from the reference's introspection — an alphabetised capture is
+   the bug, not the contract.
 7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
    `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
    against an instance built from main with `RUN_LABEL=2026-12-03-merged`

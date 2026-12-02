@@ -4567,11 +4567,11 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         );
         create_one["args"] = Value::Array(vec![
             input_value_entry("data", non_null(schema_type("INPUT_OBJECT", &create_type))),
+            input_value_entry("upsert", scalar_type("Boolean")),
             input_value_entry(
                 "shareWith",
                 list(non_null(schema_type("INPUT_OBJECT", "ShareWithInput"))),
             ),
-            input_value_entry("upsert", scalar_type("Boolean")),
         ]);
         mutation_fields.push(create_one);
 
@@ -4614,11 +4614,11 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 "data",
                 non_null(list(non_null(schema_type("INPUT_OBJECT", &create_type)))),
             ),
+            input_value_entry("upsert", scalar_type("Boolean")),
             input_value_entry(
                 "shareWith",
                 list(non_null(schema_type("INPUT_OBJECT", "ShareWithInput"))),
             ),
-            input_value_entry("upsert", scalar_type("Boolean")),
         ]);
         mutation_fields.push(create_many);
 
@@ -7260,6 +7260,52 @@ mod tests {
             rendered_root_arg_type(&specs, "Mutation", "updatePeople", "filter"),
             "PersonFilterInput!"
         );
+    }
+
+    #[test]
+    fn the_create_roots_declare_the_reference_argument_order() {
+        let specs = schema_type_specs(&core_arg_contract_schema());
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation");
+        let fields = mutation["fields"].as_array().expect("mutation fields");
+        let declared = |name: &str| -> Vec<String> {
+            fields
+                .iter()
+                .find(|field| field["name"] == name)
+                .unwrap_or_else(|| panic!("Mutation.{name}"))
+                .pointer("/args")
+                .and_then(Value::as_array)
+                .expect("args")
+                .iter()
+                .filter_map(|arg| arg["name"].as_str().map(str::to_string))
+                .collect()
+        };
+
+        assert_eq!(
+            declared("createPerson"),
+            ["data", "upsert", "shareWith"],
+            "Mutation.createPerson"
+        );
+        assert_eq!(
+            declared("createPeople"),
+            ["data", "upsert", "shareWith"],
+            "Mutation.createPeople"
+        );
+        for field in fields {
+            let name = field["name"].as_str().unwrap_or_default();
+            let args = declared(name);
+            let upsert = args.iter().position(|arg| arg == "upsert");
+            let share_with = args.iter().position(|arg| arg == "shareWith");
+            let (Some(upsert), Some(share_with)) = (upsert, share_with) else {
+                continue;
+            };
+            assert!(
+                upsert < share_with,
+                "Mutation.{name} declares upsert after shareWith"
+            );
+        }
     }
 
     #[test]

@@ -5195,8 +5195,8 @@ const ARG_SPECS: &[ArgSet] = &[
         "trackAnalytics",
         &[
             ("type", "AnalyticsType!", true, "E:AnalyticsType"),
-            ("event", "String", false, ""),
             ("name", "String", false, ""),
+            ("event", "String", false, ""),
             ("properties", "JSON", false, ""),
         ],
     ),
@@ -5547,14 +5547,19 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "agentChatChannelThreadIds",
         &[
-            ("after", "String", false, ""),
+            ("channelId", "UUID!", true, ""),
+            (
+                "status",
+                "AgentChatChannelThreadStatus",
+                false,
+                "E:AgentChatChannelThreadStatus",
+            ),
             (
                 "assignment",
                 "AgentChatChannelAssignmentFilter",
                 false,
                 "E:AgentChatChannelAssignmentFilter",
             ),
-            ("channelId", "UUID!", true, ""),
             (
                 "filter",
                 "AgentChatChannelThreadFilter",
@@ -5562,12 +5567,7 @@ const ARG_SPECS: &[ArgSet] = &[
                 "E:AgentChatChannelThreadFilter",
             ),
             ("first", "Int", false, ""),
-            (
-                "status",
-                "AgentChatChannelThreadStatus",
-                false,
-                "E:AgentChatChannelThreadStatus",
-            ),
+            ("after", "String", false, ""),
         ],
     ),
     ("agentChatChannels", &[]),
@@ -5651,8 +5651,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "billingPortalSession",
         &[
-            ("forPaymentMethodUpdate", "Boolean", false, ""),
             ("returnUrlPath", "String", false, ""),
+            ("forPaymentMethodUpdate", "Boolean", false, ""),
         ],
     ),
     ("calendarChannels", &[]),
@@ -5663,16 +5663,16 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "chatMessages",
         &[
-            ("agentUniversalIdentifier", "UUID", false, ""),
             ("threadId", "UUID", false, ""),
+            ("agentUniversalIdentifier", "UUID", false, ""),
             ("threadKey", "String", false, ""),
         ],
     ),
     (
         "chatStreamCatchupChunks",
         &[
-            ("agentUniversalIdentifier", "UUID", false, ""),
             ("threadId", "UUID", false, ""),
+            ("agentUniversalIdentifier", "UUID", false, ""),
             ("threadKey", "String", false, ""),
         ],
     ),
@@ -5722,16 +5722,16 @@ const ARG_SPECS: &[ArgSet] = &[
         "findApplicationRegistrationMonitoring",
         &[
             ("id", "String!", true, ""),
-            ("periodEnd", "DateTime", false, ""),
             ("periodStart", "DateTime", false, ""),
+            ("periodEnd", "DateTime", false, ""),
         ],
     ),
     (
         "findApplicationRegistrationStats",
         &[
             ("id", "String!", true, ""),
-            ("periodEnd", "DateTime", false, ""),
             ("periodStart", "DateTime", false, ""),
+            ("periodEnd", "DateTime", false, ""),
         ],
     ),
     (
@@ -5748,8 +5748,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "findInstallApplicationJobStatus",
         &[
-            ("jobId", "String", false, ""),
             ("universalIdentifier", "String!", true, ""),
+            ("jobId", "String", false, ""),
         ],
     ),
     ("findManyAgents", &[]),
@@ -5790,15 +5790,15 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "findUninstallApplicationJobStatus",
         &[
-            ("jobId", "String", false, ""),
             ("universalIdentifier", "String!", true, ""),
+            ("jobId", "String", false, ""),
         ],
     ),
     (
         "findUpgradeApplicationJobStatus",
         &[
-            ("jobId", "String", false, ""),
             ("universalIdentifier", "String!", true, ""),
+            ("jobId", "String", false, ""),
         ],
     ),
     ("findWorkspaceAiStats", &[]),
@@ -5822,9 +5822,9 @@ const ARG_SPECS: &[ArgSet] = &[
         "getAutoCompleteAddress",
         &[
             ("address", "String!", true, ""),
+            ("token", "String!", true, ""),
             ("country", "String", false, ""),
             ("isFieldCity", "Boolean", false, ""),
-            ("token", "String!", true, ""),
         ],
     ),
     (
@@ -6001,8 +6001,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "addAgentChatMessageReaction",
         &[
-            ("emoji", "String!", true, ""),
             ("messageId", "UUID!", true, ""),
+            ("emoji", "String!", true, ""),
         ],
     ),
     (
@@ -6029,8 +6029,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "assignAgentChatThread",
         &[
-            ("assigneeWorkspaceMemberId", "UUID", false, ""),
             ("threadId", "UUID!", true, ""),
+            ("assigneeWorkspaceMemberId", "UUID", false, ""),
         ],
     ),
     (
@@ -6061,11 +6061,11 @@ const ARG_SPECS: &[ArgSet] = &[
         &[
             ("clientId", "String!", true, ""),
             ("codeChallenge", "String", false, ""),
-            ("issuer", "String", false, ""),
             ("redirectUrl", "String!", true, ""),
-            ("resource", "String", false, ""),
-            ("scope", "String", false, ""),
             ("state", "String", false, ""),
+            ("scope", "String", false, ""),
+            ("issuer", "String", false, ""),
+            ("resource", "String", false, ""),
         ],
     ),
     (
@@ -6122,8 +6122,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "completeNewWorkspaceLogoUpload",
         &[
-            ("fileId", "String!", true, ""),
             ("workspaceId", "String!", true, ""),
+            ("fileId", "String!", true, ""),
         ],
     ),
     (
@@ -6209,8 +6209,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "createDevelopmentApplication",
         &[
-            ("name", "String!", true, ""),
             ("universalIdentifier", "String!", true, ""),
+            ("name", "String!", true, ""),
         ],
     ),
     (
@@ -6234,11 +6234,11 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "createFileUpload",
         &[
-            ("fieldMetadataId", "String", false, ""),
-            ("fieldMetadataUniversalIdentifier", "String", false, ""),
-            ("fileFolder", "FileFolder!", true, "E:FileFolder"),
             ("filename", "String!", true, ""),
             ("size", "Float!", true, ""),
+            ("fileFolder", "FileFolder!", true, "E:FileFolder"),
+            ("fieldMetadataId", "String", false, ""),
+            ("fieldMetadataUniversalIdentifier", "String", false, ""),
         ],
     ),
     (
@@ -6271,9 +6271,9 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "createNewWorkspaceLogoUpload",
         &[
+            ("workspaceId", "String!", true, ""),
             ("filename", "String!", true, ""),
             ("size", "Float!", true, ""),
-            ("workspaceId", "String!", true, ""),
         ],
     ),
     (
@@ -6284,9 +6284,9 @@ const ARG_SPECS: &[ArgSet] = &[
         "createObjectEvent",
         &[
             ("event", "String!", true, ""),
+            ("recordId", "UUID!", true, ""),
             ("objectMetadataId", "UUID!", true, ""),
             ("properties", "JSON", false, ""),
-            ("recordId", "UUID!", true, ""),
         ],
     ),
     (
@@ -6305,8 +6305,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "createPublicDomain",
         &[
-            ("applicationId", "String!", true, ""),
             ("domain", "String!", true, ""),
+            ("applicationId", "String!", true, ""),
         ],
     ),
     (
@@ -6453,9 +6453,9 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "emailPasswordResetLink",
         &[
-            ("captchaToken", "String", false, ""),
             ("email", "String!", true, ""),
             ("workspaceId", "UUID", false, ""),
+            ("captchaToken", "String", false, ""),
         ],
     ),
     ("endSubscriptionTrialPeriod", &[]),
@@ -6500,7 +6500,7 @@ const ARG_SPECS: &[ArgSet] = &[
     ),
     (
         "generateTwoFactorAuthenticationRecoveryCode",
-        &[("otp", "String", false, ""), ("userId", "UUID!", true, "")],
+        &[("userId", "UUID!", true, ""), ("otp", "String", false, "")],
     ),
     (
         "getAuthTokensFromLoginToken",
@@ -6512,10 +6512,10 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "getAuthTokensFromOTP",
         &[
-            ("captchaToken", "String", false, ""),
-            ("loginToken", "String!", true, ""),
-            ("origin", "String!", true, ""),
             ("otp", "String!", true, ""),
+            ("loginToken", "String!", true, ""),
+            ("captchaToken", "String", false, ""),
+            ("origin", "String!", true, ""),
         ],
     ),
     (
@@ -6525,10 +6525,10 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
         &[
-            ("captchaToken", "String", false, ""),
-            ("loginToken", "String!", true, ""),
-            ("origin", "String!", true, ""),
             ("recoveryCode", "String!", true, ""),
+            ("loginToken", "String!", true, ""),
+            ("captchaToken", "String", false, ""),
+            ("origin", "String!", true, ""),
         ],
     ),
     (
@@ -6543,12 +6543,12 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "getLoginTokenFromCredentials",
         &[
-            ("captchaToken", "String", false, ""),
             ("email", "String!", true, ""),
-            ("locale", "String", false, ""),
-            ("origin", "String!", true, ""),
             ("password", "String!", true, ""),
+            ("captchaToken", "String", false, ""),
+            ("locale", "String", false, ""),
             ("verifyEmailRedirectPath", "String", false, ""),
+            ("origin", "String!", true, ""),
         ],
     ),
     ("goBackToPreviousOnboardingStep", &[]),
@@ -6615,8 +6615,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "moveAgentChatThreadToChannel",
         &[
-            ("channelId", "UUID", false, ""),
             ("threadId", "UUID!", true, ""),
+            ("channelId", "UUID", false, ""),
         ],
     ),
     (
@@ -6637,20 +6637,20 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "removeAgentChatMessageReaction",
         &[
-            ("emoji", "String!", true, ""),
             ("messageId", "UUID!", true, ""),
+            ("emoji", "String!", true, ""),
         ],
     ),
     (
         "removeRecordShare",
         &[
+            ("target", "RecordTargetInput!", true, "I:RecordTargetInput"),
             (
                 "principal",
                 "RecordSharePrincipalInput!",
                 true,
                 "I:RecordSharePrincipalInput",
             ),
-            ("target", "RecordTargetInput!", true, "I:RecordTargetInput"),
         ],
     ),
     ("removeRoleFromAgent", &[("agentId", "UUID!", true, "")]),
@@ -6675,8 +6675,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "resendEmailVerificationToken",
         &[
-            ("affiliatePartnerName", "String", false, ""),
             ("email", "String!", true, ""),
+            ("affiliatePartnerName", "String", false, ""),
             ("origin", "String!", true, ""),
         ],
     ),
@@ -6698,8 +6698,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "retryChatMessage",
         &[
-            ("modelId", "String", false, ""),
             ("threadId", "UUID!", true, ""),
+            ("modelId", "String", false, ""),
         ],
     ),
     ("revokeAllOtherUserSessions", &[]),
@@ -6739,13 +6739,13 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "saveImapSmtpCaldavAccount",
         &[
+            ("handle", "String!", true, ""),
             (
                 "connectionParameters",
                 "EmailAccountConnectionParameters!",
                 true,
                 "I:EmailAccountConnectionParameters",
             ),
-            ("handle", "String!", true, ""),
             ("id", "UUID", false, ""),
         ],
     ),
@@ -6761,23 +6761,23 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "sendChatMessage",
         &[
+            ("threadId", "UUID!", true, ""),
+            ("text", "String!", true, ""),
+            ("messageId", "UUID!", true, ""),
             ("browsingContext", "JSON", false, ""),
-            ("channelId", "UUID", false, ""),
+            ("modelId", "String", false, ""),
             (
                 "fileAttachments",
                 "[FileAttachmentInput!]",
                 false,
                 "I:FileAttachmentInput",
             ),
-            ("isAssistantMentioned", "Boolean", false, ""),
-            ("isAssistantParticipant", "Boolean", false, ""),
             ("mentionedWorkspaceMemberIds", "[UUID!]", false, ""),
-            ("messageId", "UUID!", true, ""),
-            ("modelId", "String", false, ""),
-            ("recipientWorkspaceMemberIds", "[UUID!]", false, ""),
+            ("channelId", "UUID", false, ""),
             ("shouldAssistantReply", "Boolean", false, ""),
-            ("text", "String!", true, ""),
-            ("threadId", "UUID!", true, ""),
+            ("isAssistantParticipant", "Boolean", false, ""),
+            ("isAssistantMentioned", "Boolean", false, ""),
+            ("recipientWorkspaceMemberIds", "[UUID!]", false, ""),
         ],
     ),
     (
@@ -6838,26 +6838,26 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "setRecordPrivate",
         &[
-            ("isPrivate", "Boolean!", true, ""),
             ("target", "RecordTargetInput!", true, "I:RecordTargetInput"),
+            ("isPrivate", "Boolean!", true, ""),
         ],
     ),
     (
         "setRecordShare",
         &[
-            (
-                "accessLevel",
-                "RecordShareAccessLevel!",
-                true,
-                "E:RecordShareAccessLevel",
-            ),
+            ("target", "RecordTargetInput!", true, "I:RecordTargetInput"),
             (
                 "principal",
                 "RecordSharePrincipalInput!",
                 true,
                 "I:RecordSharePrincipalInput",
             ),
-            ("target", "RecordTargetInput!", true, "I:RecordTargetInput"),
+            (
+                "accessLevel",
+                "RecordShareAccessLevel!",
+                true,
+                "E:RecordShareAccessLevel",
+            ),
         ],
     ),
     (
@@ -6868,12 +6868,12 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "signUp",
         &[
-            ("affiliatePartnerName", "String", false, ""),
-            ("captchaToken", "String", false, ""),
             ("email", "String!", true, ""),
-            ("locale", "String", false, ""),
             ("password", "String!", true, ""),
+            ("captchaToken", "String", false, ""),
+            ("locale", "String", false, ""),
             ("verifyEmailRedirectPath", "String", false, ""),
+            ("affiliatePartnerName", "String", false, ""),
         ],
     ),
     (
@@ -6888,14 +6888,14 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "signUpInWorkspace",
         &[
-            ("captchaToken", "String", false, ""),
             ("email", "String!", true, ""),
-            ("locale", "String", false, ""),
             ("password", "String!", true, ""),
-            ("verifyEmailRedirectPath", "String", false, ""),
             ("workspaceId", "UUID", false, ""),
             ("workspaceInviteHash", "String", false, ""),
             ("workspacePersonalInviteToken", "String", false, ""),
+            ("captchaToken", "String", false, ""),
+            ("locale", "String", false, ""),
+            ("verifyEmailRedirectPath", "String", false, ""),
         ],
     ),
     (
@@ -6905,8 +6905,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "snoozeAgentChatThreadInChannel",
         &[
-            ("snoozedUntil", "DateTime!", true, ""),
             ("threadId", "UUID!", true, ""),
+            ("snoozedUntil", "DateTime!", true, ""),
         ],
     ),
     (
@@ -6943,9 +6943,9 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "syncApplication",
         &[
+            ("manifest", "JSON!", true, ""),
             ("dryRun", "Boolean", false, ""),
             ("inferDeletionFromMissingEntities", "Boolean", false, ""),
-            ("manifest", "JSON!", true, ""),
         ],
     ),
     ("syncMarketplaceCatalog", &[]),
@@ -7030,6 +7030,7 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "updateAgentChatThreadInboxState",
         &[
+            ("threadIds", "[UUID!]!", true, ""),
             (
                 "action",
                 "AgentChatInboxAction!",
@@ -7037,7 +7038,6 @@ const ARG_SPECS: &[ArgSet] = &[
                 "E:AgentChatInboxAction",
             ),
             ("snoozedUntil", "DateTime", false, ""),
-            ("threadIds", "[UUID!]!", true, ""),
         ],
     ),
     (
@@ -7197,9 +7197,9 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "updateOneApplicationVariable",
         &[
-            ("applicationId", "UUID", false, ""),
             ("key", "String!", true, ""),
             ("value", "String!", true, ""),
+            ("applicationId", "UUID", false, ""),
         ],
     ),
     (
@@ -7214,8 +7214,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "updatePasswordViaResetToken",
         &[
-            ("newPassword", "String!", true, ""),
             ("passwordResetToken", "String!", true, ""),
+            ("newPassword", "String!", true, ""),
         ],
     ),
     (
@@ -7302,8 +7302,8 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "uploadApplicationFile",
         &[
-            ("applicationUniversalIdentifier", "String!", true, ""),
             ("file", "Upload!", true, ""),
+            ("applicationUniversalIdentifier", "String!", true, ""),
             ("fileFolder", "FileFolder!", true, "E:FileFolder"),
             ("filePath", "String!", true, ""),
         ],
@@ -7311,15 +7311,15 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "uploadFilesFieldFileByUniversalIdentifier",
         &[
-            ("fieldMetadataUniversalIdentifier", "String!", true, ""),
             ("file", "Upload!", true, ""),
+            ("fieldMetadataUniversalIdentifier", "String!", true, ""),
         ],
     ),
     (
         "uploadNewWorkspaceLogo",
         &[
-            ("file", "Upload!", true, ""),
             ("workspaceId", "String!", true, ""),
+            ("file", "Upload!", true, ""),
         ],
     ),
     ("uploadWorkspaceLogo", &[("file", "Upload!", true, "")]),
@@ -7366,18 +7366,18 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "verifyEmailAndGetLoginToken",
         &[
-            ("captchaToken", "String", false, ""),
-            ("email", "String!", true, ""),
             ("emailVerificationToken", "String!", true, ""),
+            ("email", "String!", true, ""),
+            ("captchaToken", "String", false, ""),
             ("origin", "String!", true, ""),
         ],
     ),
     (
         "verifyEmailAndGetWorkspaceAgnosticToken",
         &[
-            ("captchaToken", "String", false, ""),
-            ("email", "String!", true, ""),
             ("emailVerificationToken", "String!", true, ""),
+            ("email", "String!", true, ""),
+            ("captchaToken", "String", false, ""),
         ],
     ),
     ("verifyEmailingDomain", &[("id", "String!", true, "")]),
@@ -7388,13 +7388,13 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "eventLogsLive",
         &[
+            ("table", "EventLogTable!", true, "E:EventLogTable"),
             (
                 "fieldFilters",
                 "[EventLogFieldFilterInput!]",
                 false,
                 "I:EventLogFieldFilterInput",
             ),
-            ("table", "EventLogTable!", true, "E:EventLogTable"),
         ],
     ),
     (
@@ -7418,10 +7418,10 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "onAgentChatEvent",
         &[
-            ("agentUniversalIdentifier", "UUID", false, ""),
-            ("runId", "UUID", false, ""),
             ("threadId", "UUID", false, ""),
+            ("agentUniversalIdentifier", "UUID", false, ""),
             ("threadKey", "String", false, ""),
+            ("runId", "UUID", false, ""),
         ],
     ),
     (
@@ -12944,6 +12944,239 @@ mod tests {
             (
                 "updateWorkspaceMemberRole",
                 &["workspaceMemberId", "roleId"],
+            ),
+        ];
+
+        for (root, names) in expected {
+            let (_, specs) = ARG_SPECS
+                .iter()
+                .find(|(name, _)| name == root)
+                .unwrap_or_else(|| panic!("{root} has no argument specs"));
+            let declared: Vec<&str> = specs.iter().map(|(name, ..)| *name).collect();
+            assert_eq!(declared, names.to_vec(), "{root} argument order drifted");
+        }
+    }
+
+    #[test]
+    fn the_reordered_roots_keep_the_reference_argument_declaration_order() {
+        let expected: &[(&str, &[&str])] = &[
+            ("addAgentChatMessageReaction", &["messageId", "emoji"]),
+            (
+                "agentChatChannelThreadIds",
+                &[
+                    "channelId",
+                    "status",
+                    "assignment",
+                    "filter",
+                    "first",
+                    "after",
+                ],
+            ),
+            (
+                "assignAgentChatThread",
+                &["threadId", "assigneeWorkspaceMemberId"],
+            ),
+            (
+                "authorizeApp",
+                &[
+                    "clientId",
+                    "codeChallenge",
+                    "redirectUrl",
+                    "state",
+                    "scope",
+                    "issuer",
+                    "resource",
+                ],
+            ),
+            (
+                "billingPortalSession",
+                &["returnUrlPath", "forPaymentMethodUpdate"],
+            ),
+            (
+                "chatMessages",
+                &["threadId", "agentUniversalIdentifier", "threadKey"],
+            ),
+            (
+                "chatStreamCatchupChunks",
+                &["threadId", "agentUniversalIdentifier", "threadKey"],
+            ),
+            ("completeNewWorkspaceLogoUpload", &["workspaceId", "fileId"]),
+            (
+                "createDevelopmentApplication",
+                &["universalIdentifier", "name"],
+            ),
+            (
+                "createFileUpload",
+                &[
+                    "filename",
+                    "size",
+                    "fileFolder",
+                    "fieldMetadataId",
+                    "fieldMetadataUniversalIdentifier",
+                ],
+            ),
+            (
+                "createNewWorkspaceLogoUpload",
+                &["workspaceId", "filename", "size"],
+            ),
+            (
+                "createObjectEvent",
+                &["event", "recordId", "objectMetadataId", "properties"],
+            ),
+            ("createPublicDomain", &["domain", "applicationId"]),
+            (
+                "emailPasswordResetLink",
+                &["email", "workspaceId", "captchaToken"],
+            ),
+            ("eventLogsLive", &["table", "fieldFilters"]),
+            (
+                "findApplicationRegistrationMonitoring",
+                &["id", "periodStart", "periodEnd"],
+            ),
+            (
+                "findApplicationRegistrationStats",
+                &["id", "periodStart", "periodEnd"],
+            ),
+            (
+                "findInstallApplicationJobStatus",
+                &["universalIdentifier", "jobId"],
+            ),
+            (
+                "findUninstallApplicationJobStatus",
+                &["universalIdentifier", "jobId"],
+            ),
+            (
+                "findUpgradeApplicationJobStatus",
+                &["universalIdentifier", "jobId"],
+            ),
+            (
+                "generateTwoFactorAuthenticationRecoveryCode",
+                &["userId", "otp"],
+            ),
+            (
+                "getAuthTokensFromOTP",
+                &["otp", "loginToken", "captchaToken", "origin"],
+            ),
+            (
+                "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+                &["recoveryCode", "loginToken", "captchaToken", "origin"],
+            ),
+            (
+                "getAutoCompleteAddress",
+                &["address", "token", "country", "isFieldCity"],
+            ),
+            (
+                "getLoginTokenFromCredentials",
+                &[
+                    "email",
+                    "password",
+                    "captchaToken",
+                    "locale",
+                    "verifyEmailRedirectPath",
+                    "origin",
+                ],
+            ),
+            ("moveAgentChatThreadToChannel", &["threadId", "channelId"]),
+            (
+                "onAgentChatEvent",
+                &["threadId", "agentUniversalIdentifier", "threadKey", "runId"],
+            ),
+            ("removeAgentChatMessageReaction", &["messageId", "emoji"]),
+            ("removeRecordShare", &["target", "principal"]),
+            (
+                "resendEmailVerificationToken",
+                &["email", "affiliatePartnerName", "origin"],
+            ),
+            ("retryChatMessage", &["threadId", "modelId"]),
+            (
+                "saveImapSmtpCaldavAccount",
+                &["handle", "connectionParameters", "id"],
+            ),
+            (
+                "sendChatMessage",
+                &[
+                    "threadId",
+                    "text",
+                    "messageId",
+                    "browsingContext",
+                    "modelId",
+                    "fileAttachments",
+                    "mentionedWorkspaceMemberIds",
+                    "channelId",
+                    "shouldAssistantReply",
+                    "isAssistantParticipant",
+                    "isAssistantMentioned",
+                    "recipientWorkspaceMemberIds",
+                ],
+            ),
+            ("setRecordPrivate", &["target", "isPrivate"]),
+            ("setRecordShare", &["target", "principal", "accessLevel"]),
+            (
+                "signUp",
+                &[
+                    "email",
+                    "password",
+                    "captchaToken",
+                    "locale",
+                    "verifyEmailRedirectPath",
+                    "affiliatePartnerName",
+                ],
+            ),
+            (
+                "signUpInWorkspace",
+                &[
+                    "email",
+                    "password",
+                    "workspaceId",
+                    "workspaceInviteHash",
+                    "workspacePersonalInviteToken",
+                    "captchaToken",
+                    "locale",
+                    "verifyEmailRedirectPath",
+                ],
+            ),
+            (
+                "snoozeAgentChatThreadInChannel",
+                &["threadId", "snoozedUntil"],
+            ),
+            (
+                "syncApplication",
+                &["manifest", "dryRun", "inferDeletionFromMissingEntities"],
+            ),
+            ("trackAnalytics", &["type", "name", "event", "properties"]),
+            (
+                "updateAgentChatThreadInboxState",
+                &["threadIds", "action", "snoozedUntil"],
+            ),
+            (
+                "updateOneApplicationVariable",
+                &["key", "value", "applicationId"],
+            ),
+            (
+                "updatePasswordViaResetToken",
+                &["passwordResetToken", "newPassword"],
+            ),
+            (
+                "uploadApplicationFile",
+                &[
+                    "file",
+                    "applicationUniversalIdentifier",
+                    "fileFolder",
+                    "filePath",
+                ],
+            ),
+            (
+                "uploadFilesFieldFileByUniversalIdentifier",
+                &["file", "fieldMetadataUniversalIdentifier"],
+            ),
+            ("uploadNewWorkspaceLogo", &["workspaceId", "file"]),
+            (
+                "verifyEmailAndGetLoginToken",
+                &["emailVerificationToken", "email", "captchaToken", "origin"],
+            ),
+            (
+                "verifyEmailAndGetWorkspaceAgnosticToken",
+                &["emailVerificationToken", "email", "captchaToken"],
             ),
         ];
 
