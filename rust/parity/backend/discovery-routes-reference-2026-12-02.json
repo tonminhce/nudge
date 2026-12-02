@@ -1539,7 +1539,7 @@
     "port_base": "http://127.0.0.1:3017",
     "host_header": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost",
     "server_url_aligned": "http://localhost:3001",
-    "verdict": "10 of 11 discovery routes match the reference on status + tracked header keys + body shape. All 7 method-mismatch legs match. The single body-shape divergence (client-config) is config/data-only, recorded as open_tasks.",
+    "verdict": "10 of 11 discovery routes match the reference on status + tracked header keys + body shape. All 7 method-mismatch legs match. client-config body-shape (config/data) and oauth-authorization-server cli_client_id (value) diverge; recorded as open_tasks. All statuses, tracked-header key sets and remaining body shapes match.",
     "discovery_cluster_routes_all_match": true,
     "method_mismatches_all_match": true,
     "routes_all_match": false,
@@ -1858,6 +1858,13 @@
         "detail": "port serves the unauthenticated baseSchema only (matches the capture); the reference's per-workspace expansion (paths/components/tags from flat object metadata when an APPLICATION token resolves a workspace) is not ported.",
         "file": "rust/crates/server/src/routes/discovery/open_api.rs",
         "lines": "base_schema()"
+      },
+      {
+        "path": "/.well-known/oauth-authorization-server",
+        "kind": "value",
+        "detail": "body shape matches (all keys present) but cli_client_id differs: the reference serves the workspace's registered OIDC client id, the port reads OAUTH_CLI_CLIENT_ID env or falls back to 00000000-0000-0000-0000-000000000000. Not reproducible without provisioning that client.",
+        "file": "rust/crates/server/src/routes/discovery/well_known.rs",
+        "lines": "cli_client_id()/authorization_server_document()"
       }
     ]
   }
