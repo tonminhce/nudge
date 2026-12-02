@@ -34,6 +34,7 @@ pub struct FieldSelection {
     pub arguments: Vec<(String, Value)>,
     pub selection: Vec<FieldSelection>,
     pub spreads: Vec<String>,
+    pub type_condition: Option<String>,
 }
 
 impl FieldSelection {
@@ -94,6 +95,7 @@ pub struct ParsedOperation {
 pub struct FragmentDefinition {
     pub fields: Vec<FieldSelection>,
     pub spreads: Vec<String>,
+    pub type_condition: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -412,6 +414,8 @@ impl<'a> Parser<'a> {
 
         self.skip_insignificant();
 
+        let mut type_condition = None;
+
         if self.starts_with("on")
             && self
                 .input
@@ -420,7 +424,7 @@ impl<'a> Parser<'a> {
         {
             self.advance();
             self.advance();
-            self.read_name()?;
+            type_condition = Some(self.read_name()?);
         }
 
         self.skip_directives()?;
@@ -434,6 +438,7 @@ impl<'a> Parser<'a> {
             FragmentDefinition {
                 fields: scope.fields,
                 spreads: scope.spreads,
+                type_condition,
             },
         );
 
@@ -581,9 +586,26 @@ impl<'a> Parser<'a> {
                         {
                             self.advance();
                             self.advance();
-                            self.read_name()?;
+                            let condition = self.read_name()?;
                             self.skip_directives()?;
-                            self.selection_set(scope, variables)?;
+
+                            let mut nested_scope = Scope {
+                                variables: scope.variables.clone(),
+                                fields: Vec::new(),
+                                spreads: Vec::new(),
+                            };
+
+                            self.selection_set(&mut nested_scope, variables)?;
+
+                            for mut field in nested_scope.fields {
+                                if field.type_condition.is_none() {
+                                    field.type_condition = Some(condition.clone());
+                                }
+
+                                scope.fields.push(field);
+                            }
+
+                            scope.spreads.extend(nested_scope.spreads);
 
                             continue;
                         }
@@ -667,6 +689,7 @@ impl<'a> Parser<'a> {
             arguments,
             selection,
             spreads,
+            type_condition: None,
         })
     }
 
@@ -979,7 +1002,7 @@ fn resolve_spreads(
                 if !clone
                     .selection
                     .iter()
-                    .any(|existing| existing.response_key() == fragment_field.response_key())
+                    .any(|existing| same_response(existing, &fragment_field))
                 {
                     clone.selection.push(fragment_field);
                 }
@@ -1009,14 +1032,26 @@ fn expand_fragment(
         for fragment_field in expand_fragment(spread, fragments, depth + 1)? {
             if !expanded
                 .iter()
-                .any(|existing| existing.response_key() == fragment_field.response_key())
+                .any(|existing| same_response(existing, &fragment_field))
             {
                 expanded.push(fragment_field);
             }
         }
     }
 
+    if let Some(condition) = &fragment.type_condition {
+        for field in &mut expanded {
+            if field.type_condition.is_none() {
+                field.type_condition = Some(condition.clone());
+            }
+        }
+    }
+
     Ok(expanded)
+}
+
+fn same_response(left: &FieldSelection, right: &FieldSelection) -> bool {
+    left.response_key() == right.response_key() && left.type_condition == right.type_condition
 }
 
 fn utf8_sequence_length(first_byte: u8) -> usize {
@@ -1201,6 +1236,51 @@ mod tests {
         let node = &document.operations[0].fields[0].selection[0].selection[0];
 
         assert_eq!(node.selection[0].name, "id");
+    }
+
+    #[test]
+    fn an_inline_fragment_keeps_its_type_condition() {
+        let document = parse(
+            "query Q { objects { edges { node { ... on Person { name } } } } }",
+            json!({}),
+        )
+        .unwrap();
+
+        let node = &document.operations[0].fields[0].selection[0].selection[0];
+
+        assert_eq!(node.selection[0].name, "name");
+        assert_eq!(node.selection[0].type_condition.as_deref(), Some("Person"));
+    }
+
+    #[test]
+    fn a_named_fragment_stamps_its_type_condition_on_the_expanded_fields() {
+        let document = parse(
+            "query Q { objects { edges { node { ...Parts } } } } fragment Parts on Person { name }",
+            json!({}),
+        )
+        .unwrap();
+
+        let node = &document.operations[0].fields[0].selection[0].selection[0];
+
+        assert_eq!(node.selection[0].name, "name");
+        assert_eq!(node.selection[0].type_condition.as_deref(), Some("Person"));
+        assert_eq!(
+            document
+                .fragments
+                .get("Parts")
+                .map(|f| f.type_condition.as_deref()),
+            Some(Some("Person"))
+        );
+    }
+
+    #[test]
+    fn a_plain_field_keeps_no_type_condition() {
+        let document = parse("query Q { objects { edges { node { id } } } }", json!({})).unwrap();
+
+        let node = &document.operations[0].fields[0].selection[0].selection[0];
+
+        assert_eq!(node.selection[0].name, "id");
+        assert_eq!(node.selection[0].type_condition, None);
     }
 
     #[test]

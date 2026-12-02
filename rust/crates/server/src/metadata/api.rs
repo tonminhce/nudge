@@ -754,6 +754,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let Value::Object(payload) = unknown_root_rejection(&field, kind) else {
             panic!("the gate answers with an object");

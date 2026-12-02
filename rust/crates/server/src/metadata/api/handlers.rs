@@ -4860,6 +4860,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let edge_selection = |names: &[&str]| FieldSelection {
             alias: None,
@@ -4875,8 +4876,10 @@ mod tests {
                 arguments: Vec::new(),
                 selection: names.iter().map(|name| node_selection(name)).collect(),
                 spreads: Vec::new(),
+                type_condition: None,
             }],
             spreads: Vec::new(),
+            type_condition: None,
         };
 
         let projected_view = project(

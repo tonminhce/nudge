@@ -1965,6 +1965,7 @@ fn group_by_records_root_field(field: &FieldSelection) -> FieldSelection {
         arguments: Vec::new(),
         selection: node_fields,
         spreads: Vec::new(),
+        type_condition: None,
     };
     let edges = FieldSelection {
         alias: None,
@@ -1974,6 +1975,7 @@ fn group_by_records_root_field(field: &FieldSelection) -> FieldSelection {
         arguments: Vec::new(),
         selection: vec![node],
         spreads: Vec::new(),
+        type_condition: None,
     };
     let mut record_field = field.clone();
     record_field.selection = vec![edges];
@@ -4747,6 +4749,7 @@ mod tests {
             arguments,
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
@@ -4778,9 +4781,11 @@ mod tests {
                     arguments: Vec::new(),
                     selection: Vec::new(),
                     spreads: Vec::new(),
+                    type_condition: None,
                 })
                 .collect(),
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
@@ -6116,6 +6121,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
@@ -6353,6 +6359,7 @@ mod tests {
             arguments: Vec::new(),
             selection,
             spreads: Vec::new(),
+            type_condition: None,
         };
         let field = selection(
             "updateCompany",
@@ -6388,6 +6395,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let messages_selection = FieldSelection {
             alias: None,
@@ -6397,6 +6405,7 @@ mod tests {
             arguments: Vec::new(),
             selection: vec![selection("id"), selection("subject"), selection("text")],
             spreads: Vec::new(),
+            type_condition: None,
         };
         let projected = project_record(
             &record,
@@ -6437,6 +6446,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let avatar_selection = FieldSelection {
             alias: None,
@@ -6452,6 +6462,7 @@ mod tests {
                 selection("url"),
             ],
             spreads: Vec::new(),
+            type_condition: None,
         };
         let empty_selection = FieldSelection {
             selection: avatar_selection.selection.clone(),
@@ -6506,6 +6517,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         };
         let partial = FieldSelection {
             name: "avatarFile".to_string(),
@@ -6558,6 +6570,7 @@ mod tests {
                 arguments: Vec::new(),
                 selection: Vec::new(),
                 spreads: Vec::new(),
+                type_condition: None,
             }],
             ..empty_field_selection("avatarFile")
         };
@@ -6584,6 +6597,7 @@ mod tests {
             arguments: Vec::new(),
             selection: Vec::new(),
             spreads: Vec::new(),
+            type_condition: None,
         }
     }
 
