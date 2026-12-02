@@ -454,10 +454,12 @@ def parse_port_metadata():
                 arg_specs[op][name]["default"] = literal
 
     enum_values = {}
+    enum_lines = {}
     for payload, line in lines_of("const ENUM_VALUES: &[(&str, &[&str])] = &", 2):
         names = string_literals(payload)
         if names:
             enum_values[names[0]] = names[1:]
+            enum_lines[names[0]] = (SELECTION_RS, line)
 
     input_types = {}
     input_lines = {}
@@ -587,6 +589,7 @@ def parse_port_metadata():
         "rootTypeLines": root_type_lines,
         "dispatch": {k: v for k, v in dispatch.items()},
         "enumValues": enum_values,
+        "enumLines": enum_lines,
         "inputLines": input_lines,
         "lines": {
             "ROOT_FIELDS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_FIELDS")),
@@ -1003,7 +1006,27 @@ def render_ledger(artifact, ledger):
     ]
     battery = cov.get("errorBattery") or {}
     guard = battery.get("writeGuard") or {}
+    enums = cov.get("enumValues") or {}
+    unreadable = [side for side in ("reference", "port")
+                  if guard.get("%sBefore" % side) is None
+                  or guard.get("%sAfter" % side) is None]
+    guard_note = ("" if not unreadable else
+                  " This run's guard is UNPROVEN: the count read returned no value on %s, so the battery "
+                  "cannot show it persisted nothing - see the `write-guard-unproven` row."
+                  % " and ".join("`%s`" % s for s in unreadable))
     lines += [
+        "",
+        "Enum declarations: %s. Each reference `ENUM` type's value list is compared with the port's, so a "
+        "value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, "
+        "`enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the "
+        "port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its "
+        "`ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no "
+        "introspection." % ", ".join(
+            "`%s` %d/%d compared enums identical (%d row(s))" % (
+                plane, (enums.get(plane) or {}).get("valueOrderMatches", 0),
+                (enums.get(plane) or {}).get("compared", 0),
+                (enums.get(plane) or {}).get("rowsEmitted", 0))
+            for plane in ("metadata", "core") if enums.get(plane)),
         "",
         "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
         "path parameter), %d routes the port registers (%d templated), %d literal paths probed with "
@@ -1023,10 +1046,10 @@ def render_ledger(artifact, ledger):
         "arguments aborts the run because an accepted mutation would write rows into the read-only "
         "reference. The battery also snapshots the person count on both sides before and after, so "
         "a write that slipped through would show up as an integrity row (people totalCount %s→%s "
-        "on the reference, %s→%s on the port)."
+        "on the reference, %s→%s on the port).%s"
         % (battery.get("casesExecuted"), battery.get("casesWithAnyDifference"),
            guard.get("referenceBefore"), guard.get("referenceAfter"),
-           guard.get("portBefore"), guard.get("portAfter")),
+           guard.get("portBefore"), guard.get("portAfter"), guard_note),
         "",
         "| surface | kind | family | reference | port | port file:line | rows | already known |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -1443,6 +1466,69 @@ def main():
                 if tname in UNVALIDATED_UNIONS else None)
 
 
+    log("  rows so far %d; diffing enum value declarations ..." % len(rows))
+    # ---- 2c. enum value sets and their declaration order --------------------
+    enum_summary = {}
+    for plane, ref_types, port_values_of in (
+        ("metadata", ref_meta["types"], lambda n: port_meta["enumValues"].get(n)),
+        ("core", ref_core["types"],
+         lambda n: (port_core["types"].get(n) or {}).get("enumValues")),
+    ):
+        compared = matched = 0
+        for tname, tmeta in sorted(ref_types.items()):
+            if tmeta.get("kind") != "ENUM":
+                continue
+            ref_values = tmeta.get("enumValues") or []
+            port_values = port_values_of(tname)
+            if port_values is None:
+                if plane != "metadata":
+                    continue
+                add("metadata/enum", "enum:%s" % tname,
+                    "reference declares %d value(s): %s" % (len(ref_values), ",".join(ref_values)),
+                    "no ENUM_VALUES entry declares this type",
+                    line_for(port_meta["lines"].get("ENUM_VALUES"), tname,
+                             "enum-absent", plane), "enum-absent",
+                    note="the port's `/metadata` leg reads its source registries because the plane "
+                         "serves no introspection")
+                continue
+            compared += 1
+            ref_set = set(ref_values)
+            port_set = set(port_values)
+            missing = [v for v in ref_values if v not in port_set]
+            extra = [v for v in port_values if v not in ref_set]
+            if missing:
+                add("%s/enum" % plane, "%s/value-missing" % tname,
+                    ",".join(ref_values), "omits %s" % ",".join(missing),
+                    line_for((port_meta.get("enumLines") or {}).get(tname), tname,
+                             "enum-value-missing", plane), "enum-value-missing")
+            if extra:
+                add("%s/enum" % plane, "%s/value-extra" % tname,
+                    "no such value(s): %s" % ",".join(extra), ",".join(port_values),
+                    line_for((port_meta.get("enumLines") or {}).get(tname), tname,
+                             "enum-value-extra", plane), "enum-value-extra")
+            if not missing and not extra:
+                if ref_values == port_values:
+                    matched += 1
+                else:
+                    add("%s/enum" % plane, "%s/valueOrder" % tname,
+                        ",".join(ref_values), ",".join(port_values),
+                        line_for((port_meta.get("enumLines") or {}).get(tname), tname,
+                                 "enum-value-order", plane), "enum-value-order",
+                        note="both sides declare the same %d value(s); order differs from index %d"
+                             % (len(ref_values), first_order_diff(ref_values, port_values)))
+        enum_summary[plane] = {
+            "referenceDeclared": sum(
+                1 for t in ref_types.values() if t.get("kind") == "ENUM"),
+            "compared": compared,
+            "valueOrderMatches": matched,
+            "valueOrderDiffers": compared - matched,
+            "rowsEmitted": sum(1 for r in rows
+                               if r["kind"].startswith("enum-")
+                               and r["surface"].startswith(plane + "/")),
+        }
+        log("  %s enums: %d/%d same order, %d rows" % (
+            plane, matched, compared, enum_summary[plane]["rowsEmitted"]))
+
     log("  rows so far %d; diffing core operation surface ..." % len(rows))
     # ---- 3. operation surface: core plane -----------------------------------
     for kind in ("Query", "Mutation"):
@@ -1560,6 +1646,7 @@ def main():
         "core": compute_coverage(ref_core, port_core["roots"],
                                  port_types_by_name=port_core["types"]),
     }
+    coverage["enumValues"] = enum_summary
     coverage["errorBattery"] = {
         "casesExecuted": battery_executed,
         "casesWithAnyDifference": len({(r["surface"], r["case"].split("/")[0])
@@ -1685,6 +1772,12 @@ def main():
     for plane, block in coverage.items():
         if plane == "errorBattery":
             log("error battery: %d cases differ" % block["casesWithAnyDifference"])
+            continue
+        if plane == "enumValues":
+            log("enum values: %s" % ", ".join(
+                "%s %d/%d enums declare the reference's values in the reference's order "
+                "(%d row(s))" % (k, v["valueOrderMatches"], v["compared"], v["rowsEmitted"])
+                for k, v in block.items()))
             continue
         log("coverage %s: %s" % (plane, " | ".join(
             "%s %s/%s=%s%%" % (k, v["portMatches"], v["referenceDeclared"], v["pct"])
@@ -2072,7 +2165,20 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                                    ("port", port_core_url, port_token, None)):
         before = WRITE_GUARD["%sBefore" % side]
         after = WRITE_GUARD["%sAfter" % side]
-        if before is None or after is None or before == after:
+        unreadable = [leg for leg, value in (("before", before), ("after", after))
+                      if value is None]
+        if unreadable:
+            WRITE_GUARD["%sUnproven" % side] = True
+            add("%s/integrity" % side, "write-guard-unproven:%s" % side,
+                "people totalCount readable before and after the battery",
+                "the count read returned no value %s" % " and ".join(unreadable),
+                line_for(None, "people", "write-guard-unproven", "core"),
+                "write-guard-unproven",
+                note="measurement gap: `%s { totalCount }` did not answer on the %s, so this run "
+                     "cannot show the battery persisted nothing"
+                     % (" and ".join(unreadable), side))
+            continue
+        if before == after:
             continue
         WRITE_GUARD["%sDrift" % side] = True
         add("%s/integrity" % side, "mutation-persisted:%s" % side,
