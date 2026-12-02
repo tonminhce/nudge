@@ -6,6 +6,7 @@ use crate::metadata::api::errors::GraphQlError;
 
 pub const AI_CHAT_ASSISTANT_NAME: &str = "Ada";
 pub const QUOTA_EXHAUSTED: &str = "QUOTA_EXHAUSTED";
+pub const PERMISSION_DENIED: &str = "PERMISSION_DENIED";
 
 pub const THREAD_NOT_FOUND: &str = "THREAD_NOT_FOUND";
 pub const CHAT_CHANNEL_NOT_FOUND: &str = "CHAT_CHANNEL_NOT_FOUND";
@@ -87,6 +88,10 @@ pub const RUN_ALREADY_EXISTS_MESSAGE: &str = "Run {runId} already exists; pass a
 pub const MODEL_NOT_IN_REGISTRY_MESSAGE: &str =
     "Model {modelId} not found in registry. Check that the corresponding AI provider is configured.";
 
+pub const PERMISSION_DENIED_MESSAGE: &str =
+    "Entity performing the request does not have permission";
+pub const PERMISSION_DENIED_FRIENDLY: &str = "User does not have permission.";
+
 pub fn answer_requires_permission_message(setting: &str) -> String {
     format!("Answering this request requires the {setting} permission")
 }
@@ -100,6 +105,15 @@ fn build(
     GraphQlError::new(message, graphql_code)
         .with_sub_code(ai_code)
         .with_user_friendly_message(friendly)
+}
+
+pub fn permission_flag_denied() -> GraphQlError {
+    build(
+        PERMISSION_DENIED_MESSAGE,
+        crate::metadata::api::errors::FORBIDDEN,
+        PERMISSION_DENIED,
+        PERMISSION_DENIED_FRIENDLY,
+    )
 }
 
 pub fn thread_not_found() -> GraphQlError {
@@ -414,9 +428,33 @@ mod tests {
     }
 
     #[test]
+    fn the_guard_denial_carries_the_measured_forbidden_envelope() {
+        let error = permission_flag_denied();
+        let value = payload(error.clone());
+        assert_eq!(value["message"], PERMISSION_DENIED_MESSAGE);
+        assert_eq!(value["extensions"]["code"], "FORBIDDEN");
+        assert_eq!(value["extensions"]["subCode"], PERMISSION_DENIED);
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            PERMISSION_DENIED_FRIENDLY
+        );
+        assert_eq!(
+            extension_keys(&error).join(","),
+            "code,subCode,userFriendlyMessage"
+        );
+        assert_ne!(
+            value["extensions"]["userFriendlyMessage"]
+                .as_str()
+                .unwrap_or_default(),
+            "You do not have permission to access this feature. Please contact your workspace administrator for access."
+        );
+    }
+
+    #[test]
     fn every_reachable_code_maps_to_the_reference_category() {
         let cases: Vec<(GraphQlError, &str, &str)> = vec![
             (thread_not_found(), "NOT_FOUND", THREAD_NOT_FOUND),
+            (permission_flag_denied(), "FORBIDDEN", PERMISSION_DENIED),
             (
                 chat_channel_not_found(),
                 "NOT_FOUND",
@@ -519,7 +557,7 @@ mod tests {
             (user_credits_exhausted(), QUOTA_EXHAUSTED, QUOTA_EXHAUSTED),
         ];
 
-        assert_eq!(cases.len(), 25, "the reachable code set is pinned");
+        assert_eq!(cases.len(), 26, "the reachable code set is pinned");
 
         for (error, expected_code, expected_sub_code) in cases {
             let value = payload(error);

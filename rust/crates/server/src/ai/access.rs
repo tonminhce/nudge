@@ -75,6 +75,17 @@ async fn caller_has_ai_flag(state: &AppState, auth: &AuthContext) -> Result<bool
         .unwrap_or(false))
 }
 
+pub async fn assert_caller_has_ai_flag(
+    state: &AppState,
+    auth: &AuthContext,
+) -> Result<(), GraphQlError> {
+    if caller_has_ai_flag(state, auth).await? {
+        Ok(())
+    } else {
+        Err(errors::permission_flag_denied())
+    }
+}
+
 pub fn dedup_preserving_order(ids: &[Uuid]) -> Vec<Uuid> {
     let mut seen = BTreeSet::new();
     ids.iter()
@@ -261,6 +272,7 @@ pub async fn thread_grant_verdict(
     thread_ids: &[Uuid],
 ) -> Result<ThreadGrantVerdict, GraphQlError> {
     let mut verdict = ThreadGrantVerdict::default();
+    assert_caller_has_ai_flag(state, auth).await?;
     if thread_ids.is_empty() {
         return Ok(verdict);
     }
@@ -278,9 +290,6 @@ pub async fn thread_grant_verdict(
         return Ok(verdict);
     };
     let object_metadata_id = object.id;
-    if !caller_has_ai_flag(state, auth).await? {
-        return Ok(verdict);
-    }
     let owns_object = auth
         .application
         .as_ref()
@@ -700,15 +709,37 @@ mod db_tests {
         )
         .await;
 
-        let blocked = thread_grant_verdict(
+        let denied = thread_grant_verdict(
             &seeded.state,
             &auth,
             ObjectRecordsOperationType::Read,
             &[public_thread, private_thread],
         )
         .await
-        .expect("verdict without the ai flag");
-        assert!(blocked.granted().is_empty());
+        .expect_err("the guard refuses a caller without the ai flag");
+        assert_eq!(denied.code, crate::metadata::api::errors::FORBIDDEN);
+        assert_eq!(errors::ai_code(&denied), Some(errors::PERMISSION_DENIED));
+        assert_eq!(denied.message, errors::PERMISSION_DENIED_MESSAGE);
+        assert_eq!(
+            denied
+                .extensions
+                .get("userFriendlyMessage")
+                .and_then(serde_json::Value::as_str),
+            Some(errors::PERMISSION_DENIED_FRIENDLY)
+        );
+        assert_eq!(
+            errors::extension_keys(&denied).join(","),
+            "code,subCode,userFriendlyMessage"
+        );
+        let unknown_thread = Uuid::new_v4();
+        let guard_precedes_the_row_lookup =
+            assert_thread_readable(&seeded.state, &auth, unknown_thread)
+                .await
+                .expect_err("the guard refuses before the thread is looked up");
+        assert_eq!(
+            errors::ai_code(&guard_precedes_the_row_lookup),
+            Some(errors::PERMISSION_DENIED)
+        );
 
         grant_ai_flag(&seeded, role_id, application_id).await;
         grant_object_operations(&seeded, role_id, application_id, object_id, true, true).await;
