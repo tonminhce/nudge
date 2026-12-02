@@ -366,7 +366,10 @@ a deliberate architectural deviation, not as parity.
   `TimelineActivity` 26 → 36 of 37, `NoteTarget` 13 → 17 of 18, `Attachment` 21 → 29 of 30. The three
   short types are short by exactly the `targetProbe`/`targetProbeId` pair of the fixture `probe`
   object, and each of them also carries a port-only `target` field that is already counted in
-  `dto-field-extra`; no relation-scalar name is missing on any of the five.
+  `dto-field-extra`; no relation-scalar name is missing on any of the five. Superseded by the
+  2026-12-03 checkpoint below: with the head gone the same `__type` documents read `Person` 28 of
+  28, `Opportunity` 25 of 25, `CalendarEventTarget` 18 of 18, `MessageThreadTarget` 18 of 18,
+  `TimelineActivity` 35 of 37, `NoteTarget` 16 of 18, `Attachment` 28 of 30.
 - Reference type strings for all 73 cases are captured in `parity/backend/core-fk-scalar-2026-12-02.json`
   (`tools/capture-core-fk-scalar.py --side both`): 59 `ID`, 14 `ID!`, the non-null set being
   `AgentChatThreadParticipant.threadId`/`.workspaceMemberId`, `AgentChatThreadTarget.threadId`,
@@ -391,9 +394,9 @@ a deliberate architectural deviation, not as parity.
 - Open rows from this checkpoint:
   - Field order is not parity: the siblings append at the end of each object block/spec while the
     reference interleaves them in its scalar block — measured `Person.companyId` is index 8 of 28
-    on the reference and 27 of 28 on the port (`schema.rs:365`, `query/entry/graphql.rs:4773`). The
+    on the reference and 27 of 28 on the port (`schema.rs:369`, `query/entry/graphql.rs:4794`). The
     differ compares field *sets*, so the ledger cannot see this.
-  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:932`),
+  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:958`),
     while the reference's SQL join columns are all nullable `uuid` and its `/metadata` reports
     `isNullable: true` for every relation field — the reference's non-nullness is asserted at its
     ORM DTO layer, so a workspace with different metadata nullability drifts.
