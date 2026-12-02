@@ -21,10 +21,7 @@ use front_ui::icons::Icon;
 use front_ui::icons::IconStroke;
 use leptos::prelude::*;
 use leptos_router::components::A;
-use leptos_router::hooks::use_location;
-use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
-use leptos_router::NavigateOptions;
 use serde_json::json;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -41,7 +38,7 @@ use crate::records::WorkspaceMetadata;
 
 const DASHBOARD_OBJECT: &str = "dashboard";
 const DASHBOARDS_QUERY: &str = "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }";
-const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename layoutMode row column index rowSpan columnSpan heightBehavior } configuration } } } }";
+const PAGE_LAYOUT_QUERY: &str = "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } configuration } } } }";
 const DASHBOARD_TYPE: &str = "DASHBOARD";
 const GRID_TYPE: &str = "GRID";
 const GRAPH_TYPE: &str = "GRAPH";
@@ -770,14 +767,6 @@ const UPDATE_WIDGET_MUTATION: &str = "mutation UpdatePageLayoutWidget($id: Strin
 const DESTROY_WIDGET_MUTATION: &str =
     "mutation DestroyPageLayoutWidget($id: String!) { destroyPageLayoutWidget(id: $id) }";
 
-pub fn route_tab_id(hash: &str) -> String {
-    hash.replacen('#', "", 1)
-        .split('/')
-        .next()
-        .unwrap_or_default()
-        .to_string()
-}
-
 #[derive(Clone, Copy)]
 pub struct DashboardEditState {
     tabs: RwSignal<Vec<DashboardTab>>,
@@ -798,8 +787,6 @@ pub struct DashboardEditState {
     layout_id: RwSignal<String>,
     token: RwSignal<String>,
     viewed_tab: RwSignal<String>,
-    route_tab: RwSignal<String>,
-    route_sink: RwSignal<Option<Callback<(String, bool)>>>,
     grid_ref: NodeRef<leptos::html::Div>,
 }
 
@@ -830,8 +817,6 @@ impl DashboardEditState {
             layout_id: RwSignal::new(String::new()),
             token: RwSignal::new(String::new()),
             viewed_tab: RwSignal::new(String::new()),
-            route_tab: RwSignal::new(String::new()),
-            route_sink: RwSignal::new(None),
             grid_ref: NodeRef::new(),
         }
     }
@@ -843,18 +828,12 @@ impl DashboardEditState {
 
     pub fn sync(self, layout: &DashboardLayout) {
         let tabs = layout.tabs.clone();
-        let route = self.route_tab.get_untracked();
-        let initial = tabs
+        let active = tabs
             .iter()
             .find(|tab| tab.layout_mode == GRID_TYPE)
             .or_else(|| tabs.first())
             .map(|tab| tab.id.clone())
             .unwrap_or_default();
-        let active = if tabs.iter().any(|tab| tab.id == route) {
-            route
-        } else {
-            initial
-        };
         self.editing.set(false);
         self.picker_open.set(false);
         self.viewed_tab.set(String::new());
@@ -913,20 +892,13 @@ impl DashboardEditState {
     }
 
     pub fn cancel(self) {
-        let stale = self.active_tab_id.get_untracked();
-        let route = self.route_tab.get_untracked();
         let restored = self.persisted.get_untracked();
-        let initial = restored
+        let active = restored
             .iter()
-            .find(|tab| tab.id == stale)
+            .find(|tab| tab.id == self.active_tab_id.get_untracked())
             .or_else(|| restored.first())
             .map(|tab| tab.id.clone())
             .unwrap_or_default();
-        let active = if restored.iter().any(|tab| tab.id == route) {
-            route.clone()
-        } else {
-            initial.clone()
-        };
         self.editing.set(false);
         self.picker_open.set(false);
         self.viewed_tab.set(String::new());
@@ -939,50 +911,17 @@ impl DashboardEditState {
         self.geometries.set(HashMap::new());
         self.counter.set(0);
         self.message.set(None);
-        self.active_tab_id.set(active.clone());
+        self.active_tab_id.set(active);
         self.tabs.set(restored);
-        if route == stale && stale != initial {
-            self.route_tab.set(active.clone());
-            if let Some(sink) = self.route_sink.get_untracked() {
-                sink.run((active, true));
-            }
-        }
     }
 
     pub fn select_tab(self, id: &str) {
-        self.set_active_tab(id);
-        if self.editing.get_untracked() {
-            return;
-        }
-        self.route_tab.set(id.to_string());
-        if let Some(sink) = self.route_sink.get_untracked() {
-            sink.run((id.to_string(), false));
-        }
-    }
-
-    fn set_active_tab(self, id: &str) {
         self.active_tab_id.set(id.to_string());
         if !self.editing.get_untracked() {
             self.viewed_tab.set(id.to_string());
         }
         self.dragged_area.set(None);
         self.selected_cell.set(None);
-    }
-
-    pub fn set_route_sink(self, sink: Callback<(String, bool)>) {
-        self.route_sink.set(Some(sink));
-    }
-
-    pub fn follow_route(self, hash: &str) {
-        let id = route_tab_id(hash);
-        self.route_tab.set(id.clone());
-        if self.editing.get_untracked() {
-            return;
-        }
-        let known = self.tabs.get_untracked().iter().any(|tab| tab.id == id);
-        if known && self.active_tab_id.get_untracked() != id {
-            self.set_active_tab(&id);
-        }
     }
 
     pub fn show_picker(self) {
@@ -1006,11 +945,7 @@ impl DashboardEditState {
                 widgets: Vec::new(),
             })
         });
-        self.active_tab_id.set(id.clone());
-        self.route_tab.set(id.clone());
-        if let Some(sink) = self.route_sink.get_untracked() {
-            sink.run((id, false));
-        }
+        self.active_tab_id.set(id);
     }
 
     pub fn pick(self, item: &'static WidgetPickerItem) {
@@ -1273,14 +1208,6 @@ impl DashboardEditState {
                     state.geometries.set(HashMap::new());
                     state.editing.set(false);
                     state.saving.set(false);
-                    let route = state.route_tab.get_untracked();
-                    if let Some(server_id) = tab_ids.get(&route) {
-                        let server_id = server_id.clone();
-                        state.route_tab.set(server_id.clone());
-                        if let Some(sink) = state.route_sink.get_untracked() {
-                            sink.run((server_id, true));
-                        }
-                    }
                 }
                 Err(message) => {
                     state.message.set(Some(message));
@@ -1509,14 +1436,7 @@ fn text_field(value: &Value, key: &str) -> String {
 }
 
 fn geometry_of(value: &Value) -> WidgetGeometry {
-    let position = &value["position"];
-    let grid: &Value = if position.get("__typename").and_then(Value::as_str)
-        == Some("PageLayoutWidgetGridPosition")
-    {
-        position
-    } else {
-        &value["gridPosition"]
-    };
+    let grid = &value["gridPosition"];
     WidgetGeometry {
         column: number_field(grid, "column"),
         column_span: number_field(grid, "columnSpan"),
@@ -2165,24 +2085,6 @@ pub fn DashboardPage() -> impl IntoView {
     let error = RwSignal::new(None::<String>);
     let generation = RwSignal::new(0_usize);
     let edit_state = DashboardEditState::new();
-    let location = use_location();
-    let navigate = StoredValue::new_local(use_navigate());
-    edit_state.set_route_sink(Callback::new(move |(tab_id, replace): (String, bool)| {
-        let destination = format!(
-            "{}{}#{}",
-            location.pathname.get_untracked(),
-            location.search.get_untracked(),
-            tab_id
-        );
-        let mut options = NavigateOptions::default();
-        options.replace = replace;
-        navigate.with_value(|navigate| navigate(&destination, options));
-    }));
-
-    Effect::new(move |_| {
-        let hash = location.hash.get();
-        edit_state.follow_route(&hash);
-    });
 
     Effect::new(move |_| {
         let Some(token) = auth.token.get() else {
@@ -2719,56 +2621,6 @@ mod tests {
         assert_eq!(
             widget.geometry.placement(),
             "--widget-column-start: 7;--widget-column-span: 6;--widget-row-start: 1;--widget-row-span: 6"
-        );
-    }
-
-    #[test]
-    fn geometry_reads_the_grid_union_first_and_the_legacy_column_as_fallback() {
-        let moved = parse_widget(&json!({
-            "id": "w1",
-            "title": "Deals",
-            "type": "GRAPH",
-            "gridPosition": { "column": 0, "columnSpan": 12, "row": 0, "rowSpan": 1 },
-            "position": {
-                "__typename": "PageLayoutWidgetGridPosition",
-                "layoutMode": "GRID",
-                "column": 2,
-                "columnSpan": 5,
-                "row": 4,
-                "rowSpan": 3
-            },
-            "configuration": {}
-        }));
-        assert_eq!(
-            moved.geometry,
-            WidgetGeometry {
-                column: 2,
-                column_span: 5,
-                row: 4,
-                row_span: 3
-            }
-        );
-
-        let stacked = parse_widget(&json!({
-            "id": "w2",
-            "title": "Timeline",
-            "type": "TIMELINE",
-            "gridPosition": { "column": 1, "columnSpan": 6, "row": 7, "rowSpan": 2 },
-            "position": {
-                "__typename": "PageLayoutWidgetVerticalListPosition",
-                "layoutMode": "VERTICAL_LIST",
-                "index": 0
-            },
-            "configuration": {}
-        }));
-        assert_eq!(
-            stacked.geometry,
-            WidgetGeometry {
-                column: 1,
-                column_span: 6,
-                row: 7,
-                row_span: 2
-            }
         );
     }
 
@@ -3744,119 +3596,6 @@ mod tests {
         assert!(html.contains("Overview"), "{html}");
         assert!(html.contains("Pipeline"), "{html}");
         assert!(html.contains(NEW_TAB_LABEL), "{html}");
-    }
-
-    fn two_tab_layout() -> DashboardLayout {
-        parse_layout(&json!({
-            "type": "DASHBOARD",
-            "tabs": [
-                { "id": "tab-1", "title": "Overview", "position": 0, "layoutMode": "GRID", "widgets": [] },
-                { "id": "tab-2", "title": "Pipeline", "position": 1, "layoutMode": "VERTICAL_LIST", "widgets": [] }
-            ]
-        }))
-    }
-
-    fn route_recorder() -> (DashboardEditState, RwSignal<Vec<(String, bool)>>) {
-        let state = DashboardEditState::new();
-        let navigated = RwSignal::new(Vec::<(String, bool)>::new());
-        state.set_route_sink(Callback::new(move |(id, replace): (String, bool)| {
-            navigated.update(|calls| calls.push((id, replace)));
-        }));
-        (state, navigated)
-    }
-
-    #[test]
-    fn the_route_hash_keeps_only_the_tab_segment() {
-        assert_eq!(route_tab_id("#0f9d6b1c"), "0f9d6b1c");
-        assert_eq!(route_tab_id("#0f9d6b1c/deals"), "0f9d6b1c");
-        assert_eq!(route_tab_id(""), "");
-        assert_eq!(route_tab_id("#"), "");
-    }
-
-    #[test]
-    fn a_view_mode_tab_click_writes_the_tab_into_the_url() {
-        Owner::default().with(|| {
-            let layout = two_tab_layout();
-            let (state, navigated) = route_recorder();
-            state.sync(&layout);
-            state.select_tab("tab-2");
-            assert_eq!(state.active_tab_id.get_untracked(), "tab-2");
-            assert_eq!(
-                navigated.get_untracked(),
-                vec![("tab-2".to_string(), false)],
-                "the reference pushes #tabId so the tab survives a reload"
-            );
-            state.enter();
-            state.select_tab("tab-1");
-            assert_eq!(
-                navigated.get_untracked(),
-                vec![("tab-2".to_string(), false)],
-                "the reference never rewrites the url while the layout is being edited"
-            );
-        });
-    }
-
-    #[test]
-    fn a_route_hash_selects_the_tab_the_layout_arrives_under() {
-        Owner::default().with(|| {
-            let layout = two_tab_layout();
-            let state = DashboardEditState::new();
-            state.follow_route("#tab-2/widgets");
-            state.sync(&layout);
-            assert_eq!(state.active_tab_id.get_untracked(), "tab-2");
-            state.follow_route("#tab-9");
-            assert_eq!(
-                state.active_tab_id.get_untracked(),
-                "tab-2",
-                "an unknown tab id leaves the rendered tab in place"
-            );
-        });
-    }
-
-    #[test]
-    fn a_route_hash_absent_from_the_layout_falls_back_to_the_grid_tab() {
-        Owner::default().with(|| {
-            let layout = two_tab_layout();
-            let state = DashboardEditState::new();
-            state.follow_route("#tab-2");
-            state.sync(&two_tab_layout());
-            assert_eq!(
-                state.active_tab_id.get_untracked(),
-                "tab-2",
-                "a tab that exists in the reloaded layout keeps its hash"
-            );
-            state.follow_route("#removed");
-            state.sync(&layout);
-            assert_eq!(
-                state.active_tab_id.get_untracked(),
-                "tab-1",
-                "a hash that names no tab yields to the first grid tab"
-            );
-        });
-    }
-
-    #[test]
-    fn cancelling_replaces_the_hash_of_a_discarded_tab() {
-        Owner::default().with(|| {
-            let layout = two_tab_layout();
-            let (state, navigated) = route_recorder();
-            state.sync(&layout);
-            state.enter();
-            state.add_tab();
-            let draft = state.active_tab_id.get_untracked();
-            assert_eq!(
-                navigated.get_untracked().last(),
-                Some(&(draft.clone(), false)),
-                "the reference navigates to the tab it just created"
-            );
-            state.cancel();
-            assert_eq!(state.active_tab_id.get_untracked(), "tab-1");
-            assert_eq!(
-                navigated.get_untracked().last(),
-                Some(&("tab-1".to_string(), true)),
-                "cancelling re-pins the stale hash without adding a history entry"
-            );
-        });
     }
 
     #[test]

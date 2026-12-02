@@ -106,8 +106,6 @@ def main():
         for index, widget in enumerate(tab["widgets"]):
             widget_id = widget["id"]
             grid = dollar_quote(json.dumps(widget["gridPosition"]))
-            position_shape = {"layoutMode": "GRID", **widget["gridPosition"]}
-            position = dollar_quote(json.dumps(position_shape))
             configuration = dollar_quote(json.dumps(widget["configuration"]))
             linked_object = object_metadata_id if widget["type"] == "GRAPH" else None
             rows.append(
@@ -118,7 +116,7 @@ def main():
                             "applicationId", "createdAt", "updatedAt", "isActive", "isSystemSideEffect")
                         values ('{widget_id}', '{tab_id}', '{workspace_id}', {sql_text(widget["title"])},
                                 '{widget["type"]}', {quote_or_null(linked_object)}, {grid}::jsonb,
-                                {configuration}::jsonb, {position}::jsonb, gen_random_uuid(),
+                                {configuration}::jsonb, to_jsonb({index}::double precision), gen_random_uuid(),
                                 '{application_id}', now(), now(), true, false)
                         on conflict (id) do nothing;''',
                 )

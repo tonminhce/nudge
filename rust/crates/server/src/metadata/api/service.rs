@@ -2601,37 +2601,6 @@ mod db_tests {
     }
 
     #[test]
-    fn position_node_names_the_union_member_the_layout_mode_selects() {
-        assert_eq!(
-            position_node(&Some(json!({ "layoutMode": "GRID", "row": 2 }))),
-            Some(json!({
-                "__typename": "PageLayoutWidgetGridPosition",
-                "layoutMode": "GRID",
-                "row": 2
-            }))
-        );
-        assert_eq!(
-            position_node(&Some(json!({ "layoutMode": "VERTICAL_LIST", "index": 1 }))),
-            Some(json!({
-                "__typename": "PageLayoutWidgetVerticalListPosition",
-                "layoutMode": "VERTICAL_LIST",
-                "index": 1
-            }))
-        );
-        assert_eq!(
-            position_node(&Some(json!({ "layoutMode": "CANVAS" }))),
-            Some(json!({ "__typename": "PageLayoutWidgetCanvasPosition", "layoutMode": "CANVAS" }))
-        );
-        assert_eq!(
-            position_node(&Some(json!({ "row": 1 }))),
-            Some(json!({ "row": 1 })),
-            "a position the reference has no union member for is served unchanged"
-        );
-        assert_eq!(position_node(&Some(json!(4.0))), Some(json!(4.0)));
-        assert_eq!(position_node(&None), None);
-    }
-
-    #[test]
     fn projection_renders_integral_floats_as_json_numbers() {
         let leaf = |name: &str| FieldSelection {
             alias: None,

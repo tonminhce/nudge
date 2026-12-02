@@ -1161,8 +1161,7 @@ mod reference_root_tests {
         assert_eq!(widget["universalIdentifier"], widget["id"]);
         assert_eq!(
             widget["position"],
-            json!({ "__typename": "PageLayoutWidgetGridPosition", "layoutMode": "GRID",
-                    "row": 1, "column": 2, "rowSpan": 3, "columnSpan": 4 })
+            json!({ "layoutMode": "GRID", "row": 1, "column": 2, "rowSpan": 3, "columnSpan": 4 })
         );
         assert_eq!(
             widget["configuration"],
