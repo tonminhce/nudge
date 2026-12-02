@@ -764,6 +764,47 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
     between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:730`), which churns
     `UI_PARITY.md` rows unrelated to any change.
 
+### Measured checkpoints (2026-12-03, batch B: four lane merges and their conflict decisions)
+
+- Merged into main: `feature/error-contract` (caa7b1ac, metadata-absent selection names project as
+  null), `feature/event-outbox` (002b8241, create-path / metadata-migration / workspace-migration
+  event rows written atomically to the outbox), `feature/meta-args` (as merge `0030dd66`, three root
+  argument declarations aligned with the reference declaration order plus the
+  `rust/tools/measure-metadata-arg-order.py` instrument), `feature/auth-error` (as merge `854d3fb`).
+- `metadata/api/selection.rs` conflicted in 11 hunks against the just-merged argument work. Every
+  disputed registry key already exists on main — `git show main:rust/crates/server/src/metadata/api/selection.rs`
+  counts 1 occurrence each of `createViewFieldGroup`, `createViewFilterGroup`, `createViewGroup`,
+  `updateViewFieldGroup`, `updateViewFilterGroup`, `updateViewGroup`, `updateNavigationMenuItem`,
+  `validationRulesReadingField`, `destroyViewFilterGroup`, `deleteOneRole`, and 2 each of
+  `navigationMenuItem`, `webhook` — so the conflict was formatting (multi-line vs single-line table
+  entries) and main's `ARG_SPECS`/`ARG_DEFAULTS` table was kept.
+  - OPEN: the branch's `validate_arguments` default-handling hunks (its side of
+    `metadata/api/selection.rs:12743` and `:12768`, which read `default.is_none()` and
+    `position_compatible(&declared, type_ref, default…)` were not taken; main keeps
+    `arg_default_text()` (`metadata/api/selection.rs:11565`, landed in d5eca20d). The argument
+    register/validation legs therefore have to be re-measured on the merged build before any
+    argument row is read from this batch; the branch's own legs were measured against an instance
+    built from `feature/auth-error` (`RUN_DATE=2026-12-03`, `2026-12-03-after-mine`, commands in the
+    `## Argument surface + error contract` section of `rust/UI_PARITY.md`).
+  - OPEN: `rust/UI_PARITY.md`'s generated api-surface table stayed at the `2026-12-03-opkind` stamp
+    (the branch's `2026-12-03-final` run predates the operation-kind gate), so the table does not yet
+    carry this batch.
+- `auth/routes.rs` came from the branch: it registers `GET /auth/apps/client-metadata.json`
+  (`rust/crates/server/src/auth/routes.rs:32`) with `client_metadata_document()` and two contract
+  tests, which closes one of the ten "no port route at all" rows in
+  `rust/tools/rest-route-census.py`. Nine remain (`/client-config`, `/open-api/core`,
+  `/open-api/metadata`, the five `/.well-known/*` documents, `GET /mcp`, `/app/billing/credits`).
+- `feature/discovery-routes` was found fully merged at `77bdfcb4` with a clean worktree; the worktree
+  and branch were removed. `feature/morph-publication` is also merged at its tip but its worktree
+  holds uncommitted `query/entry/graphql.rs`, `query/entry/schema.rs` and four
+  `rust/parity/backend/morph-publication-*` artifacts, so it was left in place.
+- `feature/workflow-actions` still holds uncommitted step-executor work in
+  `.worktrees/workflow-actions` (`workflow/executor.rs`, `workflow/actions/exec.rs`,
+  `workflow/actions/live.rs`, 2,077 lines, plus 52 lines of wiring in `queue.rs`, `dispatcher.rs`,
+  `runner/machine.rs`), with a live writer against a tip that has not moved since `d1667e92`. The
+  block is left to that writer; a duplicate lane was stopped rather than have two implementations of
+  the same 23 factory cases.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
