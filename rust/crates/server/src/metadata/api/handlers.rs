@@ -1892,13 +1892,107 @@ struct CurrentUserRow {
     first_name: String,
     last_name: Option<String>,
     is_email_verified: bool,
+    disabled: bool,
+    can_impersonate: bool,
+    can_access_full_admin_panel: bool,
+    has_password: bool,
     locale: String,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+    deleted_at: Option<DateTime<Utc>>,
     time_zone: String,
     date_format: String,
     time_format: String,
     number_format: String,
     color_scheme: String,
     ui_scale: String,
+}
+
+#[derive(sqlx::FromRow)]
+struct WorkspaceMemberRow {
+    id: Uuid,
+    first_name: Option<String>,
+    last_name: Option<String>,
+    user_email: Option<String>,
+    avatar_url: Option<String>,
+    locale: Option<String>,
+    color_scheme: String,
+    ui_scale: String,
+    open_record_in: String,
+    calendar_start_day: f64,
+    time_zone: String,
+    date_format: String,
+    time_format: String,
+    number_format: String,
+}
+
+#[derive(sqlx::FromRow)]
+struct MemberRoleRow {
+    id: Uuid,
+    label: String,
+}
+
+async fn current_workspace_member(
+    ctx: &OperationContext<'_>,
+    user_id: Uuid,
+    user_workspace_id: Option<Uuid>,
+) -> Result<Option<Value>, GraphQlError> {
+    let schema = nudge_core::ids::workspace_schema_name(&ctx.workspace_id);
+    let Some(row) = sqlx::query_as::<_, WorkspaceMemberRow>(sqlx::AssertSqlSafe(format!(
+        "SELECT id, \"nameFirstName\" AS first_name, \"nameLastName\" AS last_name, \
+         \"userEmail\" AS user_email, \"avatarUrl\" AS avatar_url, locale, \
+         \"colorScheme\" AS color_scheme, \"uiScale\" AS ui_scale, \
+         \"openRecordIn\" AS open_record_in, \"calendarStartDay\" AS calendar_start_day, \
+         \"timeZone\"::text AS time_zone, \"dateFormat\"::text AS date_format, \
+         \"timeFormat\"::text AS time_format, \"numberFormat\"::text AS number_format \
+         FROM \"{schema}\".\"workspaceMember\" \
+         WHERE \"userId\" = $1 AND \"deletedAt\" IS NULL",
+    )))
+    .bind(user_id)
+    .fetch_optional(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?
+    else {
+        return Ok(None);
+    };
+    let roles = match user_workspace_id {
+        Some(user_workspace_id) => sqlx::query_as::<_, MemberRoleRow>(
+            "SELECT r.id, r.label FROM core.\"roleTarget\" rt \
+             JOIN core.\"role\" r ON r.id = rt.\"roleId\" \
+             WHERE rt.\"userWorkspaceId\" = $1 AND rt.\"isSystemSideEffect\" = false \
+             ORDER BY rt.\"createdAt\", rt.id",
+        )
+        .bind(user_workspace_id)
+        .fetch_all(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?,
+        None => Vec::new(),
+    };
+    Ok(Some(json!({
+        "__typename": "WorkspaceMember",
+        "id": row.id,
+        "name": {
+            "firstName": row.first_name.unwrap_or_default(),
+            "lastName": row.last_name.unwrap_or_default(),
+        },
+        "userEmail": row.user_email.unwrap_or_default(),
+        "colorScheme": row.color_scheme,
+        "uiScale": row.ui_scale,
+        "openRecordIn": row.open_record_in,
+        "avatarUrl": row.avatar_url.unwrap_or_default(),
+        "locale": row.locale,
+        "calendarStartDay": row.calendar_start_day,
+        "timeZone": row.time_zone,
+        "dateFormat": row.date_format,
+        "timeFormat": row.time_format,
+        "numberFormat": row.number_format,
+        "roles": roles
+            .iter()
+            .map(|role| json!({"__typename": "Role", "id": role.id, "label": role.label}))
+            .collect::<Vec<_>>(),
+        "userId": user_id,
+        "userWorkspaceId": user_workspace_id.map(|id| id.to_string()),
+    })))
 }
 
 async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
@@ -1910,10 +2004,15 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
     let row = sqlx::query_as::<_, CurrentUserRow>(
         "SELECT id, email, \"firstName\" AS first_name, \"lastName\" AS last_name, \
-         \"isEmailVerified\" AS is_email_verified, locale, \"timeZone\" AS time_zone, \
-         \"dateFormat\" AS date_format, \"timeFormat\" AS time_format, \
-         \"numberFormat\" AS number_format, \"colorScheme\" AS color_scheme, \
-         \"uiScale\" AS ui_scale FROM core.\"user\" WHERE id = $1",
+         \"isEmailVerified\" AS is_email_verified, disabled, \"canImpersonate\" AS can_impersonate, \
+         \"canAccessFullAdminPanel\" AS can_access_full_admin_panel, \
+         (\"passwordHash\" IS NOT NULL) AS has_password, locale, \
+         \"createdAt\" AS created_at, \"updatedAt\" AS updated_at, \
+         \"deletedAt\" AS deleted_at, \
+         \"timeZone\" AS time_zone, \"dateFormat\" AS date_format, \
+         \"timeFormat\" AS time_format, \"numberFormat\" AS number_format, \
+         \"colorScheme\" AS color_scheme, \"uiScale\" AS ui_scale \
+         FROM core.\"user\" WHERE id = $1",
     )
     .bind(user_id)
     .fetch_optional(&ctx.state.core_pool)
@@ -1923,12 +2022,13 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     let workspace = current_user_workspace_permissions_for_auth(ctx.state, auth)
         .await
         .map_err(GraphQlError::from)?;
+    let member = current_workspace_member(ctx, user_id, auth.user_workspace_id).await?;
     let onboarding_status =
         crate::auth::onboarding::onboarding_status(ctx.state, user_id, ctx.workspace_id)
             .await
             .map_err(|error| GraphQlError::from_auth_error(&error))?;
     let mut record = json!({
-        "__typename": "WorkspaceMember",
+        "__typename": "User",
         "id": row.id,
         "email": row.email,
         "firstName": row.first_name,
@@ -1946,6 +2046,13 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         "isEmailVerified": row.is_email_verified,
         "onboardingStatus": onboarding_status,
         "locale": row.locale,
+        "disabled": row.disabled,
+        "canImpersonate": row.can_impersonate,
+        "canAccessFullAdminPanel": row.can_access_full_admin_panel,
+        "hasPassword": row.has_password,
+        "createdAt": format_timestamp(row.created_at),
+        "updatedAt": format_timestamp(row.updated_at),
+        "deletedAt": row.deleted_at.map(format_timestamp),
         "timeZone": row.time_zone,
         "dateFormat": row.date_format,
         "timeFormat": row.time_format,
@@ -1955,6 +2062,9 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     });
     if let Some(workspace) = workspace {
         record["currentUserWorkspace"] = workspace;
+    }
+    if let Some(member) = member {
+        record["workspaceMember"] = member;
     }
     Ok(record)
 }
