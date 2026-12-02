@@ -1956,6 +1956,27 @@ Open tasks this measurement created:
   switch, blocked by both, and it must move the test pins at `records.rs:2019-2020`/`:2134-2147`
   deliberately). The ref's overlap-direction flip stays rejected: Twenty intersects the uneditable lists of
   all update-granting rules, asserted at `query/runner/mutation.rs:1579-1581`.
+- #174/#175 withdrawn the same day, before any lane time was spent on them: the residue above is not
+  unlanded work, it is work the reference does not have. In `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`
+  `copyFromViewId`, `replaceViewFilters` and `replaceViewSorts` return nothing under `packages/`, and
+  `twenty-server/src` has no `duplicateView`/`copyView`/`viewDuplicate`. Twenty duplicates a view in the
+  browser instead — `views/hooks/useCreateViewFromCurrentView.ts` issues `createView` (client-generated `v4()`
+  id), then `createManyViewFields`, then `createViewFilterGroup`/`createViewFilter`/`createViewSort` in loops,
+  remapping old→new `viewFilterGroupId` recursively in `views/utils/duplicateViewFiltersAndViewFilterGroups.ts`,
+  with `shouldCopyFiltersAndSortsAndAggregate` gating which parts copy. Porting the invented roots would add
+  operations the reference lacks, i.e. divergence, not parity. #176 was rewritten from "switch the transport onto
+  the new roots" into the comparison that actually matters, and dispatched as lane `40e5b67a`
+  (`feature/view-copy-parity`, base `5352a360`, owning `front-app/src/records.rs` only — verified that
+  `fe-stub-pages` is dirty in `app.rs`/`pages.rs`/`pages/` and so does not collide). Four divergences are
+  already measured from source: `create_view_input` (`records.rs:1426-1438`) writes `isPrivate`, which appears
+  zero times in Twenty's view modules — the reference contract is `visibility: UNLISTED | WORKSPACE`, and the
+  port's own server already takes it (`metadata/api/service.rs:1483`); the same input omits `key`,
+  `anyFieldFilterValue` and the `calendarLayout: MONTH` a CALENDAR view gets; `copy_view_filter_step` (:1291)
+  drops `viewFilterGroupId`/`positionInViewFilterGroup` even though `VIEWS_SELECTION` (:44) reads them, so a
+  copied grouped filter loses its group and order; `view_copy_steps` (:1328) filters on `is_active` where the
+  reference filters on `viewType === TABLE || isCanonicalRecordField`
+  (`object-record/record-field/utils/isRecordFieldSupportedByViewType.ts:12`). The pin at `records.rs:1579`
+  asserts the divergent `isPrivate` and has to move with the behaviour, deliberately, not to satisfy a gate.
 - Housekeeping: removed `.worktrees/arg-order` (re-created by the revived lane),
   `.worktrees/discovery-residuals`, `.worktrees/rest-metadata-crud`, `.worktrees/obj-field-naming`,
   `.worktrees/error-contract`, `.worktrees/branch-audit` and their branches. `git branch -d` refuses a
@@ -1963,8 +1984,10 @@ Open tasks this measurement created:
   both `main..<branch>` and `main..origin/<branch>` counted 0 — never with a bare `-D`. Freed ~42 GiB of
   dead cargo caches; `/tmp` available 128 → 149 GiB.
 - Open after this batch, unchanged owners: #136, #140, #145, #151, #152, #153, #154, #155, #156, #157,
-  #158, #159, #160, #162, #163, #164, #166, #168, #169, #170, #171, #173, #174, #175, #176, plus the
-  frontend/animation/behavior scope (#6, #25, #26, #29, #129).
+  #158, #159, #160, #162, #163, #164, #166, #168, #169, #170, #171, #173, #176, plus the
+  frontend/animation/behavior scope (#6, #25, #26, #29, #129). #167 is closed (the audit landed) and
+  #174/#175 are withdrawn as premise corrections, so the count moved by three in the honest direction:
+  two rows that looked like backend work became one frontend contract row.
 
 ## A. Data model and metadata engine
 
