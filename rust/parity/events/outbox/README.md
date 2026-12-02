@@ -70,12 +70,24 @@ update frame, which the read-only reference cannot give without a mutation.
 ## Open rows
 
 1. The relay is not started: `install_relay` (`events/outbox.rs:659`) and `shutdown_relay`
-   (`events/outbox.rs:697`) have no call site — re-checked on `b8761cc9`, the only remaining
-   hit outside the defining file is this README. `crates/server/src/main.rs` belongs to the
-   coordinator, so this lane did not touch it; the wiring points are the boot block beside
-   `queue::install` (`main.rs:45`) and the shutdown block beside `email::worker::shutdown()`
-   (`main.rs:116`). Until it is installed, `PENDING` rows are inert and only the synchronous
-   publish path delivers.
+   (`events/outbox.rs:697`) have no call site. Re-checked on `0ea4c830` (the worker-split
+   merge), which moved the wiring out of `crates/server/src/main.rs`: that file is now a
+   4-line `#[tokio::main]` over `lib.rs`, so the row no longer blocks on the coordinator's
+   file. The live points are the worker boot block that spawns the other background loops
+   (`consumers.rs:78-80`, beside `auth::session::cleanup_loop`, `file::upload::cleanup_loop`
+   and `spawn_deferred_worker`) and the drain block in `consumers::shutdown`
+   (`consumers.rs:89-104`, beside `email::worker::shutdown()` at `:101`).
+   Where it is installed is a measured decision, not a free choice: `deliver` publishes
+   through `state.event_streams` (`outbox.rs:589` and `outbox.rs:632`), which is the
+   in-process registry, and `run_api` (`lib.rs:31`) only calls `consumers::register_producers`
+   (`lib.rs:45`) while `run_worker` (`lib.rs:66`) calls `consumers::start` (`lib.rs:80`).
+   So a relay inside `consumers::start` runs in the process that has no SSE subscribers: it
+   would claim rows, mark them `DISPATCHED` and deliver them nowhere, which is worse than the
+   present inert-`PENDING` state. Either install it on the API side (correct while one process
+   serves both the subscription and the mutation) or land the per-node Redis bus in open row 3
+   first and then put it in the worker.
+   Until it is installed, `PENDING` rows are inert and only the synchronous publish path
+   delivers.
 2. `query/runner/merge.rs:212,232,389,416` capture snapshots, so they write batches that
    nothing marks. Mechanism, re-checked on `b8761cc9`: `run_mutation_in_transaction`
    hard-codes `emit_events = true` (`query/runner/mutation.rs:273`, while the `_quiet`
