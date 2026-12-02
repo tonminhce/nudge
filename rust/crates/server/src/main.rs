@@ -8,6 +8,7 @@ mod file;
 mod metadata;
 mod permissions;
 pub mod query;
+mod rest_metadata;
 mod routes;
 mod secure_http;
 mod standard_application;
