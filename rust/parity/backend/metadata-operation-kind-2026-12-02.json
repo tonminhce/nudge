@@ -193,6 +193,77 @@
     ]
    }
   },
+  "reference-only-subscription-root-event-logs-live": {
+   "request": "subscription { eventLogsLive { __typename } }",
+   "note": "the reference declares this subscription root, the port registers it as a stub only",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"eventLogsLive\" argument \"table\" of type \"EventLogTable!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-logic-function-logs": {
+   "request": "subscription { logicFunctionLogs { __typename } }",
+   "note": "same class as eventLogsLive",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field \"logicFunctionLogs\" argument \"input\" of type \"LogicFunctionLogsInput!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "reference-only-subscription-root-on-agent-chat-event": {
+   "request": "subscription { onAgentChatEvent { __typename } }",
+   "note": "same class as eventLogsLive",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Entity performing the request does not have permission",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "path": [
+       "onAgentChatEvent"
+      ],
+      "extensions": {
+       "userFriendlyMessage": {
+        "id": "Sl1ElS",
+        "message": "User does not have permission."
+       },
+       "subCode": "PERMISSION_DENIED",
+       "code": "FORBIDDEN"
+      }
+     }
+    ]
+   }
+  },
   "control-subscription-name-as-query-typename": {
    "request": "query { __typename }",
    "note": "baseline: a root that exists under every kind answers normally",

@@ -86,6 +86,27 @@ PROBES = OrderedDict(
             },
         ),
         (
+            "reference-only-subscription-root-event-logs-live",
+            {
+                "query": "subscription { eventLogsLive { __typename } }",
+                "note": "the reference declares this subscription root, the port registers it as a stub only",
+            },
+        ),
+        (
+            "reference-only-subscription-root-logic-function-logs",
+            {
+                "query": "subscription { logicFunctionLogs { __typename } }",
+                "note": "same class as eventLogsLive",
+            },
+        ),
+        (
+            "reference-only-subscription-root-on-agent-chat-event",
+            {
+                "query": "subscription { onAgentChatEvent { __typename } }",
+                "note": "same class as eventLogsLive",
+            },
+        ),
+        (
             "control-subscription-name-as-query-typename",
             {
                 "query": "query { __typename }",
