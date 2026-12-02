@@ -126,22 +126,42 @@ if [ -f "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}" ]; then
   set +a
 fi
 
+wait_for_port_free() {
+  for _ in $(seq 1 "${NUDGE_HARNESS_PORT_WAIT_STEPS:-120}"); do
+    if ! port_is_open "$1"; then
+      return 0
+    fi
+    sleep 30
+  done
+  return 1
+}
+
+if ! wait_for_port_free 3040; then
+  printf 'Another harness run still owns port 3040; refusing to test against a server this run did not start\n' >&2
+  exit 1
+fi
+
+server_log="${NUDGE_HARNESS_SERVER_LOG:-/tmp/nudge-harness-server.log}"
 NODE_PORT=3040 \
   SERVER_URL=http://127.0.0.1:3040 \
   FRONTEND_URL=http://127.0.0.1:3040 \
   PG_DATABASE_URL="$database_url" \
   REDIS_URL="redis://127.0.0.1:${redis_port}" \
   SKIP_MIGRATIONS=true \
-  ./target/debug/nudge-server >/dev/null 2>&1 &
+  ./target/debug/nudge-server >"$server_log" 2>&1 &
 app_pid=$!
-for _ in $(seq 1 60); do
+for _ in $(seq 1 90); do
+  if ! kill -0 "$app_pid" 2>/dev/null; then
+    printf 'The workspace server on port 3040 exited before it answered, see %s\n' "$server_log" >&2
+    exit 1
+  fi
   if port_is_open 3040; then
     break
   fi
   sleep 1
 done
 if ! port_is_open 3040; then
-  printf 'The workspace server on port 3040 did not start\n' >&2
+  printf 'The workspace server on port 3040 did not start, see %s\n' "$server_log" >&2
   exit 1
 fi
 
