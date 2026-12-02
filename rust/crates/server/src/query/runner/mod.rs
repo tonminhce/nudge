@@ -186,6 +186,14 @@ impl RunnerError {
         )
     }
 
+    pub fn morph_head_column(field_name: &str, object_name: &str) -> Self {
+        Self::new_with_user_friendly(
+            "BAD_USER_INPUT",
+            format!("Column \"{field_name}\" does not exist on \"{object_name}\""),
+            "An error occurred.",
+        )
+    }
+
     pub fn field_not_found(message: impl Into<String>) -> Self {
         Self::new("FIELD_NOT_FOUND", message)
     }
@@ -493,5 +501,18 @@ mod tests {
         assert_eq!(error.code(), "INTERNAL_SERVER_ERROR");
         assert_eq!(error.message(), "unexpected database failure");
         assert_eq!(error.user_friendly_message(), None);
+    }
+
+    #[test]
+    fn the_morph_head_column_error_is_bad_user_input_without_an_extension_payload() {
+        let error = RunnerError::morph_head_column("target", "noteTarget");
+
+        assert_eq!(error.code(), "BAD_USER_INPUT");
+        assert_eq!(
+            error.message(),
+            "Column \"target\" does not exist on \"noteTarget\""
+        );
+        assert_eq!(error.user_friendly_message(), Some("An error occurred."));
+        assert!(error.extensions().is_none());
     }
 }

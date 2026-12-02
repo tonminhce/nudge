@@ -486,15 +486,38 @@ a deliberate architectural deviation, not as parity.
 ### Measured checkpoints (2026-12-02, core scalar foreign-key siblings)
 
 - The core DTOs derive one scalar sibling per many-to-one relation from relation metadata rather
-  than a name list: `crates/server/src/query/entry/schema.rs:932` (`relation_scalar_sibling` — the
+  than a name list: `crates/server/src/query/entry/schema.rs:958` (`relation_scalar_sibling` — the
   sibling name is `compute_relation_join_column_name`, `crates/server/src/metadata/names.rs:147`,
   and the type is `ID` or `ID!` from the field's own `is_nullable`) with the already-declared
-  collision filter at `schema.rs:952`. It is wired into the SDL object block at `schema.rs:365`
-  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4773`. An
-  explicitly selected sibling projects the relation's own join column under the requested key:
-  `crates/server/src/query/runner/base.rs:1040` plus `relation_scalar_projection` at `base.rs:1141`
-  (composite children excluded); the morph-head predicate is shared with the DDL builder, now
-  `pub` at `crates/server/src/query/repository/table_shape.rs:77`.
+  collision filter at `schema.rs:977`. It is wired into the SDL object block at `schema.rs:369`
+  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4794`.
+- Declaring the sibling is not enough for the value to come back: the runner keys each record by the
+  column's registered `field_name`, and a many-to-one join column is registered under the *relation*
+  name, so a document selecting `companyId` read an absent key. Measured live: the pre-change build
+  (`:3000`) answers `{"companyId":null,"company":{"id":"52e4691d-…"}}` for a person that owns that
+  company, while this branch answers
+  `{"companyId":"52e4691d-d8a5-4b12-928d-7356d6e5fef3","company":{"id":"52e4691d-…"}}` for the same
+  document. The re-key happens on the record, not in the select list:
+  `crates/server/src/query/runner/base.rs:1130` (`project_requested_join_columns`, composite children
+  excluded) called after `format_result_rows` at `query/runner/find_one.rs:143`,
+  `query/runner/find_many.rs:339` and `query/runner/nested.rs:109`/`:212`. It keys off the caller's
+  requested names, so `find_one`'s own relation injection (`query/runner/find_one.rs:107`) keeps
+  projecting an injected join column under the relation name — the contract pinned by
+  `a_to_one_relation_name_still_projects_its_join_column` and asserted by the channel-visibility DB
+  test at `query/visibility.rs:3218` — and a document that selects both names gets both keys. The
+  generated SQL is unchanged, pinned by
+  `a_requested_join_column_re_keys_the_record_without_changing_the_selection`. The morph-head
+  predicate is shared with the DDL builder, now `pub` at
+  `crates/server/src/query/repository/table_shape.rs:77`.
+- The `__type` field-count oracle, measured on the pre-change build (`:3000`) against the reference
+  and re-measured on this branch (`:3100`): `Person` 27 → 28 of 28, `Opportunity` 22 → 25 of 25,
+  `TimelineActivity` 26 → 36 of 37, `NoteTarget` 13 → 17 of 18, `Attachment` 21 → 29 of 30. The three
+  short types are short by exactly the `targetProbe`/`targetProbeId` pair of the fixture `probe`
+  object, and each of them also carries a port-only `target` field that is already counted in
+  `dto-field-extra`; no relation-scalar name is missing on any of the five. Superseded by the
+  2026-12-03 checkpoint below: with the head gone the same `__type` documents read `Person` 28 of
+  28, `Opportunity` 25 of 25, `CalendarEventTarget` 18 of 18, `MessageThreadTarget` 18 of 18,
+  `TimelineActivity` 35 of 37, `NoteTarget` 16 of 18, `Attachment` 28 of 30.
 - Reference type strings for all 73 cases are captured in `parity/backend/core-fk-scalar-2026-12-02.json`
   (`tools/capture-core-fk-scalar.py --side both`): 59 `ID`, 14 `ID!`, the non-null set being
   `AgentChatThreadParticipant.threadId`/`.workspaceMemberId`, `AgentChatThreadTarget.threadId`,
@@ -519,9 +542,9 @@ a deliberate architectural deviation, not as parity.
 - Open rows from this checkpoint:
   - Field order is not parity: the siblings append at the end of each object block/spec while the
     reference interleaves them in its scalar block — measured `Person.companyId` is index 8 of 28
-    on the reference and 27 of 28 on the port (`schema.rs:365`, `query/entry/graphql.rs:4773`). The
+    on the reference and 27 of 28 on the port (`schema.rs:369`, `query/entry/graphql.rs:4794`). The
     differ compares field *sets*, so the ledger cannot see this.
-  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:932`),
+  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:958`),
     while the reference's SQL join columns are all nullable `uuid` and its `/metadata` reports
     `isNullable: true` for every relation field — the reference's non-nullness is asserted at its
     ORM DTO layer, so a workspace with different metadata nullability drifts.
@@ -532,6 +555,118 @@ a deliberate architectural deviation, not as parity.
   - Multi-root core queries still answer `Operation "query" has more than one root field.`
     (`crates/server/src/metadata/api/graphql.rs:198`) where the reference returns both roots —
     already tracked at `UI_PARITY.md:4957`.
+
+### Measured checkpoints (2026-12-03, the polymorphic morph head)
+
+- One classifier now serves both directions of the relation rule:
+  `crates/server/src/query/entry/schema.rs:944` (`core_relation_field_kind`, enum at `:937`) maps a
+  field to `NotRelation` / `RelationColumn` / `MorphChild` / `MorphHead`, and `MorphHead` is the
+  predicate the workspace DDL builder already uses, made `pub` at
+  `crates/server/src/query/repository/table_shape.rs:77` (`field_type == MorphRelation` and
+  `morph_id == universalIdentifier`; a head also carries no `relationTargetObjectMetadataId`). Its
+  consumers are the SDL object block (`schema.rs:318`, head field skipped), the scalar-sibling rule
+  (`schema.rs:958`, siblings for `RelationColumn` and `MorphChild` only, `ONE_TO_MANY` excluded,
+  wired at `:369`), the aggregate rule (`schema.rs:1225`, skip test at `:1233`, called for the
+  connection at `:379`, the order-by-with-group-by aggregate input at `:406` and the
+  `…GroupByConnection` at `:475`) and the live core introspection specs
+  (`crates/server/src/query/entry/graphql.rs:4726`-`:4729` for objects, `:4794` for siblings,
+  `:4817`/`:4831`/`:4872` for the aggregate specs).
+- Reference behaviour was measured, not inferred, with one
+  `{ __type(name: "X") { name fields { name } } }` document against both sides (reference `:3001`
+  with the `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` Host header, this build on `:3100`); the
+  30 type pairs are stored in `parity/backend/core-fk-scalar-2026-12-02.json` under
+  `aggregateLeg`/`aggregateCompare` and re-capturable with
+  `tools/capture-core-fk-scalar.py --aggregates`. Three shapes, three different answers: a morph
+  **child** keeps both its scalar sibling and the aggregate family (`countEmptyTargetCompany`,
+  `countEmptyTargetPerson`, `countEmptyTargetOpportunity` are present on both sides), a morph
+  **head** keeps neither and is not declared at all (`target` absent from `NoteTarget`, `TaskTarget`,
+  `TimelineActivity`, `Attachment`, `MessageThreadTarget`, `CalendarEventTarget`,
+  `AgentChatThreadTarget` and from their connections), and a **plain** relation keeps the scalar
+  sibling and no aggregate family (`countEmptyCompanyId` absent on both sides).
+- Consequence for the 77 `dto-field-extra` rows: on this build `aggregateCompare` reports
+  `aggregateExtrasOnPort` and `fieldExtrasOnPort` empty for all 30 types, with 50 reference-side
+  aggregate names still absent on the port — every one of them `…TargetProbe`, i.e. the fixture
+  `probe` object already counted under `dataDerived` — and 60 reference-only object/connection
+  field names, the same 50 plus the 10 `targetProbe`/`targetProbeId` pairs of the five types whose
+  fixture workspace holds a `probe` target. Controls are unmoved: `PersonConnection` 84 fields / 75
+  aggregates on both sides, `PersonGroupByConnection` 85/85, `CompanyConnection` 78/78,
+  `CompanyGroupByConnection` 79/79, `OpportunityConnection` 75/75, `MessageThreadTargetConnection`
+  78/78, `CalendarEventTargetConnection` 78/78.
+- No resolution code changed with the head suppression, and the record reads were re-captured on
+  this build with the same document set (`tools/capture-core-fk-scalar.py --side both --aggregates`,
+  port `:3100`): all 10 entries of the artifact's `rowCompare` are `identicalAfterIdStripping: true`,
+  the port declares 73 of the 78 sibling cases (the 5 absent are `…targetProbeId`), the reference
+  declares 78 of 78.
+- Head queries still fail on both sides but with different wording, an equality the field-set
+  comparison cannot see. Measured on this build with
+  `query { noteTargets { edges { node { id target } } } }`: the port answers HTTP 200
+  `Unknown relation "target"` (`crates/server/src/query/runner/mod.rs:173`, `extensions.code =
+  BAD_USER_INPUT`, `subCode = UNKNOWN_RELATION`) and the reference answers HTTP 200
+  `Column "target" does not exist on "noteTarget"` (`BAD_USER_INPUT`, no `subCode`). Neither side
+  rejects the selection at validation, so hiding the head from the declared surface does not turn
+  it into `Cannot query field` on either plane — the reference raises its error from the ORM layer
+  while still not publishing the field in `__type`.
+- Pins added for the rule: `the_relation_classifier_splits_heads_from_children_and_plain_relations`
+  (`schema.rs:2858`, fixture `morph_target_fixture_schema` at `:2767`),
+  `the_morph_head_stays_out_of_the_core_sdl_declarations` (`schema.rs:2925`) and
+  `introspection_hides_the_morph_head_from_objects_and_connection_aggregates`
+  (`graphql.rs:6646`, fixture `morph_head_schema` at `:6549`).
+- Cross-reference for the same cluster from the metadata-row side: `UI_PARITY.md:7486`-region
+  ("77 rows are a port over-declaration — real work") records the read-only SQL over the fixture
+  workspace showing the `target` row carrying `relationTargetObjectMetadataId = NULL` while
+  `targetCompany`/`targetPerson`/`targetProbe` carry concrete ids, that upstream builds those child
+  rows in `build-system-relation-flat-field-metadatas-for-object.util.ts:80`, and that
+  `isSystemSideEffect` is true on all four rows so it is not the hiding flag. Its open task at
+  `UI_PARITY.md:7536` asks for the reference error wording on a `target` selection
+  (`Column "target" does not exist on "noteTarget"`, `code: BAD_USER_INPUT`, HTTP 200), which the
+  port still does not produce, and asks that the `target` rows in
+  `crates/server/src/metadata/definitions.rs` stay — this checkpoint removes neither.
+- Duplicate work, for whoever integrates: the same 77 rows were implemented independently by a
+  parallel session on the local branch `feature/morph-publication` (off `0afd99f7`, never merged)
+  with the head test spelled as `MorphRelation` with `relation_target_object_metadata_id: None`
+  rather than through `table_shape.rs:77`. Same distinction, two code paths — only one of the two
+  should reach `main`.
+- Re-measured with the differ on the merged tip (`parity/backend/corefk-recheck.sh`, this build
+  served on `:3100` with `NUDGE_FRONTEND_DIST` pointing at `crates/front-app/dist`):
+  `rows=237 apiDivergences=163 dataDerived=74`, collapsed into 82 groups, in
+  `parity/backend/api-surface-diff-2026-12-03.json`. `dto-field-extra` contributes no row at all
+  now (it was 77), and the remaining `core/dto dto-field-missing` count is 60, all `probe`-fixture.
+  Coverage reads `/metadata` 477/477 operations, 569/569 arguments, 3777/3777 DTO fields, 356/356
+  DTO types, and core `/graphql` 520/534 operations, 1262/1262 arguments, 14779/14949 DTO fields
+  (98.9%), 520/520 types; the error battery has 6 differing cases.
+- Open rows from this checkpoint:
+  - `{Type}OrderByWithGroupByAggregateInput` diverges in both directions. The port puts the
+    morph-child aggregate family in that input (15 names per morph-target type; measured
+    `NoteTargetOrderByWithGroupByAggregateInput` port 62 / reference 57,
+    `MessageThreadTarget…` and `CalendarEventTarget…` port 76 / reference 69) while the reference
+    puts the relation dimension pairs there instead, for morph and plain relations alike
+    (`Person…` port 82 / reference 84, missing `company`/`companyId`; `Company…` port 76 / 78,
+    missing `accountOwner`/`accountOwnerId`; `Opportunity…` port 73 / 79, missing
+    `owner`/`ownerId`, `pointOfContact`/`pointOfContactId`, `company`/`companyId`). Sites:
+    `schema.rs:406`, `crates/server/src/query/entry/graphql.rs:4872`.
+  - The head still contributes its join-column name to the filter and order-by inputs, which the
+    classifier does not cover: `NoteTargetFilterInput` carries a port-only `targetId`
+    (`schema.rs:658`, inside `group_by_filter_input_fields` at `:636`) and
+    `NoteTargetOrderByInput` likewise (`schema.rs:719`, inside `order_by_input_fields` at `:705`);
+    measured reference-side, both inputs have the `<child>Id` names and no `targetId`
+    (`NoteTargetFilterInput` port 20 / reference 21, `NoteTargetOrderByInput` port 17 / 18, the
+    reference's surplus being the fixture `targetProbe`/`targetProbeId`). No code in `crates/`
+    supplies a `targetId` filter today — the name only appears in the two negative assertions
+    `schema.rs:2951` and `query/repository/table_shape.rs:594` — and the differ does not descend
+    into input types, so this cluster is invisible to its rows.
+  - `{Type}GroupByInput` differs only by fixture names: reference-only `targetProbe` on
+    `NoteTargetGroupByInput` (port 8 / reference 9).
+  - Field order, the `ID!` provenance, the uncaptured reference-side populated values and the
+    multi-root rejection carry over unchanged from the 2026-12-02 checkpoint above.
+  - Instrument attribution for the other movements in the same re-measure: the 109
+    `metadata/*/op-placement` rows and the metadata argument families go to zero because
+    `feature/meta-op-kind` and `feature/meta-args` merged into `main` between the two runs, and the
+    `rest` leg moved with them (`route-missing` 56 → 81, `route-extra` 41 → 38) on a build whose
+    only rest-relevant change is `main`'s segment-position pairing of `{param}` against `:param`
+    (`a848146a`) — this instance does serve `NUDGE_FRONTEND_DIST`, so the shell-config caveat in
+    `UI_PARITY.md`'s open-rows table (`crates/server/src/routes/mod.rs:24`, 81 + 38 rows) is the
+    remaining question on that leg, not this checkpoint's files.
+
 ### REST route superset (2026-12-02, live re-probe)
 
 The api-surface ledger reported 43 `route-extra` rows on surface `rest`. Re-derived from the

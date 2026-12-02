@@ -316,6 +316,10 @@ impl WorkspaceSchema {
             sdl.push_str("  id: ID!\n");
 
             for field in self.fields(&object.name_singular) {
+                if core_relation_field_kind(field) == CoreRelationFieldKind::MorphHead {
+                    continue;
+                }
+
                 if field.field_type == crate::metadata::flat::FieldMetadataType::Relation {
                     let relation_type = field
                         .settings
@@ -929,12 +933,33 @@ fn relation_target_name(schema: &WorkspaceSchema, field: &FlatFieldMetadata) -> 
 pub const RELATION_SCALAR_SIBLING_TYPE: &str = "ID";
 pub const RELATION_SCALAR_SIBLING_TYPE_REQUIRED: &str = "ID!";
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CoreRelationFieldKind {
+    NotRelation,
+    RelationColumn,
+    MorphChild,
+    MorphHead,
+}
+
+pub fn core_relation_field_kind(field: &FlatFieldMetadata) -> CoreRelationFieldKind {
+    match field.field_type {
+        FieldMetadataType::Relation => CoreRelationFieldKind::RelationColumn,
+        FieldMetadataType::MorphRelation => {
+            if crate::query::repository::table_shape::is_morph_relation_head(field) {
+                CoreRelationFieldKind::MorphHead
+            } else {
+                CoreRelationFieldKind::MorphChild
+            }
+        }
+        _ => CoreRelationFieldKind::NotRelation,
+    }
+}
+
 pub fn relation_scalar_sibling(field: &FlatFieldMetadata) -> Option<(String, &'static str)> {
     if !matches!(
-        field.field_type,
-        FieldMetadataType::Relation | FieldMetadataType::MorphRelation
-    ) || crate::query::repository::table_shape::is_morph_relation_head(field)
-        || relation_input_direction(field) != Some("MANY_TO_ONE")
+        core_relation_field_kind(field),
+        CoreRelationFieldKind::RelationColumn | CoreRelationFieldKind::MorphChild
+    ) || relation_input_direction(field) != Some("MANY_TO_ONE")
     {
         return None;
     }
@@ -1203,7 +1228,10 @@ pub fn group_by_aggregate_output_fields(
     let mut output = vec![(String::from("totalCount"), "Int")];
 
     for field in fields {
-        if field.field_type == FieldMetadataType::Relation {
+        if matches!(
+            core_relation_field_kind(field),
+            CoreRelationFieldKind::RelationColumn | CoreRelationFieldKind::MorphHead
+        ) {
             continue;
         }
 
@@ -2733,6 +2761,214 @@ mod tests {
             object_sdl_block(&sibling_fixture_schema(None).sdl(), "type Company {\n")
                 .contains("  accountOwnerId: ID\n"),
             "the target object keeps its own relation sibling"
+        );
+    }
+
+    fn morph_target_fixture_schema() -> WorkspaceSchema {
+        let workspace_id = uuid::Uuid::new_v4();
+        let note_target_id = uuid::Uuid::new_v4();
+        let company_id = uuid::Uuid::new_v4();
+        let morph_id = uuid::Uuid::new_v4();
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let mut fields = Vec::new();
+
+        for (name, field_type, target) in [
+            ("company", FieldMetadataType::Relation, Some(company_id)),
+            ("target", FieldMetadataType::MorphRelation, None),
+            (
+                "targetCompany",
+                FieldMetadataType::MorphRelation,
+                Some(company_id),
+            ),
+            ("position", FieldMetadataType::Position, None),
+        ] {
+            let mut field = field_named(name, field_type, false);
+            field.id = uuid::Uuid::new_v4();
+            field.object_metadata_id = note_target_id;
+            field.workspace_id = workspace_id;
+            field.settings = Some(many_to_one());
+            field.relation_target_object_metadata_id = target;
+            if name == "target" {
+                field.universal_identifier = morph_id.to_string();
+                field.morph_id = Some(morph_id);
+            } else if name == "targetCompany" {
+                field.morph_id = Some(morph_id);
+            }
+            fields.push(field);
+        }
+
+        let mut company_name = field_named("name", FieldMetadataType::Text, false);
+        company_name.id = uuid::Uuid::new_v4();
+        company_name.object_metadata_id = company_id;
+        company_name.workspace_id = workspace_id;
+        let company_fields = [company_name];
+
+        let objects = [
+            (
+                note_target_id,
+                "noteTarget",
+                "noteTargets",
+                fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+            ),
+            (
+                company_id,
+                "company",
+                "companies",
+                company_fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+            ),
+        ];
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in fields.iter().chain(company_fields.iter()) {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        for (object_id, name_singular, name_plural, field_ids) in objects {
+            let object = FlatObjectMetadata {
+                id: object_id,
+                workspace_id,
+                universal_identifier: format!("acs-{name_singular}"),
+                name_singular: String::from(name_singular),
+                name_plural: String::from(name_plural),
+                field_ids,
+                ..FlatObjectMetadata::default()
+            };
+            maps.object_metadata_maps.add(
+                object.id.to_string(),
+                object.clone(),
+                object.universal_identifier.clone(),
+                workspace_id.to_string(),
+            );
+        }
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn the_relation_classifier_splits_heads_from_children_and_plain_relations() {
+        let schema = morph_target_fixture_schema();
+        let fields = schema.fields("noteTarget");
+        let field = |name: &str| {
+            fields
+                .iter()
+                .find(|candidate| candidate.name == name)
+                .unwrap_or_else(|| panic!("{name} is missing from the fixture"))
+        };
+
+        assert_eq!(
+            core_relation_field_kind(field("company")),
+            CoreRelationFieldKind::RelationColumn
+        );
+        assert_eq!(
+            core_relation_field_kind(field("target")),
+            CoreRelationFieldKind::MorphHead
+        );
+        assert_eq!(
+            core_relation_field_kind(field("targetCompany")),
+            CoreRelationFieldKind::MorphChild
+        );
+        assert_eq!(
+            core_relation_field_kind(field("position")),
+            CoreRelationFieldKind::NotRelation
+        );
+        assert_eq!(
+            relation_scalar_sibling(field("target")),
+            None,
+            "the morph head owns no column"
+        );
+        assert_eq!(
+            relation_scalar_sibling(field("targetCompany"))
+                .map(|(name, _)| name)
+                .as_deref(),
+            Some("targetCompanyId")
+        );
+
+        let names = group_by_aggregate_output_fields(fields)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect::<Vec<_>>();
+
+        assert!(
+            !names.iter().any(|name| name.ends_with("Target")),
+            "the morph head gets no aggregate family: {names:?}"
+        );
+        for operation in [
+            "countUniqueValues",
+            "countEmpty",
+            "countNotEmpty",
+            "percentageEmpty",
+            "percentageNotEmpty",
+        ] {
+            assert!(
+                names.contains(&format!("{operation}TargetCompany")),
+                "a morph child keeps {operation}"
+            );
+            assert!(
+                !names.contains(&format!("{operation}Company")),
+                "a plain relation keeps no {operation}"
+            );
+        }
+        assert!(names.contains(&String::from("countEmptyPosition")));
+    }
+
+    #[test]
+    fn the_morph_head_stays_out_of_the_core_sdl_declarations() {
+        let sdl = morph_target_fixture_schema().sdl();
+        let object = object_sdl_block(&sdl, "type NoteTarget {\n");
+        let blocks = [
+            object_sdl_block(&sdl, "type NoteTargetConnection {\n"),
+            object_sdl_block(&sdl, "type NoteTargetGroupByConnection {\n"),
+            object_sdl_block(&sdl, "input NoteTargetOrderByWithGroupByAggregateInput {\n"),
+        ];
+
+        assert!(
+            !object.contains("  target: "),
+            "the polymorphic head is not a core DTO field: {object}"
+        );
+        assert!(
+            object.contains("  targetCompany: "),
+            "the morph child stayed declared out: {object}"
+        );
+        assert!(
+            object.contains("  targetCompanyId: ID\n"),
+            "the morph child keeps its scalar sibling: {object}"
+        );
+        assert!(
+            object.contains("  companyId: ID\n"),
+            "the plain relation keeps its scalar sibling: {object}"
+        );
+        assert!(
+            !object.contains("targetId"),
+            "the morph head gains no scalar sibling: {object}"
+        );
+        for block in &blocks {
+            for operation in [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ] {
+                assert!(
+                    !block.contains(&format!("  {operation}Target: ")),
+                    "{operation}Target is declared by the port only: {block}"
+                );
+            }
+        }
+        assert!(
+            blocks[0].contains("  countEmptyTargetCompany: Int\n"),
+            "the connection lost the morph child aggregates: {}",
+            blocks[0]
         );
     }
 }

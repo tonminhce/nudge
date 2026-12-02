@@ -140,6 +140,12 @@ pub async fn find_one(
         .map_err(|error| RunnerError::new(error.code(), error.message()))?;
     let raw_rows = execute_json_rows(pool, &compiled_sql.text, &compiled_sql.values).await?;
     let mut records = format_result_rows(model, &mapped_columns, &raw_rows)?;
+    super::base::project_requested_join_columns(
+        model,
+        &mut records,
+        &mapped_columns,
+        &args.selected_field_names,
+    );
 
     if records.len() > 1 {
         return Err(RunnerError::invalid_query(

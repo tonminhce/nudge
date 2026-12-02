@@ -8,6 +8,10 @@ relation is measured rather than assumed.
 
     python3 rust/tools/capture-core-fk-scalar.py [--side both]
 
+Once the ledger stops reporting the family, the case list is read back from OUT so the
+comparison keeps covering the same 73 fields; a single-leg run merges into the other leg
+already stored in OUT instead of dropping it.
+
 Environment overrides: REF_TOKEN_FILE, REF_CREDS_FILE, PORT_ORIGIN,
 PORT_TOKEN_FILE, LEDGER, OUT, RUN_DATE.
 """
@@ -111,7 +115,14 @@ def fk_cases():
     ]
     cases = sorted(r["case"] for r in rows if not (r.get("note") or "").startswith("data-derived"))
     fixture = sorted(r["case"] for r in rows if (r.get("note") or "").startswith("data-derived"))
-    return cases, fixture
+    source = "ledger"
+    if not cases and os.path.exists(OUT):
+        with open(OUT, encoding="utf-8") as handle:
+            previous = json.load(handle)
+        cases = list(previous.get("cases") or [])
+        fixture = list(previous.get("fixtureCases") or [])
+        source = "prior artifact"
+    return cases, fixture, source
 
 
 def type_names(cases):
@@ -260,11 +271,112 @@ def nullability_agreement(result, cases):
     return summary
 
 
+AGGREGATE_OPERATIONS = (
+    "countUniqueValues",
+    "countEmpty",
+    "countNotEmpty",
+    "percentageEmpty",
+    "percentageNotEmpty",
+)
+
+AGGREGATE_TYPES = (
+    "NoteTargetConnection",
+    "NoteTargetGroupByConnection",
+    "TaskTargetConnection",
+    "TaskTargetGroupByConnection",
+    "TimelineActivityConnection",
+    "TimelineActivityGroupByConnection",
+    "AttachmentConnection",
+    "AttachmentGroupByConnection",
+    "MessageThreadTargetConnection",
+    "MessageThreadTargetGroupByConnection",
+    "CalendarEventTargetConnection",
+    "CalendarEventTargetGroupByConnection",
+    "AgentChatThreadTargetConnection",
+    "AgentChatThreadTargetGroupByConnection",
+    "NoteTarget",
+    "TaskTarget",
+    "TimelineActivity",
+    "Attachment",
+    "MessageThreadTarget",
+    "CalendarEventTarget",
+    "AgentChatThreadTarget",
+    "PersonConnection",
+    "PersonGroupByConnection",
+    "CompanyConnection",
+    "CompanyGroupByConnection",
+    "OpportunityConnection",
+    "OpportunityGroupByConnection",
+    "Person",
+    "Company",
+    "Opportunity",
+)
+
+
+def aggregate_leg(side, base, token, host):
+    captured = {}
+    for name in AGGREGATE_TYPES:
+        document = '{ __type(name: "%s") { name fields { name } } }' % name
+        status, payload = post_json(base + "/graphql", token, host, document)
+        node = (payload.get("data") or {}).get("__type")
+        if not node:
+            captured[name] = {
+                "status": status,
+                "error": (payload.get("errors") or [{}])[0].get("message", "no type"),
+                "fields": [],
+                "aggregates": [],
+            }
+            continue
+        fields = [field["name"] for field in node["fields"]]
+        captured[name] = {
+            "status": status,
+            "fieldCount": len(fields),
+            "fields": fields,
+            "aggregates": [
+                field
+                for field in fields
+                if field.startswith(AGGREGATE_OPERATIONS)
+            ],
+        }
+    errored = [name for name, entry in captured.items() if entry.get("error")]
+    if errored:
+        raise SystemExit(
+            "%s leg failed for %d/%d types: %s"
+            % (side, len(errored), len(AGGREGATE_TYPES), captured[errored[0]]["error"])
+        )
+    return captured
+
+
+def aggregate_compare(result):
+    ref = result["aggregateLeg"]["reference"]
+    port = result["aggregateLeg"]["port"]
+    summary = {}
+    for name in AGGREGATE_TYPES:
+        ref_aggs = set(ref.get(name, {}).get("aggregates", []))
+        port_aggs = set(port.get(name, {}).get("aggregates", []))
+        ref_fields = set(ref.get(name, {}).get("fields", []))
+        port_fields = set(port.get(name, {}).get("fields", []))
+        summary[name] = {
+            "referenceFieldCount": len(ref_fields),
+            "portFieldCount": len(port_fields),
+            "referenceAggregateCount": len(ref_aggs),
+            "portAggregateCount": len(port_aggs),
+            "aggregateExtrasOnPort": sorted(port_aggs - ref_aggs),
+            "aggregateMissingOnPort": sorted(ref_aggs - port_aggs),
+            "fieldExtrasOnPort": sorted(port_fields - ref_fields),
+            "fieldMissingOnPort": sorted(ref_fields - port_fields),
+        }
+    return summary
+
+
 def main():
     sides = ["reference", "port"]
     if "--side" in sys.argv:
-        sides = [sys.argv[sys.argv.index("--side") + 1]]
-    cases, fixture_cases = fk_cases()
+        requested = sys.argv[sys.argv.index("--side") + 1]
+        sides = ["reference", "port"] if requested == "both" else [requested]
+    cases, fixture_cases, case_source = fk_cases()
+    with_aggregates = "--aggregates" in sys.argv
+    print("cases from the %s: %d product, %d fixture" % (case_source, len(cases), len(fixture_cases)))
     result = {
         "measuredAt": RUN_DATE,
         "ledger": os.path.relpath(LEDGER, REPO),
@@ -289,6 +401,18 @@ def main():
         port_base, port_host = loopback(PORT_ORIGIN)
     else:
         port_token = port_base = port_host = None
+    both_legs = len(sides) > 1
+    if os.path.exists(OUT) and not both_legs:
+        with open(OUT, encoding="utf-8") as handle:
+            previous = json.load(handle)
+        for side in ("reference", "port"):
+            if side not in sides:
+                result["surfaces"][side] = (previous.get("surfaces") or {}).get(side, {})
+                result["liveRows"][side] = (previous.get("liveRows") or {}).get(side, {})
+                result["aggregateLeg"] = previous.get("aggregateLeg") or {}
+        both_legs = bool(result["surfaces"].get("reference")) and bool(
+            result["surfaces"].get("port")
+        )
     for side in sides:
         if side == "reference":
             token, base, host = ref_token["token"], ref_base, ref_host
@@ -302,9 +426,14 @@ def main():
         }
         result["surfaces"][side] = surface
         result["liveRows"][side] = live_rows(side, base, token, host)
-    if len(sides) > 1:
+        if with_aggregates:
+            result.setdefault("aggregateLeg", {})[side] = aggregate_leg(side, base, token, host)
+    if both_legs:
         result["rowCompare"] = compare_rows(result)
         result["nullability"] = nullability_agreement(result, cases + fixture_cases)
+        legs = result.get("aggregateLeg") or {}
+        if with_aggregates and legs.get("reference") and legs.get("port"):
+            result["aggregateCompare"] = aggregate_compare(result)
     with open(OUT, "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=1, sort_keys=True)
     for side, surface in result["surfaces"].items():
@@ -332,6 +461,28 @@ def main():
             )
             print("%s: shape %s, identical after id stripping: %s"
                   % (label, "same" if same else "differs", entry["identicalAfterIdStripping"]))
+    if "aggregateCompare" in result:
+        extra_total = 0
+        missing_total = 0
+        for name, entry in result["aggregateCompare"].items():
+            extra_total += len(entry["aggregateExtrasOnPort"])
+            missing_total += len(entry["aggregateMissingOnPort"])
+            if entry["aggregateExtrasOnPort"] or entry["aggregateMissingOnPort"]:
+                print(
+                    "%s: aggregates ref=%d port=%d extra=%s missing=%s"
+                    % (
+                        name,
+                        entry["referenceAggregateCount"],
+                        entry["portAggregateCount"],
+                        len(entry["aggregateExtrasOnPort"]),
+                        len(entry["aggregateMissingOnPort"]),
+                    )
+                )
+                for field in entry["aggregateExtrasOnPort"]:
+                    print("  agg-extra", name, field)
+                for field in entry["aggregateMissingOnPort"]:
+                    print("  agg-missing", name, field)
+        print("aggregate family: %d extra on port, %d missing on port" % (extra_total, missing_total))
     print("wrote", OUT)
 
 
