@@ -639,6 +639,14 @@ pub fn route_tab_id(hash: &str) -> String {
         .to_string()
 }
 
+pub fn view_tab_id(viewed: &str, active: &str) -> String {
+    if viewed.is_empty() {
+        active.to_string()
+    } else {
+        viewed.to_string()
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct DashboardEditState {
     tabs: RwSignal<Vec<DashboardTab>>,
@@ -1889,9 +1897,18 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
     let message = state.message;
     let body_state = state;
     let picker_state = state;
-    let view_layout = layout;
+    let view_layout = Signal::derive({
+        let state = body_state;
+        move || {
+            let mut saved = layout.clone();
+            saved.tabs = state.tabs.get();
+            saved
+        }
+    });
     let show_tabs = Signal::derive(move || tab_count.get() > 0);
     let viewed = state.viewed_tab;
+    let active = state.active_tab_id;
+    let view_tab = Signal::derive(move || view_tab_id(&viewed.get(), &active.get()));
     let placeholder_click = {
         let start = state;
         Callback::new(move |_: ()| start.start_editing())
@@ -1903,10 +1920,10 @@ pub fn DashboardSurface(state: DashboardEditState, layout: DashboardLayout) -> i
         <Show
             when=move || editing.get()
             fallback=move || {
-                let layout = view_layout.clone();
+                let layout = view_layout.get();
                 render_dashboard(
                     &layout,
-                    Some(viewed.get().as_str()),
+                    Some(view_tab.get().as_str()),
                     Some(placeholder_click),
                 )
             }
@@ -3672,6 +3689,34 @@ mod tests {
                 "a hash that names no tab yields to the first grid tab"
             );
         });
+    }
+
+    #[test]
+    fn the_view_body_renders_the_tab_the_url_names() {
+        assert_eq!(view_tab_id("tab-2", "tab-1"), "tab-2");
+        assert_eq!(view_tab_id("", "tab-2"), "tab-2");
+        let layout = parse_layout(&json!({
+            "type": "DASHBOARD",
+            "tabs": [
+                { "id": "tab-1", "title": "First", "position": 0, "layoutMode": "GRID", "widgets": [
+                    graph_widget("w1", "Alpha", json!({ "configurationType": "BAR_CHART" }))
+                ] },
+                { "id": "tab-2", "title": "Second", "position": 1, "layoutMode": "GRID", "widgets": [
+                    graph_widget("w2", "Beta", json!({ "configurationType": "PIE_CHART" }))
+                ] }
+            ]
+        }));
+        let html = render_themed(
+            || {
+                let state = DashboardEditState::new();
+                state.follow_route("#tab-2");
+                state.sync(&layout);
+                view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
+            },
+            Scheme::Light,
+        );
+        assert!(html.contains("Beta"), "{html}");
+        assert!(!html.contains("Alpha"), "{html}");
     }
 
     #[test]
