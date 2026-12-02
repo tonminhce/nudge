@@ -124,6 +124,39 @@ a deliberate architectural deviation, not as parity.
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
     rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+- Error-contract lane (2026-12-02, `feature/error-contract`, capture
+  `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
+  extension builder in `crates/server/src/metadata/api/errors.rs` now emits
+  `userFriendlyMessage` and the reference missing-argument envelope via
+  `GraphQlError::missing_argument`, and `crates/server/src/query/entry/graphql.rs` routes
+  `required_id`/`required_object` through it and refuses subscriptions the way the reference does.
+  Closed on core `/graphql`: `missing-required-argument` (`id` → `Missing required argument: "id"
+  (UUID)` + subCode `INVALID_QUERY_INPUT` + `An error occurred.`), `page-layout-create-bad-payload`
+  (`data` → `(object)`), `page-layout-destroy-bad-payload` (`id` → `(UUID)`),
+  `anonymous-subscription-introspection` (bare `Schema is not configured to execute subscription
+  operation.`, no data, no `extensions`; the port already advertises `subscriptionType: null`).
+  Still open, intentionally not faked:
+  - metadata `null-in-non-null-variable` and `literal-in-variable-position` (11 battery rows): the
+    port serves data instead of erroring because `/metadata` does not detect a null supplied to a
+    non-null variable nor an unused declared variable. Detection lives in
+    `crates/server/src/metadata/api/selection.rs::validate` (the `coercion` set) and
+    `response_status`, both owned by the metadata lane, not this one. `response_status` already
+    returns 400 when `coerce` is true, so the metadata fix is to push
+    `GraphQlError::user_input("Variable \"$n\" of non-null type \"Int!\" must not be null.")` with
+    `coerce = true` and a new `GraphQlError::with_http_status(400)` plus
+    `.with_user_friendly_message("An error occurred.")` (add alongside its call site), and to emit
+    `GraphQlError::validation("Variable \"$n\" is never used.")` for the unused-variable case.
+  - `unknown-field-under-connection-node:core` (5 rows): the reference tolerates an unknown scalar
+    under a connection `node` and returns it as null (`people{edges{node{id bogusZzz}}}` → data, no
+    error); the port raises `Column "bogusZzz" does not exist on "person"` at
+    `crates/server/src/query/repository/mod.rs:71`. Making every unknown node column NULL would
+    mask real projection errors, so this stays a documented divergence.
+  - `undeclared-variable:core` (message only): the reference has no `findManyPeople` on `Query`, so
+    `errors[0]` is `Cannot query field "findManyPeople" on type "Query".`; the port intentionally
+    serves `findManyPeople` as a core alias, so `errors[0]` is the undeclared-variable error.
+    code/extensionKeys already match.
+  - the 3 `union-*` rows and 1 `introspection-surface` row are `metadata/api/selection.rs`
+    `TYPE_REGISTRY` gaps, outside this lane.
 - What moved since the morning run of the same instrument: metadata operations 26.8% → 99.0%
   (349 raw agent-domain roots registered), core arguments 90.5% → 100%, metadata arguments
   88.4% → 90.4%, core DTO field-shape diffs 330 → 15. The shape rule that produced the last two
