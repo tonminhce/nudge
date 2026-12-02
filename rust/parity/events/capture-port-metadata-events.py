@@ -1,236 +1,184 @@
+import http.client
 import json
 import os
-import socket
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
 
-APP = os.environ.get("NUDGE_APP_URL", "http://127.0.0.1:3041")
+HOST = os.environ.get("NUDGE_META_HOST", "127.0.0.1")
+PORT = int(os.environ.get("NUDGE_META_PORT", "3041"))
 OUT = os.path.join(os.path.dirname(__file__), "port-metadata-event-frames.json")
-STREAM_MS = int(os.environ.get("NUDGE_META_STREAM_SECONDS", "12"))
+STREAM_SECONDS = int(os.environ.get("NUDGE_META_STREAM_SECONDS", "25"))
+STREAM_ID = "lane-meta-event-shape-port"
 
-SUBSCRIPTION = """subscription OnEventSubscription($eventStreamId: String!) {
-  onEventSubscription(eventStreamId: $eventStreamId) {
-    eventStreamId
-    metadataEvents {
-      metadataName
-      type
-      recordId
-      properties { updatedFields before after diff }
-      updatedCollectionHash
-    }
-    objectRecordEventsWithQueryIds {
-      objectRecordEvent { action objectNameSingular recordId properties { updatedFields before after diff } }
-      queryIds
-    }
-    queueJobEvents { jobId state }
-  }
-}"""
+SUBSCRIPTION = (
+    "subscription OnEventSubscription($eventStreamId: String!) { onEventSubscription("
+    "eventStreamId: $eventStreamId) { eventStreamId metadataEvents { metadataName type"
+    " recordId properties { updatedFields before after diff } updatedCollectionHash }"
+    " objectRecordEventsWithQueryIds { objectRecordEvent { action objectNameSingular"
+    " recordId properties { updatedFields before after diff } } queryIds } queueJobEvents"
+    " { jobId state } } }"
+)
 
 
-def post(path, query, variables=None, token=None, timeout=60):
-    host, _, port = APP.split("//", 1)[1].partition(":")
-    port = int(port) if port else 80
-    body = json.dumps({"query": query, "variables": variables or {}})
-    headers = {
-        "content-type": "application/json",
-        "content-length": str(len(body)),
-        "host": f"{host}:{port}",
-    }
+def request(path, body, token=None):
+    conn = http.client.HTTPConnection(HOST, PORT, timeout=120)
+    headers = {"content-type": "application/json"}
     if token:
-        headers["authorization"] = f"Bearer {token}"
-    conn = socket.create_connection((host, port), timeout=timeout)
-    request = f"POST {path} HTTP/1.1\r\n"
-    for key, value in headers.items():
-        request += f"{key}: {value}\r\n"
-    request += "\r\n"
-    conn.sendall((request + body).encode())
-    data = b""
-    while b"\r\n\r\n" not in data:
-        chunk = conn.recv(65536)
-        if not chunk:
-            break
-        data += chunk
-    head, _, rest = data.partition(b"\r\n\r\n")
-    status = int(head.split(b"\r\n", 1)[0].split(b" ")[1])
-    if b"chunked" in head.lower():
-        payload = b""
-        buffer = rest
-        while True:
-            while b"\r\n" not in buffer:
-                more = conn.recv(65536)
-                if not more:
-                    break
-                buffer += more
-            size_hex, _, buffer = buffer.partition(b"\r\n")
-            size = int(size_hex.strip().split(b";")[0], 16)
-            if size == 0:
-                break
-            while len(buffer) < size + 2:
-                more = conn.recv(65536)
-                if not more:
-                    break
-                buffer += more
-            payload += buffer[:size]
-            buffer = buffer[size + 2:]
-        conn.close()
-        return status, json.loads(payload.decode())
-    conn.settimeout(timeout)
-    try:
-        while True:
-            chunk = conn.recv(65536)
-            if not chunk:
-                break
-            data += chunk
-    except socket.timeout:
-        pass
+        headers["authorization"] = "Bearer " + token
+    conn.request("POST", path, json.dumps(body), headers)
+    res = conn.getresponse()
+    raw = res.read().decode("utf-8", "replace")
+    status = res.status
     conn.close()
-    _, _, payload = data.partition(b"\r\n\r\n")
     try:
-        return status, json.loads(payload.decode())
+        return status, json.loads(raw)
     except json.JSONDecodeError:
-        return status, {"raw": payload.decode("utf-8", "replace")[:4000]}
+        return status, {"raw": raw[:1500]}
 
 
-def stream(path, query, variables, token, seconds, sink):
-    host, _, port = APP.split("//", 1)[1].partition(":")
-    port = int(port) if port else 80
-    body = json.dumps({"query": query, "variables": variables})
-    request = (
-        f"POST {path} HTTP/1.1\r\nhost: {host}:{port}\r\n"
-        f"authorization: Bearer {token}\r\ncontent-type: application/json\r\n"
-        f"accept: text/event-stream\r\ncontent-length: {len(body)}\r\n\r\n{body}"
+def listen(frames, ready):
+    conn = http.client.HTTPConnection(HOST, PORT, timeout=STREAM_SECONDS + 10)
+    body = json.dumps({"query": SUBSCRIPTION, "variables": {"eventStreamId": STREAM_ID}})
+    conn.request(
+        "POST",
+        "/metadata",
+        body,
+        {
+            "content-type": "application/json",
+            "accept": "text/event-stream",
+            "authorization": "Bearer " + TOKEN,
+        },
     )
-    conn = socket.create_connection((host, port), timeout=seconds + 5)
-    conn.sendall(request.encode())
-    conn.settimeout(seconds)
-    buffer = ""
-    try:
-        while True:
-            chunk = conn.recv(65536)
-            if not chunk:
-                break
-            buffer += chunk.decode("utf-8", "replace")
-            while "\r\n\r\n" in buffer:
-                frame, _, buffer = buffer.partition("\r\n\r\n")
-                sink.append(frame)
-    except socket.timeout:
-        pass
-    finally:
-        conn.close()
+    res = conn.getresponse()
+    ready.append((res.status, res.getheader("content-type")))
+    deadline = time.time() + STREAM_SECONDS
+    while time.time() < deadline:
+        line = res.readline()
+        if not line:
+            break
+        text = line.decode("utf-8", "replace").rstrip("\r\n")
+        if text:
+            frames.append(text)
+    conn.close()
 
 
 def main():
+    global TOKEN
     email = f"meta-event-{int(time.time())}@example.com"
-    sign_status, sign_body = post(
-        "/graphql",
-        """mutation SignUp($email: String!, $workspace: WorkspaceInput!) {
-  signUp(user: {email: $email}, workspace: $workspace, preventAutoLogin: false) {
-    result { authTokens { accessToken } }
-  }
-}""",
-        {"email": email, "workspace": {"displayName": "MetaEvent Lane", "handle": "meta-event"}},
+    status, signup = request(
+        "/auth/sign-up",
+        {
+            "email": email,
+            "password": "MetaEventLane!1",
+            "workspaceDisplayName": "Meta Event Lane",
+            "locale": "en",
+        },
     )
-    token = (((sign_body.get("data") or {}).get("signUp") or {}).get("result") or {}).get(
-        "authTokens", {}
-    ).get("accessToken")
+    token = signup.get("accessToken")
+    workspace_id = signup.get("workspaceId")
     if not token:
-        print(json.dumps({"step": "signUp", "status": sign_status, "body": sign_body})[:1500])
+        print("sign-up did not return a token:", status, json.dumps(signup)[:500])
         return 1
+    TOKEN = token
 
     frames = []
-    worker = threading.Thread(
-        target=stream,
-        args=("/metadata", SUBSCRIPTION, {"eventStreamId": "lane-meta-events"}, token, STREAM_MS, frames),
-    )
+    ready = []
+    worker = threading.Thread(target=listen, args=(frames, ready), daemon=True)
     worker.start()
+    time.sleep(3)
+
+    _, objects = request(
+        "/metadata",
+        {"query": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id"
+                   " namePlural } } } }"},
+        token,
+    )
+    edges = [edge.get("node") or {} for edge in
+             ((((objects.get("data") or {}).get("objects") or {}).get("edges") or []))]
+    people = next((e["id"] for e in edges if e.get("namePlural") == "people"),
+                  edges[0]["id"] if edges else None)
+
+    _, created = request(
+        "/metadata",
+        {"operationName": "CreateView",
+         "variables": {"i": {"objectMetadataId": people, "name": "Shape view",
+                             "icon": "IconList", "type": "TABLE", "isPrivate": True}},
+         "query": "mutation CreateView($i: CreateViewInput!) { createView(input: $i) { id name"
+                  " visibility updatedAt } }"},
+        token,
+    )
+    view_id = (((created.get("data") or {}).get("createView") or {}).get("id"))
     time.sleep(2)
 
-    _, objects = post(
+    _, renamed = request(
         "/metadata",
-        "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural } } } }",
-        token=token,
-    )
-    edges = (((objects.get("data") or {}).get("objects") or {}).get("edges") or [])
-    people_id = next(
-        (
-            edge["node"]["id"]
-            for edge in edges
-            if edge["node"].get("namePlural") == "people"
-        ),
-        edges[0]["node"]["id"] if edges else None,
-    )
-
-    _, created = post(
-        "/metadata",
-        "mutation ($i: CreateViewInput!) { createView(input: $i) { id name } }",
-        {"i": {"objectMetadataId": people_id, "name": "Shape view", "icon": "IconList", "type": "TABLE", "visibility": "WORKSPACE"}},
+        {"operationName": "UpdateView",
+         "variables": {"id": view_id, "i": {"name": "Renamed view", "icon": "IconTable"}},
+         "query": "mutation UpdateView($id: String!, $i: UpdateViewInput!) { updateView(id: $id,"
+                  " input: $i) { id name icon updatedAt } }"},
         token,
     )
-    view_id = (((created.get("data") or {}).get("createView") or {}) or {}).get("id")
-    time.sleep(1)
-
-    _, renamed = post(
+    time.sleep(2)
+    _, unchanged = request(
         "/metadata",
-        "mutation ($i: UpdateViewInput!) { updateView(input: $i) { id name icon } }",
-        {"i": {"id": view_id, "name": "Renamed view", "icon": "IconTable"}},
+        {"operationName": "UpdateViewUnchanged",
+         "variables": {"id": view_id, "i": {"name": "Renamed view"}},
+         "query": "mutation UpdateViewUnchanged($id: String!, $i: UpdateViewInput!) {"
+                  " updateView(id: $id, input: $i) { id name updatedAt } }"},
         token,
     )
-    time.sleep(1)
-    _, noop = post(
+    time.sleep(2)
+    _, destroyed = request(
         "/metadata",
-        "mutation ($i: UpdateViewInput!) { updateView(input: $i) { id name } }",
-        {"i": {"id": view_id, "name": "Renamed view"}},
+        {"operationName": "DestroyView",
+         "variables": {"id": view_id},
+         "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }"},
         token,
     )
-    time.sleep(1)
-    _, destroyed = post(
-        "/metadata",
-        "mutation ($i: DestroyViewInput!) { destroyView(input: $i) { id } }",
-        {"i": {"id": view_id}},
-        token,
-    )
-    worker.join(timeout=STREAM_MS + 4)
-
-    payloads = []
-    for frame in frames:
-        for line in frame.split("\r\n"):
-            if line.startswith("data: "):
-                try:
-                    payloads.append(json.loads(line[6:]))
-                except json.JSONDecodeError:
-                    payloads.append({"raw": line[6:]})
+    worker.join(timeout=STREAM_SECONDS + 5)
 
     events = []
-    for payload in payloads:
-        for event in (
-            ((payload.get("data") or {}).get("onEventSubscription") or {}).get("metadataEvents")
-            or []
-        ):
+    for line in frames:
+        if not line.startswith("data:"):
+            continue
+        try:
+            payload = json.loads(line[5:].strip())
+        except json.JSONDecodeError:
+            continue
+        for event in (((payload.get("data") or {}).get("onEventSubscription") or {})
+                      .get("metadataEvents") or []):
             events.append(event)
 
-    summary = {
-        "app": APP,
-        "workspaceCreated": bool(token),
+    out = {
+        "capturedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "origin": f"http://{HOST}:{PORT}",
+        "workspaceId": workspace_id,
+        "streamOpen": ready,
         "objectCount": len(edges),
-        "peopleObjectId": people_id,
         "mutations": {
-            "createView": created.get("data") or created.get("errors"),
-            "updateView": renamed.get("data") or renamed.get("errors"),
-            "noopUpdateView": noop.get("data") or noop.get("errors"),
-            "destroyView": destroyed.get("data") or destroyed.get("errors"),
+            "createView": created,
+            "updateView": renamed,
+            "updateViewUnchanged": unchanged,
+            "destroyView": destroyed,
         },
-        "sseFrames": len(frames),
         "metadataEvents": events,
-        "propertyKeyOrder": [list((event.get("properties") or {}).keys()) for event in events],
+        "propertyKeyOrder": [list((e.get("properties") or {}).keys()) for e in events],
+        "frames": frames,
     }
+    if TOKEN and TOKEN in json.dumps(out):
+        print("refusing to write: token in artifact")
+        return 2
     with open(OUT, "w") as handle:
-        json.dump({"summary": summary, "rawFrames": frames}, handle, indent=1)
-    print(json.dumps(summary, indent=1)[:3000])
+        json.dump(out, handle, indent=1)
+    print(json.dumps({"streamOpen": ready, "events": len(events),
+                      "order": out["propertyKeyOrder"],
+                      "names": [(e.get("metadataName"), e.get("type")) for e in events]},
+                     indent=1)[:1800])
     return 0
 
+
+TOKEN = None
 
 if __name__ == "__main__":
     sys.exit(main())
