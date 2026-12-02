@@ -31,6 +31,7 @@ pub const QUEUE_SHUTDOWN_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub type JobFuture = Pin<Box<dyn Future<Output = JobResult> + Send>>;
 pub type JobResult = Result<JobOutcome, String>;
+type HandlerRegistry = HashMap<&'static str, HashMap<String, Arc<dyn JobHandler>>>;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum JobOutcome {
@@ -59,7 +60,7 @@ pub trait JobObserver: Send + Sync {
 pub struct QueueWorker {
     pool: PgPool,
     worker_id: String,
-    handlers: RwLock<HashMap<&'static str, HashMap<String, Arc<dyn JobHandler>>>>,
+    handlers: RwLock<HandlerRegistry>,
     semaphores: Mutex<HashMap<&'static str, Arc<Semaphore>>>,
     observer: RwLock<Option<Arc<dyn JobObserver>>>,
     stopping: AtomicBool,
@@ -129,6 +130,15 @@ impl QueueWorker {
             .await
             .get(queue.as_str())
             .is_some_and(|by_name| by_name.contains_key(job_name))
+    }
+
+    pub async fn registered_job_names(&self, queue: Queue) -> Vec<String> {
+        self.handlers
+            .read()
+            .await
+            .get(queue.as_str())
+            .map(|by_name| by_name.keys().cloned().collect())
+            .unwrap_or_default()
     }
 
     pub async fn set_observer(&self, observer: Arc<dyn JobObserver>) {
@@ -204,6 +214,13 @@ impl QueueWorker {
     }
 
     pub async fn claim(&self, queue: Queue, limit: i64) -> Result<Vec<ClaimedJob>, QueueError> {
+        let owned = self.registered_job_names(queue).await;
+
+        if owned.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let names: Vec<&str> = owned.iter().map(String::as_str).collect();
         let mut connection = self.pool.acquire().await?;
 
         store::claim(
@@ -212,6 +229,7 @@ impl QueueWorker {
             &self.worker_id,
             &Uuid::new_v4().simple().to_string(),
             limit,
+            &names,
         )
         .await
     }

@@ -127,14 +127,16 @@ pub async fn claim<'e, E>(
     worker_id: &str,
     lease_token: &str,
     limit: i64,
+    names: &[&str],
 ) -> Result<Vec<ClaimedJob>, QueueError>
 where
     E: PgExecutor<'e>,
 {
+    let owned: Vec<String> = names.iter().map(|name| (*name).to_string()).collect();
     let sql = "WITH picked AS ( \
                    SELECT id FROM core.\"queueJob\" \
                    WHERE queue = $1 AND status IN ('waiting', 'delayed', 'prioritized') \
-                   AND \"runAt\" <= now() \
+                   AND \"runAt\" <= now() AND name = ANY($5) \
                    ORDER BY priority ASC, \"runAt\" ASC, \"createdAt\" ASC LIMIT $4 \
                    FOR UPDATE SKIP LOCKED \
                ), claimed AS ( \
@@ -149,6 +151,7 @@ where
         .bind(lease_token)
         .bind(worker_id)
         .bind(limit)
+        .bind(&owned)
         .fetch_all(executor)
         .await?;
 

@@ -85,7 +85,7 @@ async fn enqueue(
 async fn claim_named(pool: &PgPool, queue: Queue, job_name: &str, worker_id: &str) -> ClaimedJob {
     let mut connection = pool.acquire().await.expect("a pool connection");
     let lease = Uuid::new_v4().simple().to_string();
-    let claimed = store::claim(&mut *connection, queue, worker_id, &lease, 16)
+    let claimed = store::claim(&mut *connection, queue, worker_id, &lease, 16, &[job_name])
         .await
         .expect("claiming a job");
 
@@ -125,9 +125,16 @@ async fn two_workers_claiming_the_same_job_produce_exactly_one_winner() {
         tokio::spawn(async move {
             let mut connection = pool.acquire().await.expect("a pool connection");
 
-            store::claim(&mut *connection, queue, "worker-one", "lease-one", 16)
-                .await
-                .expect("worker one claims")
+            store::claim(
+                &mut *connection,
+                queue,
+                "worker-one",
+                "lease-one",
+                16,
+                &[job_name],
+            )
+            .await
+            .expect("worker one claims")
         })
     };
     let second = {
@@ -136,9 +143,16 @@ async fn two_workers_claiming_the_same_job_produce_exactly_one_winner() {
         tokio::spawn(async move {
             let mut connection = pool.acquire().await.expect("a pool connection");
 
-            store::claim(&mut *connection, queue, "worker-two", "lease-two", 16)
-                .await
-                .expect("worker two claims")
+            store::claim(
+                &mut *connection,
+                queue,
+                "worker-two",
+                "lease-two",
+                16,
+                &[job_name],
+            )
+            .await
+            .expect("worker two claims")
         })
     };
 
@@ -205,9 +219,16 @@ async fn a_second_claim_of_a_live_lease_finds_nothing() {
 
     let claimed = claim_named(&pool, queue, job_name, "worker-one").await;
     let mut connection = pool.acquire().await.expect("a pool connection");
-    let contended = store::claim(&mut *connection, queue, "worker-two", "lease-two", 16)
-        .await
-        .expect("the second claim runs");
+    let contended = store::claim(
+        &mut *connection,
+        queue,
+        "worker-two",
+        "lease-two",
+        16,
+        &[job_name],
+    )
+    .await
+    .expect("the second claim runs");
 
     assert!(
         contended.iter().all(|job| job.id() != id),
@@ -297,7 +318,7 @@ async fn an_exhausted_job_is_terminal_failed_with_its_attempts_persisted() {
     assert_eq!(row.state(), Some(QueueJobState::Failed));
 
     let mut connection = pool.acquire().await.expect("a pool connection");
-    let reclaimed = store::claim(&mut *connection, queue, "worker", "lease", 16)
+    let reclaimed = store::claim(&mut *connection, queue, "worker", "lease", 16, &[job_name])
         .await
         .expect("claiming after the ceiling");
 
@@ -360,7 +381,7 @@ async fn the_persisted_retry_delay_follows_the_upstream_backoff_curve() {
         );
 
         let mut connection = pool.acquire().await.expect("a pool connection");
-        let early = store::claim(&mut *connection, queue, "worker", "lease", 16)
+        let early = store::claim(&mut *connection, queue, "worker", "lease", 16, &[job_name])
             .await
             .expect("claiming before the delay");
 
@@ -951,6 +972,7 @@ async fn completed_and_failed_rows_leave_the_open_counts_and_prune_bounds_them()
             "worker",
             &format!("lease-{job_id}"),
             1,
+            &[job_name],
         )
         .await
         .expect("claiming the completed fixture")
@@ -1133,7 +1155,7 @@ async fn priority_and_group_ordering_drive_the_claim_sequence() {
     }
 
     let mut connection = pool.acquire().await.expect("a pool connection");
-    let claimed = store::claim(&mut *connection, queue, "worker", "lease", 16)
+    let claimed = store::claim(&mut *connection, queue, "worker", "lease", 16, &[job_name])
         .await
         .expect("claiming the queue");
     let priorities = claimed
@@ -1365,6 +1387,518 @@ async fn the_worker_runs_registered_queues_and_drains_on_shutdown() {
     assert_eq!(row.status, COMPLETED);
     assert_eq!(row.return_value.as_deref(), Some("handled"));
     assert_eq!(row.worker_id.as_deref(), Some(worker.worker_id()));
+
+    clear(&pool, job_name).await;
+}
+
+#[tokio::test]
+async fn a_consumer_only_claims_the_job_names_it_registered() {
+    let Some(pool) = database().await else {
+        return;
+    };
+    let _guard = QUEUE_TEST_LOCK.lock().await;
+    let queue = Queue::Email;
+    let alpha_name = "queue-test-scope-alpha";
+    let beta_name = "queue-test-scope-beta";
+
+    clear(&pool, alpha_name).await;
+    clear(&pool, beta_name).await;
+
+    for name in [alpha_name, beta_name] {
+        for _ in 0..2 {
+            assert!(
+                enqueue(&pool, queue, name, JobOptions::default())
+                    .await
+                    .is_enqueued(),
+                "the {name} fixture row must be written"
+            );
+        }
+    }
+
+    let alpha_ran = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let beta_ran = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let alpha_ledger = Arc::clone(&alpha_ran);
+    let beta_ledger = Arc::clone(&beta_ran);
+
+    let alpha = QueueWorker::installed(
+        pool.clone(),
+        std::time::Duration::from_millis(25),
+        std::time::Duration::from_secs(3_600),
+    );
+    let beta = QueueWorker::installed(
+        pool.clone(),
+        std::time::Duration::from_millis(25),
+        std::time::Duration::from_secs(3_600),
+    );
+
+    alpha
+        .register(queue, alpha_name, move |job: ClaimedJob, _pool: PgPool| {
+            let ledger = Arc::clone(&alpha_ledger);
+
+            async move {
+                ledger.lock().expect("the ledger").push(job.row.name);
+
+                Ok(JobOutcome::Finished { return_value: None })
+            }
+        })
+        .await;
+
+    beta.register(queue, beta_name, move |job: ClaimedJob, _pool: PgPool| {
+        let ledger = Arc::clone(&beta_ledger);
+
+        async move {
+            ledger.lock().expect("the ledger").push(job.row.name);
+
+            Ok(JobOutcome::Finished { return_value: None })
+        }
+    })
+    .await;
+
+    assert_eq!(
+        alpha
+            .registered_job_names(queue)
+            .await
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        vec![alpha_name],
+        "a consumer advertises only the job names it can run"
+    );
+
+    for _ in 0..2 {
+        assert_eq!(alpha.run_once().await, 1, "alpha takes one job per round");
+        assert_eq!(beta.run_once().await, 1, "beta takes one job per round");
+    }
+
+    assert_eq!(
+        *alpha_ran.lock().expect("the ledger"),
+        vec![alpha_name.to_string(), alpha_name.to_string()],
+        "alpha never ran a job name it did not register"
+    );
+    assert_eq!(
+        *beta_ran.lock().expect("the ledger"),
+        vec![beta_name.to_string(), beta_name.to_string()],
+        "beta never ran a job name it did not register"
+    );
+
+    let alpha_rows = rows_named(&pool, alpha_name).await;
+    let beta_rows = rows_named(&pool, beta_name).await;
+
+    for row in alpha_rows.iter().chain(beta_rows.iter()) {
+        assert_eq!(row.status, COMPLETED, "the {} row settled", row.name);
+        assert!(
+            row.failed_reason.is_none(),
+            "a foreign consumer cannot steal a row it has no handler for and fail it"
+        );
+    }
+
+    assert!(alpha_rows
+        .iter()
+        .all(|row| row.worker_id.as_deref() == Some(alpha.worker_id())));
+    assert!(beta_rows
+        .iter()
+        .all(|row| row.worker_id.as_deref() == Some(beta.worker_id())));
+
+    clear(&pool, alpha_name).await;
+    clear(&pool, beta_name).await;
+}
+
+#[tokio::test]
+async fn a_restarted_worker_finishes_work_left_by_the_previous_process() {
+    let Some(pool) = database().await else {
+        return;
+    };
+    let _guard = QUEUE_TEST_LOCK.lock().await;
+    let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+        .expect("the queue tests read the harness database");
+    let queue = Queue::Workspace;
+    let job_name = "queue-test-restart-handoff";
+
+    clear(&pool, job_name).await;
+
+    let EnqueueOutcome::Enqueued { id } = enqueue(
+        &pool,
+        queue,
+        job_name,
+        JobOptions::default().with_retry(1, Some(Backoff::fixed(0))),
+    )
+    .await
+    else {
+        panic!("the fixture enqueue must create a job row");
+    };
+
+    let started = Arc::new(AtomicUsize::new(0));
+    let finished = Arc::new(AtomicUsize::new(0));
+    let handler_started = Arc::clone(&started);
+    let handler_finished = Arc::clone(&finished);
+    let gate = Arc::new(Semaphore::new(0));
+    let handler_gate = Arc::clone(&gate);
+
+    let first = QueueWorker::installed(
+        pool.clone(),
+        std::time::Duration::from_millis(25),
+        std::time::Duration::from_secs(3_600),
+    );
+
+    first
+        .register(queue, job_name, move |_job: ClaimedJob, _pool: PgPool| {
+            let gate = Arc::clone(&handler_gate);
+            let started = Arc::clone(&handler_started);
+            let finished = Arc::clone(&handler_finished);
+
+            async move {
+                started.fetch_add(1, Ordering::AcqRel);
+                let _permit = gate
+                    .acquire()
+                    .await
+                    .expect("the test never releases the gate");
+                finished.fetch_add(1, Ordering::AcqRel);
+
+                Ok(JobOutcome::Finished { return_value: None })
+            }
+        })
+        .await;
+
+    let first_loop = first.start();
+
+    tokio::time::timeout(std::time::Duration::from_secs(30), async {
+        while job_row(&pool, id).await.status != ACTIVE {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the first worker takes the job into an active lease");
+
+    assert_eq!(started.load(Ordering::Acquire), 1);
+
+    first_loop.abort();
+    drop(first);
+
+    let abandoned = job_row(&pool, id).await;
+
+    assert_eq!(
+        abandoned.status, ACTIVE,
+        "the row outlives the process that claimed it"
+    );
+    assert_eq!(abandoned.attempts, 1);
+    assert_eq!(
+        finished.load(Ordering::Acquire),
+        0,
+        "the abandoned handler never reported a delivery"
+    );
+
+    let restarted = PgPool::connect(&url)
+        .await
+        .expect("the restarted process opens its own pool");
+    let seen = Arc::new(std::sync::Mutex::new(Vec::<Uuid>::new()));
+    let handler_seen = Arc::clone(&seen);
+    let second = QueueWorker::new(restarted.clone());
+
+    second
+        .register(queue, job_name, move |job: ClaimedJob, _pool: PgPool| {
+            let seen = Arc::clone(&handler_seen);
+
+            async move {
+                seen.lock().expect("the ledger").push(job.id());
+
+                Ok(JobOutcome::Finished {
+                    return_value: Some("restarted".to_string()),
+                })
+            }
+        })
+        .await;
+
+    sqlx::query(
+        "UPDATE core.\"queueJob\" SET \"lockedAt\" = now() - interval '40 seconds' WHERE id = $1",
+    )
+    .bind(id)
+    .execute(&restarted)
+    .await
+    .expect("aging the abandoned lease past the lock window");
+
+    let recovery = store::recover_stale(&restarted, queue, queue.worker_options())
+        .await
+        .expect("the restarted worker sweeps");
+
+    assert_eq!(
+        recovery.requeued, 1,
+        "the restarted process recovers the abandoned row from the table alone"
+    );
+    assert_eq!(recovery.failed, 0);
+
+    assert_eq!(second.run_once().await, 1);
+    assert_eq!(*seen.lock().expect("the ledger"), vec![id]);
+
+    let row = job_row(&pool, id).await;
+
+    assert_eq!(row.status, COMPLETED);
+    assert_eq!(row.attempts, 2, "the handoff runs as one further attempt");
+    assert_eq!(row.worker_id.as_deref(), Some(second.worker_id()));
+    assert_eq!(row.return_value.as_deref(), Some("restarted"));
+    assert_eq!(
+        started.load(Ordering::Acquire),
+        1,
+        "the dead handler ran exactly once across both processes"
+    );
+    assert_eq!(
+        store::count_active(&pool, queue)
+            .await
+            .expect("counting active rows"),
+        0,
+        "no row is left held by the process that died"
+    );
+
+    clear(&pool, job_name).await;
+    restarted.close().await;
+}
+
+#[tokio::test]
+async fn two_replicas_drain_a_shared_queue_without_repeating_a_job() {
+    let Some(pool) = database().await else {
+        return;
+    };
+    let _guard = QUEUE_TEST_LOCK.lock().await;
+    let queue = Queue::ContactCreation;
+    let job_name = "queue-test-two-replicas";
+    let job_count = 8usize;
+
+    clear(&pool, job_name).await;
+
+    let mut ids = Vec::new();
+
+    for index in 0..job_count {
+        let data = json!({ "seed": format!("{job_name}-{index}"), "to": ["user@target.test"] });
+        let input = JobInput::new(queue, job_name, &data);
+        let EnqueueOutcome::Enqueued { id } = store::enqueue(&pool, &input)
+            .await
+            .expect("enqueueing a replica fixture job")
+        else {
+            panic!("each fixture job writes its own row");
+        };
+
+        ids.push(id);
+    }
+
+    let ledger = Arc::new(std::sync::Mutex::new(Vec::<(String, Uuid)>::new()));
+    let mut workers = Vec::new();
+    let mut loops = Vec::new();
+
+    for _ in 0..2 {
+        let handler_ledger = Arc::clone(&ledger);
+        let worker = QueueWorker::installed(
+            pool.clone(),
+            std::time::Duration::from_millis(25),
+            std::time::Duration::from_secs(3_600),
+        );
+
+        worker
+            .register(queue, job_name, move |job: ClaimedJob, _pool: PgPool| {
+                let ledger = Arc::clone(&handler_ledger);
+
+                async move {
+                    ledger
+                        .lock()
+                        .expect("the ledger")
+                        .push((job.row.worker_id.clone().unwrap_or_default(), job.id()));
+
+                    Ok(JobOutcome::Finished { return_value: None })
+                }
+            })
+            .await;
+
+        let running = worker.start();
+
+        workers.push(worker);
+        loops.push(running);
+    }
+
+    let settled = tokio::time::timeout(std::time::Duration::from_secs(120), async {
+        loop {
+            let rows = rows_named(&pool, job_name).await;
+
+            if rows.len() == job_count && rows.iter().all(|row| !row.is_open()) {
+                break rows;
+            }
+
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("both replicas drain the shared queue");
+
+    for worker in workers.iter() {
+        worker.stop();
+    }
+
+    for running in loops {
+        tokio::time::timeout(std::time::Duration::from_secs(30), running)
+            .await
+            .expect("a replica loop exits")
+            .expect("a replica loop task");
+    }
+
+    let entries = ledger.lock().expect("the ledger").clone();
+
+    assert_eq!(
+        entries.len(),
+        job_count,
+        "the row census ran every job once"
+    );
+
+    let unique = entries
+        .iter()
+        .map(|(_, id)| *id)
+        .collect::<std::collections::HashSet<Uuid>>();
+
+    assert_eq!(
+        unique.len(),
+        job_count,
+        "no job was handed to both replicas: {entries:?}"
+    );
+
+    for row in settled.iter() {
+        assert_eq!(row.status, COMPLETED, "the {} row settled", row.id);
+        assert_eq!(row.attempts, 1, "the {} row used one attempt", row.id);
+
+        let owner = entries
+            .iter()
+            .find(|(_, id)| *id == row.id)
+            .expect("every completed row has a ledger entry")
+            .0
+            .clone();
+
+        assert_eq!(
+            row.worker_id.as_deref(),
+            Some(owner.as_str()),
+            "the row records the replica that actually ran it"
+        );
+    }
+
+    for id in ids.iter() {
+        assert!(
+            settled.iter().any(|row| &row.id == id),
+            "the fixture row {id} was not lost"
+        );
+    }
+
+    assert_eq!(
+        store::count_active(&pool, queue)
+            .await
+            .expect("counting active rows"),
+        0,
+        "no row is left claimed once both replicas stop"
+    );
+
+    clear(&pool, job_name).await;
+}
+
+#[tokio::test]
+async fn a_replica_sweep_leaves_a_live_lease_alone() {
+    let Some(pool) = database().await else {
+        return;
+    };
+    let _guard = QUEUE_TEST_LOCK.lock().await;
+    let queue = Queue::Calendar;
+    let job_name = "queue-test-lease-window";
+
+    clear(&pool, job_name).await;
+
+    let EnqueueOutcome::Enqueued { id } = enqueue(
+        &pool,
+        queue,
+        job_name,
+        JobOptions::default().with_retry(1, Some(Backoff::fixed(0))),
+    )
+    .await
+    else {
+        panic!("the fixture enqueue must create a job row");
+    };
+
+    let holder = claim_named(&pool, queue, job_name, "holding-worker").await;
+    let options = queue.worker_options();
+    let inside_window = options.lock_duration - std::time::Duration::from_secs(10);
+
+    sqlx::query(
+        "UPDATE core.\"queueJob\" SET \"lockedAt\" = now() - ($2::bigint * interval '1 millisecond') \
+         WHERE id = $1",
+    )
+    .bind(id)
+    .bind(inside_window.as_millis() as i64)
+    .execute(&pool)
+        .await
+        .expect("aging the lease inside its own lock window");
+
+    let early = store::recover_stale(&pool, queue, options)
+        .await
+        .expect("the foreign sweep runs");
+
+    assert_eq!(
+        early.total(),
+        0,
+        "a lease inside its lock window is another consumer's live work, not stale work"
+    );
+
+    let row = job_row(&pool, id).await;
+
+    assert_eq!(row.status, ACTIVE);
+    assert_eq!(row.worker_id.as_deref(), Some("holding-worker"));
+    assert_eq!(
+        row.stalled_count, 0,
+        "the stall counter only moves on a real abandoned lease"
+    );
+    assert!(
+        store::renew(&pool, &holder)
+            .await
+            .expect("the holder renews its lease"),
+        "the holder still owns the row"
+    );
+
+    let past_window = options.lock_duration + std::time::Duration::from_secs(10);
+
+    sqlx::query(
+        "UPDATE core.\"queueJob\" SET \"lockedAt\" = now() - ($2::bigint * interval '1 millisecond') \
+         WHERE id = $1",
+    )
+    .bind(id)
+    .bind(past_window.as_millis() as i64)
+    .execute(&pool)
+        .await
+        .expect("aging the lease past its own lock window");
+
+    let late = store::recover_stale(&pool, queue, options)
+        .await
+        .expect("the second sweep runs");
+
+    assert_eq!(
+        late.requeued, 1,
+        "the same row becomes recoverable the moment its lease ages out"
+    );
+    assert_eq!(
+        late.failed, 0,
+        "the row still has a retry budget, so the sweep requeues it instead of failing it"
+    );
+    assert_eq!(
+        store::complete(&pool, &holder, None)
+            .await
+            .expect("the old holder settles"),
+        Completion::Ignored,
+        "the fence is the row's lease token, which the sweep cleared"
+    );
+
+    let claimer = claim_named(&pool, queue, job_name, "second-worker").await;
+
+    assert_eq!(
+        store::complete(&pool, &claimer, None)
+            .await
+            .expect("the new holder settles"),
+        Completion::Completed
+    );
+
+    let row = job_row(&pool, id).await;
+
+    assert_eq!(row.status, COMPLETED);
+    assert_eq!(row.attempts, 2);
+    assert_eq!(row.worker_id.as_deref(), Some("second-worker"));
 
     clear(&pool, job_name).await;
 }
