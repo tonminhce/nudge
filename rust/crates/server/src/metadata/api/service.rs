@@ -18,7 +18,6 @@ use super::input::require_string;
 use super::input::require_uuid;
 use super::input::sanitize_select_options;
 use super::input::sanitize_string_fields;
-use super::page_layout_position::position_node;
 use crate::metadata::actions::comparable_properties;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
