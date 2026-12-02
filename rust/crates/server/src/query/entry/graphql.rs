@@ -1055,6 +1055,42 @@ async fn execute_workspace(
             )
             .await
         }
+        ResolverMethod::DeleteMany => {
+            bulk_filtered_root(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                FilteredMutationKind::SoftDelete,
+                actor.as_ref(),
+            )
+            .await
+        }
+        ResolverMethod::DestroyMany => {
+            bulk_filtered_root(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                FilteredMutationKind::Destroy,
+                actor.as_ref(),
+            )
+            .await
+        }
+        ResolverMethod::RestoreMany => {
+            bulk_filtered_root(
+                state,
+                schema,
+                &runner_schema,
+                field,
+                resolver,
+                FilteredMutationKind::Restore,
+                actor.as_ref(),
+            )
+            .await
+        }
         ResolverMethod::MergeMany => {
             merge_many_root(
                 state,
@@ -2935,6 +2971,120 @@ async fn mutate_existing_record(
     .await
 }
 
+async fn bulk_filtered_root(
+    state: &AppState,
+    schema: &WorkspaceSchema,
+    runner_schema: &RunnerSchema,
+    field: &FieldSelection,
+    resolver: &super::schema::RootResolver,
+    kind: FilteredMutationKind,
+    actor: Option<&ActorContext>,
+) -> Result<Value, GraphQlError> {
+    let filter = field
+        .argument("filter")
+        .and_then(Value::as_object)
+        .cloned()
+        .ok_or_else(|| {
+            GraphQlError::user_input(format!("{} requires a filter argument.", field.name))
+        })?;
+    let with_deleted = !matches!(kind, FilteredMutationKind::SoftDelete);
+    let selected_field_names = root_record_fields(schema, node_selection(field), resolver);
+    let nested = nested_relations(schema, field, resolver);
+    let affected = if matches!(kind, FilteredMutationKind::Destroy) {
+        find_many(
+            &state.core_pool,
+            runner_schema,
+            &resolver.object_name_singular,
+            &FindManyArgs {
+                filter: Some(Value::Object(filter.clone())),
+                with_deleted,
+                selected_field_names: selected_field_names.clone(),
+                ..Default::default()
+            },
+            false,
+            &nested,
+        )
+        .await
+        .map_err(runner_graphql_error)?
+        .records
+    } else {
+        Vec::new()
+    };
+    let snapshots = run_mutation_with_snapshots(
+        &state.core_pool,
+        runner_schema,
+        &resolver.object_name_singular,
+        kind,
+        Some(Value::Object(filter)),
+        None,
+        actor,
+        with_deleted,
+        vec![String::from("id")],
+    )
+    .await
+    .map_err(runner_graphql_error)?;
+    let action = match kind {
+        FilteredMutationKind::SoftDelete => "deleted",
+        FilteredMutationKind::Destroy => "destroyed",
+        _ => "restored",
+    };
+    if matches!(kind, FilteredMutationKind::Destroy) {
+        super::record_events::publish_mutation_snapshots(
+            state,
+            runner_schema,
+            &resolver.object_name_singular,
+            action,
+            snapshots,
+            actor,
+        );
+        return Ok(Value::Array(affected));
+    }
+    let affected_ids = snapshots
+        .iter()
+        .filter_map(|snapshot| {
+            snapshot
+                .after
+                .as_ref()
+                .unwrap_or(&snapshot.before)
+                .get("id")?
+                .as_str()?
+                .parse::<Uuid>()
+                .ok()
+        })
+        .collect::<Vec<_>>();
+    super::record_events::publish_mutation_snapshots(
+        state,
+        runner_schema,
+        &resolver.object_name_singular,
+        action,
+        snapshots,
+        actor,
+    );
+    if affected_ids.is_empty() {
+        return Ok(Value::Array(Vec::new()));
+    }
+    let filters = affected_ids
+        .iter()
+        .map(|id| id_filter(*id))
+        .collect::<Vec<_>>();
+    find_many(
+        &state.core_pool,
+        runner_schema,
+        &resolver.object_name_singular,
+        &FindManyArgs {
+            filter: Some(Value::Object(single_entry("or", Value::Array(filters)))),
+            with_deleted,
+            selected_field_names,
+            ..Default::default()
+        },
+        false,
+        &nested,
+    )
+    .await
+    .map(|result| Value::Array(result.records))
+    .map_err(runner_graphql_error)
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn find_record(
     state: &AppState,
@@ -3782,6 +3932,32 @@ fn input_type_ref(type_name: &str) -> Value {
     }
 }
 
+fn input_object_spec(name: String, fields: Vec<(String, String)>) -> Value {
+    let entries = fields
+        .into_iter()
+        .map(|(field_name, rendered)| {
+            let mut entry = input_value_entry(&field_name, input_type_ref(&rendered));
+            match super::schema::input_field_deprecation(&name, &field_name) {
+                Some(reason) => {
+                    entry["isDeprecated"] = json!(true);
+                    entry["deprecationReason"] = json!(reason);
+                }
+                None => {
+                    entry["isDeprecated"] = json!(false);
+                    entry["deprecationReason"] = Value::Null;
+                }
+            }
+            entry
+        })
+        .collect::<Vec<_>>();
+
+    json!({
+        "kind": "INPUT_OBJECT",
+        "name": name,
+        "inputFields": entries,
+    })
+}
+
 fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
     let mut specs = vec![
         field_entry("queryType", non_null(named_type("Query"))),
@@ -3961,7 +4137,88 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
                 .collect::<Vec<_>>(),
         }));
+        for kind in [
+            super::schema::RecordInputKind::Create,
+            super::schema::RecordInputKind::Update,
+        ] {
+            specs.push(input_object_spec(
+                format!("{type_name}{}Input", kind.suffix()),
+                super::schema::composite_input_fields(field_type, kind),
+            ));
+        }
     }
+    specs.push(json!({
+        "kind": "SCALAR",
+        "name": "BigFloat",
+    }));
+    specs.push(json!({
+        "kind": "SCALAR",
+        "name": "TSVector",
+    }));
+    specs.push(json!({
+        "kind": "SCALAR",
+        "name": "Position",
+    }));
+    let actor_source_values =
+        crate::workspace_migrations::column_defs::composite_types::FIELD_ACTOR_SOURCE_OPTIONS
+            .into_iter()
+            .map(|value| json!({"name": value}))
+            .collect::<Vec<_>>();
+    specs.push(json!({
+        "kind": "ENUM",
+        "name": "ActorSourceEnum",
+        "enumValues": actor_source_values,
+    }));
+    let share_access_levels = vec![
+        json!({"name": "NONE"}),
+        json!({"name": "READ"}),
+        json!({"name": "READ_WRITE"}),
+        json!({"name": "FULL"}),
+    ];
+    specs.push(json!({
+        "kind": "ENUM",
+        "name": "RecordShareAccessLevel",
+        "enumValues": share_access_levels,
+    }));
+    specs.push(input_object_spec(
+        String::from("ShareWithInput"),
+        vec![
+            (
+                String::from("accessLevel"),
+                String::from("RecordShareAccessLevel!"),
+            ),
+            (String::from("everyone"), String::from("Boolean")),
+            (String::from("roleId"), String::from("UUID")),
+            (String::from("workspaceMemberId"), String::from("UUID")),
+        ],
+    ));
+    specs.push(input_object_spec(
+        String::from("FileItemInput"),
+        vec![
+            (String::from("fileId"), String::from("UUID!")),
+            (String::from("label"), String::from("String!")),
+        ],
+    ));
+    specs.push(input_object_spec(
+        String::from("SecondaryLinkInput"),
+        vec![
+            (String::from("label"), String::from("String")),
+            (String::from("url"), String::from("String")),
+        ],
+    ));
+    specs.push(input_object_spec(
+        String::from("AdditionalPhoneInput"),
+        vec![
+            (String::from("callingCode"), String::from("String")),
+            (String::from("countryCode"), String::from("String")),
+            (String::from("number"), String::from("String")),
+        ],
+    ));
+    specs.push(input_object_spec(
+        String::from("ActorContextInput"),
+        vec![(String::from("provider"), String::from("String"))],
+    ));
+    let relation_targets = super::schema::relation_target_names(schema);
 
     specs.push(json!({
         "kind": "INPUT_OBJECT",
@@ -4071,13 +4328,35 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         let type_name = pascal_case(&object.name_singular);
         let connection_name = format!("{type_name}Connection");
 
-        query_fields.push(field_entry(&plural, non_null(named_type(&connection_name))));
-        query_fields.push(field_entry(&singular, non_null(named_type(&type_name))));
+        let filter_type = format!("{type_name}FilterInput");
+        let record_order_type = format!("{type_name}OrderByInput");
+        let create_type = format!("{type_name}CreateInput");
+        let update_type = format!("{type_name}UpdateInput");
+
+        let mut plural_root = field_entry(&plural, non_null(named_type(&connection_name)));
+        plural_root["args"] = Value::Array(vec![
+            input_value_entry("first", scalar_type("Int")),
+            input_value_entry("last", scalar_type("Int")),
+            input_value_entry("offset", scalar_type("Int")),
+            input_value_entry("before", scalar_type("String")),
+            input_value_entry("after", scalar_type("String")),
+            input_value_entry("filter", schema_type("INPUT_OBJECT", &filter_type)),
+            input_value_entry(
+                "orderBy",
+                list(schema_type("INPUT_OBJECT", &record_order_type)),
+            ),
+        ]);
+        query_fields.push(plural_root);
+
+        let mut singular_root = field_entry(&singular, non_null(named_type(&type_name)));
+        singular_root["args"] = Value::Array(vec![input_value_entry(
+            "filter",
+            non_null(schema_type("INPUT_OBJECT", &filter_type)),
+        )]);
+        query_fields.push(singular_root);
         let group_by_input_name = format!("{type_name}GroupByInput");
         let group_by_connection_name = format!("{type_name}GroupByConnection");
         let group_order_type = format!("{type_name}OrderByWithGroupByInput");
-        let record_order_type = format!("{type_name}OrderByInput");
-        let filter_type = format!("{type_name}FilterInput");
         let mut group_by_root = field_entry(
             &format!("{plural}GroupBy"),
             non_null(list(non_null(named_type(&group_by_connection_name)))),
@@ -4091,10 +4370,13 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 )))),
             ),
             input_value_entry("filter", schema_type("INPUT_OBJECT", &filter_type)),
-            input_value_entry("orderBy", list(non_null(named_type(&group_order_type)))),
+            input_value_entry(
+                "orderBy",
+                list(schema_type("INPUT_OBJECT", &group_order_type)),
+            ),
             input_value_entry(
                 "orderByForRecords",
-                list(non_null(named_type(&record_order_type))),
+                list(schema_type("INPUT_OBJECT", &record_order_type)),
             ),
             input_value_entry("viewId", scalar_type("UUID")),
             input_value_entry("limit", scalar_type("Int")),
@@ -4122,17 +4404,79 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         let singular_pascal = pascal_case(&object.name_singular);
         let plural_pascal = pascal_case(&object.name_plural);
 
-        for prefix in ["create", "update", "delete", "destroy", "restore"] {
-            mutation_fields.push(field_entry(
+        let mut create_one = field_entry(
+            &format!("create{singular_pascal}"),
+            non_null(named_type(&type_name)),
+        );
+        create_one["args"] = Value::Array(vec![
+            input_value_entry("data", non_null(schema_type("INPUT_OBJECT", &create_type))),
+            input_value_entry(
+                "shareWith",
+                list(non_null(schema_type("INPUT_OBJECT", "ShareWithInput"))),
+            ),
+            input_value_entry("upsert", scalar_type("Boolean")),
+        ]);
+        mutation_fields.push(create_one);
+
+        let mut update_one = field_entry(
+            &format!("update{singular_pascal}"),
+            non_null(named_type(&type_name)),
+        );
+        update_one["args"] = Value::Array(vec![
+            input_value_entry("id", non_null(scalar_type("UUID"))),
+            input_value_entry("data", non_null(schema_type("INPUT_OBJECT", &update_type))),
+        ]);
+        mutation_fields.push(update_one);
+
+        for prefix in ["delete", "destroy", "restore"] {
+            let mut singular_mutation = field_entry(
                 &format!("{prefix}{singular_pascal}"),
                 non_null(named_type(&type_name)),
-            ));
+            );
+            singular_mutation["args"] =
+                Value::Array(vec![input_value_entry("id", non_null(scalar_type("UUID")))]);
+            mutation_fields.push(singular_mutation);
+
+            let mut bulk_mutation = field_entry(
+                &format!("{prefix}{plural_pascal}"),
+                list(non_null(named_type(&type_name))),
+            );
+            bulk_mutation["args"] = Value::Array(vec![input_value_entry(
+                "filter",
+                non_null(schema_type("INPUT_OBJECT", &filter_type)),
+            )]);
+            mutation_fields.push(bulk_mutation);
         }
 
-        mutation_fields.push(field_entry(
+        let mut create_many = field_entry(
             &format!("create{plural_pascal}"),
             non_null(list(non_null(named_type(&type_name)))),
-        ));
+        );
+        create_many["args"] = Value::Array(vec![
+            input_value_entry(
+                "data",
+                non_null(list(non_null(schema_type("INPUT_OBJECT", &create_type)))),
+            ),
+            input_value_entry(
+                "shareWith",
+                list(non_null(schema_type("INPUT_OBJECT", "ShareWithInput"))),
+            ),
+            input_value_entry("upsert", scalar_type("Boolean")),
+        ]);
+        mutation_fields.push(create_many);
+
+        let mut update_many = field_entry(
+            &format!("update{plural_pascal}"),
+            list(non_null(named_type(&type_name))),
+        );
+        update_many["args"] = Value::Array(vec![
+            input_value_entry("data", non_null(schema_type("INPUT_OBJECT", &update_type))),
+            input_value_entry(
+                "filter",
+                non_null(schema_type("INPUT_OBJECT", &filter_type)),
+            ),
+        ]);
+        mutation_fields.push(update_many);
         let mut merge = field_entry(
             &format!("merge{plural_pascal}"),
             non_null(named_type(&type_name)),
@@ -4377,6 +4721,53 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 .map(|(name, kind)| input_value_entry(&name, input_type_ref(&kind)))
                 .collect::<Vec<_>>(),
         }));
+        for field in schema.fields(&object.name_singular) {
+            if field.field_type == FieldMetadataType::Select {
+                let enum_name =
+                    super::schema::record_enum_type_name(&object.name_singular, &field.name);
+                let enum_values = super::schema::record_enum_options(field)
+                    .into_iter()
+                    .map(|value| json!({"name": value}))
+                    .collect::<Vec<_>>();
+                specs.push(json!({
+                    "kind": "ENUM",
+                    "name": enum_name,
+                    "enumValues": enum_values,
+                }));
+            }
+            if field.is_unique && super::schema::is_composite_input_type(field.field_type) {
+                specs.push(input_object_spec(
+                    super::schema::record_composite_where_input_name(
+                        &object.name_singular,
+                        &field.name,
+                    ),
+                    super::schema::composite_where_input_fields(field.field_type),
+                ));
+            }
+        }
+        for kind in [
+            super::schema::RecordInputKind::Create,
+            super::schema::RecordInputKind::Update,
+        ] {
+            specs.push(input_object_spec(
+                format!("{type_name}{}Input", kind.suffix()),
+                super::schema::record_input_fields(schema, &object.name_singular, kind),
+            ));
+        }
+        if relation_targets.contains(&type_name) {
+            specs.push(input_object_spec(
+                format!("{type_name}RelationInput"),
+                super::schema::record_relation_input_fields(&object.name_singular),
+            ));
+            specs.push(input_object_spec(
+                format!("{type_name}ConnectInput"),
+                super::schema::record_connect_input_fields(&object.name_singular),
+            ));
+            specs.push(input_object_spec(
+                format!("{type_name}WhereUniqueInput"),
+                super::schema::record_where_unique_fields(schema, &object.name_singular),
+            ));
+        }
     }
 
     specs
@@ -4563,8 +4954,11 @@ fn introspect_field(field: &Value, selections: &[FieldSelection]) -> Value {
                 })
                 .map(Value::Array)
                 .unwrap_or_else(|| Value::Array(vec![])),
-            "isDeprecated" => Value::Bool(false),
-            "deprecationReason" => Value::Null,
+            "isDeprecated" => field
+                .get("isDeprecated")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "deprecationReason" => field.get("deprecationReason").cloned().unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -4587,6 +4981,11 @@ fn introspect_input_value(value: &Value, selections: &[FieldSelection]) -> Value
                 .get("type")
                 .map(|type_value| introspect_type(Some(type_value), &selection.selection))
                 .unwrap_or(Value::Null),
+            "isDeprecated" => value
+                .get("isDeprecated")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "deprecationReason" => value.get("deprecationReason").cloned().unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -4598,14 +4997,18 @@ fn introspect_input_value(value: &Value, selections: &[FieldSelection]) -> Value
 
 fn introspect_enum_value(value: &Value, selections: &[FieldSelection]) -> Value {
     let mut output = Map::new();
+    let entry = value.clone();
 
     for selection in selections {
         let key = selection.response_key().to_string();
         let value = match selection.name.as_str() {
-            "name" => value.get("name").cloned().unwrap_or(Value::Null),
+            "name" => entry.get("name").cloned().unwrap_or(Value::Null),
             "description" => Value::Null,
-            "isDeprecated" => Value::Bool(false),
-            "deprecationReason" => Value::Null,
+            "isDeprecated" => entry
+                .get("isDeprecated")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "deprecationReason" => entry.get("deprecationReason").cloned().unwrap_or(Value::Null),
             _ => Value::Null,
         };
 
@@ -5774,6 +6177,92 @@ mod tests {
         assert_eq!(attachments["type"]["ofType"]["name"], "FileObject");
     }
 
+    fn single_composite_field_schema(field_type: FieldMetadataType) -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type,
+            name: String::from("value"),
+            label: String::from("value"),
+            ..Default::default()
+        };
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("note-object"),
+            name_singular: String::from("note"),
+            name_plural: String::from("notes"),
+            field_ids: vec![field.id.to_string()],
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        maps.field_metadata_maps.add(
+            field.id.to_string(),
+            field.clone(),
+            field.id.to_string(),
+            workspace_id.to_string(),
+        );
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_marks_blocknote_input_fields_deprecated() {
+        let schema = single_composite_field_schema(FieldMetadataType::RichText);
+        let input_fields = |owner: &WorkspaceSchema, name: &str| {
+            schema_type_specs(owner)
+                .iter()
+                .find(|spec| spec["name"] == name)
+                .cloned()
+                .expect("composite input type")["inputFields"]
+                .as_array()
+                .expect("input fields")
+                .clone()
+        };
+        let field = |name: &str, target: &str| {
+            input_fields(&schema, name)
+                .iter()
+                .find(|entry| entry["name"] == target)
+                .cloned()
+                .expect("input field")
+        };
+
+        for name in ["RichTextCreateInput", "RichTextUpdateInput"] {
+            let blocknote = field(name, "blocknote");
+            assert_eq!(blocknote["isDeprecated"], json!(true));
+            assert_eq!(
+                blocknote["deprecationReason"],
+                json!(super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON)
+            );
+        }
+
+        assert_eq!(
+            field("RichTextCreateInput", "markdown")["isDeprecated"],
+            json!(false)
+        );
+        let wiki = single_composite_field_schema(FieldMetadataType::Links);
+        for name in ["LinksCreateInput", "LinksUpdateInput"] {
+            assert!(input_fields(&wiki, name)
+                .iter()
+                .all(|entry| entry["isDeprecated"] != json!(true)));
+        }
+
+        let sdl = schema.sdl();
+        let directive = format!(
+            "blocknote: String @deprecated(reason: \"{}\")\n",
+            super::super::schema::RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON
+        );
+        assert_eq!(sdl.matches(directive.as_str()).count(), 2);
+    }
+
     #[test]
     fn introspection_declares_the_upload_mutation_contract() {
         let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
@@ -5922,6 +6411,165 @@ mod tests {
         assert_eq!(args[1]["type"]["kind"], "NON_NULL");
         assert_eq!(args[4]["type"]["kind"], "INPUT_OBJECT");
         assert_eq!(args[4]["type"]["name"], "ObjectRecordFilterInput");
+    }
+
+    fn core_arg_contract_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("person-object"),
+            name_singular: String::from("person"),
+            name_plural: String::from("people"),
+            duplicate_criteria: Some(json!([])),
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    fn rendered_root_arg_type(specs: &[Value], owner: &str, root: &str, arg: &str) -> String {
+        fn render(node: &Value) -> String {
+            match node["kind"].as_str().unwrap_or_default() {
+                "NON_NULL" => format!("{}!", render(&node["ofType"])),
+                "LIST" => format!("[{}]", render(&node["ofType"])),
+                _ => node["name"].as_str().unwrap_or("<missing>").to_string(),
+            }
+        }
+
+        let owner_spec = specs
+            .iter()
+            .find(|spec| spec["name"] == owner)
+            .unwrap_or_else(|| panic!("{owner} type"));
+        let field = owner_spec["fields"]
+            .as_array()
+            .expect("fields")
+            .iter()
+            .find(|field| field["name"] == root)
+            .unwrap_or_else(|| panic!("{owner}.{root}"));
+        let args = field["args"].as_array().expect("args");
+        let entry = args
+            .iter()
+            .find(|entry| entry["name"] == arg)
+            .unwrap_or_else(|| panic!("{owner}.{root} is missing the {arg} argument"));
+
+        render(&entry["type"])
+    }
+
+    #[test]
+    fn record_roots_declare_the_measured_reference_arguments() {
+        let specs = schema_type_specs(&core_arg_contract_schema());
+
+        for (name, expected) in [
+            ("first", "Int"),
+            ("last", "Int"),
+            ("offset", "Int"),
+            ("before", "String"),
+            ("after", "String"),
+            ("filter", "PersonFilterInput"),
+            ("orderBy", "[PersonOrderByInput]"),
+        ] {
+            assert_eq!(
+                rendered_root_arg_type(&specs, "Query", "people", name),
+                expected,
+                "Query.people({name})"
+            );
+        }
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Query", "person", "filter"),
+            "PersonFilterInput!"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Query", "peopleGroupBy", "orderBy"),
+            "[PersonOrderByWithGroupByInput]"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Query", "peopleGroupBy", "orderByForRecords"),
+            "[PersonOrderByInput]"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "createPerson", "data"),
+            "PersonCreateInput!"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "createPerson", "shareWith"),
+            "[ShareWithInput!]"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "createPerson", "upsert"),
+            "Boolean"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "createPeople", "data"),
+            "[PersonCreateInput!]!"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "updatePerson", "data"),
+            "PersonUpdateInput!"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "updatePerson", "id"),
+            "UUID!"
+        );
+        for root in ["deletePerson", "destroyPerson", "restorePerson"] {
+            assert_eq!(
+                rendered_root_arg_type(&specs, "Mutation", root, "id"),
+                "UUID!",
+                "Mutation.{root}"
+            );
+        }
+        for root in ["deletePeople", "destroyPeople", "restorePeople"] {
+            assert_eq!(
+                rendered_root_arg_type(&specs, "Mutation", root, "filter"),
+                "PersonFilterInput!",
+                "Mutation.{root}"
+            );
+        }
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "updatePeople", "data"),
+            "PersonUpdateInput!"
+        );
+        assert_eq!(
+            rendered_root_arg_type(&specs, "Mutation", "updatePeople", "filter"),
+            "PersonFilterInput!"
+        );
+    }
+
+    #[test]
+    fn the_bulk_plural_roots_answer_with_the_reference_record_list_shape() {
+        let specs = schema_type_specs(&core_arg_contract_schema());
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation");
+        let fields = mutation["fields"].as_array().expect("mutation fields");
+        let return_type = |name: &str| {
+            fields
+                .iter()
+                .find(|field| field["name"] == name)
+                .unwrap_or_else(|| panic!("Mutation.{name}"))
+                .pointer("/type/ofType/ofType/name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string()
+        };
+
+        for root in [
+            "deletePeople",
+            "destroyPeople",
+            "restorePeople",
+            "updatePeople",
+        ] {
+            assert_eq!(return_type(root), "Person", "Mutation.{root}");
+        }
     }
 
     #[test]
