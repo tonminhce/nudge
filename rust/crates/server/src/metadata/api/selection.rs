@@ -7804,7 +7804,10 @@ const ENUM_VALUES: &[(&str, &[&str])] = &[
             "RECORD_FORM",
         ],
     ),
-    ("PageLayoutTabLayoutMode", &["GRID", "VERTICAL_LIST", "CANVAS"]),
+    (
+        "PageLayoutTabLayoutMode",
+        &["GRID", "VERTICAL_LIST", "CANVAS"],
+    ),
     (
         "WidgetType",
         &[
@@ -13710,7 +13713,10 @@ mod tests {
                     "RECORD_FORM",
                 ],
             ),
-            ("PageLayoutTabLayoutMode", &["GRID", "VERTICAL_LIST", "CANVAS"]),
+            (
+                "PageLayoutTabLayoutMode",
+                &["GRID", "VERTICAL_LIST", "CANVAS"],
+            ),
             (
                 "PermissionFlagType",
                 &[
