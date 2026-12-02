@@ -2048,7 +2048,10 @@ Superseded by batch G one capture later: on `986006b0` the ledger reads **155 ro
 (`rust/parity/backend/api-surface-diff-2026-12-03-canvas.json`, port `:3024`), the enum leg is
 `metadata 110/110` and `core 21/21` with `rowsEmitted: 0`, and the REST families moved to 39 + 39 — but
 that REST movement is the `crates/server/src/routes/rest_clusters*` module being present in this base and
-absent from `da1faacb` (0 files there, 4 here), not route work. The gate stamp, the row identity diff and
+absent from `da1faacb` (0 files there, 4 here), not route work. Only the 8 `route-missing` rows are real
+registrations: the `route-extra`/`portDeclared` deltas between captures are partly the collector counting
+`.route()` calls inside `#[cfg(test)]` modules (104 path keys vs 92 with test regions skipped on `64359551`),
+which is #182's third defect and is why REST row counts are not comparable across bases until it lands. The gate stamp, the row identity diff and
 the rows it leaves open are in `rust/UI_PARITY.md`, "Batch G gate verdict".
 
 Open rows this measurement creates or re-points, none of them closed here:

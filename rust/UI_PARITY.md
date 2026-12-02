@@ -8020,11 +8020,28 @@ Nine rows left the ledger and one arrived, and **none of them is this batch's co
 landed as `c68567f5` for #161 — which the older base did not carry. The −8 must not be read as route work
 closed in batch G; the row identity moved, the denominators (reference 93) did not.
 
+One part of that sentence was wrong and is corrected here. The two same-instrument captures disagree on the REST
+leg by more than the base: the envelope-tip run (`bfb4a5e2`, port `:3062`) reports `portDeclared 104 / probed 67`
+and carries five `route-extra` rows the merged-tree run does not — `/metadata/nope`, `/nope`, `/people`, `/rest/`,
+`/shell`. Those are not routes the app registers. `collect_port_routes` (`rust/tools/api-surface-diff.py:2331-2358`)
+scans every `.rs` under the server crate for `.route("…")` and never stops at the `#[cfg(test)]` boundary, so it
+harvests the routers that the envelope slice's framing tests build for themselves. Each of the five rows points
+below its file's own `#[cfg(test)]` line: `routes/json_framing.rs:152` (marker at 94), `routes/server_signature.rs:32`
+(19), `routes/cors.rs:120` (106), `routes/json_charset.rs:59` (39), `routes/json_etag.rs:189` (117). Re-running the
+collector logic over this HEAD both ways gives **104 declared path keys with the test modules included, 92 with them
+skipped — 12 phantom keys** (`/`, `/graphql/nope`, `/metadata/nope`, `/nope`, `/people`, `/rest`, `/rest/`,
+`/rest/companies`, `/rest/people`, `/shell`, plus `/graphql` and `/metadata`, which collide with real registrations
+and so stay invisible in the row set). Consequence: the `route-extra` count in every capture taken after the envelope
+slice (`661767e6`/`bfb4a5e2`) is inflated, and `rest.probed`/`portDeclared` are not comparable to a pre-envelope base.
+The 8-row `route-missing` movement attributed above still stands — those are real registrations — but the +1 in
+`route-extra` and the declared/probed deltas are instrument noise, not port surface.
+
 Carried open into the next wave, nothing closed by this stamp: #183 (the 50 `core/dto` aggregate rows over the
 five inverse morph connections), #149 (the 15 `enum-flattened-to-string` rows), #140 (only the deprecation half
 remains — the reference marks `CANVAS` deprecated with "Use VERTICAL_LIST with TAB_VIEWPORT widget height
 behavior." and the registry has no per-value `isDeprecated`), #182 (the differ's REST leg is still
-credential-less at `rust/tools/api-surface-diff.py:2210` and still drops any path containing `*` at
-`:2347-2348`, so 39+39 is a lower bound and not a census) and #145 (the capture above was built from the merged
+credential-less at `rust/tools/api-surface-diff.py:2210`, still drops any path containing `*` at
+`:2347-2348`, and — third defect, measured above — still harvests `.route()` from `#[cfg(test)]` modules at
+`:2331-2358`, so 39+39 is a lower bound and not a census) and #145 (the capture above was built from the merged
 tree by the lane; a differ run on the pushed main tip is owed before these numbers are quoted as main's). The
 two `error-message` rows are the expired-token pair described in the envelope section above.
