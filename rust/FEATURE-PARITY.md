@@ -2141,8 +2141,10 @@ it a row rather than a guess.
      table is `_probe` (`query/repository/table_shape.rs:91-97` resolves the stored
      `targetTableName = "DEPRECATED"` through `compute_object_target_table`, and `company` carries the same
      `DEPRECATED` value), while `/metadata` exposes no `probes`/`createProbe` root at all. The seeded
-     `position` is also a single `double precision` column (`workspace_migrations/column_defs.rs:208`)
-     while the record create path injects `_positionFirstIndex`/`_positionLastIndex`
+     columns themselves are consistent with what the port already builds for standard objects in the same
+     database (`_probe.position|double precision` = `company.position|double precision`,
+     `_probe.searchVector|tsvector` = `company.searchVector|tsvector`), but the record create path injects
+     `_positionFirstIndex`/`_positionLastIndex`
      (`query/runner/create.rs:116-123`) — a write-side consequence that cannot be measured until the table
      name resolves.
    - `updatedAt` carries `Updated at`, the label the live capture of the reference's `probe` answers; the
