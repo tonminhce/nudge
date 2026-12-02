@@ -6180,13 +6180,15 @@ width 0.3s). The three mission-flagged deltas resolve as:
   (`--t-clickable-element-background-transition`), a mis-grab, not overlay motion.
 - dialog-aggregate: **renders** as a `.t-menu-root` (Count/Percent/None) at 0.15s
   (`record_aggregates.rs:6`) — was flagged missing but is present. MATCHED.
-- menu-column-header / dialog-add-column: **no such control on the port** (the only
-  `aria-haspopup="menu"` at `record_index.rs:3817` is the create-row Options button).
-  Feature gaps in the record grid.
+- menu-column-header / dialog-add-column: **CORRECTED — this was a stale premise**. The
+  record-grid-controls lane (below) landed all three controls: the column-header menu
+  (`record_index.rs:1082-1088`, `:1191-1241`), the sort popup (`:3939-3995`) and the add-column
+  trigger with its popover (`:1088`, `:1553-1560`, the header cell at `:5499-5531`). The port's
+  `aria-haspopup="menu"` at `record_index.rs:3817` is the create-row Options button, which is a
+  fourth control.
 
-Open rows handed to the record-visual-diff lane (owns `record_index.rs` /
-`record_aggregates.rs`, off-limits here): sort-as-popup, column-header menu, add-column
-control — each becomes motion-correct automatically once it renders a primitive overlay.
+The three feature gaps this leg handed to the record-visual-diff lane (sort-as-popup, column-header
+menu, add-column control) were closed by `feature/record-grid-controls`; see the section below.
 Command-menu panel animates on `transform 0.3s` vs the reference `width 0.3s` (same
 normal token, different property) — recorded, not in this mission's scope.
 
