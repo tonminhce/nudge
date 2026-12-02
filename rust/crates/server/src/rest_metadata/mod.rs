@@ -339,6 +339,11 @@ async fn collect(
     {
         Ok(Value::Array(items)) => Ok(items),
         Ok(node) => Ok(list_items(node)),
+        Err(ApiError::Domain { ref code, .. })
+            if spec.list_parent_errors.contains(&code.as_str()) =>
+        {
+            Ok(Vec::new())
+        }
         Err(error) => Err(error),
     }
 }
@@ -462,7 +467,7 @@ async fn read_item(
     }
 
     let args = vec![("id", json!(id))];
-    let node = dispatch_node(
+    let node = match dispatch_node(
         state,
         auth,
         workspace_id,
@@ -471,7 +476,16 @@ async fn read_item(
         spec.fields,
         true,
     )
-    .await?;
+    .await
+    {
+        Ok(node) => node,
+        Err(ApiError::Domain { ref code, .. })
+            if spec.not_found.is_some_and(|(expected, _)| expected == code) =>
+        {
+            return Ok(None);
+        }
+        Err(error) => return Err(error),
+    };
 
     let absent = matches!(node.get("id"), Some(Value::Null));
 
@@ -1452,6 +1466,27 @@ mod tests {
 
             assert!(spec.item_missing_empty);
             assert!(spec.not_found.is_none());
+        }
+    }
+
+    #[test]
+    fn the_child_lists_answer_empty_for_an_absent_parent() {
+        for (name, parent_error) in [
+            ("pageLayoutTabs", "PAGE_LAYOUT_NOT_FOUND"),
+            ("pageLayoutWidgets", "PAGE_LAYOUT_TAB_NOT_FOUND"),
+        ] {
+            let spec = SPECS
+                .iter()
+                .find(|spec| spec.name == name)
+                .expect("the spec is declared");
+
+            assert_eq!(&[parent_error], spec.list_parent_errors);
+        }
+
+        for spec in SPECS {
+            if !matches!(spec.name, "pageLayoutTabs" | "pageLayoutWidgets") {
+                assert!(spec.list_parent_errors.is_empty());
+            }
         }
     }
 

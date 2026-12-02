@@ -371,6 +371,7 @@ pub struct Spec {
     pub expand_view_fields: bool,
     pub item_missing_empty: bool,
     pub not_found: Option<(&'static str, &'static str)>,
+    pub list_parent_errors: &'static [&'static str],
 }
 
 pub static SPECS: &[Spec] = &[
@@ -401,6 +402,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Entity,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("OBJECT_METADATA_NOT_FOUND", "Object metadata not found")),
     },
     Spec {
@@ -430,6 +432,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Entity,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("FIELD_METADATA_NOT_FOUND", "Field metadata not found")),
     },
     Spec {
@@ -453,6 +456,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Success,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("VIEW_NOT_FOUND", "View (id: {id}) not found")),
     },
     Spec {
@@ -476,6 +480,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Success,
         expand_view_fields: true,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("VIEW_FIELD_NOT_FOUND", "View field (id: {id}) not found")),
     },
     Spec {
@@ -499,6 +504,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Success,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("VIEW_FILTER_NOT_FOUND", "View filter (id: {id}) not found")),
     },
     Spec {
@@ -522,6 +528,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Success,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some((
             "VIEW_FILTER_GROUP_NOT_FOUND",
             "View filter group (id: {id}) not found",
@@ -548,6 +555,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Success,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("VIEW_GROUP_NOT_FOUND", "View group (id: {id}) not found")),
     },
     Spec {
@@ -571,6 +579,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Success,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some(("VIEW_SORT_NOT_FOUND", "View sort (id: {id}) not found")),
     },
     Spec {
@@ -594,6 +603,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Entity,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &[],
         not_found: Some((
             "PAGE_LAYOUT_NOT_FOUND",
             "Page layout with ID \"{id}\" not found",
@@ -620,6 +630,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Entity,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &["PAGE_LAYOUT_NOT_FOUND"],
         not_found: Some((
             "PAGE_LAYOUT_TAB_NOT_FOUND",
             "Page layout tab with ID \"{id}\" not found",
@@ -649,6 +660,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Entity,
         expand_view_fields: false,
         item_missing_empty: false,
+        list_parent_errors: &["PAGE_LAYOUT_TAB_NOT_FOUND"],
         not_found: Some((
             "PAGE_LAYOUT_WIDGET_NOT_FOUND",
             "Page layout widget with ID \"{id}\" not found",
@@ -675,6 +687,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::True,
         expand_view_fields: false,
         item_missing_empty: true,
+        list_parent_errors: &[],
         not_found: None,
     },
     Spec {
@@ -698,6 +711,7 @@ pub static SPECS: &[Spec] = &[
         delete_shape: Delete::Entity,
         expand_view_fields: false,
         item_missing_empty: true,
+        list_parent_errors: &[],
         not_found: None,
     },
 ];
