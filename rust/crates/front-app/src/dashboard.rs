@@ -75,7 +75,7 @@ const GRID_BUFFER_ROWS: i64 = 10;
 const GRID_MARGIN_PX: f64 = 8.0;
 const GRID_ROW_HEIGHT_PX: f64 = 55.0;
 const GRID_PADDING_PX: f64 = 8.0;
-const DRAFT_ID_PREFIX: &str = "draft-";
+const DRAFT_UUID_PREFIX: &str = "7da77a7a-0000-4000-8000-";
 const CELL_ID_PREFIX: &str = "cell-";
 const ACTION_EDIT_LABEL: &str = "Edit";
 const ACTION_EDIT_TOOLTIP: &str = "Edit Dashboard";
@@ -464,12 +464,26 @@ pub fn interacted_geometry(
     }
 }
 
-pub fn draft_id(kind: &str, counter: i64) -> String {
-    format!("{DRAFT_ID_PREFIX}{kind}-{counter}")
+pub fn browser_uuid() -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|window| window.crypto().ok())
+            .map(|crypto| crypto.random_uuid())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        None
+    }
 }
 
-pub fn is_draft_id(id: &str) -> bool {
-    id.starts_with(DRAFT_ID_PREFIX)
+pub fn draft_uuid(counter: i64) -> String {
+    browser_uuid().unwrap_or_else(|| {
+        format!(
+            "{DRAFT_UUID_PREFIX}{:0>12}",
+            counter.max(0).to_string().as_str()
+        )
+    })
 }
 
 pub fn apply_geometries(
@@ -563,34 +577,6 @@ pub fn default_widget_configuration(item: &WidgetPickerItem) -> Value {
     configuration
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum LayoutOp {
-    DestroyWidget {
-        id: String,
-    },
-    DestroyTab {
-        id: String,
-    },
-    CreateTab {
-        id: String,
-        title: String,
-        position: i64,
-    },
-    UpdateTab {
-        id: String,
-        title: String,
-        position: i64,
-    },
-    CreateWidget {
-        tab_id: String,
-        widget: DashboardWidget,
-    },
-    UpdateWidget {
-        tab_id: String,
-        widget: DashboardWidget,
-    },
-}
-
 pub fn widget_position_input(geometry: WidgetGeometry) -> Value {
     json!({
         "layoutMode": GRID_TYPE,
@@ -603,6 +589,7 @@ pub fn widget_position_input(geometry: WidgetGeometry) -> Value {
 
 pub fn widget_input_body(widget: &DashboardWidget, tab_id: &str) -> Value {
     let mut body = json!({
+        "id": widget.id,
         "pageLayoutTabId": tab_id,
         "title": widget.title,
         "type": widget.widget_type,
@@ -613,93 +600,6 @@ pub fn widget_input_body(widget: &DashboardWidget, tab_id: &str) -> Value {
         body["objectMetadataId"] = json!(widget.object_metadata_id);
     }
     body
-}
-
-pub fn diff_layout_ops(persisted: &[DashboardTab], draft: &[DashboardTab]) -> Vec<LayoutOp> {
-    let mut ops = Vec::new();
-    let draft_widget_ids: Vec<&str> = draft
-        .iter()
-        .flat_map(|tab| tab.widgets.iter())
-        .map(|widget| widget.id.as_str())
-        .collect();
-    for tab in persisted {
-        for widget in &tab.widgets {
-            if !draft_widget_ids.contains(&widget.id.as_str()) {
-                ops.push(LayoutOp::DestroyWidget {
-                    id: widget.id.clone(),
-                });
-            }
-        }
-    }
-    let draft_tab_ids: Vec<&str> = draft.iter().map(|tab| tab.id.as_str()).collect();
-    for tab in persisted {
-        if !draft_tab_ids.contains(&tab.id.as_str()) {
-            ops.push(LayoutOp::DestroyTab { id: tab.id.clone() });
-        }
-    }
-    for (index, tab) in draft.iter().enumerate() {
-        let position = index as i64;
-        let before = persisted.iter().find(|candidate| candidate.id == tab.id);
-        match before {
-            Some(before)
-                if before.title != tab.title
-                    || persisted
-                        .iter()
-                        .position(|candidate| candidate.id == tab.id)
-                        != Some(index) =>
-            {
-                ops.push(LayoutOp::UpdateTab {
-                    id: tab.id.clone(),
-                    title: tab.title.clone(),
-                    position,
-                });
-            }
-            None => {
-                ops.push(LayoutOp::CreateTab {
-                    id: tab.id.clone(),
-                    title: tab.title.clone(),
-                    position,
-                });
-            }
-            _ => {}
-        }
-        for widget in &tab.widgets {
-            let original = before.and_then(|before| {
-                before
-                    .widgets
-                    .iter()
-                    .find(|candidate| candidate.id == widget.id)
-            });
-            match original {
-                Some(original)
-                    if original.geometry != widget.geometry
-                        || original.title != widget.title
-                        || original.widget_type != widget.widget_type
-                        || original.configuration != widget.configuration
-                        || before.map(|before| before.id.as_str()) != Some(tab.id.as_str()) =>
-                {
-                    ops.push(LayoutOp::UpdateWidget {
-                        tab_id: tab.id.clone(),
-                        widget: widget.clone(),
-                    });
-                }
-                None if is_draft_id(&widget.id) => {
-                    ops.push(LayoutOp::CreateWidget {
-                        tab_id: tab.id.clone(),
-                        widget: widget.clone(),
-                    });
-                }
-                None => {
-                    ops.push(LayoutOp::UpdateWidget {
-                        tab_id: tab.id.clone(),
-                        widget: widget.clone(),
-                    });
-                }
-                _ => {}
-            }
-        }
-    }
-    ops
 }
 
 pub fn widget_from_picker(
@@ -729,46 +629,7 @@ pub fn parse_cell_id(id: &str) -> Option<WidgetGeometry> {
     })
 }
 
-pub fn resolve_draft_ids(
-    tabs: &[DashboardTab],
-    tab_ids: &HashMap<String, String>,
-    widget_ids: &HashMap<String, String>,
-) -> Vec<DashboardTab> {
-    tabs.iter()
-        .map(|tab| DashboardTab {
-            id: tab_ids
-                .get(&tab.id)
-                .cloned()
-                .unwrap_or_else(|| tab.id.clone()),
-            title: tab.title.clone(),
-            layout_mode: tab.layout_mode.clone(),
-            widgets: tab
-                .widgets
-                .iter()
-                .map(|widget| DashboardWidget {
-                    id: widget_ids
-                        .get(&widget.id)
-                        .cloned()
-                        .unwrap_or_else(|| widget.id.clone()),
-                    title: widget.title.clone(),
-                    widget_type: widget.widget_type.clone(),
-                    object_metadata_id: widget.object_metadata_id.clone(),
-                    configuration: widget.configuration.clone(),
-                    geometry: widget.geometry,
-                })
-                .collect(),
-        })
-        .collect()
-}
-
-const CREATE_TAB_MUTATION: &str = "mutation CreatePageLayoutTab($input: CreatePageLayoutTabInput!) { createPageLayoutTab(input: $input) { id } }";
-const UPDATE_TAB_MUTATION: &str = "mutation UpdatePageLayoutTab($id: String!, $input: UpdatePageLayoutTabInput!) { updatePageLayoutTab(id: $id, input: $input) { id } }";
-const DESTROY_TAB_MUTATION: &str =
-    "mutation DestroyPageLayoutTab($id: String!) { destroyPageLayoutTab(id: $id) }";
-const CREATE_WIDGET_MUTATION: &str = "mutation CreatePageLayoutWidget($input: CreatePageLayoutWidgetInput!) { createPageLayoutWidget(input: $input) { id } }";
-const UPDATE_WIDGET_MUTATION: &str = "mutation UpdatePageLayoutWidget($id: String!, $input: UpdatePageLayoutWidgetInput!) { updatePageLayoutWidget(id: $id, input: $input) { id } }";
-const DESTROY_WIDGET_MUTATION: &str =
-    "mutation DestroyPageLayoutWidget($id: String!) { destroyPageLayoutWidget(id: $id) }";
+const BULK_SAVE_MUTATION: &str = "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }";
 
 pub fn route_tab_id(hash: &str) -> String {
     hash.replacen('#', "", 1)
@@ -796,6 +657,8 @@ pub struct DashboardEditState {
     message: RwSignal<Option<String>>,
     counter: RwSignal<i64>,
     layout_id: RwSignal<String>,
+    layout_name: RwSignal<String>,
+    layout_type: RwSignal<String>,
     token: RwSignal<String>,
     viewed_tab: RwSignal<String>,
     route_tab: RwSignal<String>,
@@ -828,6 +691,8 @@ impl DashboardEditState {
             message: RwSignal::new(None),
             counter: RwSignal::new(0),
             layout_id: RwSignal::new(String::new()),
+            layout_name: RwSignal::new(String::new()),
+            layout_type: RwSignal::new(String::new()),
             token: RwSignal::new(String::new()),
             viewed_tab: RwSignal::new(String::new()),
             route_tab: RwSignal::new(String::new()),
@@ -843,6 +708,8 @@ impl DashboardEditState {
 
     pub fn sync(self, layout: &DashboardLayout) {
         let tabs = layout.tabs.clone();
+        self.layout_name.set(layout.name.clone());
+        self.layout_type.set(layout.layout_type.clone());
         let route = self.route_tab.get_untracked();
         let initial = tabs
             .iter()
@@ -872,9 +739,9 @@ impl DashboardEditState {
         self.tabs.set(tabs);
     }
 
-    fn next_id(self, kind: &str) -> String {
+    fn next_id(self) -> String {
         self.counter.update(|value| *value += 1);
-        draft_id(kind, self.counter.get_untracked())
+        draft_uuid(self.counter.get_untracked())
     }
 
     pub fn active_tab(self) -> Option<DashboardTab> {
@@ -997,7 +864,7 @@ impl DashboardEditState {
     }
 
     pub fn add_tab(self) {
-        let id = self.next_id("tab");
+        let id = self.next_id();
         self.tabs.update(|tabs| {
             tabs.push(DashboardTab {
                 id: id.clone(),
@@ -1014,7 +881,7 @@ impl DashboardEditState {
     }
 
     pub fn pick(self, item: &'static WidgetPickerItem) {
-        let id = self.next_id("widget");
+        let id = self.next_id();
         let dragged = self.dragged_area.get_untracked();
         let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id);
         self.update_active_tab(|tab| tab.widgets.push(widget));
@@ -1238,9 +1105,12 @@ impl DashboardEditState {
         })
     }
 
-    pub fn pending_ops(self) -> Vec<LayoutOp> {
-        let draft = apply_geometries(self.tabs.get_untracked(), &self.geometries.get_untracked());
-        diff_layout_ops(&self.persisted.get_untracked(), &draft)
+    pub fn draft_layout(self) -> Vec<DashboardTab> {
+        apply_geometries(self.tabs.get_untracked(), &self.geometries.get_untracked())
+    }
+
+    pub fn is_dirty(self) -> bool {
+        self.draft_layout() != self.persisted.get_untracked()
     }
 
     pub fn save(self) {
@@ -1249,11 +1119,16 @@ impl DashboardEditState {
         if self.saving.get_untracked() || token.is_empty() || layout_id.is_empty() {
             return;
         }
-        let ops = self.pending_ops();
-        if ops.is_empty() {
+        if !self.is_dirty() {
             self.cancel();
             return;
         }
+        let draft = self.draft_layout();
+        let input = bulk_layout_input(
+            &self.layout_name.get_untracked(),
+            &self.layout_type.get_untracked(),
+            &draft,
+        );
         self.picker_open.set(false);
         self.dragged_area.set(None);
         self.selected_cell.set(None);
@@ -1261,24 +1136,18 @@ impl DashboardEditState {
         self.message.set(None);
         let state = self;
         let dispatch = async move {
-            match run_layout_ops(&token, &layout_id, &ops).await {
-                Ok((tab_ids, widget_ids)) => {
-                    let draft = apply_geometries(
-                        state.tabs.get_untracked(),
-                        &state.geometries.get_untracked(),
-                    );
-                    let resolved = resolve_draft_ids(&draft, &tab_ids, &widget_ids);
-                    state.persisted.set(resolved.clone());
-                    state.tabs.set(resolved);
+            match run_bulk_save(&token, &layout_id, &input).await {
+                Ok(()) => {
+                    state.persisted.set(draft.clone());
+                    state.tabs.set(draft);
                     state.geometries.set(HashMap::new());
                     state.editing.set(false);
                     state.saving.set(false);
-                    let route = state.route_tab.get_untracked();
-                    if let Some(server_id) = tab_ids.get(&route) {
-                        let server_id = server_id.clone();
-                        state.route_tab.set(server_id.clone());
+                    let active = state.active_tab_id.get_untracked();
+                    if state.route_tab.get_untracked() != active {
+                        state.route_tab.set(active.clone());
                         if let Some(sink) = state.route_sink.get_untracked() {
-                            sink.run((server_id, true));
+                            sink.run((active, true));
                         }
                     }
                 }
@@ -1331,101 +1200,47 @@ impl WidgetCardContext {
     }
 }
 
-pub async fn run_layout_ops(
-    token: &str,
-    layout_id: &str,
-    ops: &[LayoutOp],
-) -> Result<(HashMap<String, String>, HashMap<String, String>), String> {
-    let client = BrowserGraphQLClient::new();
-    let mut tab_ids = HashMap::new();
-    let mut widget_ids = HashMap::new();
-    for op in ops {
-        let (query, variables, created_id) = match op {
-            LayoutOp::DestroyWidget { id } if is_draft_id(id) => continue,
-            LayoutOp::DestroyTab { id } if is_draft_id(id) => continue,
-            LayoutOp::DestroyWidget { id } => (DESTROY_WIDGET_MUTATION, json!({ "id": id }), None),
-            LayoutOp::DestroyTab { id } => (DESTROY_TAB_MUTATION, json!({ "id": id }), None),
-            LayoutOp::CreateTab {
-                id,
-                title,
-                position,
-            } => (
-                CREATE_TAB_MUTATION,
+pub fn bulk_layout_input(name: &str, layout_type: &str, tabs: &[DashboardTab]) -> Value {
+    json!({
+        "name": name,
+        "type": layout_type,
+        "tabs": tabs
+            .iter()
+            .enumerate()
+            .map(|(index, tab)| {
                 json!({
-                    "input": {
-                        "pageLayoutId": layout_id,
-                        "title": title,
-                        "position": position,
-                        "layoutMode": GRID_TYPE
-                    }
-                }),
-                Some((id.clone(), "createPageLayoutTab")),
-            ),
-            LayoutOp::UpdateTab {
-                id,
-                title,
-                position,
-            } => (
-                UPDATE_TAB_MUTATION,
-                json!({ "id": id, "input": { "title": title, "position": position } }),
-                None,
-            ),
-            LayoutOp::CreateWidget { tab_id, widget } => {
-                let resolved_tab = tab_ids
-                    .get(tab_id)
-                    .cloned()
-                    .unwrap_or_else(|| tab_id.clone());
-                (
-                    CREATE_WIDGET_MUTATION,
-                    json!({ "input": widget_input_body(widget, &resolved_tab) }),
-                    Some((widget.id.clone(), "createPageLayoutWidget")),
-                )
-            }
-            LayoutOp::UpdateWidget { tab_id, widget } => {
-                let resolved_tab = tab_ids
-                    .get(tab_id)
-                    .cloned()
-                    .unwrap_or_else(|| tab_id.clone());
-                let resolved_widget = widget_ids
-                    .get(&widget.id)
-                    .cloned()
-                    .unwrap_or_else(|| widget.id.clone());
-                (
-                    UPDATE_WIDGET_MUTATION,
-                    json!({
-                        "id": resolved_widget,
-                        "input": widget_input_body(widget, &resolved_tab)
-                    }),
-                    None,
-                )
-            }
-        };
-        let response = client
-            .execute_data(
-                &server_url(),
-                query,
-                RequestOptions::new(Endpoint::Metadata)
-                    .operation_name(operation_name(query))
-                    .variables(variables)
-                    .bearer_token(token.to_string()),
-            )
-            .await
-            .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
-        if let Some((draft_id, root)) = created_id {
-            let Some(server_id) = response[root]["id"].as_str().map(str::to_string) else {
-                return Err(SAVE_ERROR_LABEL.to_string());
-            };
-            match root {
-                "createPageLayoutTab" => {
-                    tab_ids.insert(draft_id, server_id);
-                }
-                _ => {
-                    widget_ids.insert(draft_id, server_id);
-                }
-            }
-        }
+                    "id": tab.id,
+                    "title": tab.title,
+                    "position": index,
+                    "layoutMode": tab.layout_mode,
+                    "widgets": tab
+                        .widgets
+                        .iter()
+                        .map(|widget| widget_input_body(widget, &tab.id))
+                        .collect::<Vec<Value>>()
+                })
+            })
+            .collect::<Vec<Value>>()
+    })
+}
+
+pub async fn run_bulk_save(token: &str, layout_id: &str, input: &Value) -> Result<(), String> {
+    let client = BrowserGraphQLClient::new();
+    let response = client
+        .execute_data(
+            &server_url(),
+            BULK_SAVE_MUTATION,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name(operation_name(BULK_SAVE_MUTATION))
+                .variables(json!({ "id": layout_id, "input": input }))
+                .bearer_token(token.to_string()),
+        )
+        .await
+        .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
+    if response["updatePageLayoutWithTabsAndWidgets"]["id"].as_str() != Some(layout_id) {
+        return Err(SAVE_ERROR_LABEL.to_string());
     }
-    Ok((tab_ids, widget_ids))
+    Ok(())
 }
 
 fn operation_name(query: &str) -> String {
@@ -1482,6 +1297,7 @@ pub struct DashboardTab {
 #[derive(Clone, Debug, PartialEq)]
 pub struct DashboardLayout {
     pub id: String,
+    pub name: String,
     pub layout_type: String,
     pub tabs: Vec<DashboardTab>,
 }
@@ -1561,6 +1377,7 @@ pub fn parse_layout(value: &Value) -> DashboardLayout {
     tabs.sort_by_key(|(position, _)| *position);
     DashboardLayout {
         id: text_field(value, "id"),
+        name: text_field(value, "name"),
         layout_type: text_field(value, "type"),
         tabs: tabs.into_iter().map(|(_, tab)| tab).collect(),
     }
@@ -2174,8 +1991,10 @@ pub fn DashboardPage() -> impl IntoView {
             location.search.get_untracked(),
             tab_id
         );
-        let mut options = NavigateOptions::default();
-        options.replace = replace;
+        let options = NavigateOptions {
+            replace,
+            ..Default::default()
+        };
         navigate.with_value(|navigate| navigate(&destination, options));
     }));
 
@@ -3154,7 +2973,7 @@ mod tests {
     }
 
     #[test]
-    fn diff_layout_ops_destroys_before_it_creates() {
+    fn the_bulk_input_carries_the_whole_desired_layout() {
         let persisted = vec![
             tab("tab-1", "One", vec![widget("w1", "Chart", cell(0, 0))]),
             tab("tab-2", "Two", Vec::new()),
@@ -3164,48 +2983,54 @@ mod tests {
         draft[0].widgets[0].geometry.row = 4;
         draft.remove(1);
         draft.push(tab(
-            "draft-tab-1",
+            "7da77a7a-0000-4000-8000-000000000001",
             "Untitled",
-            vec![widget("draft-widget-1", "New", cell(6, 0))],
+            vec![widget(
+                "7da77a7a-0000-4000-8000-000000000002",
+                "New",
+                cell(6, 0),
+            )],
         ));
+        let input = bulk_layout_input("Parity Board", "DASHBOARD", &draft);
+        assert_eq!(input["name"], "Parity Board");
+        assert_eq!(input["type"], "DASHBOARD");
+        assert_eq!(input["tabs"].as_array().map(Vec::len), Some(2));
+        assert_eq!(input["tabs"][0]["id"], "tab-1");
+        assert_eq!(input["tabs"][0]["title"], "Renamed");
+        assert_eq!(input["tabs"][0]["position"], 0);
+        assert_eq!(input["tabs"][0]["layoutMode"], GRID_TYPE);
+        assert_eq!(input["tabs"][0]["widgets"][0]["id"], "w1");
+        assert_eq!(input["tabs"][0]["widgets"][0]["pageLayoutTabId"], "tab-1");
+        assert_eq!(input["tabs"][0]["widgets"][0]["position"]["row"], 4);
+        assert!(
+            !input["tabs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|entry| entry["id"] == "tab-2"),
+            "the removed tab is absent from the input so the server diff deletes it"
+        );
         assert_eq!(
-            diff_layout_ops(&persisted, &draft),
-            vec![
-                LayoutOp::DestroyTab {
-                    id: "tab-2".to_string()
-                },
-                LayoutOp::UpdateTab {
-                    id: "tab-1".to_string(),
-                    title: "Renamed".to_string(),
-                    position: 0,
-                },
-                LayoutOp::UpdateWidget {
-                    tab_id: "tab-1".to_string(),
-                    widget: draft[0].widgets[0].clone(),
-                },
-                LayoutOp::CreateTab {
-                    id: "draft-tab-1".to_string(),
-                    title: "Untitled".to_string(),
-                    position: 1,
-                },
-                LayoutOp::CreateWidget {
-                    tab_id: "draft-tab-1".to_string(),
-                    widget: draft[1].widgets[0].clone(),
-                },
-            ]
+            input["tabs"][1]["id"],
+            "7da77a7a-0000-4000-8000-000000000001"
+        );
+        assert_eq!(input["tabs"][1]["position"], 1);
+        assert_eq!(
+            input["tabs"][1]["widgets"][0]["id"],
+            "7da77a7a-0000-4000-8000-000000000002"
         );
     }
 
     #[test]
-    fn destroying_the_last_widget_of_a_tab_destroys_it_first() {
+    fn an_emptied_tab_is_submitted_without_the_widget_it_lost() {
         let persisted = vec![tab("tab-1", "One", vec![widget("w1", "Chart", cell(0, 0))])];
         let draft = vec![tab("tab-1", "One", Vec::new())];
+        let input = bulk_layout_input("Parity Board", "DASHBOARD", &draft);
         assert_eq!(
-            diff_layout_ops(&persisted, &draft),
-            vec![LayoutOp::DestroyWidget {
-                id: "w1".to_string()
-            }]
+            input["tabs"][0]["widgets"].as_array().map(Vec::len),
+            Some(0)
         );
+        assert!(persisted != draft, "emptying a tab is a change");
     }
 
     #[test]
@@ -3467,31 +3292,51 @@ mod tests {
             .iter()
             .find(|item| item.widget_type == IFRAME_TYPE)
             .expect("iframe picker item");
-        let widget = widget_from_picker(item, &[], Some(cell(4, 12)), "draft-widget-1".to_string());
-        assert_eq!(widget.id, "draft-widget-1");
+        let widget = widget_from_picker(
+            item,
+            &[],
+            Some(cell(4, 12)),
+            "7da77a7a-0000-4000-8000-000000000001".to_string(),
+        );
+        assert_eq!(widget.id, "7da77a7a-0000-4000-8000-000000000001");
         assert_eq!(widget.widget_type, IFRAME_TYPE);
         assert_eq!(widget.title, "Untitled iFrame");
         assert_eq!(widget.geometry.column, 4);
         assert_eq!(widget.geometry.row, 12);
         assert_eq!(widget.geometry.column_span, 4);
         assert_eq!(widget.geometry.row_span, 5);
-        assert!(is_draft_id(&widget.id));
     }
 
     #[test]
-    fn draft_ids_become_the_server_ids_after_saving() {
+    fn a_draft_id_is_a_uuid_the_bulk_root_accepts() {
+        let state = DashboardEditState::new();
+        Owner::default().with(|| {
+            let first = state.next_id();
+            let second = state.next_id();
+            assert_ne!(first, second);
+            let widths: Vec<usize> = first.split('-').map(str::len).collect();
+            assert_eq!(widths, vec![8, 4, 4, 4, 12], "{first} is not uuid-shaped");
+            assert!(
+                first.chars().all(|c| c.is_ascii_hexdigit() || c == '-'),
+                "{first} is not uuid-shaped"
+            );
+        });
+    }
+
+    #[test]
+    fn the_draft_ids_are_the_ids_the_saved_layout_keeps() {
         let tabs = vec![tab(
-            "draft-tab-1",
+            "7da77a7a-0000-4000-8000-000000000001",
             "Untitled",
-            vec![widget("draft-widget-1", "Chart", cell(0, 0))],
+            vec![widget(
+                "7da77a7a-0000-4000-8000-000000000002",
+                "Chart",
+                cell(0, 0),
+            )],
         )];
-        let tab_ids = HashMap::from([("draft-tab-1".to_string(), "real-tab".to_string())]);
-        let widget_ids = HashMap::from([("draft-widget-1".to_string(), "real-widget".to_string())]);
-        let resolved = resolve_draft_ids(&tabs, &tab_ids, &widget_ids);
-        assert_eq!(resolved[0].id, "real-tab");
-        assert_eq!(resolved[0].widgets[0].id, "real-widget");
-        let untouched = resolve_draft_ids(&tabs, &HashMap::new(), &HashMap::new());
-        assert_eq!(untouched, tabs);
+        let input = bulk_layout_input("Parity Board", "DASHBOARD", &tabs);
+        assert_eq!(input["tabs"][0]["id"], tabs[0].id);
+        assert_eq!(input["tabs"][0]["widgets"][0]["id"], tabs[0].widgets[0].id);
     }
 
     #[test]
@@ -3524,17 +3369,11 @@ mod tests {
     }
 
     #[test]
-    fn the_mutation_documents_name_their_own_operation() {
-        for (query, name) in [
-            (CREATE_TAB_MUTATION, "CreatePageLayoutTab"),
-            (UPDATE_TAB_MUTATION, "UpdatePageLayoutTab"),
-            (DESTROY_TAB_MUTATION, "DestroyPageLayoutTab"),
-            (CREATE_WIDGET_MUTATION, "CreatePageLayoutWidget"),
-            (UPDATE_WIDGET_MUTATION, "UpdatePageLayoutWidget"),
-            (DESTROY_WIDGET_MUTATION, "DestroyPageLayoutWidget"),
-        ] {
-            assert_eq!(operation_name(query), name, "{query}");
-        }
+    fn the_bulk_save_documents_its_own_operation() {
+        assert_eq!(
+            operation_name(BULK_SAVE_MUTATION),
+            "UpdatePageLayoutWithTabsAndWidgets"
+        );
     }
 
     #[test]
@@ -3974,15 +3813,15 @@ mod tests {
                     },
                 );
             });
-            let ops = state.pending_ops();
-            assert_eq!(ops.len(), 1, "{ops:?}");
-            let LayoutOp::UpdateWidget { tab_id, widget } = &ops[0] else {
-                panic!("expected a widget update, got {ops:?}");
-            };
-            assert_eq!(tab_id, "tab-1");
-            assert_eq!(widget.geometry.row, 8);
+            let draft = state.draft_layout();
+            assert_eq!(draft.len(), 1, "{draft:?}");
+            assert_eq!(draft[0].id, "tab-1");
+            assert_eq!(draft[0].widgets[0].geometry.row, 8);
+            assert!(state.is_dirty());
+            let input = bulk_layout_input("Parity Board", "DASHBOARD", &draft);
+            assert_eq!(input["tabs"][0]["widgets"][0]["position"]["row"], 8);
             state.cancel();
-            assert!(state.pending_ops().is_empty());
+            assert!(!state.is_dirty());
         });
     }
 
@@ -4021,11 +3860,9 @@ mod tests {
             );
             assert_eq!(state.geometry_of(&committed), committed.geometry);
             assert_eq!(state.live_geometry(&widget).get(), committed.geometry);
-            let ops = state.pending_ops();
-            let LayoutOp::UpdateWidget { widget: op, .. } = &ops[0] else {
-                panic!("expected a widget update, got {ops:?}");
-            };
-            assert_eq!(op.geometry, committed.geometry);
+            let draft = state.draft_layout();
+            assert_eq!(draft[0].widgets[0].geometry, committed.geometry);
+            assert!(state.is_dirty());
             state.begin_interaction(&committed, None, 0.0, 0.0, 1000.0);
             assert_eq!(
                 state.geometries.get_untracked().get("w1").copied(),
@@ -4037,7 +3874,7 @@ mod tests {
                 committed.geometry
             );
             state.cancel();
-            assert!(state.pending_ops().is_empty());
+            assert!(!state.is_dirty());
             assert_eq!(state.tab_widgets().remove(0).geometry, widget.geometry);
         });
     }
