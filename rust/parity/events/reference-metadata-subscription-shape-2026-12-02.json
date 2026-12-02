@@ -1,0 +1,473 @@
+{
+ "capturedAt": "2026-12-02T16:51:12.622011+00:00",
+ "reference": "http://127.0.0.1:3001 with Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "readOnly": true,
+ "credentials": "access token read from a /tmp state file; values not stored here",
+ "liveness": {
+  "path": "/metadata",
+  "query": "query { __typename }",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8",
+  "body": {
+   "data": {
+    "__typename": "Query"
+   }
+  }
+ },
+ "introspection": [
+  {
+   "label": "event-subscription",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": {
+      "name": "EventSubscription",
+      "kind": "OBJECT",
+      "fields": [
+       {
+        "name": "eventStreamId",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "objectRecordEventsWithQueryIds",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "ObjectRecordEventWithQueryIds",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "metadataEvents",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "MetadataEvent",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "queueJobEvents",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "JobStatus",
+            "ofType": null
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "metadata-event-union",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": {
+      "name": "MetadataEvent",
+      "kind": "OBJECT",
+      "description": null,
+      "possibleTypes": null,
+      "fields": [
+       {
+        "name": "type",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "ENUM",
+          "name": "MetadataEventAction",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "metadataName",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "recordId",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "properties",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "OBJECT",
+          "name": "ObjectRecordEventProperties",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "updatedCollectionHash",
+        "type": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "metadata-event",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": null
+    }
+   }
+  },
+  {
+   "label": "metadata-event-properties",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": null
+    }
+   }
+  },
+  {
+   "label": "metadata-event-updated",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": null
+    }
+   }
+  },
+  {
+   "label": "metadata-event-diff",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": null
+    }
+   }
+  },
+  {
+   "label": "subscription-root",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } q",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__schema": {
+      "subscriptionType": {
+       "name": "Subscription",
+       "fields": [
+        {
+         "name": "onEventSubscription",
+         "args": [
+          {
+           "name": "eventStreamId",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "SCALAR",
+             "name": "String",
+             "ofType": null
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "OBJECT",
+          "name": "EventSubscription",
+          "ofType": null
+         }
+        },
+        {
+         "name": "logicFunctionLogs",
+         "args": [
+          {
+           "name": "input",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "INPUT_OBJECT",
+             "name": "LogicFunctionLogsInput",
+             "ofType": null
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "LogicFunctionLogs",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "onAgentChatEvent",
+         "args": [
+          {
+           "name": "threadId",
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           }
+          },
+          {
+           "name": "agentUniversalIdentifier",
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           }
+          },
+          {
+           "name": "threadKey",
+           "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+           }
+          },
+          {
+           "name": "runId",
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           }
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "AgentChatEvent",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "eventLogsLive",
+         "args": [
+          {
+           "name": "table",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "ENUM",
+             "name": "EventLogTable",
+             "ofType": null
+            }
+           }
+          },
+          {
+           "name": "fieldFilters",
+           "type": {
+            "kind": "LIST",
+            "name": null,
+            "ofType": {
+             "kind": "NON_NULL",
+             "name": null,
+             "ofType": {
+              "kind": "INPUT_OBJECT",
+              "name": "EventLogFieldFilterInput",
+              "ofType": null
+             }
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "EventLogRecord",
+            "ofType": null
+           }
+          }
+         }
+        },
+        {
+         "name": "exportRecords",
+         "args": [
+          {
+           "name": "input",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "INPUT_OBJECT",
+             "name": "CreateRecordExportInput",
+             "ofType": null
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RecordExport",
+           "ofType": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "shape": {
+  "event-subscription": {
+   "name": "EventSubscription",
+   "kind": "OBJECT",
+   "possibleTypes": [],
+   "fields": [
+    "eventStreamId: String!",
+    "objectRecordEventsWithQueryIds: [ObjectRecordEventWithQueryIds!]!",
+    "metadataEvents: [MetadataEvent!]!",
+    "queueJobEvents: [JobStatus!]!"
+   ]
+  },
+  "metadata-event-union": {
+   "name": "MetadataEvent",
+   "kind": "OBJECT",
+   "possibleTypes": [],
+   "fields": [
+    "type: MetadataEventAction!",
+    "metadataName: String!",
+    "recordId: String!",
+    "properties: ObjectRecordEventProperties!",
+    "updatedCollectionHash: String"
+   ]
+  },
+  "subscriptionRootFields": [
+   "onEventSubscription(eventStreamId: String!): EventSubscription",
+   "logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!",
+   "onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!",
+   "eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]",
+   "exportRecords(input: CreateRecordExportInput!): RecordExport!"
+  ]
+ },
+ "sseFirstLines": {
+  "headers": {
+   "x-powered-by": "Express",
+   "vary": "Origin",
+   "access-control-allow-origin": "*",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate",
+   "content-type": "text/event-stream",
+   "connection": "keep-alive",
+   "cache-control": "no-cache",
+   "content-encoding": "none",
+   "date": "Wed, 02 Dec 2026 16:50:48 GMT",
+   "transfer-encoding": "chunked"
+  },
+  "lines": [
+   ":",
+   "",
+   "event: next",
+   "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-meta-event-shape-read-only\",\"metadataEvents\":[]}}}",
+   "",
+   ":",
+   "",
+   ":"
+  ]
+ },
+ "note": "opening the subscription performs no mutation, so only the initial frame is observable; an updated frame with a real diff requires a write"
+}
