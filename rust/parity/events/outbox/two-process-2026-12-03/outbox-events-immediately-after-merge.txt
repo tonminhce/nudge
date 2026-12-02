@@ -1,0 +1,8 @@
+company.created|DISPATCHED|2
+company.updated|PENDING|1
+company.upserted|DISPATCHED|2
+metadata.fieldMetadata.created|DISPATCHED|1
+metadata.fieldMetadataOption.created|DISPATCHED|1
+metadata.index.created|DISPATCHED|1
+metadata.objectMetadata.created|DISPATCHED|1
+metadata.searchFieldMetadata.created|DISPATCHED|1

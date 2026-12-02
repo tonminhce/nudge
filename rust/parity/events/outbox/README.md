@@ -69,47 +69,118 @@ update frame, which the read-only reference cannot give without a mutation.
 
 ## Open rows
 
-1. The relay is not started: `install_relay` (`events/outbox.rs:659`) and `shutdown_relay`
-   (`events/outbox.rs:697`) have no call site. Re-checked on `0ea4c830` (the worker-split
-   merge), which moved the wiring out of `crates/server/src/main.rs`: that file is now a
-   4-line `#[tokio::main]` over `lib.rs`, so the row no longer blocks on the coordinator's
-   file. The live points are the worker boot block that spawns the other background loops
-   (`consumers.rs:78-80`, beside `auth::session::cleanup_loop`, `file::upload::cleanup_loop`
-   and `spawn_deferred_worker`) and the drain block in `consumers::shutdown`
-   (`consumers.rs:89-104`, beside `email::worker::shutdown()` at `:101`).
-   Where it is installed is a measured decision, not a free choice: `deliver` publishes
-   through `state.event_streams` (`outbox.rs:589` and `outbox.rs:632`), which is the
-   in-process registry, and `run_api` (`lib.rs:31`) only calls `consumers::register_producers`
-   (`lib.rs:45`) while `run_worker` (`lib.rs:66`) calls `consumers::start` (`lib.rs:80`).
-   So a relay inside `consumers::start` runs in the process that has no SSE subscribers: it
-   would claim rows, mark them `DISPATCHED` and deliver them nowhere, which is worse than the
-   present inert-`PENDING` state. Either install it on the API side (correct while one process
-   serves both the subscription and the mutation) or land the per-node Redis bus in open row 3
-   first and then put it in the worker.
-   Until it is installed, `PENDING` rows are inert and only the synchronous publish path
-   delivers.
-2. `query/runner/merge.rs:212,232,389,416` capture snapshots, so they write batches that
-   nothing marks. Mechanism, re-checked on `b8761cc9`: `run_mutation_in_transaction`
-   hard-codes `emit_events = true` (`query/runner/mutation.rs:273`, while the `_quiet`
-   variant passes `false` at `:306`), so each of those four calls inserts an
-   `event_outbox_batch` row and returns it inside `MutationExecution.outbox`
-   (`mutation.rs:95`), which `merge.rs` never reads — it has no reference to `outbox` at
-   all. `merge.rs` belongs to another lane; either those sites mark after their own
-   publish, or the relay owns them once installed.
-3. No per-node Redis event bus. The reference channel is
-   `EVENT_STREAM_CHANNEL:{workspaceId}:{eventStreamChannelId}`
-   (`subscription.service.ts:24-31`) where the id is
-   `v5(eventStreamId, '6ba7b810-9dad-11d1-80b4-00c04fd430c8')`
-   (`get-channel-id-from-event-stream-id.ts:3-7`), subscribed with
-   `subscribeToEventStream` (`subscription.service.ts:54-66`) and drained through
-   `subscribeToChannel` (`utils/subscribe-to-channel.ts:4-60`). The port registry is
-   in-process only, so two server processes cannot see each other's frames. Needs the `v5`
-   feature in the workspace dependency: `rust/Cargo.toml:60`
-   `uuid = { version = "1", features = ["v4", "v7", "serde"] }` gains `"v5"`.
-4. `updatedCollectionHash` cannot reach the relay path: `rotate_updated_collection_hash`
-   is private (`metadata/api/events.rs:94`), so `deliver_metadata`
-   (`events/outbox.rs:601`) has no token to attach. The change needed there is to make that
-   helper reachable and call it from the relay.
+1. Relay placement. `install_relay` (`crates/server/src/events/outbox.rs:697`) runs from the
+   API boot block `consumers::register_producers`
+   (`crates/server/src/consumers.rs:31`); the drains are `consumers::shutdown`
+   (`crates/server/src/consumers.rs:107`) and the post-serve path of `run_api`
+   (`crates/server/src/lib.rs:64`). `crates/server/src/main.rs` is still the 4-line
+   `#[tokio::main]` shell and was not touched. The choice is forced by `deliver` publishing
+   through `state.event_streams` (`crates/server/src/events/outbox.rs:600`), which is the
+   in-process registry: a relay installed in `consumers::start` runs in the process whose
+   registry holds nobody's SSE stream, so it would claim rows, mark them `DISPATCHED` and
+   deliver them nowhere. `run_worker` therefore does not install it. Landing the per-node bus
+   in open row 3 removes that objection in principle, and moving the relay to the worker is
+   now a separate call this lane did not take.
+   `claim_with_grace` (`crates/server/src/events/outbox.rs:392`), used by `tick`
+   (`:668`), skips rows younger than `RELAY_GRACE_SECONDS` = 5 (`:27`) so the relay cannot
+   dispatch a batch whose synchronous funnel publish (`query/entry/record_events.rs:31,39,70`)
+   has not finished marking it (`record_events.rs:82`). The loop is restartable through a
+   global slot and `is_installed` (`:693`) reads it.
+   Pinned by `events::outbox::tests::the_installed_relay_delivers_a_pending_batch_once_and_survives_a_restart`
+   (`crates/server/src/events/outbox.rs:1365`): a `PENDING` batch reaches a registered
+   subscriber, no second frame arrives over three ticks, the batch is fully `DISPATCHED`, and
+   a batch committed while the relay is shut down is read back and delivered once after
+   `install_relay` runs again. The `upserted` row of the same batch stays off the subscription
+   plane while still being dispatched, which is the reference behaviour
+   (`entity-events-to-db.listener.ts:83-93` handles `upserted` by enqueueing agent triggers
+   only, never `objectRecordEventPublisher.publish`).
+   That half of the claim is a source read of the reference plus the port's own
+   `crates/server/src/events/record.rs:134-173`, not a captured reference frame: the reference
+   frame for `upserted` only appears if something writes, and the reference at
+   `http://127.0.0.1:3001` is read-only. On the port the split is a wire measurement: the
+   two-process capture counts 2 `upserted` batches published on the event stream channel against
+   0 `upserted` frames reaching the subscriber
+   (`two-process-2026-12-03/summary.txt`, `two-process-2026-12-03/redis-monitor.txt`).
+   Non-vacuity: removing both `install_relay` calls in that test, fixture untouched, makes it
+   fail in the frame wait with `a frame reaches the subscriber: Elapsed(())`.
+
+2. `query/runner/merge.rs:212,232,389,416` are unchanged and still never read
+   `MutationExecution.outbox` (`query/runner/mutation.rs:95`): `run_mutation_in_transaction`
+   keeps `emit_events = true` at `query/runner/mutation.rs:273` while the `_quiet` variant
+   passes `false` at `:306`, so each of those four calls leaves a batch of its own.
+   merge.rs belongs to another lane, so the relay now owns those batches: `tick` claims any
+   row past the grace window whoever inserted it, `deliver` publishes from the stored payload,
+   `mark_dispatched` clears it. Measured on the suite database in the table below: the run with
+   the installed relay left `DISPATCHED` 781 and no `PENDING` row, the run before the relay
+   existed left `DISPATCHED` 741 and `PENDING` 10. The same transition is visible live on the
+   two-process database: `company.updated` from `mergeCompanies` reads `PENDING` in
+   `two-process-2026-12-03/outbox-events-immediately-after-merge.txt` and `DISPATCHED` in
+   `two-process-2026-12-03/outbox-events-after-relay-ticks.txt` eight seconds later. The
+   behavioural difference the merge plane now has: merge never published while it held the
+   transaction, so a merge frame reaches a subscriber up to `RELAY_TICK_MS` = 1000
+   (`crates/server/src/events/outbox.rs:31`) after commit instead of never.
+
+3. Per-node event bus. `crates/server/src/events/bus.rs` builds the reference channel name:
+   `EVENT_STREAM_CHANNEL:{workspaceId}:{eventStreamChannelId}` (`:32`) where the id is the
+   uuid v5 of the event stream id in namespace `6ba7b810-9dad-11d1-80b4-00c04fd430c8` (`:26`,
+   `:24`), subscribed per stream and registered in the same active-set key
+   `workspace:{workspaceId}:activeStreams` (`:39`) that `subscription.service.ts:24-31,54-66`
+   and `get-channel-id-from-event-stream-id.ts:3-7` use. `"v5"` is in the workspace
+   dependency (`rust/Cargo.toml:60`). The pinned ids
+   (`channel_ids_use_the_upstream_v5_namespace`, `crates/server/src/events/bus.rs:515`) are the
+   ones python's `uuid.uuid5` produces for `stream-1` and `stream-2`.
+   One node per `AppState`: `AppState::connect` attaches the bus (`state.rs:70`), the SSE
+   handler holds a subscription for the life of its response
+   (`metadata/api.rs:795`, kept alive inside the stream at `:803`), the drain task publishes
+   to every member of the active set (`bus.rs:175`, member list cached 250 ms, `:43`), and the
+   reader drops a frame whose `nodeId` is its own (`bus.rs:352`) so a local subscriber is not
+   fed twice. Inbound frames land on the targeted methods `deliver_record_batch_from_bus`
+   (`events/registry.rs:523`) and `deliver_metadata_from_bus` (`:602`), which do per-stream
+   delivery only — the webhook and workflow spawns stay in `publish_record_batch`
+   (`events/registry.rs:387-414`) so a frame arriving over redis cannot start them twice — and
+   they rebuild the record schema from the cached workspace as the subscriber
+   (`events/bus.rs:435-446`).
+   Pinned by `events::bus::tests::a_record_batch_published_on_another_node_reaches_this_nodes_stream`
+   (`crates/server/src/events/bus.rs:587`): two `AppState` instances, two registries, two node
+   ids, one Postgres and one Redis — a batch published on the publisher node reaches the
+   stream registered on the subscriber node, and dropping the subscription removes the
+   channel id from the shared active set. And by
+   `a_batch_published_on_this_node_does_not_echo_back_from_the_bus` (`:732`): the local
+   registry still delivers its own batch once and no echo returns from redis. Non-vacuity:
+   `attach` without the `run_drain` spawn, both tests otherwise untouched, makes `:587` fail in
+   its frame wait while `:732` and the channel-name test stay green.
+   The second node in both tests is built from the same `test_config` as the seeded state so the
+   active set is one shared instance; pointing it at `TEST_REDIS_URL` instead made the two nodes
+   read different redis servers and the shared-set assertion measured an empty set.
+   Captured across two real OS processes on 2026-12-03 by `rust/tools/capture-event-bus-two-process.sh`
+   (`BINARY=/tmp/nudge-event-delivery-bin/nudge-server`, kept out of the tree's build): node A
+   pid 36756 on port 3061 with migrations, node B pid 36776 on port 3062 with
+   `SKIP_MIGRATIONS=true`, one database `nudge_bus_two_proc_36735` on `127.0.0.1:5444` and one
+   redis `redis://127.0.0.1:6397/7`. `subscriber-node-a.sse.txt` holds 4 frames (1 empty, 3 with
+   record events): two `created` companies and one `updated` company whose `diff` moves
+   `domainName.secondaryLinks`, all created or merged by node B, every one matched to
+   `queryIds: ["bus-query"]` registered on node A. `redis-monitor.txt` holds 6 `MONITOR` lines
+   naming `EVENT_STREAM_CHANNEL:71960fdf-1334-4ba1-8163-23fa1496a092:5ea9fba3-473c-580b-ba4d-06563e6ecae2`,
+   where the trailing id is python's `uuid.uuid5` of the event stream id in the upstream namespace
+   (`channel.txt`), and `bus-before.txt`/`bus-after.txt` show `PUBSUB NUMSUB` 1 and that same id
+   as the only member of `workspace:<id>:activeStreams`. `summary.txt` also counts the
+   `upserted` batches published on the channel (2) against the `upserted` frames reaching the
+   subscriber (0), the open row 1 split, measured on the wire. Producing commands are in
+   `commands.txt`, the node pids in `pids.txt`. The relay's rotation arm of open row 4 did not
+   fire in this capture: both node logs carry 0 relay warnings, so that leg stays measured by the
+   unit instrument only.
+
+4. `rotate_updated_collection_hash` is `pub` (`crates/server/src/metadata/api/events.rs:94`)
+   and the relay calls it when the row carries no token
+   (`crates/server/src/events/outbox.rs:642`, inside `deliver_metadata` at `:612`), so a
+   relayed metadata frame reaches the subscriber with `updatedCollectionHash` set to the token
+   the collection key `flat{Capitalized}Maps:{workspaceId}:hash` now holds. Pinned by
+   `events::outbox::tests::a_relayed_metadata_batch_carries_a_rotated_collection_hash`
+   (`crates/server/src/events/outbox.rs:1492`), which reads that redis key and compares it with
+   the frame token across two consecutive relayed batches. Non-vacuity: making that arm return
+   `None` instead of rotating, fixture untouched, fails the test at its token `expect`
+   (`crates/server/src/events/outbox.rs:1566`).
+
 5. `publish_queue_job` (`events/registry.rs:500`) still has no production caller. The
    queue-job state the lane said was missing now exists: `queueJob` appears in seven files
    under `crates/server/src` (`queue/store.rs`, `queue/tests.rs`, `events/payload.rs`,
@@ -146,27 +217,41 @@ one this lane changed.
 
 ## Outbox rows the suite leaves behind
 
-`SELECT status, count(*) FROM core."databaseEvent" GROUP BY status` on the suite database:
+`SELECT status, count(*) FROM core."databaseEvent" GROUP BY status` on the suite database, same
+harness, same tree, before and after the relay was installed in `consumers::register_producers`:
 
-| status | rows |
-| --- | --- |
-| DISPATCHED | 741 |
-| PENDING | 10 |
+| status | rows, suite `nudge_workspace_test_11846` (no installed relay) | rows, suite `nudge_workspace_test_4058` (relay installed, tree `ab006d62`) |
+| --- | --- | --- |
+| DISPATCHED | 741 | 781 |
+| PENDING | 10 | 0 |
 
-The PENDING breakdown is `person.destroyed` 3, `person.updated` 3, `company.updated` 2,
-`person.deleted` 1, `item.updated` 1. Those are the merge plane: `query/runner/merge.rs:212,
-232,389,416` capture snapshots through the emitting `run_mutation_in_transaction`, and
-`merge.rs` belongs to another lane, so nothing marks those batches. Before the create-path
-change the same suite left 14 PENDING rows, 6 of them `company.updated` written twice — once
-by the nested upsert mutation and once by the create batch.
+The PENDING breakdown of the first column is `person.destroyed` 3, `person.updated` 3,
+`company.updated` 2, `person.deleted` 1, `item.updated` 1. Those are the merge plane:
+`query/runner/merge.rs:212, 232,389,416` capture snapshots through the emitting
+`run_mutation_in_transaction`, and `merge.rs` belongs to another lane, so nothing in that path
+marks those batches; with the relay installed the same query returns no `PENDING` row and the
+breakdown query returns nothing. The same five names in the second column count `company.updated`
+7, `person.updated` 3, `person.destroyed` 3, `person.deleted` 1, `item.updated` 1, every one
+`DISPATCHED`. Before the create-path change the same suite left 14 PENDING
+rows, 6 of them `company.updated` written twice — once by the nested upsert mutation and once by
+the create batch.
 
 ## Repro
 
 ```sh
-cd .worktrees/event-outbox/rust
-cargo test -j 2 -p nudge-server --bins -- --test-threads=1 events::outbox
-cargo test -j 2 -p nudge-server --bins -- --test-threads=1 a_bulk_upsert_create_leaves_one_owned_event_row
+cd .worktrees/event-delivery/rust
+CARGO_TARGET_DIR=/tmp/nudge-event-delivery-target cargo test -j 2 -p nudge-server --lib events::outbox -- --test-threads=1
+CARGO_TARGET_DIR=/tmp/nudge-event-delivery-target cargo test -j 2 -p nudge-server --lib events::bus -- --test-threads=1
+CARGO_TARGET_DIR=/tmp/nudge-event-delivery-target cargo test -j 2 -p nudge-server --lib -- --test-threads=1 a_bulk_upsert_create_leaves_one_owned_event_row
+bash tools/test-workspace.sh   # canonical harness, creates its own database and redis
+BINARY=/tmp/nudge-event-delivery-bin/nudge-server bash tools/capture-event-bus-two-process.sh
 ```
+
+The last line boots two `nudge-server` processes against one fresh database and one redis and
+writes `parity/events/outbox/two-process-<date>/`; it needs a built binary at that path and a
+redis database index that exists on the local instance. The two `events::bus` tests read the
+redis of `test_config` (`crates/server/src/query/runner/test_support.rs:22`), not
+`TEST_REDIS_URL`, because the active set they assert on is the one both nodes share.
 
 `NUDGE_TEST_DATABASE_URL` must point at a database with the `uuid-ossp`, `unaccent` and
 `citext` extensions installed; the suite applies `migrations/core` itself. Redis tests need
