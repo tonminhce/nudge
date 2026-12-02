@@ -1,0 +1,499 @@
+{
+  "port-3041": {
+    "origin": "http://127.0.0.1:3041",
+    "rows": {
+      "agentChatThreadTarget": {
+        "targetFields": [
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "target",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetCompany",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetPerson",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetProbe",
+            "relation": {
+              "type": "MANY_TO_ONE"
+            },
+            "type": "RELATION"
+          }
+        ]
+      },
+      "attachment": {
+        "targetFields": [
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "target",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetNote",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetProbe",
+            "relation": {
+              "type": "MANY_TO_ONE"
+            },
+            "type": "RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetDashboard",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetMessage",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetPerson",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetCompany",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetTask",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetAgentChatThread",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          }
+        ]
+      },
+      "noteTarget": {
+        "targetFields": [
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetProbe",
+            "relation": {
+              "type": "MANY_TO_ONE"
+            },
+            "type": "RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetPerson",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "target",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetCompany",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          }
+        ]
+      },
+      "taskTarget": {
+        "targetFields": [
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetPerson",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "target",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetProbe",
+            "relation": {
+              "type": "MANY_TO_ONE"
+            },
+            "type": "RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetCompany",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          }
+        ]
+      },
+      "timelineActivity": {
+        "targetFields": [
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetTask",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetMessageList",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetNote",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "target",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetMessageCampaign",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetPerson",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetProbe",
+            "relation": {
+              "type": "MANY_TO_ONE"
+            },
+            "type": "RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetCompany",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetDashboard",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isNullable": true,
+            "isSystem": false,
+            "name": "targetWorkflowRun",
+            "relation": null,
+            "type": "MORPH_RELATION"
+          }
+        ]
+      }
+    }
+  },
+  "ref-3001": {
+    "origin": "http://127.0.0.1:3001",
+    "rows": {
+      "agentChatThreadTarget": {
+        "fallback": [
+          {
+            "isSystem": false,
+            "name": "targetProbe",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "target",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetCompany",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetPerson",
+            "type": "MORPH_RELATION"
+          }
+        ],
+        "rejectedSelection": "null"
+      },
+      "attachment": {
+        "fallback": [
+          {
+            "isSystem": false,
+            "name": "targetDashboard",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetMessage",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetProbe",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "target",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetCompany",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetAgentChatThread",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetPerson",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetTask",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetNote",
+            "type": "MORPH_RELATION"
+          }
+        ],
+        "rejectedSelection": "null"
+      },
+      "noteTarget": {
+        "fallback": [
+          {
+            "isSystem": false,
+            "name": "targetCompany",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "target",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetProbe",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetPerson",
+            "type": "MORPH_RELATION"
+          }
+        ],
+        "rejectedSelection": "null"
+      },
+      "taskTarget": {
+        "fallback": [
+          {
+            "isSystem": false,
+            "name": "target",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetCompany",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetPerson",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetProbe",
+            "type": "MORPH_RELATION"
+          }
+        ],
+        "rejectedSelection": "null"
+      },
+      "timelineActivity": {
+        "fallback": [
+          {
+            "isSystem": false,
+            "name": "targetMessageList",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "target",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetCompany",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetDashboard",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetOpportunity",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetTask",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetNote",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetWorkflowRun",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetProbe",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetMessageCampaign",
+            "type": "MORPH_RELATION"
+          },
+          {
+            "isSystem": false,
+            "name": "targetPerson",
+            "type": "MORPH_RELATION"
+          }
+        ],
+        "rejectedSelection": "null"
+      }
+    }
+  }
+}

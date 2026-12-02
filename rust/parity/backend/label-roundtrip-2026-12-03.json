@@ -1,0 +1,159 @@
+{
+  "origin": "http://127.0.0.1:3041",
+  "port_scratch_labels": [
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "label": "Creation date",
+      "name": "createdAt",
+      "type": "DATE_TIME"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "label": "Created by",
+      "name": "createdBy",
+      "type": "ACTOR"
+    },
+    {
+      "isNullable": true,
+      "isSystem": true,
+      "label": "Deleted at",
+      "name": "deletedAt",
+      "type": "DATE_TIME"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "label": "ID",
+      "name": "id",
+      "type": "UUID"
+    },
+    {
+      "isNullable": true,
+      "isSystem": false,
+      "label": "Name",
+      "name": "name",
+      "type": "TEXT"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "label": "Position",
+      "name": "position",
+      "type": "POSITION"
+    },
+    {
+      "isNullable": true,
+      "isSystem": true,
+      "label": "Search vector",
+      "name": "searchVector",
+      "type": "TS_VECTOR"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "label": "Updated at",
+      "name": "updatedAt",
+      "type": "DATE_TIME"
+    },
+    {
+      "isNullable": false,
+      "isSystem": true,
+      "label": "Updated by",
+      "name": "updatedBy",
+      "type": "ACTOR"
+    }
+  ],
+  "reference_labels": {
+    "note": "name/label pairs read live and read-only over the reference /metadata objects query. On the reference the field NAME never derives from the label: each inverse equals its target object's namePlural and each forward equals the target object's nameSingular, while the label is a free display string. This is the evidence that the port's inverse naming (name = compute_metadata_name_from_label(targetFieldLabel)) diverges from the reference, and that createOneField's relationCreationPayload, which accepts only targetFieldLabel, cannot express the reference's pair.",
+    "probeInverseFields": [
+      {
+        "label": "Attachments",
+        "name": "attachments"
+      },
+      {
+        "label": "Notes",
+        "name": "noteTargets"
+      },
+      {
+        "label": "Tasks",
+        "name": "taskTargets"
+      },
+      {
+        "label": "Timeline Activities",
+        "name": "timelineActivities"
+      },
+      {
+        "label": "Chats",
+        "name": "agentChatThreadTargets"
+      }
+    ],
+    "probeStandardFields": [
+      {
+        "label": "ID",
+        "name": "id",
+        "type": "UUID"
+      },
+      {
+        "label": "Name",
+        "name": "name",
+        "type": "TEXT"
+      },
+      {
+        "label": "Creation date",
+        "name": "createdAt",
+        "type": "DATE_TIME"
+      },
+      {
+        "label": "Updated at",
+        "name": "updatedAt",
+        "type": "DATE_TIME"
+      },
+      {
+        "label": "Deleted at",
+        "name": "deletedAt",
+        "type": "DATE_TIME"
+      },
+      {
+        "label": "Created by",
+        "name": "createdBy",
+        "type": "ACTOR"
+      },
+      {
+        "label": "Updated by",
+        "name": "updatedBy",
+        "type": "ACTOR"
+      },
+      {
+        "label": "Position",
+        "name": "position",
+        "type": "POSITION"
+      },
+      {
+        "label": "Search vector",
+        "name": "searchVector",
+        "type": "TS_VECTOR"
+      }
+    ],
+    "standardObjectForwardRelations": [
+      {
+        "label": "Note",
+        "name": "note",
+        "object": "noteTarget"
+      },
+      {
+        "label": "Task",
+        "name": "task",
+        "object": "taskTarget"
+      },
+      {
+        "label": "Thread",
+        "name": "thread",
+        "object": "agentChatThreadTarget"
+      }
+    ]
+  },
+  "visible_objects_after": 38,
+  "visible_objects_before": 38
+}
