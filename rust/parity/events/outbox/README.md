@@ -215,6 +215,37 @@ NULL. Measured identically at main's tip `401ffddb` on its own fresh database (c
 verified: `git rev-parse --short HEAD` = `401ffddb`), so it is a row the batch carries, not
 one this lane changed.
 
+## Gate record, 2026-12-03, tree `7a1b3430`
+
+| instrument | measured |
+| --- | --- |
+| `cargo fmt --all --check` | exit 0 |
+| `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` | exit 0 |
+| `bash tools/test-workspace.sh` | exit 0 |
+
+The harness run booted against database `nudge_workspace_test_36544` on `127.0.0.1:5444`,
+isolated redis on port 6386 and metadata redis `redis://127.0.0.1:6380/15`. Its `nudge-server`
+library suite reported `test result: ok. 1937 passed; 0 failed; 0 ignored; 0 measured;
+0 filtered out; finished in 181.97s`, and inside the same run each of
+`events::bus::tests::channel_ids_use_the_upstream_v5_namespace`,
+`events::bus::tests::a_record_batch_published_on_another_node_reaches_this_nodes_stream`,
+`events::bus::tests::a_batch_published_on_this_node_does_not_echo_back_from_the_bus`,
+`events::outbox::tests::the_installed_relay_delivers_a_pending_batch_once_and_survives_a_restart`
+and `events::outbox::tests::a_relayed_metadata_batch_carries_a_rotated_collection_hash`
+reported `ok`. The other crates in the same run reported 5, 381 and 171 passed and one ignored.
+The `query/visibility.rs:3218` row that failed at `c50fbc74` reported `ok` here; it arrived with
+the `origin/main` merge `ab006d62`, not from this lane.
+
+The harness run before `11ba3b43` (tree `8c702574`) reported `1935 passed; 2 failed` and exit
+101. Both failures were `events::bus` assertions on the shared active set (`left: []`, right the
+channel id). Cause: the second node took its redis from `TEST_REDIS_URL` (the harness's port
+6386) while `seeded_workspace` builds `AppState` from `test_config`, whose `redis_url` is
+hardcoded to `redis://127.0.0.1:6397` (`crates/server/src/query/runner/test_support.rs:22`), so
+the two nodes registered on different redis servers. `11ba3b43` builds both nodes from
+`test_config`; no assertion changed. A filter-only recheck with
+`TEST_REDIS_URL=redis://127.0.0.1:6399`, an instance neither node touches, reported
+`test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1934 filtered out; finished in 4.74s`.
+
 ## Outbox rows the suite leaves behind
 
 `SELECT status, count(*) FROM core."databaseEvent" GROUP BY status` on the suite database, same
