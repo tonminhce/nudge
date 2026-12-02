@@ -1911,12 +1911,19 @@ Open tasks this measurement created:
   #170, #151, #152, #153, #154, #155, #140, #136, #109, #129 and #145 stay open with the same owners as at
   batch D.
 
-### Measured checkpoints (2026-12-03, batch F: the id seed lands, six lanes tasked, gate still owed)
+### Measured checkpoints (2026-12-03, batch F: the id seed lands, six lanes tasked, gate green and pushed)
 
 - Local `main` advanced twice past the pushed batch-E tip: `ccad256d` merges `feature/obj-field-naming`
   (tip `848eea90` = `1290a73b` id seed + `ab531388` base merge + `848eea90` evidence/reproducers) and
   `9d40ea05` folds two docs-only slices (`feature/error-contract` `d08d8150` README, and the branch audit
-  `802f2e48`). `origin/main` is still `be3c3e7b`, so **batch F is unpushed pending its canonical gate**.
+  `802f2e48`). `origin/main` was still `be3c3e7b`, so batch F was unpushed pending its canonical gate.
+- Batch F canonical gate, run on `8652bad5` (log `/tmp/gate-f.log`, clippy `/tmp/gate-f-clippy.txt`,
+  harness `/tmp/gate-f-harness.txt`, 21:00:58Z–21:09:17Z): `cargo fmt --all --check` → `FMT_RC=0`;
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` → `CLIPPY_RC=0`, 21.75s, no warnings;
+  `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0`, 11 `test result:` lines totalling **2632 passed /
+  0 failed** (largest suite 1932, plus 381, 171, 143, 5). The gate tree's Rust sources never moved after
+  launch: `git diff --name-only f74592df..HEAD` touches only `FEATURE-PARITY.md` and three capture
+  artifacts, so the two enum-order folds ride the same verdict without invalidating it.
 - Checks made before landing the id seed, because the branch sat 18 commits behind: the lane's
   `service.rs` blob `e79637fb` is identical at `ab531388` and `848eea90`, and main's blob `2219b912` is
   unchanged from that merge base, so the merge cannot silently revert main (`git diff main <behind-ref>`
@@ -1941,7 +1948,26 @@ Open tasks this measurement created:
   `metadata/api/selection.rs`, `the_enum_value_registries_keep_the_reference_value_declaration_order`)
   after its worktree was swept. Not merged — it owes the origin of the expected sequence (an authenticated
   reference leg, not a stored or alphabetised list) and a demonstration that the pin actually fails if one
-  of the 88 enums is sorted.
+  of the 88 enums is sorted. Both were delivered: the expectation comes from the authenticated
+  `includeDeprecated: true` leg captured in `enum-order-reference-live-2026-12-03.json`, and the lane
+  showed the pin red after sorting one enum's list. Its two artifact commits (`e070d20a`, `8dc24fc7`)
+  landed on main as `2cfcfe6b` and `8652bad5`; the source pin `5481881a` is deferred to batch G (#179),
+  since merging compiled source into a running gate invalidates the verdict stamped above.
+- Row #140 is now attributed to source rather than to the differ's wording. The reference declares
+  `GRID, VERTICAL_LIST, CANVAS` at `twenty-shared/src/types/page-layout/PageLayoutTabLayoutMode.ts:1-5`
+  (CANVAS last) and attaches the deprecation at
+  `twenty-server/src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:15-23`
+  (`valuesMap.CANVAS.deprecationReason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."`);
+  the same DTO declares `layoutMode` nullable with `defaultValue: GRID` at `:54-58`. The port already
+  accepts CANVAS on the write side — `metadata/api/page_layouts.rs:65` lists all three and `:588-593`
+  defaults to GRID — so the contract gap is the read side only: `ENUM_VALUES` at
+  `metadata/api/selection.rs:7807` declares `["GRID", "VERTICAL_LIST"]`. The port has no enum-VALUE
+  deprecation mechanism; `query/entry/graphql.rs:4041-4055` emits `isDeprecated`/`deprecationReason` for
+  INPUT_OBJECT fields through `schema::input_field_deprecation`, which is a different selector. #140
+  therefore stays open as two pieces: one registry entry (batch G), and the deprecation reason, which
+  first needs the instrument to keep what it already asks for —
+  `rust/tools/api-surface-diff.py:108` requests `enumValues(includeDeprecated: true)` and then keeps only
+  the names.
 - Working-tree-only work tasked to commit on its own branch: `event-delivery` `1e591d22` (13 paths, new
   `events/bus.rs`, plus `events/lane_probe.rs` flagged as possible scaffolding that must not land; shared
   wiring in `lib.rs`, `metadata/api.rs`, `Cargo.toml` to be itemised), `fe-stub-pages` `9ac57f5c`
