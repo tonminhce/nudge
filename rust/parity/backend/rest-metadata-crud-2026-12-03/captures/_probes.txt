@@ -1,0 +1,14 @@
+GET /rest/metadata/bogus -> 400 {"statusCode":400,"error":"BadRequestException","messages":["'bogus' is not a valid UUID"]}
+GET /rest/metadata/objects/extra/deep -> 400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/metadata/objects/extra/deep' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/
+PUT /rest/metadata/objects/df689684-0ee2-4e1e-a595-a155be5dc2af -> 500 "Cannot read properties of undefined (reading 'nameSingular')"
+PUT /rest/metadata/fields/df689684-0ee2-4e1e-a595-a155be5dc2af -> 400 {"statusCode":400,"error":"METADATA_VALIDATION_ERROR","message":"Validation errors occurred while updating field","errors":{"fieldMetadata":[{"errors":[{"code":"FIELD_METADATA_NOT_
+PUT /rest/metadata/views -> 400 {"statusCode":400,"error":"BadRequestException","messages":["'views' is not a valid UUID"]}
+PATCH /rest/metadata/views -> 400 {"statusCode":400,"error":"BadRequestException","messages":["'views' is not a valid UUID"]}
+DELETE /rest/metadata/views -> 400 {"statusCode":400,"error":"BadRequestException","messages":["'views' is not a valid UUID"]}
+POST /rest/metadata/views/df689684-0ee2-4e1e-a595-a155be5dc2af -> 400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/metadata/views/df689684-0ee2-4e1e-a595-a155be5dc2af' invalid. Valid examples: /rest/companies/id or /
+TRACE /rest/metadata/views/df689684-0ee2-4e1e-a595-a155be5dc2af -> 404 {"message":"Cannot TRACE /rest/metadata/views/df689684-0ee2-4e1e-a595-a155be5dc2af","error":"Not Found","statusCode":404}
+GET /rest/apiKeys -> 200 []
+GET /rest/webhooks -> 200 []
+GET /rest/metadata/pageLayoutTabs?pageLayoutId=df689684-0ee2-4e1e-a595-a155be5dc2af -> 200 {"data":[],"pageInfo":{"hasNextPage":false,"hasPreviousPage":false,"startCursor":null,"endCursor":null},"totalCount":0}
+GET /rest/metadata/pageLayoutWidgets?pageLayoutTabId=df689684-0ee2-4e1e-a595-a155be5dc2af -> 200 {"data":[],"pageInfo":{"hasNextPage":false,"hasPreviousPage":false,"startCursor":null,"endCursor":null},"totalCount":0}
+GET /rest/metadata/objects?limit=1&after=df689684-0ee2-4e1e-a595-a155be5dc2af -> 200 {"data":{"objects":[{"id":"fd6d81f2-32a9-4684-894d-e61e3293a37b","universalIdentifier":"20202020-6736-4337-b5c4-8b39fae325a5","applicationId":"8f0ee64d-19bd-4909-b673-653649978652"

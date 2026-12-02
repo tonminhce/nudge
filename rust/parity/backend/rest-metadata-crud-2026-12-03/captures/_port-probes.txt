@@ -1,0 +1,8 @@
+GET /rest/metadata -> 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'metadata' not found. eg: companies"]}
+GET /rest/metadata/ -> 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'metadata' not found. eg: companies"]}
+GET /rest/metadata/unknownEntity -> 400 {"statusCode":400,"error":"BadRequestException","messages":["'unknownEntity' is not a valid UUID"]}
+GET /rest/metadata/unknownEntity/22222222-2222-4222-8222-222222222222 -> 400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/metadata/unknownEntity/22222222-2222-4222-8222-222222222222' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}
+GET /rest/metadata/views/22222222-2222-4222-8222-222222222222/extra -> 400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/metadata/views/22222222-2222-4222-8222-222222222222/extra' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}
+GET /rest/metadata/00000000-0000-0000-0000-000000000000 -> 400 {"statusCode":400,"error":"BadRequestException","messages":["'00000000-0000-0000-0000-000000000000' is not a valid UUID"]}
+TRACE /rest/metadata/views -> 404 {"message":"Cannot TRACE /rest/metadata/views","error":"Not Found","statusCode":404}
+anonymous GET /rest/metadata/objects -> 403 {"statusCode":403,"error":"FORBIDDEN_EXCEPTION","messages":["Missing authentication token"]}

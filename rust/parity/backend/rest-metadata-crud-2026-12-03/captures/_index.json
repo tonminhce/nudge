@@ -1,0 +1,80 @@
+{
+ "objects": {
+  "code": "200",
+  "bytes": 41405,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "fields": {
+  "code": "200",
+  "bytes": 1730,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "views": {
+  "code": "200",
+  "bytes": 11142,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": "148d2140-bd38-58e1-8796-da4dc40bf457"
+ },
+ "viewFields": {
+  "code": "200",
+  "bytes": 2101,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": "04b6b585-82bb-52a5-8837-61e0b76f7f52"
+ },
+ "viewFilters": {
+  "code": "200",
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewFilterGroups": {
+  "code": "200",
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewGroups": {
+  "code": "200",
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewSorts": {
+  "code": "200",
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "pageLayouts": {
+  "code": "200",
+  "bytes": 13102,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": "044284c2-2604-45e2-a433-7e9b291f1ca7"
+ },
+ "pageLayoutTabs": {
+  "code": "400",
+  "bytes": 114,
+  "shape": "keys=code,error,messages,statusCode",
+  "first_id": null
+ },
+ "pageLayoutWidgets": {
+  "code": "400",
+  "bytes": 121,
+  "shape": "keys=code,error,messages,statusCode",
+  "first_id": null
+ },
+ "apiKeys": {
+  "code": "200",
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "webhooks": {
+  "code": "200",
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ }
+}
