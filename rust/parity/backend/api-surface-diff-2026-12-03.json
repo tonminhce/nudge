@@ -49,36 +49,36 @@
   "metadata": {
    "args": {
     "pct": 100.0,
-    "portMatches": 560,
-    "referenceDeclared": 560
+    "portMatches": 569,
+    "referenceDeclared": 569
    },
    "dtoFields": {
     "pct": 100.0,
-    "portMatches": 3756,
-    "referenceDeclared": 3756
+    "portMatches": 3777,
+    "referenceDeclared": 3777
    },
    "dtoTypes": {
     "pct": 100.0,
-    "portMatches": 351,
-    "referenceDeclared": 351
+    "portMatches": 356,
+    "referenceDeclared": 356
    },
    "mismatched": {
     "args": 0,
     "dtoFields": 0
    },
    "ops": {
-    "pct": 99.0,
-    "portMatches": 472,
+    "pct": 100.0,
+    "portMatches": 477,
     "referenceDeclared": 477
    }
   }
  },
  "ledger": [
   {
-   "count": 56,
+   "count": 81,
    "dataDerived": false,
-   "distinctPortCount": 3,
-   "distinctReferenceCount": 37,
+   "distinctPortCount": 4,
+   "distinctReferenceCount": 50,
    "example": "missing-route:/.well-known/api-catalog",
    "examples": [
     "missing-route:/.well-known/api-catalog",
@@ -89,9 +89,9 @@
    "kind": "route-missing",
    "known": null,
    "note": null,
-   "port": "no .route() registers this path (probed http 200 (the SPA shell) on th (3 distinct)",
+   "port": "no .route() registers this path (probed http 200 (the SPA shell) on th (4 distinct)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
-   "reference": "http 200 on the reference (src/engine/core-modules/well-known/controll (37 distinct)",
+   "reference": "http 200 on the reference (src/engine/core-modules/well-known/controll (50 distinct)",
    "surface": "rest"
   },
   {
@@ -99,18 +99,18 @@
    "dataDerived": true,
    "distinctPortCount": 1,
    "distinctReferenceCount": 2,
-   "example": "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
+   "example": "AgentChatThreadTargetConnection.countEmptyTargetProbe",
    "examples": [
-    "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
-    "AgentChatThreadTargetGroupByConnection.countNotEmptyTargetProbe",
-    "AgentChatThreadTargetGroupByConnection.countUniqueValuesTargetProbe"
+    "AgentChatThreadTargetConnection.countEmptyTargetProbe",
+    "AgentChatThreadTargetConnection.countNotEmptyTargetProbe",
+    "AgentChatThreadTargetConnection.countUniqueValuesTargetProbe"
    ],
    "family": "connection-aggregate-family",
    "kind": "dto-field-missing",
    "known": null,
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Int (2 distinct)",
    "surface": "core/dto"
   },
@@ -119,18 +119,18 @@
    "dataDerived": true,
    "distinctPortCount": 1,
    "distinctReferenceCount": 2,
-   "example": "AttachmentConnection.countEmptyTargetProbe",
+   "example": "AttachmentGroupByConnection.countEmptyTargetProbe",
    "examples": [
-    "AttachmentConnection.countEmptyTargetProbe",
-    "AttachmentConnection.countNotEmptyTargetProbe",
-    "AttachmentConnection.countUniqueValuesTargetProbe"
+    "AttachmentGroupByConnection.countEmptyTargetProbe",
+    "AttachmentGroupByConnection.countNotEmptyTargetProbe",
+    "AttachmentGroupByConnection.countUniqueValuesTargetProbe"
    ],
    "family": "connection-aggregate-family",
    "kind": "dto-field-missing",
    "known": null,
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
    "reference": "reference declares Int (2 distinct)",
    "surface": "core/dto"
   },
@@ -162,7 +162,7 @@
    "example": "Attachment.targetProbe",
    "examples": [
     "Attachment.targetProbe",
-    "NoteTarget.targetProbe",
+    "TaskTarget.targetProbe",
     "AgentChatThreadTarget.targetProbe"
    ],
    "family": "object-field",
@@ -182,7 +182,7 @@
    "example": "Attachment.targetProbeId",
    "examples": [
     "Attachment.targetProbeId",
-    "NoteTarget.targetProbeId",
+    "TaskTarget.targetProbeId",
     "AgentChatThreadTarget.targetProbeId"
    ],
    "family": "object-fk-id-scalar",
@@ -199,40 +199,20 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 4,
-   "example": "MessageCampaign.status/type",
+   "example": "CallRecording.status/type",
    "examples": [
+    "CallRecording.status/type",
     "MessageCampaign.status/type",
-    "WorkflowRun.status/type",
-    "CallRecording.status/type"
+    "Task.status/type"
    ],
    "family": "enum-flattened-to-string",
    "kind": "dto-field-type",
    "known": null,
    "note": null,
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
-   "reference": "MessageCampaignStatusEnum! (4 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "CallRecordingStatusEnum! (4 distinct)",
    "surface": "core/dto"
-  },
-  {
-   "count": 3,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 3,
-   "example": "missing-op:eventLogsLive",
-   "examples": [
-    "missing-op:eventLogsLive",
-    "missing-op:logicFunctionLogs",
-    "missing-op:onAgentChatEvent"
-   ],
-   "family": "root-op-missing",
-   "kind": "op-missing",
-   "known": null,
-   "note": null,
-   "port": "no counterpart served on /metadata",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:255",
-   "reference": "reference declares eventLogsLive: [EventLogRecord!] (3 distinct)",
-   "surface": "metadata/Subscription"
   },
   {
    "count": 3,
@@ -497,107 +477,17 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "Blocklist.scope/type",
+   "example": "MessageParticipant.role/type",
    "examples": [
-    "Blocklist.scope/type"
+    "MessageParticipant.role/type"
    ],
    "family": "enum-flattened-to-string",
    "kind": "dto-field-type",
    "known": null,
    "note": null,
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
-   "reference": "BlocklistScopeEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "Attachment.fileCategory/type",
-   "examples": [
-    "Attachment.fileCategory/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
-   "reference": "AttachmentFileCategoryEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "CalendarEventParticipant.responseStatus/type",
-   "examples": [
-    "CalendarEventParticipant.responseStatus/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:4825",
-   "reference": "CalendarEventParticipantResponseStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "MessageChannelMessageAssociation.direction/type",
-   "examples": [
-    "MessageChannelMessageAssociation.direction/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
-   "reference": "MessageChannelMessageAssociationDirectionEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "AgentChatThread.conversationType/type",
-   "examples": [
-    "AgentChatThread.conversationType/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
-   "reference": "AgentChatThreadConversationTypeEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "Opportunity.stage/type",
-   "examples": [
-    "Opportunity.stage/type"
-   ],
-   "family": "enum-flattened-to-string",
-   "kind": "dto-field-type",
-   "known": null,
-   "note": null,
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
-   "reference": "OpportunityStageEnum!",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
+   "reference": "MessageParticipantRoleEnum!",
    "surface": "core/dto"
   },
   {
@@ -623,17 +513,107 @@
    "dataDerived": false,
    "distinctPortCount": 1,
    "distinctReferenceCount": 1,
-   "example": "MessageParticipant.role/type",
+   "example": "AgentChatThread.conversationType/type",
    "examples": [
-    "MessageParticipant.role/type"
+    "AgentChatThread.conversationType/type"
    ],
    "family": "enum-flattened-to-string",
    "kind": "dto-field-type",
    "known": null,
    "note": null,
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
-   "reference": "MessageParticipantRoleEnum!",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
+   "reference": "AgentChatThreadConversationTypeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "MessageChannelMessageAssociation.direction/type",
+   "examples": [
+    "MessageChannelMessageAssociation.direction/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
+   "reference": "MessageChannelMessageAssociationDirectionEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Attachment.fileCategory/type",
+   "examples": [
+    "Attachment.fileCategory/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
+   "reference": "AttachmentFileCategoryEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Blocklist.scope/type",
+   "examples": [
+    "Blocklist.scope/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
+   "reference": "BlocklistScopeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Opportunity.stage/type",
+   "examples": [
+    "Opportunity.stage/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
+   "reference": "OpportunityStageEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "CalendarEventParticipant.responseStatus/type",
+   "examples": [
+    "CalendarEventParticipant.responseStatus/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:4825",
+   "reference": "CalendarEventParticipantResponseStatusEnum!",
    "surface": "core/dto"
   },
   {
@@ -779,2004 +759,6 @@
    "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
    "reference": "null",
    "surface": "core/error"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:addQueryToEventStream",
-   "examples": [
-    "placement-op:addQueryToEventStream"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5322",
-   "reference": "reference answers addQueryToEventStream under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createCommandMenuItem",
-   "examples": [
-    "placement-op:createCommandMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7450",
-   "reference": "reference answers createCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createManyNavigationMenuItems",
-   "examples": [
-    "placement-op:createManyNavigationMenuItems"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7479",
-   "reference": "reference answers createManyNavigationMenuItems under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createManyViewFieldGroups",
-   "examples": [
-    "placement-op:createManyViewFieldGroups"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7706",
-   "reference": "reference answers createManyViewFieldGroups under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createManyViewFields",
-   "examples": [
-    "placement-op:createManyViewFields"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5331",
-   "reference": "reference answers createManyViewFields under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createManyViewGroups",
-   "examples": [
-    "placement-op:createManyViewGroups"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7652",
-   "reference": "reference answers createManyViewGroups under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createNavigationMenuItem",
-   "examples": [
-    "placement-op:createNavigationMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7470",
-   "reference": "reference answers createNavigationMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createOneField",
-   "examples": [
-    "placement-op:createOneField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5340",
-   "reference": "reference answers createOneField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createOneIndex",
-   "examples": [
-    "placement-op:createOneIndex"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5349",
-   "reference": "reference answers createOneIndex under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createOneObject",
-   "examples": [
-    "placement-op:createOneObject"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5358",
-   "reference": "reference answers createOneObject under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createOneRole",
-   "examples": [
-    "placement-op:createOneRole"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7511",
-   "reference": "reference answers createOneRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createPageLayout",
-   "examples": [
-    "placement-op:createPageLayout"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5223",
-   "reference": "reference answers createPageLayout under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createPageLayoutTab",
-   "examples": [
-    "placement-op:createPageLayoutTab"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5232",
-   "reference": "reference answers createPageLayoutTab under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createPageLayoutWidget",
-   "examples": [
-    "placement-op:createPageLayoutWidget"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5241",
-   "reference": "reference answers createPageLayoutWidget under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createValidationRule",
-   "examples": [
-    "placement-op:createValidationRule"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5367",
-   "reference": "reference answers createValidationRule under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createView",
-   "examples": [
-    "placement-op:createView"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5376",
-   "reference": "reference answers createView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createViewField",
-   "examples": [
-    "placement-op:createViewField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5380",
-   "reference": "reference answers createViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createViewFieldGroup",
-   "examples": [
-    "placement-op:createViewFieldGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7697",
-   "reference": "reference answers createViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createViewFilter",
-   "examples": [
-    "placement-op:createViewFilter"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5389",
-   "reference": "reference answers createViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createViewFilterGroup",
-   "examples": [
-    "placement-op:createViewFilterGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7593",
-   "reference": "reference answers createViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createViewGroup",
-   "examples": [
-    "placement-op:createViewGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7643",
-   "reference": "reference answers createViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createViewSort",
-   "examples": [
-    "placement-op:createViewSort"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5398",
-   "reference": "reference answers createViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:createWebhook",
-   "examples": [
-    "placement-op:createWebhook"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5407",
-   "reference": "reference answers createWebhook under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteCommandMenuItem",
-   "examples": [
-    "placement-op:deleteCommandMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7468",
-   "reference": "reference answers deleteCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteManyNavigationMenuItems",
-   "examples": [
-    "placement-op:deleteManyNavigationMenuItems"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7507",
-   "reference": "reference answers deleteManyNavigationMenuItems under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteNavigationMenuItem",
-   "examples": [
-    "placement-op:deleteNavigationMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7506",
-   "reference": "reference answers deleteNavigationMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteOneField",
-   "examples": [
-    "placement-op:deleteOneField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5411",
-   "reference": "reference answers deleteOneField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteOneIndex",
-   "examples": [
-    "placement-op:deleteOneIndex"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5420",
-   "reference": "reference answers deleteOneIndex under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteOneObject",
-   "examples": [
-    "placement-op:deleteOneObject"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5429",
-   "reference": "reference answers deleteOneObject under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteOneRole",
-   "examples": [
-    "placement-op:deleteOneRole"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7529",
-   "reference": "reference answers deleteOneRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteValidationRule",
-   "examples": [
-    "placement-op:deleteValidationRule"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5438",
-   "reference": "reference answers deleteValidationRule under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteView",
-   "examples": [
-    "placement-op:deleteView"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7591",
-   "reference": "reference answers deleteView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteViewField",
-   "examples": [
-    "placement-op:deleteViewField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5439",
-   "reference": "reference answers deleteViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteViewFieldGroup",
-   "examples": [
-    "placement-op:deleteViewFieldGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7724",
-   "reference": "reference answers deleteViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteViewFilter",
-   "examples": [
-    "placement-op:deleteViewFilter"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7616",
-   "reference": "reference answers deleteViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteViewFilterGroup",
-   "examples": [
-    "placement-op:deleteViewFilterGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7614",
-   "reference": "reference answers deleteViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteViewGroup",
-   "examples": [
-    "placement-op:deleteViewGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7679",
-   "reference": "reference answers deleteViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteViewSort",
-   "examples": [
-    "placement-op:deleteViewSort"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7742",
-   "reference": "reference answers deleteViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:deleteWebhook",
-   "examples": [
-    "placement-op:deleteWebhook"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5448",
-   "reference": "reference answers deleteWebhook under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyPageLayout",
-   "examples": [
-    "placement-op:destroyPageLayout"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5250",
-   "reference": "reference answers destroyPageLayout under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyPageLayoutTab",
-   "examples": [
-    "placement-op:destroyPageLayoutTab"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5251",
-   "reference": "reference answers destroyPageLayoutTab under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyPageLayoutWidget",
-   "examples": [
-    "placement-op:destroyPageLayoutWidget"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5252",
-   "reference": "reference answers destroyPageLayoutWidget under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyView",
-   "examples": [
-    "placement-op:destroyView"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7592",
-   "reference": "reference answers destroyView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyViewField",
-   "examples": [
-    "placement-op:destroyViewField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7634",
-   "reference": "reference answers destroyViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyViewFieldGroup",
-   "examples": [
-    "placement-op:destroyViewFieldGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7733",
-   "reference": "reference answers destroyViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyViewFilter",
-   "examples": [
-    "placement-op:destroyViewFilter"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7625",
-   "reference": "reference answers destroyViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyViewFilterGroup",
-   "examples": [
-    "placement-op:destroyViewFilterGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7615",
-   "reference": "reference answers destroyViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyViewGroup",
-   "examples": [
-    "placement-op:destroyViewGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7688",
-   "reference": "reference answers destroyViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:destroyViewSort",
-   "examples": [
-    "placement-op:destroyViewSort"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7751",
-   "reference": "reference answers destroyViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getAuthTokensFromLoginToken",
-   "examples": [
-    "placement-op:getAuthTokensFromLoginToken"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6505",
-   "reference": "reference answers getAuthTokensFromLoginToken under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getLoginTokenFromCredentials",
-   "examples": [
-    "placement-op:getLoginTokenFromCredentials"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6543",
-   "reference": "reference answers getLoginTokenFromCredentials under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:removeQueryFromEventStream",
-   "examples": [
-    "placement-op:removeQueryFromEventStream"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5449",
-   "reference": "reference answers removeQueryFromEventStream under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:resetCommandMenuItem",
-   "examples": [
-    "placement-op:resetCommandMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7469",
-   "reference": "reference answers resetCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:signIn",
-   "examples": [
-    "placement-op:signIn"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5458",
-   "reference": "reference answers signIn under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:trackAnalytics",
-   "examples": [
-    "placement-op:trackAnalytics"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5194",
-   "reference": "reference answers trackAnalytics under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateCommandMenuItem",
-   "examples": [
-    "placement-op:updateCommandMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7459",
-   "reference": "reference answers updateCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateManyNavigationMenuItems",
-   "examples": [
-    "placement-op:updateManyNavigationMenuItems"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7497",
-   "reference": "reference answers updateManyNavigationMenuItems under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateManyObjects",
-   "examples": [
-    "placement-op:updateManyObjects"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7582",
-   "reference": "reference answers updateManyObjects under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateManyViewGroups",
-   "examples": [
-    "placement-op:updateManyViewGroups"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7670",
-   "reference": "reference answers updateManyViewGroups under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateNavigationMenuItem",
-   "examples": [
-    "placement-op:updateNavigationMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7488",
-   "reference": "reference answers updateNavigationMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateOneField",
-   "examples": [
-    "placement-op:updateOneField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5468",
-   "reference": "reference answers updateOneField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateOneObject",
-   "examples": [
-    "placement-op:updateOneObject"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5477",
-   "reference": "reference answers updateOneObject under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateOneRole",
-   "examples": [
-    "placement-op:updateOneRole"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7520",
-   "reference": "reference answers updateOneRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updatePageLayout",
-   "examples": [
-    "placement-op:updatePageLayout"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5253",
-   "reference": "reference answers updatePageLayout under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updatePageLayoutTab",
-   "examples": [
-    "placement-op:updatePageLayoutTab"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5265",
-   "reference": "reference answers updatePageLayoutTab under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updatePageLayoutWidget",
-   "examples": [
-    "placement-op:updatePageLayoutWidget"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5277",
-   "reference": "reference answers updatePageLayoutWidget under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updatePageLayoutWithTabsAndWidgets",
-   "examples": [
-    "placement-op:updatePageLayoutWithTabsAndWidgets"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5289",
-   "reference": "reference answers updatePageLayoutWithTabsAndWidgets under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateValidationRule",
-   "examples": [
-    "placement-op:updateValidationRule"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5486",
-   "reference": "reference answers updateValidationRule under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateView",
-   "examples": [
-    "placement-op:updateView"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5495",
-   "reference": "reference answers updateView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateViewField",
-   "examples": [
-    "placement-op:updateViewField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5502",
-   "reference": "reference answers updateViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateViewFieldGroup",
-   "examples": [
-    "placement-op:updateViewFieldGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7715",
-   "reference": "reference answers updateViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateViewFilter",
-   "examples": [
-    "placement-op:updateViewFilter"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5511",
-   "reference": "reference answers updateViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateViewFilterGroup",
-   "examples": [
-    "placement-op:updateViewFilterGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7602",
-   "reference": "reference answers updateViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateViewGroup",
-   "examples": [
-    "placement-op:updateViewGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7661",
-   "reference": "reference answers updateViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateViewSort",
-   "examples": [
-    "placement-op:updateViewSort"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5520",
-   "reference": "reference answers updateViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateWebhook",
-   "examples": [
-    "placement-op:updateWebhook"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5529",
-   "reference": "reference answers updateWebhook under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateWorkspaceMemberRole",
-   "examples": [
-    "placement-op:updateWorkspaceMemberRole"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7530",
-   "reference": "reference answers updateWorkspaceMemberRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:updateWorkspaceMemberSettings",
-   "examples": [
-    "placement-op:updateWorkspaceMemberSettings"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7537",
-   "reference": "reference answers updateWorkspaceMemberSettings under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:upsertFieldPermissions",
-   "examples": [
-    "placement-op:upsertFieldPermissions"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7555",
-   "reference": "reference answers upsertFieldPermissions under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:upsertObjectPermissions",
-   "examples": [
-    "placement-op:upsertObjectPermissions"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7546",
-   "reference": "reference answers upsertObjectPermissions under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:upsertPermissionFlags",
-   "examples": [
-    "placement-op:upsertPermissionFlags"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7564",
-   "reference": "reference answers upsertPermissionFlags under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:upsertRowLevelPermissionRules",
-   "examples": [
-    "placement-op:upsertRowLevelPermissionRules"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7573",
-   "reference": "reference answers upsertRowLevelPermissionRules under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:barChartData",
-   "examples": [
-    "placement-op:barChartData"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5533",
-   "reference": "reference answers barChartData under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:checkUserExists",
-   "examples": [
-    "placement-op:checkUserExists"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5175",
-   "reference": "reference answers checkUserExists under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:commandMenuItem",
-   "examples": [
-    "placement-op:commandMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7431",
-   "reference": "reference answers commandMenuItem under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:field",
-   "examples": [
-    "placement-op:field"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5211",
-   "reference": "reference answers field under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getPageLayout",
-   "examples": [
-    "placement-op:getPageLayout"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5212",
-   "reference": "reference answers getPageLayout under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getPageLayoutTab",
-   "examples": [
-    "placement-op:getPageLayoutTab"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5213",
-   "reference": "reference answers getPageLayoutTab under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getPageLayoutTabs",
-   "examples": [
-    "placement-op:getPageLayoutTabs"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5214",
-   "reference": "reference answers getPageLayoutTabs under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getPageLayoutWidget",
-   "examples": [
-    "placement-op:getPageLayoutWidget"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5218",
-   "reference": "reference answers getPageLayoutWidget under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getPageLayoutWidgets",
-   "examples": [
-    "placement-op:getPageLayoutWidgets"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5219",
-   "reference": "reference answers getPageLayoutWidgets under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getPublicWorkspaceDataByDomain",
-   "examples": [
-    "placement-op:getPublicWorkspaceDataByDomain"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5855",
-   "reference": "reference answers getPublicWorkspaceDataByDomain under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getRole",
-   "examples": [
-    "placement-op:getRole"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7433",
-   "reference": "reference answers getRole under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getView",
-   "examples": [
-    "placement-op:getView"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5301",
-   "reference": "reference answers getView under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewField",
-   "examples": [
-    "placement-op:getViewField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5302",
-   "reference": "reference answers getViewField under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewFieldGroup",
-   "examples": [
-    "placement-op:getViewFieldGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5303",
-   "reference": "reference answers getViewFieldGroup under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewFieldGroups",
-   "examples": [
-    "placement-op:getViewFieldGroups"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5304",
-   "reference": "reference answers getViewFieldGroups under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewFields",
-   "examples": [
-    "placement-op:getViewFields"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5305",
-   "reference": "reference answers getViewFields under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewFilter",
-   "examples": [
-    "placement-op:getViewFilter"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5306",
-   "reference": "reference answers getViewFilter under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewFilterGroup",
-   "examples": [
-    "placement-op:getViewFilterGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5307",
-   "reference": "reference answers getViewFilterGroup under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewGroup",
-   "examples": [
-    "placement-op:getViewGroup"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5310",
-   "reference": "reference answers getViewGroup under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:getViewSort",
-   "examples": [
-    "placement-op:getViewSort"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5312",
-   "reference": "reference answers getViewSort under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:lineChartData",
-   "examples": [
-    "placement-op:lineChartData"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5541",
-   "reference": "reference answers lineChartData under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:navigationMenuItem",
-   "examples": [
-    "placement-op:navigationMenuItem"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7432",
-   "reference": "reference answers navigationMenuItem under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:object",
-   "examples": [
-    "placement-op:object"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5321",
-   "reference": "reference answers object under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:pieChartData",
-   "examples": [
-    "placement-op:pieChartData"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5537",
-   "reference": "reference answers pieChartData under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:validationRules",
-   "examples": [
-    "placement-op:validationRules"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7442",
-   "reference": "reference answers validationRules under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:validationRulesReadingField",
-   "examples": [
-    "placement-op:validationRulesReadingField"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7446",
-   "reference": "reference answers validationRulesReadingField under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:webhook",
-   "examples": [
-    "placement-op:webhook"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7434",
-   "reference": "reference answers webhook under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:exportRecords",
-   "examples": [
-    "placement-op:exportRecords"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation + Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7400",
-   "reference": "reference answers exportRecords under Subscription only",
-   "surface": "metadata/Subscription"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "placement-op:onEventSubscription",
-   "examples": [
-    "placement-op:onEventSubscription"
-   ],
-   "family": "root-op-placement",
-   "kind": "op-placement",
-   "known": null,
-   "note": null,
-   "port": "port also answers it under Mutation + Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7427",
-   "reference": "reference answers onEventSubscription under Subscription only",
-   "surface": "metadata/Subscription"
   },
   {
    "count": 1,
@@ -2990,7 +972,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/email-password-reset-link (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:68",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3080,7 +1062,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/backup-codes (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1954",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3098,7 +1080,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/backup-codes/status (get)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1955",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3116,7 +1098,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/method/delete (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1956",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3134,7 +1116,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/provision (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1949",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3152,7 +1134,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/provision-user (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1950",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3170,43 +1152,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/recovery/generate (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1957",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/recovery/revoke",
-   "examples": [
-    "extra-route:/auth/otp/recovery/revoke"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/recovery/revoke (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1958",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/otp/recovery/status",
-   "examples": [
-    "extra-route:/auth/otp/recovery/status"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/otp/recovery/status (get)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1959",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3224,7 +1170,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/recovery/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1953",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3242,7 +1188,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1952",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3260,7 +1206,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/otp/verify (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1951",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3278,7 +1224,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/resend-email-verification-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:64",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3422,7 +1368,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/update-password-via-reset-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:76",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3440,7 +1386,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/validate-password-reset-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:72",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3458,25 +1404,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/verify-email (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "count": 1,
-   "dataDerived": false,
-   "distinctPortCount": 1,
-   "distinctReferenceCount": 1,
-   "example": "extra-route:/auth/verify-email/workspace-agnostic-token",
-   "examples": [
-    "extra-route:/auth/verify-email/workspace-agnostic-token"
-   ],
-   "family": "rest-route-extra",
-   "kind": "route-extra",
-   "known": null,
-   "note": null,
-   "port": "port registers /auth/verify-email/workspace-agnostic-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:60",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3512,7 +1440,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/workspace-from-invite-hash (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:100",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3530,7 +1458,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/workspace-invitations (get,post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:80",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3548,7 +1476,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/workspace-invitations/accept (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:92",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3566,7 +1494,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/workspace-invitations/delete (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:88",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3584,7 +1512,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/workspace-invitations/resend (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:84",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3602,7 +1530,7 @@
    "known": null,
    "note": null,
    "port": "port registers /auth/workspace-invite-hash-valid (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:96",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -3661,9 +1589,18 @@
   "metadata": "http://127.0.0.1:3001/metadata"
  },
  "rest": {
-  "portDeclared": 55,
-  "probed": 98,
-  "referenceDeclared": 62,
+  "pairedTemplated": [
+   "/auth/oidc/login/{}",
+   "/auth/saml/callback/{}",
+   "/auth/saml/login/{}",
+   "/auth/saml/metadata/{}",
+   "/file-upload/{}",
+   "/file/{}/{}"
+  ],
+  "portDeclared": 52,
+  "portTemplated": 0,
+  "probed": 95,
+  "referenceDeclared": 93,
   "referencePrefixes": [
    ".well-known",
    "app",
@@ -3672,14 +1609,16 @@
    "auth",
    "cloudflare",
    "emailing",
+   "file",
+   "file-upload",
    "oauth",
    "open-api",
-   "rest",
-   "webhooks"
+   "rest"
   ],
   "referenceServesOutsideControllers": [
    "/graphql"
-  ]
+  ],
+  "referenceTemplated": 31
  },
  "rows": [
   {
@@ -3690,918 +1629,6 @@
    "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12239",
    "reference": "__schema + __type available to an authenticated caller",
    "surface": "port/metadata"
-  },
-  {
-   "case": "missing-op:eventLogsLive",
-   "kind": "op-missing",
-   "port": "no counterpart served on /metadata",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:255",
-   "reference": "reference declares eventLogsLive: [EventLogRecord!]",
-   "surface": "metadata/Subscription"
-  },
-  {
-   "case": "missing-op:logicFunctionLogs",
-   "kind": "op-missing",
-   "port": "no counterpart served on /metadata",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:255",
-   "reference": "reference declares logicFunctionLogs: LogicFunctionLogs!",
-   "surface": "metadata/Subscription"
-  },
-  {
-   "case": "missing-op:onAgentChatEvent",
-   "kind": "op-missing",
-   "port": "no counterpart served on /metadata",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:255",
-   "reference": "reference declares onAgentChatEvent: AgentChatEvent!",
-   "surface": "metadata/Subscription"
-  },
-  {
-   "case": "placement-op:addQueryToEventStream",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5322",
-   "reference": "reference answers addQueryToEventStream under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:barChartData",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5533",
-   "reference": "reference answers barChartData under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:checkUserExists",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5175",
-   "reference": "reference answers checkUserExists under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:commandMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7431",
-   "reference": "reference answers commandMenuItem under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:createCommandMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7450",
-   "reference": "reference answers createCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createManyNavigationMenuItems",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7479",
-   "reference": "reference answers createManyNavigationMenuItems under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createManyViewFieldGroups",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7706",
-   "reference": "reference answers createManyViewFieldGroups under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createManyViewFields",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5331",
-   "reference": "reference answers createManyViewFields under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createManyViewGroups",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7652",
-   "reference": "reference answers createManyViewGroups under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createNavigationMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7470",
-   "reference": "reference answers createNavigationMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createOneField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5340",
-   "reference": "reference answers createOneField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createOneIndex",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5349",
-   "reference": "reference answers createOneIndex under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createOneObject",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5358",
-   "reference": "reference answers createOneObject under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createOneRole",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7511",
-   "reference": "reference answers createOneRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createPageLayout",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5223",
-   "reference": "reference answers createPageLayout under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createPageLayoutTab",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5232",
-   "reference": "reference answers createPageLayoutTab under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createPageLayoutWidget",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5241",
-   "reference": "reference answers createPageLayoutWidget under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createValidationRule",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5367",
-   "reference": "reference answers createValidationRule under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createView",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5376",
-   "reference": "reference answers createView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createViewField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5380",
-   "reference": "reference answers createViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createViewFieldGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7697",
-   "reference": "reference answers createViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createViewFilter",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5389",
-   "reference": "reference answers createViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createViewFilterGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7593",
-   "reference": "reference answers createViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createViewGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7643",
-   "reference": "reference answers createViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createViewSort",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5398",
-   "reference": "reference answers createViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:createWebhook",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5407",
-   "reference": "reference answers createWebhook under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteCommandMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7468",
-   "reference": "reference answers deleteCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteManyNavigationMenuItems",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7507",
-   "reference": "reference answers deleteManyNavigationMenuItems under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteNavigationMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7506",
-   "reference": "reference answers deleteNavigationMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteOneField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5411",
-   "reference": "reference answers deleteOneField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteOneIndex",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5420",
-   "reference": "reference answers deleteOneIndex under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteOneObject",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5429",
-   "reference": "reference answers deleteOneObject under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteOneRole",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7529",
-   "reference": "reference answers deleteOneRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteValidationRule",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5438",
-   "reference": "reference answers deleteValidationRule under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteView",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7591",
-   "reference": "reference answers deleteView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteViewField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5439",
-   "reference": "reference answers deleteViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteViewFieldGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7724",
-   "reference": "reference answers deleteViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteViewFilter",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7616",
-   "reference": "reference answers deleteViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteViewFilterGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7614",
-   "reference": "reference answers deleteViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteViewGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7679",
-   "reference": "reference answers deleteViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteViewSort",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7742",
-   "reference": "reference answers deleteViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:deleteWebhook",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5448",
-   "reference": "reference answers deleteWebhook under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyPageLayout",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5250",
-   "reference": "reference answers destroyPageLayout under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyPageLayoutTab",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5251",
-   "reference": "reference answers destroyPageLayoutTab under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyPageLayoutWidget",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5252",
-   "reference": "reference answers destroyPageLayoutWidget under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyView",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7592",
-   "reference": "reference answers destroyView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyViewField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7634",
-   "reference": "reference answers destroyViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyViewFieldGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7733",
-   "reference": "reference answers destroyViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyViewFilter",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7625",
-   "reference": "reference answers destroyViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyViewFilterGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7615",
-   "reference": "reference answers destroyViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyViewGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7688",
-   "reference": "reference answers destroyViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:destroyViewSort",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7751",
-   "reference": "reference answers destroyViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:exportRecords",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation + Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7400",
-   "reference": "reference answers exportRecords under Subscription only",
-   "surface": "metadata/Subscription"
-  },
-  {
-   "case": "placement-op:field",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5211",
-   "reference": "reference answers field under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getAuthTokensFromLoginToken",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6505",
-   "reference": "reference answers getAuthTokensFromLoginToken under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:getLoginTokenFromCredentials",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6543",
-   "reference": "reference answers getLoginTokenFromCredentials under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:getPageLayout",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5212",
-   "reference": "reference answers getPageLayout under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getPageLayoutTab",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5213",
-   "reference": "reference answers getPageLayoutTab under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getPageLayoutTabs",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5214",
-   "reference": "reference answers getPageLayoutTabs under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getPageLayoutWidget",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5218",
-   "reference": "reference answers getPageLayoutWidget under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getPageLayoutWidgets",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5219",
-   "reference": "reference answers getPageLayoutWidgets under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getPublicWorkspaceDataByDomain",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5855",
-   "reference": "reference answers getPublicWorkspaceDataByDomain under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getRole",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7433",
-   "reference": "reference answers getRole under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getView",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5301",
-   "reference": "reference answers getView under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewField",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5302",
-   "reference": "reference answers getViewField under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewFieldGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5303",
-   "reference": "reference answers getViewFieldGroup under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewFieldGroups",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5304",
-   "reference": "reference answers getViewFieldGroups under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewFields",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5305",
-   "reference": "reference answers getViewFields under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewFilter",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5306",
-   "reference": "reference answers getViewFilter under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewFilterGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5307",
-   "reference": "reference answers getViewFilterGroup under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5310",
-   "reference": "reference answers getViewGroup under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:getViewSort",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5312",
-   "reference": "reference answers getViewSort under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:lineChartData",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5541",
-   "reference": "reference answers lineChartData under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:navigationMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7432",
-   "reference": "reference answers navigationMenuItem under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:object",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5321",
-   "reference": "reference answers object under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:onEventSubscription",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation + Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7427",
-   "reference": "reference answers onEventSubscription under Subscription only",
-   "surface": "metadata/Subscription"
-  },
-  {
-   "case": "placement-op:pieChartData",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5537",
-   "reference": "reference answers pieChartData under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:removeQueryFromEventStream",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5449",
-   "reference": "reference answers removeQueryFromEventStream under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:resetCommandMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7469",
-   "reference": "reference answers resetCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:signIn",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5458",
-   "reference": "reference answers signIn under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:trackAnalytics",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5194",
-   "reference": "reference answers trackAnalytics under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateCommandMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7459",
-   "reference": "reference answers updateCommandMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateManyNavigationMenuItems",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7497",
-   "reference": "reference answers updateManyNavigationMenuItems under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateManyObjects",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7582",
-   "reference": "reference answers updateManyObjects under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateManyViewGroups",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7670",
-   "reference": "reference answers updateManyViewGroups under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateNavigationMenuItem",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7488",
-   "reference": "reference answers updateNavigationMenuItem under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateOneField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5468",
-   "reference": "reference answers updateOneField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateOneObject",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5477",
-   "reference": "reference answers updateOneObject under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateOneRole",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7520",
-   "reference": "reference answers updateOneRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updatePageLayout",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5253",
-   "reference": "reference answers updatePageLayout under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updatePageLayoutTab",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5265",
-   "reference": "reference answers updatePageLayoutTab under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updatePageLayoutWidget",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5277",
-   "reference": "reference answers updatePageLayoutWidget under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updatePageLayoutWithTabsAndWidgets",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5289",
-   "reference": "reference answers updatePageLayoutWithTabsAndWidgets under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateValidationRule",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5486",
-   "reference": "reference answers updateValidationRule under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateView",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5495",
-   "reference": "reference answers updateView under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateViewField",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5502",
-   "reference": "reference answers updateViewField under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateViewFieldGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7715",
-   "reference": "reference answers updateViewFieldGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateViewFilter",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5511",
-   "reference": "reference answers updateViewFilter under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateViewFilterGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7602",
-   "reference": "reference answers updateViewFilterGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateViewGroup",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7661",
-   "reference": "reference answers updateViewGroup under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateViewSort",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5520",
-   "reference": "reference answers updateViewSort under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateWebhook",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5529",
-   "reference": "reference answers updateWebhook under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateWorkspaceMemberRole",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7530",
-   "reference": "reference answers updateWorkspaceMemberRole under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:updateWorkspaceMemberSettings",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7537",
-   "reference": "reference answers updateWorkspaceMemberSettings under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:upsertFieldPermissions",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7555",
-   "reference": "reference answers upsertFieldPermissions under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:upsertObjectPermissions",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7546",
-   "reference": "reference answers upsertObjectPermissions under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:upsertPermissionFlags",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7564",
-   "reference": "reference answers upsertPermissionFlags under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:upsertRowLevelPermissionRules",
-   "kind": "op-placement",
-   "port": "port also answers it under Query",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7573",
-   "reference": "reference answers upsertRowLevelPermissionRules under Mutation only",
-   "surface": "metadata/Mutation"
-  },
-  {
-   "case": "placement-op:validationRules",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7442",
-   "reference": "reference answers validationRules under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:validationRulesReadingField",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7446",
-   "reference": "reference answers validationRulesReadingField under Query only",
-   "surface": "metadata/Query"
-  },
-  {
-   "case": "placement-op:webhook",
-   "kind": "op-placement",
-   "port": "port also answers it under Mutation",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7434",
-   "reference": "reference answers webhook under Query only",
-   "surface": "metadata/Query"
   },
   {
    "case": "union:CommandMenuItemPayload",
@@ -4805,11 +1832,141 @@
    "surface": "core/Mutation"
   },
   {
-   "case": "Blocklist.scope/type",
+   "case": "MessageParticipant.role/type",
    "kind": "dto-field-type",
    "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
-   "reference": "BlocklistScopeEnum!",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
+   "reference": "MessageParticipantRoleEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.recordingRequestStatus/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
+   "reference": "CallRecordingRecordingRequestStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "CallRecordingStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageCampaign.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "MessageCampaignStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThread.conversationType/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
+   "reference": "AgentChatThreadConversationTypeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageChannelMessageAssociation.direction/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
+   "reference": "MessageChannelMessageAssociationDirectionEnum!",
    "surface": "core/dto"
   },
   {
@@ -4839,7 +1996,60 @@
    "surface": "core/dto"
   },
   {
-   "case": "NoteTarget.targetProbe",
+   "case": "AttachmentGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Blocklist.scope/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
+   "reference": "BlocklistScopeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.targetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -4848,7 +2058,33 @@
    "surface": "core/dto"
   },
   {
-   "case": "NoteTarget.targetProbeId",
+   "case": "TaskTarget.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Opportunity.stage/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
+   "reference": "OpportunityStageEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetProbeId",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -4902,6 +2138,186 @@
    "surface": "core/dto"
   },
   {
+   "case": "TaskTargetGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
    "case": "CalendarEventParticipant.responseStatus/type",
    "kind": "dto-field-type",
    "port": "String",
@@ -4910,52 +2326,7 @@
    "surface": "core/dto"
   },
   {
-   "case": "AttachmentGroupByConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentGroupByConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentGroupByConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentGroupByConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentGroupByConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTarget.targetProbe",
+   "case": "NoteTarget.targetProbe",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
@@ -4964,12 +2335,97 @@
    "surface": "core/dto"
   },
   {
-   "case": "AgentChatThreadTarget.targetProbeId",
+   "case": "NoteTarget.targetProbeId",
    "kind": "dto-field-missing",
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
    "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
    "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Task.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "TaskStatusEnum",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkflowRun.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/events.rs:509",
+   "reference": "WorkflowRunStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkspaceMember.dateFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2056",
+   "reference": "WorkspaceMemberDateFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkspaceMember.numberFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
+   "reference": "WorkspaceMemberNumberFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkspaceMember.timeFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
+   "reference": "WorkspaceMemberTimeFormatEnum!",
    "surface": "core/dto"
   },
   {
@@ -5032,435 +2488,6 @@
    "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
    "port": "absent from the port type",
    "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "MessageCampaign.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
-   "reference": "MessageCampaignStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AttachmentConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetGroupByConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetGroupByConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetGroupByConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetGroupByConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetGroupByConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "MessageChannelMessageAssociation.direction/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
-   "reference": "MessageChannelMessageAssociationDirectionEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTarget.targetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
-   "reference": "reference declares Probe",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTarget.targetProbeId",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
-   "reference": "reference declares ID",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThread.conversationType/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
-   "reference": "AgentChatThreadConversationTypeEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkflowRun.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
-   "reference": "WorkflowRunStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityGroupByConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityGroupByConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityGroupByConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityGroupByConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityGroupByConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:472",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "Opportunity.stage/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
-   "reference": "OpportunityStageEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTargetConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTargetConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTargetConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTargetConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "AgentChatThreadTargetConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "NoteTargetConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "CallRecording.recordingRequestStatus/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
-   "reference": "CallRecordingRecordingRequestStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "CallRecording.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
-   "reference": "CallRecordingStatusEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "MessageParticipant.role/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
-   "reference": "MessageParticipantRoleEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "Task.status/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
-   "reference": "TaskStatusEnum",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TaskTargetConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkspaceMember.dateFormat/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2056",
-   "reference": "WorkspaceMemberDateFormatEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkspaceMember.numberFormat/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
-   "reference": "WorkspaceMemberNumberFormatEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "WorkspaceMember.timeFormat/type",
-   "kind": "dto-field-type",
-   "port": "String",
-   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
-   "reference": "WorkspaceMemberTimeFormatEnum!",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.countEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.countNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.countUniqueValuesTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Int",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.percentageEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
-   "reference": "reference declares Float",
-   "surface": "core/dto"
-  },
-  {
-   "case": "TimelineActivityConnection.percentageNotEmptyTargetProbe",
-   "kind": "dto-field-missing",
-   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
-   "port": "absent from the port type",
-   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:377",
    "reference": "reference declares Float",
    "surface": "core/dto"
   },
@@ -5766,7 +2793,7 @@
    "case": "extra-route:/auth/email-password-reset-link",
    "kind": "route-extra",
    "port": "port registers /auth/email-password-reset-link (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:68",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5848,7 +2875,7 @@
    "case": "extra-route:/auth/otp/backup-codes",
    "kind": "route-extra",
    "port": "port registers /auth/otp/backup-codes (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1954",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5856,7 +2883,7 @@
    "case": "extra-route:/auth/otp/backup-codes/status",
    "kind": "route-extra",
    "port": "port registers /auth/otp/backup-codes/status (get)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1955",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5864,7 +2891,7 @@
    "case": "extra-route:/auth/otp/method/delete",
    "kind": "route-extra",
    "port": "port registers /auth/otp/method/delete (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1956",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5872,7 +2899,7 @@
    "case": "extra-route:/auth/otp/provision",
    "kind": "route-extra",
    "port": "port registers /auth/otp/provision (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1949",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5880,7 +2907,7 @@
    "case": "extra-route:/auth/otp/provision-user",
    "kind": "route-extra",
    "port": "port registers /auth/otp/provision-user (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1950",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5888,23 +2915,7 @@
    "case": "extra-route:/auth/otp/recovery/generate",
    "kind": "route-extra",
    "port": "port registers /auth/otp/recovery/generate (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1957",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "case": "extra-route:/auth/otp/recovery/revoke",
-   "kind": "route-extra",
-   "port": "port registers /auth/otp/recovery/revoke (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1958",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "case": "extra-route:/auth/otp/recovery/status",
-   "kind": "route-extra",
-   "port": "port registers /auth/otp/recovery/status (get)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1959",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5912,7 +2923,7 @@
    "case": "extra-route:/auth/otp/recovery/tokens",
    "kind": "route-extra",
    "port": "port registers /auth/otp/recovery/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1953",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5920,7 +2931,7 @@
    "case": "extra-route:/auth/otp/tokens",
    "kind": "route-extra",
    "port": "port registers /auth/otp/tokens (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1952",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5928,7 +2939,7 @@
    "case": "extra-route:/auth/otp/verify",
    "kind": "route-extra",
    "port": "port registers /auth/otp/verify (post)",
-   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1951",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -5936,7 +2947,7 @@
    "case": "extra-route:/auth/resend-email-verification-token",
    "kind": "route-extra",
    "port": "port registers /auth/resend-email-verification-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:64",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6001,7 +3012,7 @@
    "case": "extra-route:/auth/update-password-via-reset-token",
    "kind": "route-extra",
    "port": "port registers /auth/update-password-via-reset-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:76",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6009,7 +3020,7 @@
    "case": "extra-route:/auth/validate-password-reset-token",
    "kind": "route-extra",
    "port": "port registers /auth/validate-password-reset-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:72",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6017,15 +3028,7 @@
    "case": "extra-route:/auth/verify-email",
    "kind": "route-extra",
    "port": "port registers /auth/verify-email (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
-   "reference": "http 404 for GET on the reference, no upstream controller declares it",
-   "surface": "rest"
-  },
-  {
-   "case": "extra-route:/auth/verify-email/workspace-agnostic-token",
-   "kind": "route-extra",
-   "port": "port registers /auth/verify-email/workspace-agnostic-token (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:60",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6041,7 +3044,7 @@
    "case": "extra-route:/auth/workspace-from-invite-hash",
    "kind": "route-extra",
    "port": "port registers /auth/workspace-from-invite-hash (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:100",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6049,7 +3052,7 @@
    "case": "extra-route:/auth/workspace-invitations",
    "kind": "route-extra",
    "port": "port registers /auth/workspace-invitations (get,post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:80",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6057,7 +3060,7 @@
    "case": "extra-route:/auth/workspace-invitations/accept",
    "kind": "route-extra",
    "port": "port registers /auth/workspace-invitations/accept (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:92",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6065,7 +3068,7 @@
    "case": "extra-route:/auth/workspace-invitations/delete",
    "kind": "route-extra",
    "port": "port registers /auth/workspace-invitations/delete (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:88",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6073,7 +3076,7 @@
    "case": "extra-route:/auth/workspace-invitations/resend",
    "kind": "route-extra",
    "port": "port registers /auth/workspace-invitations/resend (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:84",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6081,7 +3084,7 @@
    "case": "extra-route:/auth/workspace-invite-hash-valid",
    "kind": "route-extra",
    "port": "port registers /auth/workspace-invite-hash-valid (post)",
-   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:96",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
    "reference": "http 404 for GET on the reference, no upstream controller declares it",
    "surface": "rest"
   },
@@ -6108,6 +3111,24 @@
    "port": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 404 on the reference (src/engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/emailing/c/:token",
+   "kind": "route-missing",
+   "known": "the port exposes emailing unsubscribe under /rest/v1 instead of /emailing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/modules/emailing/controllers/campaign-tracking.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/emailing/o/:token",
+   "kind": "route-missing",
+   "known": "the port exposes emailing unsubscribe under /rest/v1 instead of /emailing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/modules/emailing/controllers/campaign-tracking.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6165,6 +3186,15 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/oauth/register/:clientId",
+   "kind": "route-missing",
+   "known": "the OAuth 2.0 authorization-server endpoints for installed apps",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/core-modules/application/application-oauth/controllers/oauth-registration.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/oauth/revoke",
    "kind": "route-missing",
    "known": "the OAuth 2.0 authorization-server endpoints for installed apps",
@@ -6209,6 +3239,22 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId/preview-error",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/ai/generate-text",
    "kind": "route-missing",
    "known": "the AI generate-text surface is a tracked todo cluster",
@@ -6227,12 +3273,54 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/dashboards/:id/duplicate",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/modules/dashboard/controllers/dashboard.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/front-component-shared-dependencies/:applicationId",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/front-components/:frontComponentId",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/front-component/controllers/front-component.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/apiKeys",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6245,12 +3333,30 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/metadata/fields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/objects",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6263,12 +3369,30 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/pageLayoutWidgets",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6281,12 +3405,30 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/metadata/pageLayouts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/viewFields",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/view-field/controllers/view-field.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/view-field/controllers/view-field.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6299,12 +3441,30 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/metadata/viewFilterGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/viewFilters",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6317,12 +3477,30 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/metadata/viewGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/view-group/controllers/view-group.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/viewSorts",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6335,12 +3513,30 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/metadata/views/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/view/controllers/view.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/metadata/webhooks",
    "kind": "route-missing",
    "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6352,11 +3548,27 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/sdk-client/:applicationId/:moduleName",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/webhooks",
    "kind": "route-missing",
    "port": "no .route() registers this path (probed http 403 on the port)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 403 on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/webhooks/:id",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)",
    "surface": "rest"
   },
   {
@@ -6430,10 +3642,18 @@
    "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
    "reference": "http 404 on the reference (src/engine/core-modules/billing-webhook/billing-webhook.controller.ts)",
    "surface": "rest"
+  },
+  {
+   "case": "missing-route:/webhooks/workflows/:workspaceId/:workflowId",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "declared by src/engine/core-modules/workflow/controllers/workflow-trigger.controller.ts (templated, never probed)",
+   "surface": "rest"
   }
  ],
  "totals": {
-  "apiDivergences": 255,
+  "apiDivergences": 163,
   "byFamily": {
    "core/Mutation/root-op-extra": 3,
    "core/Mutation/root-op-missing": 11,
@@ -6448,10 +3668,6 @@
    "core/error/error-message": 3,
    "core/error/error-subCode": 1,
    "core/error/error-userFriendlyMessage": 1,
-   "metadata/Mutation/root-op-placement": 82,
-   "metadata/Query/root-op-placement": 27,
-   "metadata/Subscription/root-op-missing": 3,
-   "metadata/Subscription/root-op-placement": 2,
    "metadata/dto/union-absent": 1,
    "metadata/dto/union-unvalidated": 2,
    "metadata/error/error-code": 2,
@@ -6462,8 +3678,8 @@
    "metadata/error/error-message": 3,
    "metadata/error/error-userFriendlyMessage": 1,
    "port/metadata/introspection": 1,
-   "rest/rest-route-extra": 41,
-   "rest/rest-route-missing": 56
+   "rest/rest-route-extra": 38,
+   "rest/rest-route-missing": 81
   },
   "byKind": {
    "dto-field-missing": 60,
@@ -6478,10 +3694,9 @@
    "error-userFriendlyMessage": 2,
    "introspection": 1,
    "op-extra": 6,
-   "op-missing": 17,
-   "op-placement": 111,
-   "route-extra": 41,
-   "route-missing": 56,
+   "op-missing": 14,
+   "route-extra": 38,
+   "route-missing": 81,
    "union-absent": 1,
    "union-unvalidated": 2
   },
@@ -6490,16 +3705,13 @@
    "core/Query": 6,
    "core/dto": 75,
    "core/error": 7,
-   "metadata/Mutation": 82,
-   "metadata/Query": 27,
-   "metadata/Subscription": 5,
    "metadata/dto": 3,
    "metadata/error": 12,
    "port/metadata": 1,
-   "rest": 97
+   "rest": 119
   },
   "dataDerived": 74,
-  "groups": 197,
+  "groups": 82,
   "measurementGaps": 0,
   "oneSidedUserObjects": {
    "port": [],
@@ -6512,7 +3724,7 @@
    "Mutation": 410,
    "Query": 116
   },
-  "portMetadataOpsServed": 474,
+  "portMetadataOpsServed": 477,
   "referenceCoreRoots": {
    "Mutation": 418,
    "Query": 116
@@ -6522,7 +3734,7 @@
    "Query": 163,
    "Subscription": 5
   },
-  "rows": 329,
+  "rows": 237,
   "workspaceDataRows": 61
  }
 }
