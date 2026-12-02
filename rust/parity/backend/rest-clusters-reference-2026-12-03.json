@@ -1,0 +1,570 @@
+{
+ "date": "2026-12-03",
+ "instance": "http://127.0.0.1:3001 (read-only reference, twenty_ref)",
+ "legs": {
+  "apps-get-post": {
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 69,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "69",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/apps/connections/get",
+   "status": 403
+  },
+  "apps-get-post-user": {
+   "body": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 96,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "96",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:10:56 GMT",
+    "etag": "W/\"60-HU/LLQ5DS++/LOgNVykLDMerLCM\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/apps/connections/get",
+   "status": 403
+  },
+  "apps-list-get": {
+   "body": "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 84,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "84",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"54-RTnQSM7Xdj+FQGprF3hGsfPmmJM\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/apps/connections/list",
+   "status": 404
+  },
+  "apps-list-post": {
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 69,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "69",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "status": 403
+  },
+  "apps-list-post-garbage-token": {
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 69,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "69",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:10:56 GMT",
+    "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "status": 403
+  },
+  "apps-list-post-user": {
+   "body": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 96,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "96",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:10:56 GMT",
+    "etag": "W/\"60-HU/LLQ5DS++/LOgNVykLDMerLCM\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "status": 403
+  },
+  "c-decodable": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>Something went wrong</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>Something went wrong</h1><p>Please try again later.</p></div></body></html>",
+   "bodyLen": 616,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "616",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"268-V5Mr4p+r66PDaL2iXDeABjQlkaM\"",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/c/MzgwNTE2MmYtZGExNS00YTAwLTkzYzItMTVmMzhkMDk2MzFmLmNhZjA1MzA5LWEzYjctNDM0NS1hOGU1LTY3ZjRhNzRkNmJiNS4zOTNjZjcyNy04YjBmLTQwYzgtYjUwNC01YmRlMWQzZGY1NDE",
+   "status": 500
+  },
+  "c-four-parts": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/c/YjZhYzcwYzMtNDYzMi00ZDRjLTlhNDgtN2UzZjU3YWQ4Y2I0LjY4M2MxY2VjLTBmMDAtNGZlMC1hM2Q5LThjMDY1MmU2ZDlhMy41ZGUwYzBhYS0xOWM0LTRhMmQtYjk1OS00ZjQwZTdkMmNkZWIuZTBmZWMwZmMtNmFjMy00NGI4LTgwOGEtYzM3MDIzYjUwZGM5",
+   "status": 400
+  },
+  "c-malformed": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/c/not-base64!!!",
+   "status": 400
+  },
+  "c-post": {
+   "body": "{\"message\":\"Cannot POST /emailing/c/not-base64!!!\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 88,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "88",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"58-dpIjcHWx84KjfL4/tA5ZDfoSvk4\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/emailing/c/not-base64!!!",
+   "status": 404
+  },
+  "cf-get": {
+   "body": "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 98,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "98",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"62-Mrh9OJKkrr5MTxb7k9fcqdw2bT4\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "status": 404
+  },
+  "cf-post": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"6a-k/EPNrsjU7ygX1ccM22hPHUlfKs\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "status": 500
+  },
+  "cf-post-no-body": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:10:56 GMT",
+    "etag": "W/\"6a-k/EPNrsjU7ygX1ccM22hPHUlfKs\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/webhooks/cloudflare",
+   "status": 500
+  },
+  "cf-post-with-header": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:10:56 GMT",
+    "etag": "W/\"6a-k/EPNrsjU7ygX1ccM22hPHUlfKs\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "status": 500
+  },
+  "cf-webhooks-post": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"6a-k/EPNrsjU7ygX1ccM22hPHUlfKs\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/webhooks/cloudflare",
+   "status": 500
+  },
+  "cf-webhooks-post-with-header": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:10:56 GMT",
+    "etag": "W/\"6a-k/EPNrsjU7ygX1ccM22hPHUlfKs\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/webhooks/cloudflare",
+   "status": 500
+  },
+  "o-malformed": {
+   "bodyHex": "47494638396101000100800000000000ffffff21f90401000000002c000000000100010000020144003b",
+   "bodyLen": 42,
+   "bodyMagic": "GIF89a",
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store, no-cache, must-revalidate, private",
+    "connection": "close",
+    "content-length": "42",
+    "content-type": "image/gif",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/o/not-base64!!!",
+   "status": 200
+  },
+  "o-post": {
+   "body": "{\"message\":\"Cannot POST /emailing/o/not-base64!!!\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 88,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "88",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"58-9POSXq/g8oOrlrXmoumUYBeqTyE\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/emailing/o/not-base64!!!",
+   "status": 404
+  },
+  "random-ws": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>Something went wrong</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>Something went wrong</h1><p>Please try again later.</p></div></body></html>",
+   "bodyLen": 616,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "616",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:06:30 GMT",
+    "etag": "W/\"268-V5Mr4p+r66PDaL2iXDeABjQlkaM\"",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "path": "/emailing/c/MjgxYTUyMmItZWRkMS00YjhiLWJmMzQtMGJmNzc1NDk4NjI2LmQ0NmVhYTVhLTk2YzktNDNmYy04YjFjLTQ5OTU4MWMyZmVjMS41OWUwOTU2My0wNTJmLTQyMjktYThiOS05M2I1MjM3NGIzOWQ",
+   "status": 500
+  },
+  "real-ws-missing-short-link": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>Link not found</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>Link not found</h1><p>This link does not exist or is no longer available.</p></div></body></html>",
+   "bodyLen": 632,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "632",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:06:30 GMT",
+    "etag": "W/\"278-pLG7CbV0IVNRYEJnULEjf1NgsYU\"",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "path": "/emailing/c/MDAxNjJhMTAtZGFhMC00ODVhLTk1M2QtOWI0ZmRjMjY4ODNjLmNjN2E0YWNmLTUyMTQtNDcxNi04ZTBiLWFlNjFiNzNmYTgyZi41OWUwOTU2My0wNTJmLTQyMjktYThiOS05M2I1MjM3NGIzOWQ",
+   "status": 404
+  },
+  "sub-unknown": {
+   "body": "{\"message\":\"Cannot GET /emailing/sub\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 75,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "75",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"4b-sBbIA+abJ7AfPirp01avhvSv3+w\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/sub",
+   "status": 404
+  },
+  "u-all-post": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/emailing/unsubscribe/all",
+   "status": 400
+  },
+  "u-delete": {
+   "body": "{\"message\":\"Cannot DELETE /emailing/unsubscribe\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 86,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "86",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"56-EpI3A9vmr98TI73mZnXEQRAiVWs\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "DELETE",
+   "path": "/emailing/unsubscribe",
+   "status": 404
+  },
+  "u-get-malformed": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/unsubscribe?t=not-base64!!!",
+   "status": 400
+  },
+  "u-get-not": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/unsubscribe",
+   "status": 400
+  },
+  "u-post-not": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/emailing/unsubscribe",
+   "status": 400
+  },
+  "u-prefs-get": {
+   "body": "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 95,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "connection": "close",
+    "content-length": "95",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"5f-VDnm7K7fe/mlS2oEUoA5Wu6Zgow\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "GET",
+   "path": "/emailing/unsubscribe/preferences",
+   "status": 404
+  },
+  "u-prefs-post": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "access-control-allow-credentials": "true",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "WWW-Authenticate",
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:05:48 GMT",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "vary": "Origin",
+    "x-powered-by": "Express"
+   },
+   "method": "POST",
+   "path": "/emailing/unsubscribe/preferences",
+   "status": 400
+  }
+ },
+ "probeDesign": "GET/POST/DELETE legs with invalid-by-construction payloads; no mutation reaches a service because every leg is rejected by a guard or a token check",
+ "tokens": {
+  "decodableFourParts": "YjZhYzcwYzMtNDYzMi00ZDRjLTlhNDgtN2UzZjU3YWQ4Y2I0LjY4M2MxY2VjLTBmMDAtNGZlMC1hM2Q5LThjMDY1MmU2ZDlhMy41ZGUwYzBhYS0xOWM0LTRhMmQtYjk1OS00ZjQwZTdkMmNkZWIuZTBmZWMwZmMtNmFjMy00NGI4LTgwOGEtYzM3MDIzYjUwZGM5",
+  "decodableThreeParts": "MzgwNTE2MmYtZGExNS00YTAwLTkzYzItMTVmMzhkMDk2MzFmLmNhZjA1MzA5LWEzYjctNDM0NS1hOGU1LTY3ZjRhNzRkNmJiNS4zOTNjZjcyNy04YjBmLTQwYzgtYjUwNC01YmRlMWQzZGY1NDE",
+  "malformed": "not-base64!!!"
+ },
+ "writeGuard": {
+  "after": {
+   "campaignEngagement": "0",
+   "messageSuppressionAndShortLink": "0"
+  },
+  "before": {
+   "campaignEngagement": "0",
+   "messageSuppressionAndShortLink": "0"
+  },
+  "unchanged": true
+ }
+}
