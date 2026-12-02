@@ -1084,10 +1084,25 @@ pub fn select_columns(
             }
         }
 
-        return Err(RunnerError::unknown_column(
-            field_name,
-            &model.object.name_singular,
-        ));
+        if model.fields_by_name.contains_key(field_name) {
+            return Err(RunnerError::unknown_column(
+                field_name,
+                &model.object.name_singular,
+            ));
+        }
+
+        let null_projection = ColumnShape {
+            column_name: field_name.clone(),
+            field_metadata_id: Uuid::nil(),
+            field_name: field_name.clone(),
+            field_metadata_type: FieldMetadataType::Text,
+            composite_parent_field_name: None,
+            is_array: false,
+            is_enum_column: false,
+            empty_string_default: false,
+            is_null_projection: true,
+        };
+        push_selected_column(&mut selected, &null_projection);
     }
 
     Ok(selected)
@@ -1183,6 +1198,11 @@ pub fn render_select_list(
     let mut parts = Vec::with_capacity(columns.len() + order_scan_values.len());
 
     for (column, result_alias, _) in columns {
+        if column.is_null_projection {
+            parts.push(format!("NULL AS {}", quote_identifier(result_alias)?));
+            continue;
+        }
+
         let expression = match read_column_cast(column.field_metadata_type) {
             Some(suffix) => {
                 format!("{}{suffix}", quoted_column(alias, &column.column_name)?)
@@ -1490,6 +1510,7 @@ mod tests {
     use super::*;
     use crate::query::runner::find_many::parse_order_by;
     use crate::query::runner::find_many::RelationJoins;
+    use crate::query::runner::format_result_rows;
     use crate::query::runner::permissions::validate_named_read;
 
     const PERSON_TABLE: &str = "person";
@@ -1912,15 +1933,118 @@ mod tests {
         );
     }
 
+    fn model_with_known_field_without_a_column() -> ObjectModel {
+        let id_column = ColumnShape {
+            column_name: "id".to_string(),
+            field_metadata_id: fixture_id(1),
+            field_name: "id".to_string(),
+            field_metadata_type: FieldMetadataType::Uuid,
+            composite_parent_field_name: None,
+            is_array: false,
+            is_enum_column: false,
+            empty_string_default: false,
+            is_null_projection: false,
+        };
+        let mut column_shape_by_column_name = HashMap::new();
+        column_shape_by_column_name.insert("id".to_string(), id_column.clone());
+        let shape = Arc::new(TableShape {
+            object_metadata_id: fixture_id(0x10),
+            name_singular: PERSON_TABLE.to_string(),
+            schema_name: "workspace".to_string(),
+            table_name: PERSON_TABLE.to_string(),
+            columns: vec![id_column],
+            column_names: vec!["id".to_string()],
+            column_shape_by_column_name,
+            relation_shape_by_field_name: HashMap::new(),
+            has_deleted_at_column: false,
+        });
+        let mut fields_by_name = HashMap::new();
+        fields_by_name.insert(
+            "nameMiddleName".to_string(),
+            fixture_field(0x90, "nameMiddleName", FieldMetadataType::Text, None, None),
+        );
+        let object = FlatObjectMetadata {
+            id: fixture_id(0x10),
+            name_singular: PERSON_TABLE.to_string(),
+            name_plural: "people".to_string(),
+            ..Default::default()
+        };
+
+        ObjectModel {
+            object,
+            shape,
+            fields_by_name,
+            unique_field_groups: Vec::new(),
+        }
+    }
+
     #[test]
-    fn a_column_absent_from_the_shape_still_reports_unknown_column() {
+    fn a_metadata_absent_selection_name_projects_as_null_instead_of_erroring() {
         let schema = runner_fixture_schema();
         let model = schema.object(PERSON_TABLE).expect("person model");
-        let error = select_columns(
+        let columns = select_columns(
             model,
+            &Selection::from_fields(vec!["id".to_string(), "nameMiddleName".to_string()]),
+        )
+        .expect("a name absent from metadata must project, not raise unknown column");
+        let projection = columns
+            .iter()
+            .find(|column| column.field_name == "nameMiddleName")
+            .expect("nameMiddleName retained as a projection entry");
+
+        assert!(projection.is_null_projection);
+    }
+
+    #[test]
+    fn an_unknown_name_under_a_connection_node_matches_the_reference_node_body() {
+        let schema = runner_fixture_schema();
+        let model = schema.object(PERSON_TABLE).expect("person model");
+        let columns = select_columns(
+            model,
+            &Selection::from_fields(vec!["id".to_string(), "bogusZzz".to_string()]),
+        )
+        .expect("unknown selection name must project, not error");
+        let mapped = columns
+            .into_iter()
+            .map(|column| {
+                let alias = column_result_alias(PERSON_TABLE, &column.column_name);
+                (column, alias.clone(), alias)
+            })
+            .collect::<Vec<_>>();
+        let select_sql = render_select_list(PERSON_TABLE, &mapped, &[]).expect("select list");
+
+        assert!(
+            select_sql.contains("NULL AS \"person_bogusZzz\""),
+            "the unknown name was not projected as null: {select_sql}"
+        );
+
+        let mut row = Map::new();
+        row.insert(
+            "person_id".to_string(),
+            json!("bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"),
+        );
+        row.insert("person_bogusZzz".to_string(), Value::Null);
+        let records =
+            format_result_rows(model, &mapped, std::slice::from_ref(&row)).expect("format");
+        let node = records[0].as_object().expect("node object");
+
+        assert_eq!(
+            node.keys().collect::<Vec<_>>(),
+            vec!["id", "bogusZzz"],
+            "node key order must match the reference selection order"
+        );
+        assert_eq!(node["bogusZzz"], Value::Null);
+        assert_eq!(node["id"], json!("bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"));
+    }
+
+    #[test]
+    fn a_metadata_known_field_without_a_column_reports_unknown_column() {
+        let model = model_with_known_field_without_a_column();
+        let error = select_columns(
+            &model,
             &Selection::from_fields(vec!["nameMiddleName".to_string()]),
         )
-        .expect_err("unknown flat column must fail");
+        .expect_err("a metadata-declared field missing its column must still fail");
 
         assert_eq!(error.code(), "UNKNOWN_COLUMN");
         assert_eq!(
