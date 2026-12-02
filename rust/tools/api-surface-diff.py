@@ -901,12 +901,18 @@ def render_ledger(artifact, ledger):
     guard = battery.get("writeGuard") or {}
     lines += [
         "",
-        "REST surface: %d non-templated routes parsed from the pinned upstream controllers, "
-        "%d routes the port registers, %d paths probed with GET on both sides. Templated upstream "
-        "paths (`:id`, `*`) are skipped: a GET probe would have to invent identifiers." % (
+        "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
+        "path parameter), %d routes the port registers (%d templated), %d literal paths probed with "
+        "GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same "
+        "segment, so %d templated pairs count as parity without a probe; a GET probe on a templated "
+        "path would have to invent identifiers, so those rows are declaration-only. Upstream `*` "
+        "wildcard mounts are not named paths and stay out of both legs." % (
             (artifact.get("rest") or {}).get("referenceDeclared", 0),
+            (artifact.get("rest") or {}).get("referenceTemplated", 0),
             (artifact.get("rest") or {}).get("portDeclared", 0),
-            (artifact.get("rest") or {}).get("probed", 0)),
+            (artifact.get("rest") or {}).get("portTemplated", 0),
+            (artifact.get("rest") or {}).get("probed", 0),
+            len((artifact.get("rest") or {}).get("pairedTemplated", []))),
         "",
         "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
         "argument-less, which the tool enforces before it sends anything: a case carrying "
@@ -1862,11 +1868,29 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     served_outside_controllers = []
     probed = 0
+    paired_templated = []
     for path in sorted(set(port_routes) | set(ref_routes)):
-        if "{" in path or path in ("/", ""):
+        if path in ("/", ""):
             continue
         in_port = path in port_routes
         if in_port == (path in ref_routes):
+            if "{}" in path:
+                paired_templated.append(path)
+            continue
+        if "{}" in path:
+            entry = (port_routes if in_port else ref_routes)[path]
+            declared = entry.get("declared", path)
+            if in_port:
+                add("rest", "extra-route:%s" % declared,
+                    "no upstream controller declares this path (templated, never probed)",
+                    "port registers %s (%s)" % (declared, ",".join(sorted(entry["methods"]))),
+                    entry["line"], "route-extra")
+            else:
+                add("rest", "missing-route:%s" % declared,
+                    "declared by %s (templated, never probed)" % entry.get("file", "upstream"),
+                    "no .route() registers this path (declaration comparison only)",
+                    ANCHORS["routes"], "route-missing",
+                    known=rest_group_note(path))
             continue
         if in_port:
             status, body = get(ref_origin + path, ref_host)
@@ -1893,7 +1917,8 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
                 % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
                 ANCHORS["routes"], "route-missing",
                 known=rest_group_note(path))
-    return rest_summary(port_routes, ref_routes, probed, served_outside_controllers)
+    return rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+                        paired_templated)
 
 
 SPA_SHELL_MARKERS = ("<!doctype html", "<html")
@@ -1931,6 +1956,13 @@ def is_spa_shell(body):
     return head.startswith(SPA_SHELL_MARKERS)
 
 
+_PARAM_SEGMENT_RE = re.compile(r"(?<=/)(?::\w+|\{[^/}]*\})")
+
+
+def normalize_route(path):
+    return _PARAM_SEGMENT_RE.sub("{}", path)
+
+
 _PORT_ROUTE_RE = re.compile(r'\.route\(\s*"([^"]+)"')
 _PORT_VERB_RE = re.compile(r"\b(get|post|put|patch|delete|head|options|trace)\s*\(")
 
@@ -1951,9 +1983,10 @@ def collect_port_routes():
             methods = sorted(set(_PORT_VERB_RE.findall(source[start:end])))
             if not methods:
                 continue
-            entry = out.setdefault(path, {"line": "%s:%s" % (short,
-                                                            source[:start].count("\n") + 1),
-                                         "methods": set()})
+            entry = out.setdefault(normalize_route(path),
+                                   {"line": "%s:%s" % (short,
+                                                       source[:start].count("\n") + 1),
+                                    "methods": set(), "declared": path})
             entry["methods"].update(methods)
     return out
 
@@ -2071,19 +2104,25 @@ def collect_reference_routes():
             if sub is None or "\x00" in sub:
                 continue
             for base in bases or [""]:
-                path = "/" + "/".join(
+                raw = "/" + "/".join(
                     part for part in (prefix.strip("/"), base, sub.strip("/")) if part)
-                path = re.sub(r"/+", "/", path)
-                if path in ("/", ""):
+                raw = re.sub(r"/+", "/", raw)
+                if raw in ("/", "") or "*" in raw:
                     continue
+                path = normalize_route(raw)
                 entry = out.setdefault(path, {"file": short, "methods": set(),
-                                              "templated": bool(re.search(r"[:*]", path))})
+                                              "templated": "{}" in path,
+                                              "declared": raw})
                 entry["methods"].add(verb.lower())
-    return {path: entry for path, entry in out.items() if not entry["templated"]}
+    return out
 
 
-def rest_summary(port_routes, ref_routes, probed, served_outside_controllers):
+def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+                 paired_templated):
     return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
+            "portTemplated": sum(1 for e in port_routes.values() if "{}" in e.get("declared", "")),
+            "referenceTemplated": sum(1 for e in ref_routes.values() if e.get("templated")),
+            "pairedTemplated": sorted(paired_templated),
             "probed": probed,
             "referenceServesOutsideControllers": sorted(entry["path"] for entry in served_outside_controllers),
             "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}

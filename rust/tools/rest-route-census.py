@@ -52,11 +52,17 @@ def load_differ():
     return module
 
 
+def templated(path):
+    return "{}" in path
+
+
 def probe_reference(differ, paths):
-    """GET only — the reference is read-only, so verbs that mutate are never probed."""
+    """GET only, and only on literal paths — a templated path would need invented identifiers."""
     served = {}
     shell = []
     for path in paths:
+        if templated(path):
+            continue
         status, body = differ.get(REFERENCE_ORIGIN + path, None)
         if status != 404 and not differ.is_spa_shell(body):
             served[path] = status
@@ -72,6 +78,9 @@ def main():
     ref_only = sorted(set(reference) - set(port))
     port_only = sorted(set(port) - set(reference))
     served, shell = probe_reference(differ, port_only)
+    port_only_lit = [path for path in port_only if not templated(path)]
+    port_only_templated = [path for path in port_only if templated(path)]
+    ref_only_templated = [path for path in ref_only if templated(path)]
     grouped = {}
     for path in ref_only:
         grouped.setdefault(cluster(path), []).append(path)
@@ -80,8 +89,10 @@ def main():
         "method": (
             "route declarations: axum .route() strings under crates/server/src versus "
             "@Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath "
-            "enum values and template literals resolved, {path: [...], version: ...} option "
-            "objects read from the path value only, and :param/* routes excluded from both sides"
+            "enum values and template literals resolved and {path: [...], version: ...} option "
+            "objects read from the path value only; a :param (upstream) and {param} (port) segment "
+            "both normalize to {} so the two spellings compare equal, and upstream * wildcard "
+            "mounts are excluded because they are not named paths"
         ),
         "upstreamSource": differ.UPSTREAM_SRC,
         "portDeclared": len(port),
@@ -95,9 +106,11 @@ def main():
                                  for path in ref_only},
         "referenceOnlyGrouped": grouped,
         "portOnly": port_only,
+        "portOnlyTemplated": port_only_templated,
+        "referenceOnlyTemplated": ref_only_templated,
         "portOnlyReferenceServed": served,
         "portOnlyReferenceShell": shell,
-        "portOnlyReferenceNotFound": [path for path in port_only
+        "portOnlyReferenceNotFound": [path for path in port_only_lit
                                       if path not in served and path not in shell],
         "notes": [
             "A bare @Controller(ApiPath.X) contributes the enum value as its base; a template "
@@ -110,11 +123,11 @@ def main():
             "Not probed against the read-only reference: POST /oauth/register, POST /webhooks/"
             "stripe and the large GET /open-api/* documents.",
             "The port-only leg is probed with GET only (the reference is never sent a mutating "
-            "verb), so a path is counted as served when the reference answers something other than "
-            "404 and other than the SPA shell. A templated path cannot be probed literally: the "
-            "braces go out as-is, so any served/shell answer for it says nothing about a route. "
-            "Measured 2026-12-02 the only non-404 non-shell answers were /graphql (200, mounted "
-            "outside any @Controller) and /file/{folder}/{id} (403, literal braces).",
+            "verb), so a literal path is counted as served when the reference answers something "
+            "other than 404 and other than the SPA shell. Measured 2026-12-02 the only such answer "
+            "was /graphql (200), which is mounted outside any @Controller.",
+            "Templated paths are never probed on either leg: {} stands for a segment whose value "
+            "would have to be invented, so those pairs are declaration equality only.",
         ],
     }
     out = os.path.join(os.path.dirname(HERE), "parity", "backend",
@@ -128,6 +141,9 @@ def main():
     print("port-only probed with GET: served %s shell %d not-found %d" % (
         ", ".join("%s(%s)" % (path, status) for path, status in sorted(served.items())),
         len(shell), len(payload["portOnlyReferenceNotFound"])))
+    print("templated: portOnly %d refOnly %d paired %d" % (
+        len(port_only_templated), len(ref_only_templated),
+        len([path for path in payload["overlap"] if templated(path)])))
     print("groups", ", ".join("%s %d" % (k, len(v)) for k, v in sorted(grouped.items())))
     print("unclustered", grouped.get("unclustered"))
     print("wrote", out)

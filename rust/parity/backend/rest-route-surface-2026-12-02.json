@@ -1,12 +1,13 @@
 {
-  "measured": "2026-12-02T17:28:38+00:00",
-  "method": "route declarations: axum .route() strings under crates/server/src versus @Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath enum values and template literals resolved, {path: [...], version: ...} option objects read from the path value only, and :param/* routes excluded from both sides",
+  "measured": "2026-12-02T17:34:15+00:00",
+  "method": "route declarations: axum .route() strings under crates/server/src versus @Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath enum values and template literals resolved and {path: [...], version: ...} option objects read from the path value only; a :param (upstream) and {param} (port) segment both normalize to {} so the two spellings compare equal, and upstream * wildcard mounts are excluded because they are not named paths",
   "notes": [
     "A bare @Controller(ApiPath.X) contributes the enum value as its base; a template literal such as `${ApiPath.Auth}/apps` contributes only the resolved literal, so /auth/apps handlers do not also produce /auth routes.",
     "Multi-alias controllers legitimately declare several bases for the same handlers, so a reference-only path can be the cross product of an alias list rather than a gap.",
     "Declaration equality says a path exists, not that its contract matches. Route rows close with a two-sided capture of the response, not with a router entry.",
     "Not probed against the read-only reference: POST /oauth/register, POST /webhooks/stripe and the large GET /open-api/* documents.",
-    "The port-only leg is probed with GET only (the reference is never sent a mutating verb), so a path is counted as served when the reference answers something other than 404 and other than the SPA shell. /graphql, /metadata and /healthz are served by mounts outside @Controller and are therefore not port-only gaps."
+    "The port-only leg is probed with GET only (the reference is never sent a mutating verb), so a literal path is counted as served when the reference answers something other than 404 and other than the SPA shell. Measured 2026-12-02 the only such answer was /graphql (200), which is mounted outside any @Controller.",
+    "Templated paths are never probed on either leg: {} stands for a segment whose value would have to be invented, so those pairs are declaration equality only."
   ],
   "overlap": [
     "/auth/google",
@@ -14,6 +15,12 @@
     "/auth/microsoft",
     "/auth/microsoft/redirect",
     "/auth/oidc/callback",
+    "/auth/oidc/login/{}",
+    "/auth/saml/callback/{}",
+    "/auth/saml/login/{}",
+    "/auth/saml/metadata/{}",
+    "/file-upload/{}",
+    "/file/{}/{}",
     "/healthz"
   ],
   "portDeclared": 52,
@@ -28,7 +35,6 @@
     "/auth/impersonation/tokens",
     "/auth/login-token",
     "/auth/me",
-    "/auth/oidc/login/{identityProviderId}",
     "/auth/otp/backup-codes",
     "/auth/otp/backup-codes/status",
     "/auth/otp/method/delete",
@@ -40,9 +46,6 @@
     "/auth/otp/verify",
     "/auth/resend-email-verification-token",
     "/auth/roles",
-    "/auth/saml/callback/{identityProviderId}",
-    "/auth/saml/login/{identityProviderId}",
-    "/auth/saml/metadata/{identityProviderId}",
     "/auth/sign-out",
     "/auth/sign-up",
     "/auth/sso/exchange-token",
@@ -60,12 +63,10 @@
     "/auth/workspace-invitations/resend",
     "/auth/workspace-invite-hash-valid",
     "/auth/workspace/activate",
-    "/file-upload/{id}",
-    "/file/{folder}/{id}",
     "/graphql",
     "/rest"
   ],
-  "portOnlyCount": 46,
+  "portOnlyCount": 40,
   "portOnlyReferenceNotFound": [
     "/auth/api-keys",
     "/auth/api-keys/revoke",
@@ -87,7 +88,6 @@
     "/auth/otp/verify",
     "/auth/resend-email-verification-token",
     "/auth/roles",
-    "/auth/saml/callback/{identityProviderId}",
     "/auth/sign-out",
     "/auth/sign-up",
     "/auth/sso/exchange-token",
@@ -105,20 +105,16 @@
     "/auth/workspace-invitations/resend",
     "/auth/workspace-invite-hash-valid",
     "/auth/workspace/activate",
-    "/file-upload/{id}",
     "/rest"
   ],
   "portOnlyReferenceServed": {
-    "/file/{folder}/{id}": 403,
     "/graphql": 200
   },
   "portOnlyReferenceShell": [
-    "/",
-    "/auth/oidc/login/{identityProviderId}",
-    "/auth/saml/login/{identityProviderId}",
-    "/auth/saml/metadata/{identityProviderId}"
+    "/"
   ],
-  "referenceDeclared": 62,
+  "portOnlyTemplated": [],
+  "referenceDeclared": 93,
   "referenceOnly": [
     "/.well-known/api-catalog",
     "/.well-known/mcp/server-card.json",
@@ -141,33 +137,57 @@
     "/auth/oauth-propagator/callback",
     "/client-config",
     "/cloudflare/custom-hostname-webhooks",
+    "/emailing/c/{}",
+    "/emailing/o/{}",
     "/emailing/unsubscribe",
     "/emailing/unsubscribe/all",
     "/emailing/unsubscribe/preferences",
     "/mcp",
     "/oauth/introspect",
     "/oauth/register",
+    "/oauth/register/{}",
     "/oauth/revoke",
     "/oauth/token",
     "/open-api/core",
     "/open-api/metadata",
+    "/rest/ai-front-components/drafts/{}",
+    "/rest/ai-front-components/drafts/{}/preview-error",
     "/rest/ai/generate-text",
     "/rest/apiKeys",
+    "/rest/apiKeys/{}",
+    "/rest/dashboards/{}/duplicate",
+    "/rest/front-component-shared-dependencies/{}",
+    "/rest/front-components/{}",
     "/rest/metadata/apiKeys",
+    "/rest/metadata/apiKeys/{}",
     "/rest/metadata/fields",
+    "/rest/metadata/fields/{}",
     "/rest/metadata/objects",
+    "/rest/metadata/objects/{}",
     "/rest/metadata/pageLayoutTabs",
+    "/rest/metadata/pageLayoutTabs/{}",
     "/rest/metadata/pageLayoutWidgets",
+    "/rest/metadata/pageLayoutWidgets/{}",
     "/rest/metadata/pageLayouts",
+    "/rest/metadata/pageLayouts/{}",
     "/rest/metadata/viewFields",
+    "/rest/metadata/viewFields/{}",
     "/rest/metadata/viewFilterGroups",
+    "/rest/metadata/viewFilterGroups/{}",
     "/rest/metadata/viewFilters",
+    "/rest/metadata/viewFilters/{}",
     "/rest/metadata/viewGroups",
+    "/rest/metadata/viewGroups/{}",
     "/rest/metadata/viewSorts",
+    "/rest/metadata/viewSorts/{}",
     "/rest/metadata/views",
+    "/rest/metadata/views/{}",
     "/rest/metadata/webhooks",
+    "/rest/metadata/webhooks/{}",
     "/rest/sdk-client/metadata",
+    "/rest/sdk-client/{}/{}",
     "/rest/webhooks",
+    "/rest/webhooks/{}",
     "/webhooks/google/calendar",
     "/webhooks/google/messaging",
     "/webhooks/messaging/resend",
@@ -175,9 +195,10 @@
     "/webhooks/messaging/ses/outbound",
     "/webhooks/microsoft/calendar",
     "/webhooks/microsoft/messaging",
-    "/webhooks/stripe"
+    "/webhooks/stripe",
+    "/webhooks/workflows/{}/{}"
   ],
-  "referenceOnlyCount": 56,
+  "referenceOnlyCount": 81,
   "referenceOnlyFiles": {
     "/.well-known/api-catalog": "src/engine/core-modules/well-known/controllers/well-known.controller.ts",
     "/.well-known/mcp/server-card.json": "src/engine/core-modules/well-known/controllers/well-known.controller.ts",
@@ -200,33 +221,57 @@
     "/auth/oauth-propagator/callback": "src/engine/core-modules/auth/controllers/oauth-propagator.controller.ts",
     "/client-config": "src/engine/core-modules/client-config/client-config.controller.ts",
     "/cloudflare/custom-hostname-webhooks": "src/engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts",
+    "/emailing/c/{}": "src/modules/emailing/controllers/campaign-tracking.controller.ts",
+    "/emailing/o/{}": "src/modules/emailing/controllers/campaign-tracking.controller.ts",
     "/emailing/unsubscribe": "src/modules/emailing/controllers/unsubscribe.controller.ts",
     "/emailing/unsubscribe/all": "src/modules/emailing/controllers/unsubscribe.controller.ts",
     "/emailing/unsubscribe/preferences": "src/modules/emailing/controllers/unsubscribe.controller.ts",
     "/mcp": "src/engine/api/mcp/controllers/mcp-core.controller.ts",
     "/oauth/introspect": "src/engine/core-modules/application/application-oauth/controllers/oauth-token.controller.ts",
     "/oauth/register": "src/engine/core-modules/application/application-oauth/controllers/oauth-registration.controller.ts",
+    "/oauth/register/{}": "src/engine/core-modules/application/application-oauth/controllers/oauth-registration.controller.ts",
     "/oauth/revoke": "src/engine/core-modules/application/application-oauth/controllers/oauth-token.controller.ts",
     "/oauth/token": "src/engine/core-modules/application/application-oauth/controllers/oauth-token.controller.ts",
     "/open-api/core": "src/engine/core-modules/open-api/open-api.controller.ts",
     "/open-api/metadata": "src/engine/core-modules/open-api/open-api.controller.ts",
+    "/rest/ai-front-components/drafts/{}": "src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts",
+    "/rest/ai-front-components/drafts/{}/preview-error": "src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts",
     "/rest/ai/generate-text": "src/engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts",
     "/rest/apiKeys": "src/engine/core-modules/api-key/controllers/api-key.controller.ts",
+    "/rest/apiKeys/{}": "src/engine/core-modules/api-key/controllers/api-key.controller.ts",
+    "/rest/dashboards/{}/duplicate": "src/modules/dashboard/controllers/dashboard.controller.ts",
+    "/rest/front-component-shared-dependencies/{}": "src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts",
+    "/rest/front-components/{}": "src/engine/metadata-modules/front-component/controllers/front-component.controller.ts",
     "/rest/metadata/apiKeys": "src/engine/core-modules/api-key/controllers/api-key.controller.ts",
+    "/rest/metadata/apiKeys/{}": "src/engine/core-modules/api-key/controllers/api-key.controller.ts",
     "/rest/metadata/fields": "src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts",
+    "/rest/metadata/fields/{}": "src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts",
     "/rest/metadata/objects": "src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts",
+    "/rest/metadata/objects/{}": "src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts",
     "/rest/metadata/pageLayoutTabs": "src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts",
+    "/rest/metadata/pageLayoutTabs/{}": "src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts",
     "/rest/metadata/pageLayoutWidgets": "src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts",
+    "/rest/metadata/pageLayoutWidgets/{}": "src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts",
     "/rest/metadata/pageLayouts": "src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts",
+    "/rest/metadata/pageLayouts/{}": "src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts",
     "/rest/metadata/viewFields": "src/engine/metadata-modules/view-field/controllers/view-field.controller.ts",
+    "/rest/metadata/viewFields/{}": "src/engine/metadata-modules/view-field/controllers/view-field.controller.ts",
     "/rest/metadata/viewFilterGroups": "src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts",
+    "/rest/metadata/viewFilterGroups/{}": "src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts",
     "/rest/metadata/viewFilters": "src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts",
+    "/rest/metadata/viewFilters/{}": "src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts",
     "/rest/metadata/viewGroups": "src/engine/metadata-modules/view-group/controllers/view-group.controller.ts",
+    "/rest/metadata/viewGroups/{}": "src/engine/metadata-modules/view-group/controllers/view-group.controller.ts",
     "/rest/metadata/viewSorts": "src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts",
+    "/rest/metadata/viewSorts/{}": "src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts",
     "/rest/metadata/views": "src/engine/metadata-modules/view/controllers/view.controller.ts",
+    "/rest/metadata/views/{}": "src/engine/metadata-modules/view/controllers/view.controller.ts",
     "/rest/metadata/webhooks": "src/engine/metadata-modules/webhook/controllers/webhook.controller.ts",
+    "/rest/metadata/webhooks/{}": "src/engine/metadata-modules/webhook/controllers/webhook.controller.ts",
     "/rest/sdk-client/metadata": "src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts",
+    "/rest/sdk-client/{}/{}": "src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts",
     "/rest/webhooks": "src/engine/metadata-modules/webhook/controllers/webhook.controller.ts",
+    "/rest/webhooks/{}": "src/engine/metadata-modules/webhook/controllers/webhook.controller.ts",
     "/webhooks/google/calendar": "src/modules/connected-account-sync-webhooks/connected-account-sync-webhooks.controller.ts",
     "/webhooks/google/messaging": "src/modules/connected-account-sync-webhooks/connected-account-sync-webhooks.controller.ts",
     "/webhooks/messaging/resend": "src/modules/messaging-webhooks/messaging-webhooks.controller.ts",
@@ -234,7 +279,8 @@
     "/webhooks/messaging/ses/outbound": "src/modules/messaging-webhooks/messaging-webhooks.controller.ts",
     "/webhooks/microsoft/calendar": "src/modules/connected-account-sync-webhooks/connected-account-sync-webhooks.controller.ts",
     "/webhooks/microsoft/messaging": "src/modules/connected-account-sync-webhooks/connected-account-sync-webhooks.controller.ts",
-    "/webhooks/stripe": "src/engine/core-modules/billing-webhook/billing-webhook.controller.ts"
+    "/webhooks/stripe": "src/engine/core-modules/billing-webhook/billing-webhook.controller.ts",
+    "/webhooks/workflows/{}/{}": "src/engine/core-modules/workflow/controllers/workflow-trigger.controller.ts"
   },
   "referenceOnlyGrouped": {
     "billing": [
@@ -255,6 +301,8 @@
       "/mcp"
     ],
     "emailing": [
+      "/emailing/c/{}",
+      "/emailing/o/{}",
       "/emailing/unsubscribe",
       "/emailing/unsubscribe/all",
       "/emailing/unsubscribe/preferences"
@@ -262,6 +310,7 @@
     "oauthAuthorizationServer": [
       "/oauth/introspect",
       "/oauth/register",
+      "/oauth/register/{}",
       "/oauth/revoke",
       "/oauth/token"
     ],
@@ -277,23 +326,44 @@
       "/auth/oauth-propagator/callback"
     ],
     "restAliases": [
+      "/rest/ai-front-components/drafts/{}",
+      "/rest/ai-front-components/drafts/{}/preview-error",
       "/rest/ai/generate-text",
       "/rest/apiKeys",
+      "/rest/apiKeys/{}",
+      "/rest/dashboards/{}/duplicate",
+      "/rest/front-component-shared-dependencies/{}",
+      "/rest/front-components/{}",
       "/rest/metadata/apiKeys",
+      "/rest/metadata/apiKeys/{}",
       "/rest/metadata/fields",
+      "/rest/metadata/fields/{}",
       "/rest/metadata/objects",
+      "/rest/metadata/objects/{}",
       "/rest/metadata/pageLayoutTabs",
+      "/rest/metadata/pageLayoutTabs/{}",
       "/rest/metadata/pageLayoutWidgets",
+      "/rest/metadata/pageLayoutWidgets/{}",
       "/rest/metadata/pageLayouts",
+      "/rest/metadata/pageLayouts/{}",
       "/rest/metadata/viewFields",
+      "/rest/metadata/viewFields/{}",
       "/rest/metadata/viewFilterGroups",
+      "/rest/metadata/viewFilterGroups/{}",
       "/rest/metadata/viewFilters",
+      "/rest/metadata/viewFilters/{}",
       "/rest/metadata/viewGroups",
+      "/rest/metadata/viewGroups/{}",
       "/rest/metadata/viewSorts",
+      "/rest/metadata/viewSorts/{}",
       "/rest/metadata/views",
+      "/rest/metadata/views/{}",
       "/rest/metadata/webhooks",
+      "/rest/metadata/webhooks/{}",
       "/rest/sdk-client/metadata",
-      "/rest/webhooks"
+      "/rest/sdk-client/{}/{}",
+      "/rest/webhooks",
+      "/rest/webhooks/{}"
     ],
     "webhooks": [
       "/cloudflare/custom-hostname-webhooks",
@@ -304,7 +374,8 @@
       "/webhooks/messaging/ses/outbound",
       "/webhooks/microsoft/calendar",
       "/webhooks/microsoft/messaging",
-      "/webhooks/stripe"
+      "/webhooks/stripe",
+      "/webhooks/workflows/{}/{}"
     ],
     "wellKnown": [
       "/.well-known/api-catalog",
@@ -379,6 +450,12 @@
     "/cloudflare/custom-hostname-webhooks": [
       "post"
     ],
+    "/emailing/c/{}": [
+      "get"
+    ],
+    "/emailing/o/{}": [
+      "get"
+    ],
     "/emailing/unsubscribe": [
       "get",
       "post"
@@ -398,6 +475,9 @@
     "/oauth/register": [
       "post"
     ],
+    "/oauth/register/{}": [
+      "get"
+    ],
     "/oauth/revoke": [
       "post"
     ],
@@ -410,6 +490,12 @@
     "/open-api/metadata": [
       "get"
     ],
+    "/rest/ai-front-components/drafts/{}": [
+      "get"
+    ],
+    "/rest/ai-front-components/drafts/{}/preview-error": [
+      "post"
+    ],
     "/rest/ai/generate-text": [
       "post"
     ],
@@ -417,64 +503,153 @@
       "get",
       "post"
     ],
+    "/rest/apiKeys/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
+    "/rest/dashboards/{}/duplicate": [
+      "post"
+    ],
+    "/rest/front-component-shared-dependencies/{}": [
+      "get"
+    ],
+    "/rest/front-components/{}": [
+      "get"
+    ],
     "/rest/metadata/apiKeys": [
       "get",
       "post"
+    ],
+    "/rest/metadata/apiKeys/{}": [
+      "delete",
+      "get",
+      "patch"
     ],
     "/rest/metadata/fields": [
       "get",
       "post"
     ],
+    "/rest/metadata/fields/{}": [
+      "delete",
+      "get",
+      "patch",
+      "put"
+    ],
     "/rest/metadata/objects": [
       "get",
       "post"
+    ],
+    "/rest/metadata/objects/{}": [
+      "delete",
+      "get",
+      "patch",
+      "put"
     ],
     "/rest/metadata/pageLayoutTabs": [
       "get",
       "post"
     ],
+    "/rest/metadata/pageLayoutTabs/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
     "/rest/metadata/pageLayoutWidgets": [
       "get",
       "post"
+    ],
+    "/rest/metadata/pageLayoutWidgets/{}": [
+      "delete",
+      "get",
+      "patch"
     ],
     "/rest/metadata/pageLayouts": [
       "get",
       "post"
     ],
+    "/rest/metadata/pageLayouts/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
     "/rest/metadata/viewFields": [
       "get",
       "post"
+    ],
+    "/rest/metadata/viewFields/{}": [
+      "delete",
+      "get",
+      "patch"
     ],
     "/rest/metadata/viewFilterGroups": [
       "get",
       "post"
     ],
+    "/rest/metadata/viewFilterGroups/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
     "/rest/metadata/viewFilters": [
       "get",
       "post"
+    ],
+    "/rest/metadata/viewFilters/{}": [
+      "delete",
+      "get",
+      "patch"
     ],
     "/rest/metadata/viewGroups": [
       "get",
       "post"
     ],
+    "/rest/metadata/viewGroups/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
     "/rest/metadata/viewSorts": [
       "get",
       "post"
+    ],
+    "/rest/metadata/viewSorts/{}": [
+      "delete",
+      "get",
+      "patch"
     ],
     "/rest/metadata/views": [
       "get",
       "post"
     ],
+    "/rest/metadata/views/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
     "/rest/metadata/webhooks": [
       "get",
       "post"
     ],
+    "/rest/metadata/webhooks/{}": [
+      "delete",
+      "get",
+      "patch"
+    ],
     "/rest/sdk-client/metadata": [
+      "get"
+    ],
+    "/rest/sdk-client/{}/{}": [
       "get"
     ],
     "/rest/webhooks": [
       "get",
       "post"
+    ],
+    "/rest/webhooks/{}": [
+      "delete",
+      "get",
+      "patch"
     ],
     "/webhooks/google/calendar": [
       "post"
@@ -499,7 +674,38 @@
     ],
     "/webhooks/stripe": [
       "post"
+    ],
+    "/webhooks/workflows/{}/{}": [
+      "get",
+      "post"
     ]
   },
+  "referenceOnlyTemplated": [
+    "/emailing/c/{}",
+    "/emailing/o/{}",
+    "/oauth/register/{}",
+    "/rest/ai-front-components/drafts/{}",
+    "/rest/ai-front-components/drafts/{}/preview-error",
+    "/rest/apiKeys/{}",
+    "/rest/dashboards/{}/duplicate",
+    "/rest/front-component-shared-dependencies/{}",
+    "/rest/front-components/{}",
+    "/rest/metadata/apiKeys/{}",
+    "/rest/metadata/fields/{}",
+    "/rest/metadata/objects/{}",
+    "/rest/metadata/pageLayoutTabs/{}",
+    "/rest/metadata/pageLayoutWidgets/{}",
+    "/rest/metadata/pageLayouts/{}",
+    "/rest/metadata/viewFields/{}",
+    "/rest/metadata/viewFilterGroups/{}",
+    "/rest/metadata/viewFilters/{}",
+    "/rest/metadata/viewGroups/{}",
+    "/rest/metadata/viewSorts/{}",
+    "/rest/metadata/views/{}",
+    "/rest/metadata/webhooks/{}",
+    "/rest/sdk-client/{}/{}",
+    "/rest/webhooks/{}",
+    "/webhooks/workflows/{}/{}"
+  ],
   "upstreamSource": "/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src"
 }
