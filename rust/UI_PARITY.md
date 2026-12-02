@@ -6240,73 +6240,71 @@ Measured against the live reference; full artifact and derivation in
 | `currentUser` list resolvers — 4 of 6 CLOSED by the member/workspace lists | `rust/crates/server/src/metadata/api/handlers.rs` (`workspace_member_rows`, `user_workspace_rows`), `rust/parity/backend/user-lists-capture-2026-12-02.json` | `workspaceMembers` (16 reference keys incl. per-member `roles`), `deletedWorkspaceMembers` (5), `userWorkspaces` and `workspaces` (the 8 scalar `UserWorkspace` fields) now answer the reference's shapes; the two-sided capture records the identical key sets. The nested heavy fields of `UserWorkspace` match too: the reference answers **null** for `permissionFlags`, `objectRecordsPermissions`, `isImpersonating` and `twoFactorAuthenticationMethodSummary` on the list, and so does the port (the keys stay unset). `availableWorkspaces` is closed too (the sign-in list with the reference's empty `personalInviteToken`/`inviteHash`/`logo`/`sso` and the `WorkspaceUrls` origin). Only `currentWorkspace` still answers null |
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-02, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-02-agent-roots, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **1118** (1102 API divergences, 16 data-derived), collapsed into **271 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-02.json`.
+Rows: **787** (787 API divergences, 0 data-derived), collapsed into **275 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
 | plane | operations | arguments | DTO fields | DTO types |
 | --- | --- | --- | --- | --- |
-| `/metadata` | 128/477 (26.8%) | 79/133 (59.4%) | 1136/1136 (100.0%) | 61/61 (100.0%) |
+| `/metadata` | 472/477 (99.0%) | 506/560 (90.4%) | 3756/3756 (100.0%) | 351/351 (100.0%) |
 | core `/graphql` | 520/534 (97.4%) | 1262/1262 (100.0%) | 13903/14949 (93.0%) | 520/520 (100.0%) |
 
 REST surface: 59 non-templated routes parsed from the pinned upstream controllers, 39 routes the port registers, 91 paths probed with GET on both sides. Templated upstream paths (`:id`, `*`) are skipped: a GET probe would have to invent identifiers.
 
-Error battery: 40 cases executed across both planes, 8 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 40 cases executed across both planes, 8 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 0→0 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| metadata/Mutation | op-missing | root-op-missing | reference declares activateSkill: Skill! (50 distinct) | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:254` | 216 |  |
-| metadata/Query | op-missing | root-op-missing | reference declares agentChatChannelRoles: [AgentChatChannelR | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:254` | 112 |  |
 | core/dto | dto-field-missing | object-fk-id-scalar | reference declares ID (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:318` | 78 |  |
-| core/dto | dto-field-extra | dto-field-extra | no such field on AgentChatThreadTargetConnection (14 distinc | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 70 |  |
+| core/dto | dto-field-extra | dto-field-extra | no such field on AttachmentGroupByConnection (14 distinct) | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 70 |  |
 | core/dto | dto-field-type | field-type-diff | UUID! | ID! | `rust/crates/server/src/query/entry/schema.rs:348` | 37 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Actor! | String | `rust/crates/server/src/metadata/names.rs:784` | 29 |  |
 | rest | route-missing | rest-route-missing | http 200 on the reference (upstream controller) (17 distinct | no .route() registers this path (probed http 404 on the port | `rust/crates/server/src/routes/mod.rs:24` | 29 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Position! | Float | `rust/crates/server/src/metadata/api/collections.rs:1134` | 28 |  |
 | core/dto | dto-field-type | field-type-diff | TSVector | String | `rust/crates/server/src/metadata/api/service.rs:5113` | 28 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Actor! | String | `rust/crates/server/src/query/entry/schema.rs:579` | 28 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:369` | 25 |  |
 | core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:464` | 25 |  |
-| metadata/Mutation | op-missing | root-op-missing | reference declares assignAgentChatThread: Boolean! (13 disti | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:254` | 13 | data-derived |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:369` | 25 |  |
 | core/Mutation | op-missing | root-op-missing | reference declares Probe (2 distinct) | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 11 |  |
 | core/dto | dto-field-type | relation-emitted-as-list | TimelineActivityConnection | [TimelineActivityConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:6728` | 10 |  |
 | metadata/Mutation | arg-missing | argument-arg-missing | declared CreateCommandMenuItemInput! (8 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:224` | 10 |  |
 | metadata/Mutation | arg-missing | argument-arg-missing | declared CreateRoleInput! (8 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:237` | 10 |  |
-| core/dto | dto-field-type | relation-emitted-as-list | AttachmentConnection | [AttachmentConnection!] | `rust/crates/server/src/query/entry/graphql.rs:6117` | 8 |  |
-| core/dto | dto-field-extra | dto-field-extra | no such field on AgentChatThreadTarget (7 distinct) | declared by the port | `rust/crates/server/src/metadata/api/service.rs:3745` | 7 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | AttachmentConnection | [AttachmentConnection!] | `rust/crates/server/src/metadata/api/selection.rs:9158` | 8 |  |
+| core/dto | dto-field-extra | dto-field-extra | no such field on TaskTarget (7 distinct) | declared by the port | `rust/crates/server/src/metadata/api/selection.rs:5958` | 7 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Company | String | `rust/crates/server/src/query/entry/schema.rs:2091` | 7 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Opportunity | String | `rust/crates/server/src/standard_objects/definitions.rs:1310` | 7 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Person | String | `rust/crates/server/src/query/entry/schema.rs:2082` | 7 |  |
 | core/dto | dto-field-missing | object-field | reference declares Probe | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:254` | 5 |  |
 | core/error | error-message | error-message | Missing required argument: "id" (UUID) (4 distinct) | id is required (4 distinct) | `rust/crates/server/src/metadata/api/errors.rs:116` | 5 |  |
-| metadata/Subscription | op-missing | root-op-missing | reference declares eventLogsLive: [EventLogRecord!] (5 disti | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:254` | 5 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | TaskStatusEnum (4 distinct) | String | `rust/crates/server/src/metadata/api/selection.rs:1212` | 4 |  |
-| core/dto | dto-field-type | relation-emitted-as-list | TaskTargetConnection | [TaskTargetConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:6706` | 4 |  |
+| metadata/Query | arg-default | argument-arg-default | defaultValue=false | no default declared | `rust/crates/server/src/metadata/api/selection.rs:5702` | 5 |  |
+| metadata/Subscription | op-missing | root-op-missing | reference declares eventLogsLive: [EventLogRecord!] (5 disti | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:255` | 5 |  |
 | core/dto | dto-field-type | relation-emitted-as-list | CalendarEventTargetConnection | [CalendarEventTargetConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:4503` | 4 |  |
-| core/dto | dto-field-type | relation-emitted-as-list | NoteTargetConnection | [NoteTargetConnection!] | `rust/crates/server/src/query/entry/schema.rs:2061` | 4 |  |
-| core/dto | dto-field-type | relation-emitted-as-list | MessageConnection (2 distinct) | [MessageConnection!] (2 distinct) | `rust/crates/server/src/query/entry/graphql.rs:5179` | 4 |  |
 | core/dto | dto-field-type | relation-emitted-as-list | MessageThreadTargetConnection | [MessageThreadTargetConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:6618` | 4 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | NoteTargetConnection | [NoteTargetConnection!] | `rust/crates/server/src/query/entry/schema.rs:2061` | 4 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | TaskTargetConnection | [TaskTargetConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:6706` | 4 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | AgentMessageConnection (2 distinct) | [AgentMessageConnection!] (2 distinct) | `rust/crates/server/src/metadata/api/selection.rs:2060` | 4 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | TaskStatusEnum (4 distinct) | String | `rust/crates/server/src/metadata/api/selection.rs:1212` | 4 |  |
 | core/error | error-extensionKeys | error-extensionKeys | [] (2 distinct) | ["code", "subCode", "userFriendlyMessage"] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:116` | 4 |  |
 | core/error | error-subCode | error-subCode | null (2 distinct) | UNKNOWN_COLUMN (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:116` | 4 |  |
 | core/error | error-userFriendlyMessage | error-userFriendlyMessage | null (2 distinct) | An error occurred. (2 distinct) | `rust/crates/server/src/metadata/api/menus.rs:310` | 4 |  |
-| core/dto | dto-field-type | relation-emitted-as-list | MessageParticipantConnection | [MessageParticipantConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:7456` | 3 |  |
-| core/dto | dto-field-type | relation-emitted-as-list | CalendarEventParticipantConnection | [CalendarEventParticipantConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:4481` | 3 |  |
-| core/dto | dto-field-type | field-type-diff | UUID | ID! | `rust/crates/server/src/metadata/api/menus.rs:123` | 3 |  |
 | core/dto | dto-field-type | relation-emitted-as-list | AgentChatThreadTargetConnection | [AgentChatThreadTargetConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:6552` | 3 |  |
-| metadata/Query | op-missing | root-op-missing | reference declares callRecordingIdForCalendarEvent: UUID (3  | no counterpart served on /metadata | `rust/crates/server/src/metadata/api/handlers.rs:254` | 3 | data-derived |
-| core/dto | dto-field-type | relation-emitted-as-list | MessageChannelMessageAssociationConnection | [MessageChannelMessageAssociationConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:7434` | 2 |  |
+| core/dto | dto-field-type | field-type-diff | UUID | ID! | `rust/crates/server/src/metadata/api/menus.rs:123` | 3 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | CalendarEventParticipantConnection | [CalendarEventParticipantConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:4481` | 3 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | MessageParticipantConnection | [MessageParticipantConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:7456` | 3 |  |
+| core/dto | dto-field-type | rich-type-flattened-to-scalar | Links | String | `rust/crates/server/src/metadata/names.rs:768` | 2 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | RichText | String | `rust/crates/server/src/metadata/names.rs:780` | 2 |  |
-| core/dto | dto-field-type | field-type-diff | UUID | ID! | `rust/crates/server/src/standard_objects/definitions.rs:8057` | 2 |  |
+| core/dto | dto-field-type | rich-type-flattened-to-scalar | FullName (2 distinct) | String | `rust/crates/server/src/metadata/api/chart_data.rs:701` | 2 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Dashboard | String | `rust/crates/server/src/standard_objects/definitions.rs:3362` | 2 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Note | String | `rust/crates/server/src/standard_objects/definitions.rs:3274` | 2 |  |
 | core/dto | dto-field-type | rich-type-flattened-to-scalar | Task | String | `rust/crates/server/src/query/entry/schema.rs:2100` | 2 |  |
-| core/dto | dto-field-type | rich-type-flattened-to-scalar | Links | String | `rust/crates/server/src/metadata/names.rs:768` | 2 |  |
-| core/dto | dto-field-type | rich-type-flattened-to-scalar | FullName! (2 distinct) | String | `rust/crates/server/src/metadata/api/chart_data.rs:701` | 2 |  |
+| core/dto | dto-field-type | field-type-diff | UUID | ID! | `rust/crates/server/src/metadata/api/selection.rs:2214` | 2 |  |
+| core/dto | dto-field-type | relation-emitted-as-list | MessageChannelMessageAssociationConnection | [MessageChannelMessageAssociationConnection!] | `rust/crates/server/src/standard_objects/definitions.rs:7434` | 2 |  |
+| metadata/Mutation | arg-default | argument-arg-default | defaultValue=false | no default declared | `rust/crates/server/src/metadata/api/selection.rs:6114` | 2 |  |
 | metadata/Mutation | arg-missing | argument-arg-missing | declared String! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:158` | 2 |  |
 | metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewFieldGroupInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:188` | 2 |  |
 | metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewFilterInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:167` | 2 |  |
@@ -6315,12 +6313,14 @@ Error battery: 40 cases executed across both planes, 8 differ. Every mutation ca
 | metadata/Mutation | arg-missing | argument-arg-missing | declared DeleteViewSortInput! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:192` | 2 |  |
 | metadata/Mutation | arg-missing | argument-arg-missing | declared String! (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:171` | 2 |  |
 | metadata/Mutation | op-extra | root-op-extra | no reference counterpart | port serves validationRules:  (2 distinct) | `rust/crates/server/src/metadata/api/handlers.rs:134` | 2 |  |
-| metadata/Query | arg-default | argument-arg-default | defaultValue={} (2 distinct) | no default declared | `rust/crates/server/src/metadata/api/selection.rs:2866` | 2 |  |
+| metadata/Query | arg-default | argument-arg-default | defaultValue={} (2 distinct) | no default declared | `rust/crates/server/src/metadata/api/selection.rs:5168` | 2 |  |
 | metadata/Query | arg-missing | argument-arg-missing | declared UUID! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:224` | 2 |  |
 | metadata/Query | arg-missing | argument-arg-missing | declared FieldFilter! default={} (2 distinct) | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:141` | 2 |  |
 | metadata/Query | arg-missing | argument-arg-missing | declared UUID! | not accepted by the port | `rust/crates/server/src/metadata/api/handlers.rs:134` | 2 |  |
-| metadata/Query | arg-required | argument-arg-required | required=True | required=False | `rust/crates/server/src/metadata/api/selection.rs:2866` | 2 |  |
-| (remaining groups) | mixed | mixed | 215 further single-row divergences listed per row in the artifact | | | 215 | |
+| metadata/Query | arg-required | argument-arg-required | required=True | required=False | `rust/crates/server/src/metadata/api/selection.rs:5168` | 2 |  |
+| metadata/error | error-code | error-code | BAD_USER_INPUT (2 distinct) | null | `rust/crates/server/src/metadata/api/errors.rs:9` | 2 |  |
+| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "http", "userFriendlyMessage"] (2 distinct) | [] | `rust/crates/server/src/metadata/api/errors.rs:116` | 2 |  |
+| (remaining groups) | mixed | mixed | 217 further single-row divergences listed per row in the artifact | | | 217 | |
 
 Known rows carried from earlier lanes, now measured:
 
@@ -7156,3 +7156,47 @@ are deliberate and are recorded here so the ledger is not read as unfixed work.
 Owners: `crates/server/src/auth/routes.rs:21-31`, `crates/server/src/auth/two_factor.rs:1949-1959`,
 `crates/server/src/auth/workspace_lifecycle.rs:1577-1578` (port-only REST routes) and
 `crates/server/src/routes/mod.rs:24` (the reference's OAuth controller paths).
+
+### `/metadata` agent and skills roots (2026-12-02, `feature/agent-roots-review`)
+
+The metadata plane served 128 of the reference's 477 operations: the whole agent/messaging and
+skill-catalogue surface was absent. The lane declares every one of those roots with the
+reference's exact name, argument types, nullability and return type.
+
+Port changes:
+
+- `rust/crates/server/src/metadata/api/selection.rs:3987` `ROOT_FIELDS`, `:4559` `ROOT_TYPE_TEXTS`,
+  `:5167` `ARG_SPECS`, `:7433` `ENUM_VALUES`, `:8349` `INPUT_TYPES` and `:34` `TYPE_REGISTRY` gain
+  the agent/skills entries generated from the reference's 2.61.0 metadata SDL. Every table is
+  purely additive: no pre-existing root, argument spec, input type, enum or registry entry was
+  removed or rewritten.
+- `rust/crates/server/src/metadata/api/service.rs:9866` `StubRootKind`, `:9878` `STUB_ROOTS`,
+  `:11626` `stub_root`, `:11630` `stub_root_value` carry the 349 stub roots with their reference
+  return types.
+- `rust/crates/server/src/metadata/api/handlers.rs:253` dispatches a declared stub root and
+  `:274` `stub_root` answers it: a root probed as the wrong operation kind is rejected like an
+  undeclared field, and a nullable stub root answers `null` instead of an object of nulls.
+- `rust/crates/server/src/metadata/api.rs:460` `is_metadata_root_field` accepts the declared stub
+  roots. This file is outside the four files the lane was named for; the two guards are what make
+  the stub roots reachable, and `query/`, `front-app/` and `auth/**` were not touched.
+
+Measured with the live differ against the read-only reference (server on `:3018` with its own
+database, artifact `rust/parity/backend/api-surface-diff-2026-12-02-agent-roots.json`):
+
+| metric | before | after |
+| --- | --- | --- |
+| `/metadata` operations | 128/477 (26.8 %) | **472/477 (99.0 %)** |
+| `/metadata` arguments | 79/133 (59.4 %) | **506/560 (90.4 %)** |
+| `/metadata` DTO fields | 100 % | 100 % |
+| `/metadata` DTO types | 100 % | 100 % |
+| core operations / arguments / DTO | 97.4 % / 100 % / 93.0 % | unchanged |
+| error battery | 8 cases differ | 8 cases differ |
+| total divergence rows | 1118 | **787** |
+
+The remaining five metadata operations are Subscription roots, which the differ does not probe (it
+sends only `query` and `mutation`); they are declared with the reference's signatures.
+
+The stubs answer reference-shaped empty values (`[]`, `null`, `false`/`0`/`""`,
+`{"__typename":"…"}`), not real data: the port has no agent runtime and no skill catalogue, so the
+roots exist with the reference's contract but no rows behind them. QBot's own report is kept at
+`rust/parity/backend/metadata-agent-roots-report.md`.
