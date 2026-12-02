@@ -1900,12 +1900,6 @@ struct CurrentUserRow {
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
     deleted_at: Option<DateTime<Utc>>,
-    time_zone: String,
-    date_format: String,
-    time_format: String,
-    number_format: String,
-    color_scheme: String,
-    ui_scale: String,
 }
 
 #[derive(sqlx::FromRow)]
@@ -2008,10 +2002,7 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
          \"canAccessFullAdminPanel\" AS can_access_full_admin_panel, \
          (\"passwordHash\" IS NOT NULL) AS has_password, locale, \
          \"createdAt\" AS created_at, \"updatedAt\" AS updated_at, \
-         \"deletedAt\" AS deleted_at, \
-         \"timeZone\" AS time_zone, \"dateFormat\" AS date_format, \
-         \"timeFormat\" AS time_format, \"numberFormat\" AS number_format, \
-         \"colorScheme\" AS color_scheme, \"uiScale\" AS ui_scale \
+         \"deletedAt\" AS deleted_at \
          FROM core.\"user\" WHERE id = $1",
     )
     .bind(user_id)
@@ -2027,24 +2018,22 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         crate::auth::onboarding::onboarding_status(ctx.state, user_id, ctx.workspace_id)
             .await
             .map_err(|error| GraphQlError::from_auth_error(&error))?;
+    let variables = crate::auth::onboarding::user_variables(ctx.state, user_id, ctx.workspace_id)
+        .await
+        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+    let user_vars = allowed_user_vars(&variables);
+    let previous_onboarding_status =
+        crate::auth::onboarding::previous_onboarding_status(&variables);
+    let is_workspace_creator = is_workspace_creator(ctx.state, user_id, ctx.workspace_id).await?;
     let mut record = json!({
         "__typename": "User",
         "id": row.id,
         "email": row.email,
         "firstName": row.first_name,
         "lastName": row.last_name,
-        "name": {
-            "firstName": row.first_name,
-            "lastName": row.last_name,
-        },
-        "userId": row.id,
-        "userEmail": row.email,
-        "userWorkspaceId": auth.user_workspace_id.map(|id| id.to_string()),
-        "avatarUrl": Value::Null,
-        "openRecordIn": "WORKSPACE",
-        "calendarStartDay": "MONDAY",
         "isEmailVerified": row.is_email_verified,
         "onboardingStatus": onboarding_status,
+        "previousOnboardingStatus": previous_onboarding_status,
         "locale": row.locale,
         "disabled": row.disabled,
         "canImpersonate": row.can_impersonate,
@@ -2053,12 +2042,9 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         "createdAt": format_timestamp(row.created_at),
         "updatedAt": format_timestamp(row.updated_at),
         "deletedAt": row.deleted_at.map(format_timestamp),
-        "timeZone": row.time_zone,
-        "dateFormat": row.date_format,
-        "timeFormat": row.time_format,
-        "numberFormat": row.number_format,
-        "colorScheme": row.color_scheme,
-        "uiScale": row.ui_scale,
+        "supportUserHash": Value::Null,
+        "isWorkspaceCreator": is_workspace_creator,
+        "userVars": user_vars,
     });
     if let Some(workspace) = workspace {
         record["currentUserWorkspace"] = workspace;
@@ -2067,6 +2053,43 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
         record["workspaceMember"] = member;
     }
     Ok(record)
+}
+
+const USER_VAR_ALLOW_LIST: &[&str] = &[
+    "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+    "ONBOARDING_INVITE_TEAM_PENDING",
+    "ONBOARDING_BOOK_CALL_PENDING",
+    "ACCOUNTS_TO_RECONNECT_INSUFFICIENT_PERMISSIONS",
+    "ACCOUNTS_TO_RECONNECT_EMAIL_ALIASES",
+];
+
+fn allowed_user_vars(variables: &std::collections::HashMap<String, Value>) -> Value {
+    let allowed = variables
+        .iter()
+        .filter(|(key, _)| USER_VAR_ALLOW_LIST.contains(&key.as_str()))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect::<serde_json::Map<String, Value>>();
+    Value::Object(allowed)
+}
+
+async fn is_workspace_creator(
+    state: &crate::state::AppState,
+    user_id: Uuid,
+    workspace_id: Uuid,
+) -> Result<bool, GraphQlError> {
+    let created: Option<(bool,)> = sqlx::query_as(
+        "SELECT EXISTS ( \
+           SELECT 1 FROM core.\"workspace\" w \
+           JOIN core.\"userWorkspace\" uw \
+             ON uw.\"workspaceId\" = w.id AND uw.\"userId\" = $1 AND uw.\"deletedAt\" IS NULL \
+           WHERE w.id = $2 AND w.\"deletedAt\" IS NULL AND w.\"createdAt\" = uw.\"createdAt\")",
+    )
+    .bind(user_id)
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    Ok(created.map(|(value,)| value).unwrap_or(false))
 }
 
 async fn list_objects(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {

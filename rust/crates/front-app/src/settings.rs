@@ -34,7 +34,7 @@ use crate::app::AuthState;
 use crate::app::WorkspaceAccess;
 use crate::records::WorkspaceMetadata;
 
-const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
+const CURRENT_USER_QUERY: &str = "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }";
 const CURRENT_USER_SESSIONS_QUERY: &str = "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }";
 const WORKSPACE_MEMBERS_QUERY: &str = "query FindManyWorkspaceMembers($filter: WorkspaceMemberFilterInput, $orderBy: [WorkspaceMemberOrderByInput], $lastCursor: String, $limit: Int) { workspaceMembers(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor) { edges { node { id name { firstName lastName } userEmail avatarUrl position } } pageInfo { hasNextPage } totalCount } }";
 const ROLES_QUERY: &str = "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }";
@@ -1186,7 +1186,7 @@ fn calendar_day_name(first_day: u32) -> &'static str {
 fn calendar_wire_day(value: &Value) -> Option<&'static str> {
     match value {
         Value::Number(day) => match day.as_u64() {
-            Some(0) => Some("Sunday"),
+            Some(0) | Some(7) => Some("Sunday"),
             Some(1) => Some("Monday"),
             Some(6) => Some("Saturday"),
             _ => None,
@@ -1597,14 +1597,28 @@ fn effective_preferences(user: RwSignal<Option<Value>>) -> SystemPreferences {
 
 fn setting_text(user: RwSignal<Option<Value>>, key: &str) -> String {
     user.get()
-        .map(|value| profile_field(&value, key))
+        .map(|value| {
+            member_field(&value, key)
+                .as_str()
+                .filter(|text| !text.is_empty())
+                .unwrap_or_default()
+                .to_string()
+        })
         .unwrap_or_default()
 }
 
 fn setting_value(user: RwSignal<Option<Value>>, key: &str) -> Value {
     user.get()
-        .and_then(|value| value.get(key).cloned())
+        .map(|value| member_field(&value, key))
         .unwrap_or(Value::Null)
+}
+
+fn member_field(user: &Value, key: &str) -> Value {
+    user.get("workspaceMember")
+        .filter(|member| member.is_object())
+        .and_then(|member| member.get(key))
+        .cloned()
+        .unwrap_or_else(|| user.get(key).cloned().unwrap_or(Value::Null))
 }
 
 #[component]

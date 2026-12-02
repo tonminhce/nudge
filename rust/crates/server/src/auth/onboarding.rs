@@ -9,16 +9,17 @@ use crate::state::AppState;
 pub const CONNECT_ACCOUNT_PENDING: &str = "ONBOARDING_CONNECT_ACCOUNT_PENDING";
 pub const CREATE_PROFILE_PENDING: &str = "ONBOARDING_CREATE_PROFILE_PENDING";
 pub const INVITE_TEAM_PENDING: &str = "ONBOARDING_INVITE_TEAM_PENDING";
+pub const REVERSIBLE_STEP_HISTORY: &str = "ONBOARDING_REVERSIBLE_STEP_HISTORY";
 
 #[derive(Debug, Clone)]
-struct UserVariableRow {
-    key: String,
-    value: Option<serde_json::Value>,
-    user_id: Option<Uuid>,
-    workspace_id: Option<Uuid>,
+pub struct UserVariableRow {
+    pub key: String,
+    pub value: Option<serde_json::Value>,
+    pub user_id: Option<Uuid>,
+    pub workspace_id: Option<Uuid>,
 }
 
-fn merge_user_variables(
+pub fn merge_user_variables(
     rows: impl IntoIterator<Item = UserVariableRow>,
 ) -> HashMap<String, serde_json::Value> {
     let mut workspace_variables = HashMap::new();
@@ -107,6 +108,48 @@ pub fn resolve_onboarding_status(
     "COMPLETED"
 }
 
+pub async fn user_variables(
+    state: &AppState,
+    user_id: Uuid,
+    workspace_id: Uuid,
+) -> AuthResult<HashMap<String, serde_json::Value>> {
+    let rows = sqlx::query(
+        "SELECT key, value, \"userId\", \"workspaceId\" FROM core.\"keyValuePair\" \
+         WHERE type::text = 'USER_VARIABLE' AND \"deletedAt\" IS NULL \
+           AND ((\"workspaceId\" = $2 AND \"userId\" IS NULL) \
+             OR (\"workspaceId\" IS NULL AND \"userId\" = $1) \
+             OR (\"workspaceId\" = $2 AND \"userId\" = $1))",
+    )
+    .bind(user_id)
+    .bind(workspace_id)
+    .fetch_all(&state.core_pool)
+    .await?;
+
+    Ok(merge_user_variables(rows.into_iter().filter_map(|row| {
+        let key: String = row.try_get("key").ok()?;
+        let value: Option<serde_json::Value> = row.try_get("value").ok()?;
+        let user_id: Option<Uuid> = row.try_get("userId").ok()?;
+        let workspace_id: Option<Uuid> = row.try_get("workspaceId").ok()?;
+        Some(UserVariableRow {
+            key,
+            value,
+            user_id,
+            workspace_id,
+        })
+    })))
+}
+
+pub fn previous_onboarding_status(
+    variables: &HashMap<String, serde_json::Value>,
+) -> Option<String> {
+    variables
+        .get(REVERSIBLE_STEP_HISTORY)
+        .and_then(serde_json::Value::as_array)
+        .and_then(|steps| steps.last())
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_string)
+}
+
 pub async fn onboarding_status(
     state: &AppState,
     user_id: Uuid,
@@ -124,30 +167,7 @@ pub async fn onboarding_status(
         return Ok(None);
     };
 
-    let rows = sqlx::query(
-        "SELECT key, value, \"userId\", \"workspaceId\" FROM core.\"keyValuePair\" \
-         WHERE type::text = 'USER_VARIABLE' AND \"deletedAt\" IS NULL \
-           AND ((\"workspaceId\" = $2 AND \"userId\" IS NULL) \
-             OR (\"workspaceId\" IS NULL AND \"userId\" = $1) \
-             OR (\"workspaceId\" = $2 AND \"userId\" = $1))",
-    )
-    .bind(user_id)
-    .bind(workspace_id)
-    .fetch_all(&state.core_pool)
-    .await?;
-
-    let merged = merge_user_variables(rows.into_iter().filter_map(|row| {
-        let key: String = row.try_get("key").ok()?;
-        let value: Option<serde_json::Value> = row.try_get("value").ok()?;
-        let user_id: Option<Uuid> = row.try_get("userId").ok()?;
-        let workspace_id: Option<Uuid> = row.try_get("workspaceId").ok()?;
-        Some(UserVariableRow {
-            key,
-            value,
-            user_id,
-            workspace_id,
-        })
-    }));
+    let merged = user_variables(state, user_id, workspace_id).await?;
 
     Ok(Some(resolve_onboarding_status(
         &activation_status,

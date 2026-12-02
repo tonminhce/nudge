@@ -1076,16 +1076,12 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
     (
         "User",
         &[
-            "avatarUrl",
             "availableWorkspaces",
             "canAccessFullAdminPanel",
             "canImpersonate",
-            "calendarStartDay",
-            "colorScheme",
             "createdAt",
             "currentUserWorkspace",
             "currentWorkspace",
-            "dateFormat",
             "deletedAt",
             "deletedWorkspaceMembers",
             "disabled",
@@ -1097,20 +1093,11 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "isWorkspaceCreator",
             "lastName",
             "locale",
-            "name",
-            "numberFormat",
             "onboardingStatus",
-            "openRecordIn",
             "previousOnboardingStatus",
             "supportUserHash",
-            "timeFormat",
-            "timeZone",
-            "uiScale",
             "updatedAt",
-            "userId",
-            "userEmail",
             "userVars",
-            "userWorkspaceId",
             "userWorkspaces",
             "workspaceMember",
             "workspaceMembers",
@@ -1121,7 +1108,6 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             ("currentUserWorkspace", "UserWorkspace"),
             ("currentWorkspace", "Workspace"),
             ("deletedWorkspaceMembers", "DeletedWorkspaceMember"),
-            ("name", "FullName"),
             ("userWorkspaces", "UserWorkspace"),
             ("workspaceMember", "WorkspaceMember"),
             ("workspaceMembers", "WorkspaceMember"),
@@ -1225,6 +1211,303 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["status", "strategy", "twoFactorAuthenticationMethodId"],
         &[],
     ),
+];
+
+const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
+    ("Application", "agents", "[Agent!]!"),
+    (
+        "Application",
+        "applicationRegistration",
+        "ApplicationRegistrationSummary",
+    ),
+    (
+        "Application",
+        "applicationVariables",
+        "[ApplicationVariable!]!",
+    ),
+    ("Application", "commandMenuItems", "[CommandMenuItem!]!"),
+    ("Application", "content", "ApplicationContent"),
+    ("Application", "defaultLogicFunctionRole", "Role"),
+    ("Application", "frontComponents", "[FrontComponent!]!"),
+    (
+        "Application",
+        "grantedIframeMediaPermissions",
+        "[IframeMediaPermission!]!",
+    ),
+    ("Application", "logicFunctions", "[LogicFunction!]!"),
+    ("Application", "objects", "[Object!]!"),
+    (
+        "Application",
+        "requestedIframeMediaPermissions",
+        "[IframeMediaPermission!]!",
+    ),
+    ("Application", "settingsMenuItems", "[SettingsMenuItem!]"),
+    ("ApplicationContent", "agents", "[ApplicationContentItem!]!"),
+    (
+        "ApplicationContent",
+        "commandMenuItems",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "connectionProviders",
+        "[ApplicationContentItem!]!",
+    ),
+    ("ApplicationContent", "fields", "[ApplicationContentItem!]!"),
+    (
+        "ApplicationContent",
+        "frontComponents",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "indexes",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "logicFunctions",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "mcpServers",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "navigationMenuItems",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "objects",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "pageLayoutTabs",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "pageLayouts",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "permissionFlags",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "publicAssets",
+        "[ApplicationContentItem!]!",
+    ),
+    ("ApplicationContent", "roles", "[ApplicationContentItem!]!"),
+    ("ApplicationContent", "skills", "[ApplicationContentItem!]!"),
+    (
+        "ApplicationContent",
+        "translations",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationContent",
+        "viewFields",
+        "[ApplicationContentItem!]!",
+    ),
+    ("ApplicationContent", "views", "[ApplicationContentItem!]!"),
+    (
+        "ApplicationContent",
+        "workflows",
+        "[ApplicationContentItem!]!",
+    ),
+    (
+        "ApplicationTokenPair",
+        "applicationAccessToken",
+        "AuthToken!",
+    ),
+    (
+        "ApplicationTokenPair",
+        "applicationRefreshToken",
+        "AuthToken!",
+    ),
+    ("AvailableWorkspace", "sso", "[SSOConnection!]!"),
+    ("AvailableWorkspace", "workspaceUrls", "WorkspaceUrls!"),
+    (
+        "AvailableWorkspaces",
+        "availableWorkspacesForSignIn",
+        "[AvailableWorkspace!]!",
+    ),
+    (
+        "AvailableWorkspaces",
+        "availableWorkspacesForSignUp",
+        "[AvailableWorkspace!]!",
+    ),
+    ("BarChartData", "series", "[BarChartSeries!]!"),
+    ("CommandMenuItem", "frontComponent", "FrontComponent"),
+    (
+        "ConnectedAccountPublicDTO",
+        "connectionParameters",
+        "PublicImapSmtpCaldavConnectionParameters",
+    ),
+    ("DeletedWorkspaceMember", "name", "FullName!"),
+    ("Field", "morphRelations", "[Relation!]"),
+    ("Field", "object", "Object"),
+    ("Field", "relation", "Relation"),
+    ("FieldEdge", "node", "Field!"),
+    (
+        "FrontComponent",
+        "applicationGrantedIframeMediaPermissions",
+        "[IframeMediaPermission!]",
+    ),
+    (
+        "FrontComponent",
+        "widgetAvailability",
+        "[FrontComponentWidgetAvailability!]!",
+    ),
+    ("Index", "indexFieldMetadataList", "[IndexField!]!"),
+    ("IndexEdge", "node", "Index!"),
+    ("LineChartData", "series", "[LineChartSeries!]!"),
+    ("LineChartSeries", "data", "[LineChartDataPoint!]!"),
+    ("MinimalMetadata", "collectionHashes", "[CollectionHash!]!"),
+    (
+        "MinimalMetadata",
+        "objectMetadataItems",
+        "[MinimalObjectMetadata!]!",
+    ),
+    ("MinimalMetadata", "views", "[MinimalView!]!"),
+    (
+        "NavigationMenuItem",
+        "targetRecordIdentifier",
+        "RecordIdentifier",
+    ),
+    ("Object", "fields", "ObjectFieldsConnection!"),
+    ("Object", "fieldsList", "[Field!]!"),
+    ("Object", "indexMetadataList", "[Index!]!"),
+    (
+        "Object",
+        "indexMetadatas",
+        "ObjectIndexMetadatasConnection!",
+    ),
+    ("Object", "searchFieldMetadataList", "[SearchField!]!"),
+    ("ObjectConnection", "edges", "[ObjectEdge!]!"),
+    ("ObjectConnection", "pageInfo", "PageInfo!"),
+    ("ObjectEdge", "node", "Object!"),
+    ("ObjectFieldsConnection", "edges", "[FieldEdge!]!"),
+    ("ObjectFieldsConnection", "pageInfo", "PageInfo!"),
+    ("ObjectIndexMetadatasConnection", "edges", "[IndexEdge!]!"),
+    ("ObjectIndexMetadatasConnection", "pageInfo", "PageInfo!"),
+    (
+        "ObjectPermission",
+        "rowLevelPermissionPredicateGroups",
+        "[RowLevelPermissionPredicateGroup!]",
+    ),
+    (
+        "ObjectPermission",
+        "rowLevelPermissionPredicates",
+        "[RowLevelPermissionPredicate!]",
+    ),
+    (
+        "ObjectRecordsPermissions",
+        "rowLevelRecordsPermissions",
+        "[RowLevelRecordsPermissions!]",
+    ),
+    ("PageLayout", "tabs", "[PageLayoutTab!]"),
+    ("PageLayoutTab", "widgets", "[PageLayoutWidget!]"),
+    (
+        "PageLayoutWidget",
+        "applicationGrantedIframeMediaPermissions",
+        "[IframeMediaPermission!]",
+    ),
+    ("PieChartData", "data", "[PieChartDataItem!]!"),
+    (
+        "PublicImapSmtpCaldavConnectionParameters",
+        "CALDAV",
+        "PublicConnectionParametersOutput",
+    ),
+    (
+        "PublicImapSmtpCaldavConnectionParameters",
+        "IMAP",
+        "PublicConnectionParametersOutput",
+    ),
+    (
+        "PublicImapSmtpCaldavConnectionParameters",
+        "SMTP",
+        "PublicConnectionParametersOutput",
+    ),
+    ("Relation", "sourceFieldMetadata", "Field!"),
+    ("Relation", "sourceObjectMetadata", "Object!"),
+    ("Relation", "targetFieldMetadata", "Field!"),
+    ("Relation", "targetObjectMetadata", "Object!"),
+    ("Role", "agents", "[Agent!]!"),
+    ("Role", "apiKeys", "[ApiKeyForRole!]!"),
+    ("Role", "fieldPermissions", "[FieldPermission!]"),
+    ("Role", "objectPermissions", "[ObjectPermission!]"),
+    ("Role", "permissionFlags", "[RolePermissionFlag!]"),
+    (
+        "Role",
+        "rowLevelPermissionFieldPermissions",
+        "[FieldPermission!]",
+    ),
+    (
+        "Role",
+        "rowLevelPermissionPredicateGroups",
+        "[RowLevelPermissionPredicateGroup!]",
+    ),
+    (
+        "Role",
+        "rowLevelPermissionPredicates",
+        "[RowLevelPermissionPredicate!]",
+    ),
+    (
+        "Role",
+        "rowLevelPermissionRules",
+        "[RowLevelPermissionRule!]",
+    ),
+    ("Role", "workspaceMembers", "[WorkspaceMember!]!"),
+    (
+        "RowLevelRecordsPermissions",
+        "predicateGroups",
+        "[RowLevelPermissionPredicateGroup!]!",
+    ),
+    (
+        "RowLevelRecordsPermissions",
+        "predicates",
+        "[RowLevelPermissionPredicate!]!",
+    ),
+    ("User", "availableWorkspaces", "AvailableWorkspaces!"),
+    ("User", "currentUserWorkspace", "UserWorkspace"),
+    ("User", "currentWorkspace", "Workspace"),
+    (
+        "User",
+        "deletedWorkspaceMembers",
+        "[DeletedWorkspaceMember!]",
+    ),
+    ("User", "userWorkspaces", "[UserWorkspace!]!"),
+    ("User", "workspaceMember", "WorkspaceMember"),
+    ("User", "workspaceMembers", "[WorkspaceMember!]"),
+    ("User", "workspaces", "[UserWorkspace!]!"),
+    (
+        "UserWorkspace",
+        "objectRecordsPermissions",
+        "[ObjectRecordsPermissions!]",
+    ),
+    (
+        "UserWorkspace",
+        "twoFactorAuthenticationMethodSummary",
+        "[TwoFactorAuthenticationMethodSummary!]",
+    ),
+    ("UserWorkspace", "user", "User!"),
+    ("View", "viewFieldGroups", "[ViewFieldGroup!]!"),
+    ("View", "viewFields", "[ViewField!]!"),
+    ("View", "viewFilterGroups", "[ViewFilterGroup!]!"),
+    ("View", "viewFilters", "[ViewFilter!]!"),
+    ("View", "viewGroups", "[ViewGroup!]!"),
+    ("View", "viewSorts", "[ViewSort!]!"),
+    ("ViewFieldGroup", "viewFields", "[ViewField!]!"),
+    ("WorkspaceMember", "name", "FullName!"),
+    ("WorkspaceMember", "roles", "[Role!]"),
 ];
 
 const ROOT_FIELDS: &[(&str, &str)] = &[
@@ -2880,7 +3163,7 @@ fn enum_values_of(enum_name: &str) -> &'static [&'static str] {
 }
 
 fn enum_suggestion(word: &str, enum_name: &str) -> String {
-    let threshold = word.chars().count() / 2 + 1;
+    let threshold = word.chars().count() * 2 / 5 + 1;
     let mut matches: Vec<(usize, &str)> = enum_values_of(enum_name)
         .iter()
         .map(|option| (edit_distance(word, option, threshold), *option))
@@ -2921,7 +3204,7 @@ fn or_list(items: &[String]) -> String {
 }
 
 fn did_you_mean(word: &str, options: &[&str]) -> String {
-    let threshold = word.chars().count() / 2 + 1;
+    let threshold = word.chars().count() * 2 / 5 + 1;
     let mut matches: Vec<(usize, &str)> = options
         .iter()
         .filter(|option| !option.eq_ignore_ascii_case(word))
@@ -2929,12 +3212,7 @@ fn did_you_mean(word: &str, options: &[&str]) -> String {
         .filter(|(distance, _)| *distance <= threshold)
         .collect();
 
-    matches.sort_by(|left, right| {
-        left.0
-            .cmp(&right.0)
-            .then(right.1.chars().count().cmp(&left.1.chars().count()))
-            .then(left.1.cmp(right.1))
-    });
+    matches.sort_by(|left, right| left.0.cmp(&right.0).then(left.1.cmp(right.1)));
     matches.truncate(5);
 
     let quoted: Vec<String> = matches
@@ -3029,6 +3307,13 @@ fn validate_selection(
         }
 
         if field.selection.is_empty() {
+            if let Some(type_text) = object_field_type(type_name, &field.name) {
+                errors.push(GraphQlError::validation(format!(
+                    "Field \"{}\" of type \"{type_text}\" must have a selection of subfields. \
+                     Did you mean \"{} {{ ... }}\"?",
+                    field.name, field.name
+                )));
+            }
             continue;
         }
 
@@ -3036,6 +3321,13 @@ fn validate_selection(
             validate_selection(&field.selection, child, errors);
         }
     }
+}
+
+fn object_field_type(type_name: &str, field: &str) -> Option<&'static str> {
+    OBJECT_FIELD_TYPES
+        .iter()
+        .find(|(owner, name, _)| *owner == type_name && *name == field)
+        .map(|(_, _, type_text)| *type_text)
 }
 
 fn validate_input_value(
@@ -5115,16 +5407,12 @@ mod tests {
     fn the_user_type_is_tabled_with_the_reference_preference_block() {
         let (fields, relations) = registry("User").expect("User must be tabled in TYPE_REGISTRY");
         for field in [
-            "avatarUrl",
             "availableWorkspaces",
             "canAccessFullAdminPanel",
             "canImpersonate",
-            "calendarStartDay",
-            "colorScheme",
             "createdAt",
             "currentUserWorkspace",
             "currentWorkspace",
-            "dateFormat",
             "deletedAt",
             "deletedWorkspaceMembers",
             "disabled",
@@ -5136,20 +5424,11 @@ mod tests {
             "isWorkspaceCreator",
             "lastName",
             "locale",
-            "name",
-            "numberFormat",
             "onboardingStatus",
-            "openRecordIn",
             "previousOnboardingStatus",
             "supportUserHash",
-            "timeFormat",
-            "timeZone",
-            "uiScale",
             "updatedAt",
-            "userId",
-            "userEmail",
             "userVars",
-            "userWorkspaceId",
             "userWorkspaces",
             "workspaceMember",
             "workspaceMembers",
@@ -5161,9 +5440,35 @@ mod tests {
             relations.contains(&("workspaceMember", "WorkspaceMember")),
             "the preference block must descend to WorkspaceMember"
         );
-        assert!(
-            relations.contains(&("name", "FullName")),
-            "the User name must descend to FullName"
+    }
+
+    #[test]
+    fn the_user_type_rejects_the_names_the_reference_does_not_expose() {
+        let (fields, _) = registry("User").expect("User must be tabled in TYPE_REGISTRY");
+        for field in [
+            "avatarUrl",
+            "calendarStartDay",
+            "colorScheme",
+            "dateFormat",
+            "name",
+            "numberFormat",
+            "openRecordIn",
+            "timeFormat",
+            "timeZone",
+            "uiScale",
+            "userEmail",
+            "userId",
+            "userWorkspaceId",
+        ] {
+            assert!(!fields.contains(&field), "User must not expose {field}");
+        }
+        assert_eq!(
+            messages("query{ currentUser { timeZone } }", json!({})),
+            vec!["Cannot query field \"timeZone\" on type \"User\"."]
+        );
+        assert_eq!(
+            messages("query{ currentUser { uiScale } }", json!({})),
+            vec!["Cannot query field \"uiScale\" on type \"User\". Did you mean \"locale\"?"]
         );
     }
 
@@ -5180,12 +5485,12 @@ mod tests {
             "query{ currentUser { deletedWorkspaceMembers { id name { firstName } } } }",
             "query{ currentUser { availableWorkspaces { availableWorkspacesForSignIn { id } } } }",
             "query{ currentUser { onboardingStatus } }",
-            "query{ currentUser { id email firstName lastName isEmailVerified locale timeZone \
-             dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay \
-             currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId \
-             canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields \
-             rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords \
-             uneditableFields } } } } }",
+            "query{ currentUser { id email firstName lastName isEmailVerified locale userVars \
+             previousOnboardingStatus isWorkspaceCreator supportUserHash \
+             workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale \
+             openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat \
+             numberFormat roles { id label } userId userWorkspaceId } \
+             currentUserWorkspace { id permissionFlags } } }",
         ] {
             assert!(
                 messages(doc, json!({})).is_empty(),
@@ -5193,6 +5498,42 @@ mod tests {
                 messages(doc, json!({}))
             );
         }
+    }
+
+    #[test]
+    fn an_object_field_without_a_selection_reports_the_reference_wording() {
+        assert_eq!(
+            messages("query{ currentUser { workspaceMember } }", json!({})),
+            vec![
+                "Field \"workspaceMember\" of type \"WorkspaceMember\" must have a selection of \
+                 subfields. Did you mean \"workspaceMember { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages("query{ currentUser { currentUserWorkspace } }", json!({})),
+            vec![
+                "Field \"currentUserWorkspace\" of type \"UserWorkspace\" must have a selection of \
+                 subfields. Did you mean \"currentUserWorkspace { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages("query{ currentUser { userWorkspaces } }", json!({})),
+            vec![
+                "Field \"userWorkspaces\" of type \"[UserWorkspace!]!\" must have a selection of \
+                 subfields. Did you mean \"userWorkspaces { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages("query{ currentUser { availableWorkspaces } }", json!({})),
+            vec![
+                "Field \"availableWorkspaces\" of type \"AvailableWorkspaces!\" must have a \
+                 selection of subfields. Did you mean \"availableWorkspaces { ... }\"?"
+            ]
+        );
+        assert_eq!(
+            messages("query{ currentUser { id } }", json!({})),
+            Vec::<String>::new()
+        );
     }
 
     #[test]
