@@ -981,6 +981,68 @@ caller cannot be moved yet, **0 callers migrated**. Full per-route record:
   block is left to that writer; a duplicate lane was stopped rather than have two implementations of
   the same 23 factory cases.
 
+### Measured checkpoints (2026-12-03, batch C: three merges, the merged projection composition, and the clippy inventory that blocks the push)
+
+- Merged into main this batch: `7ce87dc8` (`feature/core-fk-scalar` — morph head reads answer
+  Column-does-not-exist, the join column re-keys at the record, the core DTO gates the polymorphic
+  head), `827fa9b9` (`feature/gate-leg-e` — findOne keeps the requested relation field name, harness
+  server gets its own redis database index), `304acf66` (`feature/discovery-routes` captures).
+  Main sits at `304acf66` with 73 commits over `origin/main`, **unpushed** — the gate is red on
+  clippy, see below.
+- Conflict decision, `rust/UI_PARITY.md`: the four conflicted hunks sit entirely inside the
+  tool-generated `<!-- BEGIN GENERATED api-surface-diff -->` region, which
+  `rust/tools/api-surface-diff.py` rewrites wholesale, so UNION is not a valid resolution there — one
+  coherent snapshot had to win. The lane's block (91 lines, "measured 2026-12-03": `/metadata` 477/477
+  ops · 569/569 args · 3777/3777 DTO · 356/356 types; core `/graphql` 520/534 · 1262/1262 ·
+  14779/14949 · 520/520; REST leg 93 routes parsed / 52 port routes / 95 literal paths probed) was
+  taken over main's 179 lines because it measures the code being merged — its core DTO count moved
+  13903 → 14779, which is the 73-row group this batch closes. Prose was added after the END marker
+  stating the block is **not** a measurement of the merged tree. Re-measurement stays open (#99, #104).
+- Conflict decision, `rust/FEATURE-PARITY.md`: one hunk (markers had drifted to 943/1155/1219) and it
+  is prose, so it was UNION-resolved: main's batch-B closing line and the lane's gate-leg-E closure
+  both kept. All three marker kinds were grepped before staging; nothing was left staged.
+- The semantic risk in this batch was two lanes editing the same findOne projection path in opposite
+  directions: gate-leg-E makes `find_one.rs` keep the *requested relation field name*, core-fk-scalar
+  adds `project_requested_join_columns` (`query/runner/base.rs:1154`), which re-keys a record value to
+  the *join column name*. Read together they compose — the helper skips columns whose
+  `column_name == field_name`, skips composite children, and skips names absent from the caller's
+  `requested` list, after asserting `shape.relation(field).join_column_name == Some(column_name)` —
+  but reading is not measuring. Measured on the merged tree, fresh seeded database, `--bins`,
+  `--test-threads=1`:
+  - `query::visibility::db_tests::channel_visibility_masks_database_queries_and_injects_find_one_relation_columns`
+    → `test result: ok. 1 passed; 0 failed; 1723 filtered out` (`VIS_RC=0`).
+  - filter `query::runner::` → `test result: ok. 133 passed; 0 failed; 1591 filtered out; 13.08s` (`RUNNER_RC=0`).
+  - filter `morph` → `test result: ok. 10 passed; 0 failed; 1714 filtered out; 0.95s` (`MORPH_RC=0`).
+  - filter `join_column` → `test result: ok. 12 passed; 0 failed; 1712 filtered out; 0.02s` (`JOIN_RC=0`).
+  Whole log: `/tmp/merged-runner.log`. These are filtered legs, not the canonical harness run — the
+  batch still owes one `bash rust/tools/test-workspace.sh` leg of its own (#98).
+- Gate status that keeps the batch unpushed: `cargo clippy -j 2 --workspace --all-targets -- -D warnings`
+  on main is RED with **45 errors**, all inside `crates/server/src/workflow/` (the count is clippy's own
+  "due to 45 previous errors" summary line, not the number of `^error` text lines). The inventory is
+  recorded in the workflow lane's `415ae181`. `.worktrees/workflow-executor` is fixing them now; its
+  working tree at the time of this entry holds 16 files, 102 insertions / 320 deletions, uncommitted.
+  - Reviewed its `workflow/actions/settings.rs` diff for the "never delete ported surface to silence a
+    lint" rule: the 320 deletions are a parameter-object refactor, not removed validation. Every
+    deleted `check_input_object(... &["objectName","objectRecord"], ...)` key list and strict/nullable
+    flag survives inside `ShapeRules { strict, known }` and `ArrayBounds { min, max }` (e.g.
+    `settings.rs:585` CreateRecord `strict: true, known: ["objectName","objectRecord"]`, `:593`
+    UpdateRecord `strict: false, known: ["objectName","objectRecord","objectRecordId","fieldsToUpdate"]`,
+    `:599` DeleteRecord), and `#![allow(dead_code)]` was added at `settings.rs:1` rather than dropping
+    the unused helpers. File is 2014 lines.
+  - OPEN risk on that same fix, to check before merging it: the refactor collapsed multi-line calls into
+    single lines well over rustfmt's width (e.g. the `check_array_of_objects` calls carrying the
+    8-key `recordFilters` list), so `cargo fmt --all --check` is expected to fail on the lane's tree
+    until `rustfmt` is run — the same shape as the `29b2880a` "formatted popover.rs" step in the
+    ui-behavior closure above. Measure it, do not assume the clippy fix also fixed fmt.
+- Frontend surface still stubbed on main, measured by grep rather than remembered: 20 `<StubPage>`
+  route mounts remain, `front-app/src/app.rs:284-293` (`/verify-email`, `/reset-password/:token`,
+  `/invite/:hash`, `/workspace-activation`, `/create/profile`, `/sync/emails`, `/invite-team`,
+  `/book-call`, `/plan-required`, `/authorize`) and `:302-311` (`/getting-started`, `/workflows`,
+  `/workflow/:id`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`, `/home`, `/page/:id`,
+  `/dpa`); `StubPage` is defined at `front-app/src/pages.rs:726`. This is the block handed to the next
+  lane, with `app.rs` ownership declared exclusive — three earlier lanes (#121, #122, #123) produced
+  zero commits and zero file changes while all of them needed the same mount table.
+
 ### Live lane ownership map (2026-12-03, after batch B)
 
 Writers measured by file mtime against the repository clock; nothing here is a verdict about the work.
