@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-02T17:42:38+00:00",
+  "measured": "2026-12-02T18:18:39+00:00",
   "method": "route declarations: axum .route() strings under crates/server/src versus @Controller/@Get/@Post decorators under the pinned twenty-server src, with ApiPath enum values and template literals resolved and {path: [...], version: ...} option objects read from the path value only; a :param (upstream) and {param} (port) segment both normalize to {} so the two spellings compare equal, and upstream * wildcard mounts are excluded because they are not named paths. Both difference legs are then GET-probed against the running reference, literal paths only, recording status, body shape and whether the answer is the SPA shell.",
   "notes": [
     "A bare @Controller(ApiPath.X) contributes the enum value as its base; a template literal such as `${ApiPath.Auth}/apps` contributes only the resolved literal, so /auth/apps handlers do not also produce /auth routes.",
@@ -12,6 +12,7 @@
     "Seven reference-only GETs are deliberately not sent: they exchange an authorization code or an unsubscribe token, so the request is a state transition even though a malformed one would be rejected. They stay declaration-only rows."
   ],
   "overlap": [
+    "/auth/apps/client-metadata.json",
     "/auth/google",
     "/auth/google/redirect",
     "/auth/microsoft",
@@ -25,7 +26,7 @@
     "/file/{}/{}",
     "/healthz"
   ],
-  "portDeclared": 52,
+  "portDeclared": 53,
   "portOnly": [
     "/",
     "/auth/api-keys",
@@ -130,7 +131,6 @@
     "/apps/connections/list",
     "/auth/apps/authorize",
     "/auth/apps/callback",
-    "/auth/apps/client-metadata.json",
     "/auth/apps/custom/callback",
     "/auth/google-apis",
     "/auth/google-apis/get-access-token",
@@ -200,7 +200,7 @@
     "/webhooks/stripe",
     "/webhooks/workflows/{}/{}"
   ],
-  "referenceOnlyCount": 81,
+  "referenceOnlyCount": 80,
   "referenceOnlyFiles": {
     "/.well-known/api-catalog": "src/engine/core-modules/well-known/controllers/well-known.controller.ts",
     "/.well-known/mcp/server-card.json": "src/engine/core-modules/well-known/controllers/well-known.controller.ts",
@@ -214,7 +214,6 @@
     "/apps/connections/list": "src/engine/core-modules/application/connection-provider/connections/application-connections.controller.ts",
     "/auth/apps/authorize": "src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts",
     "/auth/apps/callback": "src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts",
-    "/auth/apps/client-metadata.json": "src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts",
     "/auth/apps/custom/callback": "src/engine/core-modules/application/connection-provider/connection-provider-custom.controller.ts",
     "/auth/google-apis": "src/engine/core-modules/auth/controllers/google-apis-auth.controller.ts",
     "/auth/google-apis/get-access-token": "src/engine/core-modules/auth/controllers/google-apis-auth.controller.ts",
@@ -291,7 +290,6 @@
     "/.well-known/oauth-protected-resource",
     "/.well-known/oauth-protected-resource/mcp",
     "/app/billing/credits",
-    "/auth/apps/client-metadata.json",
     "/client-config",
     "/mcp",
     "/open-api/core",
@@ -356,7 +354,6 @@
       "/apps/connections/list",
       "/auth/apps/authorize",
       "/auth/apps/callback",
-      "/auth/apps/client-metadata.json",
       "/auth/apps/custom/callback"
     ],
     "discovery": [
@@ -462,7 +459,6 @@
     "/apps/connections/list",
     "/auth/apps/authorize",
     "/auth/apps/callback",
-    "/auth/apps/client-metadata.json",
     "/auth/apps/custom/callback",
     "/auth/google-apis",
     "/auth/google-apis/get-access-token",
@@ -542,9 +538,6 @@
       "get"
     ],
     "/auth/apps/callback": [
-      "get"
-    ],
-    "/auth/apps/client-metadata.json": [
       "get"
     ],
     "/auth/apps/custom/callback": [
@@ -861,12 +854,6 @@
       "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    <link\n      rel",
       "shape": "html",
       "spaShell": true,
-      "status": 200
-    },
-    "/auth/apps/client-metadata.json": {
-      "body": "{\"client_id\":\"http://localhost:3001/auth/apps/client-metadata.json\",\"client_name\":\"Twenty\",\"client_uri\":\"https://twenty.",
-      "shape": "json-truncated",
-      "spaShell": false,
       "status": 200
     },
     "/auth/google-apis": {

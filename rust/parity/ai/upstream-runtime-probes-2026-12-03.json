@@ -1,0 +1,438 @@
+{
+ "after": {
+  "data": {
+   "agentChatThreads": {
+    "totalCount": 0
+   },
+   "agentMessages": {
+    "totalCount": 0
+   },
+   "agentTurns": {
+    "totalCount": 0
+   }
+  }
+ },
+ "before": {
+  "data": {
+   "agentChatThreads": {
+    "totalCount": 0
+   },
+   "agentMessages": {
+    "totalCount": 0
+   },
+   "agentTurns": {
+    "totalCount": 0
+   }
+  }
+ },
+ "cases": {
+  "answerToolCall-two-violations": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "threadId must be a UUID, toolCallId should not be empty, response must be an object",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "The tool call to answer could not be found",
+     "subCode": "TOOL_CALL_NOT_FOUND",
+     "userFriendlyMessage": "This request for input could not be found."
+    }
+   ],
+   "http": 200
+  },
+  "createChatThread-unknown-field": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Unknown argument \"bogus\" on field \"Mutation.createChatThread\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "generate-bad-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"GenerateInput.input\" of required type \"[RunAgentMessageInput!]!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"threadId\" is not defined by type \"GenerateInput\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "generate-empty-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"GenerateInput.input\" of required type \"[RunAgentMessageInput!]!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "onAgentChatEvent-bad-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Cannot query field \"id\" on type \"AgentChatEvent\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "onAgentChatEvent-no-args": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Cannot query field \"id\" on type \"AgentChatEvent\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "openDirectMessage-bad-member-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "FORBIDDEN",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "Entity performing the request does not have permission",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    }
+   ],
+   "http": 200
+  },
+  "openDirectMessage-unknown-member": {
+   "data": null,
+   "errors": [
+    {
+     "code": "FORBIDDEN",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "Entity performing the request does not have permission",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    }
+   ],
+   "http": 200
+  },
+  "retryChatMessage-bad-thread-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "FORBIDDEN",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "Entity performing the request does not have permission",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    }
+   ],
+   "http": 200
+  },
+  "retryChatMessage-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "FORBIDDEN",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "Entity performing the request does not have permission",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    }
+   ],
+   "http": 200
+  },
+  "runAgent-bad-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"threadId\" is not defined by type \"RunAgentInput\". Did you mean \"thread\"?",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"agentId\" is not defined by type \"RunAgentInput\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "runAgent-empty-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "runAgent-unknown-field": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"bogus\" is not defined by type \"RunAgentInput\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "sendChatMessage-bad-thread-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"sendChatMessage\" argument \"messageId\" of type \"UUID!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "sendChatMessage-missing-text": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"sendChatMessage\" argument \"text\" of type \"String!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"sendChatMessage\" argument \"messageId\" of type \"UUID!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "sendChatMessage-unknown-field": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Unknown argument \"bogus\" on field \"Mutation.sendChatMessage\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"sendChatMessage\" argument \"messageId\" of type \"UUID!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "sendChatMessage-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"sendChatMessage\" argument \"messageId\" of type \"UUID!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "stopAgentChatStream-bad-thread-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "FORBIDDEN",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "Entity performing the request does not have permission",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    }
+   ],
+   "http": 200
+  },
+  "stopAgentChatStream-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "FORBIDDEN",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "Entity performing the request does not have permission",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    }
+   ],
+   "http": 200
+  },
+  "stopGenerate-bad-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"StopGenerateInput.runId\" of required type \"UUID!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"threadId\" is not defined by type \"StopGenerateInput\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "stopGenerate-empty-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"StopGenerateInput.runId\" of required type \"UUID!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  }
+ }
+}

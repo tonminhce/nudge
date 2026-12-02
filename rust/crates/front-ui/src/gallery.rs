@@ -459,7 +459,7 @@ mod tests {
         assert!(html.contains(">Reset table<"), "table reset action");
         assert!(html.contains(">Actions<"), "popover trigger");
         assert!(
-            html.contains("aria-controls=\"t-popover-"),
+            html.contains("aria-haspopup=\"dialog\" aria-expanded=\"false\""),
             "popover content linkage"
         );
         assert!(

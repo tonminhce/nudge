@@ -335,7 +335,13 @@ pub async fn find_many(
         &page.page_info,
         &crate::query::cursor::encode_cursor_data,
     );
-    let records = format_result_rows(model, &mapped_columns, &page.items)?;
+    let mut records = format_result_rows(model, &mapped_columns, &page.items)?;
+    super::base::project_requested_join_columns(
+        model,
+        &mut records,
+        &mapped_columns,
+        &args.selected_field_names,
+    );
     let mut result = FindManyResult {
         records,
         page_info,

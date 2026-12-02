@@ -1,0 +1,26 @@
+# Registration patch for the AI agents/chat/tools module (feature/ai-agents).
+# The new crate module lives at rust/crates/server/src/ai/ and is inert until these
+# forbidden-file seams are applied by the main integration (workspace root = rust/).
+# Apply with:  git apply rust/parity/ai/registration-patch.txt
+# Wire a real handler ahead of the StubRoot fall-through (handlers.rs:253).
+diff --git a/rust/crates/server/src/main.rs b/rust/crates/server/src/main.rs
+index 014e60de..8bac9347 100644
+--- a/rust/crates/server/src/main.rs
++++ b/rust/crates/server/src/main.rs
+@@ -1,3 +1,4 @@
++mod ai;
+ mod api_rate_limit;
+ mod auth;
+ mod db;
+diff --git a/rust/crates/server/src/metadata/api/handlers.rs b/rust/crates/server/src/metadata/api/handlers.rs
+index e475959a..2fbf60d3 100644
+--- a/rust/crates/server/src/metadata/api/handlers.rs
++++ b/rust/crates/server/src/metadata/api/handlers.rs
+@@ -250,6 +250,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
+         "currentWorkspace" if ctx.is_query => super::workspace::current_workspace_dto(ctx).await,
+         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
+         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
++        "chatThread" if ctx.is_query => crate::ai::dispatch(ctx).await,
+         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
+         _ => Err(GraphQlError::validation(format!(
+             "Cannot query field \"{operation_name}\" on type."

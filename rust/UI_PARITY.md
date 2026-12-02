@@ -90,6 +90,45 @@ button background and the focus outline change; object-hue icons keep their hue.
   the audited routes. Upstream gates `:hover` behind `@media (hover:hover)`; the
   port applies it unconditionally (no pointer-side difference, verified live).
 
+## Stub routes in the port's router (2026-12-03, measured on main 9da1d6a1)
+
+The port's `<Routes>` table declares these paths, so the SPA does not 404 on them, but each one
+mounts `StubPage` (a title-only placeholder) instead of the reference's page. Counted directly from
+`rust/crates/front-app/src/app.rs:284-311`; the reference's own onboarding-state→path mapping is
+exercised in `packages/twenty-front/src/modules/app/hooks/__tests__/usePageChangeEffectNavigateLocation.test.ts:200-215`
+and its `/workflows`, `/agents`, `/inbox`, `/chat` routes in
+`packages/twenty-front/src/modules/context-store/components/__tests__/RouteContextStoreProvider.test.tsx:220-279`.
+
+| port route | placeholder | port file:line | open task |
+| --- | --- | --- | --- |
+| `/verify-email` | `StubPage "Verify email"` | `rust/crates/front-app/src/app.rs:284` | port the verify-email page (form + resend + status) |
+| `/reset-password/:token` | `StubPage "Reset password"` | `rust/crates/front-app/src/app.rs:285` | port the reset-password form and its token-error states |
+| `/invite/:hash` | `StubPage "Join workspace"` | `rust/crates/front-app/src/app.rs:286` | port the invite join page |
+| `/workspace-activation` | `StubPage "Activate workspace"` | `rust/crates/front-app/src/app.rs:287` | port the workspace-activation onboarding step |
+| `/create/profile` | `StubPage "Create profile"` | `rust/crates/front-app/src/app.rs:288` | port the profile-creation onboarding step |
+| `/sync/emails` | `StubPage "Sync emails"` | `rust/crates/front-app/src/app.rs:289` | port the email-sync onboarding step |
+| `/invite-team` | `StubPage "Invite team"` | `rust/crates/front-app/src/app.rs:290` | port the invite-team onboarding step |
+| `/book-call` | `StubPage "Book a call"` | `rust/crates/front-app/src/app.rs:291` | port the book-a-call page |
+| `/plan-required` | `StubPage "Plan required"` | `rust/crates/front-app/src/app.rs:292` | port the plan-required gate |
+| `/authorize` | `StubPage "Authorize"` | `rust/crates/front-app/src/app.rs:293` | port the OAuth consent screen (pairs with the `/auth/apps/authorize` server row) |
+| `/getting-started` | `StubPage "Getting started"` | `rust/crates/front-app/src/app.rs:302` | port the guided setup page |
+| `/workflows` | `StubPage "Workflows"` | `rust/crates/front-app/src/app.rs:303` | port the workflow list page (cards, filters, create) |
+| `/workflow/:id` | `StubPage "Workflow"` | `rust/crates/front-app/src/app.rs:304` | port the workflow editor (step canvas, 23 action types, 4 trigger kinds, Handlebars variable picker) |
+| `/agents` | `StubPage "Agents"` | `rust/crates/front-app/src/app.rs:305` | port the agents list page |
+| `/agent/:id` | `StubPage "Agent"` | `rust/crates/front-app/src/app.rs:306` | port the agent detail/run page |
+| `/chat/*rest` | `StubPage "Chat"` | `rust/crates/front-app/src/app.rs:307` | port the chat surface |
+| `/inbox/*rest` | `StubPage "Inbox"` | `rust/crates/front-app/src/app.rs:308` | port the inbox surface (thread list, triage, thread detail) |
+| `/home` | `StubPage "Home"` | `rust/crates/front-app/src/app.rs:309` | port the home page (page-layout customisation) |
+| `/page/:id` | `StubPage "Page"` | `rust/crates/front-app/src/app.rs:310` | port a custom page view |
+| `/dpa` | `StubPage "Data processing"` | `rust/crates/front-app/src/app.rs:311` | port the data-processing-agreement page |
+
+Real pages already mounted: `/welcome` (`AuthPage`), `/objects/:plural`, `/objects/:plural/:id`
+(`RecordIndexPage`), `/object/dashboard/:id` (`DashboardPage`), `/object/:singular/:id`
+(`RecordShowPage`), `/settings/*rest` (`SettingsPage`), `/gallery`. The catch-all
+`path!("*rest")` renders `NotFoundPage`, so an unmigrated reference path is indistinguishable from a
+404 by URL alone — `rust/tools/fe-route-census.py` (lane `feature/fe-route-census`) measures the
+declaration set and the live DOM per route.
+
 ## Remaining UI units
 
 ### U1: production overlays and navigation
@@ -6269,87 +6308,93 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-postbatch, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-enum-leg, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **308** (234 API divergences, 74 data-derived), collapsed into **79 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-postbatch.json`.
+Rows: **524** (524 API divergences, 0 data-derived), collapsed into **210 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-enum-leg.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
-| plane | operations | arguments | DTO fields | DTO types |
-| --- | --- | --- | --- | --- |
-| `/metadata` | 477/477 (100.0%) | 569/569 (100.0%) | 3777/3777 (100.0%) | 356/356 (100.0%) |
-| core `/graphql` | 520/534 (97.4%) | 1262/1262 (100.0%) | 14779/14949 (98.9%) | 520/520 (100.0%) |
+| plane | operations | arguments | argument order | DTO fields | DTO types |
+| --- | --- | --- | --- | --- | --- |
+| `/metadata` | 477/477 (100.0%) | 569/569 (100.0%) | 44/92 (47.8%) | 3777/3777 (100.0%) | 356/356 (100.0%) |
+| core `/graphql` | 534/534 (100.0%) | 1296/1296 (100.0%) | 192/268 (71.6%) | 14820/15226 (97.3%) | 534/534 (100.0%) |
+
+`arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 44/92 roots match, 48 rows emitted, `core` 192/268 roots match, 76 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
+
+Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 0 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 540 (after: 540); the port's `/metadata` ops come from its source registries, 477 before and 477 after.
+
+Enum declarations: `metadata` 37/110 compared enums identical (73 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 
 REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 53 routes the port registers (0 templated), 94 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 6 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
-Error battery: 40 cases executed across both planes, 5 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 42 cases executed across both planes, 7 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:24` | 80 |  |
-| core/dto | dto-field-extra | dto-field-extra | no such field on AgentChatThreadTargetConnection (14 distinc | declared by the port | `rust/crates/server/src/query/entry/schema.rs:254` | 70 |  |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:373` | 25 | data-derived |
-| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (2 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:468` | 25 | data-derived |
-| core/Mutation | op-missing | root-op-missing | reference declares Probe (2 distinct) | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 11 | data-derived |
-| core/dto | dto-field-extra | dto-field-extra | no such field on AgentChatThreadTarget (7 distinct) | declared by the port | `rust/crates/server/src/metadata/api/selection.rs:5958` | 7 |  |
-| core/dto | dto-field-missing | object-field | reference declares Probe | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:254` | 5 | data-derived |
-| core/dto | dto-field-missing | object-fk-id-scalar | reference declares ID | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:318` | 5 | data-derived |
-| core/dto | dto-field-type | enum-flattened-to-string | TaskStatusEnum (4 distinct) | String | `rust/crates/server/src/metadata/api/events.rs:509` | 4 |  |
+| rest | route-missing | rest-route-missing | http 200 on the reference (src/engine/core-modules/well-know | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:24` | 80 | billing is a tracked todo cluster |
+| core/Mutation | arg-order | argument-order | data,upsert,shareWith | data,shareWith,upsert | `rust/crates/server/src/query/entry/schema.rs:561` | 76 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:377` | 71 |  |
+| core/dto | dto-field-missing | connection-aggregate-family | reference declares Int (3 distinct) | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:472` | 71 |  |
+| core/dto | dto-field-missing | object-field | reference declares Probe | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:254` | 5 |  |
+| core/dto | dto-field-missing | object-fk-id-scalar | reference declares ID | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:318` | 5 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | CallRecordingStatusEnum! (4 distinct) | String | `rust/crates/server/src/metadata/api/events.rs:509` | 4 |  |
+| metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED (3 distinct) | null (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:9` | 3 |  |
+| metadata/error | error-extensionKeys | error-extensionKeys | ["code"] (3 distinct) | [] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 3 |  |
+| metadata/error | error-hasData | error-hasData | false (2 distinct) | true (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 3 |  |
 | metadata/error | error-message | error-message | Token invalid. (3 distinct) | Token has expired. (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 3 |  |
 | core/error | error-message | error-message | Token invalid. (2 distinct) | Token has expired. (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:136` | 2 |  |
-| metadata/error | error-code | error-code | BAD_USER_INPUT (2 distinct) | null | `rust/crates/server/src/metadata/api/errors.rs:9` | 2 |  |
-| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "http", "userFriendlyMessage"] (2 distinct) | [] | `rust/crates/server/src/metadata/api/errors.rs:136` | 2 |  |
-| metadata/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/errors.rs:136` | 2 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3551` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4260` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4289` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3551` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4205` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| core/Query | op-missing | root-op-missing | reference declares Probe | not served | `rust/crates/server/src/metadata/api/handlers.rs:5401` | 1 | data-derived |
-| core/Query | op-missing | root-op-missing | reference declares ProbeConnection | not served | `rust/crates/server/src/metadata/api/handlers.rs:5402` | 1 | data-derived |
-| core/Query | op-missing | root-op-missing | reference declares [ProbeGroupByConnection!] | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 1 | data-derived |
-| core/dto | dto-field-type | enum-flattened-to-string | MessageChannelMessageAssociationDirectionEnum! | String | `rust/crates/server/src/metadata/api/selection.rs:871` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | AgentChatThreadConversationTypeEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:131` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares DateTime! | absent from the port type | `rust/crates/server/src/metadata/api/chart_data.rs:704` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares Position! | absent from the port type | `rust/crates/server/src/metadata/api/collections.rs:1134` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares DateTime! | absent from the port type | `rust/crates/server/src/metadata/api/collections.rs:311` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares DateTime | absent from the port type | `rust/crates/server/src/metadata/api/handlers.rs:2162` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares AttachmentConnection | absent from the port type | `rust/crates/server/src/metadata/api/selection.rs:9521` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares TSVector | absent from the port type | `rust/crates/server/src/metadata/api/service.rs:5113` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares Actor! | absent from the port type | `rust/crates/server/src/metadata/names.rs:784` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares NoteTargetConnection | absent from the port type | `rust/crates/server/src/query/entry/graphql.rs:6640` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares Actor! | absent from the port type | `rust/crates/server/src/query/entry/schema.rs:587` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares AgentChatThreadTargetConnection | absent from the port type | `rust/crates/server/src/standard_objects/definitions.rs:6552` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares TaskTargetConnection | absent from the port type | `rust/crates/server/src/standard_objects/definitions.rs:6706` | 1 |  |
+| core/dto | dto-field-missing | object-field | reference declares TimelineActivityConnection | absent from the port type | `rust/crates/server/src/standard_objects/definitions.rs:6728` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | MessageParticipantRoleEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:25` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | BlocklistScopeEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:443` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberDateFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2057` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberTimeFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2058` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberNumberFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2059` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | MessageChannelMessageAssociationDirectionEnum! | String | `rust/crates/server/src/metadata/api/selection.rs:871` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | OpportunityStageEnum! | String | `rust/crates/server/src/metadata/api/service.rs:5560` | 1 |  |
+| core/dto | dto-field-type | enum-flattened-to-string | AgentChatThreadConversationTypeEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:131` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | AttachmentFileCategoryEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:3120` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | CalendarEventParticipantResponseStatusEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:4825` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | OpportunityStageEnum! | String | `rust/crates/server/src/metadata/api/service.rs:5560` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberDateFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2056` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberNumberFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2058` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | WorkspaceMemberTimeFormatEnum! | String | `rust/crates/server/src/metadata/api/handlers.rs:2057` | 1 |  |
 | core/dto | dto-field-type | enum-flattened-to-string | CallRecordingRecordingRequestStatusEnum! | String | `rust/crates/server/src/standard_objects/definitions.rs:5432` | 1 |  |
-| core/dto | dto-field-type | enum-flattened-to-string | BlocklistScopeEnum! | String | `rust/crates/server/src/metadata/api/collections.rs:443` | 1 |  |
-| metadata/dto | union-absent | union-absent | reference declares UNION with possibleTypes PathCommandMenuI | no TYPE_REGISTRY entry, so a selection under the union canno | `rust/crates/server/src/metadata/api/selection.rs:34` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:695` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:882` | 1 | the union types whose selections are still unvalidated |
-| metadata/error | error-http | error-http | 400 | 200 | `rust/crates/server/src/metadata/api/selection.rs:12514` | 1 |  |
-| metadata/error | error-httpExtension | error-httpExtension | {"status": 400} | null | `rust/crates/server/src/query/entry/graphql.rs:183` | 1 |  |
-| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | An error occurred. | null | `rust/crates/server/src/metadata/api/errors.rs:60` | 1 |  |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12239` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/api-keys (post) | `rust/crates/server/src/auth/routes.rs:29` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/api-keys/revoke (post) | `rust/crates/server/src/auth/routes.rs:31` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/api-keys/token (post) | `rust/crates/server/src/auth/routes.rs:30` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/check-user (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/me (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1850` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/backup-codes/status (get) | `rust/crates/server/src/auth/two_factor.rs:1851` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/method/delete (post) | `rust/crates/server/src/auth/two_factor.rs:1852` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1845` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/provision-user (post) | `rust/crates/server/src/auth/two_factor.rs:1846` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1853` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1849` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1848` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1847` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 for GET on the reference, no upstream controller de | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 |  |
-| (remaining groups) | mixed | mixed | 19 further single-row divergences listed per row in the artifact | | | 19 | |
+| core/error | error-extensionKeys | error-extensionKeys | ["code"] | ["code", "subCode"] | `rust/crates/server/src/metadata/api/errors.rs:136` | 1 |  |
+| core/error | error-subCode | error-subCode | null | CORE_WORKSPACE_MIX | `rust/crates/server/src/metadata/api/errors.rs:136` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | type,name,event,properties | type,event,name,properties | `rust/crates/server/src/metadata/api/selection.rs:5194` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | messageId,emoji | emoji,messageId | `rust/crates/server/src/metadata/api/selection.rs:6001` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | threadId,assigneeWorkspaceMemberId | assigneeWorkspaceMemberId,threadId | `rust/crates/server/src/metadata/api/selection.rs:6029` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | clientId,codeChallenge,redirectUrl,state,scope,issuer,resour | clientId,codeChallenge,issuer,redirectUrl,resource,scope,sta | `rust/crates/server/src/metadata/api/selection.rs:6059` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | workspaceId,fileId | fileId,workspaceId | `rust/crates/server/src/metadata/api/selection.rs:6122` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | universalIdentifier,name | name,universalIdentifier | `rust/crates/server/src/metadata/api/selection.rs:6209` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | filename,size,fileFolder,fieldMetadataId,fieldMetadataUniver | fieldMetadataId,fieldMetadataUniversalIdentifier,fileFolder, | `rust/crates/server/src/metadata/api/selection.rs:6234` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | workspaceId,filename,size | filename,size,workspaceId | `rust/crates/server/src/metadata/api/selection.rs:6271` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | event,recordId,objectMetadataId,properties | event,objectMetadataId,properties,recordId | `rust/crates/server/src/metadata/api/selection.rs:6283` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | domain,applicationId | applicationId,domain | `rust/crates/server/src/metadata/api/selection.rs:6305` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | email,workspaceId,captchaToken | captchaToken,email,workspaceId | `rust/crates/server/src/metadata/api/selection.rs:6453` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | userId,otp | otp,userId | `rust/crates/server/src/metadata/api/selection.rs:6501` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | otp,loginToken,captchaToken,origin | captchaToken,loginToken,origin,otp | `rust/crates/server/src/metadata/api/selection.rs:6512` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | recoveryCode,loginToken,captchaToken,origin | captchaToken,loginToken,origin,recoveryCode | `rust/crates/server/src/metadata/api/selection.rs:6525` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | email,password,captchaToken,locale,verifyEmailRedirectPath,o | captchaToken,email,locale,origin,password,verifyEmailRedirec | `rust/crates/server/src/metadata/api/selection.rs:6543` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | threadId,channelId | channelId,threadId | `rust/crates/server/src/metadata/api/selection.rs:6615` | 1 |  |
+| metadata/Mutation | arg-order | argument-order | messageId,emoji | emoji,messageId | `rust/crates/server/src/metadata/api/selection.rs:6637` | 1 |  |
+| (remaining groups) | mixed | mixed | 150 further single-row divergences listed per row in the artifact | | | 150 | |
 
 Known rows carried from earlier lanes, now measured:
 
@@ -6357,7 +6402,20 @@ Known rows carried from earlier lanes, now measured:
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
 - **port-only REST routes** (38 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/stop-impersonation` have no upstream controller, registered at `rust/crates/server/src/auth/workspace_lifecycle.rs:1577-1579`.
 - **unvalidated unions** (3 rows): `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and `CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the unknown type condition while the port reports a field error against the union itself, i.e. it never resolves a member type.
+- **`/metadata` argument declaration order** (48 rows): `addAgentChatMessageReaction`, `agentChatChannelThreadIds`, `assignAgentChatThread`, `authorizeApp`, `billingPortalSession`, `chatMessages`, `chatStreamCatchupChunks`, `completeNewWorkspaceLogoUpload`, `createDevelopmentApplication`, `createFileUpload` (+38 more) declare the reference's argument set in a different order, so the set comparison used to pass them. Each row names the index where the two lists first diverge, and the divergence is open work in the port's own declaration, not a measurement artifact.
+- **core `/graphql` argument declaration order** (76 rows): `createAgentChatThread`, `createAgentChatThreadParticipant`, `createAgentChatThreadParticipants`, `createAgentChatThreadTarget`, `createAgentChatThreadTargets`, `createAgentChatThreads`, `createAgentMessage`, `createAgentMessagePart`, `createAgentMessageParts`, `createAgentMessageReaction` (+66 more) declare the reference's argument set in a different order, so the set comparison used to pass them. Each row names the index where the two lists first diverge, and the divergence is open work in the port's own declaration, not a measurement artifact.
+- **`__typename` counted as a root field** (6 rows): on `/metadata` the reference validates `query{ __typename objects(paging:{first:1}){…} }` and answers data while the port answers `Operation "query" has more than one root field.` — `rust/crates/server/src/metadata/api/graphql.rs:196` counts the meta field as a root field, where graphql-js excludes it from the count (4 rows). On core `/graphql` both sides reject the same document with the same message, so only the envelope differs (2 rows: `subCode`, `extensionKeys`).
 <!-- END GENERATED api-surface-diff -->
+
+The block above is the core-fk-scalar lane's own run (2026-12-03, artifact
+`rust/parity/backend/api-surface-diff-2026-12-03.json`), kept because its core `/graphql` DTO leg
+measures the morph-head fields this merge brings in: 13,903/14,949 (93.0%) on main before the merge,
+14,779/14,949 (98.9%) after, and the 73-row `object-fk-id-scalar` group drops out of the ledger. It
+is **not** a measurement of the merged tree: the workflow-executor, popover and AI-agent merges landed
+on main after the lane branched, so `rust/tools/api-surface-diff.py` has to be re-run against a port
+built from this tree before any coverage number here is quoted. The two REST legs disagree for the
+same reason the ledger rows do — the differ's `route-extra` wording changed between the runs, and
+main's `/app/billing` extra rows come from routes the lane's build does not register.
 
 ### Rows the capture at 2026-12-02 predates (committed, not yet re-measured)
 

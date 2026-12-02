@@ -19,7 +19,8 @@ use crate::webhook::sender::{call_webhook, WebhookDeliveryOutcome, WebhookDelive
 
 pub const WEBHOOK_JOBS_CHUNK_SIZE: usize = 20;
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RecordEventBatchInput {
     pub name: String,
     pub workspace_id: String,
@@ -28,6 +29,8 @@ pub struct RecordEventBatchInput {
     pub events: Vec<Value>,
 }
 
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct MetadataEventBatchInput {
     pub name: String,
     pub workspace_id: String,

@@ -1,0 +1,75 @@
+{
+  "route": "/.well-known/oauth-protected-resource/mcp",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/.well-known/oauth-protected-resource/mcp",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "cache_control": null,
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"resource\":\"http://127.0.0.1:3001/mcp\",\"authorization_servers\":[\"http://127.0.0.1:3001\"],\"scopes_supported\":[\"api\",\"profile\"],\"bearer_methods_supported\":[\"header\"]}",
+    "error": null,
+    "byte_length": 165,
+    "json": true,
+    "top_level_keys": [
+      "resource",
+      "authorization_servers",
+      "scopes_supported",
+      "bearer_methods_supported"
+    ],
+    "key_shapes": {
+      "resource": "str",
+      "authorization_servers": "list",
+      "authorization_servers[0]": "str",
+      "scopes_supported": "list",
+      "scopes_supported[0]": "str",
+      "scopes_supported[1]": "str",
+      "bearer_methods_supported": "list",
+      "bearer_methods_supported[0]": "str"
+    },
+    "parsed": {
+      "resource": "http://127.0.0.1:3001/mcp",
+      "authorization_servers": [
+        "http://127.0.0.1:3001"
+      ],
+      "scopes_supported": [
+        "api",
+        "profile"
+      ],
+      "bearer_methods_supported": [
+        "header"
+      ]
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/.well-known/oauth-protected-resource/mcp",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /.well-known/oauth-protected-resource/mcp\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 103,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /.well-known/oauth-protected-resource/mcp",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}
