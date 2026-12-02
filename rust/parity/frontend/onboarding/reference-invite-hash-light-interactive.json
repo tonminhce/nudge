@@ -1,0 +1,78 @@
+[
+ {
+  "tag": "a",
+  "text": "",
+  "href": "/welcome",
+  "visible": true,
+  "box": {
+   "x": 696,
+   "y": 284.5,
+   "width": 48,
+   "height": 48
+  }
+ },
+ {
+  "tag": "input",
+  "text": "",
+  "placeholder": "Email",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 500,
+   "y": 484.5,
+   "width": 440,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "submit",
+  "text": "Continue",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 500,
+   "y": 528.5,
+   "width": 440,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Privacy Policy",
+  "href": "https://twenty.com/privacy-policy",
+  "visible": true,
+  "box": {
+   "x": 620.9,
+   "y": 616.5,
+   "width": 79.1,
+   "height": 15
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Terms of Service",
+  "href": "https://twenty.com/terms",
+  "visible": true,
+  "box": {
+   "x": 722.7,
+   "y": 616.5,
+   "width": 96.3,
+   "height": 15
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Close",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1396,
+   "y": 856,
+   "width": 24,
+   "height": 24
+  }
+ }
+]

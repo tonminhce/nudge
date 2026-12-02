@@ -1,0 +1,135 @@
+{
+ "url": "http://127.0.0.1:3077/invite/zzzzzzzzzzzz",
+ "title": "Nudge",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "shellText": "Join workspace This route is reserved by the Nudge-compatible application router.",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 183.8
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.stub-page[0]",
+   "tag": "div",
+   "classes": [
+    "stub-page"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 183.8
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.stub-page[0] > h1[0]",
+   "tag": "h1",
+   "classes": [],
+   "attrs": {},
+   "text": "Join workspace",
+   "box": {
+    "x": 620.4,
+    "y": 49.4,
+    "width": 199.2,
+    "height": 31
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.stub-page[0] > p[1]",
+   "tag": "p",
+   "classes": [],
+   "attrs": {},
+   "text": "This route is reserved by the Nudge-compatible application router.",
+   "box": {
+    "x": 515.9,
+    "y": 122.8,
+    "width": 408.1,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[2]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 183.8,
+    "width": 1440,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[2] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 183.8,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  }
+ ]
+}

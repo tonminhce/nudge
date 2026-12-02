@@ -45,6 +45,9 @@ use crate::side_panel::RecordSidePanel;
 #[path = "pages/core_index.rs"]
 pub mod core_index;
 
+#[path = "pages/onboarding.rs"]
+pub mod onboarding;
+
 #[component]
 pub fn RecordShowPage() -> impl IntoView {
     let params = use_params_map();

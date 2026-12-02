@@ -29,6 +29,9 @@ use crate::pages::core_index::AgentIndexPage;
 use crate::pages::core_index::AgentShowPage;
 use crate::pages::core_index::WorkflowIndexPage;
 use crate::pages::core_index::WorkflowShowPage;
+use crate::pages::onboarding::InvitePage;
+use crate::pages::onboarding::PasswordResetPage;
+use crate::pages::onboarding::VerifyEmailPage;
 use crate::pages::NotFoundPage;
 use crate::pages::RecordShowPage;
 use crate::pages::StubPage;
@@ -285,9 +288,9 @@ pub fn App() -> impl IntoView {
             <WorkspaceLogoEffect />
             <Routes fallback=NotFoundPage>
                 <Route path=path!("/welcome") view=AuthPage />
-                <Route path=path!("/verify-email") view=|| view! { <StubPage title="Verify email" /> } />
-                <Route path=path!("/reset-password/:token") view=|| view! { <StubPage title="Reset password" /> } />
-                <Route path=path!("/invite/:hash") view=|| view! { <StubPage title="Join workspace" /> } />
+                <Route path=path!("/verify-email") view=VerifyEmailPage />
+                <Route path=path!("/reset-password/:token") view=PasswordResetPage />
+                <Route path=path!("/invite/:hash") view=InvitePage />
                 <Route path=path!("/workspace-activation") view=|| view! { <StubPage title="Activate workspace" /> } />
                 <Route path=path!("/create/profile") view=|| view! { <StubPage title="Create profile" /> } />
                 <Route path=path!("/sync/emails") view=|| view! { <StubPage title="Sync emails" /> } />

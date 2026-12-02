@@ -1,0 +1,22 @@
+[
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/metadata",
+  "postData": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }\",\"variables\":{}}"
+ },
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/metadata",
+  "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3077\"},\"operationName\":\"PublicWorkspaceData\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/metadata",
+  "postData": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }\",\"variables\":{}}"
+ },
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/auth/verify-email",
+  "postData": "{\"email\":\"probe@local.test\",\"emailVerificationToken\":\"00000000-0000-4000-8000-000000000009\"}"
+ }
+]

@@ -1,0 +1,464 @@
+{
+ "url": "http://127.0.0.1:3077/reset-password/bb5b0032eb7c3817b6af5d6ff82b873ba8e84ca65e5368bc1d7a336e70ae68b4",
+ "title": "Nudge",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "shellText": "Change Password Change Password",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.onboarding-layout[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-layout"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-main"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 40,
+    "y": 294,
+    "width": 1360,
+    "height": 312
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-fade-in[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-fade-in"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 294,
+    "width": 48,
+    "height": 80
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-fade-in[0] > div.onboarding-brand[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-brand"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 310,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-fade-in[0] > div.onboarding-brand[0] > a.auth-logo[0]",
+   "tag": "a",
+   "classes": [
+    "auth-logo"
+   ],
+   "attrs": {
+    "href": "/welcome"
+   },
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 310,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-fade-in[0] > div.onboarding-brand[0] > a.auth-logo[0] > div.auth-logo-mark[0]",
+   "tag": "div",
+   "classes": [
+    "auth-logo-mark"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 310,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-title[1]",
+   "tag": "div",
+   "classes": [
+    "onboarding-title"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 632.5,
+    "y": 390,
+    "width": 175.1,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-title[1] > div.onboarding-fade-in[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-fade-in"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "Change Password",
+   "box": {
+    "x": 632.5,
+    "y": 390,
+    "width": 175.1,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2]",
+   "tag": "div",
+   "classes": [
+    "onboarding-form-card"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 446,
+    "width": 440,
+    "height": 128
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0]",
+   "tag": "form",
+   "classes": [
+    "onboarding-form"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 446,
+    "width": 440,
+    "height": 128
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-field[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-field"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 446,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-field[0] > div.auth-input-wrap[0]",
+   "tag": "div",
+   "classes": [
+    "auth-input-wrap"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 446,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-field[0] > div.auth-input-wrap[0] > input.t-input.auth-input[0]",
+   "tag": "input",
+   "classes": [
+    "t-input",
+    "auth-input"
+   ],
+   "attrs": {
+    "placeholder": "Email",
+    "disabled": "",
+    "value": "probe@local.test"
+   },
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 446,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-field[1]",
+   "tag": "div",
+   "classes": [
+    "onboarding-field"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 490,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-field[1] > div.auth-input-wrap[0]",
+   "tag": "div",
+   "classes": [
+    "auth-input-wrap"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 490,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-field[1] > div.auth-input-wrap[0] > input.t-input.auth-input[0]",
+   "tag": "input",
+   "classes": [
+    "t-input",
+    "auth-input"
+   ],
+   "attrs": {
+    "type": "password",
+    "autocomplete": "new-password",
+    "placeholder": "New Password"
+   },
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 490,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-submit[2]",
+   "tag": "div",
+   "classes": [
+    "onboarding-submit"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 650.2,
+    "y": 542,
+    "width": 139.7,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-submit[2] > button.onboarding-button[0]",
+   "tag": "button",
+   "classes": [
+    "onboarding-button"
+   ],
+   "attrs": {
+    "type": "submit",
+    "data-variant": "outline"
+   },
+   "text": "",
+   "box": {
+    "x": 650.2,
+    "y": 542,
+    "width": 139.7,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-submit[2] > button.onboarding-button[0] > span.onboarding-button-content[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-button-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 663.2,
+    "y": 550,
+    "width": 113.7,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 10,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-main[0] > div.onboarding-form-card[2] > form.onboarding-form[0] > div.onboarding-submit[2] > button.onboarding-button[0] > span.onboarding-button-content[0] > span.onboarding-button-label[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-button-label"
+   ],
+   "attrs": {},
+   "text": "Change Password",
+   "box": {
+    "x": 663.2,
+    "y": 550,
+    "width": 113.7,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[2]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 1440,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[2] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  }
+ ]
+}

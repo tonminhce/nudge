@@ -10,7 +10,10 @@ const ORIGIN = process.env.PARITY_ORIGIN ?? 'http://ws-17jjf9u2w16ju9hkk0noxopgi
 const TOKEN_PATH = process.env.PARITY_TOKEN
   ?? (MODE === 'reference' ? '/tmp/nudge-stub-ref-token.json' : '/tmp/nudge-stub-port-token.json');
 const WORKSPACE_ID = process.env.PARITY_WORKSPACE ?? '';
-const ROUTES = JSON.parse(process.env.PARITY_ROUTES ?? '[{"name":"workflows","path":"/workflows"}]');const OUT_DIR = resolve(HERE, process.env.PARITY_OUT ?? 'workflows');
+const ROUTES = process.env.PARITY_ROUTES_FILE
+  ? JSON.parse(readFileSync(resolve(process.env.PARITY_ROUTES_FILE), 'utf8'))
+  : JSON.parse(process.env.PARITY_ROUTES ?? '[{"name":"workflows","path":"/workflows"}]');
+const OUT_DIR = resolve(HERE, process.env.PARITY_OUT ?? 'workflows');
 const ROOT = process.env.PARITY_ROOT ?? 'body';
 const SETTLE_MS = Number(process.env.PARITY_SETTLE ?? 6000);
 const THEME = process.env.PARITY_THEME ?? 'light';
@@ -259,7 +262,8 @@ for (const route of ROUTES) {
   const png = await session.tab.screenshot();
   const target = route.group ? resolve(OUT_DIR, route.group) : OUT_DIR;
   mkdirSync(target, { recursive: true });
-  const prefix = `${MODE}-${route.name}`;
+  const suffix = THEME === 'light' && !route.name.endsWith('-light') ? '-light' : '';
+  const prefix = `${MODE}-${route.name}${suffix}`;
   writeFileSync(resolve(target, `${prefix}-dom.json`), JSON.stringify({
     url: captured.url,
     title: captured.title,

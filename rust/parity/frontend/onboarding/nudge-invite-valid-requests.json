@@ -1,0 +1,17 @@
+[
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/metadata",
+  "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3077\"},\"operationName\":\"PublicWorkspaceData\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/auth/workspace-from-invite-hash",
+  "postData": "{\"inviteHash\":\"a9bc3907-146c-49a8-9815-0d394308934c\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/metadata",
+  "postData": "{\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3077\"},\"operationName\":\"GetPublicWorkspaceDataByDomain\"}"
+ }
+]

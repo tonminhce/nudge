@@ -1,0 +1,852 @@
+{
+ "url": "http://127.0.0.1:3077/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009",
+ "title": "Nudge",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "shellText": "Email Verification Failed We encountered an issue verifying probe@local.test Try with another email Resend email Invalid email verification token",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.onboarding-layout[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-layout"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-verify-card"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 40,
+    "y": 332,
+    "width": 1360,
+    "height": 236
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-fade-in"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "",
+   "box": {
+    "x": 700,
+    "y": 332,
+    "width": 40,
+    "height": 40
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0] > div.onboarding-circular-icon[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-circular-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 700,
+    "y": 332,
+    "width": 40,
+    "height": 40
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0] > div.onboarding-circular-icon[0] > svg.tabler-icon.tabler-icon-mail-x[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-mail-x"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "24",
+    "height": "24",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "var(--t-background-inverted-primary)",
+    "stroke-width": "2.5",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 708,
+    "y": 340,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0] > div.onboarding-circular-icon[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M13.5 19h-8.5a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v6"
+   },
+   "text": "",
+   "box": {
+    "x": 711,
+    "y": 345,
+    "width": 18,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0] > div.onboarding-circular-icon[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 7l9 6l9 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 711,
+    "y": 347,
+    "width": 18,
+    "height": 6
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0] > div.onboarding-circular-icon[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M22 22l-5 -5"
+   },
+   "text": "",
+   "box": {
+    "x": 725,
+    "y": 357,
+    "width": 5,
+    "height": 5
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-fade-in[0] > div.onboarding-circular-icon[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M17 22l5 -5"
+   },
+   "text": "",
+   "box": {
+    "x": 725,
+    "y": 357,
+    "width": 5,
+    "height": 5
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-text-card[1]",
+   "tag": "div",
+   "classes": [
+    "onboarding-text-card"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 558.8,
+    "y": 404,
+    "width": 322.5,
+    "height": 56
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-text-card[1] > div.onboarding-title[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-title"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 604.1,
+    "y": 404,
+    "width": 231.7,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-text-card[1] > div.onboarding-title[0] > div.onboarding-fade-in[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-fade-in"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "Email Verification Failed",
+   "box": {
+    "x": 604.1,
+    "y": 404,
+    "width": 231.7,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-text-card[1] > div.onboarding-subtitle[1]",
+   "tag": "div",
+   "classes": [
+    "onboarding-subtitle"
+   ],
+   "attrs": {},
+   "text": "We encountered an issue verifying",
+   "box": {
+    "x": 558.8,
+    "y": 444,
+    "width": 322.5,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-text-card[1] > div.onboarding-subtitle[1] > span.onboarding-email[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-email"
+   ],
+   "attrs": {},
+   "text": "probe@local.test",
+   "box": {
+    "x": 775.4,
+    "y": 444,
+    "width": 105.8,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2]",
+   "tag": "div",
+   "classes": [
+    "onboarding-buttons"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 600,
+    "y": 492,
+    "width": 240,
+    "height": 76
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2] > button.onboarding-button[0]",
+   "tag": "button",
+   "classes": [
+    "onboarding-button"
+   ],
+   "attrs": {
+    "type": "button",
+    "data-variant": "outline"
+   },
+   "text": "",
+   "box": {
+    "x": 600,
+    "y": 492,
+    "width": 240,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2] > button.onboarding-button[0] > span.onboarding-button-content[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-button-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 650,
+    "y": 500,
+    "width": 140,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2] > button.onboarding-button[0] > span.onboarding-button-content[0] > span.onboarding-button-label[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-button-label"
+   ],
+   "attrs": {},
+   "text": "Try with another email",
+   "box": {
+    "x": 650,
+    "y": 500,
+    "width": 140,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2] > button.onboarding-button[1]",
+   "tag": "button",
+   "classes": [
+    "onboarding-button"
+   ],
+   "attrs": {
+    "type": "button",
+    "data-variant": "solid"
+   },
+   "text": "",
+   "box": {
+    "x": 600,
+    "y": 536,
+    "width": 240,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2] > button.onboarding-button[1] > span.onboarding-button-content[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-button-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 678.1,
+    "y": 544,
+    "width": 83.8,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-content[0] > div.onboarding-verify-card[0] > div.onboarding-buttons[2] > button.onboarding-button[1] > span.onboarding-button-content[0] > span.onboarding-button-label[0]",
+   "tag": "span",
+   "classes": [
+    "onboarding-button-label"
+   ],
+   "attrs": {},
+   "text": "Resend email",
+   "box": {
+    "x": 678.1,
+    "y": 544,
+    "width": 83.8,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1]",
+   "tag": "div",
+   "classes": [
+    "t-toast-viewport"
+   ],
+   "attrs": {
+    "role": "region",
+    "dir": "ltr",
+    "aria-label": "Notifications",
+    "tabindex": "-1",
+    "data-globally-prevent-click-outside": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 834,
+    "width": 296,
+    "height": 54
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0]",
+   "tag": "div",
+   "classes": [
+    "t-toast-item"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 834,
+    "width": 296,
+    "height": 54
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0]",
+   "tag": "div",
+   "classes": [
+    "t-toast-item-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 834,
+    "width": 296,
+    "height": 54
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0]",
+   "tag": "div",
+   "classes": [
+    "t-toast"
+   ],
+   "attrs": {
+    "role": "alert",
+    "aria-live": "polite",
+    "id": "toast-1",
+    "title": "Invalid email verification token",
+    "data-tone": "error",
+    "data-duration": "6000"
+   },
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 842,
+    "width": 296,
+    "height": 46
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-progress[0]",
+   "tag": "div",
+   "classes": [
+    "t-toast-progress"
+   ],
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 842,
+    "width": 296,
+    "height": 46
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-progress[0] > div.t-toast-countdown[0]",
+   "tag": "div",
+   "classes": [
+    "t-toast-countdown"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 842,
+    "width": 122.5,
+    "height": 46
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1]",
+   "tag": "div",
+   "classes": [
+    "t-toast-header"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1140,
+    "y": 850,
+    "width": 280,
+    "height": 30
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-icon[0]",
+   "tag": "div",
+   "classes": [
+    "t-toast-icon"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1140,
+    "y": 857,
+    "width": 16,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-icon[0] > svg.tabler-icon.tabler-icon-circle-x[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-circle-x"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "color(display-p3 .8 .2 .2)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-label": "Error",
+    "aria-hidden": "false"
+   },
+   "text": "",
+   "box": {
+    "x": 1140,
+    "y": 857,
+    "width": 16,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 10,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-icon[0] > svg.tabler-icon.tabler-icon-circle-x[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"
+   },
+   "text": "",
+   "box": {
+    "x": 1142,
+    "y": 859,
+    "width": 12,
+    "height": 12
+   },
+   "visible": true
+  },
+  {
+   "depth": 10,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-icon[0] > svg.tabler-icon.tabler-icon-circle-x[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M10 10l4 4m0 -4l-4 4"
+   },
+   "text": "",
+   "box": {
+    "x": 1146.7,
+    "y": 863.7,
+    "width": 2.7,
+    "height": 2.7
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-message[1]",
+   "tag": "div",
+   "classes": [
+    "t-toast-message"
+   ],
+   "attrs": {},
+   "text": "Invalid email verification token",
+   "box": {
+    "x": 1164,
+    "y": 850,
+    "width": 224,
+    "height": 30
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2]",
+   "tag": "div",
+   "classes": [
+    "t-toast-actions"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1396,
+    "y": 853,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2] > button.t-toast-dismiss[0]",
+   "tag": "button",
+   "classes": [
+    "t-toast-dismiss"
+   ],
+   "attrs": {
+    "type": "button",
+    "tabindex": "0",
+    "title": "Close",
+    "aria-label": "Close"
+   },
+   "text": "",
+   "box": {
+    "x": 1396,
+    "y": 853,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 10,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2] > button.t-toast-dismiss[0] > span.t-toast-dismiss-content[0]",
+   "tag": "span",
+   "classes": [
+    "t-toast-dismiss-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1401,
+    "y": 858,
+    "width": 14,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 11,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2] > button.t-toast-dismiss[0] > span.t-toast-dismiss-content[0] > span.t-toast-dismiss-icon[0]",
+   "tag": "span",
+   "classes": [
+    "t-toast-dismiss-icon"
+   ],
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 1401,
+    "y": 858,
+    "width": 14,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 12,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2] > button.t-toast-dismiss[0] > span.t-toast-dismiss-content[0] > span.t-toast-dismiss-icon[0] > svg.tabler-icon.tabler-icon-x[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-x"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "24",
+    "height": "24",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 1401,
+    "y": 858,
+    "width": 14,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 13,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2] > button.t-toast-dismiss[0] > span.t-toast-dismiss-content[0] > span.t-toast-dismiss-icon[0] > svg.tabler-icon.tabler-icon-x[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M18 6l-12 12"
+   },
+   "text": "",
+   "box": {
+    "x": 1404.5,
+    "y": 861.5,
+    "width": 7,
+    "height": 7
+   },
+   "visible": true
+  },
+  {
+   "depth": 13,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.t-toast-viewport[1] > div.t-toast-item[0] > div.t-toast-item-content[0] > div.t-toast[0] > div.t-toast-header[1] > div.t-toast-actions[2] > button.t-toast-dismiss[0] > span.t-toast-dismiss-content[0] > span.t-toast-dismiss-icon[0] > svg.tabler-icon.tabler-icon-x[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M6 6l12 12"
+   },
+   "text": "",
+   "box": {
+    "x": 1404.5,
+    "y": 861.5,
+    "width": 7,
+    "height": 7
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[2]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 1440,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[2] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  }
+ ]
+}

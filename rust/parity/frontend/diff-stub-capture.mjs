@@ -48,14 +48,25 @@ const find = (side, probe) => {
         inside(probe.geom.height, h);
       if (!ok) continue;
     }
-    const styled = side.byPath.get(node.path);
+    let anchor = node;
+    for (let level = 0; level < (probe.up ?? 0); level += 1) {
+      const parent = anchor.path.split('>').slice(0, -1).join('>');
+      const found = side.nodes.find((candidate) => candidate.path === parent);
+      if (!found) {
+        anchor = null;
+        break;
+      }
+      anchor = found;
+    }
+    if (!anchor) continue;
+    const styled = side.byPath.get(anchor.path);
     if (!styled) continue;
-    return { node, styled };
+    return { node: anchor, styled };
   }
   return null;
 };
 
-const PROBES = [
+const STUB_PROBES = [
   { name: 'page card', tag: 'div', geom: { x: [215, 226], y: [44, 52], width: [1200, 1240], height: [700, 900] } },
   { name: 'header title', text: /^(Workflows|Agents)$/, tag: 'h1' },
   { name: 'shell icon slot', classes: /icon/ },
@@ -69,6 +80,30 @@ const PROBES = [
   { name: 'identifier title', classes: /core-index-title/ },
   { name: 'created label', text: /^Created / },
 ];
+
+const ONBOARDING_PROBES = [
+  { name: 'fade-in wrapper', text: /^Email Verification Failed$/, up: 1 },
+  { name: 'headline', text: /^Email Verification Failed$/ },
+  { name: 'subtitle', text: /^We encountered an issue verifying/ },
+  { name: 'email chip', text: /probe@local\.test$/ },
+  { name: 'circular icon', tag: 'svg', geom: { x: [600, 900], y: [300, 400], width: [20, 30], height: [20, 30] } },
+  { name: 'circular icon frame', tag: 'svg', up: 1, geom: { x: [600, 900], y: [300, 400], width: [20, 30], height: [20, 30] } },
+  { name: 'action row', text: /^Try with another email$/, up: 3 },
+  { name: 'outline button', tag: 'button', geom: { x: [500, 700], y: [480, 510], width: [230, 250], height: [28, 36] } },
+  { name: 'solid button', tag: 'button', geom: { x: [500, 700], y: [525, 555], width: [230, 250], height: [28, 36] } },
+  { name: 'button content span', tag: 'span', geom: { x: [600, 900], y: [480, 510], width: [130, 150], height: [14, 18] } },
+  { name: 'button label span', classes: /_label_1tycy|onboarding-button-label|t-button-label/ },
+  { name: 'toast message', classes: /_message_181ka|t-toast-message/ },
+  { name: 'toast icon', tag: 'svg', geom: { x: [1100, 1200], y: [840, 880], width: [13, 18], height: [13, 18] } },
+  { name: 'welcome heading', text: /^Welcome, / },
+  { name: 'invite heading', text: /^Join / },
+  { name: 'brand link', tag: 'a', geom: { x: [640, 760], y: [240, 330], width: [40, 60], height: [40, 60] } },
+  { name: 'welcome avatar', classes: /_fallback_1bbob|t-avatar-fallback/ },
+  { name: 'legal link', tag: 'a', text: /^Privacy Policy$/ },
+  { name: 'legal separator', text: /^•$/ },
+];
+
+const PROBES = process.env.DIFF_PROBES === 'onboarding' ? ONBOARDING_PROBES : STUB_PROBES;
 
 const rows = [];
 for (const [refPrefix, nudgePrefix] of PREFIXES) {
