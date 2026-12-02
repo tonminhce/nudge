@@ -2256,6 +2256,36 @@ By kind: `dto-field-missing` 153, `arg-order` 124, `enum-value-order` 72, `route
 `introspection` 1, `union-absent` 1, `enum-value-missing` 1, `error-http` 1,
 `error-userFriendlyMessage` 1, `error-httpExtension` 1, `error-subCode` 1.
 
+**Fixture provenance — this run measured the seeded fixture, not an un-seeded one.** The parity
+database (port workspace `225e7928-607e-438c-b6c2-950a7b675206`) already carried the custom `probe`
+object (`core."objectMetadata"` count 1) and all five `targetProbe` `MANY_TO_ONE` relations
+(`core."fieldMetadata" name='targetProbe'` on the attachment / noteTarget / taskTarget /
+timelineActivity / agentChatThreadTarget objects) when the instance was booted, so the two-sided
+`seed-parity-fixture.py` replication (items 9 and 10) was in effect at measure time. The artifact
+confirms it independently: core `dtoFields` `14952/15226` (98.2%) is exactly item 10's post-seed value
+(pre-seed was `14820/15226` / 97.3%), the run log reads `one-sided user objects: reference=[] port=[]
+rows reclassified=0` with `dataDerived=0` (item 9), and the `*TargetProbe` rows and the 4
+`Probe.{agentchatthreadtargets,notetargets,tasktargets,timelineactivities}` `dto-field-extra` rows —
+which only exist once the relation is seeded — are present in this artifact. The 153 `dto-field-missing`
+therefore are the seeded-fixture aggregate family, not stale noise: **103 rows over the `Probe` object
+itself** (`Probe` 11, `ProbeConnection` 46, `ProbeGroupByConnection` 46) plus **50 `countEmpty/
+countNotEmpty/countUniqueValues/percentageEmpty/percentageNotEmptyTargetProbe` relation-aggregate rows**
+across the five target objects' Connection/GroupByConnection. Their attribution is owned by items 9–10
+(tracker #146: the inverse-named `createOneField` + the missing `createOneObject` audit fields), and the
+`142`-row blanket "aggregate family never generated over a relation" claim there was WITHDRAWN by the
+two-sided relation-aggregate probe. Caveat carried forward from item 10: the 50 `targetProbe` rows are
+read on a warm shared instance whose metadata cache reports `NoteTarget` at 16 fields / 6 relations
+against the reference's 18 / 7, so that half is instance state pending a cold-instance re-measure, not
+proven code — this run did not force a cold boot.
+
+`origin/feature/probe-fixtures` (`ca182985`) was deliberately **not** merged into this measurement: it
+branches from `29e1d2d6`, not `733eb3ed`, its `api-surface-diff.py` reverts the `733eb3ed` route
+collector (no `route_methods`/`any(...)` expansion, no wildcard skip, no `unparsedRouteCalls`) and it
+re-touches `crates/server/src/routes/*` + `ai/*`; merging it here would regress the REST half above.
+The integrated `origin/main` (`1f3abb9a`) instead folded this branch's postbatchC artifacts, the updated
+`seed-parity-fixture.py`, the probe-field and relation-aggregate captures, and items 9–10, while keeping
+the `733eb3ed` differ — which is the state this branch is now on.
+
 Delta against the stale 308-row artifact
 (`parity/backend/api-surface-diff-2026-12-03-postbatch.json`): that artifact measured a **pre-batch-B
 tree** — its tip `9b1c3e26` is not an ancestor of the merged base `origin/main` `733eb3ed` — so its
@@ -2343,5 +2373,7 @@ pairedTemplated 8, referencePrefixes 12, referenceServesOutsideControllers `["/g
 
 Still open across the surface (not fixed here): the 124 `arg-order` rows (metadata 44/92, core
 192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
-`dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, the 8 non-`/rest` route-missing
-paths needing new port routers, and the `/rest/*` wildcard rows awaiting the instrument change above.
+seeded-fixture `dto-field-missing` aggregate rows (103 `Probe` + 50 `*TargetProbe`, owned by items 9–10
+and tracker #146, the 50 pending a cold-instance re-measure) and the 15 `dto-field-type` rows on the
+core DTO leg, the 8 non-`/rest` route-missing paths needing new port routers, and the `/rest/*` wildcard
+rows awaiting the instrument change above.
