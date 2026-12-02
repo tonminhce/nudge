@@ -10,12 +10,7 @@ use super::{credits, errors, llm, stream, turns};
 use crate::metadata::api::errors::GraphQlError;
 
 pub const MAX_STEPS: usize = 300;
-pub const AGENT_RUN_MAX_CONTINUATIONS: usize = 50;
-pub const RUN_AGENT_MAX_WAIT_MS: i64 = 15 * 60 * 1_000;
-pub const RUN_AGENT_SETTLED_RUN_TTL_SECONDS: u64 = 3_600;
-pub const RUN_AGENT_SETTLED_RUN_RECONCILE_INTERVAL_MS: u64 = 10_000;
 pub const STOP_REQUEST_TTL_SECONDS: u64 = 3_600;
-pub const STREAM_RETRIES: usize = 2;
 pub const AGENT_RUN_OUT_OF_CREDITS_ERROR: &str = "Agent stopped: no more available credits.";
 pub const AGENT_RUN_STOPPED_ERROR: &str = "The run was stopped";
 pub const AGENT_TURN_INTERRUPTED_ERROR: &str =
@@ -24,10 +19,9 @@ pub const ASK_QUESTION_TOOL_NAME: &str = "ask_question";
 pub const ASK_QUESTIONS_TOOL_NAME: &str = "ask_questions";
 pub const PROPOSE_TOOL_CALL_TOOL_NAME: &str = "propose_tool_call";
 pub const REQUEST_FORM_TOOL_NAME: &str = "request_form";
-pub const WAIT_FOR_EVENT_TOOL_NAME: &str = "wait_for_event";
+#[cfg(test)]
 pub const WAIT_FOR_DURATION_TOOL_NAME: &str = "wait_for_duration";
 pub const TOOL_STATUS_PENDING: &str = "pending";
-pub const TOOL_STATUS_RUNNING: &str = "running";
 pub const CHUNK_START: &str = "start";
 pub const CHUNK_FINISH: &str = "finish";
 pub const CHUNK_ABORT: &str = "abort";
@@ -163,12 +157,14 @@ pub fn ends_without_a_tool_call(steps: &[StepRecord]) -> bool {
     steps.last().is_some_and(|step| step.tool_calls.is_empty())
 }
 
+pub type StepPredicate = dyn Fn(&[StepRecord]) -> bool + Send + Sync;
+
 pub fn stop_after_step(
     steps: &[StepRecord],
     stop_reason: Option<credits::StopReason>,
     offered_tool_names: Option<&[String]>,
     max_steps: usize,
-    should_stop_after_step: Option<&(dyn Fn(&[StepRecord]) -> bool + Send + Sync)>,
+    should_stop_after_step: Option<&StepPredicate>,
 ) -> bool {
     stop_reason.is_some()
         || ends_on_pausing_tool_call(steps, offered_tool_names)
@@ -237,24 +233,6 @@ fn masked_metadata_chunk() -> Value {
     json!({"type": CHUNK_MESSAGE_METADATA, "messageMetadata": {}})
 }
 
-pub fn turn_without_text_reason(
-    is_aborted: bool,
-    has_stream_error: bool,
-    stop_reason: Option<credits::StopReason>,
-) -> &'static str {
-    if is_aborted {
-        "user-cancelled"
-    } else if has_stream_error {
-        "stream-error"
-    } else if stop_reason == Some(credits::StopReason::UserAllowance) {
-        "user-credits-exhausted"
-    } else if stop_reason == Some(credits::StopReason::WorkspaceAllowance) {
-        "credits-exhausted"
-    } else {
-        "empty-completion"
-    }
-}
-
 pub fn started_message_metadata(
     turn_id: Uuid,
     agent_id: Option<Uuid>,
@@ -296,7 +274,6 @@ pub struct Billing<'a> {
     pub workspace_id: Uuid,
     pub user_workspace_id: Option<Uuid>,
     pub model_id: &'a str,
-    pub operation_type: &'a str,
 }
 
 pub struct ChatSink {
@@ -324,21 +301,16 @@ pub struct Loop<'a> {
     pub context_window_tokens: Option<i64>,
     pub offered_pausing_tool_names: Option<Vec<String>>,
     pub max_steps: usize,
-    pub should_stop_after_step: Option<Arc<dyn Fn(&[StepRecord]) -> bool + Send + Sync>>,
+    pub should_stop_after_step: Option<Arc<StepPredicate>>,
 }
 
 #[derive(Debug)]
 pub struct LoopOutcome {
     pub parts: Vec<Value>,
     pub text: String,
-    pub steps: usize,
     pub usage: llm::TokenUsage,
-    pub input_credits_micro: i64,
-    pub output_credits_micro: i64,
     pub stop_reason: Option<credits::StopReason>,
-    pub user_credits_used_micro: i64,
     pub is_paused: bool,
-    pub awaiting: Option<ToolCall>,
     pub is_aborted: bool,
     pub stream_error: Option<GraphQlError>,
 }
@@ -453,33 +425,6 @@ pub fn awaiting_call(
         .cloned()
 }
 
-pub fn settle_turn(outcome: &LoopOutcome, is_paused: bool) -> (&'static str, Option<&'static str>) {
-    if outcome.is_aborted {
-        return ("FAILED", Some(AGENT_RUN_STOPPED_ERROR));
-    }
-
-    if outcome.stop_reason.is_none() && !is_paused {
-        return ("COMPLETED", None);
-    }
-
-    ("FAILED", Some(AGENT_RUN_OUT_OF_CREDITS_ERROR))
-}
-
-pub fn continuation_limit_error() -> String {
-    format!(
-        "Agent stopped: it paused more than {} times in one run.",
-        AGENT_RUN_MAX_CONTINUATIONS
-    )
-}
-
-pub fn build_abort_error() -> GraphQlError {
-    GraphQlError::new(AGENT_TURN_INTERRUPTED_ERROR, "STREAM_INTERRUPTED")
-}
-
-pub fn is_expected_loop_end(error: &GraphQlError) -> bool {
-    error.code == "STREAM_INTERRUPTED" || error.message == AGENT_TURN_INTERRUPTED_ERROR
-}
-
 fn add_usage(total: &mut llm::TokenUsage, step: &llm::TokenUsage) {
     total.input_tokens += step.input_tokens;
     total.output_tokens += step.output_tokens;
@@ -545,7 +490,6 @@ impl Loop<'_> {
         let mut text = String::new();
         let mut usage = llm::TokenUsage::zero();
         let mut stop_reason: Option<credits::StopReason> = None;
-        let mut user_credits_used_micro = 0_i64;
         let mut stream_error: Option<GraphQlError> = None;
 
         while stop_reason.is_none() && !self.request.is_aborted.load(Ordering::Relaxed) {
@@ -586,7 +530,6 @@ impl Loop<'_> {
                 stop_reason = debit.stop_reason;
             }
 
-            user_credits_used_micro += debit.user_credits_used_micro;
             self.notify_user_credits_crossing(&debit).await;
 
             if stop_after_step(
@@ -650,14 +593,9 @@ impl Loop<'_> {
         Ok(LoopOutcome {
             parts,
             text,
-            steps: steps.len(),
             usage,
-            input_credits_micro,
-            output_credits_micro,
             stop_reason,
-            user_credits_used_micro,
             is_paused,
-            awaiting,
             is_aborted,
             stream_error,
         })
@@ -841,6 +779,7 @@ impl Loop<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ai::agent_run;
 
     fn call(name: &str, id: &str) -> ToolCall {
         ToolCall {
@@ -881,7 +820,6 @@ mod tests {
                 "request_form"
             ]
         );
-        assert!(!is_pausing_tool_name(WAIT_FOR_EVENT_TOOL_NAME));
         assert!(is_pausing_tool_name(REQUEST_FORM_TOOL_NAME));
     }
 
@@ -914,7 +852,7 @@ mod tests {
             !ends_on_pausing_tool_call(&steps, None),
             "an awaiting call in an earlier step must not stop the loop"
         );
-        assert!(ends_on_pausing_tool_call(&vec![steps[0].clone()], None));
+        assert!(ends_on_pausing_tool_call(&[steps[0].clone()], None));
         assert!(!ends_on_pausing_tool_call(&[], None));
     }
 
@@ -967,7 +905,7 @@ mod tests {
             Some(&|_: &[StepRecord]| true)
         ));
         assert!(ends_on_pausing_tool_call(
-            &vec![step(vec![outcome(
+            &[step(vec![outcome(
                 REQUEST_FORM_TOOL_NAME,
                 "r",
                 TOOL_STATUS_PENDING
@@ -1031,24 +969,6 @@ mod tests {
     }
 
     #[test]
-    fn the_turn_without_text_reasons_follow_the_reference_chain() {
-        assert_eq!(turn_without_text_reason(true, true, None), "user-cancelled");
-        assert_eq!(turn_without_text_reason(false, true, None), "stream-error");
-        assert_eq!(
-            turn_without_text_reason(false, false, Some(credits::StopReason::UserAllowance)),
-            "user-credits-exhausted"
-        );
-        assert_eq!(
-            turn_without_text_reason(false, false, Some(credits::StopReason::WorkspaceAllowance)),
-            "credits-exhausted"
-        );
-        assert_eq!(
-            turn_without_text_reason(false, false, None),
-            "empty-completion"
-        );
-    }
-
-    #[test]
     fn the_finish_metadata_uses_display_credits_and_the_cached_token_name() {
         let usage = llm::TokenUsage {
             input_tokens: 10,
@@ -1072,21 +992,22 @@ mod tests {
         let outcome = LoopOutcome {
             parts: Vec::new(),
             text: String::new(),
-            steps: 1,
             usage: llm::TokenUsage::zero(),
-            input_credits_micro: 0,
-            output_credits_micro: 0,
             stop_reason: Some(credits::StopReason::WorkspaceAllowance),
-            user_credits_used_micro: 0,
             is_paused: true,
-            awaiting: Some(call(ASK_QUESTION_TOOL_NAME, "a")),
             is_aborted: false,
             stream_error: None,
         };
 
         assert_eq!(
-            settle_turn(&outcome, outcome.is_paused),
-            ("FAILED", Some(AGENT_RUN_OUT_OF_CREDITS_ERROR))
+            (
+                agent_run::settled_status(&outcome),
+                agent_run::settled_error(&outcome)
+            ),
+            (
+                agent_run::RUN_STATUS_FAILED,
+                Some(AGENT_RUN_OUT_OF_CREDITS_ERROR.to_string())
+            )
         );
         assert_eq!(outcome.turn_status(), turns::TURN_FAILED);
         assert_eq!(
@@ -1099,19 +1020,20 @@ mod tests {
         let completed = LoopOutcome {
             stop_reason: None,
             is_paused: false,
-            awaiting: None,
             parts: Vec::new(),
             text: String::new(),
-            steps: 1,
             usage: llm::TokenUsage::zero(),
-            input_credits_micro: 0,
-            output_credits_micro: 0,
-            user_credits_used_micro: 0,
             is_aborted: false,
             stream_error: None,
         };
 
-        assert_eq!(settle_turn(&completed, false), ("COMPLETED", None));
+        assert_eq!(
+            (
+                agent_run::settled_status(&completed),
+                agent_run::settled_error(&completed)
+            ),
+            (agent_run::RUN_STATUS_COMPLETED, None)
+        );
         assert_eq!(completed.turn_status(), turns::TURN_COMPLETED);
         assert!(completed.turn_error().is_none());
     }
@@ -1121,27 +1043,23 @@ mod tests {
         let outcome = LoopOutcome {
             parts: Vec::new(),
             text: String::new(),
-            steps: 1,
             usage: llm::TokenUsage::zero(),
-            input_credits_micro: 0,
-            output_credits_micro: 0,
             stop_reason: None,
-            user_credits_used_micro: 0,
             is_paused: false,
-            awaiting: None,
             is_aborted: true,
             stream_error: None,
         };
 
         assert_eq!(outcome.turn_status(), turns::TURN_CANCELLED);
         assert_eq!(
-            settle_turn(&outcome, false),
-            ("FAILED", Some(AGENT_RUN_STOPPED_ERROR))
-        );
-        assert!(is_expected_loop_end(&build_abort_error()));
-        assert_eq!(
-            continuation_limit_error(),
-            "Agent stopped: it paused more than 50 times in one run."
+            (
+                agent_run::settled_status(&outcome),
+                agent_run::settled_error(&outcome)
+            ),
+            (
+                agent_run::RUN_STATUS_FAILED,
+                Some(AGENT_RUN_STOPPED_ERROR.to_string())
+            )
         );
     }
 
@@ -1184,7 +1102,7 @@ mod tests {
         assert!(awaiting_call(&steps, None).is_none());
         assert!(awaiting_call(&[], None).is_none());
         assert_eq!(
-            awaiting_call(&vec![steps[0].clone()], None).map(|item| item.tool_call_id),
+            awaiting_call(&[steps[0].clone()], None).map(|item| item.tool_call_id),
             Some("old".to_string())
         );
     }
@@ -1194,14 +1112,9 @@ mod tests {
         let outcome = LoopOutcome {
             parts: Vec::new(),
             text: String::new(),
-            steps: 1,
             usage: llm::TokenUsage::zero(),
-            input_credits_micro: 0,
-            output_credits_micro: 0,
             stop_reason: Some(credits::StopReason::UserAllowance),
-            user_credits_used_micro: 0,
             is_paused: false,
-            awaiting: None,
             is_aborted: false,
             stream_error: Some(GraphQlError::internal("provider answered 503")),
         };
@@ -1264,8 +1177,7 @@ mod tests {
     async fn an_unpriced_model_fails_the_debit_before_the_loop_consumes_a_step() {
         let usage = llm::TokenUsage::zero();
         let error = split_credits_micro("openai/not-vendored", &usage)
-            .err()
-            .expect("the pricing seam rejects an unknown model");
+            .expect_err("the pricing seam rejects an unknown model");
 
         assert_eq!(error.code, "INTERNAL_SERVER_ERROR");
         assert_eq!(

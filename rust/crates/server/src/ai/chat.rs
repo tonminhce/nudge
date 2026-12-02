@@ -683,7 +683,7 @@ async fn history_messages(
                 } else {
                     "user"
                 },
-                llm::MessageContent::Text(body.clone()),
+                body.clone(),
             )
         })
         .collect())
@@ -723,7 +723,6 @@ pub(crate) async fn run_reply_stream(
             workspace_id: s.workspace_id,
             user_workspace_id: s.user_workspace_id,
             model_id,
-            operation_type: credits::AI_CHAT_TOKEN_OPERATION,
         },
         request,
         assistant_message_id,
@@ -771,14 +770,16 @@ pub(crate) async fn run_reply_stream(
     turns::update_usage_totals(
         s.pool,
         &s.schema,
-        thread_id,
-        stream_id,
-        head.context_window_tokens,
-        conversation_size,
-        if outcome.is_paused { awaiting } else { None },
-        Some(&truncated_text(&outcome.text)),
-        Some(s.member_id),
-        false,
+        &turns::UsageTotals {
+            thread_id,
+            stream_id,
+            context_window_tokens: head.context_window_tokens,
+            conversation_size,
+            pending_question_message_id: if outcome.is_paused { awaiting } else { None },
+            last_message_text: Some(&truncated_text(&outcome.text)),
+            sender_workspace_member_id: Some(s.member_id),
+            should_record_activity: false,
+        },
     )
     .await?;
 
@@ -818,16 +819,27 @@ pub(crate) async fn run_reply_stream(
     Ok(outcome)
 }
 
+pub(crate) struct MemberMessage<'a> {
+    pub thread_id: Uuid,
+    pub message_id: Uuid,
+    pub turn_id: Option<Uuid>,
+    pub placement: &'a str,
+    pub model_id: Option<&'a str>,
+    pub parts: &'a [Value],
+    pub text: &'a str,
+}
+
 pub(crate) async fn write_member_message(
     s: &Session<'_>,
-    thread_id: Uuid,
-    message_id: Uuid,
-    turn_id: Option<Uuid>,
-    placement: &str,
-    model_id: Option<&str>,
-    parts: &[Value],
-    text: &str,
+    message: &MemberMessage<'_>,
 ) -> Result<(), GraphQlError> {
+    let thread_id = message.thread_id;
+    let message_id = message.message_id;
+    let turn_id = message.turn_id;
+    let placement = message.placement;
+    let model_id = message.model_id;
+    let parts = message.parts;
+    let text = message.text;
     if let Some(turn_id) = turn_id {
         turns::insert_turn(
             s.pool,
@@ -844,13 +856,15 @@ pub(crate) async fn write_member_message(
     turns::insert_message(
         s.pool,
         &s.schema,
-        message_id,
-        thread_id,
-        turn_id,
-        turns::ROLE_USER,
-        None,
-        Some(s.member_id),
-        sender_application_id(s.auth, s.member_id),
+        &turns::NewMessage {
+            message_id,
+            thread_id,
+            turn_id,
+            role: turns::ROLE_USER,
+            status: None,
+            sender_workspace_member_id: Some(s.member_id),
+            sender_application_id: sender_application_id(s.auth, s.member_id),
+        },
     )
     .await?;
     turns::insert_parts(s.pool, &s.schema, message_id, parts).await?;
@@ -877,12 +891,14 @@ async fn write_queued_message(
     turns::insert_queued_message(
         s.pool,
         &s.schema,
-        message_id,
-        thread_id,
-        turns::ROLE_USER,
-        turns::MESSAGE_QUEUED,
-        Some(s.member_id),
-        sender_application_id(s.auth, s.member_id),
+        &turns::QueuedMessage {
+            message_id,
+            thread_id,
+            role: turns::ROLE_USER,
+            status: turns::MESSAGE_QUEUED,
+            sender_workspace_member_id: Some(s.member_id),
+            sender_application_id: sender_application_id(s.auth, s.member_id),
+        },
     )
     .await?;
     turns::insert_parts(s.pool, &s.schema, message_id, parts).await?;
@@ -912,13 +928,15 @@ async fn claim_and_start_reply(
     let turn_id = Uuid::new_v4();
     write_member_message(
         s,
-        thread_id,
-        message_id,
-        Some(turn_id),
-        turns::TURN_RUNNING,
-        Some(model_id),
-        parts,
-        text,
+        &MemberMessage {
+            thread_id,
+            message_id,
+            turn_id: Some(turn_id),
+            placement: turns::TURN_RUNNING,
+            model_id: Some(model_id),
+            parts,
+            text,
+        },
     )
     .await?;
 
@@ -1378,13 +1396,15 @@ pub async fn send_chat_message(ctx: &OperationContext<'_>) -> Result<Value, Grap
     if !should_reply {
         write_member_message(
             &s,
-            thread_id,
-            message_id,
-            Some(Uuid::new_v4()),
-            turns::TURN_COMPLETED,
-            requested_model.as_deref(),
-            &parts,
-            &text,
+            &MemberMessage {
+                thread_id,
+                message_id,
+                turn_id: Some(Uuid::new_v4()),
+                placement: turns::TURN_COMPLETED,
+                model_id: requested_model.as_deref(),
+                parts: &parts,
+                text: &text,
+            },
         )
         .await?;
 

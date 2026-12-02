@@ -18,6 +18,7 @@ pub const NAMED_CONVERSATION_MESSAGE: &str = "Pass either threadId, or agentUniv
 pub const CHANNEL_CLOSED_MESSAGE: &str = "the agent-chat subscription channel closed";
 pub const EVENT_KEEPALIVE: &str = "keepalive";
 pub const EVENT_STREAM_CHUNK: &str = "stream-chunk";
+#[cfg(test)]
 pub const EVENT_KEYS: [&str; 2] = ["event", "threadId"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -353,10 +354,6 @@ pub struct ChatEventStream {
 }
 
 impl ChatEventStream {
-    pub fn channel(&self) -> Channel {
-        self.channel
-    }
-
     pub fn thread_id(&self) -> Option<Uuid> {
         self.channel.thread_id()
     }
@@ -613,8 +610,7 @@ mod tests {
                 ..Source::default()
             },
         )
-        .err()
-        .expect("a run channel needs an owner");
+        .expect_err("a run channel needs an owner");
 
         assert_eq!(
             keyless.message,
@@ -1564,7 +1560,7 @@ mod live_tests {
             "an application keeps its own run channel authorized without any thread lookup",
         );
         assert_eq!(
-            subscription.channel(),
+            subscription.channel,
             channel,
             "the heartbeat re-resolves the run channel from the caller, so it never falls back to a thread channel"
         );

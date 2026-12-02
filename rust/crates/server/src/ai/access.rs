@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use std::collections::BTreeSet;
 
 use sqlx::PgPool;
@@ -18,8 +16,6 @@ use crate::state::AppState;
 use super::errors;
 
 pub const AGENT_CHAT_THREAD_UNIVERSAL_IDENTIFIER: &str = "fab0fff8-0c90-4116-9bb0-7dbc07392633";
-pub const AGENT_CHAT_THREAD_PARTICIPANT_UNIVERSAL_IDENTIFIER: &str =
-    "a043622a-48ef-426f-b55d-3fdcf4ae52f2";
 pub const AGENT_CHAT_THREAD_TABLE: &str = "agentChatThread";
 pub const RECORD_SHARE_TABLE: &str = "recordShare";
 pub const AI_PERMISSION_FLAG: &str = "AI";
@@ -359,21 +355,6 @@ pub async fn assert_thread_writable(
 ) -> Result<(), GraphQlError> {
     assert_thread_operation_allowed(state, auth, thread_id, ObjectRecordsOperationType::Update)
         .await
-}
-
-pub async fn filter_readable_thread_ids(
-    state: &AppState,
-    auth: &AuthContext,
-    thread_ids: &[Uuid],
-) -> Result<Vec<Uuid>, GraphQlError> {
-    let verdict =
-        thread_grant_verdict(state, auth, ObjectRecordsOperationType::Read, thread_ids).await?;
-    let granted = verdict.granted();
-    Ok(thread_ids
-        .iter()
-        .copied()
-        .filter(|id| granted.contains(id))
-        .collect())
 }
 
 #[cfg(test)]

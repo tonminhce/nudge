@@ -10,7 +10,7 @@ use crate::metadata::api::errors::{GraphQlError, NOT_FOUND};
 use crate::metadata::api::service::OperationContext;
 use crate::state::AppState;
 
-use super::{access, chat, credits, errors, llm, step_loop, stream, turns};
+use super::{access, chat, errors, llm, step_loop, stream, turns};
 
 pub const RUN_THREAD_ID_NAMESPACE: Uuid =
     Uuid::from_u128(0xefa2_81f3_a348_4fde_9485_814f_b5d7_175a);
@@ -26,12 +26,14 @@ pub const RUN_STATUS_COMPLETED: &str = "COMPLETED";
 pub const RUN_STATUS_SUSPENDED: &str = "SUSPENDED";
 pub const RUN_STATUS_FAILED: &str = "FAILED";
 pub const RUN_STATUS_RUNNING: &str = "RUNNING";
+#[cfg(test)]
 pub const RUN_STATUSES: [&str; 4] = [
     RUN_STATUS_COMPLETED,
     RUN_STATUS_SUSPENDED,
     RUN_STATUS_FAILED,
     RUN_STATUS_RUNNING,
 ];
+#[cfg(test)]
 pub const RUN_AGENT_RESULT_KEYS: [&str; 7] = [
     "__typename",
     "threadId",
@@ -41,6 +43,7 @@ pub const RUN_AGENT_RESULT_KEYS: [&str; 7] = [
     "error",
     "success",
 ];
+#[cfg(test)]
 pub const GENERATE_RESULT_KEYS: [&str; 7] = [
     "__typename",
     "success",
@@ -51,6 +54,7 @@ pub const GENERATE_RESULT_KEYS: [&str; 7] = [
     "usage",
 ];
 pub const RUN_AGENT_MESSAGE_SOURCES: [&str; 3] = ["input", "prompt", "messages"];
+#[cfg(test)]
 pub const AI_GENERATE_USAGE_KEYS: [&str; 3] = ["__typename", "inputTokens", "outputTokens"];
 pub const STREAM_ENDED_EVENT: &str = "stream-ended";
 
@@ -668,7 +672,7 @@ async fn thread_history(
                 "user"
             };
 
-            llm::ChatMessage::new(provider_role, llm::MessageContent::Text(body))
+            llm::ChatMessage::new(provider_role, body)
         })
         .collect())
 }
@@ -679,11 +683,7 @@ fn provider_messages(messages: &[Value]) -> Vec<llm::ChatMessage> {
         .map(|message| {
             llm::ChatMessage::new(
                 text_field(message, "role").unwrap_or("user"),
-                llm::MessageContent::Text(
-                    text_field(message, "content")
-                        .unwrap_or_default()
-                        .to_string(),
-                ),
+                text_field(message, "content").unwrap_or_default(),
             )
         })
         .collect()
@@ -705,20 +705,22 @@ async fn record_run_input(c: &Caller<'_>, spec: &RunSpec<'_>) -> Result<(), Grap
         turns::insert_message(
             c.pool,
             &c.schema,
-            message_id,
-            thread_id,
-            Some(spec.run_id),
-            role,
-            Some(turns::MESSAGE_SENT),
-            c.member_id,
-            c.application_id,
+            &turns::NewMessage {
+                message_id,
+                thread_id,
+                turn_id: Some(spec.run_id),
+                role,
+                status: Some(turns::MESSAGE_SENT),
+                sender_workspace_member_id: c.member_id,
+                sender_application_id: c.application_id,
+            },
         )
         .await?;
         turns::insert_parts(
             c.pool,
             &c.schema,
             message_id,
-            &[json!({ "type": "text", "text": message.content.text() })],
+            &[json!({ "type": "text", "text": message.content })],
         )
         .await?;
     }
@@ -786,7 +788,6 @@ async fn run_turn(
             workspace_id: c.workspace_id,
             user_workspace_id: c.user_workspace_id,
             model_id: spec.model_id,
-            operation_type: credits::AI_CHAT_TOKEN_OPERATION,
         },
         request,
         assistant_message_id: llm::assistant_message_id(&spec.run_id.to_string()),
@@ -837,7 +838,7 @@ pub fn settled_error(outcome: &step_loop::LoopOutcome) -> Option<String> {
     }
 
     if outcome.is_aborted {
-        return Some(step_loop::AGENT_TURN_INTERRUPTED_ERROR.to_string());
+        return Some(step_loop::AGENT_RUN_STOPPED_ERROR.to_string());
     }
 
     outcome
@@ -1514,14 +1515,9 @@ mod tests {
         let mut outcome = step_loop::LoopOutcome {
             parts: Vec::new(),
             text: String::new(),
-            steps: 1,
             usage: llm::TokenUsage::zero(),
-            input_credits_micro: 0,
-            output_credits_micro: 0,
             stop_reason: None,
-            user_credits_used_micro: 0,
             is_paused: false,
-            awaiting: None,
             is_aborted: false,
             stream_error: None,
         };
@@ -1538,7 +1534,7 @@ mod tests {
         assert_eq!(settled_status(&outcome), RUN_STATUS_FAILED);
         assert_eq!(
             settled_error(&outcome),
-            Some(step_loop::AGENT_TURN_INTERRUPTED_ERROR.to_string())
+            Some("The run was stopped".to_string())
         );
         assert_eq!(outcome.turn_status(), turns::TURN_CANCELLED);
     }

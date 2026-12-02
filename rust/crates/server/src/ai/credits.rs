@@ -239,6 +239,7 @@ pub const MODEL_COSTS: &[ModelCost] = &[
     },
 ];
 
+#[cfg(test)]
 pub fn composite_model_id(provider: &str, name: &str) -> String {
     let prefix = format!("{provider}/");
 
@@ -351,15 +352,6 @@ pub enum StopReason {
     UserAllowance,
 }
 
-impl StopReason {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::WorkspaceAllowance => "workspaceAllowance",
-            Self::UserAllowance => "userAllowance",
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub struct StepDebit {
     pub stop_reason: Option<StopReason>,
@@ -443,16 +435,24 @@ pub fn allowance_counter_key(workspace_id: Uuid, period_start: DateTime<Utc>) ->
     )
 }
 
-pub fn quota_counter_key(
-    workspace_id: Uuid,
-    resource_type: &str,
-    operations: &[&str],
-    spender_type: &str,
-    spender_id: Option<&str>,
-    unit: &str,
-    period_unit: &str,
-    period_start: DateTime<Utc>,
-) -> String {
+pub struct QuotaKey<'a> {
+    pub resource_type: &'a str,
+    pub operations: &'a [&'a str],
+    pub spender_type: &'a str,
+    pub spender_id: Option<&'a str>,
+    pub unit: &'a str,
+    pub period_unit: &'a str,
+    pub period_start: DateTime<Utc>,
+}
+
+pub fn quota_counter_key(workspace_id: Uuid, key: &QuotaKey<'_>) -> String {
+    let resource_type = key.resource_type;
+    let operations = key.operations;
+    let spender_type = key.spender_type;
+    let spender_id = key.spender_id;
+    let unit = key.unit;
+    let period_unit = key.period_unit;
+    let period_start = key.period_start;
     let mut sorted: Vec<&str> = operations.to_vec();
     sorted.sort_unstable();
     let spender_segment = match spender_id {
@@ -507,7 +507,6 @@ struct LimitRow {
     spender_id: Option<String>,
     unit: String,
     period_unit: String,
-    period_count: i32,
     limit_value: i64,
 }
 
@@ -558,7 +557,6 @@ async fn stored_ai_limits(
                 unit: row
                     .try_get::<String, _>("unit")
                     .unwrap_or_else(|_| "CREDIT".to_string()),
-                period_count: row.try_get::<i32, _>("periodCount").unwrap_or(1),
                 period_unit: if period_unit.is_empty() {
                     "week".to_string()
                 } else {
@@ -605,13 +603,15 @@ pub async fn build_counters(
             kind: CounterKind::Limit,
             key: quota_counter_key(
                 scope.workspace_id,
-                &limit.resource_type,
-                &[limit.operation.as_str()],
-                &limit.spender_type,
-                limit.spender_id.as_deref(),
-                &limit.unit,
-                &limit.period_unit,
-                period_start,
+                &QuotaKey {
+                    resource_type: &limit.resource_type,
+                    operations: &[limit.operation.as_str()],
+                    spender_type: &limit.spender_type,
+                    spender_id: limit.spender_id.as_deref(),
+                    unit: &limit.unit,
+                    period_unit: &limit.period_unit,
+                    period_start,
+                },
             ),
             limit_value: limit.limit_value,
             period_start,
@@ -631,13 +631,15 @@ pub async fn build_counters(
             kind: CounterKind::UserAllowance,
             key: quota_counter_key(
                 scope.workspace_id,
-                AI_RESOURCE_TYPE,
-                &[AI_CHAT_TOKEN_OPERATION, WEB_SEARCH_OPERATION],
-                "userWorkspace",
-                scope.user_workspace_id,
-                "USER_CREDIT",
-                "week",
-                period_start,
+                &QuotaKey {
+                    resource_type: AI_RESOURCE_TYPE,
+                    operations: &[AI_CHAT_TOKEN_OPERATION, WEB_SEARCH_OPERATION],
+                    spender_type: "userWorkspace",
+                    spender_id: scope.user_workspace_id,
+                    unit: "USER_CREDIT",
+                    period_unit: "week",
+                    period_start,
+                },
             ),
             limit_value,
             period_start,
@@ -1012,6 +1014,7 @@ pub async fn assert_ai_execution_allowed(
     }
 }
 
+#[cfg(test)]
 pub fn period_anchor_matches_now(period_start: DateTime<Utc>, now: DateTime<Utc>) -> bool {
     period_start <= now && now < period_start + chrono::Duration::days(7)
 }
@@ -1289,13 +1292,15 @@ mod tests {
         let start = Utc.with_ymd_and_hms(2026, 11, 30, 0, 0, 0).unwrap();
         let key = quota_counter_key(
             workspace,
-            AI_RESOURCE_TYPE,
-            &[WEB_SEARCH_OPERATION, AI_CHAT_TOKEN_OPERATION],
-            "userWorkspace",
-            None,
-            "USER_CREDIT",
-            "week",
-            start,
+            &QuotaKey {
+                resource_type: AI_RESOURCE_TYPE,
+                operations: &[WEB_SEARCH_OPERATION, AI_CHAT_TOKEN_OPERATION],
+                spender_type: "userWorkspace",
+                spender_id: None,
+                unit: "USER_CREDIT",
+                period_unit: "week",
+                period_start: start,
+            },
         );
         assert_eq!(
             key,

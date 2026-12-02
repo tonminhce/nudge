@@ -181,11 +181,9 @@ pub struct ThreadHead {
     pub pending_question_message_id: Option<Uuid>,
     pub deleted_at: Option<DateTime<Utc>>,
     pub conversation_type: String,
-    pub is_private: bool,
     pub workspace_member_id: Option<Uuid>,
     pub channel_id: Option<Uuid>,
     pub is_assistant_participant: bool,
-    pub writer_workspace_member_ids: Vec<Uuid>,
     pub context_window_tokens: Option<i64>,
 }
 
@@ -196,9 +194,9 @@ pub async fn read_thread_head(
 ) -> Result<Option<ThreadHead>, GraphQlError> {
     let row = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT \"activeStreamId\", \"pendingQuestionMessageId\", \"deletedAt\", \
-                \"conversationType\"::text AS conversation_type, \"_isPrivate\", \
+                \"conversationType\"::text AS conversation_type, \
                 \"workspaceMemberId\", \"channelId\", \"isAssistantParticipant\", \
-                \"writerWorkspaceMemberIds\", \"contextWindowTokens\"::text AS context_window_tokens \
+                \"contextWindowTokens\"::text AS context_window_tokens \
          FROM \"{schema}\".\"{THREAD_TABLE}\" WHERE id = $1"
     )))
     .bind(thread_id)
@@ -223,7 +221,6 @@ pub async fn read_thread_head(
         conversation_type: row
             .try_get::<String, _>("conversation_type")
             .map_err(internal)?,
-        is_private: row.try_get::<bool, _>("_isPrivate").map_err(internal)?,
         workspace_member_id: row
             .try_get::<Option<Uuid>, _>("workspaceMemberId")
             .map_err(internal)?,
@@ -233,13 +230,6 @@ pub async fn read_thread_head(
         is_assistant_participant: row
             .try_get::<bool, _>("isAssistantParticipant")
             .map_err(internal)?,
-        writer_workspace_member_ids: row
-            .try_get::<Option<Vec<String>>, _>("writerWorkspaceMemberIds")
-            .map_err(internal)?
-            .unwrap_or_default()
-            .iter()
-            .filter_map(|value| Uuid::parse_str(value).ok())
-            .collect(),
         context_window_tokens: row
             .try_get::<Option<String>, _>("context_window_tokens")
             .map_err(internal)?
@@ -287,9 +277,8 @@ pub async fn turn_status(
     .await
     .map_err(internal)?;
 
-    Ok(row
-        .map(|row| row.try_get::<String, _>("status").map_err(internal))
-        .transpose()?)
+    row.map(|row| row.try_get::<String, _>("status").map_err(internal))
+        .transpose()
 }
 
 pub async fn turn_user_message_id(
@@ -587,36 +576,6 @@ pub async fn record_turn_usage(
     Ok(())
 }
 
-pub async fn turn_usage(
-    pool: &PgPool,
-    schema: &str,
-    turn_id: Uuid,
-) -> Result<Option<(i64, i64)>, GraphQlError> {
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT \"inputTokens\"::text AS input_tokens, \"outputTokens\"::text AS output_tokens \
-         FROM \"{schema}\".\"{TURN_TABLE}\" WHERE id = $1"
-    )))
-    .bind(turn_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-
-    let Some(row) = row else {
-        return Ok(None);
-    };
-
-    let read = |key: &str| -> i64 {
-        row.try_get::<Option<String>, _>(key)
-            .ok()
-            .flatten()
-            .and_then(|text| text.parse::<f64>().ok())
-            .map(|value| value.round() as i64)
-            .unwrap_or(0)
-    };
-
-    Ok(Some((read("input_tokens"), read("output_tokens"))))
-}
-
 pub async fn latest_turn(
     pool: &PgPool,
     schema: &str,
@@ -653,17 +612,28 @@ pub async fn delete_turn(pool: &PgPool, schema: &str, turn_id: Uuid) -> Result<(
 }
 
 /// The reference writes `status` only for a queued row; a direct write keeps the column default.
+pub struct NewMessage<'a> {
+    pub message_id: Uuid,
+    pub thread_id: Uuid,
+    pub turn_id: Option<Uuid>,
+    pub role: &'a str,
+    pub status: Option<&'a str>,
+    pub sender_workspace_member_id: Option<Uuid>,
+    pub sender_application_id: Option<Uuid>,
+}
+
 pub async fn insert_message(
     pool: &PgPool,
     schema: &str,
-    message_id: Uuid,
-    thread_id: Uuid,
-    turn_id: Option<Uuid>,
-    role: &str,
-    status: Option<&str>,
-    sender_workspace_member_id: Option<Uuid>,
-    sender_application_id: Option<Uuid>,
+    row: &NewMessage<'_>,
 ) -> Result<(), GraphQlError> {
+    let message_id = row.message_id;
+    let thread_id = row.thread_id;
+    let turn_id = row.turn_id;
+    let role = row.role;
+    let status = row.status;
+    let sender_workspace_member_id = row.sender_workspace_member_id;
+    let sender_application_id = row.sender_application_id;
     let mut columns = String::from("id, \"threadId\", \"turnId\", role, \"processedAt\"");
     let mut values = String::from("$1, $2, $3, $4, now()");
     let mut next = 5;
@@ -674,12 +644,12 @@ pub async fn insert_message(
         next = 6;
     }
     if sender_workspace_member_id.is_some() {
-        columns.push_str(&format!(", \"senderWorkspaceMemberId\""));
+        columns.push_str(", \"senderWorkspaceMemberId\"");
         values.push_str(&format!(", ${next}"));
         next += 1;
     }
     if sender_application_id.is_some() {
-        columns.push_str(&format!(", \"senderApplicationId\""));
+        columns.push_str(", \"senderApplicationId\"");
         values.push_str(&format!(", ${next}"));
     }
 
@@ -705,16 +675,26 @@ pub async fn insert_message(
     Ok(())
 }
 
+pub struct QueuedMessage<'a> {
+    pub message_id: Uuid,
+    pub thread_id: Uuid,
+    pub role: &'a str,
+    pub status: &'a str,
+    pub sender_workspace_member_id: Option<Uuid>,
+    pub sender_application_id: Option<Uuid>,
+}
+
 pub async fn insert_queued_message(
     pool: &PgPool,
     schema: &str,
-    message_id: Uuid,
-    thread_id: Uuid,
-    role: &str,
-    status: &str,
-    sender_workspace_member_id: Option<Uuid>,
-    sender_application_id: Option<Uuid>,
+    row: &QueuedMessage<'_>,
 ) -> Result<(), GraphQlError> {
+    let message_id = row.message_id;
+    let thread_id = row.thread_id;
+    let role = row.role;
+    let status = row.status;
+    let sender_workspace_member_id = row.sender_workspace_member_id;
+    let sender_application_id = row.sender_application_id;
     let mut columns = String::from("id, \"threadId\", \"turnId\", role, \"agentId\", status");
     let mut values = String::from("$1, $2, NULL, $3, NULL, $4");
     let mut next = 5;
@@ -746,73 +726,6 @@ pub async fn insert_queued_message(
 
     query.execute(pool).await.map_err(internal)?;
     Ok(())
-}
-
-pub async fn message_processed_at(
-    pool: &PgPool,
-    schema: &str,
-    message_id: Uuid,
-) -> Result<Option<String>, GraphQlError> {
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT \"processedAt\"::text AS processed_at FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
-         WHERE id = $1"
-    )))
-    .bind(message_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-
-    Ok(row
-        .and_then(|row| row.try_get::<Option<String>, _>("processed_at").ok())
-        .flatten())
-}
-
-pub async fn find_queued_message(
-    pool: &PgPool,
-    schema: &str,
-    message_id: Uuid,
-) -> Result<Option<(Uuid, String)>, GraphQlError> {
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT \"threadId\", role FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
-         WHERE id = $1 AND status = 'queued'"
-    )))
-    .bind(message_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-
-    let Some(row) = row else {
-        return Ok(None);
-    };
-
-    Ok(Some((
-        row.try_get::<Uuid, _>("threadId").map_err(internal)?,
-        row.try_get::<String, _>("role").map_err(internal)?,
-    )))
-}
-
-pub async fn find_message_turn(
-    pool: &PgPool,
-    schema: &str,
-    message_id: Uuid,
-) -> Result<Option<(Option<Uuid>, String)>, GraphQlError> {
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT \"turnId\", status FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
-         WHERE id = $1 AND \"deletedAt\" IS NULL"
-    )))
-    .bind(message_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-
-    let Some(row) = row else {
-        return Ok(None);
-    };
-
-    Ok(Some((
-        row.try_get::<Option<Uuid>, _>("turnId").map_err(internal)?,
-        row.try_get::<String, _>("status").map_err(internal)?,
-    )))
 }
 
 pub async fn has_queued_messages(
@@ -850,40 +763,6 @@ pub async fn promote_queued_message(
     .await
     .map_err(internal)?;
     Ok(result.rows_affected() == 1)
-}
-
-pub async fn delete_queued_message(
-    pool: &PgPool,
-    schema: &str,
-    message_id: Uuid,
-    thread_id: Uuid,
-) -> Result<bool, GraphQlError> {
-    let result = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "DELETE FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
-         WHERE id = $1 AND \"threadId\" = $2 AND status = 'queued'"
-    )))
-    .bind(message_id)
-    .bind(thread_id)
-    .execute(pool)
-    .await
-    .map_err(internal)?;
-    Ok(result.rows_affected() > 0)
-}
-
-pub async fn insert_message_row_count(
-    pool: &PgPool,
-    schema: &str,
-    thread_id: Uuid,
-) -> Result<i64, GraphQlError> {
-    let row: (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT count(*) FROM \"{schema}\".\"{MESSAGE_TABLE}\" \
-         WHERE \"threadId\" = $1 AND role = 'user' AND \"deletedAt\" IS NULL"
-    )))
-    .bind(thread_id)
-    .fetch_one(pool)
-    .await
-    .map_err(internal)?;
-    Ok(row.0)
 }
 
 pub fn part_columns(part: &Value, order_index: usize) -> PartColumns {
@@ -1015,91 +894,6 @@ pub async fn replace_message_parts(
     insert_parts(pool, schema, message_id, parts).await
 }
 
-pub async fn message_parts(
-    pool: &PgPool,
-    schema: &str,
-    message_id: Uuid,
-) -> Result<Vec<Value>, GraphQlError> {
-    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT type, \"textContent\", \"reasoningContent\", \"toolName\", \"toolCallId\", \
-                \"toolInput\", \"toolOutput\", state, \"errorMessage\", \"fileId\", \"fileFilename\", \
-                \"orderIndex\"::text AS order_index \
-         FROM \"{schema}\".\"{PART_TABLE}\" WHERE \"messageId\" = $1 \
-           AND \"deletedAt\" IS NULL ORDER BY \"orderIndex\" ASC"
-    )))
-    .bind(message_id)
-    .fetch_all(pool)
-    .await
-    .map_err(internal)?;
-
-    let mut parts = Vec::with_capacity(rows.len());
-    for row in rows {
-        let part_type: String = row.try_get("type").map_err(internal)?;
-        let mut part = serde_json::json!({"type": part_type});
-
-        if let Some(text) = row
-            .try_get::<Option<String>, _>("textContent")
-            .map_err(internal)?
-            .or_else(|| {
-                row.try_get::<Option<String>, _>("reasoningContent")
-                    .ok()
-                    .flatten()
-            })
-        {
-            part["text"] = Value::String(text);
-        }
-        if let Some(tool_name) = row
-            .try_get::<Option<String>, _>("toolName")
-            .map_err(internal)?
-        {
-            part["toolName"] = Value::String(tool_name);
-        }
-        if let Some(tool_call_id) = row
-            .try_get::<Option<String>, _>("toolCallId")
-            .map_err(internal)?
-        {
-            part["toolCallId"] = Value::String(tool_call_id);
-        }
-        if let Some(input) = row
-            .try_get::<Option<Value>, _>("toolInput")
-            .map_err(internal)?
-        {
-            part["input"] = input;
-        }
-        if let Some(output) = row
-            .try_get::<Option<Value>, _>("toolOutput")
-            .map_err(internal)?
-        {
-            part["output"] = output;
-        }
-        if let Some(state) = row
-            .try_get::<Option<String>, _>("state")
-            .map_err(internal)?
-        {
-            part["state"] = Value::String(state);
-        }
-        if let Some(error) = row
-            .try_get::<Option<String>, _>("errorMessage")
-            .map_err(internal)?
-        {
-            part["errorText"] = Value::String(error);
-        }
-        if let Some(file_id) = row.try_get::<Option<Uuid>, _>("fileId").map_err(internal)? {
-            part["fileId"] = Value::String(file_id.hyphenated().to_string());
-        }
-        if let Some(filename) = row
-            .try_get::<Option<String>, _>("fileFilename")
-            .map_err(internal)?
-        {
-            part["filename"] = Value::String(filename);
-        }
-
-        parts.push(part);
-    }
-
-    Ok(parts)
-}
-
 pub async fn set_pending_question(
     pool: &PgPool,
     schema: &str,
@@ -1204,7 +998,7 @@ pub async fn find_tool_part(
         return Ok(None);
     };
 
-    part_row(&row).map(Some).map_err(|error| error.into())
+    part_row(&row).map(Some)
 }
 
 pub async fn awaiting_tool_parts(
@@ -1275,26 +1069,6 @@ pub async fn tool_call_message_turn_id(
     row.try_get::<Option<Uuid>, _>("turnId").map_err(internal)
 }
 
-pub async fn claim_tool_call_answer(
-    pool: &PgPool,
-    schema: &str,
-    part_id: Uuid,
-    tool_output: &Value,
-) -> Result<bool, GraphQlError> {
-    let result = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "UPDATE \"{schema}\".\"{PART_TABLE}\" \
-         SET \"toolOutput\" = \"toolOutput\" || $2::jsonb, \"updatedAt\" = now() \
-         WHERE id = $1 AND \"toolOutput\"->'result'->>'status' = 'pending' RETURNING id"
-    )))
-    .bind(part_id)
-    .bind(tool_output)
-    .execute(pool)
-    .await
-    .map_err(internal)?;
-
-    Ok(result.rows_affected() == 1)
-}
-
 pub async fn record_tool_call_answer(
     pool: &PgPool,
     schema: &str,
@@ -1313,27 +1087,6 @@ pub async fn record_tool_call_answer(
     .map_err(internal)?;
 
     Ok(())
-}
-
-pub async fn tool_part_output(
-    pool: &PgPool,
-    schema: &str,
-    part_id: Uuid,
-) -> Result<Option<Value>, GraphQlError> {
-    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "SELECT \"toolOutput\" FROM \"{schema}\".\"{PART_TABLE}\" WHERE id = $1"
-    )))
-    .bind(part_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-
-    let Some(row) = row else {
-        return Ok(None);
-    };
-
-    row.try_get::<Option<Value>, _>("toolOutput")
-        .map_err(internal)
 }
 
 pub async fn close_pending_question(
@@ -1375,23 +1128,6 @@ pub async fn end_waiting_turn(
     Ok(result.rows_affected() == 1)
 }
 
-pub async fn waiting_turn_for_thread(
-    pool: &PgPool,
-    schema: &str,
-    thread_id: Uuid,
-) -> Result<Option<Uuid>, GraphQlError> {
-    let row: Option<(Uuid,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT t.id FROM \"{schema}\".\"{TURN_TABLE}\" t \
-         WHERE t.\"threadId\" = $1 AND t.status = 'waiting_for_input' \
-         ORDER BY t.\"createdAt\" DESC LIMIT 1"
-    )))
-    .bind(thread_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-    Ok(row.map(|(id,)| id))
-}
-
 pub async fn awaiting_answer_message_id(
     pool: &PgPool,
     schema: &str,
@@ -1411,31 +1147,6 @@ pub async fn awaiting_answer_message_id(
     .map_err(internal)?;
 
     Ok(row.map(|(message_id,)| message_id))
-}
-
-pub async fn resolve_part(
-    pool: &PgPool,
-    schema: &str,
-    message_id: Uuid,
-    tool_call_id: &str,
-    output: &Value,
-    state: &str,
-    error_message: Option<&str>,
-) -> Result<bool, GraphQlError> {
-    let result = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "UPDATE \"{schema}\".\"{PART_TABLE}\" \
-         SET state = $4, \"toolOutput\" = $3::jsonb, \"errorMessage\" = $5, \"updatedAt\" = now() \
-         WHERE \"messageId\" = $1 AND \"toolCallId\" = $2 AND state = 'awaiting-answer'"
-    )))
-    .bind(message_id)
-    .bind(tool_call_id)
-    .bind(output)
-    .bind(state)
-    .bind(error_message)
-    .execute(pool)
-    .await
-    .map_err(internal)?;
-    Ok(result.rows_affected() == 1)
 }
 
 pub async fn close_pausing_parts(
@@ -1573,7 +1284,7 @@ pub async fn has_messages(
     let mut next = 2;
 
     if excluded_message_id.is_some() {
-        sql.push_str(&format!(" AND id != ${next}"));
+        sql.push_str(" AND id != ${next}");
         next += 1;
     }
 
@@ -1661,36 +1372,30 @@ pub async fn set_assistant_participation(
     Ok(result.rows_affected() == 1)
 }
 
-pub async fn set_thread_channel(
-    pool: &PgPool,
-    schema: &str,
-    thread_id: Uuid,
-    channel_id: Option<Uuid>,
-) -> Result<(), GraphQlError> {
-    sqlx::query(sqlx::AssertSqlSafe(format!(
-        "UPDATE \"{schema}\".\"{THREAD_TABLE}\" SET \"channelId\" = $2, \"updatedAt\" = now() \
-         WHERE id = $1"
-    )))
-    .bind(thread_id)
-    .bind(channel_id)
-    .execute(pool)
-    .await
-    .map_err(internal)?;
-    Ok(())
+pub struct UsageTotals<'a> {
+    pub thread_id: Uuid,
+    pub stream_id: &'a str,
+    pub context_window_tokens: Option<i64>,
+    pub conversation_size: i64,
+    pub pending_question_message_id: Option<Uuid>,
+    pub last_message_text: Option<&'a str>,
+    pub sender_workspace_member_id: Option<Uuid>,
+    pub should_record_activity: bool,
 }
 
 pub async fn update_usage_totals(
     pool: &PgPool,
     schema: &str,
-    thread_id: Uuid,
-    stream_id: &str,
-    context_window_tokens: Option<i64>,
-    conversation_size: i64,
-    pending_question_message_id: Option<Uuid>,
-    last_message_text: Option<&str>,
-    sender_workspace_member_id: Option<Uuid>,
-    should_record_activity: bool,
+    totals: &UsageTotals<'_>,
 ) -> Result<bool, GraphQlError> {
+    let thread_id = totals.thread_id;
+    let stream_id = totals.stream_id;
+    let context_window_tokens = totals.context_window_tokens;
+    let conversation_size = totals.conversation_size;
+    let pending_question_message_id = totals.pending_question_message_id;
+    let last_message_text = totals.last_message_text;
+    let sender_workspace_member_id = totals.sender_workspace_member_id;
+    let should_record_activity = totals.should_record_activity;
     let activity_clause = if should_record_activity {
         format!(
             "\"lastActivityAt\" = now(), \

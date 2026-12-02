@@ -5,18 +5,15 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use crate::ai::turns;
 use crate::metadata::api::errors::GraphQlError;
 
 pub const STREAM_CHUNKS_TTL_SECONDS: u64 = 3600;
 pub const CLAIM_TTL_SECONDS: u64 = 600;
 pub const RUNNING_TTL_SECONDS: u64 = 30;
-pub const REFRESH_INTERVAL_MS: u64 = 5_000;
 pub const AGENT_CHAT_CHANNEL: &str = "AGENT_CHAT_CHANNEL";
 pub const CANCEL_CHANNEL_PREFIX: &str = "ai-stream:cancel";
 pub const CANCEL_MESSAGE: &str = "cancel";
-pub const RUNNING_TURN_STATUS: &str = "running";
-pub const CANCELLED_TURN_STATUS: &str = "cancelled";
-pub const FAILED_TURN_STATUS: &str = "failed";
 
 const CHUNKS_KEY_PREFIX: &str = "agent-chat-stream-chunks:";
 const OWNER_KEY_PREFIX: &str = "agent-chat-stream-owner:";
@@ -196,34 +193,6 @@ pub async fn keep_catchup(
     Ok(event.clone())
 }
 
-pub async fn accumulated_chunks(
-    client: &redis::Client,
-    thread_id: Uuid,
-) -> Result<(Vec<Value>, i64), GraphQlError> {
-    let mut conn = connection(client).await?;
-    let raw: Vec<String> = conn
-        .lrange(chunks_key(thread_id), 0, -1)
-        .await
-        .map_err(internal)?;
-    let mut chunks = Vec::with_capacity(raw.len());
-
-    for entry in raw {
-        chunks.push(serde_json::from_str(&entry).map_err(internal)?);
-    }
-
-    let max_seq = i64::try_from(chunks.len()).map_err(internal)?;
-    Ok((chunks, max_seq))
-}
-
-pub async fn reset_stream_state(
-    client: &redis::Client,
-    thread_id: Uuid,
-) -> Result<(), GraphQlError> {
-    let mut conn = connection(client).await?;
-    let _: () = conn.del(chunks_key(thread_id)).await.map_err(internal)?;
-    Ok(())
-}
-
 pub async fn reset_owned_stream_state(
     client: &redis::Client,
     thread_id: Uuid,
@@ -263,8 +232,10 @@ pub fn release_stream_claim_sql(schema_name: &str) -> String {
          UPDATE \"{schema_name}\".\"agentTurn\" \
          SET \"status\" = $3, \"error\" = $4::jsonb, \"endedAt\" = now(), \"updatedAt\" = now() \
          WHERE $3::text IS NOT NULL AND \"threadId\" IN (SELECT id FROM released) \
-           AND \"status\" = '{RUNNING_TURN_STATUS}' RETURNING id \
-         ) SELECT id FROM released"
+           AND \"status\" = '{running}' RETURNING id \
+         ) SELECT id FROM released",
+        schema_name = schema_name,
+        running = turns::TURN_RUNNING,
     )
 }
 
@@ -335,21 +306,6 @@ pub async fn release_stream_claim(
     Ok(rows.is_some())
 }
 
-pub async fn thread_active_stream_id(
-    pool: &PgPool,
-    schema_name: &str,
-    thread_id: Uuid,
-) -> Result<Option<String>, GraphQlError> {
-    let row: Option<(Option<String>,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT \"activeStreamId\" FROM \"{schema_name}\".\"agentChatThread\" WHERE id = $1"
-    )))
-    .bind(thread_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(internal)?;
-    Ok(row.and_then(|(active_stream_id,)| active_stream_id))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -386,11 +342,10 @@ mod tests {
     }
 
     #[test]
-    fn the_heartbeat_ttl_pair_matches_the_reference() {
+    fn the_heartbeat_ttl_matches_the_reference() {
         assert_eq!(STREAM_CHUNKS_TTL_SECONDS, 3600);
         assert_eq!(CLAIM_TTL_SECONDS, 600);
         assert_eq!(RUNNING_TTL_SECONDS, 30);
-        assert_eq!(REFRESH_INTERVAL_MS, 5_000);
     }
 
     #[test]
@@ -496,6 +451,25 @@ mod tests {
             .expect("conn");
         let owner_now: Option<String> = conn.get(owner_key(thread)).await.expect("owner read");
         assert_eq!(owner_now, None, "the reset clears the owner marker too");
+    }
+
+    async fn accumulated_chunks(
+        client: &redis::Client,
+        thread_id: Uuid,
+    ) -> Result<(Vec<Value>, i64), GraphQlError> {
+        let mut conn = connection(client).await?;
+        let raw: Vec<String> = conn
+            .lrange(chunks_key(thread_id), 0, -1)
+            .await
+            .map_err(internal)?;
+        let mut chunks = Vec::with_capacity(raw.len());
+
+        for entry in raw {
+            chunks.push(serde_json::from_str(&entry).map_err(internal)?);
+        }
+
+        let max_seq = i64::try_from(chunks.len()).map_err(internal)?;
+        Ok((chunks, max_seq))
     }
 
     #[tokio::test]

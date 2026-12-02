@@ -17,10 +17,6 @@ pub const AI_SDK_OPENAI: &str = "@ai-sdk/openai";
 pub const AI_SDK_AZURE: &str = "@ai-sdk/azure";
 pub const AI_SDK_BEDROCK: &str = "@ai-sdk/amazon-bedrock";
 
-pub fn bedrock_cache_point() -> Value {
-    json!({"cachePoint": {"type": "default"}})
-}
-
 pub const ENV_BASE_URL: &str = "NUDGE_AI_BASE_URL";
 pub const ENV_API_KEY: &str = "NUDGE_AI_API_KEY";
 pub const CHAT_COMPLETIONS_PATH: &str = "/chat/completions";
@@ -48,10 +44,6 @@ impl TokenUsage {
             reasoning_tokens: 0,
         }
     }
-
-    pub fn total_tokens(&self) -> i64 {
-        self.input_tokens + self.output_tokens
-    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -62,37 +54,17 @@ pub struct ToolSpec {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub enum MessageContent {
-    Text(String),
-    Parts(Vec<Value>),
-}
-
-impl MessageContent {
-    pub fn text(&self) -> String {
-        match self {
-            Self::Text(text) => text.clone(),
-            Self::Parts(parts) => parts
-                .iter()
-                .filter(|part| part.get("type").and_then(Value::as_str) == Some("text"))
-                .filter_map(|part| part.get("text").and_then(Value::as_str))
-                .collect::<Vec<_>>()
-                .join(""),
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq)]
 pub struct ChatMessage {
     pub role: String,
-    pub content: MessageContent,
+    pub content: String,
     pub provider_options: Option<Value>,
 }
 
 impl ChatMessage {
-    pub fn new(role: impl Into<String>, content: MessageContent) -> Self {
+    pub fn new(role: impl Into<String>, content: impl Into<String>) -> Self {
         Self {
             role: role.into(),
-            content,
+            content: content.into(),
             provider_options: None,
         }
     }
@@ -140,11 +112,6 @@ pub fn supports_bedrock_cache_point(sdk_package: &str) -> bool {
     sdk_package == AI_SDK_BEDROCK
 }
 
-pub fn system_cache_provider_options(sdk_package: &str) -> Option<Value> {
-    supports_bedrock_cache_point(sdk_package)
-        .then(|| json!({"bedrock": {"cachePoint": {"type": "default"}}}))
-}
-
 pub fn call_level_provider_options(
     sdk_package: &str,
     provider_options: Option<&Value>,
@@ -184,6 +151,7 @@ pub fn call_level_provider_options(
     }
 }
 
+/// The cache point lives on the last message only, so the prefix above it stays cacheable.
 pub fn omit_bedrock_cache_point(provider_options: Option<&Value>) -> Option<Value> {
     let options = provider_options?;
     let mut merged = options.clone();
@@ -203,7 +171,6 @@ pub fn omit_bedrock_cache_point(provider_options: Option<&Value>) -> Option<Valu
     (merged.as_object().is_some_and(|map| !map.is_empty())).then_some(merged)
 }
 
-/// The cache point lives on the last message only, so the prefix above it stays cacheable.
 pub fn inject_cache_breakpoint(
     mut messages: Vec<ChatMessage>,
     sdk_package: &str,
@@ -229,30 +196,29 @@ pub fn inject_cache_breakpoint(
 
 pub fn wire_messages(request: &ProviderRequest) -> Result<Vec<Value>, GraphQlError> {
     let mut messages = vec![json!({"role": "system", "content": request.system_prompt})];
-
-    for message in request
+    let step_messages: Vec<ChatMessage> = request
         .context_messages
         .iter()
         .chain(request.messages.iter())
-    {
-        messages.push(wire_message(message)?);
+        .cloned()
+        .collect();
+    let breakpointed = inject_cache_breakpoint(step_messages, &request.sdk_package)?;
+
+    for message in &breakpointed {
+        messages.push(wire_message(message));
     }
 
     Ok(messages)
 }
 
-fn wire_message(message: &ChatMessage) -> Result<Value, GraphQlError> {
-    let content = match &message.content {
-        MessageContent::Text(text) => Value::String(text.clone()),
-        MessageContent::Parts(parts) => Value::Array(parts.clone()),
-    };
-    let mut wire = json!({"role": message.role, "content": content});
+fn wire_message(message: &ChatMessage) -> Value {
+    let mut wire = json!({"role": message.role, "content": message.content});
 
     if let Some(options) = &message.provider_options {
         wire["providerOptions"] = options.clone();
     }
 
-    Ok(wire)
+    wire
 }
 
 pub fn wire_body(request: &ProviderRequest) -> Result<Value, GraphQlError> {
@@ -618,6 +584,7 @@ pub struct MockProvider {
 }
 
 impl MockProvider {
+    #[cfg(test)]
     pub fn scripted(steps: Vec<Vec<ProviderEvent>>) -> Self {
         Self {
             steps: std::sync::Mutex::new(steps),
@@ -625,6 +592,7 @@ impl MockProvider {
         }
     }
 
+    #[cfg(test)]
     pub fn failing(error: GraphQlError) -> Self {
         Self {
             steps: std::sync::Mutex::new(Vec::new()),
@@ -632,6 +600,7 @@ impl MockProvider {
         }
     }
 
+    #[cfg(test)]
     pub fn remaining(&self) -> usize {
         self.steps
             .lock()
@@ -786,10 +755,7 @@ mod tests {
             sdk_package: sdk_package.to_string(),
             system_prompt: "answer briefly".to_string(),
             context_messages: vec![],
-            messages: vec![ChatMessage::new(
-                "user",
-                MessageContent::Text("hi".to_string()),
-            )],
+            messages: vec![ChatMessage::new("user", "hi")],
             tools: vec![ToolSpec {
                 name: "ask_user".to_string(),
                 description: "ask a human".to_string(),
@@ -841,12 +807,12 @@ mod tests {
         let messages = vec![
             ChatMessage {
                 role: "system".to_string(),
-                content: MessageContent::Text("a".to_string()),
+                content: "a".to_string(),
                 provider_options: Some(json!({"bedrock": {"cachePoint": {"type": "default"}}})),
             },
             ChatMessage {
                 role: "user".to_string(),
-                content: MessageContent::Text("b".to_string()),
+                content: "b".to_string(),
                 provider_options: None,
             },
         ];
@@ -895,6 +861,22 @@ mod tests {
         assert!(body.get("tool_choice").is_none());
     }
 
+    #[test]
+    fn a_bedrock_wire_body_puts_the_cache_point_on_the_last_step_message() {
+        let mut bedrock = request(AI_SDK_BEDROCK);
+        bedrock
+            .context_messages
+            .push(ChatMessage::new("user", "earlier"));
+        let body = wire_body(&bedrock).expect("body built");
+        assert_eq!(body["messages"][0]["role"], "system");
+        assert!(body["messages"][0].get("providerOptions").is_none());
+        assert!(body["messages"][1].get("providerOptions").is_none());
+        assert_eq!(
+            body["messages"][2]["providerOptions"]["bedrock"]["cachePoint"]["type"],
+            "default"
+        );
+    }
+
     #[tokio::test]
     async fn a_stream_part_yields_text_then_tool_calls_then_usage() {
         let events = parse_sse_event(
@@ -933,9 +915,8 @@ mod tests {
 
     #[test]
     fn unreadable_stream_json_is_an_execution_failure_not_a_silent_stop() {
-        let error = parse_sse_event("data: {not json")
-            .err()
-            .expect("the parser rejects unreadable parts");
+        let error =
+            parse_sse_event("data: {not json").expect_err("the parser rejects unreadable parts");
         assert_eq!(
             errors::ai_code(&error),
             Some(errors::AGENT_EXECUTION_FAILED)
@@ -999,7 +980,7 @@ mod tests {
             .await
             .expect("failure delivered")
             .expect("channel alive");
-        let error = received.err().expect("the driver failed the step");
+        let error = received.expect_err("the driver failed the step");
         assert_eq!(
             errors::ai_code(&error),
             Some(errors::AGENT_EXECUTION_FAILED)

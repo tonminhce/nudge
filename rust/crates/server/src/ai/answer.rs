@@ -6,6 +6,7 @@ use crate::metadata::api::service::OperationContext;
 
 use super::{access, chat, credits, errors, llm, step_loop, stream, turns};
 
+#[cfg(test)]
 pub const ANSWER_RESULT_KEYS: [&str; 1] = ["streamId"];
 pub const ANSWER_SHAPE_MESSAGE: &str = "The answer does not match the question.";
 pub const DUPLICATE_OPTION_MESSAGE: &str = "Each option can be selected only once.";
@@ -99,9 +100,7 @@ fn parse_options(
             return None;
         }
 
-        if optional_text(entry, "description").is_none() {
-            return None;
-        }
+        optional_text(entry, "description")?;
 
         recommended += usize::from(optional_flag(entry, "isRecommended")?.unwrap_or(false));
         labels.push(label.to_string());
@@ -644,11 +643,10 @@ pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, Graph
 
     turns::record_tool_call_answer(s.pool, &s.schema, part.id, &output).await?;
 
-    if is_last_answer {
-        if turns::close_pending_question(s.pool, &s.schema, thread_id, part.message_id).await? {
-            turns::end_waiting_turn(s.pool, &s.schema, part.message_id, turns::TURN_COMPLETED)
-                .await?;
-        }
+    if is_last_answer
+        && turns::close_pending_question(s.pool, &s.schema, thread_id, part.message_id).await?
+    {
+        turns::end_waiting_turn(s.pool, &s.schema, part.message_id, turns::TURN_COMPLETED).await?;
     }
 
     let answer_text = build_answer_text(&call, &answers);
@@ -659,13 +657,15 @@ pub async fn answer_tool_call(ctx: &OperationContext<'_>) -> Result<Value, Graph
 
     chat::write_member_message(
         &s,
-        thread_id,
-        answer_message_id,
-        Some(answer_turn_id),
-        placement,
-        Some(model.as_str()),
-        &parts,
-        &answer_text,
+        &chat::MemberMessage {
+            thread_id,
+            message_id: answer_message_id,
+            turn_id: Some(answer_turn_id),
+            placement,
+            model_id: Some(model.as_str()),
+            parts: &parts,
+            text: &answer_text,
+        },
     )
     .await?;
 
@@ -1485,26 +1485,30 @@ mod live_tests {
         turns::insert_message(
             pool,
             schema,
-            Uuid::new_v4(),
-            thread_id,
-            Some(turn_id),
-            turns::ROLE_USER,
-            Some(turns::MESSAGE_SENT),
-            Some(member_id),
-            None,
+            &turns::NewMessage {
+                message_id: Uuid::new_v4(),
+                thread_id,
+                turn_id: Some(turn_id),
+                role: turns::ROLE_USER,
+                status: Some(turns::MESSAGE_SENT),
+                sender_workspace_member_id: Some(member_id),
+                sender_application_id: None,
+            },
         )
         .await
         .expect("the waiting turn was opened by a member prompt");
         turns::insert_message(
             pool,
             schema,
-            message_id,
-            thread_id,
-            Some(turn_id),
-            turns::ROLE_ASSISTANT,
-            None,
-            None,
-            None,
+            &turns::NewMessage {
+                message_id,
+                thread_id,
+                turn_id: Some(turn_id),
+                role: turns::ROLE_ASSISTANT,
+                status: None,
+                sender_workspace_member_id: None,
+                sender_application_id: None,
+            },
         )
         .await
         .expect("an assistant message holds the paused calls");
