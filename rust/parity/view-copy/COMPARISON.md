@@ -70,7 +70,7 @@ group nesting plus `positionInViewFilterGroup` were lost. Upstream
 first creates the groups, minting a new id per group and remapping
 `parentViewFilterGroupId`, then creates the filters pointing at the new group ids.
 
-Port step order, from `records.rs:2421` / `records.rs:2530` against the pinned fixture:
+Port step order, from `records.rs:2461` / `records.rs:2570` against the pinned fixture:
 
 1. `createManyViewFields` — one batch call (`inputs: [...]`), matching the measured root
    signature `createManyViewFields(inputs: [CreateViewFieldInput!]!)`
@@ -100,7 +100,7 @@ returns `parentViewFilterGroupId: null` for a root group, and `createViewFilter`
 `isRecordFieldSupportedByViewType` = `viewType === TABLE || isCanonical !== false`. Before,
 `view_copy_steps` filtered on `is_active` only, so a copy into KANBAN or CALENDAR carried
 non-canonical fields. `field_supported_by_view_type` (`records.rs:1371`) now applies the
-rule, pinned by `records.rs:2563` (TABLE keeps 2 fields, KANBAN keeps 1).
+rule, pinned by `records.rs:2603` (TABLE keeps 2 fields, KANBAN keeps 1).
 
 The gate `shouldCopyFiltersAndSortsAndAggregate` is true for upstream's
 `create-from-current` mode (`useCreateViewFromCurrentState.ts:77`), which is the only flow
@@ -126,16 +126,16 @@ This is a deliberate, recorded deviation.
 `assert_eq!(input["isPrivate"], false);`
 
 In `kanban_create_payload_includes_the_required_group_field_metadata_id`
-(`records.rs:1720`) it is now `assert_eq!(input["visibility"], "WORKSPACE");`, plus
+(`records.rs:1733`) it is now `assert_eq!(input["visibility"], "WORKSPACE");`, plus
 `input["key"] == Value::Null` and `input["anyFieldFilterValue"] == ""`. Same strictness —
 an exact literal against the measured contract — re-pointed at the argument the reference
 actually declares; `isPrivate` no longer exists to assert. Other assertions touched:
 
-- `a_view_copy_leaves_every_child_to_the_destroy_of_its_parent` (`records.rs:2421`) went
+- `a_view_copy_leaves_every_child_to_the_destroy_of_its_parent` (`records.rs:2461`) went
   from 3 steps to 6 and now pins the exact document sequence and the ordered input keys of
   every step — strictly more assertions than before.
-- `a_copied_filter_keeps_the_group_it_was_recreated_with` (`records.rs:2530`),
-  `a_copy_into_another_layout_drops_the_fields_only_a_table_renders` (`records.rs:2563`),
+- `a_copied_filter_keeps_the_group_it_was_recreated_with` (`records.rs:2570`),
+  `a_copy_into_another_layout_drops_the_fields_only_a_table_renders` (`records.rs:2603`),
   `a_kanban_copy_carries_the_source_aggregate_and_layout_settings` (`records.rs:1794`),
   `a_private_copy_sends_the_visibility_the_reference_declares` (`records.rs:1739`),
   `a_calendar_copy_sends_the_month_layout_and_the_source_date_field` (`records.rs:1777`)
