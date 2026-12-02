@@ -1,0 +1,64 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 20,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+   },
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 10,
+      "line": 1
+     }
+    ],
+    "message": "Variable \"$n\" is never used."
+   }
+  ]
+ },
+ "plane": "core",
+ "query": "mutation($n:Int!){ updateOnePerson }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 20,
+      "line": 1
+     }
+    ],
+    "message": "Cannot query field \"updateOnePerson\" on type \"Mutation\"."
+   },
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 10,
+      "line": 1
+     }
+    ],
+    "message": "Variable \"$n\" is never used."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {}
+}

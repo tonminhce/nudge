@@ -1,0 +1,27 @@
+{
+ "body": {
+  "data": {
+   "__typename": "Query",
+   "objects": {
+    "edges": [
+     {
+      "node": {
+       "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "plane": "metadata",
+ "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+ "shape": {
+  "dataKeys": [
+   "__typename",
+   "objects"
+  ],
+  "noErrors": true
+ },
+ "status": 200,
+ "variables": null
+}

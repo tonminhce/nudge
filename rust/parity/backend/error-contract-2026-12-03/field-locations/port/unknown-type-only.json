@@ -1,0 +1,31 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Variable \"$paging\" of type \"GetObjectsInput!\" used in position expecting type \"CursorPaging!\"."
+   }
+  ]
+ },
+ "plane": "metadata",
+ "query": "query($paging:GetObjectsInput!){ objects(paging:$paging){ edges{ node{ id } } } }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": null,
+    "message": "Variable \"$paging\" of type \"GetObjectsInput!\" used in position expecting type \"CursorPaging!\"."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {
+  "paging": null
+ }
+}

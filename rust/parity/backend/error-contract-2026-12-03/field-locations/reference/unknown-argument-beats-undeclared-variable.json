@@ -1,0 +1,72 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 16,
+      "line": 1
+     }
+    ],
+    "message": "Unknown argument \"bogusArg\" on field \"Query.objects\"."
+   },
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 42,
+      "line": 1
+     },
+     {
+      "column": 1,
+      "line": 1
+     }
+    ],
+    "message": "Variable \"$undeclaredN\" is not defined."
+   }
+  ]
+ },
+ "plane": "metadata",
+ "query": "query{ objects(bogusArg:1, paging:{first:$undeclaredN}){ edges{ node{ id } } } }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 16,
+      "line": 1
+     }
+    ],
+    "message": "Unknown argument \"bogusArg\" on field \"Query.objects\"."
+   },
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 42,
+      "line": 1
+     },
+     {
+      "column": 1,
+      "line": 1
+     }
+    ],
+    "message": "Variable \"$undeclaredN\" is not defined."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {}
+}

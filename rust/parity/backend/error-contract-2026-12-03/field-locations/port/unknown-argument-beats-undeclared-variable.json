@@ -1,0 +1,29 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Variable \"$undeclaredN\" is not defined."
+   }
+  ]
+ },
+ "plane": "metadata",
+ "query": "query{ objects(bogusArg:1, paging:{first:$undeclaredN}){ edges{ node{ id } } } }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": null,
+    "message": "Variable \"$undeclaredN\" is not defined."
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {}
+}
