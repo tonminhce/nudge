@@ -30,5 +30,19 @@
  "publicTables": {
   "reference": 1,
   "port": 1
+ },
+ "constraints": {
+  "reference": 362,
+  "port": 362,
+  "missingOnPort": [],
+  "extraOnPort": [],
+  "definitionMismatch": []
+ },
+ "indexes": {
+  "reference": 368,
+  "port": 368,
+  "missingOnPort": [],
+  "extraOnPort": [],
+  "definitionMismatch": []
  }
 }

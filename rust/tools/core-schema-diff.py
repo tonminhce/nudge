@@ -68,6 +68,47 @@ def public_table_count(conninfo):
     return int(psql_lines(conninfo, PUBLIC_TABLE_QUERY)[0])
 
 
+CONSTRAINT_QUERY = (
+    # CHECK constraints carry expressions rather than column lists; only p/u/f are compared here.
+    "select c.conrelid::regclass::text||'#'||c.conname||'#'||c.contype::text||'#'||"
+    "coalesce(string_agg(att.attname, ',' order by k.ord), '') "
+    "from pg_constraint c "
+    "left join unnest(c.conkey) with ordinality as k(attnum, ord) on true "
+    "left join pg_attribute att on att.attrelid = c.conrelid and att.attnum = k.attnum::smallint "
+    "where c.connamespace = 'core'::regnamespace and c.contype in ('p','u','f') "
+    "group by c.conrelid, c.conname, c.contype order by 1"
+)
+INDEX_QUERY = (
+    "select tablename||'#'||indexname||'#'||indexdef from pg_indexes "
+    "where schemaname = 'core' order by 1"
+)
+
+
+def normalized(shape_text):
+    return " ".join(shape_text.replace('"', "").lower().split())
+
+
+def constraints(conninfo):
+    out = {}
+    for line in psql_lines(conninfo, CONSTRAINT_QUERY):
+        table, name, kind, cols = line.split("#")
+        table = table.split('.')[-1]
+        if table in ORM_TABLES:
+            continue
+        out[(table, name)] = (kind, normalized(cols))
+    return out
+
+
+def indexes(conninfo):
+    out = {}
+    for line in psql_lines(conninfo, INDEX_QUERY):
+        table, name, definition = line.split("#")
+        if table.split(".")[-1] in ORM_TABLES:
+            continue
+        out[(table, name)] = normalized(definition)
+    return out
+
+
 def shape(value, identity):
     dtype, udt, nullable, default = value
     if identity:
@@ -134,12 +175,38 @@ def main():
         rows = report["enumTypes"][label]
         if rows:
             print("enum %s: %s" % (label, rows[:12]))
+    ref_c, port_c = constraints(args.reference), constraints(args.port)
+    con_missing = sorted("%s.%s" % kv for kv in set(ref_c) - set(port_c))
+    con_extra = sorted("%s.%s" % kv for kv in set(port_c) - set(ref_c))
+    con_diff = sorted("%s.%s" % kv for kv in set(ref_c) & set(port_c) if ref_c[kv] != port_c[kv])
+    ref_i, port_i = indexes(args.reference), indexes(args.port)
+    idx_missing = sorted("%s.%s" % kv for kv in set(ref_i) - set(port_i))
+    idx_extra = sorted("%s.%s" % kv for kv in set(port_i) - set(ref_i))
+    idx_diff = sorted("%s.%s" % kv for kv in set(ref_i) & set(port_i) if ref_i[kv] != port_i[kv])
+
+    report["constraints"] = {"reference": len(ref_c), "port": len(port_c),
+                             "missingOnPort": con_missing, "extraOnPort": con_extra,
+                             "definitionMismatch": con_diff}
+    report["indexes"] = {"reference": len(ref_i), "port": len(port_i),
+                         "missingOnPort": idx_missing, "extraOnPort": idx_extra,
+                         "definitionMismatch": idx_diff}
+    print("constraints ref=%d port=%d | missing %d extra %d mismatch %d"
+          % (len(ref_c), len(port_c), len(con_missing), len(con_extra), len(con_diff)))
+    for label, rows in (("missing", con_missing), ("extra", con_extra), ("mismatch", con_diff)):
+        if rows:
+            print("  constraint %s: %s" % (label, rows[:10]))
+    print("indexes ref=%d port=%d | missing %d extra %d mismatch %d"
+          % (len(ref_i), len(port_i), len(idx_missing), len(idx_extra), len(idx_diff)))
+    for label, rows in (("missing", idx_missing), ("extra", idx_extra), ("mismatch", idx_diff)):
+        if rows:
+            print("  index %s: %s" % (label, rows[:10]))
     if args.out:
         with open(args.out, "w") as fh:
             json.dump(report, fh, indent=1)
         print("wrote", args.out)
     schema_clean = not (real_missing or extra or typediff or defdiff)
-    return 0 if schema_clean and not enum_missing and not enum_extra and not enum_labels else 1
+    structural = con_missing or con_extra or con_diff or idx_missing or idx_extra or idx_diff
+    return 0 if schema_clean and not enum_missing and not enum_extra and not enum_labels and not structural else 1
 
 
 if __name__ == "__main__":
