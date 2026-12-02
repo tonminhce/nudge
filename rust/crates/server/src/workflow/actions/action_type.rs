@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::Value;
 
 pub const MAX_WORKFLOW_ACTION_TYPES: usize = 23;

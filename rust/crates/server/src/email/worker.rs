@@ -1,22 +1,40 @@
+use std::sync::Arc;
 use std::sync::OnceLock;
 use std::time::Duration;
 
 use rand::Rng;
 use redis::aio::MultiplexedConnection;
 use redis::Client;
+use sqlx::PgPool;
 use tokio::sync::watch;
 use uuid::Uuid;
 
 use crate::email::config::EmailSendConfig;
 use crate::email::queue::{
-    email_attempt_has_retry, email_retry_delay_ms, unix_millis, ClaimedEmailJob,
-    EmailDeliveryConfig, EmailQueueError, RedisEmailQueue, EMAIL_QUEUE_DEFAULT_DRAIN_TIMEOUT,
-    EMAIL_QUEUE_LEASE_MS, EMAIL_QUEUE_RENEW_INTERVAL, EMAIL_QUEUE_WORKER_RESTART_DELAY,
+    email_attempt_has_retry, email_job_id, email_retry_delay_ms, unix_millis, ClaimedEmailJob,
+    EmailDeliveryConfig, EmailQueueError, QueuedEmailJob, RedisEmailQueue,
+    EMAIL_QUEUE_DEFAULT_DRAIN_TIMEOUT, EMAIL_QUEUE_LEASE_MS, EMAIL_QUEUE_RENEW_INTERVAL,
+    EMAIL_QUEUE_WORKER_RESTART_DELAY,
 };
 use crate::email::sender::send;
+use crate::email::templates::RenderedEmail;
+use crate::queue::backoff::Backoff;
+use crate::queue::job::ClaimedJob;
+use crate::queue::job::JobInput;
+use crate::queue::job::JobOptions;
+use crate::queue::registry::Queue;
+use crate::queue::worker::JobOutcome;
+use crate::queue::worker::QueueWorker;
 
 pub const EMAIL_QUEUE_POLL_INTERVAL: Duration = Duration::from_millis(250);
 pub const EMAIL_QUEUE_PRUNE_INTERVAL: Duration = Duration::from_secs(300);
+pub const DURABLE_EMAIL_JOB_NAME: &str = "EmailSenderJob";
+pub const DURABLE_EMAIL_RETRY_LIMIT: u32 = 2;
+pub const DURABLE_EMAIL_BACKOFF: Backoff = Backoff {
+    strategy: crate::queue::backoff::BackoffStrategy::Exponential,
+    initial_delay_milliseconds: 5_000,
+    jitter: 0.5,
+};
 
 struct WorkerHandle {
     queue: RedisEmailQueue,
@@ -86,6 +104,57 @@ pub async fn shutdown() -> bool {
     })
     .await
     .unwrap_or(false)
+}
+
+pub async fn register_durable(worker: &Arc<QueueWorker>, config: &EmailSendConfig) -> bool {
+    let Some(delivery) = delivery_config(config) else {
+        return false;
+    };
+
+    worker
+        .register(
+            Queue::Email,
+            DURABLE_EMAIL_JOB_NAME,
+            move |job: ClaimedJob, _pool: PgPool| {
+                let delivery = delivery.clone();
+
+                async move {
+                    let queued = serde_json::from_value::<QueuedEmailJob>(job.row.payload)
+                        .map_err(|_| "the queued email payload is not readable".to_string())?;
+
+                    send(&delivery.to_send_config(), &queued.message(&delivery))
+                        .await
+                        .map_err(|error| error.to_string())?;
+
+                    Ok(JobOutcome::Finished { return_value: None })
+                }
+            },
+        )
+        .await;
+
+    true
+}
+
+pub async fn enqueue_durable(
+    from: Option<&str>,
+    to: &str,
+    subject: &str,
+    rendered: &RenderedEmail,
+) -> bool {
+    let queued = QueuedEmailJob::new(email_job_id(None), from, to, subject, rendered);
+    let Ok(payload) = serde_json::to_value(&queued) else {
+        tracing::error!(
+            delivery_id = queued.id.as_str(),
+            "serialising the durable email job failed"
+        );
+
+        return false;
+    };
+    let input = JobInput::new(Queue::Email, DURABLE_EMAIL_JOB_NAME, &payload).with_options(
+        JobOptions::default().with_retry(DURABLE_EMAIL_RETRY_LIMIT, Some(DURABLE_EMAIL_BACKOFF)),
+    );
+
+    crate::queue::try_enqueue_job(&input).await
 }
 
 struct EmailWorker {

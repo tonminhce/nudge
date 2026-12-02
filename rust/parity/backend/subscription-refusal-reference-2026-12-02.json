@@ -1,0 +1,652 @@
+{
+ "capturedAt": "2026-12-02T16:44Z",
+ "reference": "http://127.0.0.1:3001 with Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "readOnly": true,
+ "credentials": "access token through renewToken(appToken:) on /metadata; values not stored",
+ "credentialLessProbe": [
+  {
+   "path": "/graphql",
+   "query": "subscription { bogusZzz { id } }",
+   "status": 200,
+   "ct": "application/json",
+   "body": {
+    "errors": [
+     {
+      "message": "Authentication required",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       },
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/graphql",
+   "query": "{ __schema { subscriptionType { name } } }",
+   "status": 200,
+   "ct": "application/json",
+   "body": {
+    "errors": [
+     {
+      "message": "Authentication required",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       },
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "subscription { eventLogsLive { id } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Cannot query field \"id\" on type \"EventLogRecord\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 32
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Field \"eventLogsLive\" argument \"table\" of type \"EventLogTable!\" is required, but it was not provided.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "subscription { bogusZzz { id } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Cannot query field \"bogusZzz\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "{ __schema { subscriptionType { name } } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 3
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"subscriptionType\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 14
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "authenticatedProbe": [
+  {
+   "path": "/graphql",
+   "query": "subscription { bogusZzz { id } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Schema is not configured to execute subscription operation.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "path": "/graphql",
+   "query": "subscription { eventLogsLive(table: PEOPLE) { id } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Schema is not configured to execute subscription operation.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "path": "/graphql",
+   "query": "{ __schema { subscriptionType { name } } }",
+   "status": 200,
+   "ct": "application/json",
+   "body": {
+    "data": {
+     "__schema": {
+      "subscriptionType": null
+     }
+    }
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "subscription { eventLogsLive(table: PEOPLE) { __typename } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Value \"PEOPLE\" does not exist in \"EventLogTable\" enum.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 37
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "subscription { eventLogsLive(table: PEOPLE) { id } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Value \"PEOPLE\" does not exist in \"EventLogTable\" enum.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 37
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Cannot query field \"id\" on type \"EventLogRecord\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 47
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "subscription { bogusZzz { id } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Cannot query field \"bogusZzz\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/metadata",
+   "query": "{ __schema { subscriptionType { name } } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__schema": {
+      "subscriptionType": {
+       "name": "Subscription"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "authenticatedShapeProbe": [
+  {
+   "label": "subscription-type",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }\nquery { __schema { subscriptionType { name fields { name description args { name defaultValue type { ...T } } type { ...T } } } } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__schema": {
+      "subscriptionType": {
+       "name": "Subscription",
+       "fields": [
+        {
+         "name": "onEventSubscription",
+         "description": null,
+         "args": [
+          {
+           "name": "eventStreamId",
+           "defaultValue": null,
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "SCALAR",
+             "name": "String",
+             "ofType": null
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "OBJECT",
+          "name": "EventSubscription",
+          "ofType": null
+         }
+        },
+        {
+         "name": "logicFunctionLogs",
+         "description": null,
+         "args": [
+          {
+           "name": "input",
+           "defaultValue": null,
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "INPUT_OBJECT",
+             "name": "LogicFunctionLogsInput",
+             "ofType": null
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "LogicFunctionLogs",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "onAgentChatEvent",
+         "description": null,
+         "args": [
+          {
+           "name": "threadId",
+           "defaultValue": null,
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           }
+          },
+          {
+           "name": "agentUniversalIdentifier",
+           "defaultValue": null,
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           }
+          },
+          {
+           "name": "threadKey",
+           "defaultValue": null,
+           "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+           }
+          },
+          {
+           "name": "runId",
+           "defaultValue": null,
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           }
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "AgentChatEvent",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "eventLogsLive",
+         "description": null,
+         "args": [
+          {
+           "name": "table",
+           "defaultValue": null,
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "ENUM",
+             "name": "EventLogTable",
+             "ofType": null
+            }
+           }
+          },
+          {
+           "name": "fieldFilters",
+           "defaultValue": null,
+           "type": {
+            "kind": "LIST",
+            "name": null,
+            "ofType": {
+             "kind": "NON_NULL",
+             "name": null,
+             "ofType": {
+              "kind": "INPUT_OBJECT",
+              "name": "EventLogFieldFilterInput",
+              "ofType": null
+             }
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "EventLogRecord",
+            "ofType": null
+           }
+          }
+         }
+        },
+        {
+         "name": "exportRecords",
+         "description": null,
+         "args": [
+          {
+           "name": "input",
+           "defaultValue": null,
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "INPUT_OBJECT",
+             "name": "CreateRecordExportInput",
+             "ofType": null
+            }
+           }
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RecordExport",
+           "ofType": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "event-log-record",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name } } }\nquery { __type(name: \"EventLogRecord\") { name kind fields { name type { ...T } } } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": {
+      "name": "EventLogRecord",
+      "kind": "OBJECT",
+      "fields": [
+       {
+        "name": "event",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "timestamp",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "userId",
+        "type": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       },
+       {
+        "name": "properties",
+        "type": {
+         "kind": "SCALAR",
+         "name": "JSON",
+         "ofType": null
+        }
+       },
+       {
+        "name": "recordId",
+        "type": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       },
+       {
+        "name": "objectMetadataId",
+        "type": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       },
+       {
+        "name": "isCustom",
+        "type": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "event-log-table",
+   "path": "/metadata",
+   "query": "query { __type(name: \"EventLogTable\") { name kind enumValues { name } } }",
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": {
+      "name": "EventLogTable",
+      "kind": "ENUM",
+      "enumValues": [
+       {
+        "name": "WORKSPACE_EVENT"
+       },
+       {
+        "name": "PAGEVIEW"
+       },
+       {
+        "name": "OBJECT_EVENT"
+       },
+       {
+        "name": "USAGE_EVENT"
+       },
+       {
+        "name": "APPLICATION_LOG"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "core-subscription-type",
+   "path": "/graphql",
+   "query": "query { __schema { subscriptionType { name } } }",
+   "status": 200,
+   "ct": "application/json",
+   "body": {
+    "data": {
+     "__schema": {
+      "subscriptionType": null
+     }
+    }
+   }
+  }
+ ],
+ "summary": {
+  "metadataSubscriptionFields": [
+   "onEventSubscription(eventStreamId: String!):EventSubscription",
+   "logicFunctionLogs(input: LogicFunctionLogsInput!):LogicFunctionLogs!",
+   "onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID):AgentChatEvent!",
+   "eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]):[EventLogRecord!]",
+   "exportRecords(input: CreateRecordExportInput!):RecordExport!"
+  ],
+  "metadataEventLogTable": [
+   "WORKSPACE_EVENT",
+   "PAGEVIEW",
+   "OBJECT_EVENT",
+   "USAGE_EVENT",
+   "APPLICATION_LOG"
+  ],
+  "metadataEventLogRecordFields": [
+   "event: String!",
+   "timestamp: DateTime!",
+   "userId: String",
+   "properties: JSON",
+   "recordId: String",
+   "objectMetadataId: String",
+   "isCustom: Boolean"
+  ],
+  "coreGraphqlSubscriptionType": null
+ },
+ "coreSubscriptionRefusal": {
+  "errors": [
+   {
+    "message": "Schema is not configured to execute subscription operation.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 1
+     }
+    ]
+   }
+  ]
+ }
+}

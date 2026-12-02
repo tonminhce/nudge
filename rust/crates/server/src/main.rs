@@ -1,3 +1,4 @@
+mod ai;
 mod api_rate_limit;
 mod auth;
 mod db;
@@ -7,6 +8,7 @@ mod file;
 mod metadata;
 mod permissions;
 pub mod query;
+mod queue;
 mod routes;
 mod secure_http;
 mod standard_application;
@@ -40,8 +42,14 @@ async fn main() -> anyhow::Result<()> {
 
     let email_config = crate::email::init_from_env().context("configuring the email driver")?;
 
+    let queue_worker = crate::queue::install(state.core_pool.clone());
+
     if crate::email::worker::install(state.redis.clone(), &email_config) {
         tracing::info!("email delivery worker installed");
+    }
+
+    if crate::email::worker::register_durable(&queue_worker, &email_config).await {
+        tracing::info!("the durable email handler is registered");
     }
 
     if crate::webhook::install_webhook_dispatcher(
@@ -52,6 +60,12 @@ async fn main() -> anyhow::Result<()> {
     ) {
         tracing::info!("webhook dispatcher installed");
     }
+
+    if crate::webhook::service::register_durable(&queue_worker).await {
+        tracing::info!("the durable webhook batch handlers are registered");
+    }
+
+    let queue_loop = queue_worker.start();
 
     if crate::workflow::install_workflow_trigger_dispatcher(state.clone()) {
         tracing::info!("workflow trigger dispatcher installed");
@@ -85,6 +99,19 @@ async fn main() -> anyhow::Result<()> {
     .with_graceful_shutdown(shutdown_signal())
     .await
     .context("the http server stopped with an error")?;
+
+    queue_worker.stop();
+    if tokio::time::timeout(
+        crate::queue::worker::QUEUE_SHUTDOWN_DRAIN_TIMEOUT,
+        queue_loop,
+    )
+    .await
+    .is_err()
+    {
+        tracing::warn!("the durable queue worker did not drain before the timeout");
+    } else {
+        tracing::info!("the durable queue worker drained");
+    }
 
     if crate::email::worker::shutdown().await {
         tracing::info!("the email delivery worker drained");

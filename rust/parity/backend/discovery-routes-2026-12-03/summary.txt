@@ -1,0 +1,14 @@
+route | ref_status ref_ct | port_status port_ct
+/client-config                                       200  application/json; charset=utf-8              | 404  application/json
+/open-api/core                                       200  application/json; charset=utf-8              | 404  application/json
+/open-api/metadata                                   200  application/json; charset=utf-8              | 404  application/json
+/rest/open-api/core                                  403  application/json                             | 403  application/json
+/rest/open-api/metadata                              403  application/json                             | 403  application/json
+/app/billing/credits                                 403  application/json; charset=utf-8              | 404  application/json
+/mcp                                                 405  application/json; charset=utf-8              | 404  application/json
+/.well-known/api-catalog                             200  application/linkset+json; profile="https://w | 404  application/json
+/.well-known/mcp/server-card.json                    200  application/json; charset=utf-8              | 404  application/json
+/.well-known/oauth-authorization-server              200  application/json; charset=utf-8              | 404  application/json
+/.well-known/oauth-protected-resource                200  application/json; charset=utf-8              | 404  application/json
+/.well-known/oauth-protected-resource/mcp            200  application/json; charset=utf-8              | 404  application/json
+/auth/apps/client-metadata.json                      200  application/json; charset=utf-8              | 404  application/json

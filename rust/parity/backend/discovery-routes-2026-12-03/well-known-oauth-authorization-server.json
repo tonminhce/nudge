@@ -1,0 +1,135 @@
+{
+  "route": "/.well-known/oauth-authorization-server",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/.well-known/oauth-authorization-server",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "cache_control": null,
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"issuer\":\"http://127.0.0.1:3001\",\"authorization_endpoint\":\"http://127.0.0.1:3001/authorize\",\"token_endpoint\":\"http://127.0.0.1:3001/oauth/token\",\"registration_endpoint\":\"http://127.0.0.1:3001/oauth/register\",\"revocation_endpoint\":\"http://127.0.0.1:3001/oauth/revoke\",\"introspection_endpoint\":\"http://127.0.0.1:3001/oauth/introspect\",\"scopes_supported\":[\"api\",\"profile\"],\"response_types_supported\":[\"code\"],\"response_modes_supported\":[\"query\"],\"grant_types_supported\":[\"authorization_code\",\"client_credentials\",\"refresh_token\"],\"code_challenge_methods_supported\":[\"S256\"],\"client_id_metadata_document_supported\":true,\"token_endpoint_auth_methods_supported\":[\"client_secret_post\",\"none\"],\"revocation_endpoint_auth_methods_supported\":[\"client_secret_post\"],\"introspection_endpoint_auth_methods_supported\":[\"client_secret_post\"],\"authorization_response_iss_parameter_supported\":true,\"cli_client_id\":\"8aec52a1-11f9-49d6-943d-d6e7a2fae89e\"}",
+    "error": null,
+    "byte_length": 935,
+    "json": true,
+    "top_level_keys": [
+      "issuer",
+      "authorization_endpoint",
+      "token_endpoint",
+      "registration_endpoint",
+      "revocation_endpoint",
+      "introspection_endpoint",
+      "scopes_supported",
+      "response_types_supported",
+      "response_modes_supported",
+      "grant_types_supported",
+      "code_challenge_methods_supported",
+      "client_id_metadata_document_supported",
+      "token_endpoint_auth_methods_supported",
+      "revocation_endpoint_auth_methods_supported",
+      "introspection_endpoint_auth_methods_supported",
+      "authorization_response_iss_parameter_supported",
+      "cli_client_id"
+    ],
+    "key_shapes": {
+      "issuer": "str",
+      "authorization_endpoint": "str",
+      "token_endpoint": "str",
+      "registration_endpoint": "str",
+      "revocation_endpoint": "str",
+      "introspection_endpoint": "str",
+      "scopes_supported": "list",
+      "scopes_supported[0]": "str",
+      "scopes_supported[1]": "str",
+      "response_types_supported": "list",
+      "response_types_supported[0]": "str",
+      "response_modes_supported": "list",
+      "response_modes_supported[0]": "str",
+      "grant_types_supported": "list",
+      "grant_types_supported[0]": "str",
+      "grant_types_supported[1]": "str",
+      "grant_types_supported[2]": "str",
+      "code_challenge_methods_supported": "list",
+      "code_challenge_methods_supported[0]": "str",
+      "client_id_metadata_document_supported": "bool",
+      "token_endpoint_auth_methods_supported": "list",
+      "token_endpoint_auth_methods_supported[0]": "str",
+      "token_endpoint_auth_methods_supported[1]": "str",
+      "revocation_endpoint_auth_methods_supported": "list",
+      "revocation_endpoint_auth_methods_supported[0]": "str",
+      "introspection_endpoint_auth_methods_supported": "list",
+      "introspection_endpoint_auth_methods_supported[0]": "str",
+      "authorization_response_iss_parameter_supported": "bool",
+      "cli_client_id": "str"
+    },
+    "parsed": {
+      "issuer": "http://127.0.0.1:3001",
+      "authorization_endpoint": "http://127.0.0.1:3001/authorize",
+      "token_endpoint": "http://127.0.0.1:3001/oauth/token",
+      "registration_endpoint": "http://127.0.0.1:3001/oauth/register",
+      "revocation_endpoint": "http://127.0.0.1:3001/oauth/revoke",
+      "introspection_endpoint": "http://127.0.0.1:3001/oauth/introspect",
+      "scopes_supported": [
+        "api",
+        "profile"
+      ],
+      "response_types_supported": [
+        "code"
+      ],
+      "response_modes_supported": [
+        "query"
+      ],
+      "grant_types_supported": [
+        "authorization_code",
+        "client_credentials",
+        "refresh_token"
+      ],
+      "code_challenge_methods_supported": [
+        "S256"
+      ],
+      "client_id_metadata_document_supported": true,
+      "token_endpoint_auth_methods_supported": [
+        "client_secret_post",
+        "none"
+      ],
+      "revocation_endpoint_auth_methods_supported": [
+        "client_secret_post"
+      ],
+      "introspection_endpoint_auth_methods_supported": [
+        "client_secret_post"
+      ],
+      "authorization_response_iss_parameter_supported": true,
+      "cli_client_id": "8aec52a1-11f9-49d6-943d-d6e7a2fae89e"
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/.well-known/oauth-authorization-server",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /.well-known/oauth-authorization-server\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 101,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /.well-known/oauth-authorization-server",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}

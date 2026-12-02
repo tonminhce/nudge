@@ -250,6 +250,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "currentWorkspace" if ctx.is_query => super::workspace::current_workspace_dto(ctx).await,
         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
+        "chatThread" if ctx.is_query => crate::ai::dispatch(ctx).await,
         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
@@ -3752,6 +3753,7 @@ fn argument_value(ctx: &OperationContext<'_>, name: &str) -> Value {
         .argument(name)
         .cloned()
         .or_else(|| ctx.variables.get(name).cloned())
+        .or_else(|| super::selection::argument_default(&ctx.selection.name, name))
         .unwrap_or_else(|| json!({}))
 }
 
@@ -4641,6 +4643,7 @@ mod tests {
     use super::workspace_labels_from_origin;
     use super::FilterParam;
     use super::COMMAND_MENU_ITEM_FILTER_FIELDS;
+    use super::DEFAULT_METADATA_PAGE_SIZE;
     use super::MAX_COMMAND_MENU_PAGE_SIZE;
     use super::MAX_METADATA_PAGE_SIZE;
     const MAX_VIEW_PAGE_SIZE: i64 = 200;
@@ -4858,6 +4861,116 @@ mod tests {
             .expect_err("invalid command menu filters are rejected");
             assert_eq!(error.code, "BAD_USER_INPUT");
         }
+    }
+
+    const OBJECT_METADATA_FILTER_FIELDS: &[(&str, &str, &str)] = &[
+        ("id", "id", "uuid"),
+        ("universalIdentifier", "universalIdentifier", "uuid"),
+        ("isActive", "isActive", "boolean"),
+        ("isRemote", "isRemote", "boolean"),
+        ("isSearchable", "isSearchable", "boolean"),
+        ("isSystem", "isSystem", "boolean"),
+        ("isUICreatable", "isUICreatable", "boolean"),
+        ("isUIEditable", "isUIEditable", "boolean"),
+        ("isUIReadOnly", "isUIEditable", "boolean"),
+    ];
+
+    const FIELD_METADATA_FILTER_FIELDS: &[(&str, &str, &str)] = &[
+        ("id", "id", "uuid"),
+        ("isActive", "isActive", "boolean"),
+        ("isSystem", "isSystem", "boolean"),
+        ("isUIEditable", "isUIEditable", "boolean"),
+        ("isUIReadOnly", "isUIEditable", "boolean"),
+        ("objectMetadataId", "objectMetadataId", "uuid"),
+    ];
+
+    #[test]
+    fn the_declared_cursor_paging_default_selects_the_reference_page_size() {
+        for root in ["objects", "fields"] {
+            let paging = crate::metadata::api::selection::argument_default(root, "paging")
+                .unwrap_or_else(|| panic!("{root} declares no CursorPaging default"));
+            let omitted = parse_paging(&paging)
+                .unwrap_or_else(|error| panic!("{root} paging default rejected: {error:?}"));
+            assert_eq!(omitted.limit, DEFAULT_METADATA_PAGE_SIZE, "{root}");
+            assert!(!omitted.backward, "{root}");
+            assert!(omitted.after_id.is_none(), "{root}");
+
+            let explicit = parse_paging(&json!({ "first": 1 })).expect("an explicit page is valid");
+            assert_eq!(explicit.limit, 1, "{root} keeps an authored page size");
+        }
+    }
+
+    #[test]
+    fn the_declared_filter_default_selects_every_row_and_a_bound_filter_narrows_it() {
+        for (root, fields) in [
+            ("objects", OBJECT_METADATA_FILTER_FIELDS),
+            ("fields", FIELD_METADATA_FILTER_FIELDS),
+        ] {
+            let filter = crate::metadata::api::selection::argument_default(root, "filter")
+                .unwrap_or_else(|| panic!("{root} declares no filter default"));
+            let mut sql = "SELECT id FROM core.metadata".to_string();
+            let mut params: Vec<FilterParam> = Vec::new();
+            push_filter_clauses(&filter, &mut sql, &mut params, fields)
+                .unwrap_or_else(|error| panic!("{root} filter default rejected: {error:?}"));
+            assert_eq!(sql, "SELECT id FROM core.metadata", "{root}");
+            assert!(params.is_empty(), "{root}");
+        }
+
+        let mut sql = "SELECT id FROM core.metadata".to_string();
+        let mut params: Vec<FilterParam> = Vec::new();
+        push_filter_clauses(
+            &json!({ "isActive": { "eq": false } }),
+            &mut sql,
+            &mut params,
+            OBJECT_METADATA_FILTER_FIELDS,
+        )
+        .expect("the reference ObjectFilter isActive key resolves");
+        assert_eq!(sql, "SELECT id FROM core.metadata AND \"isActive\" = $2");
+        assert!(matches!(
+            &params[0],
+            FilterParam::Scalar(value) if value.as_bool() == Some(false)
+        ));
+
+        let mut field_sql = "SELECT id FROM core.metadata".to_string();
+        let mut field_params: Vec<FilterParam> = Vec::new();
+        push_filter_clauses(
+            &json!({ "objectMetadataId": { "eq": "11111111-1111-1111-1111-111111111111" } }),
+            &mut field_sql,
+            &mut field_params,
+            FIELD_METADATA_FILTER_FIELDS,
+        )
+        .expect("the reference FieldFilter objectMetadataId key resolves");
+        assert_eq!(
+            field_sql,
+            "SELECT id FROM core.metadata AND \"objectMetadataId\" = $2"
+        );
+        assert!(matches!(&field_params[0], FilterParam::Uuid(_)));
+    }
+
+    #[test]
+    fn scalar_defaults_reach_the_values_the_reference_omits() {
+        assert_eq!(
+            crate::metadata::api::selection::argument_default("agentRuns", "limit"),
+            Some(json!(100))
+        );
+        assert_eq!(
+            crate::metadata::api::selection::argument_default("appKeyValue", "scope"),
+            Some(json!("WORKSPACE"))
+        );
+        assert_eq!(
+            crate::metadata::api::selection::argument_default(
+                "exportApplication",
+                "shouldIncludeSourceFiles"
+            ),
+            Some(json!(false))
+        );
+        assert_eq!(
+            crate::metadata::api::selection::argument_default(
+                "checkoutSession",
+                "requirePaymentMethod"
+            ),
+            Some(json!(true))
+        );
     }
 
     #[test]

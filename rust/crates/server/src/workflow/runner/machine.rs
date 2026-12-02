@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::{Map, Value};
 
 use super::state::apply_step_info;
@@ -389,17 +391,19 @@ impl RunMachine {
         let attempt = get_step_retry_attempt(&infos, step_id);
         let mut output = output.clone();
 
-        if output.error.is_some() && !output.is_user_error && output.wait.is_none() {
-            if has_retry_attempts_left(configured, attempt) {
-                let delay_ms = step_retry_delay_ms(attempt).unwrap_or(0);
-                let error = output.error.clone().unwrap_or_default();
-                let mut infos = self.step_infos();
+        if output.error.is_some()
+            && !output.is_user_error
+            && output.wait.is_none()
+            && has_retry_attempts_left(configured, attempt)
+        {
+            let delay_ms = step_retry_delay_ms(attempt).unwrap_or(0);
+            let error = output.error.clone().unwrap_or_default();
+            let mut infos = self.step_infos();
 
-                move_step_to_retry(&mut infos, step_id, &error);
-                self.write_step_infos(infos);
+            move_step_to_retry(&mut infos, step_id, &error);
+            self.write_step_infos(infos);
 
-                return StepOutcome::RetryScheduled { delay_ms };
-            }
+            return StepOutcome::RetryScheduled { delay_ms };
         }
 
         if output.error.is_some()

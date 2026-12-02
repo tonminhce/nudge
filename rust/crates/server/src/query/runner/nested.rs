@@ -105,7 +105,13 @@ pub async fn load_nested_relations(
             let compiled = compile_named_parameters(&sql, &map)
                 .map_err(|error| RunnerError::new(error.code(), error.message()))?;
             let rows = execute_json_rows(pool, &compiled.text, &compiled.values).await?;
-            let formatted = format_result_rows(child, &mapped_columns, &rows)?;
+            let mut formatted = format_result_rows(child, &mapped_columns, &rows)?;
+            super::base::project_requested_join_columns(
+                child,
+                &mut formatted,
+                &mapped_columns,
+                &selection.selected_field_names,
+            );
             let mut by_id = HashMap::new();
 
             for record in formatted {
@@ -202,7 +208,13 @@ pub async fn load_nested_relations(
         let compiled = compile_named_parameters(&sql, &map)
             .map_err(|error| RunnerError::new(error.code(), error.message()))?;
         let rows = execute_json_rows(pool, &compiled.text, &compiled.values).await?;
-        let formatted = format_result_rows(child, &mapped_columns, &rows)?;
+        let mut formatted = format_result_rows(child, &mapped_columns, &rows)?;
+        super::base::project_requested_join_columns(
+            child,
+            &mut formatted,
+            &mapped_columns,
+            &selection.selected_field_names,
+        );
         let mut grouped: HashMap<String, Vec<Value>> = HashMap::new();
 
         for (raw, record) in rows.into_iter().zip(formatted) {

@@ -1,0 +1,33 @@
+{
+  "route": "/app/billing/charge",
+  "reference": null,
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/app/billing/charge",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /app/billing/charge\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 81,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /app/billing/charge",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}

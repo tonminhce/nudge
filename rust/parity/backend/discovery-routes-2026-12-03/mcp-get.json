@@ -1,0 +1,155 @@
+{
+  "route": "/mcp",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/mcp",
+    "status": 405,
+    "content_type": "application/json; charset=utf-8",
+    "cache_control": null,
+    "vary": "Origin",
+    "allow": "POST",
+    "content_encoding": null,
+    "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32600,\"message\":\"HTTP method GET is not allowed. This MCP endpoint only accepts POST requests.\"},\"id\":null}",
+    "error": null,
+    "byte_length": 141,
+    "json": true,
+    "top_level_keys": [
+      "jsonrpc",
+      "error",
+      "id"
+    ],
+    "key_shapes": {
+      "jsonrpc": "str",
+      "error": "dict",
+      "error.code": "int",
+      "error.message": "str",
+      "id": "null"
+    },
+    "parsed": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32600,
+        "message": "HTTP method GET is not allowed. This MCP endpoint only accepts POST requests."
+      },
+      "id": null
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/mcp",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /mcp\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 66,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /mcp",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "method_probes": [
+      {
+        "method": "PUT",
+        "url": "http://127.0.0.1:3000/mcp",
+        "status": 404,
+        "content_type": "application/json",
+        "cache_control": null,
+        "vary": "accept-encoding",
+        "allow": null,
+        "content_encoding": null,
+        "body": "{\"message\":\"Cannot PUT /mcp\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "error": null,
+        "byte_length": 66,
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot PUT /mcp",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      },
+      {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:3000/mcp",
+        "status": 404,
+        "content_type": "application/json",
+        "cache_control": null,
+        "vary": "accept-encoding",
+        "allow": null,
+        "content_encoding": null,
+        "body": "{\"message\":\"Cannot DELETE /mcp\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "error": null,
+        "byte_length": 69,
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot DELETE /mcp",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      },
+      {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:3000/mcp",
+        "status": 404,
+        "content_type": "application/json",
+        "cache_control": null,
+        "vary": "accept-encoding",
+        "allow": null,
+        "content_encoding": null,
+        "body": "{\"message\":\"Cannot PATCH /mcp\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "error": null,
+        "byte_length": 68,
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot PATCH /mcp",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    ]
+  }
+}

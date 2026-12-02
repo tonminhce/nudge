@@ -1,0 +1,4210 @@
+{
+ "coverage": {
+  "core": {
+   "args": {
+    "pct": 100.0,
+    "portMatches": 1262,
+    "referenceDeclared": 1262
+   },
+   "dtoFields": {
+    "pct": 93.0,
+    "portMatches": 13903,
+    "referenceDeclared": 14949
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 520,
+    "referenceDeclared": 520
+   },
+   "mismatched": {
+    "args": 0,
+    "dtoFields": 1046
+   },
+   "ops": {
+    "pct": 97.4,
+    "portMatches": 520,
+    "referenceDeclared": 534
+   }
+  },
+  "errorBattery": {
+   "byField": {
+    "code": 3,
+    "extensionKeys": 3,
+    "hasData": 2,
+    "http": 1,
+    "httpExtension": 1,
+    "message": 4,
+    "subCode": 1,
+    "userFriendlyMessage": 2
+   },
+   "casesExecuted": 40,
+   "casesWithAnyDifference": 4,
+   "writeGuard": {
+    "portAfter": 1,
+    "portBefore": 1,
+    "referenceAfter": 1,
+    "referenceBefore": 1
+   }
+  },
+  "metadata": {
+   "args": {
+    "pct": 100.0,
+    "portMatches": 569,
+    "referenceDeclared": 569
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 3777,
+    "referenceDeclared": 3777
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 356,
+    "referenceDeclared": 356
+   },
+   "mismatched": {
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 477,
+    "referenceDeclared": 477
+   }
+  }
+ },
+ "ledger": [
+  {
+   "count": 73,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "MessageParticipant.messageCampaignId",
+   "examples": [
+    "MessageParticipant.messageCampaignId",
+    "MessageParticipant.messageId",
+    "MessageParticipant.personId"
+   ],
+   "family": "object-fk-id-scalar",
+   "kind": "dto-field-missing",
+   "known": null,
+   "note": null,
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID (2 distinct)",
+   "surface": "core/dto"
+  },
+  {
+   "count": 70,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 14,
+   "example": "TaskTargetGroupByConnection.countEmptyTarget",
+   "examples": [
+    "TaskTargetGroupByConnection.countEmptyTarget",
+    "TaskTargetGroupByConnection.countNotEmptyTarget",
+    "TaskTargetGroupByConnection.countUniqueValuesTarget"
+   ],
+   "family": "dto-field-extra",
+   "kind": "dto-field-extra",
+   "known": null,
+   "note": null,
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetGroupByConnection (14 distinct)",
+   "surface": "core/dto"
+  },
+  {
+   "count": 25,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "TaskTargetGroupByConnection.countEmptyTargetProbe",
+   "examples": [
+    "TaskTargetGroupByConnection.countEmptyTargetProbe",
+    "TaskTargetGroupByConnection.countNotEmptyTargetProbe",
+    "TaskTargetGroupByConnection.countUniqueValuesTargetProbe"
+   ],
+   "family": "connection-aggregate-family",
+   "kind": "dto-field-missing",
+   "known": null,
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int (2 distinct)",
+   "surface": "core/dto"
+  },
+  {
+   "count": 25,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "AgentChatThreadTargetConnection.countEmptyTargetProbe",
+   "examples": [
+    "AgentChatThreadTargetConnection.countEmptyTargetProbe",
+    "AgentChatThreadTargetConnection.countNotEmptyTargetProbe",
+    "AgentChatThreadTargetConnection.countUniqueValuesTargetProbe"
+   ],
+   "family": "connection-aggregate-family",
+   "kind": "dto-field-missing",
+   "known": null,
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int (2 distinct)",
+   "surface": "core/dto"
+  },
+  {
+   "count": 12,
+   "dataDerived": false,
+   "distinctPortCount": 12,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/app/billing/charge",
+   "examples": [
+    "extra-route:/app/billing/charge",
+    "extra-route:/apps/connections/get",
+    "extra-route:/cloudflare/custom-hostname-webhooks"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /app/billing/charge () (12 distinct)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 11,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "missing-op:createProbe",
+   "examples": [
+    "missing-op:createProbe",
+    "missing-op:createProbes",
+    "missing-op:deleteProbe"
+   ],
+   "family": "root-op-missing",
+   "kind": "op-missing",
+   "known": null,
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe (2 distinct)",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 7,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 7,
+   "example": "TaskTarget.target",
+   "examples": [
+    "TaskTarget.target",
+    "MessageThreadTarget.target",
+    "NoteTarget.target"
+   ],
+   "family": "dto-field-extra",
+   "kind": "dto-field-extra",
+   "known": null,
+   "note": null,
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on TaskTarget (7 distinct)",
+   "surface": "core/dto"
+  },
+  {
+   "count": 5,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "TaskTarget.targetProbe",
+   "examples": [
+    "TaskTarget.targetProbe",
+    "NoteTarget.targetProbe",
+    "Attachment.targetProbe"
+   ],
+   "family": "object-field",
+   "kind": "dto-field-missing",
+   "known": null,
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "count": 5,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "TaskTarget.targetProbeId",
+   "examples": [
+    "TaskTarget.targetProbeId",
+    "NoteTarget.targetProbeId",
+    "Attachment.targetProbeId"
+   ],
+   "family": "object-fk-id-scalar",
+   "kind": "dto-field-missing",
+   "known": null,
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "count": 4,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 4,
+   "example": "Task.status/type",
+   "examples": [
+    "Task.status/type",
+    "MessageCampaign.status/type",
+    "CallRecording.status/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
+   "reference": "TaskStatusEnum (4 distinct)",
+   "surface": "core/dto"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "null-in-non-null-variable:metadata/code",
+   "examples": [
+    "null-in-non-null-variable:metadata/code",
+    "literal-in-variable-position:metadata/code"
+   ],
+   "family": "error-code",
+   "kind": "error-code",
+   "known": null,
+   "note": null,
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+   "reference": "BAD_USER_INPUT (2 distinct)",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "null-in-non-null-variable:metadata/extensionKeys",
+   "examples": [
+    "null-in-non-null-variable:metadata/extensionKeys",
+    "literal-in-variable-position:metadata/extensionKeys"
+   ],
+   "family": "error-extensionKeys",
+   "kind": "error-extensionKeys",
+   "known": null,
+   "note": null,
+   "port": "[]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\", \"http\", \"userFriendlyMessage\"] (2 distinct)",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "null-in-non-null-variable:metadata/hasData",
+   "examples": [
+    "null-in-non-null-variable:metadata/hasData",
+    "literal-in-variable-position:metadata/hasData"
+   ],
+   "family": "error-hasData",
+   "kind": "error-hasData",
+   "known": null,
+   "note": null,
+   "port": "true",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "false",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "null-in-non-null-variable:metadata/message",
+   "examples": [
+    "null-in-non-null-variable:metadata/message",
+    "literal-in-variable-position:metadata/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Variable \"$n\" of non-null type \"Int!\" must not be null. (2 distinct)",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:abortFileUpload",
+   "examples": [
+    "extra-op:abortFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3533",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:completeFileUpload",
+   "examples": [
+    "extra-op:completeFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves FileWithSignedUrl!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4260",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:createFileUpload",
+   "examples": [
+    "extra-op:createFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves FileUploadTarget!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4289",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:currentWorkspace",
+   "examples": [
+    "extra-op:currentWorkspace"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Workspace!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:250",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:recordPermissions",
+   "examples": [
+    "extra-op:recordPermissions"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves [RecordPermissionsResult!]!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4205",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:search",
+   "examples": [
+    "extra-op:search"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves SearchResultConnection!",
+   "portFileLine": "rust/crates/server/src/metadata/builders.rs:96",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-op:probe",
+   "examples": [
+    "missing-op:probe"
+   ],
+   "family": "root-op-missing",
+   "kind": "op-missing",
+   "known": null,
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5401",
+   "reference": "reference declares Probe",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-op:probes",
+   "examples": [
+    "missing-op:probes"
+   ],
+   "family": "root-op-missing",
+   "kind": "op-missing",
+   "known": null,
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5402",
+   "reference": "reference declares ProbeConnection",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": true,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-op:probesGroupBy",
+   "examples": [
+    "missing-op:probesGroupBy"
+   ],
+   "family": "root-op-missing",
+   "kind": "op-missing",
+   "known": null,
+   "note": "data-derived: 'probes' is a user object in the reference workspace fixture, not a product surface",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [ProbeGroupByConnection!]",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "MessageParticipant.role/type",
+   "examples": [
+    "MessageParticipant.role/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
+   "reference": "MessageParticipantRoleEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Attachment.fileCategory/type",
+   "examples": [
+    "Attachment.fileCategory/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
+   "reference": "AttachmentFileCategoryEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "CalendarEventParticipant.responseStatus/type",
+   "examples": [
+    "CalendarEventParticipant.responseStatus/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:4825",
+   "reference": "CalendarEventParticipantResponseStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Blocklist.scope/type",
+   "examples": [
+    "Blocklist.scope/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
+   "reference": "BlocklistScopeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "WorkspaceMember.dateFormat/type",
+   "examples": [
+    "WorkspaceMember.dateFormat/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2056",
+   "reference": "WorkspaceMemberDateFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "WorkspaceMember.numberFormat/type",
+   "examples": [
+    "WorkspaceMember.numberFormat/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
+   "reference": "WorkspaceMemberNumberFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "WorkspaceMember.timeFormat/type",
+   "examples": [
+    "WorkspaceMember.timeFormat/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
+   "reference": "WorkspaceMemberTimeFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "CallRecording.recordingRequestStatus/type",
+   "examples": [
+    "CallRecording.recordingRequestStatus/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
+   "reference": "CallRecordingRecordingRequestStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Opportunity.stage/type",
+   "examples": [
+    "Opportunity.stage/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
+   "reference": "OpportunityStageEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "MessageChannelMessageAssociation.direction/type",
+   "examples": [
+    "MessageChannelMessageAssociation.direction/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
+   "reference": "MessageChannelMessageAssociationDirectionEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "AgentChatThread.conversationType/type",
+   "examples": [
+    "AgentChatThread.conversationType/type"
+   ],
+   "family": "enum-flattened-to-string",
+   "kind": "dto-field-type",
+   "known": null,
+   "note": null,
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
+   "reference": "AgentChatThreadConversationTypeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "unknown-field-under-connection-node:core/code",
+   "examples": [
+    "unknown-field-under-connection-node:core/code"
+   ],
+   "family": "error-code",
+   "kind": "error-code",
+   "known": null,
+   "note": null,
+   "port": "BAD_USER_INPUT",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:11",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "unknown-field-under-connection-node:core/extensionKeys",
+   "examples": [
+    "unknown-field-under-connection-node:core/extensionKeys"
+   ],
+   "family": "error-extensionKeys",
+   "kind": "error-extensionKeys",
+   "known": null,
+   "note": null,
+   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[]",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "unknown-field-under-connection-node:core/message",
+   "examples": [
+    "unknown-field-under-connection-node:core/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "Column \"bogusZzz\" does not exist on \"person\"",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:13283",
+   "reference": "",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "undeclared-variable:core/message",
+   "examples": [
+    "undeclared-variable:core/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "Variable \"$undeclaredN\" is not defined.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Cannot query field \"findManyPeople\" on type \"Query\".",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "unknown-field-under-connection-node:core/subCode",
+   "examples": [
+    "unknown-field-under-connection-node:core/subCode"
+   ],
+   "family": "error-subCode",
+   "kind": "error-subCode",
+   "known": null,
+   "note": null,
+   "port": "UNKNOWN_COLUMN",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "unknown-field-under-connection-node:core/userFriendlyMessage",
+   "examples": [
+    "unknown-field-under-connection-node:core/userFriendlyMessage"
+   ],
+   "family": "error-userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "known": null,
+   "note": null,
+   "port": "An error occurred.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "union:CommandMenuItemPayload",
+   "examples": [
+    "union:CommandMenuItemPayload"
+   ],
+   "family": "union-absent",
+   "kind": "union-absent",
+   "known": "the union types whose selections are still unvalidated",
+   "note": null,
+   "port": "no TYPE_REGISTRY entry, so a selection under the union cannot be validated (searched rust/crates/server/src: the name appears nowhere)",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference declares UNION with possibleTypes PathCommandMenuItemPayload,ObjectMetadataCommandMenuItemPayload",
+   "surface": "metadata/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "union:PageLayoutWidgetPosition",
+   "examples": [
+    "union:PageLayoutWidgetPosition"
+   ],
+   "family": "union-unvalidated",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "note": null,
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:695",
+   "reference": "reference declares UNION with possibleTypes PageLayoutWidgetGridPosition,PageLayoutWidgetVerticalListPosition,PageLayoutWidgetCanvasPosition",
+   "surface": "metadata/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "union:WidgetConfiguration",
+   "examples": [
+    "union:WidgetConfiguration"
+   ],
+   "family": "union-unvalidated",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "note": null,
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:882",
+   "reference": "reference declares UNION with possibleTypes AggregateChartConfiguration,StandaloneRichTextConfiguration,PieChartConfiguration,LineChartConfiguration,IframeConfiguration,BarChartConfiguration,CalendarConfiguration,FrontComponentConfiguration,EmailsConfiguration,EmailThreadConfiguration,CallRecordingSummaryConfiguration,CallRecordingTranscriptConfiguration,ChatThreadsConfiguration,ChatConfiguration,MessageCampaignBodyConfiguration,MessageCampaignDetailsConfiguration,FieldConfiguration,FieldRichTextConfiguration,FieldsConfiguration,FormFieldConfiguration,FilesConfiguration,NotesConfiguration,TasksConfiguration,TimelineConfiguration,ViewConfiguration,RecordTableConfiguration,WorkflowConfiguration,WorkflowRunConfiguration,WorkflowVersionConfiguration",
+   "surface": "metadata/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "null-in-non-null-variable:metadata/http",
+   "examples": [
+    "null-in-non-null-variable:metadata/http"
+   ],
+   "family": "error-http",
+   "kind": "error-http",
+   "known": null,
+   "note": null,
+   "port": "200",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12514",
+   "reference": "400",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "null-in-non-null-variable:metadata/httpExtension",
+   "examples": [
+    "null-in-non-null-variable:metadata/httpExtension"
+   ],
+   "family": "error-httpExtension",
+   "kind": "error-httpExtension",
+   "known": null,
+   "note": null,
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:183",
+   "reference": "{\"status\": 400}",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "null-in-non-null-variable:metadata/userFriendlyMessage",
+   "examples": [
+    "null-in-non-null-variable:metadata/userFriendlyMessage"
+   ],
+   "family": "error-userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "known": null,
+   "note": null,
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "An error occurred.",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "introspection-surface",
+   "examples": [
+    "introspection-surface"
+   ],
+   "family": "introspection",
+   "kind": "introspection",
+   "known": null,
+   "note": "the port models META_TYPES for validation only and never serves an introspection result",
+   "port": "__schema and __type rejected as unknown root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12239",
+   "reference": "__schema + __type available to an authenticated caller",
+   "surface": "port/metadata"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/apps/connections/list",
+   "examples": [
+    "extra-route:/apps/connections/list"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /apps/connections/list ()",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:8079",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys",
+   "examples": [
+    "extra-route:/auth/api-keys"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/revoke",
+   "examples": [
+    "extra-route:/auth/api-keys/revoke"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/token",
+   "examples": [
+    "extra-route:/auth/api-keys/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/check-user",
+   "examples": [
+    "extra-route:/auth/check-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonate",
+   "examples": [
+    "extra-route:/auth/impersonate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonation/tokens",
+   "examples": [
+    "extra-route:/auth/impersonation/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/login-token",
+   "examples": [
+    "extra-route:/auth/login-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/login-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/me",
+   "examples": [
+    "extra-route:/auth/me"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/me (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1954",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes/status",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes/status"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1955",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/method/delete",
+   "examples": [
+    "extra-route:/auth/otp/method/delete"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/method/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1956",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision",
+   "examples": [
+    "extra-route:/auth/otp/provision"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1949",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision-user",
+   "examples": [
+    "extra-route:/auth/otp/provision-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1950",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/generate",
+   "examples": [
+    "extra-route:/auth/otp/recovery/generate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1957",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/revoke",
+   "examples": [
+    "extra-route:/auth/otp/recovery/revoke"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1958",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/status",
+   "examples": [
+    "extra-route:/auth/otp/recovery/status"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1959",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/tokens",
+   "examples": [
+    "extra-route:/auth/otp/recovery/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1953",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/tokens",
+   "examples": [
+    "extra-route:/auth/otp/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1952",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/verify",
+   "examples": [
+    "extra-route:/auth/otp/verify"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1951",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/roles",
+   "examples": [
+    "extra-route:/auth/roles"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-out",
+   "examples": [
+    "extra-route:/auth/sign-out"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-up",
+   "examples": [
+    "extra-route:/auth/sign-up"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sso/exchange-token",
+   "examples": [
+    "extra-route:/auth/sso/exchange-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/stop-impersonation",
+   "examples": [
+    "extra-route:/auth/stop-impersonation"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/token",
+   "examples": [
+    "extra-route:/auth/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/tokens",
+   "examples": [
+    "extra-route:/auth/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/verify-email",
+   "examples": [
+    "extra-route:/auth/verify-email"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace",
+   "examples": [
+    "extra-route:/auth/workspace"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace/activate",
+   "examples": [
+    "extra-route:/auth/workspace/activate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/webhooks/messaging/ses/inbound",
+   "examples": [
+    "extra-route:/webhooks/messaging/ses/inbound"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /webhooks/messaging/ses/inbound ()",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:268",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-route:/auth/apps/client-metadata.json",
+   "examples": [
+    "missing-route:/auth/apps/client-metadata.json"
+   ],
+   "family": "rest-route-missing",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "no .route() registers this path (probed http 404 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 200 on the reference (src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts)",
+   "surface": "rest"
+  }
+ ],
+ "measuredAt": "2026-12-03-opkind",
+ "port": {
+  "core": "http://127.0.0.1:3012/graphql",
+  "metadata": "http://127.0.0.1:3012/metadata"
+ },
+ "portMetadataRegistries": {
+  "ARG_DEFAULTS": 10,
+  "ENUM_VALUES": 110,
+  "INPUT_TYPES": 225,
+  "ROOT_FIELDS": 477,
+  "TYPE_REGISTRY": 246,
+  "dispatchArms": 125
+ },
+ "reference": {
+  "core": "http://127.0.0.1:3001/graphql",
+  "metadata": "http://127.0.0.1:3001/metadata"
+ },
+ "rest": {
+  "portDeclared": 39,
+  "probed": 91,
+  "referenceDeclared": 59,
+  "referencePrefixes": [
+   "app",
+   "apps",
+   "auth",
+   "cloudflare",
+   "emailing",
+   "github",
+   "mcp",
+   "oauth-protected-resource",
+   "oidc",
+   "open-api",
+   "rest",
+   "webhooks"
+  ]
+ },
+ "rows": [
+  {
+   "case": "introspection-surface",
+   "kind": "introspection",
+   "note": "the port models META_TYPES for validation only and never serves an introspection result",
+   "port": "__schema and __type rejected as unknown root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12239",
+   "reference": "__schema + __type available to an authenticated caller",
+   "surface": "port/metadata"
+  },
+  {
+   "case": "union:CommandMenuItemPayload",
+   "kind": "union-absent",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "no TYPE_REGISTRY entry, so a selection under the union cannot be validated (searched rust/crates/server/src: the name appears nowhere)",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference declares UNION with possibleTypes PathCommandMenuItemPayload,ObjectMetadataCommandMenuItemPayload",
+   "surface": "metadata/dto"
+  },
+  {
+   "case": "union:PageLayoutWidgetPosition",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:695",
+   "reference": "reference declares UNION with possibleTypes PageLayoutWidgetGridPosition,PageLayoutWidgetVerticalListPosition,PageLayoutWidgetCanvasPosition",
+   "surface": "metadata/dto"
+  },
+  {
+   "case": "union:WidgetConfiguration",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:882",
+   "reference": "reference declares UNION with possibleTypes AggregateChartConfiguration,StandaloneRichTextConfiguration,PieChartConfiguration,LineChartConfiguration,IframeConfiguration,BarChartConfiguration,CalendarConfiguration,FrontComponentConfiguration,EmailsConfiguration,EmailThreadConfiguration,CallRecordingSummaryConfiguration,CallRecordingTranscriptConfiguration,ChatThreadsConfiguration,ChatConfiguration,MessageCampaignBodyConfiguration,MessageCampaignDetailsConfiguration,FieldConfiguration,FieldRichTextConfiguration,FieldsConfiguration,FormFieldConfiguration,FilesConfiguration,NotesConfiguration,TasksConfiguration,TimelineConfiguration,ViewConfiguration,RecordTableConfiguration,WorkflowConfiguration,WorkflowRunConfiguration,WorkflowVersionConfiguration",
+   "surface": "metadata/dto"
+  },
+  {
+   "case": "missing-op:probe",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5401",
+   "reference": "reference declares Probe",
+   "surface": "core/Query"
+  },
+  {
+   "case": "missing-op:probes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:5402",
+   "reference": "reference declares ProbeConnection",
+   "surface": "core/Query"
+  },
+  {
+   "case": "missing-op:probesGroupBy",
+   "kind": "op-missing",
+   "note": "data-derived: 'probes' is a user object in the reference workspace fixture, not a product surface",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [ProbeGroupByConnection!]",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:currentWorkspace",
+   "kind": "op-extra",
+   "port": "port serves Workspace!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:250",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:recordPermissions",
+   "kind": "op-extra",
+   "port": "port serves [RecordPermissionsResult!]!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4205",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:search",
+   "kind": "op-extra",
+   "port": "port serves SearchResultConnection!",
+   "portFileLine": "rust/crates/server/src/metadata/builders.rs:96",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "missing-op:createProbe",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:createProbes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [Probe!]",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:deleteProbe",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:deleteProbes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [Probe!]",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:destroyProbe",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:destroyProbes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [Probe!]",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:mergeProbes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:restoreProbe",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:restoreProbes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [Probe!]",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:updateProbe",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "missing-op:updateProbes",
+   "kind": "op-missing",
+   "note": "data-derived: the record roots are generated from the workspace's own object metadata",
+   "port": "not served",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares [Probe!]",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:abortFileUpload",
+   "kind": "op-extra",
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3533",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:completeFileUpload",
+   "kind": "op-extra",
+   "port": "port serves FileWithSignedUrl!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4260",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:createFileUpload",
+   "kind": "op-extra",
+   "port": "port serves FileUploadTarget!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4289",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "MessageParticipant.messageCampaignId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageParticipant.messageId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageParticipant.personId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageParticipant.role/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:25",
+   "reference": "MessageParticipantRoleEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageParticipant.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Task.assigneeId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Task.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
+   "reference": "TaskStatusEnum",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentMessage.senderWorkspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentMessage.threadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentMessage.turnId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageCampaign.listId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageCampaign.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
+   "reference": "MessageCampaignStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageListMember.listId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageListMember.personId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.taskId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTarget.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on TaskTarget",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTarget.messageThreadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTarget.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTarget.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTarget.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTarget.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on MessageThreadTarget",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.noteId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTarget.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on NoteTarget",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Person.companyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Company.accountOwnerId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.fileCategory/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:3120",
+   "reference": "AttachmentFileCategoryEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetAgentChatThreadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetDashboardId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetMessageId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetNoteId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.targetTaskId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Attachment.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on Attachment",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarChannelEventAssociation.calendarEventId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventParticipant.calendarEventId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventParticipant.personId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventParticipant.responseStatus/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:4825",
+   "reference": "CalendarEventParticipantResponseStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventParticipant.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentMessageReaction.messageId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentMessageReaction.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Blocklist.scope/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/collections.rs:443",
+   "reference": "BlocklistScopeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Blocklist.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentTurn.threadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkspaceMember.dateFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2056",
+   "reference": "WorkspaceMemberDateFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkspaceMember.numberFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2058",
+   "reference": "WorkspaceMemberNumberFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkspaceMember.timeFormat/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:2057",
+   "reference": "WorkspaceMemberTimeFormatEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.calendarEventId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.recordingRequestStatus/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:5432",
+   "reference": "CallRecordingRecordingRequestStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CallRecording.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
+   "reference": "CallRecordingStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentMessagePart.messageId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivityGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TimelineActivityGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Opportunity.companyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Opportunity.ownerId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Opportunity.pointOfContactId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Opportunity.stage/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/service.rs:5560",
+   "reference": "OpportunityStageEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TaskTargetConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on TaskTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTargetConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on CalendarEventTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "NoteTargetGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on NoteTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTarget.calendarEventId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTarget.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTarget.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTarget.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "CalendarEventTarget.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on CalendarEventTarget",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:464",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTargetGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AgentChatThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Message.messageCampaignId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "Message.messageThreadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetGroupByConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetGroupByConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetGroupByConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetGroupByConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageThreadTargetGroupByConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on MessageThreadTargetGroupByConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.threadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadTarget.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on AgentChatThreadTarget",
+   "surface": "core/dto"
+  },
+  {
+   "case": "WorkflowRun.status/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1212",
+   "reference": "WorkflowRunStatusEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadParticipant.threadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThreadParticipant.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageChannelMessageAssociation.direction/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:871",
+   "reference": "MessageChannelMessageAssociationDirectionEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageChannelMessageAssociation.messageId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageChannelMessageAssociation.messageThreadId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countUniqueValuesTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Int",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.percentageEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.percentageNotEmptyTargetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:369",
+   "reference": "reference declares Float",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.countUniqueValuesTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.percentageEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AttachmentConnection.percentageNotEmptyTarget",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "no such field on AttachmentConnection",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThread.assigneeId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThread.conversationType/type",
+   "kind": "dto-field-type",
+   "port": "String",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:131",
+   "reference": "AgentChatThreadConversationTypeEnum!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "AgentChatThread.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID!",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetCompanyId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetDashboardId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetMessageCampaignId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetMessageListId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetNoteId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetOpportunityId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetPersonId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetProbe",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:254",
+   "reference": "reference declares Probe",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetProbeId",
+   "kind": "dto-field-missing",
+   "note": "data-derived: 'probe' is a user object in the reference workspace fixture, not a product surface",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetTaskId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.targetWorkflowRunId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.workspaceMemberId",
+   "kind": "dto-field-missing",
+   "port": "absent from the port type",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:318",
+   "reference": "reference declares ID",
+   "surface": "core/dto"
+  },
+  {
+   "case": "TimelineActivity.target",
+   "kind": "dto-field-extra",
+   "port": "declared by the port",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5958",
+   "reference": "no such field on TimelineActivity",
+   "surface": "core/dto"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/http",
+   "kind": "error-http",
+   "port": "200",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12514",
+   "reference": "400",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/code",
+   "kind": "error-code",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+   "reference": "BAD_USER_INPUT",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\", \"http\", \"userFriendlyMessage\"]",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "An error occurred.",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/httpExtension",
+   "kind": "error-httpExtension",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:183",
+   "reference": "{\"status\": 400}",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/hasData",
+   "kind": "error-hasData",
+   "port": "true",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "false",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "null-in-non-null-variable:metadata/message",
+   "kind": "error-message",
+   "port": "",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "literal-in-variable-position:metadata/code",
+   "kind": "error-code",
+   "port": "null",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+   "reference": "GRAPHQL_VALIDATION_FAILED",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "literal-in-variable-position:metadata/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[\"code\"]",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "literal-in-variable-position:metadata/hasData",
+   "kind": "error-hasData",
+   "port": "true",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "false",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "literal-in-variable-position:metadata/message",
+   "kind": "error-message",
+   "port": "",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Variable \"$n\" is never used.",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:core/code",
+   "kind": "error-code",
+   "port": "BAD_USER_INPUT",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:11",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:core/subCode",
+   "kind": "error-subCode",
+   "port": "UNKNOWN_COLUMN",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:core/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "[]",
+   "surface": "core/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:core/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "An error occurred.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:60",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:core/message",
+   "kind": "error-message",
+   "port": "Column \"bogusZzz\" does not exist on \"person\"",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:13283",
+   "reference": "",
+   "surface": "core/error"
+  },
+  {
+   "case": "undeclared-variable:core/message",
+   "kind": "error-message",
+   "port": "Variable \"$undeclaredN\" is not defined.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:136",
+   "reference": "Cannot query field \"findManyPeople\" on type \"Query\".",
+   "surface": "core/error"
+  },
+  {
+   "case": "extra-route:/app/billing/charge",
+   "kind": "route-extra",
+   "port": "port registers /app/billing/charge ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/apps/connections/get",
+   "kind": "route-extra",
+   "port": "port registers /apps/connections/get ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/apps/connections/list",
+   "kind": "route-extra",
+   "port": "port registers /apps/connections/list ()",
+   "portFileLine": "rust/crates/server/src/standard_objects/definitions.rs:8079",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys",
+   "kind": "route-extra",
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/revoke",
+   "kind": "route-extra",
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/token",
+   "kind": "route-extra",
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/auth/apps/client-metadata.json",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (probed http 404 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 200 on the reference (src/engine/core-modules/application/connection-provider/connection-provider-oauth.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/check-user",
+   "kind": "route-extra",
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonate",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonation/tokens",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/login-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/login-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/me",
+   "kind": "route-extra",
+   "port": "port registers /auth/me (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1954",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes/status",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1955",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/method/delete",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/method/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1956",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1949",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision-user",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1950",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/generate",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1957",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/revoke",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/recovery/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1958",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/status",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/recovery/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1959",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/tokens",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1953",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/tokens",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1952",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/verify",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1951",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/roles",
+   "kind": "route-extra",
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-out",
+   "kind": "route-extra",
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-up",
+   "kind": "route-extra",
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sso/exchange-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/stop-impersonation",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/token",
+   "kind": "route-extra",
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/tokens",
+   "kind": "route-extra",
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/verify-email",
+   "kind": "route-extra",
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace/activate",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/cloudflare/custom-hostname-webhooks",
+   "kind": "route-extra",
+   "port": "port registers /cloudflare/custom-hostname-webhooks ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/emailing/unsubscribe/all",
+   "kind": "route-extra",
+   "port": "port registers /emailing/unsubscribe/all ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/emailing/unsubscribe/preferences",
+   "kind": "route-extra",
+   "port": "port registers /emailing/unsubscribe/preferences ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/google/calendar",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/google/calendar ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/google/messaging",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/google/messaging ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/messaging/resend",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/messaging/resend ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/messaging/ses/inbound",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/messaging/ses/inbound ()",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:268",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/messaging/ses/outbound",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/messaging/ses/outbound ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/microsoft/calendar",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/microsoft/calendar ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/microsoft/messaging",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/microsoft/messaging ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/stripe",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/stripe ()",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:24",
+   "reference": "http 404 on the reference, no upstream controller",
+   "surface": "rest"
+  }
+ ],
+ "totals": {
+  "apiDivergences": 236,
+  "byFamily": {
+   "core/Mutation/root-op-extra": 3,
+   "core/Mutation/root-op-missing": 11,
+   "core/Query/root-op-extra": 3,
+   "core/Query/root-op-missing": 3,
+   "core/dto/connection-aggregate-family": 50,
+   "core/dto/dto-field-extra": 77,
+   "core/dto/enum-flattened-to-string": 15,
+   "core/dto/object-field": 5,
+   "core/dto/object-fk-id-scalar": 78,
+   "core/error/error-code": 1,
+   "core/error/error-extensionKeys": 1,
+   "core/error/error-message": 2,
+   "core/error/error-subCode": 1,
+   "core/error/error-userFriendlyMessage": 1,
+   "metadata/dto/union-absent": 1,
+   "metadata/dto/union-unvalidated": 2,
+   "metadata/error/error-code": 2,
+   "metadata/error/error-extensionKeys": 2,
+   "metadata/error/error-hasData": 2,
+   "metadata/error/error-http": 1,
+   "metadata/error/error-httpExtension": 1,
+   "metadata/error/error-message": 2,
+   "metadata/error/error-userFriendlyMessage": 1,
+   "port/metadata/introspection": 1,
+   "rest/rest-route-extra": 43,
+   "rest/rest-route-missing": 1
+  },
+  "byKind": {
+   "dto-field-extra": 77,
+   "dto-field-missing": 133,
+   "dto-field-type": 15,
+   "error-code": 3,
+   "error-extensionKeys": 3,
+   "error-hasData": 2,
+   "error-http": 1,
+   "error-httpExtension": 1,
+   "error-message": 4,
+   "error-subCode": 1,
+   "error-userFriendlyMessage": 2,
+   "introspection": 1,
+   "op-extra": 6,
+   "op-missing": 14,
+   "route-extra": 43,
+   "route-missing": 1,
+   "union-absent": 1,
+   "union-unvalidated": 2
+  },
+  "bySurface": {
+   "core/Mutation": 14,
+   "core/Query": 6,
+   "core/dto": 225,
+   "core/error": 6,
+   "metadata/dto": 3,
+   "metadata/error": 11,
+   "port/metadata": 1,
+   "rest": 44
+  },
+  "dataDerived": 74,
+  "groups": 79,
+  "measurementGaps": 0,
+  "oneSidedUserObjects": {
+   "port": [],
+   "reference": [
+    "probes",
+    "probe"
+   ]
+  },
+  "portCoreRoots": {
+   "Mutation": 410,
+   "Query": 116
+  },
+  "portMetadataOpsServed": 477,
+  "referenceCoreRoots": {
+   "Mutation": 418,
+   "Query": 116
+  },
+  "referenceRoots": {
+   "Mutation": 309,
+   "Query": 163,
+   "Subscription": 5
+  },
+  "rows": 310,
+  "workspaceDataRows": 61
+ }
+}

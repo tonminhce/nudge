@@ -1,0 +1,1530 @@
+{
+ "capturedAt": "2026-12-03T02:06:39+0700",
+ "operations": [
+  {
+   "argOrder": [
+    "threadId",
+    "text",
+    "messageId",
+    "browsingContext",
+    "modelId",
+    "fileAttachments",
+    "mentionedWorkspaceMemberIds",
+    "channelId",
+    "shouldAssistantReply",
+    "isAssistantParticipant",
+    "isAssistantMentioned",
+    "recipientWorkspaceMemberIds"
+   ],
+   "args": {
+    "browsingContext": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "JSON",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "JSON"
+    },
+    "channelId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID"
+    },
+    "fileAttachments": {
+     "default": null,
+     "kind": "INPUT",
+     "namedType": "FileAttachmentInput",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {
+       "filename": {
+        "default": null,
+        "namedType": "String",
+        "required": true,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "String!"
+       },
+       "id": {
+        "default": null,
+        "namedType": "UUID",
+        "required": true,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "UUID!"
+       }
+      },
+      "kind": "INPUT_OBJECT",
+      "order": [
+       "id",
+       "filename"
+      ]
+     },
+     "type": "[FileAttachmentInput!]"
+    },
+    "isAssistantMentioned": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "Boolean"
+    },
+    "isAssistantParticipant": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "Boolean"
+    },
+    "mentionedWorkspaceMemberIds": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "[UUID!]"
+    },
+    "messageId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID!"
+    },
+    "modelId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "String",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "String"
+    },
+    "recipientWorkspaceMemberIds": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "[UUID!]"
+    },
+    "shouldAssistantReply": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "Boolean",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "Boolean"
+    },
+    "text": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "String",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "String!"
+    },
+    "threadId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "sendChatMessage",
+   "plane": "/metadata",
+   "returnNamedType": "SendChatMessageResult",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {
+     "mentionedParticipantWorkspaceMemberIds": {
+      "default": null,
+      "namedType": "UUID",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "[UUID!]"
+     },
+     "messageId": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     },
+     "queued": {
+      "default": null,
+      "namedType": "Boolean",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Boolean!"
+     },
+     "recipientParticipantWorkspaceMemberIds": {
+      "default": null,
+      "namedType": "UUID",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "[UUID!]"
+     },
+     "streamId": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     }
+    },
+    "kind": "OBJECT",
+    "order": [
+     "messageId",
+     "queued",
+     "streamId",
+     "mentionedParticipantWorkspaceMemberIds",
+     "recipientParticipantWorkspaceMemberIds"
+    ]
+   },
+   "returnType": "SendChatMessageResult!"
+  },
+  {
+   "argOrder": [
+    "threadId",
+    "modelId"
+   ],
+   "args": {
+    "modelId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "String",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "String"
+    },
+    "threadId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "retryChatMessage",
+   "plane": "/metadata",
+   "returnNamedType": "SendChatMessageResult",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {
+     "mentionedParticipantWorkspaceMemberIds": {
+      "default": null,
+      "namedType": "UUID",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "[UUID!]"
+     },
+     "messageId": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     },
+     "queued": {
+      "default": null,
+      "namedType": "Boolean",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Boolean!"
+     },
+     "recipientParticipantWorkspaceMemberIds": {
+      "default": null,
+      "namedType": "UUID",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "[UUID!]"
+     },
+     "streamId": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     }
+    },
+    "kind": "OBJECT",
+    "order": [
+     "messageId",
+     "queued",
+     "streamId",
+     "mentionedParticipantWorkspaceMemberIds",
+     "recipientParticipantWorkspaceMemberIds"
+    ]
+   },
+   "returnType": "SendChatMessageResult!"
+  },
+  {
+   "argOrder": [
+    "threadId"
+   ],
+   "args": {
+    "threadId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "stopAgentChatStream",
+   "plane": "/metadata",
+   "returnNamedType": "Boolean",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {},
+    "kind": "SCALAR",
+    "order": []
+   },
+   "returnType": "Boolean!"
+  },
+  {
+   "argOrder": [
+    "channelId"
+   ],
+   "args": {
+    "channelId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "createChatThread",
+   "plane": "/metadata",
+   "returnNamedType": "AgentChatThread",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {
+     "contextWindowTokens": {
+      "default": null,
+      "namedType": "Int",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Int"
+     },
+     "conversationSize": {
+      "default": null,
+      "namedType": "Int",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Int!"
+     },
+     "createdAt": {
+      "default": null,
+      "namedType": "DateTime",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "DateTime!"
+     },
+     "deletedAt": {
+      "default": null,
+      "namedType": "DateTime",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "DateTime"
+     },
+     "id": {
+      "default": null,
+      "namedType": "ID",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "ID!"
+     },
+     "isAssistantParticipant": {
+      "default": null,
+      "namedType": "Boolean",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Boolean!"
+     },
+     "title": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     },
+     "totalCacheReadTokens": {
+      "default": null,
+      "namedType": "Int",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Int!"
+     },
+     "totalInputCredits": {
+      "default": null,
+      "namedType": "Float",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Float!"
+     },
+     "totalInputTokens": {
+      "default": null,
+      "namedType": "Int",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Int!"
+     },
+     "totalOutputCredits": {
+      "default": null,
+      "namedType": "Float",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Float!"
+     },
+     "totalOutputTokens": {
+      "default": null,
+      "namedType": "Int",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Int!"
+     },
+     "updatedAt": {
+      "default": null,
+      "namedType": "DateTime",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "DateTime!"
+     }
+    },
+    "kind": "OBJECT",
+    "order": [
+     "id",
+     "title",
+     "isAssistantParticipant",
+     "totalCacheReadTokens",
+     "totalInputTokens",
+     "totalOutputTokens",
+     "contextWindowTokens",
+     "conversationSize",
+     "totalInputCredits",
+     "totalOutputCredits",
+     "createdAt",
+     "updatedAt",
+     "deletedAt"
+    ]
+   },
+   "returnType": "AgentChatThread!"
+  },
+  {
+   "argOrder": [
+    "workspaceMemberId"
+   ],
+   "args": {
+    "workspaceMemberId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "openDirectMessage",
+   "plane": "/metadata",
+   "returnNamedType": "UUID",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {},
+    "kind": "SCALAR",
+    "order": []
+   },
+   "returnType": "UUID!"
+  },
+  {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": {
+     "default": null,
+     "kind": "INPUT",
+     "namedType": "RunAgentInput",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {
+       "additionalInstructions": {
+        "default": null,
+        "namedType": "String",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "String"
+       },
+       "agentUniversalIdentifier": {
+        "default": null,
+        "namedType": "String",
+        "required": true,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "String!"
+       },
+       "input": {
+        "default": null,
+        "namedType": "RunAgentMessageInput",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {
+          "attachments": {
+           "default": null,
+           "namedType": "RunAgentMessageAttachmentInput",
+           "required": false,
+           "shape": {
+            "enumValues": [],
+            "fields": {
+             "fileId": {
+              "default": null,
+              "namedType": "UUID",
+              "required": true,
+              "shape": null,
+              "type": "UUID!"
+             },
+             "filename": {
+              "default": null,
+              "namedType": "String",
+              "required": false,
+              "shape": null,
+              "type": "String"
+             }
+            },
+            "kind": "INPUT_OBJECT",
+            "order": [
+             "fileId",
+             "filename"
+            ]
+           },
+           "type": "[RunAgentMessageAttachmentInput!]"
+          },
+          "content": {
+           "default": null,
+           "namedType": "String",
+           "required": true,
+           "shape": {
+            "enumValues": [],
+            "fields": {},
+            "kind": "SCALAR",
+            "order": []
+           },
+           "type": "String!"
+          },
+          "role": {
+           "default": null,
+           "namedType": "RunAgentMessageRole",
+           "required": true,
+           "shape": {
+            "enumValues": [
+             "user",
+             "assistant"
+            ],
+            "fields": {},
+            "kind": "ENUM",
+            "order": []
+           },
+           "type": "RunAgentMessageRole!"
+          }
+         },
+         "kind": "INPUT_OBJECT",
+         "order": [
+          "role",
+          "content",
+          "attachments"
+         ]
+        },
+        "type": "[RunAgentMessageInput!]"
+       },
+       "messages": {
+        "default": null,
+        "namedType": "RunAgentMessageInput",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {
+          "attachments": {
+           "default": null,
+           "namedType": "RunAgentMessageAttachmentInput",
+           "required": false,
+           "shape": {
+            "enumValues": [],
+            "fields": {
+             "fileId": {
+              "default": null,
+              "namedType": "UUID",
+              "required": true,
+              "shape": null,
+              "type": "UUID!"
+             },
+             "filename": {
+              "default": null,
+              "namedType": "String",
+              "required": false,
+              "shape": null,
+              "type": "String"
+             }
+            },
+            "kind": "INPUT_OBJECT",
+            "order": [
+             "fileId",
+             "filename"
+            ]
+           },
+           "type": "[RunAgentMessageAttachmentInput!]"
+          },
+          "content": {
+           "default": null,
+           "namedType": "String",
+           "required": true,
+           "shape": {
+            "enumValues": [],
+            "fields": {},
+            "kind": "SCALAR",
+            "order": []
+           },
+           "type": "String!"
+          },
+          "role": {
+           "default": null,
+           "namedType": "RunAgentMessageRole",
+           "required": true,
+           "shape": {
+            "enumValues": [
+             "user",
+             "assistant"
+            ],
+            "fields": {},
+            "kind": "ENUM",
+            "order": []
+           },
+           "type": "RunAgentMessageRole!"
+          }
+         },
+         "kind": "INPUT_OBJECT",
+         "order": [
+          "role",
+          "content",
+          "attachments"
+         ]
+        },
+        "type": "[RunAgentMessageInput!]"
+       },
+       "prompt": {
+        "default": null,
+        "namedType": "String",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "String"
+       },
+       "responseFormat": {
+        "default": null,
+        "namedType": "JSON",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "JSON"
+       },
+       "runAsWorkspaceMemberId": {
+        "default": null,
+        "namedType": "UUID",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "UUID"
+       },
+       "thread": {
+        "default": null,
+        "namedType": "RunAgentThreadInput",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {
+          "key": {
+           "default": null,
+           "namedType": "String",
+           "required": true,
+           "shape": {
+            "enumValues": [],
+            "fields": {},
+            "kind": "SCALAR",
+            "order": []
+           },
+           "type": "String!"
+          },
+          "title": {
+           "default": null,
+           "namedType": "String",
+           "required": false,
+           "shape": {
+            "enumValues": [],
+            "fields": {},
+            "kind": "SCALAR",
+            "order": []
+           },
+           "type": "String"
+          }
+         },
+         "kind": "INPUT_OBJECT",
+         "order": [
+          "key",
+          "title"
+         ]
+        },
+        "type": "RunAgentThreadInput"
+       },
+       "waitForCompletion": {
+        "default": null,
+        "namedType": "Boolean",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "Boolean"
+       }
+      },
+      "kind": "INPUT_OBJECT",
+      "order": [
+       "agentUniversalIdentifier",
+       "prompt",
+       "runAsWorkspaceMemberId",
+       "messages",
+       "input",
+       "additionalInstructions",
+       "responseFormat",
+       "thread",
+       "waitForCompletion"
+      ]
+     },
+     "type": "RunAgentInput!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "runAgent",
+   "plane": "/metadata",
+   "returnNamedType": "RunAgentResult",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {
+     "error": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     },
+     "result": {
+      "default": null,
+      "namedType": "JSON",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "JSON"
+     },
+     "runId": {
+      "default": null,
+      "namedType": "UUID",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "UUID!"
+     },
+     "status": {
+      "default": null,
+      "namedType": "String",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String!"
+     },
+     "success": {
+      "default": null,
+      "namedType": "Boolean",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Boolean!"
+     },
+     "threadId": {
+      "default": null,
+      "namedType": "UUID",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "UUID!"
+     }
+    },
+    "kind": "OBJECT",
+    "order": [
+     "threadId",
+     "runId",
+     "status",
+     "result",
+     "error",
+     "success"
+    ]
+   },
+   "returnType": "RunAgentResult!"
+  },
+  {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": {
+     "default": null,
+     "kind": "INPUT",
+     "namedType": "GenerateInput",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {
+       "input": {
+        "default": null,
+        "namedType": "RunAgentMessageInput",
+        "required": true,
+        "shape": {
+         "enumValues": [],
+         "fields": {
+          "attachments": {
+           "default": null,
+           "namedType": "RunAgentMessageAttachmentInput",
+           "required": false,
+           "shape": {
+            "enumValues": [],
+            "fields": {
+             "fileId": {
+              "default": null,
+              "namedType": "UUID",
+              "required": true,
+              "shape": null,
+              "type": "UUID!"
+             },
+             "filename": {
+              "default": null,
+              "namedType": "String",
+              "required": false,
+              "shape": null,
+              "type": "String"
+             }
+            },
+            "kind": "INPUT_OBJECT",
+            "order": [
+             "fileId",
+             "filename"
+            ]
+           },
+           "type": "[RunAgentMessageAttachmentInput!]"
+          },
+          "content": {
+           "default": null,
+           "namedType": "String",
+           "required": true,
+           "shape": {
+            "enumValues": [],
+            "fields": {},
+            "kind": "SCALAR",
+            "order": []
+           },
+           "type": "String!"
+          },
+          "role": {
+           "default": null,
+           "namedType": "RunAgentMessageRole",
+           "required": true,
+           "shape": {
+            "enumValues": [
+             "user",
+             "assistant"
+            ],
+            "fields": {},
+            "kind": "ENUM",
+            "order": []
+           },
+           "type": "RunAgentMessageRole!"
+          }
+         },
+         "kind": "INPUT_OBJECT",
+         "order": [
+          "role",
+          "content",
+          "attachments"
+         ]
+        },
+        "type": "[RunAgentMessageInput!]!"
+       },
+       "instructions": {
+        "default": null,
+        "namedType": "String",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "String"
+       },
+       "modelId": {
+        "default": null,
+        "namedType": "String",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "String"
+       },
+       "responseFormat": {
+        "default": null,
+        "namedType": "JSON",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "JSON"
+       },
+       "runId": {
+        "default": null,
+        "namedType": "UUID",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "UUID"
+       },
+       "scope": {
+        "default": null,
+        "namedType": "JSON",
+        "required": false,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "JSON"
+       }
+      },
+      "kind": "INPUT_OBJECT",
+      "order": [
+       "input",
+       "instructions",
+       "modelId",
+       "responseFormat",
+       "scope",
+       "runId"
+      ]
+     },
+     "type": "GenerateInput!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "generate",
+   "plane": "/metadata",
+   "returnNamedType": "GenerateResult",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {
+     "error": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     },
+     "object": {
+      "default": null,
+      "namedType": "JSON",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "JSON"
+     },
+     "runId": {
+      "default": null,
+      "namedType": "UUID",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "UUID!"
+     },
+     "success": {
+      "default": null,
+      "namedType": "Boolean",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "Boolean!"
+     },
+     "text": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     },
+     "usage": {
+      "default": null,
+      "namedType": "AiRunUsage",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {
+        "inputTokens": {
+         "default": null,
+         "namedType": "Int",
+         "required": true,
+         "shape": {
+          "enumValues": [],
+          "fields": {},
+          "kind": "SCALAR",
+          "order": []
+         },
+         "type": "Int!"
+        },
+        "outputTokens": {
+         "default": null,
+         "namedType": "Int",
+         "required": true,
+         "shape": {
+          "enumValues": [],
+          "fields": {},
+          "kind": "SCALAR",
+          "order": []
+         },
+         "type": "Int!"
+        }
+       },
+       "kind": "OBJECT",
+       "order": [
+        "inputTokens",
+        "outputTokens"
+       ]
+      },
+      "type": "AiRunUsage!"
+     }
+    },
+    "kind": "OBJECT",
+    "order": [
+     "success",
+     "text",
+     "object",
+     "error",
+     "runId",
+     "usage"
+    ]
+   },
+   "returnType": "GenerateResult!"
+  },
+  {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": {
+     "default": null,
+     "kind": "INPUT",
+     "namedType": "StopGenerateInput",
+     "required": true,
+     "shape": {
+      "enumValues": [],
+      "fields": {
+       "runId": {
+        "default": null,
+        "namedType": "UUID",
+        "required": true,
+        "shape": {
+         "enumValues": [],
+         "fields": {},
+         "kind": "SCALAR",
+         "order": []
+        },
+        "type": "UUID!"
+       }
+      },
+      "kind": "INPUT_OBJECT",
+      "order": [
+       "runId"
+      ]
+     },
+     "type": "StopGenerateInput!"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Mutation",
+   "op": "stopGenerate",
+   "plane": "/metadata",
+   "returnNamedType": "Boolean",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {},
+    "kind": "SCALAR",
+    "order": []
+   },
+   "returnType": "Boolean!"
+  },
+  {
+   "bothPlanes": false,
+   "declared": false,
+   "declaredOn": [],
+   "kind": "Mutation",
+   "op": "answerToolCall",
+   "plane": "core /graphql"
+  },
+  {
+   "argOrder": [
+    "threadId",
+    "agentUniversalIdentifier",
+    "threadKey",
+    "runId"
+   ],
+   "args": {
+    "agentUniversalIdentifier": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID"
+    },
+    "runId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID"
+    },
+    "threadId": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "UUID",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "UUID"
+    },
+    "threadKey": {
+     "default": null,
+     "kind": "SCALAR",
+     "namedType": "String",
+     "required": false,
+     "shape": {
+      "enumValues": [],
+      "fields": {},
+      "kind": "SCALAR",
+      "order": []
+     },
+     "type": "String"
+    }
+   },
+   "bothPlanes": false,
+   "declared": true,
+   "declaredOn": [
+    "/metadata"
+   ],
+   "kind": "Subscription",
+   "op": "onAgentChatEvent",
+   "plane": "/metadata",
+   "returnNamedType": "AgentChatEvent",
+   "returnShape": {
+    "enumValues": [],
+    "fields": {
+     "event": {
+      "default": null,
+      "namedType": "JSON",
+      "required": true,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "JSON!"
+     },
+     "threadId": {
+      "default": null,
+      "namedType": "String",
+      "required": false,
+      "shape": {
+       "enumValues": [],
+       "fields": {},
+       "kind": "SCALAR",
+       "order": []
+      },
+      "type": "String"
+     }
+    },
+    "kind": "OBJECT",
+    "order": [
+     "threadId",
+     "event"
+    ]
+   },
+   "returnType": "AgentChatEvent!"
+  }
+ ],
+ "reference": {
+  "coreUrl": "http://127.0.0.1:3001/graphql",
+  "host": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "metadataUrl": "http://127.0.0.1:3001/metadata",
+  "tokenExpiresAt": "2026-12-02T19:36:38.355Z"
+ }
+}

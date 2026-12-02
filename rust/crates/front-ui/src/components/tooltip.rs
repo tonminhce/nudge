@@ -10,7 +10,7 @@ use crate::components::button::join_classes;
 use crate::components::next_dom_id;
 use crate::components::overlay_support::overlay_portal;
 #[cfg(target_arch = "wasm32")]
-use crate::components::popover::{position_popover, PopoverPlacement};
+use crate::components::popover::{position_popup, PopoverPlacement};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum TooltipSide {
@@ -96,7 +96,7 @@ pub fn Tooltip(
                     if let (Some(anchor), Some(popup)) =
                         (anchor_ref.get_untracked(), popup_ref.get_untracked())
                     {
-                        position_popover(
+                        position_popup(
                             anchor.unchecked_ref(),
                             popup.unchecked_ref(),
                             side.placement(),
@@ -134,7 +134,7 @@ pub fn Tooltip(
             else {
                 return;
             };
-            position_popover(
+            position_popup(
                 anchor.unchecked_ref(),
                 popup.unchecked_ref(),
                 side.placement(),

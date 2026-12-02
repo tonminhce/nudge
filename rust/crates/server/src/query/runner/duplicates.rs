@@ -300,6 +300,7 @@ mod tests {
             is_array: false,
             is_enum_column: false,
             empty_string_default: false,
+            is_null_projection: false,
         }
     }
 

@@ -69,12 +69,17 @@ pub use group_by::DEFAULT_RECORDS_PER_GROUP_LIMIT;
 pub use merge::merge_many;
 pub use merge::MergeManyArgs;
 pub use mutation::require_filtered_mutation;
+pub use mutation::require_filtered_mutation_execution;
 pub use mutation::require_filtered_mutation_with_snapshots;
 pub use mutation::run_mutation;
+pub use mutation::run_mutation_execution;
 pub use mutation::run_mutation_one;
+pub use mutation::run_mutation_one_execution;
+pub use mutation::run_mutation_one_snapshot_with_outbox;
 pub use mutation::run_mutation_one_with_snapshot;
 pub use mutation::run_mutation_with_snapshots;
 pub use mutation::FilteredMutationKind;
+pub use mutation::MutationExecution;
 pub use mutation::MutationSnapshot;
 pub use permissions::accessible_record_ids;
 pub use search::search;
@@ -178,6 +183,14 @@ impl RunnerError {
         Self::new(
             "UNKNOWN_COLUMN",
             format!("Column \"{column_name}\" does not exist on \"{object_name}\""),
+        )
+    }
+
+    pub fn morph_head_column(field_name: &str, object_name: &str) -> Self {
+        Self::new_with_user_friendly(
+            "BAD_USER_INPUT",
+            format!("Column \"{field_name}\" does not exist on \"{object_name}\""),
+            "An error occurred.",
         )
     }
 
@@ -488,5 +501,18 @@ mod tests {
         assert_eq!(error.code(), "INTERNAL_SERVER_ERROR");
         assert_eq!(error.message(), "unexpected database failure");
         assert_eq!(error.user_friendly_message(), None);
+    }
+
+    #[test]
+    fn the_morph_head_column_error_is_bad_user_input_without_an_extension_payload() {
+        let error = RunnerError::morph_head_column("target", "noteTarget");
+
+        assert_eq!(error.code(), "BAD_USER_INPUT");
+        assert_eq!(
+            error.message(),
+            "Column \"target\" does not exist on \"noteTarget\""
+        );
+        assert_eq!(error.user_friendly_message(), Some("An error occurred."));
+        assert!(error.extensions().is_none());
     }
 }

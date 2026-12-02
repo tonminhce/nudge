@@ -1,0 +1,623 @@
+{
+  "measured": "2026-12-02T18:23:16+00:00",
+  "method": "the step-type set and run-status set come from the running reference through __type introspection with a workspace token (member order is the server's order); each step type is then resolved to its factory case in workflow-action.factory.ts and to the production line count and thrown exception classes of its runnable directory under workflow-actions/. The port leg is the same two enums from the running port plus every whole-word uppercase step-type literal in crates/server/src/workflow outside test files.",
+  "notes": [
+    "A step type can be accepted by the port's metadata enum and still have no executable runnable: enum declaration rows and executor rows close separately.",
+    "The reference never runs a step through this tool - the reference database is read-only, so per-type output contracts are pinned from the factory, the runnable source and its unit tests, and closed on the port side with port-executed runs.",
+    "Trigger kinds and action types are different surfaces: triggers decide when a run starts, the factory here decides what a run does."
+  ],
+  "port": {
+    "enumDeclarations": {
+      "WorkflowActionType": [
+        "crates/server/src/workflow/runner/state.rs:17",
+        "crates/server/src/workflow/runner/state.rs:84",
+        "crates/server/src/workflow/runner/state.rs:88",
+        "crates/server/src/workflow/runner/state.rs:91"
+      ],
+      "WorkflowRunStatusEnum": []
+    },
+    "liveEnums": {
+      "WorkflowActionType": {
+        "error": "URLError: <urlopen error [Errno 61] Connection refused>",
+        "plane": "/metadata"
+      },
+      "WorkflowRunStatusEnum": {
+        "error": "URLError: <urlopen error [Errno 61] Connection refused>",
+        "plane": "/graphql"
+      }
+    },
+    "origin": "http://127.0.0.1:3000",
+    "stepTypeDispatchCount": 23
+  },
+  "reference": {
+    "executorUtils": 37,
+    "liveEnums": {
+      "WorkflowActionType": {
+        "members": [
+          "CODE",
+          "LOGIC_FUNCTION",
+          "MCP_TOOL",
+          "SEND_EMAIL",
+          "SEND_CHAT_MESSAGE",
+          "DRAFT_EMAIL",
+          "CREATE_CALENDAR_EVENT",
+          "CREATE_RECORD",
+          "UPDATE_RECORD",
+          "DELETE_RECORD",
+          "UPSERT_RECORD",
+          "FIND_RECORDS",
+          "PICK_RECORD",
+          "FORM",
+          "FILTER",
+          "IF_ELSE",
+          "HTTP_REQUEST",
+          "AI_AGENT",
+          "CLASSIFY",
+          "ITERATOR",
+          "EMPTY",
+          "DELAY",
+          "WAIT_FOR_EVENT"
+        ],
+        "plane": "/metadata"
+      },
+      "WorkflowRunStatusEnum": {
+        "members": [
+          "NOT_STARTED",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED",
+          "ENQUEUED",
+          "STOPPING",
+          "STOPPED"
+        ],
+        "plane": "/graphql"
+      }
+    },
+    "origin": "http://127.0.0.1:3001",
+    "runnableDirs": {
+      "ai-agent": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 13,
+        "lines": 494
+      },
+      "classify": {
+        "errors": [
+          "AiException",
+          "WorkflowStepExecutorException"
+        ],
+        "files": 6,
+        "lines": 189
+      },
+      "code": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 7,
+        "lines": 464
+      },
+      "create-calendar-event": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 6,
+        "lines": 138
+      },
+      "delay": {
+        "errors": [
+          "WorkflowRunException",
+          "WorkflowStepExecutorException"
+        ],
+        "files": 8,
+        "lines": 274
+      },
+      "empty": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 3,
+        "lines": 51
+      },
+      "filter": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 8,
+        "lines": 974
+      },
+      "form": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 5,
+        "lines": 78
+      },
+      "http-request": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 6,
+        "lines": 392
+      },
+      "if-else": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 8,
+        "lines": 212
+      },
+      "iterator": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 12,
+        "lines": 690
+      },
+      "logic-function": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 5,
+        "lines": 146
+      },
+      "mail-sender": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 12,
+        "lines": 644
+      },
+      "mcp-tool": {
+        "errors": [
+          "WorkflowStepExecutorException",
+          "WorkflowVersionStepException"
+        ],
+        "files": 10,
+        "lines": 433
+      },
+      "record-crud": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 21,
+        "lines": 1196
+      },
+      "send-chat-message": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 5,
+        "lines": 185
+      },
+      "tool-backed": {
+        "errors": [],
+        "files": 1,
+        "lines": 147
+      },
+      "types": {
+        "errors": [],
+        "files": 2,
+        "lines": 237
+      },
+      "wait-for-event": {
+        "errors": [
+          "WorkflowStepExecutorException"
+        ],
+        "files": 6,
+        "lines": 116
+      }
+    },
+    "triggerTypes": [
+      "DATABASE_EVENT",
+      "MANUAL",
+      "CRON",
+      "WEBHOOK"
+    ]
+  },
+  "rows": [
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:33",
+        "crates/server/src/workflow/actions/action_type.rs:61",
+        "crates/server/src/workflow/actions/action_type.rs:61",
+        "crates/server/src/workflow/actions/action_type.rs:89"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "code",
+      "referenceDirLines": 464,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:64",
+      "referenceRunnable": "codeWorkflowAction",
+      "type": "CODE"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:34",
+        "crates/server/src/workflow/actions/action_type.rs:62",
+        "crates/server/src/workflow/actions/action_type.rs:62",
+        "crates/server/src/workflow/actions/action_type.rs:90"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "logic-function",
+      "referenceDirLines": 146,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:66",
+      "referenceRunnable": "logicFunctionWorkflowAction",
+      "type": "LOGIC_FUNCTION"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:35",
+        "crates/server/src/workflow/actions/action_type.rs:63",
+        "crates/server/src/workflow/actions/action_type.rs:63",
+        "crates/server/src/workflow/actions/action_type.rs:91"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "mcp-tool",
+      "referenceDirLines": 433,
+      "referenceErrors": [
+        "WorkflowStepExecutorException",
+        "WorkflowVersionStepException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:68",
+      "referenceRunnable": "mcpToolWorkflowAction",
+      "type": "MCP_TOOL"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:1116",
+        "crates/server/src/workflow/actions/action_type.rs:36",
+        "crates/server/src/workflow/actions/action_type.rs:64",
+        "crates/server/src/workflow/actions/action_type.rs:64"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "mail-sender",
+      "referenceDirLines": 644,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:70",
+      "referenceRunnable": "sendEmailWorkflowAction",
+      "type": "SEND_EMAIL"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:37",
+        "crates/server/src/workflow/actions/action_type.rs:65",
+        "crates/server/src/workflow/actions/action_type.rs:65",
+        "crates/server/src/workflow/actions/action_type.rs:93"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "send-chat-message",
+      "referenceDirLines": 185,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:74",
+      "referenceRunnable": "sendChatMessageWorkflowAction",
+      "type": "SEND_CHAT_MESSAGE"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:38",
+        "crates/server/src/workflow/actions/action_type.rs:66",
+        "crates/server/src/workflow/actions/action_type.rs:66",
+        "crates/server/src/workflow/actions/action_type.rs:94"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "mail-sender",
+      "referenceDirLines": 644,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:72",
+      "referenceRunnable": "draftEmailWorkflowAction",
+      "type": "DRAFT_EMAIL"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:39",
+        "crates/server/src/workflow/actions/action_type.rs:67",
+        "crates/server/src/workflow/actions/action_type.rs:67",
+        "crates/server/src/workflow/actions/action_type.rs:95"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "create-calendar-event",
+      "referenceDirLines": 138,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:76",
+      "referenceRunnable": "createCalendarEventWorkflowAction",
+      "type": "CREATE_CALENDAR_EVENT"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:358",
+        "crates/server/src/workflow/runner/tests.rs:399",
+        "crates/server/src/workflow/runner/tests.rs:704",
+        "crates/server/src/workflow/actions/action_type.rs:40"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "record-crud",
+      "referenceDirLines": 1196,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:78",
+      "referenceRunnable": "createRecordWorkflowAction",
+      "type": "CREATE_RECORD"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:359",
+        "crates/server/src/workflow/actions/action_type.rs:41",
+        "crates/server/src/workflow/actions/action_type.rs:69",
+        "crates/server/src/workflow/actions/action_type.rs:69"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "record-crud",
+      "referenceDirLines": 1196,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:82",
+      "referenceRunnable": "updateRecordWorkflowAction",
+      "type": "UPDATE_RECORD"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:42",
+        "crates/server/src/workflow/actions/action_type.rs:70",
+        "crates/server/src/workflow/actions/action_type.rs:70",
+        "crates/server/src/workflow/actions/action_type.rs:98"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "record-crud",
+      "referenceDirLines": 1196,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:84",
+      "referenceRunnable": "deleteRecordWorkflowAction",
+      "type": "DELETE_RECORD"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:43",
+        "crates/server/src/workflow/actions/action_type.rs:71",
+        "crates/server/src/workflow/actions/action_type.rs:71",
+        "crates/server/src/workflow/actions/action_type.rs:99"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "record-crud",
+      "referenceDirLines": 1196,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:80",
+      "referenceRunnable": "upsertRecordWorkflowAction",
+      "type": "UPSERT_RECORD"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:44",
+        "crates/server/src/workflow/actions/action_type.rs:72",
+        "crates/server/src/workflow/actions/action_type.rs:72",
+        "crates/server/src/workflow/actions/action_type.rs:100"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "record-crud",
+      "referenceDirLines": 1196,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:86",
+      "referenceRunnable": "findRecordsWorkflowAction",
+      "type": "FIND_RECORDS"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:45",
+        "crates/server/src/workflow/actions/action_type.rs:73",
+        "crates/server/src/workflow/actions/action_type.rs:73",
+        "crates/server/src/workflow/actions/action_type.rs:101"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "record-crud",
+      "referenceDirLines": 1196,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:88",
+      "referenceRunnable": "pickRecordWorkflowAction",
+      "type": "PICK_RECORD"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/condition_service.rs:35",
+        "crates/server/src/workflow/runner/execute.rs:75",
+        "crates/server/src/workflow/runner/tests.rs:784",
+        "crates/server/src/workflow/runner/tests.rs:844"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "form",
+      "referenceDirLines": 78,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:90",
+      "referenceRunnable": "formWorkflowAction",
+      "type": "FORM"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:488",
+        "crates/server/src/workflow/actions/action_type.rs:47",
+        "crates/server/src/workflow/actions/action_type.rs:75",
+        "crates/server/src/workflow/actions/action_type.rs:75"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "filter",
+      "referenceDirLines": 974,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:92",
+      "referenceRunnable": "filterWorkflowAction",
+      "type": "FILTER"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/state.rs:84",
+        "crates/server/src/workflow/runner/tests.rs:449",
+        "crates/server/src/workflow/actions/action_type.rs:48",
+        "crates/server/src/workflow/actions/action_type.rs:76"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "if-else",
+      "referenceDirLines": 212,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:94",
+      "referenceRunnable": "ifElseWorkflowAction",
+      "type": "IF_ELSE"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:611",
+        "crates/server/src/workflow/runner/tests.rs:657",
+        "crates/server/src/workflow/runner/tests.rs:980",
+        "crates/server/src/workflow/runner/tests.rs:986"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "http-request",
+      "referenceDirLines": 392,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:98",
+      "referenceRunnable": "httpRequestWorkflowAction",
+      "type": "HTTP_REQUEST"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:50",
+        "crates/server/src/workflow/actions/action_type.rs:78",
+        "crates/server/src/workflow/actions/action_type.rs:78",
+        "crates/server/src/workflow/actions/action_type.rs:106"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "ai-agent",
+      "referenceDirLines": 494,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:100",
+      "referenceRunnable": "aiAgentWorkflowAction",
+      "type": "AI_AGENT"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:51",
+        "crates/server/src/workflow/actions/action_type.rs:79",
+        "crates/server/src/workflow/actions/action_type.rs:79",
+        "crates/server/src/workflow/actions/action_type.rs:107"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "classify",
+      "referenceDirLines": 189,
+      "referenceErrors": [
+        "AiException",
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:102",
+      "referenceRunnable": "classifyWorkflowAction",
+      "type": "CLASSIFY"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/state.rs:88",
+        "crates/server/src/workflow/runner/tests.rs:530",
+        "crates/server/src/workflow/actions/action_type.rs:52",
+        "crates/server/src/workflow/actions/action_type.rs:80"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "iterator",
+      "referenceDirLines": 690,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:96",
+      "referenceRunnable": "iteratorWorkflowAction",
+      "type": "ITERATOR"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:322",
+        "crates/server/src/workflow/runner/tests.rs:400",
+        "crates/server/src/workflow/runner/tests.rs:450",
+        "crates/server/src/workflow/runner/tests.rs:451"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "empty",
+      "referenceDirLines": 51,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:104",
+      "referenceRunnable": "emptyWorkflowAction",
+      "type": "EMPTY"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:54",
+        "crates/server/src/workflow/actions/action_type.rs:82",
+        "crates/server/src/workflow/actions/action_type.rs:82",
+        "crates/server/src/workflow/actions/action_type.rs:110"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "delay",
+      "referenceDirLines": 274,
+      "referenceErrors": [
+        "WorkflowRunException",
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:106",
+      "referenceRunnable": "delayWorkflowAction",
+      "type": "DELAY"
+    },
+    {
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:1077",
+        "crates/server/src/workflow/actions/action_type.rs:55",
+        "crates/server/src/workflow/actions/action_type.rs:83",
+        "crates/server/src/workflow/actions/action_type.rs:83"
+      ],
+      "portHasDispatch": true,
+      "referenceDir": "wait-for-event",
+      "referenceDirLines": 116,
+      "referenceErrors": [
+        "WorkflowStepExecutorException"
+      ],
+      "referenceFactory": "modules/workflow/workflow-executor/factories/workflow-action.factory.ts:108",
+      "referenceRunnable": "waitForEventWorkflowAction",
+      "type": "WAIT_FOR_EVENT"
+    }
+  ],
+  "summary": {
+    "actionTypes": 23,
+    "portDispatched": 23,
+    "portMissing": [],
+    "referenceCases": 23
+  },
+  "typeSetDrift": {
+    "referenceLive": []
+  }
+}

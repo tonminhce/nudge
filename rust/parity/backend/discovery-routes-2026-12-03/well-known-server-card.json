@@ -1,0 +1,108 @@
+{
+  "route": "/.well-known/mcp/server-card.json",
+  "reference": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3001/.well-known/mcp/server-card.json",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "cache_control": "public, max-age=3600",
+    "vary": "Origin",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"$schema\":\"https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json\",\"name\":\"com.twenty/twenty\",\"version\":\"2.61.0\",\"title\":\"Twenty CRM\",\"description\":\"Read and write your Twenty CRM data - companies, people, opportunities, tasks, notes and any custom objects - from AI assistants. Tools are discovered at runtime and scoped to the authenticated workspace.\",\"websiteUrl\":\"https://twenty.com\",\"repository\":{\"url\":\"https://github.com/twentyhq/twenty\",\"source\":\"github\"},\"remotes\":[{\"type\":\"streamable-http\",\"url\":\"http://127.0.0.1:3001/mcp\",\"supportedProtocolVersions\":[\"2025-06-18\"],\"headers\":[{\"name\":\"Authorization\",\"description\":\"Optional. Bearer <api-key> for static API-key auth. Omit to use OAuth 2.1, auto-discovered from this host's /.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server.\",\"isRequired\":false,\"isSecret\":true}]}]}",
+    "error": null,
+    "byte_length": 880,
+    "json": true,
+    "top_level_keys": [
+      "$schema",
+      "name",
+      "version",
+      "title",
+      "description",
+      "websiteUrl",
+      "repository",
+      "remotes"
+    ],
+    "key_shapes": {
+      "$schema": "str",
+      "name": "str",
+      "version": "str",
+      "title": "str",
+      "description": "str",
+      "websiteUrl": "str",
+      "repository": "dict",
+      "repository.url": "str",
+      "repository.source": "str",
+      "remotes": "list",
+      "remotes[0]": "dict",
+      "remotes[0].type": "str",
+      "remotes[0].url": "str",
+      "remotes[0].supportedProtocolVersions": "list",
+      "remotes[0].supportedProtocolVersions[0]": "str",
+      "remotes[0].headers": "list",
+      "remotes[0].headers[0]": "dict",
+      "remotes[0].headers[0].name": "str",
+      "remotes[0].headers[0].description": "str",
+      "remotes[0].headers[0].isRequired": "bool",
+      "remotes[0].headers[0].isSecret": "bool"
+    },
+    "parsed": {
+      "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      "name": "com.twenty/twenty",
+      "version": "2.61.0",
+      "title": "Twenty CRM",
+      "description": "Read and write your Twenty CRM data - companies, people, opportunities, tasks, notes and any custom objects - from AI assistants. Tools are discovered at runtime and scoped to the authenticated workspace.",
+      "websiteUrl": "https://twenty.com",
+      "repository": {
+        "url": "https://github.com/twentyhq/twenty",
+        "source": "github"
+      },
+      "remotes": [
+        {
+          "type": "streamable-http",
+          "url": "http://127.0.0.1:3001/mcp",
+          "supportedProtocolVersions": [
+            "2025-06-18"
+          ],
+          "headers": [
+            {
+              "name": "Authorization",
+              "description": "Optional. Bearer <api-key> for static API-key auth. Omit to use OAuth 2.1, auto-discovered from this host's /.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server.",
+              "isRequired": false,
+              "isSecret": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "port": {
+    "method": "GET",
+    "url": "http://127.0.0.1:3000/.well-known/mcp/server-card.json",
+    "status": 404,
+    "content_type": "application/json",
+    "cache_control": null,
+    "vary": "accept-encoding",
+    "allow": null,
+    "content_encoding": null,
+    "body": "{\"message\":\"Cannot GET /.well-known/mcp/server-card.json\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "error": null,
+    "byte_length": 95,
+    "json": true,
+    "top_level_keys": [
+      "message",
+      "error",
+      "statusCode"
+    ],
+    "key_shapes": {
+      "message": "str",
+      "error": "str",
+      "statusCode": "int"
+    },
+    "parsed": {
+      "message": "Cannot GET /.well-known/mcp/server-card.json",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}

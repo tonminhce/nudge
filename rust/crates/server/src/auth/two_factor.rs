@@ -145,12 +145,6 @@ pub struct RecoveryTargetInput {
     pub otp: Option<String>,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RecoveryStatusQuery {
-    pub user_id: Uuid,
-}
-
 pub fn percent_encode_component(input: &str) -> String {
     let mut encoded = String::with_capacity(input.len());
 
@@ -1570,77 +1564,6 @@ pub async fn generate_recovery_code_for_target(
     Ok((code, expires_at))
 }
 
-pub async fn revoke_recovery_code_for_target(
-    state: &AppState,
-    actor_user_id: Uuid,
-    workspace_id: Uuid,
-    target_user_id: Uuid,
-) -> AuthResult<bool> {
-    assert_actor_has_security_flag(state, actor_user_id, workspace_id).await?;
-
-    assert_manageable_recovery_target(state, actor_user_id, target_user_id, workspace_id).await?;
-
-    let mut connection = state.core_pool.acquire().await?;
-
-    let revoked =
-        revoke_recovery_codes(&mut connection, target_user_id, workspace_id, false).await?;
-
-    Ok(revoked > 0)
-}
-
-pub async fn recovery_status(
-    state: &AppState,
-    actor_user_id: Uuid,
-    workspace_id: Uuid,
-    target_user_id: Uuid,
-) -> AuthResult<Value> {
-    assert_actor_has_security_flag(state, actor_user_id, workspace_id).await?;
-
-    let (target_user_workspace_id, target_user_workspace_created_at) =
-        assert_manageable_recovery_target(state, actor_user_id, target_user_id, workspace_id)
-            .await?;
-
-    let mut connection = state.core_pool.acquire().await?;
-
-    let has_verified_method =
-        find_verified_method_id(&mut connection, target_user_id, workspace_id)
-            .await?
-            .is_some();
-
-    let is_awaiting_enrollment = if has_verified_method {
-        false
-    } else {
-        is_awaiting_recovery_enrollment(
-            state,
-            target_user_id,
-            workspace_id,
-            target_user_workspace_created_at,
-        )
-        .await?
-    };
-
-    let pending: Option<(DateTime<Utc>,)> = sqlx::query_as(
-        "SELECT \"expiresAt\" FROM core.\"appToken\" \
-         WHERE \"userId\" = $1 AND \"workspaceId\" = $2 \
-         AND type = 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE' \
-         AND \"deletedAt\" IS NULL AND \"revokedAt\" IS NULL AND \"expiresAt\" > $3 \
-         LIMIT 1",
-    )
-    .bind(target_user_id)
-    .bind(workspace_id)
-    .bind(Utc::now())
-    .fetch_optional(&state.core_pool)
-    .await?;
-
-    let _ = target_user_workspace_id;
-
-    Ok(json!({
-        "hasVerifiedTwoFactorAuthenticationMethod": has_verified_method,
-        "isAwaitingRecoveryEnrollment": is_awaiting_enrollment,
-        "pendingRecoveryCodeExpiresAt": pending.map(|(expires_at,)| expires_at.to_rfc3339()),
-    }))
-}
-
 fn response_with_cookies(
     status: StatusCode,
     body: serde_json::Value,
@@ -1917,33 +1840,6 @@ async fn recovery_generate(
     })))
 }
 
-async fn recovery_revoke(
-    State(state): State<AppState>,
-    context: AuthContext,
-    Json(input): Json<RecoveryTargetInput>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let actor_user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let revoked =
-        revoke_recovery_code_for_target(&state, actor_user_id, workspace_id, input.user_id).await?;
-
-    Ok(Json(json!({ "success": revoked })))
-}
-
-async fn recovery_status_route(
-    State(state): State<AppState>,
-    context: AuthContext,
-    axum::extract::Query(query): axum::extract::Query<RecoveryStatusQuery>,
-) -> AuthResult<Json<serde_json::Value>> {
-    let actor_user_id = authenticated_user_id(&context)?;
-    let workspace_id = super::api_keys::workspace_id_from(&context)?;
-
-    let status = recovery_status(&state, actor_user_id, workspace_id, query.user_id).await?;
-
-    Ok(Json(status))
-}
-
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/auth/otp/provision", post(provision))
@@ -1955,8 +1851,6 @@ pub fn router() -> Router<AppState> {
         .route("/auth/otp/backup-codes/status", get(backup_codes_status))
         .route("/auth/otp/method/delete", post(method_delete))
         .route("/auth/otp/recovery/generate", post(recovery_generate))
-        .route("/auth/otp/recovery/revoke", post(recovery_revoke))
-        .route("/auth/otp/recovery/status", get(recovery_status_route))
 }
 
 #[cfg(test)]
