@@ -101,14 +101,18 @@ impl ApiError {
 }
 
 const API_KEY_LIST: &str = concat!(
-    "SELECT id, name, \"expiresAt\", \"revokedAt\", \"roleId\", \"workspaceId\", \"createdAt\", \"updatedAt\"",
-    " FROM core.\"apiKey\" WHERE \"workspaceId\" = $1 AND \"revokedAt\" IS NULL",
-    " ORDER BY \"createdAt\" ASC, id ASC"
+    "SELECT a.id, a.name, a.\"expiresAt\", a.\"revokedAt\",",
+    " (SELECT rt.\"roleId\" FROM core.\"roleTarget\" rt WHERE rt.\"apiKeyId\" = a.id LIMIT 1),",
+    " a.\"workspaceId\", a.\"createdAt\", a.\"updatedAt\"",
+    " FROM core.\"apiKey\" a WHERE a.\"workspaceId\" = $1 AND a.\"revokedAt\" IS NULL",
+    " ORDER BY a.\"createdAt\" ASC, a.id ASC"
 );
 
 const API_KEY_ITEM: &str = concat!(
-    "SELECT id, name, \"expiresAt\", \"revokedAt\", \"roleId\", \"workspaceId\", \"createdAt\", \"updatedAt\"",
-    " FROM core.\"apiKey\" WHERE \"workspaceId\" = $1 AND id = $2"
+    "SELECT a.id, a.name, a.\"expiresAt\", a.\"revokedAt\",",
+    " (SELECT rt.\"roleId\" FROM core.\"roleTarget\" rt WHERE rt.\"apiKeyId\" = a.id LIMIT 1),",
+    " a.\"workspaceId\", a.\"createdAt\", a.\"updatedAt\"",
+    " FROM core.\"apiKey\" a WHERE a.\"workspaceId\" = $1 AND a.id = $2"
 );
 
 pub fn router() -> Router<AppState> {
@@ -296,32 +300,50 @@ async fn collect(
         return Ok(rows);
     }
 
-    let args = forwarded_args(spec, query);
+    if spec.expand_view_fields && query_param(query, "viewId").is_none() {
+        let mut items = Vec::new();
+
+        for view_id in view_ids(state, auth, workspace_id).await {
+            let args = vec![("viewId", json!(view_id))];
+
+            match dispatch_node(
+                state,
+                auth,
+                workspace_id,
+                spec.list_root,
+                args,
+                spec.fields,
+                true,
+            )
+            .await
+            {
+                Ok(Value::Array(children)) => items.extend(children),
+                Ok(node) => items.extend(list_items(node)),
+                Err(error) => return Err(error),
+            }
+        }
+
+        return Ok(items);
+    }
 
     match dispatch_node(
         state,
         auth,
         workspace_id,
         spec.list_root,
-        args,
+        forwarded_args(spec, query),
         spec.fields,
         true,
     )
     .await
     {
         Ok(Value::Array(items)) => Ok(items),
-        Ok(node) => Ok(list_items(spec, state, auth, workspace_id, node).await),
+        Ok(node) => Ok(list_items(node)),
         Err(error) => Err(error),
     }
 }
 
-async fn list_items(
-    spec: &'static Spec,
-    state: &AppState,
-    auth: &AuthContext,
-    workspace_id: Uuid,
-    node: Value,
-) -> Vec<Value> {
+fn list_items(node: Value) -> Vec<Value> {
     if !node.is_object() {
         return Vec::new();
     }
@@ -334,31 +356,7 @@ async fn list_items(
             .collect();
     }
 
-    if !spec.expand_view_fields {
-        return vec![node];
-    }
-
-    let mut items = Vec::new();
-
-    for view_id in view_ids(state, auth, workspace_id).await {
-        let args = vec![("viewId", json!(view_id))];
-
-        if let Ok(Value::Array(children)) = dispatch_node(
-            state,
-            auth,
-            workspace_id,
-            spec.list_root,
-            args,
-            spec.fields,
-            true,
-        )
-        .await
-        {
-            items.extend(children);
-        }
-    }
-
-    items
+    vec![node]
 }
 
 async fn view_ids(state: &AppState, auth: &AuthContext, workspace_id: Uuid) -> Vec<String> {
@@ -475,7 +473,13 @@ async fn read_item(
     )
     .await?;
 
-    Ok(if node.is_object() { Some(node) } else { None })
+    let absent = matches!(node.get("id"), Some(Value::Null));
+
+    Ok(if node.is_object() && !absent {
+        Some(node)
+    } else {
+        None
+    })
 }
 
 async fn update_item(
@@ -1377,6 +1381,80 @@ mod tests {
         );
     }
 
+    #[test]
+    fn every_forwarded_item_route_names_the_reference_exception() {
+        let unattributed = SPECS
+            .iter()
+            .filter(|spec| spec.source == Source::Metadata && !spec.item_missing_empty)
+            .filter(|spec| spec.not_found.is_none())
+            .map(|spec| spec.name)
+            .collect::<Vec<_>>();
+
+        assert_eq!(Vec::<&str>::new(), unattributed);
+
+        for (name, want_code, want_message) in [
+            ("views", "VIEW_NOT_FOUND", "View (id: {id}) not found"),
+            (
+                "viewFields",
+                "VIEW_FIELD_NOT_FOUND",
+                "View field (id: {id}) not found",
+            ),
+            (
+                "viewFilters",
+                "VIEW_FILTER_NOT_FOUND",
+                "View filter (id: {id}) not found",
+            ),
+            (
+                "viewFilterGroups",
+                "VIEW_FILTER_GROUP_NOT_FOUND",
+                "View filter group (id: {id}) not found",
+            ),
+            (
+                "viewGroups",
+                "VIEW_GROUP_NOT_FOUND",
+                "View group (id: {id}) not found",
+            ),
+            (
+                "viewSorts",
+                "VIEW_SORT_NOT_FOUND",
+                "View sort (id: {id}) not found",
+            ),
+            (
+                "pageLayouts",
+                "PAGE_LAYOUT_NOT_FOUND",
+                "Page layout with ID \"{id}\" not found",
+            ),
+            (
+                "pageLayoutTabs",
+                "PAGE_LAYOUT_TAB_NOT_FOUND",
+                "Page layout tab with ID \"{id}\" not found",
+            ),
+            (
+                "pageLayoutWidgets",
+                "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+                "Page layout widget with ID \"{id}\" not found",
+            ),
+        ] {
+            let spec = SPECS
+                .iter()
+                .find(|spec| spec.name == name)
+                .expect("the spec is declared");
+            let (code, message) = spec.not_found.expect("the exception is named");
+
+            assert_eq!((want_code, want_message), (code, message));
+        }
+
+        for name in ["webhooks", "apiKeys"] {
+            let spec = SPECS
+                .iter()
+                .find(|spec| spec.name == name)
+                .expect("the spec is declared");
+
+            assert!(spec.item_missing_empty);
+            assert!(spec.not_found.is_none());
+        }
+    }
+
     fn test_state() -> AppState {
         let url =
             "postgres://postgres:postgres@127.0.0.1:5444/nudge_rest_metadata_test".to_string();
@@ -1579,7 +1657,7 @@ mod tests {
             );
             assert_eq!(
                 body["messages"].as_array().and_then(|m| m.first()),
-                Some(&json!("'{entity}' is not a valid UUID")),
+                Some(&json!(format!("'{entity}' is not a valid UUID"))),
                 "{entity} collection verb"
             );
         }
