@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::Map;
 use serde_json::Number;
 use serde_json::Value;
@@ -101,9 +103,7 @@ pub fn read_first_param(expression: &str) -> Option<String> {
         if character == '[' {
             let remainder: String = characters[index + 1..].iter().collect();
 
-            let Some(closing_offset) = remainder.find(']') else {
-                return None;
-            };
+            let closing_offset = remainder.find(']')?;
 
             let closing = index + 1 + closing_offset;
             param.extend(characters[index..=closing].iter());
@@ -144,9 +144,7 @@ pub fn parse_path_segments(path: &str) -> Option<Vec<PathSegment>> {
 
             let remainder: String = characters[index + 1..].iter().collect();
 
-            let Some(closing_offset) = remainder.find(']') else {
-                return None;
-            };
+            let closing_offset = remainder.find(']')?;
 
             let closing = index + 1 + closing_offset;
             let value: String = characters[index + 1..closing].iter().collect();

@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::fmt;
 
 pub const STANDARD_ERROR_MESSAGE: &str = "An error occurred.";

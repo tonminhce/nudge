@@ -802,7 +802,7 @@ async fn an_awaited_step_is_claimed_once_and_hands_its_output_down() {
         &recorder,
         RunCommand::Awaited {
             step_id: String::from("form"),
-            output: output.clone(),
+            output: Box::new(output.clone()),
         },
     )
     .await
@@ -825,7 +825,7 @@ async fn an_awaited_step_is_claimed_once_and_hands_its_output_down() {
         &recorder_two,
         RunCommand::Awaited {
             step_id: String::from("form"),
-            output,
+            output: Box::new(output),
         },
     )
     .await
@@ -855,7 +855,7 @@ async fn an_awaited_step_that_already_failed_is_not_claimed() {
         &recorder,
         RunCommand::Awaited {
             step_id: String::from("form"),
-            output: ActionOutput::success(json!({ "answers": {} })),
+            output: Box::new(ActionOutput::success(json!({ "answers": {} }))),
         },
     )
     .await
@@ -894,11 +894,8 @@ async fn a_run_capped_at_twenty_steps_hops_to_another_job() {
     let recorder = Recorder::default();
     let mut entries = Vec::new();
 
-    for index in 0..ids.len() {
-        entries.push((
-            ids[index].clone(),
-            vec![json!({ "result": { "index": index } })],
-        ));
+    for (index, id) in ids.iter().enumerate() {
+        entries.push((id.clone(), vec![json!({ "result": { "index": index } })]));
     }
 
     let runner = Scripted::new(
@@ -961,7 +958,7 @@ async fn cancelling_a_waiting_run_stops_it_without_touching_the_pending_step() {
         &recorder,
         RunCommand::Awaited {
             step_id: String::from("form"),
-            output: ActionOutput::success(json!({ "answers": {} })),
+            output: Box::new(ActionOutput::success(json!({ "answers": {} }))),
         },
     )
     .await

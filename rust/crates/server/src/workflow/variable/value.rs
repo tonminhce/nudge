@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::Map;
 use serde_json::Number;
 use serde_json::Value;
@@ -18,11 +20,10 @@ impl VariableValue {
     }
 
     pub fn is_nullish(&self) -> bool {
-        match self {
-            VariableValue::Undefined => true,
-            VariableValue::Json(Value::Null) => true,
-            _ => false,
-        }
+        matches!(
+            self,
+            VariableValue::Undefined | VariableValue::Json(Value::Null)
+        )
     }
 
     pub fn is_falsy(&self) -> bool {
