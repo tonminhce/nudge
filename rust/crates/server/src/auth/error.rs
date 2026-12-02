@@ -103,8 +103,8 @@ impl IntoResponse for AuthError {
         #[serde(rename_all = "camelCase")]
         struct Body<'a> {
             status_code: u16,
-            error: &'a str,
             messages: &'a [String],
+            error: &'a str,
         }
 
         let status = StatusCode::from_u16(self.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
@@ -113,8 +113,8 @@ impl IntoResponse for AuthError {
             status,
             Json(Body {
                 status_code: self.status,
-                error: self.code,
                 messages: &self.messages,
+                error: self.code,
             }),
         )
             .into_response()

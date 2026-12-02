@@ -18,7 +18,6 @@ use serde_json::Map;
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::auth::error::AuthError;
 use crate::auth::middleware::AuthContext;
 #[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
@@ -200,12 +199,6 @@ impl RestError {
     }
 }
 
-fn auth_failure(error: &AuthError) -> RestError {
-    let status = StatusCode::from_u16(error.status).unwrap_or(StatusCode::UNAUTHORIZED);
-
-    RestError::new(status, error.code, error.code, error.messages.join(", "))
-}
-
 async fn parse_body(method: &Method, body: axum::body::Body) -> Result<Value, Box<Response>> {
     if !matches!(
         method,
@@ -280,7 +273,7 @@ async fn rest_endpoint(
     };
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
-        Err(error) => return auth_failure(&error).response(),
+        Err(error) => return error.into_response(),
     };
 
     if auth.agent_id.is_some() {
@@ -1851,6 +1844,7 @@ fn resolve_rest_fields(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::auth::error::AuthError;
     use crate::metadata::flat::FlatEntityMaps;
     use crate::metadata::flat::FlatFieldMetadata;
     use crate::metadata::flat::FlatIndexMetadata;
@@ -2178,31 +2172,39 @@ mod tests {
         assert!(body.get("code").is_none());
     }
 
+    async fn auth_response_json(error: AuthError) -> (StatusCode, Value) {
+        let response = error.into_response();
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("auth refusal body");
+        (
+            status,
+            serde_json::from_slice(&bytes).expect("auth refusal json"),
+        )
+    }
+
     #[tokio::test]
     async fn a_credential_less_rest_request_is_the_reference_forbidden_exception() {
-        let body = response_json(auth_failure(&AuthError::missing_authentication_token())).await;
+        let (status, body) = auth_response_json(AuthError::missing_authentication_token()).await;
 
+        assert_eq!(status, StatusCode::FORBIDDEN);
         assert_eq!(
-            body,
-            json!({
-                "statusCode": 403,
-                "error": "FORBIDDEN_EXCEPTION",
-                "messages": ["Missing authentication token"],
-            })
+            serde_json::to_string(&body).expect("serialisable"),
+            r#"{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}"#,
+            "the guard refusal is written by the auth layer, which orders messages before error"
         );
     }
 
     #[tokio::test]
     async fn a_rejected_bearer_token_is_the_reference_unauthenticated_exception() {
-        let body = response_json(auth_failure(&AuthError::unauthenticated("Token invalid."))).await;
+        let (status, body) = auth_response_json(AuthError::unauthenticated("Token invalid.")).await;
 
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
         assert_eq!(
-            body,
-            json!({
-                "statusCode": 401,
-                "error": "UNAUTHENTICATED",
-                "messages": ["Token invalid."],
-            })
+            serde_json::to_string(&body).expect("serialisable"),
+            r#"{"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}"#,
+            "the same writer answers a rejected bearer token, and the reference keeps it untagged"
         );
     }
 
