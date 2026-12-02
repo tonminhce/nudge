@@ -1615,9 +1615,7 @@ fn a_step_without_a_name_is_labelled_by_its_id() {
         .insert("name".to_string(), json!(""));
     let messages = messages_of(&unnamed);
     assert!(
-        messages
-            .iter()
-            .all(|message| message.contains(&format!("Step \"\""))),
+        messages.iter().all(|message| message.contains("Step \"\"")),
         "an empty name is used verbatim: {messages:?}"
     );
     let removed = without_step_key(&step("CODE", "Code step", code_input()), "name");

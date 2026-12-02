@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::{Map, Value};
 
 use super::status::is_terminal_step_status;
@@ -481,9 +483,7 @@ pub fn should_fail_safely_iterator_step(step: &Value, steps: &[Value], infos: &S
         let all_terminal = statuses
             .iter()
             .all(|status| status.is_some_and(is_terminal_step_status));
-        let has_failed_safely = statuses
-            .iter()
-            .any(|status| *status == Some(STEP_STATUS_FAILED_SAFELY));
+        let has_failed_safely = statuses.contains(&Some(STEP_STATUS_FAILED_SAFELY));
 
         return all_terminal && has_failed_safely;
     }
@@ -504,10 +504,7 @@ pub fn should_fail_safely_iterator_step(step: &Value, steps: &[Value], infos: &S
         return false;
     }
 
-    if !statuses
-        .iter()
-        .any(|status| *status == Some(STEP_STATUS_FAILED_SAFELY))
-    {
+    if !statuses.contains(&Some(STEP_STATUS_FAILED_SAFELY)) {
         return false;
     }
 

@@ -1112,12 +1112,26 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
   panic at `webhook/service.rs:949` does not reproduce when that test runs alone, so the failure is
   a suite-ordering/state effect, not only the attempts-hash write.
-- `.worktrees/morph-publication` — idle dirt (~30 minutes at this note): `query/entry/graphql.rs`,
-  `query/entry/schema.rs`, `rust/UI_PARITY.md`, and untracked
-  `rust/parity/backend/morph-publication-{before,after}-2026-12-03.json`,
-  `morph-publication-probe.py`, `api-surface-diff-2026-12-03-before{,-ledger}.json,.md`. Its
-  `graphql.rs` overlaps the core-fk-scalar writer, so the two must be reconciled before either
-  merges.
+- `.worktrees/morph-publication` — CORRECTED, worktree removed 2026-12-02. The premise that the
+  polymorphic morph head is still published by main is false on the current tree, and the lane's
+  `morph-publication-before-2026-12-03.json` was therefore measured against a stale `nudge-server`
+  binary, not against main. Three independent reads agree: the merged ledger
+  (`api-surface-diff-2026-12-03-merged.json`, 77 rows) contains no row whose case or note mentions
+  `target`; `query::entry::schema::core_relation_field_kind` (schema.rs:944) classifies a head
+  through `table_shape::is_morph_relation_head` (table_shape.rs:78, `morphId == universalIdentifier`)
+  and the parity database satisfies that predicate for every `target` row
+  (`core."fieldMetadata"` × `core."objectMetadata"`, all `EQ-UID` with
+  `relationTargetObjectMetadataId = NULL`); and main already pins the behaviour on both paths —
+  `the_morph_head_stays_out_of_the_core_sdl_declarations` (schema.rs:2988),
+  `introspection_hides_the_morph_head_from_objects_and_connection_aggregates` (graphql.rs:6850) and
+  the live `the_live_core_entry_hides_the_morph_head_and_answers_the_reference_column_error`
+  (graphql.rs:9883). The lane's three production guards are ad-hoc restatements of the same rule
+  (`relation_target_object_metadata_id.is_none()`) and were not applied. Kept from the lane:
+  `rust/parity/backend/morph-publication-probe.py`, which is the instrument that reproduces the
+  core-plane `target*` set difference against both origins whenever a rebuild makes the stale-binary
+  reading possible again. Remaining open question this lane raised but did not answer: whether a
+  morph head with a *set* `relationTargetObjectMetadataId` (a shape the database does not currently
+  contain) should also stay unpublished — unproven, no reference evidence, no test.
 - `.worktrees/job-queue` — idle dirt (~68 minutes at this note): `email/service.rs`,
   `email/worker.rs`, `main.rs`, `queue/worker.rs`, `webhook/dispatch.rs`, `webhook/service.rs`. Its
   `webhook/service.rs` edit overlaps the gate-leg-e lane; salvage after that lane lands.
@@ -1518,11 +1532,16 @@ The numbered list above was written 2026-11-28 and no longer describes the tree:
 ordering, from the worktree audit and the merges in this batch; each row names the evidence that makes
 it a row rather than a guess.
 
-1. **The batch gate itself.** `cargo clippy -j 2 --workspace --all-targets -- -D warnings` is RED on
-   main with 45 errors, all under `crates/server/src/workflow/`, so the 74 commits over
-   `origin/main` stay unpushed and no canonical `bash rust/tools/test-workspace.sh` leg has been run
-   against this tree. `.worktrees/workflow-executor` holds the fix (16 files, fmt-clean); its clippy
-   leg is the gate. Nothing else below can be *stamped* until this closes.
+1. **The batch gate — CLOSED 2026-12-02 against `2041236a`.** All three canonical legs ran on merged
+   main with the working tree clean: `cargo fmt --all --check` → `FMT_RC=0`;
+   `cargo clippy -j 2 --workspace --all-targets -- -D warnings` → `CLIPPY_RC=0` (the 45 errors under
+   `crates/server/src/workflow/` were closed by `b0c506d4`, merged as `2041236a`; the fix uses the
+   module-level `#![allow(dead_code)]` idiom for surface ported ahead of its callers, not deletions);
+   `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0` with 8 test binaries reporting,
+   **2424 passed / 0 failed** (individual binaries: 1724, 171, 143, 1 and doc/no-test binaries at 0,
+   so the aggregate is not a single vacuous line). Raw legs in `/tmp/gate-fmt.log`,
+   `/tmp/gate-clippy.log`, `/tmp/gate-harness.log`. This item no longer holds the push; the items
+   below are the open work, and every one of them still needs its own two-sided capture.
 2. **Frontend: 20 routes still render `StubPage`** — `front-app/src/app.rs:284-293` and `:302-311`
    (`StubPage` at `pages.rs:726`): the onboarding/auth chain (`/verify-email`,
    `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`, `/create/profile`), the
@@ -1531,11 +1550,51 @@ it a row rather than a guess.
    `/getting-started`, `/home`, `/page/:id`, `/inbox/*rest`, `/dpa`). Handed to a dedicated lane with
    exclusive `app.rs` ownership, because three lanes previously needed that one mount table and
    produced zero commits.
-3. **REST surface: 38 `restAliases` routes with no `/rest/metadata` CRUD plane** (in flight), plus the
-   `routes/discovery/` module that exists only as uncommitted files in
-   `.worktrees/discovery-routes` (its captures merged at `304acf66`, its handler did not) and the
-   `/app/billing` cluster. `routes/mod.rs` is the union point for both, so they must land in order,
-   not in parallel.
+3. **REST surface: the 80 `route-missing` rows decompose into 13 clusters** (grouped out of
+   `rust/parity/backend/api-surface-diff-2026-12-03-merged.json`, `kind=route-missing`; the reference
+   status column is what the differ probed on `:3001`, so a 403/404 there means the controller exists
+   and only its guard is answering):
+
+   | cluster | rows | reference statuses | upstream controller | owner |
+   | --- | --- | --- | --- | --- |
+   | `/rest` | 38 | 403 ×17 | `api-key.controller.ts`, `sdk-client.controller.ts`, `front-component-shared-dependencies.controller.ts` | in flight (`/rest` metadata CRUD plane) |
+   | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | `feature/provider-routes` |
+   | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | `feature/provider-routes` |
+   | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | `.worktrees/discovery-routes` (uncommitted handler) |
+   | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
+   | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | `feature/provider-routes` |
+   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | open |
+   | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
+   | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | `.worktrees/discovery-routes` (captures at `304acf66`) |
+   | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | `.worktrees/discovery-routes` |
+   | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | `.worktrees/discovery-routes` |
+   | `/cloudflare` | 1 | 404 | `cloudflare/controllers/dns-cloudflare.controller.ts` | open |
+   | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | open, belongs with the AI/MCP surface (item 4) |
+
+   `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
+   land in order rather than in parallel: the discovery module first, then `feature/provider-routes`,
+   then the `/rest` plane. Discovery goes first because its files exist, and they are not what the
+   earlier note assumed: `rust/crates/server/src/routes/discovery/mod.rs` declares five submodules
+   (`billing`, `client_config`, `mcp`, `open_api`, `well_known`) but only `client_config.rs` was ever
+   written, so the module cannot compile and `routes/mod.rs` never referenced it. Granted to session
+   `6d7f21db-b94f-5f88-a194-7636af3a4aae` on `feature/discovery-routes` with exclusive ownership of
+   `routes/mod.rs` until its commit lands — the two other lanes that need that file
+   (`rest-metadata-crud`, `provider-routes`) are expected to leave the mount alone while it is held. The upstream read that item 3 deferred is now
+   done for `/emailing`, `/app` and `/apps` — each **is** a Nest controller; the differ missed them
+   because every one of these prefixes is written as a template literal over the `ApiPath` enum
+   (`@Controller(\`${ApiPath.Emailing}/unsubscribe\`)`) rather than a string literal, so a
+   string-literal scan attributes nothing:
+   `twenty-server/src/modules/emailing/controllers/unsubscribe.controller.ts`,
+   `twenty-server/src/engine/core-modules/billing/app-billing/app-billing.controller.ts`
+   (`ApiPath.App` + `/billing`) and
+   `twenty-server/src/engine/core-modules/application/connection-provider/connections/application-connections.controller.ts`
+   (`ApiPath.Apps` + `/connections`). Same cause for the `/rest/metadata/*`, `/rest/dashboards`,
+   `/rest/ai` and `/rest/sdk-client` controllers and for `@Controller(ApiPath.WellKnown)` /
+   `@Controller(ApiPath.OAuth)`. Fixing the attribution is a differ-leg change (resolved into the
+   owner list as part of `feature/differ-fidelity`), not a port change. `/mcp` remains the one row
+   with no controller file anywhere in `twenty-server/src` — the only MCP hits are the
+   `workflow-actions/mcp-tool/*` action types, so the mount really is outside the Nest router and its
+   scope stays unproven until a live wire capture shows what the reference answers on that path.
 4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
    (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
    skills surfaces have no measured parity capture.

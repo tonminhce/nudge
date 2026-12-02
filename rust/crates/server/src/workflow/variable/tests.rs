@@ -13,6 +13,9 @@ use super::template::replace_template_variables;
 use super::template::TemplateVariableWithFallback;
 use super::value::VariableValue;
 
+type PathSegmentFixtures = Option<Vec<(&'static str, bool)>>;
+type TemplateVariableFixtures = Option<(&'static str, Option<&'static str>)>;
+
 fn core_context() -> Value {
     json!({
         "user": { "name": "John Doe", "age": 30 },
@@ -187,7 +190,7 @@ fn eval_from_context_matches_the_keyword_and_literal_fixtures() {
 
 #[test]
 fn path_segments_keep_the_upstream_literal_split() {
-    let rows: Vec<(&str, Option<Vec<(&str, bool)>>)> = vec![
+    let rows: Vec<(&str, PathSegmentFixtures)> = vec![
         ("user.name", Some(vec![("user", false), ("name", false)])),
         (
             "step.[key with space]",
@@ -463,7 +466,7 @@ fn is_variable_reference_matches_the_upstream_pattern() {
 
 #[test]
 fn parse_template_variable_matches_the_upstream_fixture_table() {
-    let rows: Vec<(&str, Option<(&str, Option<&str>)>)> = vec![
+    let rows: Vec<(&str, TemplateVariableFixtures)> = vec![
         ("{{ name.firstName }}", Some(("name.firstName", None))),
         (
             r#"{{jobTitle | default: "there"}}"#,

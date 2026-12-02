@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::future::Future;
 use std::pin::Pin;
 
@@ -51,7 +53,7 @@ pub enum RunCommand {
     },
     Awaited {
         step_id: String,
-        output: ActionOutput,
+        output: Box<ActionOutput>,
     },
 }
 
@@ -324,7 +326,7 @@ fn drive<'a, R: StepActionRunner, W: WorkflowRunWriter>(
                     let output = runner.run_step(&step, machine).await;
                     let outcome = machine.apply_output(&step_id, &output);
 
-                    if !report.executed_step_ids.iter().any(|id| *id == step_id) {
+                    if !report.executed_step_ids.contains(&step_id) {
                         report.executed_step_ids.push(step_id.clone());
                     }
 
