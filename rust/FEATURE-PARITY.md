@@ -489,7 +489,13 @@ a deliberate architectural deviation, not as parity.
   - The head still contributes its join-column name to the filter and order-by inputs, which the
     classifier does not cover: `NoteTargetFilterInput` carries a port-only `targetId`
     (`schema.rs:658`, inside `group_by_filter_input_fields` at `:636`) and
-    `NoteTargetOrderByInput` likewise (`schema.rs:719`, inside `order_by_input_fields` at `:705`).
+    `NoteTargetOrderByInput` likewise (`schema.rs:719`, inside `order_by_input_fields` at `:705`);
+    measured reference-side, both inputs have the `<child>Id` names and no `targetId`
+    (`NoteTargetFilterInput` port 20 / reference 21, `NoteTargetOrderByInput` port 17 / 18, the
+    reference's surplus being the fixture `targetProbe`/`targetProbeId`). No code in `crates/`
+    supplies a `targetId` filter today — the name only appears in the two negative assertions
+    `schema.rs:2951` and `query/repository/table_shape.rs:594` — and the differ does not descend
+    into input types, so this cluster is invisible to its rows.
   - `{Type}GroupByInput` differs only by fixture names: reference-only `targetProbe` on
     `NoteTargetGroupByInput` (port 8 / reference 9).
   - Field order, the `ID!` provenance, the uncaptured reference-side populated values and the
