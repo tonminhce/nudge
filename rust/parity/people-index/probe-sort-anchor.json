@@ -1,0 +1,52 @@
+{
+ "origin": "http://127.0.0.1:3140",
+ "route": "/objects/people",
+ "capturedAt": "2026-12-02T02:09:33.557Z",
+ "onOpen": {
+  "trigger": {
+   "x": 1320.86,
+   "y": 55.5,
+   "right": 1364.36,
+   "bottom": 79.5,
+   "w": 43.5,
+   "h": 24,
+   "state": "open",
+   "expanded": "true"
+  },
+  "popup": {
+   "x": 1029.36,
+   "y": 87.5,
+   "right": 1349.36,
+   "bottom": 657.5,
+   "w": 320,
+   "h": 570,
+   "side": "bottom",
+   "align": "end",
+   "inline": "inset: 87.5px auto auto 1029.36px; position: fixed; --anchor-width: 43.5px; --available-width: 1430px; --available-height: 890px;"
+  }
+ },
+ "afterReposition": {
+  "trigger": {
+   "x": 1320.86,
+   "y": 55.5,
+   "right": 1364.36,
+   "bottom": 79.5,
+   "w": 43.5,
+   "h": 24,
+   "state": "open",
+   "expanded": "true"
+  },
+  "popup": {
+   "x": 1044.36,
+   "y": 87.5,
+   "right": 1364.36,
+   "bottom": 657.5,
+   "w": 320,
+   "h": 570,
+   "side": "bottom",
+   "align": "end",
+   "inline": "inset: 87.5px auto auto 1044.36px; position: fixed; --anchor-width: 43.5px; --available-width: 1430px; --available-height: 890px;"
+  }
+ },
+ "expectedRightAlign": 1044.36
+}

@@ -5867,3 +5867,106 @@ Note: `rust/UI_PARITY.md` still carries committed merge-conflict markers from th
 record-visual-diff merge (`aa4ef14d`) at lines 4793 / 5761 / 5831 in the blob on both
 `origin/main` and this branch; left unresolved (out of lane scope), flagged for that
 merge's owner.
+
+## Record grid controls — header menu, add-column, sort popup (2026-12-02, `feature/record-grid-controls`)
+
+Closes the three feature gaps the overlay-motion leg handed over: the native
+`record-sort` select (`record_index.rs:3314` in that leg's snapshot, now removed), the
+absent column-header menu, the absent add-column control.
+
+Measurement — `rust/tools/capture-record-index.mjs` + `rust/tools/diff-record-index.mjs`,
+1440×900, light theme, `/objects/people`. Reference leg from the read-only app
+(`ws-17jjf9u2…:3001`); port leg served by `rust/tools/serve-lane-bundle.sh 3140` over the
+lane-private fixture DB `nudge_grid_controls` (seeded with
+`rust/tools/seed-parity-fixture.py`) so the row state matches the baseline.
+
+| leg | before | after |
+| --- | --- | --- |
+| `differenceCount` | 427 | 390 |
+| `port-missing` | 2 (`headCellAddColumn`, `headCellLastEmpty`) | 0 |
+| `style` / `aria` / `structure` / `text` | 340 / 37 / 34 / 5 | 309 / 36 / 34 / 2 |
+| `sortButton` | 9 | 0 |
+| `filterButton` | 10 | 1 |
+| `optionsButton` | 11 | 1 |
+| `headCellField1..7` | 8 each | 7 each |
+| `headCellAddColumn` / `headCellLastEmpty` | 1 each | 0 |
+
+Artifacts in `rust/parity/people-index/`: `reference-people.json`,
+`nudge-people-before.json`, `nudge-people-after.json`, `diff-before.json`,
+`diff-after.json`, `probe-reference.json`, `probe-port.json`, `probe-sort-anchor.json`,
+`nudge-people-before.png`, `nudge-people-after.png`.
+
+Code (lane-owned files only — `crates/server/src/metadata/api/**`, `dashboard.rs`,
+`record_empty_state.rs`, `assets/primitives.css`, `front-ui/src/components/**` untouched):
+
+- Column-header menu: item builders `record_index.rs:1178` / `:1191` (`Filter`, `Sort`,
+  `Move left`/`Move right`, `Hide`), cell and trigger
+  `record_index.rs:1305` / `:1359`, styles `record-table.css:427`–`:461`.
+- Add-column control: header cell `record_index.rs:1801`, popover mount `:1803`,
+  last-empty track `:1816`, styles `record-table.css:381`–`:403` and `:463`–`:577`.
+- Sort popup replacing the native select: constants and state `record_index.rs:1558`–`:1570`,
+  match rule `:1580`, option/group builders `:1587` / `:1615`, picker `:1635`, trigger
+  label `:1757`, toolbar `Popover` mount `:4239` (`PopoverPlacement::BottomEnd`), apply
+  path `:3803`, styles `record-table.css:570`–`:772`, toolbar trigger DOM
+  `:4235`/`:4253` with the measured CSS at `parity-cells.css` (`.record-index-toolbar-button`
+  group). DOM tests: `record_index.rs:5906` onward (grouping, direction, query filter,
+  empty state).
+- The overlay-motion row `popover-sort` is now a real primitive overlay: the popup is
+  `.t-popover-content.record-sort-popover`, so it inherits that element's opacity
+  transition (`primitives.css:144`).
+
+Two-sided probe (`rust/tools/probe-grid-controls.mjs`):
+
+- Column-header menu: 200×147 @x470 both sides (Δ1px y); items
+  `Filter`/`Sort`/`Move right`/`Hide` 32h×190w r12 fs13 fw400 padding 0 4 gap 8 — row for
+  row identical.
+- Add-column popup: 200×256 both sides (Δ1px x, Δ7px y); search input 182×15 fs11.96 both;
+  option rows 32h×175w r12 both; 17 port rows vs 16 reference rows with a different first
+  label = metadata/field-list order, not CSS.
+- Sort popup: dialog 320w r16 @y87.5 both; option rows 32h×310w r12 with
+  `data-testid=visible-select-sort-N` both; direction 318×28 @y121.5 r8 fs11.96 fw500 both;
+  close 24×24 r16 both; group labels fs11.05 fw600 (h 22 port vs 20 reference).
+- Last-empty header track after `record-table.css:382`: 0×32 @x1553 on both sides.
+
+Residuals (measured, not closed here):
+
+- `probe-sort-anchor.json`: the port popup opens at x1029.36; a reposition pass moves it to
+  x1044.36 = trigger right (1364.36) − 320, i.e. the reference value (1044.5).
+  `position_popover` (`front-ui/src/components/popover.rs:103`) reads the popup rect once,
+  in the frame before the 320px width lands, while the reference re-measures continuously.
+  Fix belongs to the front-ui/overlay lane; repro:
+  `ANCHOR_ORIGIN=… ANCHOR_TOKEN_FILE=… ANCHOR_OUT=… node rust/tools/probe-sort-popup-anchor.mjs`.
+- The reference renders toolbar and sort-direction triggers as
+  `<div role="button" tabindex="0" aria-haspopup="dialog" data-base-ui-click-trigger>`
+  (`probe-reference.json` → `sortPopupHtml`), whereas the primitive hardcodes
+  `button.t-popover-trigger` (`popover.rs:519`). That accounts for the remaining
+  `filterButton`/`optionsButton` `display: flex` vs `inline-flex` pair (flex-item
+  blockification) and the `toolbarRow` geometry/aria rows, where the capture pairs the
+  reference's per-trigger wrapper against the port's toolbar row — a reference-side
+  mis-grab, not a port gap.
+- Per-cell header rows (`headCellField1..7`, 7 each): `minWidth` 150px vs auto,
+  `alignItems` normal vs center, `gap` normal vs 4px, `whiteSpace` normal vs nowrap,
+  `transition` all vs `background 0.1s` (`record-table.css:299`, from the column-drag
+  commit `84fc86bd`), plus the port-only `role="columnheader"` and `span.record-header-cell`
+  vs `div.header-cell.record-table-column-field-N`. These cells are geometry-clean today;
+  flipping the style rows changes that geometry, so they belong to the
+  record-visual-diff/animation lanes.
+- `--t-border-radius-md` resolves to 16px inside `@supports (corner-shape: squircle)`
+  (`tokens-light.css:1027`) while Twenty's JS theme keeps `borderRadius.md` at 8px; the
+  direction control is pinned to the measured literal (`record-table.css:638`), other grid
+  users of `md` still inherit the scaled value.
+- Sort popup height 570 vs 566.28 and 14 vs 13 probed items: the port's field list differs
+  (fixture metadata), and the port's direction control is a `button` (counted by the probe)
+  where the reference's is a `div[role=button]` (not counted).
+- Sorting stays single-term; the reference persists the view's sort array through the
+  views mutation, outside lane files.
+- `recordCount` (`reference-missing`) and the `gridShell` aria rows are port-only ARIA
+  recorded by earlier lanes; unchanged by this work.
+
+Tooling changes that made the measurement honest:
+`capture-record-index.mjs` resolves toolbar buttons inside `.record-index-toolbar-actions`
+with a visibility filter (labels now live in `.record-index-toolbar-button-label` spans and
+the header-cell menu carries hidden `Filter`/`Sort` items); `probe-grid-controls.mjs` picks
+the sort popup by content (`SORT_POPUP_EXPR`), retries the toolbar click, and its
+`dismiss()` no longer clicks at (900, 30) — that opened the port's command menu, whose
+overlay then swallowed the Sort click.

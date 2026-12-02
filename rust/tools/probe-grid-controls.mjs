@@ -52,14 +52,20 @@ const hoverExpr = async (expr) => {
   return true;
 };
 
+const openPopupCount = () => session.evaluate(`(() => {
+  const cands = [...document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],.t-menu-root,.t-popover-content,.t-dialog-popup')];
+  return cands.filter((e) => { const r = e.getBoundingClientRect(); return r.height > 40 && r.width > 40; }).length;
+})()`);
+
 const dismiss = async () => {
-  for (let i = 0; i < 2; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     await session.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
     await session.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
-    await delay(200);
+    await delay(250);
+    if (!(await openPopupCount())) return;
   }
-  await session.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 900, y: 30, button: 'left', clickCount: 1, buttons: 1 });
-  await session.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 900, y: 30, button: 'left', clickCount: 1, buttons: 0 });
+  await session.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 1420, y: 880, button: 'left', clickCount: 1, buttons: 1 });
+  await session.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 1420, y: 880, button: 'left', clickCount: 1, buttons: 0 });
   await delay(450);
 };
 
@@ -67,6 +73,22 @@ const POPUP_EXPR = `(() => {
   const cands = [...document.querySelectorAll('[role="dialog"],[role="menu"],[role="listbox"],.t-menu-root,.t-popover-content,.t-dialog-popup,.record-sort-bar,.record-filter-bar')];
   const vis = cands.filter((e) => { const r = e.getBoundingClientRect(); return r.height > 40 && r.width > 40; });
   return vis[vis.length - 1] ?? null;
+})()`;
+
+const SORT_POPUP_EXPR = `(() => {
+  const isSort = (e) => {
+    const t = (e.innerText ?? '');
+    return /Ascending|Descending|Visible fields/.test(t) && /\\bSort\\b/.test(t.slice(0, 60));
+  };
+  const cands = [...document.querySelectorAll('[role="dialog"],[role="menu"],.t-popover-content,.record-sort-bar')]
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.height > 40 && r.width > 40 && isSort(e); });
+  const leaf = cands.filter((e) => !cands.some((o) => o !== e && e.contains(o)));
+  return leaf[0] ?? null;
+})()`;
+
+const SORT_TRIGGER = `(() => {
+  const scope = document.querySelector('.record-index-toolbar-actions') ?? document;
+  return [...scope.querySelectorAll('button')].filter((b) => (b.innerText ?? '').trim() === 'Sort' && b.getBoundingClientRect().width > 0)[0] ?? null;
 })()`;
 
 const probe = (rootExpr) => session.evaluate(`(() => {
@@ -100,8 +122,8 @@ const popupCount = () => session.evaluate(`(() => {
   return cands.filter((e) => { const r = e.getBoundingClientRect(); return r.height > 40 && r.width > 40; }).map((e) => (e.getAttribute('role') ?? e.className) + ':' + Math.round(e.getBoundingClientRect().height));
 })()`);
 
-const itemsOf = () => session.evaluate(`(() => {
-  const root = ${POPUP_EXPR};
+const itemsOf = (expr = POPUP_EXPR) => session.evaluate(`(() => {
+  const root = ${expr};
   if (!root) return [];
   const px = (n) => Math.round(n * 100) / 100;
   return [...root.querySelectorAll('[role="menuitem"],[role="option"],button')].filter((e) => e.getBoundingClientRect().height > 0).map((el) => {
@@ -118,8 +140,8 @@ const itemsOf = () => session.evaluate(`(() => {
   });
 })()`);
 
-const headingsOf = () => session.evaluate(`(() => {
-  const root = ${POPUP_EXPR};
+const headingsOf = (expr = POPUP_EXPR) => session.evaluate(`(() => {
+  const root = ${expr};
   if (!root) return [];
   const px = (n) => Math.round(n * 100) / 100;
   return [...root.querySelectorAll('*')].filter((e) => {
@@ -254,14 +276,17 @@ try {
   await dismiss();
   result.surfaces.afterAddColumnDismiss = await popupCount();
 
-  await clickExpr('([...document.querySelectorAll("button")].find((b) => (b.innerText ?? "").trim() === "Sort"))');
-  await delay(1200);
-  result.surfaces.sortPopup = await probe(POPUP_EXPR);
-  result.surfaces.sortPopupItems = await itemsOf();
-  result.surfaces.sortPopupHeadings = await headingsOf();
-  result.surfaces.sortPopupHtml = await session.evaluate(`(() => { const r = ${POPUP_EXPR}; return r ? r.outerHTML.slice(0, 7000) : null; })()`);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await clickExpr(SORT_TRIGGER);
+    await delay(900);
+    if (await session.evaluate(`Boolean(${SORT_POPUP_EXPR})`)) break;
+  }
+  result.surfaces.sortPopup = await probe(SORT_POPUP_EXPR);
+  result.surfaces.sortPopupItems = await itemsOf(SORT_POPUP_EXPR);
+  result.surfaces.sortPopupHeadings = await headingsOf(SORT_POPUP_EXPR);
+  result.surfaces.sortPopupHtml = await session.evaluate(`(() => { const r = ${SORT_POPUP_EXPR}; return r ? r.outerHTML.slice(0, 7000) : null; })()`);
   result.surfaces.sortTrigger = await session.evaluate(`(() => {
-    const t = [...document.querySelectorAll("button")].find((b) => (b.innerText ?? "").trim() === "Sort");
+    const t = ${SORT_TRIGGER};
     if (!t) return null;
     const r = t.getBoundingClientRect();
     return { tag: t.tagName, cls: typeof t.className === 'string' ? t.className : null, attrs: Object.fromEntries([...t.attributes].filter((a) => a.name.startsWith('aria') || a.name.startsWith('data-')).map((a) => [a.name, a.value])),
