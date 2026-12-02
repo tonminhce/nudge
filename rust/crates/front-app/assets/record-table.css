@@ -373,6 +373,198 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   height: 100%;
 }
 
+.record-header-cell {
+  position: relative;
+  z-index: 10;
+}
+
+.record-table-head .header-cell.record-table-column-add-column-button,
+.record-table-head .header-cell.record-table-column-last-empty-column {
+  box-sizing: border-box;
+  z-index: 10;
+  height: 32px;
+  max-height: 32px;
+  padding: 0;
+  background: var(--t-background-primary);
+  border-bottom: 1px solid var(--t-border-color-light);
+  cursor: pointer;
+}
+
+.record-table-head .header-cell.record-table-column-add-column-button {
+  min-width: 32px;
+}
+
+.record-table-column-add-column-button .t-popover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.record-table-column-add-column-button .t-popover-trigger {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--t-font-color-tertiary);
+}
+
+.record-table-column-add-column-button .t-popover-trigger:hover {
+  background: var(--t-background-transparent-lighter);
+}
+
+.record-column-add-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.record-header-cell .record-column-menu {
+  position: absolute;
+  top: 100%;
+  left: -1px;
+  z-index: var(--t-last-layer-z-index);
+  box-sizing: border-box;
+  width: 200px;
+  min-width: 200px;
+  padding: 0;
+  border-radius: 16px;
+}
+
+.record-header-cell .record-column-menu .t-menu-content {
+  gap: 2px;
+  padding: 4px;
+}
+
+.record-header-cell .record-column-menu .t-menu-separator {
+  display: none;
+}
+
+.record-header-cell .record-column-menu .t-menu-item[data-accent="separated"] {
+  position: relative;
+  margin-top: 3px;
+}
+
+.record-header-cell .record-column-menu .t-menu-item[data-accent="separated"]::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  left: -4px;
+  height: 1px;
+  background: var(--t-border-color-light);
+}
+
+.t-popover-content.record-column-add-popover {
+  box-sizing: border-box;
+  width: 200px;
+  min-width: 200px;
+  height: 256px;
+  gap: 0;
+  padding: 0;
+  border-radius: 16px;
+}
+
+.record-column-add-search {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  min-block-size: 36px;
+  align-items: center;
+  padding: var(--t-spacing-2);
+}
+
+.record-column-add-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  color: var(--t-font-color-primary);
+  background: transparent;
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-sm);
+}
+
+.record-column-add-search-input::placeholder {
+  color: var(--t-font-color-tertiary);
+}
+
+.record-column-add-search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.record-column-add-popover .t-separator {
+  flex: none;
+  background: var(--t-border-color-light);
+}
+
+.record-column-add-group {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+}
+
+.record-column-add-group[data-scrollable="true"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--t-border-color-light) transparent;
+}
+
+.record-column-add-option {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--t-font-color-secondary);
+  background: transparent;
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-regular);
+  text-align: left;
+  cursor: pointer;
+}
+
+.record-column-add-option:hover {
+  background: var(--t-background-transparent-light);
+}
+
+.record-column-add-option-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.record-column-add-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-column-add-empty {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 8px 4px;
+  color: var(--t-font-color-tertiary);
+  font-size: var(--t-font-size-md);
+}
+
 .record-dnd-description {
   display: none;
 }

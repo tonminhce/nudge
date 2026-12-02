@@ -44,6 +44,10 @@ use front_ui::components::Menu;
 use front_ui::components::MenuItemDef;
 use front_ui::components::MenuPlacement;
 use front_ui::components::Modal;
+use front_ui::components::Popover;
+use front_ui::components::PopoverPlacement;
+use front_ui::components::Separator;
+use front_ui::components::SeparatorOrientation;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
 use front_ui::icons::color::object_icon_color;
@@ -56,6 +60,7 @@ use front_ui::icons::IconChevronDown;
 use front_ui::icons::IconDotsVertical;
 use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
+use front_ui::icons::IconSettings;
 use front_ui::icons::IconStroke;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
@@ -590,6 +595,7 @@ struct ColumnDragState {
     drag: RwSignal<Option<ColumnDrag>>,
     clone_slot: RwSignal<Option<(usize, FieldMetadata)>>,
     announcement: RwSignal<Option<String>>,
+    suppress_click: RwSignal<bool>,
     on_commit: Callback<(usize, usize)>,
 }
 
@@ -794,6 +800,7 @@ impl ColumnDragState {
             return;
         };
         self.clone_slot.set(Some((pending.index, field)));
+        self.suppress_click.set(true);
         self.drag.set(Some(ColumnDrag {
             index: pending.index,
             seam: slot.map(|(seam, _, _)| seam),
@@ -1057,7 +1064,12 @@ fn install_column_drag_listeners(state: ColumnDragState) {
     });
 }
 
-fn record_table_drag_clone(drag: ColumnDragState, field: FieldMetadata, index: usize) -> AnyView {
+fn record_table_drag_clone(
+    drag: ColumnDragState,
+    field: FieldMetadata,
+    index: usize,
+    menu: ColumnMenuState,
+) -> AnyView {
     view! {
         <div
             class="record-column-drag-clone"
@@ -1070,13 +1082,201 @@ fn record_table_drag_clone(drag: ColumnDragState, field: FieldMetadata, index: u
                         state.left.round(), state.top.round(), state.width.round(), state.height.round(), state.translate_x.round()))
             }
         >
-            {record_table_header_cell(field, index, drag)}
+            {record_table_header_cell(field, index, drag, menu.detached())}
         </div>
     }
     .into_any()
 }
 
-fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDragState) -> AnyView {
+const COLUMN_MENU_FILTER: &str = "filter";
+const COLUMN_MENU_SORT: &str = "sort";
+const COLUMN_MENU_MOVE_LEFT: &str = "move-left";
+const COLUMN_MENU_MOVE_RIGHT: &str = "move-right";
+const COLUMN_MENU_HIDE: &str = "hide";
+const COLUMN_MENU_ARIA_LABEL: &str = "Column options";
+const ADD_COLUMN_ARIA_LABEL: &str = "Add column";
+
+const FILTERABLE_FIELD_TYPES: [&str; 21] = [
+    "BOOLEAN",
+    "DATE_TIME",
+    "DATE",
+    "TEXT",
+    "EMAILS",
+    "NUMBER",
+    "LINKS",
+    "FULL_NAME",
+    "ADDRESS",
+    "RELATION",
+    "SELECT",
+    "MULTI_SELECT",
+    "CURRENCY",
+    "RATING",
+    "ACTOR",
+    "PHONES",
+    "ARRAY",
+    "UUID",
+    "FILES",
+    "RAW_JSON",
+    "VARCHAR",
+];
+
+const SORTABLE_FIELD_TYPES: [&str; 14] = [
+    "DATE_TIME",
+    "DATE",
+    "NUMBER",
+    "TEXT",
+    "BOOLEAN",
+    "SELECT",
+    "EMAILS",
+    "FULL_NAME",
+    "RATING",
+    "CURRENCY",
+    "ACTOR",
+    "LINKS",
+    "PHONES",
+    "ADDRESS",
+];
+
+const HIDDEN_SYSTEM_FIELD_NAMES: [&str; 3] = ["id", "searchVector", "position"];
+
+fn is_hidden_system_field(field: &FieldMetadata) -> bool {
+    field.is_system && HIDDEN_SYSTEM_FIELD_NAMES.contains(&field.name.as_str())
+}
+
+fn is_many_to_one_field(field: &FieldMetadata) -> bool {
+    field
+        .relation
+        .as_ref()
+        .is_some_and(|relation| relation.relation_type == "MANY_TO_ONE")
+}
+
+fn field_is_filterable(field: &FieldMetadata) -> bool {
+    let relation_handled = field.field_type != "RELATION" || is_many_to_one_field(field);
+    (!is_hidden_system_field(field) || field.name == "id")
+        && field.is_active
+        && relation_handled
+        && FILTERABLE_FIELD_TYPES.contains(&field.field_type.as_str())
+}
+
+fn field_is_sortable(field: &FieldMetadata) -> bool {
+    field.is_active
+        && !is_hidden_system_field(field)
+        && (SORTABLE_FIELD_TYPES.contains(&field.field_type.as_str())
+            || is_many_to_one_field(field))
+}
+
+#[derive(Clone, Copy)]
+struct ColumnMenuState {
+    open: RwSignal<Option<String>>,
+    columns: RwSignal<Vec<FieldMetadata>>,
+    on_filter: Callback<FieldMetadata>,
+    on_sort: Callback<FieldMetadata>,
+    on_hide: Callback<String>,
+    on_move: Callback<(usize, i32)>,
+}
+
+impl ColumnMenuState {
+    fn detached(&self) -> Self {
+        Self {
+            open: RwSignal::new(None::<String>),
+            ..*self
+        }
+    }
+}
+
+fn column_menu_item(label: &str, value: String, icon: &'static str, separated: bool) -> MenuItemDef {
+    MenuItemDef {
+        icon: Some(icon),
+        accent: if separated { "separated" } else { "default" },
+        ..MenuItemDef::with_value(label, &value)
+    }
+}
+
+fn column_menu_items(
+    field: &FieldMetadata,
+    index: usize,
+    columns: &[FieldMetadata],
+    movable: bool,
+) -> Vec<MenuItemDef> {
+    let filterable = field_is_filterable(field);
+    let sortable = field_is_sortable(field);
+    let can_move = movable
+        && field.id == columns.get(index).map(|held| held.id.clone()).unwrap_or_default();
+    let can_move_left = can_move && columns.get(1).is_some_and(|second| second.id != field.id);
+    let can_move_right = can_move && columns.last().is_some_and(|last| last.id != field.id);
+    let mut actions = Vec::new();
+    if can_move_left {
+        actions.push((
+            "Move left",
+            format!("{COLUMN_MENU_MOVE_LEFT}:{index}"),
+            "arrow-left",
+        ));
+    }
+    if can_move_right {
+        actions.push((
+            "Move right",
+            format!("{COLUMN_MENU_MOVE_RIGHT}:{index}"),
+            "arrow-right",
+        ));
+    }
+    if can_move {
+        actions.push(("Hide", format!("{COLUMN_MENU_HIDE}:{}", field.id), "eye-off"));
+    }
+    let mut items = Vec::new();
+    if filterable {
+        items.push(column_menu_item(
+            "Filter",
+            format!("{COLUMN_MENU_FILTER}:{}", field.id),
+            "filter",
+            false,
+        ));
+    }
+    if sortable {
+        items.push(column_menu_item(
+            "Sort",
+            format!("{COLUMN_MENU_SORT}:{}", field.id),
+            "arrows-sort",
+            false,
+        ));
+    }
+    let separator = (filterable || sortable) && !actions.is_empty();
+    items.extend(actions.into_iter().enumerate().map(|(position, (label, value, icon))| {
+        column_menu_item(label, value, icon, separator && position == 0)
+    }));
+    items
+}
+
+fn run_column_menu_action(value: &str, field: &FieldMetadata, menu: ColumnMenuState) {
+    let Some((action, argument)) = value.split_once(':') else {
+        return;
+    };
+    match action {
+        COLUMN_MENU_FILTER => menu.on_filter.run(field.clone()),
+        COLUMN_MENU_SORT => menu.on_sort.run(field.clone()),
+        COLUMN_MENU_HIDE => menu.on_hide.run(argument.to_string()),
+        COLUMN_MENU_MOVE_LEFT => menu.on_move.run((argument.parse().unwrap_or_default(), -1)),
+        COLUMN_MENU_MOVE_RIGHT => menu.on_move.run((argument.parse().unwrap_or_default(), 1)),
+        _ => {}
+    }
+}
+
+fn column_menu_select(menu: ColumnMenuState, field: FieldMetadata) -> Callback<String> {
+    Callback::new(move |value: String| {
+        let stays_open = value.starts_with(&format!("{COLUMN_MENU_MOVE_LEFT}:"))
+            || value.starts_with(&format!("{COLUMN_MENU_MOVE_RIGHT}:"));
+        run_column_menu_action(&value, &field, menu);
+        if !stays_open {
+            menu.open.set(None);
+        }
+    })
+}
+
+fn record_table_header_cell(
+    field: FieldMetadata,
+    index: usize,
+    drag: ColumnDragState,
+    menu: ColumnMenuState,
+) -> AnyView {
     let label = field_label(&field).to_string();
     let description = field
         .description
@@ -1084,11 +1284,23 @@ fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDrag
         .filter(|text| !text.trim().is_empty())
         .unwrap_or_default();
     let sortable = index > 0;
+    let menu_open = menu.open;
+    let menu_columns = menu.columns;
+    let open_field_id = field.id.clone();
+    let is_open = Signal::derive(move || {
+        menu_open.get().as_deref() == Some(open_field_id.as_str())
+    });
+    let click_field_id = field.id.clone();
+    let items_field = field.clone();
+    let select_field = field.clone();
     view! {
         <span role="columnheader" class="record-header-cell">
             <div
                 class="record-header-title"
                 data-dnd-sortable-handle=move || if sortable { Some("true") } else { None }
+                data-base-ui-click-trigger=""
+                aria-haspopup="menu"
+                aria-expanded=move || if is_open.get() { "true" } else { "false" }
                 role=move || if sortable { Some("button") } else { None }
                 tabindex=move || if sortable { Some("0") } else { None }
                 aria-roledescription=move || if sortable { Some("draggable") } else { None }
@@ -1100,6 +1312,7 @@ fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDrag
                 }
                 aria-disabled=move || if sortable { Some("false") } else { None }
                 aria-describedby=move || if sortable { Some("dnd-kit-description-1") } else { None }
+                on:mousedown=move |event| event.prevent_default()
                 on:pointerdown=move |event| {
                     let Some(target) = event
                         .target()
@@ -1109,11 +1322,39 @@ fn record_table_header_cell(field: FieldMetadata, index: usize, drag: ColumnDrag
                     };
                     drag.begin_pointer(index, event.client_x() as f64, event.client_y() as f64, &target);
                 }
+                on:click=move |event| {
+                    event.stop_propagation();
+                    if drag.suppress_click.get_untracked() {
+                        drag.suppress_click.set(false);
+                        return;
+                    }
+                    menu.open.update(|open| {
+                        *open = if open.as_deref() == Some(click_field_id.as_str()) {
+                            None
+                        } else {
+                            Some(click_field_id.clone())
+                        };
+                    });
+                }
                 on:keydown=move |event| drag.handle_key_down(index, &event)
             >
                 {field_icon(&field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
                 {field_description_tooltip(label, description)}
             </div>
+            <For
+                each=move || [column_menu_items(&items_field, index, &menu_columns.get(), sortable)]
+                key=|items| format!("{items:?}")
+                let(items)
+            >
+                <Menu
+                    open=is_open
+                    class="record-column-menu"
+                    aria_label=COLUMN_MENU_ARIA_LABEL
+                    items=items
+                    on_close=move |_| menu.open.set(None)
+                    on_select=column_menu_select(menu, select_field.clone())
+                />
+            </For>
         </span>
     }
     .into_any()
@@ -1197,11 +1438,122 @@ fn record_index_title(
     .into_any()
 }
 
+#[derive(Clone, Copy)]
+struct AddColumnState {
+    open: RwSignal<bool>,
+    query: RwSignal<String>,
+    options: Memo<Vec<FieldMetadata>>,
+    on_add: Callback<String>,
+    on_customize: Callback<()>,
+}
+
+fn add_column_matches(field: &FieldMetadata, query: &str) -> bool {
+    query.trim().is_empty()
+        || field_label(field)
+            .to_lowercase()
+            .contains(&query.trim().to_lowercase())
+}
+
+fn add_column_option(field: FieldMetadata, on_add: Callback<String>) -> AnyView {
+    let icon = field_icon(&field);
+    let field_id = field.id.clone();
+    view! {
+        <button
+            type="button"
+            class="record-column-add-option"
+            data-dropdown-item=""
+            data-dropdown-option-item=""
+            data-indicator="none"
+            on:click=move |_| on_add.run(field_id.clone())
+        >
+            <span class="record-column-add-option-icon" aria-hidden="true">
+                {icon.map(|markup| view! { <span inner_html=markup /> })}
+            </span>
+            <span class="record-column-add-option-label">{field_label(&field).to_string()}</span>
+        </button>
+    }
+    .into_any()
+}
+
+fn add_column_picker(state: AddColumnState) -> AnyView {
+    let query = state.query;
+    view! {
+        <div class="record-column-add-search">
+            <input
+                type="search"
+                class="record-column-add-search-input"
+                autocomplete="off"
+                placeholder="Search fields"
+                aria-label="Search fields"
+                data-dropdown-search=""
+                data-variant="plain"
+                bind:value=query
+            />
+        </div>
+        <Separator orientation=SeparatorOrientation::Horizontal decorative=false />
+        <div class="record-column-add-group" role="group" data-scrollable="true">
+            {move || {
+                let held = query.get();
+                let options = state
+                    .options
+                    .get()
+                    .into_iter()
+                    .filter(|field| add_column_matches(field, &held))
+                    .collect::<Vec<_>>();
+                if options.is_empty() {
+                    let any_hidden = !state.options.get().is_empty();
+                    return view! {
+                        <div class="record-column-add-empty">
+                            {if any_hidden { "No results" } else { "All fields are already visible" }}
+                        </div>
+                    }
+                    .into_any();
+                }
+                options
+                    .into_iter()
+                    .map(|field| add_column_option(field, state.on_add))
+                    .collect::<Vec<_>>()
+                    .into_any()
+            }}
+        </div>
+        <Separator orientation=SeparatorOrientation::Horizontal decorative=false />
+        <div class="record-column-add-group">
+            <button
+                type="button"
+                class="record-column-add-option"
+                data-dropdown-item=""
+                data-indicator="none"
+                on:click=move |_| {
+                    state.on_customize.run(());
+                    state.open.set(false);
+                }
+            >
+                <span class="record-column-add-option-icon" aria-hidden="true">
+                    <IconSettings size=16 stroke=IconStroke::Sm />
+                </span>
+                <span class="record-column-add-option-label">"Customize fields"</span>
+            </button>
+        </div>
+    }
+    .into_any()
+}
+
+fn add_column_trigger() -> AnyView {
+    view! {
+        <span class="record-column-add-icon" role="img" aria-label=ADD_COLUMN_ARIA_LABEL>
+            <IconPlus size=16 stroke=IconStroke::Md />
+        </span>
+    }
+    .into_any()
+}
+
 fn record_table_head(
     state: RecordTableState,
     all_visible_selected: Memo<bool>,
     on_select_all: UnsyncCallback<bool>,
     drag: ColumnDragState,
+    menu: ColumnMenuState,
+    add_column: AddColumnState,
 ) -> AnyView {
     let column_slots = move || {
         (0..state.columns.get().len())
@@ -1233,9 +1585,24 @@ fn record_table_head(
                 key=|(index, field)| (*index, if field.id.is_empty() { field.name.clone() } else { field.id.clone() })
                 let((index, field))
             >
-                {record_table_header_cell(field, index, drag)}
+                {record_table_header_cell(field, index, drag, menu)}
             </For>
-            <span role="columnheader"></span>
+            <div class="header-cell record-table-column-add-column-button">
+                <Popover
+                    class="record-column-add-popover"
+                    placement=PopoverPlacement::BottomEnd
+                    open=move || add_column.open.get()
+                    on_open_change=Callback::new(move |next: bool| {
+                        if !next {
+                            add_column.query.set(String::new());
+                        }
+                        add_column.open.set(next);
+                    })
+                    trigger=add_column_trigger()
+                    content=ChildrenFn::to_children(move || add_column_picker(add_column))
+                />
+            </div>
+            <div class="header-cell record-table-column-last-empty-column"></div>
             <div class="record-column-drop-layers" aria-hidden="true">
                 <For each=seam_slots key=|slot| *slot let(slot)>
                     <div class="record-column-drop-slot">
@@ -1257,7 +1624,7 @@ fn record_table_head(
                 let Some((index, field)) = drag.clone_slot.get() else {
                     return view! { <span /> }.into_any();
                 };
-                record_table_drag_clone(drag, field, index)
+                record_table_drag_clone(drag, field, index, menu)
             }}
             <div id="dnd-kit-description-1" class="record-dnd-description">{COLUMN_DRAG_DESCRIPTION}</div>
             <div id="dnd-kit-announcement-1" role="status" aria-live="polite" class="record-dnd-live">
@@ -2679,6 +3046,7 @@ pub fn RecordIndexPage() -> impl IntoView {
         drag: RwSignal::new(None::<ColumnDrag>),
         clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
         announcement: RwSignal::new(None::<String>),
+        suppress_click: RwSignal::new(false),
         on_commit: Callback::new(move |(source, seam): (usize, usize)| {
             let ordered = columns.get_untracked();
             let Some(moved) = ordered.get(source) else {
@@ -3221,6 +3589,108 @@ pub fn RecordIndexPage() -> impl IntoView {
         })
     };
 
+    let column_menu = ColumnMenuState {
+        open: RwSignal::new(None::<String>),
+        columns,
+        on_filter: Callback::new(move |field: FieldMetadata| {
+            let operator = FilterOperator::allowed_for(&field)
+                .first()
+                .copied()
+                .unwrap_or(FilterOperator::Eq);
+            filter_rules.update(|rules| {
+                if !rules.iter().any(|rule| rule.field == field.name) {
+                    rules.push(FilterRule {
+                        field: field.name.clone(),
+                        operator,
+                        value: String::new(),
+                    });
+                }
+            });
+            show_filters.set(true);
+        }),
+        on_sort: Callback::new(move |field: FieldMetadata| {
+            let Some(token) = auth.token.get_untracked() else {
+                return;
+            };
+            let Some(record_metadata) = metadata.get_untracked() else {
+                return;
+            };
+            let Some(view_id) = selected_view_id.get_untracked() else {
+                return;
+            };
+            let direction = if record_metadata
+                .view_metadata
+                .sorts_for_view(&view_id)
+                .into_iter()
+                .any(|held| held.field_metadata_id == field.id && held.direction == "DESC")
+            {
+                "ASC"
+            } else {
+                "DESC"
+            };
+            let field_metadata_id = field.id.clone();
+            let view_metadata = record_metadata.view_metadata.clone();
+            let cache = metadata_cache_for_sort.get_value();
+            error.set(None);
+            leptos::task::spawn_local(async move {
+                match set_view_sort(
+                    &token,
+                    &view_id,
+                    &field_metadata_id,
+                    direction,
+                    &view_metadata,
+                )
+                .await
+                {
+                    Ok(()) => {
+                        cache.invalidate();
+                        revision.update(|revision| *revision += 1);
+                    }
+                    Err(message) => error.set(Some(message)),
+                }
+            });
+        }),
+        on_hide: Callback::new(move |field_id: String| {
+            toggle_column.run(field_id);
+        }),
+        on_move: Callback::new(move |(index, delta): (usize, i32)| {
+            let seam = if delta > 0 {
+                index + 1
+            } else {
+                index.saturating_sub(2)
+            };
+            column_drag_state.on_commit.run((index, seam));
+        }),
+    };
+    let add_column_open = RwSignal::new(false);
+    let add_column = AddColumnState {
+        open: add_column_open,
+        query: RwSignal::new(String::new()),
+        options: Memo::new(move |_| {
+            let shown = columns
+                .get()
+                .into_iter()
+                .map(|field| field.id)
+                .collect::<HashSet<_>>();
+            metadata
+                .get()
+                .and_then(|metadata| metadata.objects.first().cloned())
+                .map(|object| {
+                    object
+                        .fields_list
+                        .into_iter()
+                        .filter(|field| is_field_supported(field) && !shown.contains(&field.id))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default()
+        }),
+        on_add: Callback::new(move |field_id: String| {
+            add_column_open.set(false);
+            toggle_column.run(field_id);
+        }),
+        on_customize: go_to_settings,
+    };
+
     view! {
         <div class="record-index">
             {move || metadata.get().and_then(|metadata| metadata.objects.first().map(|object| {
@@ -3649,7 +4119,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         return view! {
                             <div class="record-loading record-table-skeleton-host">
                                 <div class="record-table record-table-skeleton" role="table" aria-label="Records" aria-busy="true" style=table_style>
-                                    {record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state)}
+                                    {record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
                                     <div class="record-table-body record-table-skeleton-body" role="rowgroup"
                                         style=format!("height: {}px", RECORD_TABLE_SKELETON_ROW_COUNT * ROW_HEIGHT)>
                                         {move || (0..RECORD_TABLE_SKELETON_ROW_COUNT)
@@ -3678,7 +4148,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
                 <div class="record-table" role="table" aria-label="Records" style=table_style>
-                    {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state)}
+                    {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
                     <div class="record-table-body" role="rowgroup"
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
                         on:scroll=move |event| {
@@ -4300,8 +4770,31 @@ mod tests {
             drag: RwSignal::new(None::<ColumnDrag>),
             clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
             announcement: RwSignal::new(None::<String>),
+            suppress_click: RwSignal::new(false),
             on_commit: Callback::new(|_: (usize, usize)| {}),
         }
+    }
+
+    fn column_controls_fixture(
+        columns: RwSignal<Vec<FieldMetadata>>,
+    ) -> (ColumnMenuState, AddColumnState) {
+        let noop_field = Callback::new(|_: FieldMetadata| {});
+        let menu = ColumnMenuState {
+            open: RwSignal::new(None::<String>),
+            columns,
+            on_filter: noop_field,
+            on_sort: noop_field,
+            on_hide: Callback::new(|_: String| {}),
+            on_move: Callback::new(|_: (usize, i32)| {}),
+        };
+        let add_column = AddColumnState {
+            open: RwSignal::new(false),
+            query: RwSignal::new(String::new()),
+            options: Memo::new(move |_| columns.get()),
+            on_add: Callback::new(|_: String| {}),
+            on_customize: Callback::new(|_: ()| {}),
+        };
+        (menu, add_column)
     }
 
     fn rendered_record_table() -> String {
@@ -4324,11 +4817,15 @@ mod tests {
                 label_field_id: RwSignal::new(Some(String::from("name"))),
             };
             Memo::new(move |_| {
+                let drag = column_drag_fixture(columns);
+                let (column_menu, add_column) = column_controls_fixture(columns);
                 let head = record_table_head(
                     state,
                     all_visible_selected,
                     on_select_all,
-                    column_drag_fixture(columns),
+                    drag,
+                    column_menu,
+                    add_column,
                 );
                 let row = record_table_row(
                     0,
@@ -4372,11 +4869,15 @@ mod tests {
                 label_field_id: RwSignal::new(None),
             };
             Memo::new(move |_| {
+                let drag = column_drag_fixture(columns);
+                let (column_menu, add_column) = column_controls_fixture(columns);
                 let head = record_table_head(
                     state,
                     all_visible_selected,
                     on_select_all,
-                    column_drag_fixture(columns),
+                    drag,
+                    column_menu,
+                    add_column,
                 );
                 view! {
                     <div class="record-table" role="table" aria-label="Records">
@@ -4737,7 +5238,7 @@ mod tests {
                 .iter()
                 .filter(|node| node.role.as_deref() == Some("columnheader"))
                 .count(),
-            4
+            3
         );
         assert_eq!(
             nodes
@@ -4745,6 +5246,36 @@ mod tests {
                 .filter(|node| node.role.as_deref() == Some("cell"))
                 .count(),
             3
+        );
+        let add_column_cell = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-column-add-column-button"))
+            .expect("rendered add column header cell");
+        let trailing_cell = nodes
+            .iter()
+            .find(|node| node.has_class("record-table-column-last-empty-column"))
+            .expect("rendered trailing header cell");
+        assert_eq!(add_column_cell.tag, "div");
+        assert_eq!(add_column_cell.role, None);
+        assert_eq!(add_column_cell.parent_role.as_deref(), Some("row"));
+        assert_eq!(trailing_cell.tag, "div");
+        assert_eq!(trailing_cell.role, None);
+        assert_eq!(trailing_cell.parent_role.as_deref(), Some("row"));
+        let add_column_trigger = nodes
+            .iter()
+            .find(|node| {
+                node.tag == "button"
+                    && node.has_class("t-popover-trigger")
+                    && node.attribute("aria-haspopup") == Some("dialog")
+            })
+            .expect("rendered add column popover trigger");
+        assert_eq!(add_column_trigger.parent_role.as_deref(), Some("row"));
+        assert_eq!(add_column_trigger.attribute("aria-expanded"), Some("false"));
+        assert!(
+            nodes
+                .iter()
+                .any(|node| node.attribute("aria-label") == Some(ADD_COLUMN_ARIA_LABEL)),
+            "{html}"
         );
         assert!(nodes.iter().all(|node| {
             node.role.as_deref() != Some("columnheader")
@@ -4777,6 +5308,322 @@ mod tests {
         assert_eq!(header_checkbox.parent_role.as_deref(), Some("columnheader"));
         assert_eq!(row_checkbox.tag, "input");
         assert_eq!(row_checkbox.parent_role.as_deref(), Some("cell"));
+    }
+
+    #[test]
+    fn the_column_header_exposes_a_closed_options_menu() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+        let titles = nodes
+            .iter()
+            .filter(|node| node.has_class("record-header-title"))
+            .collect::<Vec<_>>();
+        assert_eq!(titles.len(), 2);
+        for title in &titles {
+            assert_eq!(title.attribute("aria-haspopup"), Some("menu"));
+            assert_eq!(title.attribute("aria-expanded"), Some("false"));
+            assert_eq!(title.attribute("data-base-ui-click-trigger"), Some(""));
+        }
+        assert_eq!(titles[0].attribute("data-dnd-sortable-handle"), None);
+        assert_eq!(
+            titles[1].attribute("data-dnd-sortable-handle"),
+            Some("true")
+        );
+        assert!(
+            nodes.iter().any(|node| node.has_class("record-column-menu")
+                && node.attribute("aria-label") == Some(COLUMN_MENU_ARIA_LABEL)),
+            "{html}"
+        );
+    }
+
+    #[test]
+    fn the_column_menu_lists_only_the_actions_a_field_and_slot_allow() {
+        let name = metadata_field("name", "FULL_NAME");
+        let city = metadata_field("city", "VARCHAR");
+        let emails = metadata_field("emails", "EMAILS");
+        let address = metadata_field("address", "ADDRESS");
+        let columns = vec![name.clone(), city.clone(), emails.clone(), address.clone()];
+        let middle = column_menu_items(&emails, 2, &columns, true);
+        assert_eq!(
+            middle
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Sort", "Move left", "Move right", "Hide"]
+        );
+        assert_eq!(middle[0].value, "filter:emails");
+        assert_eq!(middle[1].value, "sort:emails");
+        assert_eq!(middle[2].value, "move-left:2");
+        assert_eq!(middle[3].value, "move-right:2");
+        assert_eq!(middle[4].value, "hide:emails");
+        assert_eq!(
+            middle
+                .iter()
+                .map(|item| item.accent)
+                .collect::<Vec<_>>(),
+            vec!["default", "default", "separated", "default", "default"]
+        );
+        let second = column_menu_items(&city, 1, &columns, true);
+        assert_eq!(
+            second
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Move right", "Hide"]
+        );
+        assert_eq!(second[1].accent, "separated");
+        let last = column_menu_items(&address, 3, &columns, true);
+        assert_eq!(
+            last
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Sort", "Move left", "Hide"]
+        );
+        let label_column = column_menu_items(&name, 0, &columns, false);
+        assert_eq!(
+            label_column
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Sort"]
+        );
+        let single = column_menu_items(&city, 0, &[city.clone()], true);
+        assert_eq!(
+            single
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Hide"]
+        );
+        let not_movable = column_menu_items(&emails, 2, &columns, false);
+        assert_eq!(
+            not_movable
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Sort"]
+        );
+    }
+
+    #[test]
+    fn the_column_menu_gates_filter_and_sort_on_their_own_field_rules() {
+        let rich_text = metadata_field("raw", "RICH_TEXT");
+        let tags = metadata_field("tagIds", "MULTI_SELECT");
+        let relation = metadata_field("company", "RELATION");
+        let mut linked = metadata_field("workspace", "RELATION");
+        linked.relation = Some(RelationMetadata {
+            relation_type: String::from("MANY_TO_ONE"),
+            target_object_metadata: Box::new(company_metadata()),
+        });
+        let columns = vec![
+            metadata_field("name", "FULL_NAME"),
+            metadata_field("city", "VARCHAR"),
+            rich_text.clone(),
+            tags.clone(),
+            linked.clone(),
+        ];
+        let unlisted = column_menu_items(&rich_text, 2, &columns, true);
+        assert_eq!(
+            unlisted
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Move left", "Move right", "Hide"]
+        );
+        assert_eq!(unlisted[0].accent, "default");
+        let multi_select = column_menu_items(&tags, 3, &columns, true);
+        assert_eq!(
+            multi_select
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Move left", "Move right", "Hide"]
+        );
+        assert_eq!(multi_select[1].accent, "separated");
+        let relation_without_target = column_menu_items(&relation, 0, &columns, true);
+        assert!(relation_without_target.is_empty());
+        let many_to_one = column_menu_items(&linked, 4, &columns, true);
+        assert_eq!(
+            many_to_one
+                .iter()
+                .map(|item| item.label.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Filter", "Sort", "Move left", "Hide"]
+        );
+        let mut inactive = metadata_field("archived", "TEXT");
+        inactive.is_active = false;
+        let mut hidden_system = metadata_field("position", "TEXT");
+        hidden_system.is_system = true;
+        let mut id_field = metadata_field("id", "UUID");
+        id_field.is_system = true;
+        for field in [inactive, hidden_system] {
+            let probe = vec![
+                metadata_field("name", "FULL_NAME"),
+                field.clone(),
+                metadata_field("city", "VARCHAR"),
+            ];
+            let labels = column_menu_items(&field, 1, &probe, true)
+                .iter()
+                .map(|item| item.label.clone())
+                .collect::<Vec<_>>();
+            assert_eq!(labels, vec!["Move right", "Hide"], "{}", field.name);
+        }
+        let id_probe = vec![
+            metadata_field("name", "FULL_NAME"),
+            id_field.clone(),
+            metadata_field("city", "VARCHAR"),
+        ];
+        let id_labels = column_menu_items(&id_field, 1, &id_probe, true)
+            .iter()
+            .map(|item| item.label.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(id_labels, vec!["Filter", "Move right", "Hide"]);
+    }
+
+    fn column_menu_recorder(
+        columns: Vec<FieldMetadata>,
+    ) -> (ColumnMenuState, RwSignal<Vec<String>>) {
+        let events = RwSignal::new(Vec::<String>::new());
+        let menu = ColumnMenuState {
+            open: RwSignal::new(None::<String>),
+            columns: RwSignal::new(columns),
+            on_filter: {
+                let events = events;
+                Callback::new(move |field: FieldMetadata| {
+                    events.update(|seen| seen.push(format!("filter:{}", field.id)));
+                })
+            },
+            on_sort: {
+                let events = events;
+                Callback::new(move |field: FieldMetadata| {
+                    events.update(|seen| seen.push(format!("sort:{}", field.id)));
+                })
+            },
+            on_hide: {
+                let events = events;
+                Callback::new(move |id: String| {
+                    events.update(|seen| seen.push(format!("hide:{id}")));
+                })
+            },
+            on_move: {
+                let events = events;
+                Callback::new(move |(index, offset): (usize, i32)| {
+                    events.update(|seen| seen.push(format!("move:({index},{offset})")));
+                })
+            },
+        };
+        (menu, events)
+    }
+
+    #[test]
+    fn the_column_menu_routes_actions_and_keeps_the_menu_open_while_reordering() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("company", "RELATION"),
+            ];
+            let (menu, events) = column_menu_recorder(columns.clone());
+            let field = columns[1].clone();
+            run_column_menu_action("filter:company", &field, menu);
+            run_column_menu_action("move-left:1", &field, menu);
+            run_column_menu_action("hide:company", &field, menu);
+            run_column_menu_action("unknown:company", &field, menu);
+            assert_eq!(
+                events.get_untracked(),
+                vec!["filter:company", "move:(1,-1)", "hide:company"]
+            );
+            let select = column_menu_select(menu, field.clone());
+            menu.open.set(Some(String::from("company")));
+            select.run(String::from("move-right:1"));
+            assert_eq!(menu.open.get_untracked().as_deref(), Some("company"));
+            assert_eq!(events.get_untracked().last(), Some(&String::from("move:(1,1)")));
+            select.run(String::from("sort:company"));
+            assert_eq!(menu.open.get_untracked(), None);
+            assert_eq!(events.get_untracked().last(), Some(&String::from("sort:company")));
+        });
+    }
+
+    fn add_column_fixture(
+        columns: Vec<FieldMetadata>,
+    ) -> (AddColumnState, RwSignal<Vec<String>>, RwSignal<usize>) {
+        let added = RwSignal::new(Vec::<String>::new());
+        let customized = RwSignal::new(0_usize);
+        let state = AddColumnState {
+            open: RwSignal::new(false),
+            query: RwSignal::new(String::new()),
+            options: Memo::new(move |_| columns.clone()),
+            on_add: {
+                let added = added;
+                Callback::new(move |id: String| added.update(|seen| seen.push(id)))
+            },
+            on_customize: {
+                let customized = customized;
+                Callback::new(move |_: ()| customized.update(|count| *count += 1))
+            },
+        };
+        (state, added, customized)
+    }
+
+    #[test]
+    fn the_add_column_picker_lists_fields_that_are_not_visible_yet() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("city", "VARCHAR"),
+                metadata_field("tags", "RICH_TEXT"),
+            ];
+            let (state, _, _) = add_column_fixture(columns.clone());
+            let html = Memo::new(move |_| add_column_picker(state).to_html())
+                .get_untracked();
+            let nodes = rendered_nodes(&html);
+            let labels = nodes
+                .iter()
+                .filter(|node| node.has_class("record-column-add-option-label"))
+                .count();
+            assert_eq!(labels, 4);
+            assert!(html.contains(">name</span>"), "{html}");
+            assert!(html.contains(">city</span>"), "{html}");
+            assert!(html.contains(">tags</span>"), "{html}");
+            assert!(html.contains("Search fields"), "{html}");
+            assert!(html.contains("Customize fields"), "{html}");
+            assert!(!html.contains("record-column-add-empty"), "{html}");
+            state.query.set("cit".to_string());
+            let filtered = Memo::new(move |_| add_column_picker(state).to_html())
+                .get_untracked();
+            assert!(filtered.contains(">city</span>"), "{filtered}");
+            assert!(!filtered.contains(">tags</span>"), "{filtered}");
+            state.query.set("nothing".to_string());
+            let empty = Memo::new(move |_| add_column_picker(state).to_html())
+                .get_untracked();
+            assert!(empty.contains("No results"), "{empty}");
+            let (all_visible, _, _) = add_column_fixture(Vec::new());
+            all_visible.query.set("nothing".to_string());
+            let none_left = Memo::new(move |_| add_column_picker(all_visible).to_html())
+                .get_untracked();
+            assert!(
+                none_left.contains("All fields are already visible"),
+                "{none_left}"
+            );
+        });
+    }
+
+    #[test]
+    fn the_add_column_picker_adds_a_field_and_leaves_on_customize() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = vec![metadata_field("city", "VARCHAR")];
+            let (state, added, customized) = add_column_fixture(columns);
+            state.on_add.run(String::from("city"));
+            assert_eq!(added.get_untracked(), vec![String::from("city")]);
+            state.open.set(true);
+            state.on_customize.run(());
+            state.open.set(false);
+            assert_eq!(customized.get_untracked(), 1);
+            assert!(!state.open.get_untracked());
+        });
     }
 
     #[test]
