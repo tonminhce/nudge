@@ -136,6 +136,13 @@ a deliberate architectural deviation, not as parity.
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
     rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+  - New row, measured 2026-12-02 on `/metadata`: `query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }`
+    answers `Operation "query" has more than one root field.` on the port
+    (`crates/server/src/metadata/api/graphql.rs:196` counts `__typename` as a root field) while the
+    reference validates the document and stops at its auth guard (`Missing authentication token`).
+    graphql-js excludes introspection meta-fields from the root-field count. The core plane matches
+    (`query{ __typename people(first:1){…} }` → `Authentication required` on both sides), so the fix
+    is metadata-entry-local: exclude `__typename` from `operation.fields.len()` and keep projecting it.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits

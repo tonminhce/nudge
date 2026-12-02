@@ -74,13 +74,29 @@ start_local_redis() {
 redis_port=""
 metadata_redis_container="nudge_test_redis_meta_$$"
 use_docker_redis=0
+
+harness_redis_port() {
+  for candidate in 6379 $(seq 6385 6399); do
+    if ! port_is_open "$candidate"; then
+      printf '%s' "$candidate"
+      return 0
+    fi
+  done
+  printf 'No free port for the isolated harness redis\n' >&2
+  exit 1
+}
+
 if docker info >/dev/null 2>&1 && docker image inspect redis:7 >/dev/null 2>&1; then
   use_docker_redis=1
-  docker run --detach --rm --name "$redis_container" --publish 127.0.0.1:6379:6379 redis:7 >/dev/null
-  redis_port=6379
+  redis_port="$(harness_redis_port)"
+  docker run --detach --rm --name "$redis_container" --publish "127.0.0.1:${redis_port}:6379" redis:7 >/dev/null
+  if ! wait_for_redis "$redis_port"; then
+    printf 'The isolated redis on port %s did not answer PING\n' "$redis_port" >&2
+    exit 1
+  fi
 else
-  start_local_redis 6379
-  redis_port="6379"
+  redis_port="$(harness_redis_port)"
+  start_local_redis "$redis_port"
   redis_pid="$REDIS_PID"
 fi
 
@@ -103,9 +119,7 @@ printf "Running workspace tests against isolated database %s (retained after the
 
 # The workspace resolution used by the auth round trip asks the workspace's own server, so the
 # server has to run against the same isolated database on the port the fixture declares.
-if [ ! -x target/debug/nudge-server ]; then
-  cargo build -j 2 -p nudge-server
-fi
+cargo build -j 2 -p nudge-server
 if [ -f "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}" ]; then
   set -a
   . "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}"
