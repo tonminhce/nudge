@@ -1,7 +1,14 @@
-use serde_json::{Map, Value};
+use serde_json::json;
+use serde_json::Map;
+use serde_json::Value;
 
 use super::settings::is_valid_uuid;
+use crate::workflow::variable::path::eval_from_context;
 use crate::workflow::variable::path::utf16_length;
+use crate::workflow::variable::resolve::find_variable_tokens;
+use crate::workflow::variable::value::json_to_compact_string;
+use crate::workflow::variable::value::number_to_display_string;
+use crate::workflow::variable::value::VariableValue;
 
 pub const EMAIL_DOCUMENT_SCHEMA_VERSION: i64 = 1;
 const MAX_LINK_LENGTH: usize = 4_000;
@@ -368,3 +375,412 @@ pub fn is_canonical_email_document(value: &Value) -> bool {
     is_valid_email_document(value)
         && email_document_attrs_version(value) == Some(EMAIL_DOCUMENT_SCHEMA_VERSION)
 }
+
+pub const TIPTAP_DOCUMENT_NODE: &str = "doc";
+pub const TIPTAP_PARAGRAPH_NODE: &str = "paragraph";
+pub const TIPTAP_TEXT_NODE: &str = "text";
+pub const TIPTAP_VARIABLE_TAG_NODE: &str = "variableTag";
+pub const TIPTAP_HARD_BREAK_NODE: &str = "hardBreak";
+pub const TIPTAP_HTML_NODE: &str = "html";
+pub const TIPTAP_HTML_DOCUMENT_NODE: &str = "htmlDocument";
+
+const NODE_STRING_ATTRIBUTES: &[(&str, &str, &str)] = &[
+    (TIPTAP_VARIABLE_TAG_NODE, "variable", "text"),
+    ("image", "src", "url"),
+    ("image", "href", "url"),
+    ("image", "alt", "text"),
+    ("image", "title", "text"),
+    ("button", "href", "url"),
+    (TIPTAP_HTML_NODE, "html", "html"),
+    (TIPTAP_HTML_DOCUMENT_NODE, "html", "rawHtml"),
+];
+
+const MARK_STRING_ATTRIBUTES: &[(&str, &str, &str)] = &[("link", "href", "url")];
+
+pub fn empty_email_document() -> Value {
+    json!({
+        "type": TIPTAP_DOCUMENT_NODE,
+        "attrs": { "schemaVersion": EMAIL_DOCUMENT_SCHEMA_VERSION },
+        "content": [{ "type": TIPTAP_PARAGRAPH_NODE }]
+    })
+}
+
+pub fn is_email_document_shape(value: &Value) -> bool {
+    value
+        .as_object()
+        .and_then(type_of)
+        .is_some_and(|kind| kind == TIPTAP_DOCUMENT_NODE)
+}
+
+pub fn escape_html(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+
+    for character in value.chars() {
+        match character {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            other => out.push(other),
+        }
+    }
+
+    out
+}
+
+fn transform_string_attributes(
+    attributes: Option<&Map<String, Value>>,
+    type_name: &str,
+    catalog: &[(&str, &str, &str)],
+    transform: &dyn Fn(&str, &str) -> String,
+) -> Option<Map<String, Value>> {
+    let mut transformed = attributes.cloned()?;
+
+    for (owner, attribute, context) in catalog {
+        if *owner != type_name {
+            continue;
+        }
+
+        if let Some(Value::String(text)) = transformed.get(*attribute) {
+            let value = transform(text, context);
+
+            transformed.insert((*attribute).to_string(), Value::String(value));
+        }
+    }
+
+    Some(transformed)
+}
+
+pub fn transform_email_document_strings(
+    node: &Value,
+    transform: &dyn Fn(&str, &str) -> String,
+) -> Value {
+    let Some(object) = node.as_object() else {
+        return node.clone();
+    };
+    let type_name = type_of(object).unwrap_or_default();
+    let mut transformed = object.clone();
+
+    if let Some(Value::String(text)) = object.get("text") {
+        transformed.insert("text".to_string(), Value::String(transform(text, "text")));
+    }
+
+    if let Some(attributes) = transform_string_attributes(
+        object.get("attrs").and_then(Value::as_object),
+        type_name,
+        NODE_STRING_ATTRIBUTES,
+        transform,
+    ) {
+        transformed.insert("attrs".to_string(), Value::Object(attributes));
+    }
+
+    if let Some(marks) = object.get("marks").and_then(Value::as_array) {
+        let transformed_marks = marks
+            .iter()
+            .map(|mark| {
+                let Some(mark_object) = mark.as_object() else {
+                    return mark.clone();
+                };
+                let mark_name = type_of(mark_object).unwrap_or_default();
+                let Some(attributes) = transform_string_attributes(
+                    mark_object.get("attrs").and_then(Value::as_object),
+                    mark_name,
+                    MARK_STRING_ATTRIBUTES,
+                    transform,
+                ) else {
+                    return mark.clone();
+                };
+                let mut transformed_mark = mark_object.clone();
+
+                transformed_mark.insert("attrs".to_string(), Value::Object(attributes));
+
+                Value::Object(transformed_mark)
+            })
+            .collect::<Vec<Value>>();
+
+        transformed.insert("marks".to_string(), Value::Array(transformed_marks));
+    }
+
+    if let Some(content) = object.get("content").and_then(Value::as_array) {
+        let transformed_content = content
+            .iter()
+            .map(|child| transform_email_document_strings(child, transform))
+            .collect::<Vec<Value>>();
+
+        transformed.insert("content".to_string(), Value::Array(transformed_content));
+    }
+
+    Value::Object(transformed)
+}
+
+pub fn text_to_inline_nodes(text: &str, marks: Option<&Value>) -> Vec<Value> {
+    let lines = text.split('\n').collect::<Vec<&str>>();
+    let mut nodes = Vec::new();
+
+    for (index, line) in lines.iter().enumerate() {
+        if !line.is_empty() {
+            let mut node = Map::new();
+
+            node.insert("type".to_string(), json!(TIPTAP_TEXT_NODE));
+            node.insert("text".to_string(), json!(line));
+
+            if let Some(marks) = marks {
+                node.insert("marks".to_string(), marks.clone());
+            }
+
+            nodes.push(Value::Object(node));
+        }
+
+        if index + 1 < lines.len() {
+            let mut node = Map::new();
+
+            node.insert("type".to_string(), json!(TIPTAP_HARD_BREAK_NODE));
+
+            if let Some(marks) = marks {
+                node.insert("marks".to_string(), marks.clone());
+            }
+
+            nodes.push(Value::Object(node));
+        }
+    }
+
+    nodes
+}
+
+fn passthrough_text<'a>(
+    transform: &'a dyn Fn(&str, &str) -> String,
+) -> impl Fn(&str, &str) -> String + 'a {
+    move |value: &str, context: &str| {
+        if context == "text" {
+            value.to_string()
+        } else {
+            transform(value, context)
+        }
+    }
+}
+
+pub fn resolve_email_document_node(
+    node: &Value,
+    resolve: &dyn Fn(&str, &str) -> String,
+) -> Vec<Value> {
+    let Some(object) = node.as_object() else {
+        return vec![node.clone()];
+    };
+    let type_name = type_of(object).unwrap_or_default();
+
+    if type_name == TIPTAP_VARIABLE_TAG_NODE {
+        let Some(variable) = object
+            .get("attrs")
+            .and_then(Value::as_object)
+            .and_then(|attrs| attrs.get("variable"))
+            .and_then(Value::as_str)
+        else {
+            return vec![node.clone()];
+        };
+        let mut template = Map::new();
+
+        template.insert("type".to_string(), json!(TIPTAP_TEXT_NODE));
+
+        if let Some(marks) = object.get("marks") {
+            template.insert("marks".to_string(), marks.clone());
+        }
+
+        let resolved_template = transform_email_document_strings(
+            &Value::Object(template),
+            &passthrough_text(resolve),
+        );
+        let marks = resolved_template.get("marks").cloned();
+        let resolved_text = resolve(variable, "text");
+
+        return text_to_inline_nodes(&resolved_text, marks.as_ref());
+    }
+
+    if type_name == TIPTAP_TEXT_NODE {
+        if let Some(text) = object.get("text").and_then(Value::as_str) {
+            let resolved_node = transform_email_document_strings(node, &passthrough_text(resolve));
+            let marks = resolved_node.get("marks").cloned();
+            let resolved_text = resolve(text, "text");
+
+            return text_to_inline_nodes(&resolved_text, marks.as_ref());
+        }
+    }
+
+    let mut without_content = object.clone();
+    let content = without_content.remove("content");
+    let resolved = transform_email_document_strings(&Value::Object(without_content), resolve);
+    let Some(mut resolved_object) = resolved.as_object().cloned() else {
+        return vec![resolved];
+    };
+
+    if let Some(Value::Array(children)) = content {
+        let resolved_children = children
+            .iter()
+            .flat_map(|child| resolve_email_document_node(child, resolve))
+            .collect::<Vec<Value>>();
+
+        resolved_object.insert("content".to_string(), Value::Array(resolved_children));
+    }
+
+    vec![Value::Object(resolved_object)]
+}
+
+pub fn resolve_email_document_bindings(
+    document: &Value,
+    resolve: &dyn Fn(&str, &str) -> String,
+) -> Value {
+    resolve_email_document_node(document, resolve)
+        .into_iter()
+        .next()
+        .unwrap_or(Value::Null)
+}
+
+pub fn get_full_html_email_if_whole_body(document: &Value) -> Option<String> {
+    let blocks = document.get("content").and_then(Value::as_array)?;
+    let [first] = blocks.as_slice() else {
+        return None;
+    };
+
+    if first.get("type").and_then(Value::as_str) != Some(TIPTAP_HTML_DOCUMENT_NODE) {
+        return None;
+    }
+
+    first
+        .get("attrs")
+        .and_then(Value::as_object)
+        .and_then(|attrs| attrs.get("html"))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+}
+
+const BLOCK_NODES: [&str; 8] = [
+    TIPTAP_PARAGRAPH_NODE,
+    "heading",
+    "listItem",
+    "blockquote",
+    "section",
+    "button",
+    "divider",
+    TIPTAP_HARD_BREAK_NODE,
+];
+
+fn collect_plain_text(node: &Value, out: &mut String) {
+    let Some(object) = node.as_object() else {
+        return;
+    };
+    let type_name = type_of(object).unwrap_or_default();
+
+    if type_name == TIPTAP_HTML_DOCUMENT_NODE || type_name == TIPTAP_HTML_NODE {
+        return;
+    }
+
+    if let Some(Value::String(text)) = object.get("text") {
+        out.push_str(text);
+    }
+
+    let ends_block = BLOCK_NODES.contains(&type_name);
+    let mut pushed_child = false;
+
+    if let Some(Value::Array(children)) = object.get("content") {
+        let before = out.len();
+
+        for child in children {
+            collect_plain_text(child, out);
+        }
+
+        pushed_child = out.len() > before;
+    }
+
+    if ends_block && pushed_child {
+        out.push('\n');
+    }
+}
+
+pub fn email_document_to_plain_text(document: &Value) -> String {
+    let mut out = String::new();
+
+    collect_plain_text(document, &mut out);
+
+    out.trim().to_string()
+}
+
+fn stringify_resolved_value(value: &VariableValue) -> String {
+    let Some(json) = value.as_json() else {
+        return String::new();
+    };
+
+    match json {
+        Value::Null => String::new(),
+        Value::Object(_) | Value::Array(_) => json_to_compact_string(json),
+        Value::Number(number) => number_to_display_string(number),
+        Value::Bool(flag) => flag.to_string(),
+        Value::String(text) => text.clone(),
+    }
+}
+
+pub fn resolve_workflow_email_template_string(
+    value: &str,
+    context: &Value,
+    escape_values: bool,
+) -> String {
+    let mut out = String::new();
+    let mut cursor = 0_usize;
+
+    for (start, end, token) in find_variable_tokens(value) {
+        out.push_str(&value[cursor..start]);
+
+        let resolved = eval_from_context(token.as_str(), context);
+        let text = stringify_resolved_value(&resolved);
+        let piece = if escape_values {
+            escape_html(text.as_str())
+        } else {
+            text
+        };
+
+        out.push_str(piece.as_str());
+        cursor = end;
+    }
+
+    out.push_str(&value[cursor..]);
+
+    out
+}
+
+fn email_document_rejection(value: &Value) -> String {
+    if !value.is_object() {
+        return String::from("the body is not a document object");
+    }
+
+    if !is_email_document_shape(value) {
+        return String::from("the document type is not \"doc\"");
+    }
+
+    String::from("the document contains a node outside the email document schema")
+}
+
+pub fn parse_email_document_or_throw(value: &Value) -> Result<Value, String> {
+    if is_valid_email_document(value) {
+        return Ok(value.clone());
+    }
+
+    Err(format!(
+        "Invalid email document: {}",
+        email_document_rejection(value)
+    ))
+}
+
+pub fn resolve_email_body(body: &str, context: &Value) -> Result<Value, String> {
+    let parsed = serde_json::from_str::<Value>(body).unwrap_or(Value::Null);
+    let document = parse_email_document_or_throw(&parsed)?;
+    let resolved = resolve_email_document_bindings(&document, &|value, string_context| {
+        resolve_workflow_email_template_string(value, context, string_context == "html")
+    });
+    let from_variable = get_full_html_email_if_whole_body(&resolved)
+        .and_then(|raw| serde_json::from_str::<Value>(raw.as_str()).ok());
+
+    match from_variable {
+        Some(value) if is_email_document_shape(&value) => parse_email_document_or_throw(&value),
+        _ => Ok(resolved),
+    }
+}
+

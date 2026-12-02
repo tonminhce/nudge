@@ -1,0 +1,1538 @@
+use std::collections::HashMap;
+
+use serde_json::{json, Map, Value};
+
+use crate::query::runner::QUERY_MAX_RECORDS;
+use crate::workflow::runner::machine::{ActionOutput, RunMachine};
+use crate::workflow::variable::resolve::resolve_input;
+use crate::workflow::variable::value::js_to_string;
+
+use super::action_type::{step_type_of, WorkflowActionType};
+use super::email_document::empty_email_document;
+use super::email_document::resolve_email_body;
+use super::error::{WorkflowStepExecutorError, WorkflowStepExecutorErrorCode};
+use super::settings::is_valid_uuid;
+use crate::workflow::variable::value::json_to_compact_string;
+
+pub const HTTP_BODY_MAX_BYTES: usize = 32_000;
+pub const REDACTION_SENTINEL: &str = "[redacted]";
+pub const TRUNCATION_SENTINEL: &str = "…[truncated]";
+pub const FIND_NOT_A_FIND_ACTION: &str = "Step is not a find records action";
+pub const UPDATE_NOT_AN_UPDATE_ACTION: &str = "Step is not an update record action";
+pub const UPSERT_NOT_AN_UPSERT_ACTION: &str = "Step is not an upsert record action";
+pub const DELETE_NOT_A_DELETE_ACTION: &str = "Step is not a delete record action";
+pub const SEND_NOT_A_SEND_EMAIL_ACTION: &str = "Step is not a send-email action";
+pub const DRAFT_NOT_A_DRAFT_EMAIL_ACTION: &str = "Step is not a draft-email action";
+pub const EMAIL_STEP_LOG_MAX_BODY_PREVIEW_BYTES: usize = 8_000;
+pub const MAX_EMAIL_RECIPIENTS: usize = 100;
+pub const NO_RECIPIENTS_SPECIFIED: &str = "No recipients specified";
+pub const NO_VALID_RECIPIENTS_SPECIFIED: &str = "No valid recipients specified";
+pub const UPDATE_MISSING_RECORD_MESSAGE: &str =
+    "Failed to update: Object record ID and name are required";
+pub const DELETE_MISSING_RECORD_MESSAGE: &str =
+    "Failed to delete: Object record ID and name are required";
+pub const UPSERT_MISSING_OBJECT_MESSAGE: &str = "Failed to upsert: Object name is required";
+pub const UPDATE_NO_FIELDS_MESSAGE: &str = "Failed to update: No fields to update";
+pub const FILTER_UNRESOLVED_MESSAGE: &str = "Filter could not be resolved to a valid query. Check that filtered fields exist and that grouped filters include their recordFilterGroups.";
+pub const OPERANDS_WITHOUT_VALUE: [&str; 6] = [
+    "IS_NOT_NULL",
+    "IS_EMPTY",
+    "IS_NOT_EMPTY",
+    "IS_IN_PAST",
+    "IS_IN_FUTURE",
+    "IS_TODAY",
+];
+pub const SENSITIVE_HEADER_NAMES: [&str; 10] = [
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "set-cookie",
+    "x-api-key",
+    "x-auth-token",
+    "x-csrf-token",
+    "x-amz-security-token",
+    "x-goog-api-key",
+    "api-key",
+];
+pub const SENSITIVE_URL_PARAM_NAMES: [&str; 19] = [
+    "api_key",
+    "apikey",
+    "api-key",
+    "token",
+    "access_token",
+    "refresh_token",
+    "id_token",
+    "auth",
+    "auth_token",
+    "authentication",
+    "secret",
+    "client_secret",
+    "private_key",
+    "key",
+    "sig",
+    "signature",
+    "password",
+    "passwd",
+    "pwd",
+];
+
+fn step_settings_input(step: &Value) -> Option<&Value> {
+    step.get("settings")?.get("input")
+}
+
+pub fn run_context(machine: &RunMachine) -> Value {
+    let mut context = Map::new();
+
+    for (step_id, info) in machine.step_infos() {
+        let Some(result) = info.get("result").filter(|value| !value.is_null()) else {
+            continue;
+        };
+        context.insert(step_id.clone(), result.clone());
+    }
+
+    Value::Object(context)
+}
+
+pub fn resolve_step_input(step: &Value, context: &Value) -> Value {
+    match step_settings_input(step) {
+        Some(input) => resolve_input(input, context).unwrap_or_null(),
+        None => Value::Null,
+    }
+}
+
+pub struct Utf8Truncation {
+    pub value: String,
+    pub original_bytes: usize,
+    pub truncated: bool,
+}
+
+pub fn truncate_string_to_utf8_byte_budget(value: &str, max_bytes: usize) -> Utf8Truncation {
+    let original_bytes = value.len();
+
+    if original_bytes <= max_bytes {
+        return Utf8Truncation {
+            value: value.to_string(),
+            original_bytes,
+            truncated: false,
+        };
+    }
+
+    let cut = String::from_utf8_lossy(&value.as_bytes()[..max_bytes]).into_owned();
+
+    Utf8Truncation {
+        value: format!("{cut}{TRUNCATION_SENTINEL}"),
+        original_bytes,
+        truncated: true,
+    }
+}
+
+pub fn is_sensitive_header(name: &str) -> bool {
+    let lowered = name.to_lowercase();
+
+    SENSITIVE_HEADER_NAMES
+        .iter()
+        .any(|candidate| *candidate == lowered)
+}
+
+pub fn is_sensitive_url_param(name: &str) -> bool {
+    let lowered = name.to_lowercase();
+
+    SENSITIVE_URL_PARAM_NAMES
+        .iter()
+        .any(|candidate| *candidate == lowered)
+}
+
+pub fn is_sensitive_body_key(name: &str) -> bool {
+    let lowered = name.to_lowercase();
+
+    if matches!(
+        lowered.as_str(),
+        "password" | "passwd" | "pwd" | "authorization"
+    ) {
+        return true;
+    }
+
+    if lowered.ends_with("token") || lowered.ends_with("secret") {
+        return true;
+    }
+
+    let underscore_or_dash = ['_', '-'];
+
+    matches_words(&lowered, &["api", "key"], &underscore_or_dash)
+        || matches_words(&lowered, &["private", "key"], &underscore_or_dash)
+        || matches_words(&lowered, &["access", "key"], &underscore_or_dash)
+        || matches_words(&lowered, &["x", "api", "key"], &['-'])
+        || matches_words(&lowered, &["x", "auth", "token"], &['-'])
+}
+
+fn matches_words(value: &str, words: &[&str], separators: &[char]) -> bool {
+    let Some((head, rest)) = words.split_first() else {
+        return value.is_empty();
+    };
+
+    if !value.starts_with(head) {
+        return false;
+    }
+
+    let tail = &value[head.len()..];
+
+    if rest.is_empty() {
+        return true;
+    }
+
+    if matches_words(tail, rest, separators) {
+        return true;
+    }
+
+    separators
+        .iter()
+        .filter_map(|separator| tail.strip_prefix(*separator))
+        .any(|stripped| matches_words(stripped, rest, separators))
+}
+
+pub fn decode_uri_component(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0usize;
+
+    while index < bytes.len() {
+        if bytes[index] != b'%' {
+            decoded.push(bytes[index]);
+            index += 1;
+            continue;
+        }
+
+        if index + 2 >= bytes.len() {
+            return value.to_string();
+        }
+
+        let Ok(hex) = std::str::from_utf8(&bytes[index + 1..index + 3]) else {
+            return value.to_string();
+        };
+        let Ok(byte) = u8::from_str_radix(hex, 16) else {
+            return value.to_string();
+        };
+
+        decoded.push(byte);
+        index += 3;
+    }
+
+    String::from_utf8(decoded).unwrap_or_else(|_| value.to_string())
+}
+
+pub fn redact_url(raw_url: &str) -> String {
+    let bytes = raw_url.as_bytes();
+    let mut redacted = String::with_capacity(raw_url.len());
+    let mut cursor = 0usize;
+    let mut index = 0usize;
+
+    while index < bytes.len() {
+        if !matches!(bytes[index], b'?' | b'&') {
+            index += 1;
+            continue;
+        }
+
+        redacted.push_str(&raw_url[cursor..index]);
+        redacted.push(bytes[index] as char);
+
+        let name_start = index + 1;
+        let mut scan = name_start;
+
+        while scan < bytes.len() && !matches!(bytes[scan], b'=' | b'&' | b'#') {
+            scan += 1;
+        }
+
+        let has_pair = scan < bytes.len() && bytes[scan] == b'=' && scan > name_start;
+
+        if !has_pair {
+            cursor = name_start;
+            index = name_start;
+            continue;
+        }
+
+        let name = &raw_url[name_start..scan];
+        let value_start = scan + 1;
+        let mut value_end = value_start;
+
+        while value_end < bytes.len() && !matches!(bytes[value_end], b'&' | b'#') {
+            value_end += 1;
+        }
+
+        redacted.push_str(name);
+        redacted.push('=');
+
+        if is_sensitive_url_param(&decode_uri_component(name)) {
+            redacted.push_str(REDACTION_SENTINEL);
+        } else {
+            redacted.push_str(&raw_url[value_start..value_end]);
+        }
+
+        index = value_end;
+        cursor = value_end;
+    }
+
+    redacted.push_str(&raw_url[cursor..]);
+    redacted
+}
+
+pub fn redact_headers(headers: Option<&Value>) -> Value {
+    let mut redacted = Map::new();
+    let Some(entries) = headers.and_then(Value::as_object) else {
+        return Value::Object(redacted);
+    };
+
+    for (name, value) in entries {
+        if is_sensitive_header(name) {
+            redacted.insert(name.clone(), json!(REDACTION_SENTINEL));
+            continue;
+        }
+
+        let text = match value {
+            Value::String(text) => text.clone(),
+            other => serde_json::to_string(other).unwrap_or_default(),
+        };
+
+        redacted.insert(name.clone(), Value::String(text));
+    }
+
+    Value::Object(redacted)
+}
+
+pub fn redact_body_tree(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.iter().map(redact_body_tree).collect()),
+        Value::Object(entries) => {
+            let mut redacted = Map::new();
+
+            for (key, nested) in entries {
+                if is_sensitive_body_key(key) {
+                    redacted.insert(key.clone(), json!(REDACTION_SENTINEL));
+                    continue;
+                }
+
+                redacted.insert(key.clone(), redact_body_tree(nested));
+            }
+
+            Value::Object(redacted)
+        }
+        other => other.clone(),
+    }
+}
+
+pub fn redact_json_body_string(body: &str) -> String {
+    if body.is_empty() {
+        return body.to_string();
+    }
+
+    let Ok(parsed) = serde_json::from_str::<Value>(body) else {
+        return body.to_string();
+    };
+
+    if parsed.is_null() || !(parsed.is_object() || parsed.is_array()) {
+        return body.to_string();
+    }
+
+    serde_json::to_string(&redact_body_tree(&parsed)).unwrap_or_else(|_| body.to_string())
+}
+
+fn stringify_body(body: &Value) -> Option<String> {
+    match body {
+        Value::Null => None,
+        Value::String(text) => Some(text.clone()),
+        Value::Object(_) | Value::Array(_) => {
+            Some(serde_json::to_string(&redact_body_tree(body)).unwrap_or_else(|_| js_to_string(body)))
+        }
+        other => Some(js_to_string(other)),
+    }
+}
+
+pub struct SerializedBody {
+    pub body: String,
+    pub original_bytes: usize,
+    pub truncated: bool,
+}
+
+pub fn serialize_body(body: Option<&Value>) -> Option<SerializedBody> {
+    let serialized = body.and_then(stringify_body)?;
+    let redacted = match body {
+        Some(Value::String(_)) => redact_json_body_string(&serialized),
+        _ => serialized,
+    };
+    let cut = truncate_string_to_utf8_byte_budget(&redacted, HTTP_BODY_MAX_BYTES);
+
+    Some(SerializedBody {
+        body: cut.value,
+        original_bytes: cut.original_bytes,
+        truncated: cut.truncated,
+    })
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct HttpRequestPlan {
+    pub method: String,
+    pub url: String,
+    pub headers: Value,
+    pub body: Option<Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct HttpToolOutput {
+    pub success: bool,
+    pub result: Option<Value>,
+    pub error: Option<Value>,
+    pub status: Option<i64>,
+    pub status_text: Option<String>,
+    pub headers: Option<Value>,
+}
+
+fn insert_if_some(entries: &mut Map<String, Value>, key: &str, value: Option<Value>) {
+    if let Some(value) = value {
+        entries.insert(key.to_string(), value);
+    }
+}
+
+pub fn http_request_plan(
+    step: &Value,
+    context: &Value,
+) -> Result<HttpRequestPlan, WorkflowStepExecutorError> {
+    if step_type_of(step) != Some(WorkflowActionType::HttpRequest) {
+        return Err(WorkflowStepExecutorError::new(
+            "Step is not an HTTP request action",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+
+    Ok(HttpRequestPlan {
+        method: input
+            .get("method")
+            .and_then(Value::as_str)
+            .unwrap_or("GET")
+            .to_string(),
+        url: input
+            .get("url")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string(),
+        headers: input.get("headers").cloned().unwrap_or(Value::Null),
+        body: input.get("body").cloned().filter(|value| !value.is_null()),
+    })
+}
+
+pub fn build_http_request_step_log(
+    plan: &HttpRequestPlan,
+    output: &HttpToolOutput,
+    duration_ms: i64,
+) -> Value {
+    let request_body = serialize_body(plan.body.as_ref());
+    let response_body = serialize_body(output.result.as_ref());
+
+    let has_response_metadata = output.status.is_some()
+        || output
+            .headers
+            .as_ref()
+            .and_then(Value::as_object)
+            .is_some_and(|headers| !headers.is_empty())
+        || response_body.is_some();
+
+    let mut request = Map::new();
+    request.insert(String::from("method"), json!(plan.method));
+    request.insert(String::from("url"), json!(redact_url(&plan.url)));
+    request.insert(
+        String::from("headers"),
+        redact_headers(Some(&plan.headers)),
+    );
+    insert_if_some(
+        &mut request,
+        "body",
+        request_body.as_ref().map(|body| json!(body.body)),
+    );
+    insert_if_some(
+        &mut request,
+        "bodyBytes",
+        request_body.as_ref().map(|body| json!(body.original_bytes)),
+    );
+    request.insert(
+        String::from("bodyTruncated"),
+        json!(request_body.is_some_and(|body| body.truncated)),
+    );
+
+    let mut details = Map::new();
+    details.insert(String::from("type"), json!("HTTP_REQUEST"));
+    details.insert(String::from("request"), Value::Object(request));
+
+    if has_response_metadata {
+        let mut response = Map::new();
+        response.insert(
+            String::from("status"),
+            json!(output.status.unwrap_or(0)),
+        );
+        insert_if_some(
+            &mut response,
+            "statusText",
+            output.status_text.as_ref().map(|text| Value::String(text.clone())),
+        );
+        response.insert(
+            String::from("headers"),
+            redact_headers(output.headers.as_ref()),
+        );
+        insert_if_some(
+            &mut response,
+            "body",
+            response_body.as_ref().map(|body| json!(body.body)),
+        );
+        insert_if_some(
+            &mut response,
+            "bodyBytes",
+            response_body
+                .as_ref()
+                .map(|body| json!(body.original_bytes)),
+        );
+        response.insert(
+            String::from("bodyTruncated"),
+            json!(response_body.is_some_and(|body| body.truncated)),
+        );
+        details.insert(String::from("response"), Value::Object(response));
+    }
+
+    insert_if_some(
+        &mut details,
+        "error",
+        output.error.as_ref().map(redact_error_value),
+    );
+    details.insert(String::from("durationMs"), json!(duration_ms));
+
+    let mut log = Map::new();
+    log.insert(String::from("details"), Value::Object(details));
+    log.insert(String::from("entries"), Value::Array(Vec::new()));
+    log.insert(String::from("sizeBytes"), json!(0));
+
+    Value::Object(log)
+}
+
+pub fn redact_error_value(error: &Value) -> Value {
+    match error {
+        Value::String(text) => Value::String(redact_json_body_string(text)),
+        Value::Null => Value::Null,
+        other => Value::String(serde_json::to_string(&redact_body_tree(other)).unwrap_or_else(
+            |_| js_to_string(other),
+        )),
+    }
+}
+
+pub fn http_action_output(output: &HttpToolOutput) -> ActionOutput {
+    if output.success {
+        return ActionOutput {
+            result: output.result.clone(),
+            ..ActionOutput::default()
+        };
+    }
+
+    ActionOutput {
+        result: output.result.clone(),
+        error: Some(
+            output
+                .error
+                .as_ref()
+                .and_then(error_text)
+                .unwrap_or_else(|| "HTTP request failed".to_string()),
+        ),
+        ..ActionOutput::default()
+    }
+}
+
+pub fn json_is_truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(flag) => *flag,
+        Value::Number(number) => number
+            .as_f64()
+            .is_some_and(|number| number != 0.0 && !number.is_nan()),
+        Value::String(text) => !text.is_empty(),
+        Value::Array(_) | Value::Object(_) => true,
+    }
+}
+
+pub fn http_failure_error(body: Option<&Value>) -> Value {
+    match body.filter(|value| json_is_truthy(value)) {
+        Some(value) => value.clone(),
+        None => Value::String(String::from("HTTP request failed")),
+    }
+}
+
+pub fn error_text(error: &Value) -> Option<String> {    match error {
+        Value::Null => None,
+        Value::String(text) => Some(text.clone()),
+        other => Some(other.to_string()),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum RecordRequest {
+    Find {
+        object_name: String,
+        filter: Option<Value>,
+        order_by: Option<Value>,
+        limit: Option<usize>,
+        offset: Option<i64>,
+    },
+    Create {
+        object_name: String,
+        record: Map<String, Value>,
+    },
+    Update {
+        object_name: String,
+        record_id: String,
+        record: Map<String, Value>,
+        fields_to_update: Option<Vec<String>>,
+    },
+    Upsert {
+        object_name: String,
+        record: Map<String, Value>,
+    },
+    Delete {
+        object_name: String,
+        record_id: String,
+    },
+}
+
+pub fn parse_finite_number_input(value: Option<&Value>) -> Option<f64> {
+    match value {
+        None => None,
+        Some(Value::Null) => None,
+        Some(Value::String(text)) => {
+            let trimmed = text.trim();
+
+            if trimmed.is_empty() {
+                return None;
+            }
+
+            trimmed.parse::<f64>().ok().filter(|number| number.is_finite())
+        }
+        Some(Value::Number(number)) => number.as_f64().filter(|value| value.is_finite()),
+        Some(_) => None,
+    }
+}
+
+pub fn resolve_limit_input(value: Option<&Value>) -> Option<usize> {
+    let parsed = parse_finite_number_input(value)?;
+
+    Some(parsed.max(0f64).floor().clamp(1.0, QUERY_MAX_RECORDS as f64) as usize)
+}
+
+pub fn resolve_offset_input(value: Option<&Value>) -> Option<i64> {
+    let parsed = parse_finite_number_input(value)?;
+
+    Some(parsed.floor().max(0f64) as i64)
+}
+
+pub fn is_record_filter_value_valid(operand: &str, value: Option<&Value>) -> bool {
+    if OPERANDS_WITHOUT_VALUE.contains(&operand) {
+        return true;
+    }
+
+    match value {
+        None | Some(Value::Null) => false,
+        Some(Value::String(text)) => !text.is_empty() && text != "[]",
+        Some(Value::Array(items)) => !items.is_empty(),
+        Some(Value::Object(entries)) => !entries.is_empty(),
+        Some(other) => !other.is_null(),
+    }
+}
+
+fn empty_value_message(field_metadata_id: &str, operand: &str) -> String {
+    format!(
+        "Filter condition has an empty value after variable resolution. This likely means a workflow variable could not be resolved. Filter field: {field_metadata_id}, operand: {operand}"
+    )
+}
+
+fn missing_field_message(field_metadata_id: &str) -> String {
+    format!("Filter references a field that no longer exists. Filter field: {field_metadata_id}")
+}
+
+pub fn record_filter_to_gql(
+    record_filters: &[Value],
+    record_filter_groups: &[Value],
+    field_names: &HashMap<String, String>,
+) -> Result<Option<Value>, WorkflowStepExecutorError> {
+    for filter in record_filters {
+        let operand = filter.get("operand").and_then(Value::as_str).unwrap_or_default();
+        let field_metadata_id = filter
+            .get("fieldMetadataId")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+
+        if !is_record_filter_value_valid(operand, filter.get("value")) {
+            return Err(WorkflowStepExecutorError::invalid_step_input(empty_value_message(
+                field_metadata_id,
+                operand,
+            )));
+        }
+
+        if !field_names.contains_key(field_metadata_id) {
+            return Err(WorkflowStepExecutorError::invalid_step_input(
+                missing_field_message(field_metadata_id),
+            ));
+        }
+    }
+
+    let mut clauses: Vec<Value> = Vec::new();
+
+    for filter in record_filters
+        .iter()
+        .filter(|filter| filter.get("recordFilterGroupId").is_none_or(Value::is_null))
+    {
+        if let Some(clause) = single_filter_clause(filter, field_names)? {
+            clauses.push(clause);
+        }
+    }
+
+    let grouped = filter_groups_clause(record_filters, record_filter_groups, field_names)?;
+
+    if let Some(grouped) = grouped {
+        clauses.push(grouped);
+    }
+
+    match clauses.len() {
+        0 if record_filters.is_empty() && record_filter_groups.is_empty() => Ok(None),
+        0 => Err(WorkflowStepExecutorError::invalid_step_input(
+            FILTER_UNRESOLVED_MESSAGE,
+        )),
+        1 => Ok(clauses.into_iter().next()),
+        _ => Ok(Some(json!({ "and": clauses }))),
+    }
+}
+
+fn filter_groups_clause(
+    record_filters: &[Value],
+    record_filter_groups: &[Value],
+    field_names: &HashMap<String, String>,
+) -> Result<Option<Value>, WorkflowStepExecutorError> {
+    if record_filter_groups.is_empty() {
+        return Ok(None);
+    }
+
+    let roots = record_filter_groups
+        .iter()
+        .filter(|group| group.get("parentRecordFilterGroupId").is_none_or(Value::is_null))
+        .cloned()
+        .collect::<Vec<Value>>();
+
+    if roots.is_empty() {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            FILTER_UNRESOLVED_MESSAGE,
+        ));
+    }
+
+    let mut clauses = Vec::new();
+
+    for root in roots {
+        if let Some(clause) = group_clause(
+            root.get("id").and_then(Value::as_str).unwrap_or_default(),
+            record_filters,
+            record_filter_groups,
+            field_names,
+        )? {
+            clauses.push(clause);
+        }
+    }
+
+    match clauses.len() {
+        0 => Ok(None),
+        1 => Ok(clauses.into_iter().next()),
+        _ => Ok(Some(json!({ "and": clauses }))),
+    }
+}
+
+fn group_clause(
+    group_id: &str,
+    record_filters: &[Value],
+    record_filter_groups: &[Value],
+    field_names: &HashMap<String, String>,
+) -> Result<Option<Value>, WorkflowStepExecutorError> {
+    let operator = record_filter_groups
+        .iter()
+        .find(|group| group.get("id").and_then(Value::as_str) == Some(group_id))
+        .and_then(|group| group.get("logicalOperator"))
+        .and_then(Value::as_str)
+        .unwrap_or("AND")
+        .to_ascii_uppercase();
+
+    let mut clauses = Vec::new();
+
+    for filter in record_filters
+        .iter()
+        .filter(|filter| filter.get("recordFilterGroupId").and_then(Value::as_str) == Some(group_id))
+    {
+        if let Some(clause) = single_filter_clause(filter, field_names)? {
+            clauses.push(clause);
+        }
+    }
+
+    for child in record_filter_groups
+        .iter()
+        .filter(|group| group.get("parentRecordFilterGroupId").and_then(Value::as_str) == Some(group_id))
+    {
+        let child_id = child.get("id").and_then(Value::as_str).unwrap_or_default();
+
+        if let Some(clause) = group_clause(child_id, record_filters, record_filter_groups, field_names)?
+        {
+            clauses.push(clause);
+        }
+    }
+
+    match clauses.len() {
+        0 => Ok(None),
+        1 => Ok(clauses.into_iter().next()),
+        _ if operator == "OR" => Ok(Some(json!({ "or": clauses }))),
+        _ => Ok(Some(json!({ "and": clauses }))),
+    }
+}
+
+fn single_filter_clause(
+    filter: &Value,
+    field_names: &HashMap<String, String>,
+) -> Result<Option<Value>, WorkflowStepExecutorError> {
+    let field_metadata_id = filter
+        .get("fieldMetadataId")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let operand = filter
+        .get("operand")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let Some(field_name) = field_names.get(field_metadata_id) else {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            missing_field_message(field_metadata_id),
+        ));
+    };
+
+    let sub_field = filter
+        .get("compositeFieldSubFieldName")
+        .and_then(Value::as_str);
+    let key = match sub_field {
+        Some(sub_field) => format!("{field_name}.{sub_field}"),
+        None => field_name.clone(),
+    };
+    let value = filter.get("value").cloned().unwrap_or(Value::Null);
+
+    let clause = match operand {
+        "IS" => json!({ key: { "eq": value } }),
+        "IS_NOT" => json!({ key: { "neq": value } }),
+        "IN" => json!({ key: { "in": as_array(&value) } }),
+        "NIN" | "NOT_IN" => json!({ key: { "nin": as_array(&value) } }),
+        "LESS_THAN" | "IS_BEFORE" => json!({ key: { "lt": value } }),
+        "LESS_THAN_OR_EQUAL" => json!({ key: { "lte": value } }),
+        "GREATER_THAN" | "IS_AFTER" => json!({ key: { "gt": value } }),
+        "GREATER_THAN_OR_EQUAL" => json!({ key: { "gte": value } }),
+        "CONTAINS" => json!({ key: { "ilike": contains_pattern(&value) } }),
+        "DOES_NOT_CONTAIN" => json!({ "not": { key: { "ilike": contains_pattern(&value) } } }),
+        "STARTS_WITH" => json!({ key: { "ilike": format!("{}%", prefix_text(&value)) } }),
+        "ENDS_WITH" => json!({ key: { "ilike": format!("%{}", prefix_text(&value)) } }),
+        "IS_EMPTY" | "IS_NULL" => json!({ key: { "is": "NULL" } }),
+        "IS_NOT_EMPTY" | "IS_NOT_NULL" => json!({ key: { "is": "NOT_NULL" } }),
+        other => {
+            return Err(WorkflowStepExecutorError::invalid_step_input(format!(
+                "Filter could not be computed: unknown operand {other}"
+            )))
+        }
+    };
+
+    Ok(Some(clause))
+}
+
+fn as_array(value: &Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.clone()),
+        Value::Null => Value::Array(Vec::new()),
+        other => Value::Array(vec![other.clone()]),
+    }
+}
+
+fn contains_pattern(value: &Value) -> String {
+    format!("%{}%", escape_like(&prefix_text(value)))
+}
+
+fn prefix_text(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        Value::Null => String::new(),
+        other => js_to_string(other),
+    }
+}
+
+fn escape_like(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+
+    for character in text.chars() {
+        if matches!(character, '%' | '_' | '\\') {
+            escaped.push('\\');
+        }
+        escaped.push(character);
+    }
+
+    escaped
+}
+
+pub fn record_sorts_to_order_by(
+    record_sorts: &[Value],
+    field_names: &HashMap<String, String>,
+) -> Result<Option<Value>, WorkflowStepExecutorError> {
+    if record_sorts.is_empty() {
+        return Ok(None);
+    }
+
+    let mut order_by = Map::new();
+
+    for sort in record_sorts {
+        let field_metadata_id = sort
+            .get("fieldMetadataId")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let direction = sort
+            .get("direction")
+            .and_then(Value::as_str)
+            .unwrap_or("ASC")
+            .to_ascii_uppercase();
+        let Some(field_name) = field_names.get(field_metadata_id) else {
+            return Err(WorkflowStepExecutorError::invalid_step_input(format!(
+                "Sort could not be computed: field {field_metadata_id} does not exist"
+            )));
+        };
+
+        if !matches!(direction.as_str(), "ASC" | "DESC") {
+            return Err(WorkflowStepExecutorError::invalid_step_input(format!(
+                "Sort could not be computed: unknown direction {direction}"
+            )));
+        }
+
+        let sub_field = sort.get("compositeFieldSubFieldName").and_then(Value::as_str);
+        let key = match sub_field {
+            Some(sub_field) => format!("{field_name}.{sub_field}"),
+            None => field_name.clone(),
+        };
+
+        order_by.insert(key, Value::String(direction));
+    }
+
+    Ok(Some(Value::Object(order_by)))
+}
+
+fn object_record(input: &Value) -> Map<String, Value> {
+    input
+        .get("objectRecord")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default()
+}
+
+fn object_name(input: &Value) -> Option<String> {
+    input
+        .get("objectName")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .filter(|name| !name.is_empty())
+}
+
+pub fn record_request(
+    expected: WorkflowActionType,
+    step: &Value,
+    context: &Value,
+    field_names: &HashMap<String, String>,
+) -> Result<RecordRequest, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != expected {
+        let message = match expected {
+            WorkflowActionType::FindRecords => FIND_NOT_A_FIND_ACTION,
+            WorkflowActionType::UpdateRecord => UPDATE_NOT_AN_UPDATE_ACTION,
+            WorkflowActionType::UpsertRecord => UPSERT_NOT_AN_UPSERT_ACTION,
+            WorkflowActionType::DeleteRecord => DELETE_NOT_A_DELETE_ACTION,
+            other => other.as_str(),
+        };
+
+        return Err(WorkflowStepExecutorError::new(
+            message,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+
+    match kind {
+        WorkflowActionType::CreateRecord => Ok(RecordRequest::Create {
+            object_name: object_name(&input).ok_or_else(|| {
+                WorkflowStepExecutorError::invalid_step_input(
+                    "Failed to create: Object name is required",
+                )
+            })?,
+            record: object_record(&input),
+        }),
+        WorkflowActionType::UpdateRecord => {
+            let record_id = input
+                .get("objectRecordId")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+
+            if !is_valid_uuid(record_id) || object_name(&input).is_none() {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    UPDATE_MISSING_RECORD_MESSAGE,
+                ));
+            }
+
+            let record = object_record(&input);
+            let fields_to_update = input
+                .get("fieldsToUpdate")
+                .and_then(Value::as_array)
+                .map(|fields| {
+                    fields
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .filter(|field| record.contains_key(*field))
+                        .map(str::to_string)
+                        .collect::<Vec<String>>()
+                });
+
+            if fields_to_update.as_ref().is_some_and(Vec::is_empty) {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    UPDATE_NO_FIELDS_MESSAGE,
+                ));
+            }
+
+            Ok(RecordRequest::Update {
+                object_name: object_name(&input).unwrap_or_default(),
+                record_id: record_id.to_string(),
+                record,
+                fields_to_update,
+            })
+        }
+        WorkflowActionType::UpsertRecord => {
+            if object_name(&input).is_none() {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    UPSERT_MISSING_OBJECT_MESSAGE,
+                ));
+            }
+
+            Ok(RecordRequest::Upsert {
+                object_name: object_name(&input).unwrap_or_default(),
+                record: object_record(&input),
+            })
+        }
+        WorkflowActionType::DeleteRecord => {
+            let record_id = input
+                .get("objectRecordId")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+
+            if !is_valid_uuid(record_id) || object_name(&input).is_none() {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    DELETE_MISSING_RECORD_MESSAGE,
+                ));
+            }
+
+            Ok(RecordRequest::Delete {
+                object_name: object_name(&input).unwrap_or_default(),
+                record_id: record_id.to_string(),
+            })
+        }
+        WorkflowActionType::FindRecords => {
+            let object_name = object_name(&input).ok_or_else(|| {
+                WorkflowStepExecutorError::invalid_step_input(
+                    "Failed to find records: Object name is required",
+                )
+            })?;
+            let filter = input.get("filter");
+            let record_filters = filter
+                .and_then(|filter| filter.get("recordFilters"))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let record_filter_groups = filter
+                .and_then(|filter| filter.get("recordFilterGroups"))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let computed = record_filter_to_gql(&record_filters, &record_filter_groups, field_names)?;
+            let record_sorts = input
+                .get("orderBy")
+                .and_then(|order| order.get("recordSorts"))
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let order_by = record_sorts_to_order_by(&record_sorts, field_names)?;
+
+            Ok(RecordRequest::Find {
+                object_name,
+                filter: computed,
+                order_by,
+                limit: resolve_limit_input(input.get("limit")),
+                offset: resolve_offset_input(input.get("offset")),
+            })
+        }
+        other => Err(WorkflowStepExecutorError::new(
+            format!("{} is not a record action", other.as_str()),
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )),
+    }
+}
+
+pub fn find_records_output(records: Vec<Value>, total_count: i64) -> ActionOutput {
+    let mut result = Map::new();
+
+    if let Some(first) = records.first() {
+        result.insert(String::from("first"), first.clone());
+    }
+
+    result.insert(String::from("all"), Value::Array(records));
+    result.insert(String::from("totalCount"), json!(total_count));
+
+    ActionOutput::success(Value::Object(result))
+}
+
+pub fn record_mutation_output(record: Value) -> ActionOutput {
+    ActionOutput::success(record)
+}
+
+pub fn empty_action_output() -> ActionOutput {
+    ActionOutput::success(json!({}))
+}
+
+pub fn filter_action_output(matches: bool) -> ActionOutput {
+    ActionOutput::stopped(json!({ "status": if matches { "SUCCESS" } else { "STOPPED" } }))
+}
+
+pub fn if_else_action_output(matching_branch_id: Option<String>) -> ActionOutput {
+    let mut result = Map::new();
+
+    if let Some(branch_id) = matching_branch_id {
+        result.insert(String::from("matchingBranchId"), Value::String(branch_id));
+    }
+
+    ActionOutput::success(Value::Object(result))
+}
+
+pub fn iterator_action_output(
+    current_item_index: i64,
+    current_item: Value,
+    has_processed_all_items: bool,
+) -> ActionOutput {
+    ActionOutput::success(json!({
+        "currentItemIndex": current_item_index,
+        "currentItem": current_item,
+        "hasProcessedAllItems": has_processed_all_items,
+    }))
+}
+
+pub fn delay_action_output(resume_at: i64) -> ActionOutput {
+    let mut output = ActionOutput::success(Value::Object(Map::new()));
+    output.wait = Some(json!({ "type": "TIME", "resumeAt": resume_at }));
+    output
+}
+
+pub fn form_action_output() -> ActionOutput {
+    let mut output = ActionOutput::success(Value::Object(Map::new()));
+    output.wait = Some(json!({ "type": "CALLBACK" }));
+    output
+}
+
+pub enum ActionExecution {
+    Executed(ActionOutput),
+    Unsupported(&'static str),
+}
+
+pub fn unsupported_action(kind: WorkflowActionType) -> ActionExecution {
+    ActionExecution::Unsupported(kind.as_str())
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct EmailPlan {
+    pub mode: &'static str,
+    pub connected_account_id: Option<String>,
+    pub from_handle: Option<String>,
+    pub to: Option<String>,
+    pub cc: Option<String>,
+    pub bcc: Option<String>,
+    pub subject: String,
+    pub body: String,
+    pub in_reply_to: Option<String>,
+    pub files: Vec<Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct EmailToolOutput {
+    pub success: bool,
+    pub result: Option<Value>,
+    pub error: Option<String>,
+}
+
+fn is_non_empty_string(value: Option<&Value>) -> bool {
+    value.and_then(Value::as_str).is_some_and(|text| !text.is_empty())
+}
+
+pub fn parse_comma_separated_emails(value: Option<&str>) -> Vec<String> {
+    match value {
+        Some(raw) => raw
+            .split(',')
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty())
+            .map(str::to_string)
+            .collect(),
+        None => Vec::new(),
+    }
+}
+
+pub fn is_valid_email_address(value: &str) -> bool {
+    let Some((local, domain)) = value.split_once('@') else {
+        return false;
+    };
+
+    if local.is_empty()
+        || domain.is_empty()
+        || domain.contains('@')
+        || !domain.contains('.')
+        || value.chars().any(char::is_whitespace)
+    {
+        return false;
+    }
+
+    domain
+        .split('.')
+        .all(|label| !label.is_empty() && label.ends_with(|c: char| c.is_alphanumeric()))
+}
+
+pub fn recipients_error(to: &[String], cc: &[String], bcc: &[String]) -> Option<String> {
+    let all = to.iter().chain(cc.iter()).chain(bcc.iter()).collect::<Vec<_>>();
+
+    if all.len() > MAX_EMAIL_RECIPIENTS {
+        return Some(format!(
+            "Too many recipients: {}. Maximum allowed is {}.",
+            all.len(),
+            MAX_EMAIL_RECIPIENTS
+        ));
+    }
+
+    let invalid = all
+        .into_iter()
+        .filter(|email| !is_valid_email_address(email))
+        .map(String::from)
+        .collect::<Vec<String>>();
+
+    if invalid.is_empty() {
+        return None;
+    }
+
+    Some(format!("Invalid email addresses: {}", invalid.join(", ")))
+}
+
+pub fn resolve_email_files(files: Option<&Value>, context: &Value) -> Vec<Value> {
+    let resolved = files
+        .map(|value| resolve_input(value, context).unwrap_or_null())
+        .unwrap_or(Value::Null);
+    let entries = match resolved.as_array() {
+        Some(list) => list
+            .iter()
+            .flat_map(|entry| match entry.as_array() {
+                Some(nested) => nested.clone(),
+                None => vec![entry.clone()],
+            })
+            .collect::<Vec<Value>>(),
+        None => return Vec::new(),
+    };
+
+    entries
+        .iter()
+        .filter_map(|entry| {
+            let attachment = entry.as_object()?;
+            let has_id = attachment.contains_key("id");
+            let id = if has_id {
+                attachment.get("id")
+            } else {
+                attachment.get("fileId")
+            };
+
+            if !is_non_empty_string(id) {
+                return None;
+            }
+
+            let id = id?.as_str()?;
+            let name = if has_id {
+                attachment
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+                    .unwrap_or_default()
+            } else {
+                let label = attachment
+                    .get("label")
+                    .and_then(Value::as_str)
+                    .filter(|text| !text.is_empty());
+                let extension = attachment
+                    .get("extension")
+                    .and_then(Value::as_str)
+                    .filter(|text| !text.is_empty());
+
+                [label, extension]
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<&str>>()
+                    .join("")
+            };
+
+            Some(json!({
+                "id": id,
+                "name": if name.is_empty() { id.to_string() } else { name.to_string() },
+            }))
+        })
+        .collect()
+}
+
+pub fn email_plan(
+    expected: WorkflowActionType,
+    step: &Value,
+    context: &Value,
+) -> Result<EmailPlan, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    });
+
+    match kind {
+        Ok(kind) if kind == expected => {}
+        Ok(WorkflowActionType::SendEmail) => {
+            return Err(WorkflowStepExecutorError::new(
+                SEND_NOT_A_SEND_EMAIL_ACTION,
+                WorkflowStepExecutorErrorCode::InvalidStepType,
+            ))
+        }
+        Ok(_) => {
+            return Err(WorkflowStepExecutorError::new(
+                DRAFT_NOT_A_DRAFT_EMAIL_ACTION,
+                WorkflowStepExecutorErrorCode::InvalidStepType,
+            ))
+        }
+        Err(error) => return Err(error),
+    }
+
+    let mode = if expected == WorkflowActionType::DraftEmail {
+        "DRAFT"
+    } else {
+        "SEND"
+    };
+
+    let raw_input = match step_settings_input(step) {
+        Some(input) => input.clone(),
+        None => Value::Object(Map::new()),
+    };
+    let raw_body = raw_input.get("body").and_then(Value::as_str);
+    let files = resolve_email_files(raw_input.get("files"), context);
+    let mut input_without_body = raw_input.as_object().cloned().unwrap_or_default();
+
+    input_without_body.remove("body");
+
+    let mut resolved = resolve_input(&Value::Object(input_without_body), context)
+        .unwrap_or_null()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    let document = match raw_body {
+        Some(body) if !body.trim().is_empty() => match resolve_email_body(body, context) {
+            Ok(document) => document,
+            Err(error) => {
+                return Err(WorkflowStepExecutorError::new(
+                    error,
+                    WorkflowStepExecutorErrorCode::InvalidStepInput,
+                ))
+            }
+        },
+        _ => empty_email_document(),
+    };
+
+    resolved.insert(
+        String::from("body"),
+        Value::String(json_to_compact_string(&document)),
+    );
+    resolved.insert(String::from("files"), Value::Array(files.clone()));
+
+    let resolved = Value::Object(resolved);
+    let recipients = resolved.get("recipients");
+
+    Ok(EmailPlan {
+        mode,
+        connected_account_id: read_string(resolved.get("connectedAccountId")),
+        from_handle: read_string(resolved.get("fromHandle")),
+        to: recipients.and_then(|value| read_string(value.get("to"))),
+        cc: recipients.and_then(|value| read_string(value.get("cc"))),
+        bcc: recipients.and_then(|value| read_string(value.get("bcc"))),
+        subject: read_string(resolved.get("subject")).unwrap_or_default(),
+        body: read_string(resolved.get("body")).unwrap_or_default(),
+        in_reply_to: read_string(resolved.get("inReplyTo")),
+        files,
+    })
+}
+
+fn split_recipients(raw: Option<&String>) -> Value {
+    match raw {
+        Some(value) => Value::Array(
+            value
+                .split([';', ','])
+                .map(str::trim)
+                .filter(|entry| !entry.is_empty())
+                .map(|entry| Value::String(entry.to_string()))
+                .collect(),
+        ),
+        None => Value::Array(Vec::new()),
+    }
+}
+
+fn output_string(output: &EmailToolOutput, key: &str) -> Option<String> {
+    output
+        .result
+        .as_ref()
+        .and_then(|result| result.get(key))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+}
+
+fn output_number(output: &EmailToolOutput, key: &str) -> Option<f64> {
+    output
+        .result
+        .as_ref()
+        .and_then(|result| result.get(key))
+        .and_then(Value::as_f64)
+}
+
+fn output_recipients(output: &EmailToolOutput, key: &str) -> Option<Value> {
+    let values = output
+        .result
+        .as_ref()
+        .and_then(|result| result.get(key))?
+        .as_array()?;
+
+    if values.iter().all(Value::is_string) {
+        Some(Value::Array(values.clone()))
+    } else {
+        None
+    }
+}
+
+fn pick_recipients(output: &EmailToolOutput, key: &str, input: Option<&String>) -> Value {
+    match output_recipients(output, key) {
+        Some(values) => values,
+        None => split_recipients(input),
+    }
+}
+
+pub fn build_email_step_log(
+    plan: &EmailPlan,
+    output: &EmailToolOutput,
+    duration_ms: i64,
+) -> Value {
+    let to = pick_recipients(output, "recipients", plan.to.as_ref());
+    let cc = pick_recipients(output, "ccRecipients", plan.cc.as_ref());
+    let bcc = pick_recipients(output, "bccRecipients", plan.bcc.as_ref());
+    let body_for_log = output_string(output, "sanitizedHtmlBody")
+        .or_else(|| output_string(output, "plainTextBody"))
+        .or_else(|| Some(plan.body.clone()));
+    let preview = match body_for_log {
+        Some(body) if !body.is_empty() => {
+            Some(truncate_string_to_utf8_byte_budget(&body, EMAIL_STEP_LOG_MAX_BODY_PREVIEW_BYTES))
+        }
+        _ => None,
+    };
+
+    let mut recipients = Map::new();
+
+    recipients.insert(String::from("to"), to);
+
+    if cc.as_array().is_some_and(|values| !values.is_empty()) {
+        recipients.insert(String::from("cc"), cc);
+    }
+
+    if bcc.as_array().is_some_and(|values| !values.is_empty()) {
+        recipients.insert(String::from("bcc"), bcc);
+    }
+
+    let mut details = Map::new();
+
+    details.insert(String::from("type"), json!("EMAIL"));
+    details.insert(String::from("mode"), json!(plan.mode));
+    details.insert(
+        String::from("status"),
+        json!(if output.success { "SUCCESS" } else { "ERROR" }),
+    );
+    details.insert(String::from("recipients"), Value::Object(recipients));
+    details.insert(
+        String::from("subject"),
+        json!(output_string(output, "subject").unwrap_or_else(|| plan.subject.clone())),
+    );
+    insert_if_some(
+        &mut details,
+        "bodyPreview",
+        preview.as_ref().map(|cut| Value::String(cut.value.clone())),
+    );
+    insert_if_some(
+        &mut details,
+        "bodyBytes",
+        preview.as_ref().map(|cut| json!(cut.original_bytes)),
+    );
+    details.insert(
+        String::from("bodyTruncated"),
+        json!(preview.as_ref().is_some_and(|cut| cut.truncated)),
+    );
+    insert_if_some(
+        &mut details,
+        "connectedAccountId",
+        output_string(output, "connectedAccountId")
+            .or_else(|| plan.connected_account_id.clone())
+            .map(Value::String),
+    );
+    insert_if_some(
+        &mut details,
+        "fromHandle",
+        plan.from_handle.clone().map(Value::String),
+    );
+    insert_if_some(
+        &mut details,
+        "attachmentCount",
+        output_number(output, "attachmentCount").map(|count| json!(count)),
+    );
+    insert_if_some(
+        &mut details,
+        "inReplyTo",
+        plan.in_reply_to.clone().map(Value::String),
+    );
+    insert_if_some(
+        &mut details,
+        "error",
+        output.error.clone().map(Value::String),
+    );
+    details.insert(String::from("durationMs"), json!(duration_ms));
+
+    let mut log = Map::new();
+
+    log.insert(String::from("details"), Value::Object(details));
+    log.insert(String::from("entries"), Value::Array(Vec::new()));
+    log.insert(String::from("sizeBytes"), json!(0));
+
+    Value::Object(log)
+}
+
+pub fn email_action_output(output: &EmailToolOutput) -> ActionOutput {
+    ActionOutput {
+        result: output.result.clone(),
+        error: output.error.clone(),
+        ..ActionOutput::default()
+    }
+}
+
+fn read_string(value: Option<&Value>) -> Option<String> {
+    value.and_then(Value::as_str).map(str::to_string)
+}

@@ -66,6 +66,7 @@ pub struct ActionOutput {
     pub should_skip_step_execution: bool,
     pub wait: Option<Value>,
     pub step_infos_patch: Option<StepInfos>,
+    pub step_log: Option<Value>,
 }
 
 impl ActionOutput {
@@ -419,6 +420,10 @@ impl RunMachine {
         apply_step_info(&mut infos, step_id, &output.step_info_patch());
         self.write_step_infos(infos);
 
+        if let Some(log) = &output.step_log {
+            self.set_step_log(step_id, log);
+        }
+
         if !should_process_next {
             return StepOutcome::Nothing;
         }
@@ -451,6 +456,10 @@ impl RunMachine {
 
         apply_step_info(&mut infos, step_id, &output.step_info_patch());
         self.write_step_infos(infos);
+
+        if let Some(log) = &output.step_log {
+            self.set_step_log(step_id, log);
+        }
 
         if !output.should_process_next_steps() {
             return StepOutcome::Nothing;

@@ -389,6 +389,42 @@ impl WorkflowRunQueue {
         Ok(released == 1)
     }
 
+    pub async fn retry_after(
+        &self,
+        claimed: &ClaimedWorkflowRunJob,
+        delay_ms: u64,
+    ) -> Result<bool, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+
+        self.retry_after_with_connection(&mut connection, claimed, unix_millis(), delay_ms)
+            .await
+    }
+
+    pub async fn retry_after_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        claimed: &ClaimedWorkflowRunJob,
+        now_ms: u64,
+        delay_ms: u64,
+    ) -> Result<bool, WorkflowQueueError> {
+        let script = Script::new(RELEASE_SCRIPT);
+        let released: i64 = script
+            .key(self.jobs_key())
+            .key(self.due_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .arg(claimed.job.id.as_str())
+            .arg(claimed.lease_token.as_str())
+            .arg(now_ms)
+            .arg(delay_ms)
+            .arg("release")
+            .invoke_async(connection)
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
+
+        Ok(released == 1)
+    }
+
     pub async fn connection(&self) -> Result<MultiplexedConnection, WorkflowQueueError> {
         self.redis
             .get_multiplexed_async_connection()
