@@ -5553,13 +5553,30 @@ mod db_tests {
                 .as_str()
                 .expect("the dto exposes the label identifier as the field id")
         );
+        let mut response_field_names: Vec<&str> = created["fieldsList"]
+            .as_array()
+            .map(|fields| {
+                fields
+                    .iter()
+                    .filter_map(|field| field["name"].as_str())
+                    .collect()
+            })
+            .unwrap_or_default();
+        response_field_names.sort_unstable();
+
         assert_eq!(
-            created["fieldsList"]
-                .as_array()
-                .map(|fields| fields.len())
-                .unwrap_or_default(),
-            1,
-            "the create response carries the seeded name field"
+            response_field_names,
+            vec![
+                "createdAt",
+                "createdBy",
+                "deletedAt",
+                "name",
+                "position",
+                "searchVector",
+                "updatedAt",
+                "updatedBy"
+            ],
+            "the create response carries the name field and the seven reserved system fields"
         );
 
         let field_count = count_bound(
@@ -5572,7 +5589,10 @@ mod db_tests {
         )
         .await;
 
-        assert_eq!(field_count, 1, "exactly the name field is seeded");
+        assert_eq!(
+            field_count, 8,
+            "the name field plus the seven reserved system fields are seeded"
+        );
 
         let rocket_object_id = Uuid::parse_str(row["id"].as_str().unwrap()).expect("object id");
 
@@ -5840,24 +5860,16 @@ mod db_tests {
         .await
         .expect("reading the gadget workspace and application");
 
-        let ts_vector_id = Uuid::new_v4();
-
-        sqlx::query(
-            "INSERT INTO core.\"fieldMetadata\" \
-             (id, \"objectMetadataId\", type, name, label, \"isActive\", \"isSystem\", \
-              \"isNullable\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
-              \"isSystemSideEffect\") \
-             VALUES ($1, $2, 'TS_VECTOR', 'searchVector', 'Search Vector', true, false, \
-                     true, $3, $4, $5, true)",
+        let ts_vector: (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"fieldMetadata\" \
+             WHERE \"objectMetadataId\" = $1 AND name = 'searchVector'",
         )
-        .bind(ts_vector_id)
         .bind(gadget_id)
-        .bind(context.0)
-        .bind(ts_vector_id)
-        .bind(context.1)
-        .execute(&state.core_pool)
+        .fetch_one(&state.core_pool)
         .await
-        .expect("inserting the ts vector field row");
+        .expect("the object create path seeds the searchVector field row");
+
+        let ts_vector_id = ts_vector.0;
 
         let name_id: (Uuid,) = sqlx::query_as(
             "SELECT f.id FROM core.\"fieldMetadata\" f \
@@ -5891,6 +5903,13 @@ mod db_tests {
             .await
             .expect("seeding a search field row");
         }
+
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "ALTER TABLE \"{schema}\".\"_gadget\" DROP COLUMN IF EXISTS \"searchVector\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the seeded searchVector column");
 
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE \"{schema}\".\"_gadget\" ADD COLUMN \"searchVector\" tsvector \
