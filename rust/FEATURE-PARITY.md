@@ -1532,11 +1532,16 @@ The numbered list above was written 2026-11-28 and no longer describes the tree:
 ordering, from the worktree audit and the merges in this batch; each row names the evidence that makes
 it a row rather than a guess.
 
-1. **The batch gate itself.** `cargo clippy -j 2 --workspace --all-targets -- -D warnings` is RED on
-   main with 45 errors, all under `crates/server/src/workflow/`, so the 74 commits over
-   `origin/main` stay unpushed and no canonical `bash rust/tools/test-workspace.sh` leg has been run
-   against this tree. `.worktrees/workflow-executor` holds the fix (16 files, fmt-clean); its clippy
-   leg is the gate. Nothing else below can be *stamped* until this closes.
+1. **The batch gate — CLOSED 2026-12-02 against `2041236a`.** All three canonical legs ran on merged
+   main with the working tree clean: `cargo fmt --all --check` → `FMT_RC=0`;
+   `cargo clippy -j 2 --workspace --all-targets -- -D warnings` → `CLIPPY_RC=0` (the 45 errors under
+   `crates/server/src/workflow/` were closed by `b0c506d4`, merged as `2041236a`; the fix uses the
+   module-level `#![allow(dead_code)]` idiom for surface ported ahead of its callers, not deletions);
+   `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0` with 8 test binaries reporting,
+   **2424 passed / 0 failed** (individual binaries: 1724, 171, 143, 1 and doc/no-test binaries at 0,
+   so the aggregate is not a single vacuous line). Raw legs in `/tmp/gate-fmt.log`,
+   `/tmp/gate-clippy.log`, `/tmp/gate-harness.log`. This item no longer holds the push; the items
+   below are the open work, and every one of them still needs its own two-sided capture.
 2. **Frontend: 20 routes still render `StubPage`** — `front-app/src/app.rs:284-293` and `:302-311`
    (`StubPage` at `pages.rs:726`): the onboarding/auth chain (`/verify-email`,
    `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`, `/create/profile`), the
@@ -1568,9 +1573,22 @@ it a row rather than a guess.
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
    land in order rather than in parallel: the discovery module first (its files already exist), then
-   `feature/provider-routes`, then the `/rest` plane. The `/emailing` and `/mcp` rows are the two the
-   instrument could not attribute to a controller — they need a manual read of upstream before they
-   can be scoped.
+   `feature/provider-routes`, then the `/rest` plane. The upstream read that item 3 deferred is now
+   done for `/emailing`, `/app` and `/apps` — each **is** a Nest controller; the differ missed them
+   because every one of these prefixes is written as a template literal over the `ApiPath` enum
+   (`@Controller(\`${ApiPath.Emailing}/unsubscribe\`)`) rather than a string literal, so a
+   string-literal scan attributes nothing:
+   `twenty-server/src/modules/emailing/controllers/unsubscribe.controller.ts`,
+   `twenty-server/src/engine/core-modules/billing/app-billing/app-billing.controller.ts`
+   (`ApiPath.App` + `/billing`) and
+   `twenty-server/src/engine/core-modules/application/connection-provider/connections/application-connections.controller.ts`
+   (`ApiPath.Apps` + `/connections`). Same cause for the `/rest/metadata/*`, `/rest/dashboards`,
+   `/rest/ai` and `/rest/sdk-client` controllers and for `@Controller(ApiPath.WellKnown)` /
+   `@Controller(ApiPath.OAuth)`. Fixing the attribution is a differ-leg change (resolved into the
+   owner list as part of `feature/differ-fidelity`), not a port change. `/mcp` remains the one row
+   with no controller file anywhere in `twenty-server/src` — the only MCP hits are the
+   `workflow-actions/mcp-tool/*` action types, so the mount really is outside the Nest router and its
+   scope stays unproven until a live wire capture shows what the reference answers on that path.
 4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
    (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
    skills surfaces have no measured parity capture.
