@@ -1,0 +1,3936 @@
+{
+ "driftDetail": {
+  "AgentChatThreadFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "activeStreamId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "and": [
+     "[AgentChatThreadFilterInput]",
+     "[AgentChatThreadFilterInput!]"
+    ],
+    "archivedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "channelArchivedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "channelId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "channelSnoozedUntil": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "contextWindowTokens": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "conversationSize": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "conversationType": [
+     "AgentChatThreadConversationTypeEnumFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "directMessageFirstWorkspaceMemberId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "directMessageSecondWorkspaceMemberId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isAssistantParticipant": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "lastActivityAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "lastMessageSenderWorkspaceMemberId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "lastMessageText": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentChatThreadFilterInput]",
+     "[AgentChatThreadFilterInput!]"
+    ],
+    "pendingQuestionMessageId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "title": [
+     "StringFilter",
+     "JSON"
+    ],
+    "totalCacheCreationTokens": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "totalCacheReadTokens": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "totalInputCredits": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "totalInputTokens": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "totalOutputCredits": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "totalOutputTokens": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "writerWorkspaceMemberIds": [
+     "ArrayFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentChatThreadOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "assignee",
+    "assigneeId",
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "activeStreamId",
+    "archivedAt",
+    "assigneeId",
+    "channelArchivedAt",
+    "channelId",
+    "channelSnoozedUntil",
+    "contextWindowTokens",
+    "conversationSize",
+    "conversationType",
+    "deletedAt",
+    "directMessageFirstWorkspaceMemberId",
+    "directMessageSecondWorkspaceMemberId",
+    "id",
+    "isAssistantParticipant",
+    "lastActivityAt",
+    "lastMessageSenderWorkspaceMemberId",
+    "lastMessageText",
+    "pendingQuestionMessageId",
+    "title",
+    "totalCacheCreationTokens",
+    "totalCacheReadTokens",
+    "totalInputCredits",
+    "totalInputTokens",
+    "totalOutputCredits",
+    "totalOutputTokens",
+    "workspaceMemberId",
+    "writerWorkspaceMemberIds"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadParticipantFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[AgentChatThreadParticipantFilterInput]",
+     "[AgentChatThreadParticipantFilterInput!]"
+    ],
+    "archivedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isSubscribed": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "lastMentionedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "lastReadAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "mentionsResolvedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentChatThreadParticipantFilterInput]",
+     "[AgentChatThreadParticipantFilterInput!]"
+    ],
+    "snoozedUntil": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentChatThreadParticipantOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "thread",
+    "threadId",
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadParticipantOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "archivedAt",
+    "deletedAt",
+    "id",
+    "isSubscribed",
+    "lastMentionedAt",
+    "lastReadAt",
+    "mentionsResolvedAt",
+    "snoozedUntil",
+    "threadId",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadParticipantWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "thread",
+    "workspaceMember"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetCreateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {
+    "and": [
+     "[AgentChatThreadTargetFilterInput]",
+     "[AgentChatThreadTargetFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentChatThreadTargetFilterInput]",
+     "[AgentChatThreadTargetFilterInput!]"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentChatThreadTargetGroupByInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetCompany",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson"
+   ],
+   "missing": [
+    "targetCompany",
+    "targetCompanyId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "thread",
+    "threadId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "targetCompanyId",
+    "targetOpportunityId",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "threadId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetUpdateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadTargetWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "targetCompany",
+    "targetOpportunity",
+    "targetPerson",
+    "thread"
+   ],
+   "typed": {}
+  },
+  "AgentChatThreadWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "directMessageFirstWorkspaceMemberId",
+    "directMessageSecondWorkspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "AgentMessageFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "agentId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "and": [
+     "[AgentMessageFilterInput]",
+     "[AgentMessageFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentMessageFilterInput]",
+     "[AgentMessageFilterInput!]"
+    ],
+    "processedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "role": [
+     "StringFilter",
+     "JSON"
+    ],
+    "senderApplicationId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "status": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentMessageOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "senderWorkspaceMember",
+    "senderWorkspaceMemberId",
+    "thread",
+    "threadId",
+    "turn",
+    "turnId"
+   ],
+   "typed": {}
+  },
+  "AgentMessageOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "agentId",
+    "deletedAt",
+    "id",
+    "processedAt",
+    "role",
+    "senderApplicationId",
+    "senderWorkspaceMemberId",
+    "status",
+    "threadId",
+    "turnId"
+   ],
+   "typed": {}
+  },
+  "AgentMessagePartFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[AgentMessagePartFilterInput]",
+     "[AgentMessagePartFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "errorDetails": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "errorMessage": [
+     "StringFilter",
+     "JSON"
+    ],
+    "fileFilename": [
+     "StringFilter",
+     "JSON"
+    ],
+    "fileId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentMessagePartFilterInput]",
+     "[AgentMessagePartFilterInput!]"
+    ],
+    "orderIndex": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "providerExecuted": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "providerMetadata": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "reasoningContent": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceDocumentFilename": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceDocumentMediaType": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceDocumentSourceId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceDocumentTitle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceUrlSourceId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceUrlTitle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "sourceUrlUrl": [
+     "StringFilter",
+     "JSON"
+    ],
+    "state": [
+     "StringFilter",
+     "JSON"
+    ],
+    "textContent": [
+     "StringFilter",
+     "JSON"
+    ],
+    "toolCallId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "toolInput": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "toolName": [
+     "StringFilter",
+     "JSON"
+    ],
+    "toolOutput": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "type": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentMessagePartOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "message",
+    "messageId"
+   ],
+   "typed": {}
+  },
+  "AgentMessagePartOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "errorDetails",
+    "errorMessage",
+    "fileFilename",
+    "fileId",
+    "id",
+    "messageId",
+    "orderIndex",
+    "providerExecuted",
+    "providerMetadata",
+    "reasoningContent",
+    "sourceDocumentFilename",
+    "sourceDocumentMediaType",
+    "sourceDocumentSourceId",
+    "sourceDocumentTitle",
+    "sourceUrlSourceId",
+    "sourceUrlTitle",
+    "sourceUrlUrl",
+    "state",
+    "textContent",
+    "toolCallId",
+    "toolInput",
+    "toolName",
+    "toolOutput",
+    "type"
+   ],
+   "typed": {}
+  },
+  "AgentMessageReactionFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "agentId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "and": [
+     "[AgentMessageReactionFilterInput]",
+     "[AgentMessageReactionFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "emoji": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentMessageReactionFilterInput]",
+     "[AgentMessageReactionFilterInput!]"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentMessageReactionOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "message",
+    "messageId",
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "AgentMessageReactionOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "agentId",
+    "deletedAt",
+    "emoji",
+    "id",
+    "messageId",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "AgentMessageReactionWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "emoji",
+    "message",
+    "workspaceMember"
+   ],
+   "typed": {}
+  },
+  "AgentTurnFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "agentId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "and": [
+     "[AgentTurnFilterInput]",
+     "[AgentTurnFilterInput!]"
+    ],
+    "cacheCreationTokens": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "cacheReadTokens": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "endedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "error": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "inputCredits": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "inputTokens": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "modelId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AgentTurnFilterInput]",
+     "[AgentTurnFilterInput!]"
+    ],
+    "outputCredits": [
+     "BigFloatFilter",
+     "JSON"
+    ],
+    "outputTokens": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "startedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "status": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "AgentTurnOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "thread",
+    "threadId"
+   ],
+   "typed": {}
+  },
+  "AgentTurnOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "agentId",
+    "cacheCreationTokens",
+    "cacheReadTokens",
+    "deletedAt",
+    "endedAt",
+    "error",
+    "id",
+    "inputCredits",
+    "inputTokens",
+    "modelId",
+    "outputCredits",
+    "outputTokens",
+    "startedAt",
+    "status",
+    "threadId"
+   ],
+   "typed": {}
+  },
+  "AttachmentCreateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "AttachmentFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {
+    "and": [
+     "[AttachmentFilterInput]",
+     "[AttachmentFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "file": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "fileCategory": [
+     "AttachmentFileCategoryEnumFilter",
+     "JSON"
+    ],
+    "fullPath": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "name": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[AttachmentFilterInput]",
+     "[AttachmentFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "AttachmentGroupByInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe"
+   ],
+   "typed": {}
+  },
+  "AttachmentOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "AttachmentOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetAgentChatThread",
+    "countEmptyTargetCompany",
+    "countEmptyTargetDashboard",
+    "countEmptyTargetMessage",
+    "countEmptyTargetNote",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countEmptyTargetTask",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetAgentChatThread",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetDashboard",
+    "countNotEmptyTargetMessage",
+    "countNotEmptyTargetNote",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countNotEmptyTargetTask",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetAgentChatThread",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetDashboard",
+    "countUniqueValuesTargetMessage",
+    "countUniqueValuesTargetNote",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "countUniqueValuesTargetTask",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetAgentChatThread",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetDashboard",
+    "percentageEmptyTargetMessage",
+    "percentageEmptyTargetNote",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageEmptyTargetTask",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetAgentChatThread",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetDashboard",
+    "percentageNotEmptyTargetMessage",
+    "percentageNotEmptyTargetNote",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson",
+    "percentageNotEmptyTargetTask"
+   ],
+   "missing": [
+    "targetAgentChatThread",
+    "targetAgentChatThreadId",
+    "targetCompany",
+    "targetCompanyId",
+    "targetDashboard",
+    "targetDashboardId",
+    "targetMessage",
+    "targetMessageId",
+    "targetNote",
+    "targetNoteId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "targetTask",
+    "targetTaskId"
+   ],
+   "typed": {}
+  },
+  "AttachmentOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "file",
+    "fileCategory",
+    "fullPath",
+    "id",
+    "position",
+    "searchVector",
+    "targetAgentChatThreadId",
+    "targetCompanyId",
+    "targetDashboardId",
+    "targetMessageId",
+    "targetNoteId",
+    "targetOpportunityId",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "targetTaskId"
+   ],
+   "typed": {}
+  },
+  "AttachmentUpdateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "BlocklistFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[BlocklistFilterInput]",
+     "[BlocklistFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "handle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[BlocklistFilterInput]",
+     "[BlocklistFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "scope": [
+     "BlocklistScopeEnumFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "BlocklistOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "BlocklistOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "scope",
+    "searchVector",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "CalendarChannelEventAssociationFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[CalendarChannelEventAssociationFilterInput]",
+     "[CalendarChannelEventAssociationFilterInput!]"
+    ],
+    "calendarChannelId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "eventExternalId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CalendarChannelEventAssociationFilterInput]",
+     "[CalendarChannelEventAssociationFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "recurringEventExternalId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "CalendarChannelEventAssociationOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "calendarEvent",
+    "calendarEventId"
+   ],
+   "typed": {}
+  },
+  "CalendarChannelEventAssociationOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "calendarEventId",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "CalendarEventFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[CalendarEventFilterInput]",
+     "[CalendarEventFilterInput!]"
+    ],
+    "conferenceLink": [
+     "LinksFilterInput",
+     "JSON"
+    ],
+    "conferenceSolution": [
+     "StringFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "description": [
+     "StringFilter",
+     "JSON"
+    ],
+    "endsAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "externalCreatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "externalUpdatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "iCalUid": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isCanceled": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "isFullDay": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "location": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CalendarEventFilterInput]",
+     "[CalendarEventFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "startsAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "title": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "CalendarEventOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "CalendarEventParticipantFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[CalendarEventParticipantFilterInput]",
+     "[CalendarEventParticipantFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "displayName": [
+     "StringFilter",
+     "JSON"
+    ],
+    "handle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isOrganizer": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CalendarEventParticipantFilterInput]",
+     "[CalendarEventParticipantFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "responseStatus": [
+     "CalendarEventParticipantResponseStatusEnumFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "CalendarEventParticipantOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "calendarEvent",
+    "calendarEventId",
+    "person",
+    "personId",
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "CalendarEventParticipantOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "calendarEventId",
+    "deletedAt",
+    "id",
+    "personId",
+    "position",
+    "searchVector",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "CalendarEventTargetFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[CalendarEventTargetFilterInput]",
+     "[CalendarEventTargetFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isAutomaticallyAssigned": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "isManuallyAssigned": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CalendarEventTargetFilterInput]",
+     "[CalendarEventTargetFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "CalendarEventTargetOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [],
+   "typed": {}
+  },
+  "CalendarEventTargetOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetCompany",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson"
+   ],
+   "missing": [
+    "calendarEvent",
+    "calendarEventId",
+    "targetCompany",
+    "targetCompanyId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId"
+   ],
+   "typed": {}
+  },
+  "CalendarEventTargetOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "calendarEventId",
+    "deletedAt",
+    "id",
+    "isAutomaticallyAssigned",
+    "isManuallyAssigned",
+    "position",
+    "searchVector",
+    "targetCompanyId",
+    "targetOpportunityId",
+    "targetPersonId"
+   ],
+   "typed": {}
+  },
+  "CalendarEventTargetWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "calendarEvent",
+    "targetCompany",
+    "targetOpportunity",
+    "targetPerson"
+   ],
+   "typed": {}
+  },
+  "CallRecordingFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[CallRecordingFilterInput]",
+     "[CallRecordingFilterInput!]"
+    ],
+    "applicationId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "audio": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "endedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "externalBotId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "externalRecordingId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CallRecordingFilterInput]",
+     "[CallRecordingFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "recordingRequestStatus": [
+     "CallRecordingRecordingRequestStatusEnumFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "startedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "status": [
+     "CallRecordingStatusEnumFilter",
+     "JSON"
+    ],
+    "summary": [
+     "RichTextFilterInput",
+     "JSON"
+    ],
+    "title": [
+     "StringFilter",
+     "JSON"
+    ],
+    "transcript": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "video": [
+     "RawJsonFilter",
+     "JSON"
+    ]
+   }
+  },
+  "CallRecordingOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "calendarEvent",
+    "calendarEventId"
+   ],
+   "typed": {}
+  },
+  "CallRecordingOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "audio",
+    "calendarEventId",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector",
+    "transcript",
+    "video"
+   ],
+   "typed": {}
+  },
+  "CampaignDeliveryFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[CampaignDeliveryFilterInput]",
+     "[CampaignDeliveryFilterInput!]"
+    ],
+    "bouncedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "campaignId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "claimExpiresAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "claimToken": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "complainedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deliveredAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "failureReason": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CampaignDeliveryFilterInput]",
+     "[CampaignDeliveryFilterInput!]"
+    ],
+    "personId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "providerMessageId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "recipientEmail": [
+     "StringFilter",
+     "JSON"
+    ],
+    "rejectedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "renderingFailedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "sentAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "skipReason": [
+     "StringFilter",
+     "JSON"
+    ],
+    "state": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "CampaignDeliveryOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "bouncedAt",
+    "campaignId",
+    "claimExpiresAt",
+    "claimToken",
+    "complainedAt",
+    "deletedAt",
+    "deliveredAt",
+    "failureReason",
+    "id",
+    "personId",
+    "providerMessageId",
+    "recipientEmail",
+    "rejectedAt",
+    "renderingFailedAt",
+    "sentAt",
+    "skipReason",
+    "state"
+   ],
+   "typed": {}
+  },
+  "CompanyFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "address": [
+     "AddressFilterInput",
+     "JSON"
+    ],
+    "and": [
+     "[CompanyFilterInput]",
+     "[CompanyFilterInput!]"
+    ],
+    "annualRevenue": [
+     "CurrencyFilterInput",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "domainName": [
+     "LinksFilterInput",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "linkedinLink": [
+     "LinksFilterInput",
+     "JSON"
+    ],
+    "name": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[CompanyFilterInput]",
+     "[CompanyFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "CompanyOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "accountOwner",
+    "accountOwnerId"
+   ],
+   "typed": {}
+  },
+  "CompanyOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "accountOwnerId",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "DashboardFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[DashboardFilterInput]",
+     "[DashboardFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[DashboardFilterInput]",
+     "[DashboardFilterInput!]"
+    ],
+    "pageLayoutId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "title": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "DashboardOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageCampaignFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageCampaignFilterInput]",
+     "[MessageCampaignFilterInput!]"
+    ],
+    "bodyTemplate": [
+     "StringFilter",
+     "JSON"
+    ],
+    "bouncedCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "clickRate": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "complainedCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deliveredCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "failedCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "fromAddress": [
+     "EmailsFilterInput",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "name": [
+     "StringFilter",
+     "JSON"
+    ],
+    "openRate": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageCampaignFilterInput]",
+     "[MessageCampaignFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "scheduledAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "sentAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "sentCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "skippedCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "status": [
+     "MessageCampaignStatusEnumFilter",
+     "JSON"
+    ],
+    "subject": [
+     "StringFilter",
+     "JSON"
+    ],
+    "uniqueClickCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "uniqueOpenCount": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "unsubscribeTopicId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageCampaignOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "list",
+    "listId"
+   ],
+   "typed": {}
+  },
+  "MessageCampaignOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "listId",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageChannelMessageAssociationFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageChannelMessageAssociationFilterInput]",
+     "[MessageChannelMessageAssociationFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "direction": [
+     "MessageChannelMessageAssociationDirectionEnumFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "messageChannelId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "messageExternalId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "messageThreadExternalId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageChannelMessageAssociationFilterInput]",
+     "[MessageChannelMessageAssociationFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageChannelMessageAssociationMessageFolderFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageChannelMessageAssociationMessageFolderFilterInput]",
+     "[MessageChannelMessageAssociationMessageFolderFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "messageFolderId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageChannelMessageAssociationMessageFolderFilterInput]",
+     "[MessageChannelMessageAssociationMessageFolderFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageChannelMessageAssociationMessageFolderOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "messageChannelMessageAssociation",
+    "messageChannelMessageAssociationId"
+   ],
+   "typed": {}
+  },
+  "MessageChannelMessageAssociationMessageFolderOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "messageChannelMessageAssociationId",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageChannelMessageAssociationMessageFolderWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "messageChannelMessageAssociation",
+    "messageFolderId"
+   ],
+   "typed": {}
+  },
+  "MessageChannelMessageAssociationOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "message",
+    "messageId",
+    "messageThread",
+    "messageThreadId"
+   ],
+   "typed": {}
+  },
+  "MessageChannelMessageAssociationOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "messageId",
+    "messageThreadId",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageChannelMessageAssociationWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "message",
+    "messageChannelId"
+   ],
+   "typed": {}
+  },
+  "MessageFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageFilterInput]",
+     "[MessageFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "headerMessageId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isDraft": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageFilterInput]",
+     "[MessageFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "receivedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "subject": [
+     "StringFilter",
+     "JSON"
+    ],
+    "text": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageListFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageListFilterInput]",
+     "[MessageListFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "description": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "name": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageListFilterInput]",
+     "[MessageListFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageListMemberFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageListMemberFilterInput]",
+     "[MessageListMemberFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageListMemberFilterInput]",
+     "[MessageListMemberFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageListMemberOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "list",
+    "listId",
+    "person",
+    "personId"
+   ],
+   "typed": {}
+  },
+  "MessageListMemberOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "listId",
+    "personId",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageListMemberWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "list",
+    "person"
+   ],
+   "typed": {}
+  },
+  "MessageListOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "messageCampaign",
+    "messageCampaignId",
+    "messageThread",
+    "messageThreadId"
+   ],
+   "typed": {}
+  },
+  "MessageOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "messageCampaignId",
+    "messageThreadId",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageParticipantFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageParticipantFilterInput]",
+     "[MessageParticipantFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "displayName": [
+     "StringFilter",
+     "JSON"
+    ],
+    "handle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageParticipantFilterInput]",
+     "[MessageParticipantFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "role": [
+     "MessageParticipantRoleEnumFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageParticipantOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "message",
+    "messageCampaign",
+    "messageCampaignId",
+    "messageId",
+    "person",
+    "personId",
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "MessageParticipantOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "messageCampaignId",
+    "messageId",
+    "personId",
+    "position",
+    "searchVector",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "MessageSuppressionFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageSuppressionFilterInput]",
+     "[MessageSuppressionFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "emailAddress": [
+     "StringFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageSuppressionFilterInput]",
+     "[MessageSuppressionFilterInput!]"
+    ],
+    "providerEventId": [
+     "StringFilter",
+     "JSON"
+    ],
+    "reason": [
+     "StringFilter",
+     "JSON"
+    ],
+    "source": [
+     "StringFilter",
+     "JSON"
+    ],
+    "unsubscribeTopicId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ]
+   }
+  },
+  "MessageSuppressionOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "emailAddress",
+    "id",
+    "providerEventId",
+    "reason",
+    "source",
+    "unsubscribeTopicId"
+   ],
+   "typed": {}
+  },
+  "MessageThreadFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageThreadFilterInput]",
+     "[MessageThreadFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageThreadFilterInput]",
+     "[MessageThreadFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "subject": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageThreadOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "MessageThreadTargetFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[MessageThreadTargetFilterInput]",
+     "[MessageThreadTargetFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "isAutomaticallyAssigned": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "isManuallyAssigned": [
+     "BooleanFilter",
+     "JSON"
+    ],
+    "or": [
+     "[MessageThreadTargetFilterInput]",
+     "[MessageThreadTargetFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "MessageThreadTargetOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [],
+   "typed": {}
+  },
+  "MessageThreadTargetOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetCompany",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson"
+   ],
+   "missing": [
+    "messageThread",
+    "messageThreadId",
+    "targetCompany",
+    "targetCompanyId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId"
+   ],
+   "typed": {}
+  },
+  "MessageThreadTargetOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "isAutomaticallyAssigned",
+    "isManuallyAssigned",
+    "messageThreadId",
+    "position",
+    "searchVector",
+    "targetCompanyId",
+    "targetOpportunityId",
+    "targetPersonId"
+   ],
+   "typed": {}
+  },
+  "MessageThreadTargetWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "messageThread",
+    "targetCompany",
+    "targetOpportunity",
+    "targetPerson"
+   ],
+   "typed": {}
+  },
+  "NoteFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[NoteFilterInput]",
+     "[NoteFilterInput!]"
+    ],
+    "bodyV2": [
+     "RichTextFilterInput",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[NoteFilterInput]",
+     "[NoteFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "title": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "NoteOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "NoteTargetCreateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "NoteTargetFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {
+    "and": [
+     "[NoteTargetFilterInput]",
+     "[NoteTargetFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[NoteTargetFilterInput]",
+     "[NoteTargetFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "NoteTargetGroupByInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe"
+   ],
+   "typed": {}
+  },
+  "NoteTargetOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "NoteTargetOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetCompany",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson"
+   ],
+   "missing": [
+    "note",
+    "noteId",
+    "targetCompany",
+    "targetCompanyId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "NoteTargetOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "noteId",
+    "position",
+    "searchVector",
+    "targetCompanyId",
+    "targetOpportunityId",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "NoteTargetUpdateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "NoteTargetWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "note",
+    "targetCompany",
+    "targetOpportunity",
+    "targetPerson"
+   ],
+   "typed": {}
+  },
+  "OpportunityFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "amount": [
+     "CurrencyFilterInput",
+     "JSON"
+    ],
+    "and": [
+     "[OpportunityFilterInput]",
+     "[OpportunityFilterInput!]"
+    ],
+    "closeDate": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "name": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[OpportunityFilterInput]",
+     "[OpportunityFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "stage": [
+     "OpportunityStageEnumFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "OpportunityOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "company",
+    "companyId",
+    "owner",
+    "ownerId",
+    "pointOfContact",
+    "pointOfContactId"
+   ],
+   "typed": {}
+  },
+  "OpportunityOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "companyId",
+    "deletedAt",
+    "id",
+    "ownerId",
+    "pointOfContactId",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "PersonFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[PersonFilterInput]",
+     "[PersonFilterInput!]"
+    ],
+    "avatarFile": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "avatarUrl": [
+     "StringFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "emails": [
+     "EmailsFilterInput",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "jobTitle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "linkedinLink": [
+     "LinksFilterInput",
+     "JSON"
+    ],
+    "name": [
+     "FullNameFilterInput",
+     "JSON"
+    ],
+    "or": [
+     "[PersonFilterInput]",
+     "[PersonFilterInput!]"
+    ],
+    "phones": [
+     "PhonesFilterInput",
+     "JSON"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "PersonOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "company",
+    "companyId"
+   ],
+   "typed": {}
+  },
+  "PersonOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "avatarFile",
+    "avatarUrl",
+    "companyId",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "RichTextCreateInput": {
+   "extra": [
+    "blocknote"
+   ],
+   "missing": [],
+   "typed": {}
+  },
+  "RichTextUpdateInput": {
+   "extra": [
+    "blocknote"
+   ],
+   "missing": [],
+   "typed": {}
+  },
+  "ShortLinkFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[ShortLinkFilterInput]",
+     "[ShortLinkFilterInput!]"
+    ],
+    "authoredTemplateUrl": [
+     "StringFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[ShortLinkFilterInput]",
+     "[ShortLinkFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "resolvedDestinationUrl": [
+     "StringFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "templateAndResolvedUrlHash": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "ShortLinkOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "authoredTemplateUrl",
+    "deletedAt",
+    "id",
+    "position",
+    "resolvedDestinationUrl",
+    "searchVector",
+    "templateAndResolvedUrlHash"
+   ],
+   "typed": {}
+  },
+  "TaskFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[TaskFilterInput]",
+     "[TaskFilterInput!]"
+    ],
+    "bodyV2": [
+     "RichTextFilterInput",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "dueAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[TaskFilterInput]",
+     "[TaskFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "status": [
+     "TaskStatusEnumFilter",
+     "JSON"
+    ],
+    "title": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "TaskOrderByWithGroupByAggregateInput": {
+   "extra": [],
+   "missing": [
+    "assignee",
+    "assigneeId"
+   ],
+   "typed": {}
+  },
+  "TaskOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "assigneeId",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector"
+   ],
+   "typed": {}
+  },
+  "TaskTargetCreateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "TaskTargetFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {
+    "and": [
+     "[TaskTargetFilterInput]",
+     "[TaskTargetFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[TaskTargetFilterInput]",
+     "[TaskTargetFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "TaskTargetGroupByInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe"
+   ],
+   "typed": {}
+  },
+  "TaskTargetOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "TaskTargetOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetCompany",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson"
+   ],
+   "missing": [
+    "targetCompany",
+    "targetCompanyId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "task",
+    "taskId"
+   ],
+   "typed": {}
+  },
+  "TaskTargetOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector",
+    "targetCompanyId",
+    "targetOpportunityId",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "taskId"
+   ],
+   "typed": {}
+  },
+  "TaskTargetUpdateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "TaskTargetWhereUniqueInput": {
+   "extra": [],
+   "missing": [
+    "targetCompany",
+    "targetOpportunity",
+    "targetPerson",
+    "task"
+   ],
+   "typed": {}
+  },
+  "TimelineActivityCreateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "TimelineActivityFilterInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {
+    "and": [
+     "[TimelineActivityFilterInput]",
+     "[TimelineActivityFilterInput!]"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "happensAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "linkedObjectMetadataId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "linkedRecordCachedName": [
+     "StringFilter",
+     "JSON"
+    ],
+    "linkedRecordId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "or": [
+     "[TimelineActivityFilterInput]",
+     "[TimelineActivityFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "properties": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "timelineActivityTypeId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "timelineActivityTypeSnapshot": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "TimelineActivityGroupByInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe"
+   ],
+   "typed": {}
+  },
+  "TimelineActivityOrderByInput": {
+   "extra": [
+    "targetId"
+   ],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "TimelineActivityOrderByWithGroupByAggregateInput": {
+   "extra": [
+    "countEmptyTarget",
+    "countEmptyTargetCompany",
+    "countEmptyTargetDashboard",
+    "countEmptyTargetMessageCampaign",
+    "countEmptyTargetMessageList",
+    "countEmptyTargetNote",
+    "countEmptyTargetOpportunity",
+    "countEmptyTargetPerson",
+    "countEmptyTargetTask",
+    "countEmptyTargetWorkflowRun",
+    "countNotEmptyTarget",
+    "countNotEmptyTargetCompany",
+    "countNotEmptyTargetDashboard",
+    "countNotEmptyTargetMessageCampaign",
+    "countNotEmptyTargetMessageList",
+    "countNotEmptyTargetNote",
+    "countNotEmptyTargetOpportunity",
+    "countNotEmptyTargetPerson",
+    "countNotEmptyTargetTask",
+    "countNotEmptyTargetWorkflowRun",
+    "countUniqueValuesTarget",
+    "countUniqueValuesTargetCompany",
+    "countUniqueValuesTargetDashboard",
+    "countUniqueValuesTargetMessageCampaign",
+    "countUniqueValuesTargetMessageList",
+    "countUniqueValuesTargetNote",
+    "countUniqueValuesTargetOpportunity",
+    "countUniqueValuesTargetPerson",
+    "countUniqueValuesTargetTask",
+    "countUniqueValuesTargetWorkflowRun",
+    "percentageEmptyTarget",
+    "percentageEmptyTargetCompany",
+    "percentageEmptyTargetDashboard",
+    "percentageEmptyTargetMessageCampaign",
+    "percentageEmptyTargetMessageList",
+    "percentageEmptyTargetNote",
+    "percentageEmptyTargetOpportunity",
+    "percentageEmptyTargetPerson",
+    "percentageEmptyTargetTask",
+    "percentageEmptyTargetWorkflowRun",
+    "percentageNotEmptyTarget",
+    "percentageNotEmptyTargetCompany",
+    "percentageNotEmptyTargetDashboard",
+    "percentageNotEmptyTargetMessageCampaign",
+    "percentageNotEmptyTargetMessageList",
+    "percentageNotEmptyTargetNote",
+    "percentageNotEmptyTargetOpportunity",
+    "percentageNotEmptyTargetPerson",
+    "percentageNotEmptyTargetTask",
+    "percentageNotEmptyTargetWorkflowRun"
+   ],
+   "missing": [
+    "targetCompany",
+    "targetCompanyId",
+    "targetDashboard",
+    "targetDashboardId",
+    "targetMessageCampaign",
+    "targetMessageCampaignId",
+    "targetMessageList",
+    "targetMessageListId",
+    "targetNote",
+    "targetNoteId",
+    "targetOpportunity",
+    "targetOpportunityId",
+    "targetPerson",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "targetTask",
+    "targetTaskId",
+    "targetWorkflowRun",
+    "targetWorkflowRunId",
+    "workspaceMember",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "TimelineActivityOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "deletedAt",
+    "id",
+    "linkedObjectMetadataId",
+    "linkedRecordCachedName",
+    "linkedRecordId",
+    "position",
+    "properties",
+    "searchVector",
+    "targetCompanyId",
+    "targetDashboardId",
+    "targetMessageCampaignId",
+    "targetMessageListId",
+    "targetNoteId",
+    "targetOpportunityId",
+    "targetPersonId",
+    "targetProbe",
+    "targetProbeId",
+    "targetTaskId",
+    "targetWorkflowRunId",
+    "timelineActivityTypeId",
+    "timelineActivityTypeSnapshot",
+    "workspaceMemberId"
+   ],
+   "typed": {}
+  },
+  "TimelineActivityUpdateInput": {
+   "extra": [],
+   "missing": [
+    "targetProbe",
+    "targetProbeId"
+   ],
+   "typed": {}
+  },
+  "WorkflowRunFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[WorkflowRunFilterInput]",
+     "[WorkflowRunFilterInput!]"
+    ],
+    "coreWorkflowId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "coreWorkflowVersionId": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "endedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "enqueuedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "name": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[WorkflowRunFilterInput]",
+     "[WorkflowRunFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "startedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "state": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "status": [
+     "WorkflowRunStatusEnumFilter",
+     "JSON"
+    ],
+    "stepLogs": [
+     "RawJsonFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ]
+   }
+  },
+  "WorkflowRunOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "coreWorkflowVersionId",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector",
+    "state",
+    "stepLogs"
+   ],
+   "typed": {}
+  },
+  "WorkspaceMemberCreateInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "calendarStartDay": [
+     "Int",
+     "Float"
+    ]
+   }
+  },
+  "WorkspaceMemberFilterInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "and": [
+     "[WorkspaceMemberFilterInput]",
+     "[WorkspaceMemberFilterInput!]"
+    ],
+    "avatarUrl": [
+     "StringFilter",
+     "JSON"
+    ],
+    "calendarStartDay": [
+     "IntFilter",
+     "JSON"
+    ],
+    "colorScheme": [
+     "StringFilter",
+     "JSON"
+    ],
+    "createdAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "createdBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "dateFormat": [
+     "WorkspaceMemberDateFormatEnumFilter",
+     "JSON"
+    ],
+    "deletedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "id": [
+     "UUIDFilter",
+     "JSON"
+    ],
+    "jobTitle": [
+     "StringFilter",
+     "JSON"
+    ],
+    "locale": [
+     "StringFilter",
+     "JSON"
+    ],
+    "name": [
+     "FullNameFilterInput",
+     "JSON"
+    ],
+    "numberFormat": [
+     "WorkspaceMemberNumberFormatEnumFilter",
+     "JSON"
+    ],
+    "openRecordIn": [
+     "StringFilter",
+     "JSON"
+    ],
+    "or": [
+     "[WorkspaceMemberFilterInput]",
+     "[WorkspaceMemberFilterInput!]"
+    ],
+    "position": [
+     "FloatFilter",
+     "JSON"
+    ],
+    "searchVector": [
+     "TSVectorFilter",
+     "JSON"
+    ],
+    "timeFormat": [
+     "WorkspaceMemberTimeFormatEnumFilter",
+     "JSON"
+    ],
+    "timeZone": [
+     "StringFilter",
+     "JSON"
+    ],
+    "uiScale": [
+     "StringFilter",
+     "JSON"
+    ],
+    "updatedAt": [
+     "DateTimeFilter",
+     "JSON"
+    ],
+    "updatedBy": [
+     "ActorFilterInput",
+     "JSON"
+    ],
+    "userEmail": [
+     "StringFilter",
+     "JSON"
+    ],
+    "userId": [
+     "UUIDFilter",
+     "JSON"
+    ]
+   }
+  },
+  "WorkspaceMemberOrderByWithGroupByInput": {
+   "extra": [],
+   "missing": [
+    "avatarUrl",
+    "calendarStartDay",
+    "colorScheme",
+    "dateFormat",
+    "deletedAt",
+    "id",
+    "jobTitle",
+    "locale",
+    "numberFormat",
+    "openRecordIn",
+    "position",
+    "searchVector",
+    "timeFormat",
+    "timeZone",
+    "uiScale",
+    "userEmail",
+    "userId"
+   ],
+   "typed": {}
+  },
+  "WorkspaceMemberUpdateInput": {
+   "extra": [],
+   "missing": [],
+   "typed": {
+    "calendarStartDay": [
+     "Int",
+     "Float"
+    ]
+   }
+  }
+ },
+ "drifted": 138,
+ "exact": 266,
+ "portInputObjects": 406,
+ "referenceInputObjects": 455,
+ "referenceOnly": [
+  "ActorFilterInput",
+  "ActorSourceEnumFilter",
+  "AddressFilterInput",
+  "AgentChatThreadConversationTypeEnumFilter",
+  "ArrayFilter",
+  "AttachmentFileCategoryEnumFilter",
+  "BigFloatFilter",
+  "BlocklistScopeEnumFilter",
+  "BooleanFilter",
+  "CalendarEventParticipantResponseStatusEnumFilter",
+  "CallRecordingRecordingRequestStatusEnumFilter",
+  "CallRecordingStatusEnumFilter",
+  "CampaignDeliveryConnectInput",
+  "CampaignDeliveryRelationInput",
+  "CampaignDeliveryWhereUniqueInput",
+  "CurrencyFilterInput",
+  "EmailsFilterInput",
+  "FloatFilter",
+  "FullNameFilterInput",
+  "IntFilter",
+  "LinksFilterInput",
+  "MessageCampaignStatusEnumFilter",
+  "MessageChannelMessageAssociationDirectionEnumFilter",
+  "MessageParticipantRoleEnumFilter",
+  "MessageSuppressionConnectInput",
+  "MessageSuppressionRelationInput",
+  "MessageSuppressionWhereUniqueInput",
+  "OpportunityStageEnumFilter",
+  "PhonesFilterInput",
+  "ProbeConnectInput",
+  "ProbeCreateInput",
+  "ProbeFilterInput",
+  "ProbeGroupByInput",
+  "ProbeOrderByInput",
+  "ProbeOrderByWithGroupByAggregateInput",
+  "ProbeOrderByWithGroupByInput",
+  "ProbeRelationInput",
+  "ProbeUpdateInput",
+  "ProbeWhereUniqueInput",
+  "RawJsonFilter",
+  "RichTextFilterInput",
+  "ShortLinkConnectInput",
+  "ShortLinkRelationInput",
+  "ShortLinkWhereUniqueInput",
+  "StringFilter",
+  "TSVectorFilter",
+  "TaskStatusEnumFilter",
+  "WorkflowRunStatusEnumFilter",
+  "WorkspaceMemberDateFormatEnumFilter",
+  "WorkspaceMemberNumberFormatEnumFilter",
+  "WorkspaceMemberTimeFormatEnumFilter"
+ ],
+ "shared": 404
+}
