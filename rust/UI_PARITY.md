@@ -7961,5 +7961,21 @@ python3 rust/tools/measure-content-type-dispatch.py \
 
 The port instance is built with `CARGO_TARGET_DIR=/tmp/nudge-target-envelope` and started against
 `/tmp/nudge-server.env` with `NUDGE_FRONTEND_DIST` set (the static-shell legs answer 404 without it). The
-framing layer's own legs are pinned in `rust/crates/server/src/routes/json_framing.rs:173-270`, the preflight
-body shape in `routes/cors.rs:182-228`, the HEAD shell/asset split in `routes/frontend_assets.rs`.
+framing layer's own legs are pinned in `rust/crates/server/src/routes/json_framing.rs:94-270` (the four
+wire legs at `:174`, `:206`, `:218`, `:237`), the preflight body shape in `routes/cors.rs:106-267` (the
+`size_hint`/`is_end_stream` pins at `:219-225`), the HEAD shell/asset split in `routes/frontend_assets.rs`.
+
+### Gate verdict for this slice (2026-12-03)
+
+The canonical three-leg gate ran on `main` with the working tree carrying these commits:
+`cargo fmt --all --check` → `fmt_rc=0`; `cargo clippy -j 2 --workspace --all-targets -- -D warnings` →
+`clippy_rc=0` (`/tmp/envelope-gate-fmtclippy.log`); `bash rust/tools/test-workspace.sh` → `gate_rc=0`
+with **2,671 passed / 0 failed across 12 test targets** (`/tmp/envelope-gate-harness.log`, isolated
+database `nudge_workspace_test_26865`, isolated redis 6386, metadata redis `redis://127.0.0.1:6380/15`).
+What the harness leg covers here is the pinning, not the wire: the envelope claims in this section are
+the two-sided captures in `rust/parity/backend/cors-envelope-2026-12-03{h,i}.json`, and the 11 open rows
+above stay open until each has its own capture.
+
+The re-measure lane's artifacts and four collectors landed alongside as `a1b68862`; that branch must not
+be merged wholesale because its `rust/UI_PARITY.md` is a 413-byte generated stub where this file is the
+hand-written ledger — see `rust/parity/backend/re-measure-2026-12-03.md`, "Owed after this capture".
