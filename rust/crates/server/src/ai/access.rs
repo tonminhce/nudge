@@ -501,7 +501,11 @@ pub(crate) mod db_tests {
         member_id
     }
 
-    pub(crate) async fn seed_caller(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) -> Caller {
+    pub(crate) async fn seed_caller(
+        seeded: &SeededWorkspace,
+        role_id: Uuid,
+        application_id: Uuid,
+    ) -> Caller {
         let pool = &seeded.state.core_pool;
         let user_id = Uuid::new_v4();
         sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
@@ -582,7 +586,11 @@ pub(crate) mod db_tests {
         object_id
     }
 
-    pub(crate) async fn grant_ai_flag(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) {
+    pub(crate) async fn grant_ai_flag(
+        seeded: &SeededWorkspace,
+        role_id: Uuid,
+        application_id: Uuid,
+    ) {
         let pool = &seeded.state.core_pool;
         let flag_id = Uuid::new_v4();
         sqlx::query(

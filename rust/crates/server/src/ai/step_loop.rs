@@ -118,6 +118,10 @@ pub fn ends_on_pausing_tool_call(
         .unwrap_or(false)
 }
 
+pub fn ends_without_a_tool_call(steps: &[StepRecord]) -> bool {
+    steps.last().is_some_and(|step| step.tool_calls.is_empty())
+}
+
 pub fn stop_after_step(
     steps: &[StepRecord],
     stop_reason: Option<credits::StopReason>,
@@ -131,6 +135,7 @@ pub fn stop_after_step(
         || should_stop_after_step
             .map(|predicate| predicate(steps))
             .unwrap_or(false)
+        || ends_without_a_tool_call(steps)
 }
 
 pub fn to_streamed_part_type(chunk_type: &str) -> String {
@@ -895,8 +900,10 @@ mod tests {
     }
 
     #[test]
-    fn the_four_stop_arms_are_evaluated_in_reference_order() {
-        let steps = vec![step(Vec::new())];
+    fn the_stop_arms_match_the_reference_stop_when_predicate() {
+        let steps = vec![step(vec![outcome("lookup_record", "s", "completed")])];
+
+        assert!(!ends_without_a_tool_call(&steps));
 
         assert!(stop_after_step(
             &steps,
@@ -922,6 +929,17 @@ mod tests {
             )])],
             None
         ));
+
+        let answered = vec![step(Vec::new())];
+        assert!(
+            ends_without_a_tool_call(&answered),
+            "a step whose response carries no tool call is the sdk's own termination signal"
+        );
+        assert!(stop_after_step(&answered, None, None, 300, None));
+        assert!(
+            !ends_without_a_tool_call(&[]),
+            "an empty trace never reports a finished answer"
+        );
     }
 
     #[test]
@@ -1027,7 +1045,9 @@ mod tests {
         );
         assert_eq!(outcome.turn_status(), turns::TURN_FAILED);
         assert_eq!(
-            outcome.turn_error().expect("a quota outcome reports a turn error")["code"],
+            outcome
+                .turn_error()
+                .expect("a quota outcome reports a turn error")["code"],
             TURN_ERROR_QUOTA_EXHAUSTED
         );
 
@@ -1141,7 +1161,9 @@ mod tests {
             stream_error: Some(GraphQlError::internal("provider answered 503")),
         };
 
-        let error = outcome.turn_error().expect("a stream error reports a turn error");
+        let error = outcome
+            .turn_error()
+            .expect("a stream error reports a turn error");
 
         assert_eq!(error["code"], TURN_ERROR_STREAM_ERROR);
         assert_eq!(error["message"], "provider answered 503");
@@ -1156,18 +1178,23 @@ mod tests {
         };
         let (input, output) = split_credits_micro(model, &inputs).expect("priced");
 
-        assert_eq!(input, 150_000, "one million tokens at 0.15 dollars per million");
+        assert_eq!(
+            input, 150_000,
+            "one million tokens at 0.15 dollars per million"
+        );
         assert_eq!(output, 0, "no output tokens means no output credits");
 
         let written = llm::TokenUsage {
             output_tokens: 1_000_000,
             ..llm::TokenUsage::zero()
         };
-        let (written_input, written_output) =
-            split_credits_micro(model, &written).expect("priced");
+        let (written_input, written_output) = split_credits_micro(model, &written).expect("priced");
 
         assert_eq!(written_input, 0);
-        assert_eq!(written_output, 600_000, "one million tokens at 0.6 dollars per million");
+        assert_eq!(
+            written_output, 600_000,
+            "one million tokens at 0.6 dollars per million"
+        );
 
         let (reasoning_input, reasoning_output) = split_credits_micro(
             model,

@@ -467,7 +467,15 @@ async fn create_thread_row(
     thread_id: Uuid,
     channel: ChannelArg,
 ) -> Result<(), GraphQlError> {
-    turns::create_thread(s.pool, &s.schema, thread_id, s.member_id, None, channel.id()).await?;
+    turns::create_thread(
+        s.pool,
+        &s.schema,
+        thread_id,
+        s.member_id,
+        None,
+        channel.id(),
+    )
+    .await?;
     turns::mark_thread_private(s.pool, &s.schema, thread_id).await?;
 
     if let Some(metadata_id) = access::thread_object_metadata_id(s.state, s.workspace_id).await? {
@@ -1567,13 +1575,14 @@ mod tests {
             api_key_name: None,
             agent_id: None,
             auth_provider: None,
-            application: application_id
-                .map(|application_id| crate::auth::middleware::ApplicationIdentity {
+            application: application_id.map(|application_id| {
+                crate::auth::middleware::ApplicationIdentity {
                     application_id,
                     application_authorization_id: None,
                     universal_identifier: None,
                     name: None,
-                }),
+                }
+            }),
             is_impersonating: false,
         }
     }
@@ -1590,14 +1599,7 @@ mod tests {
     #[test]
     fn a_never_workspace_leaves_the_assistant_out_of_every_other_audience() {
         assert!(
-            !resolve_participation(
-                NEVER,
-                Audience::Conversation,
-                true,
-                true,
-                Some(true),
-                true,
-            ),
+            !resolve_participation(NEVER, Audience::Conversation, true, true, Some(true), true,),
             "resolve-agent-chat-assistant-participation.util.ts:23-25"
         );
         assert!(
@@ -1609,7 +1611,14 @@ mod tests {
     #[test]
     fn an_automatic_workspace_joins_a_direct_message_without_a_mention() {
         assert!(
-            resolve_participation(AUTOMATIC, Audience::DirectMessage, false, false, None, false),
+            resolve_participation(
+                AUTOMATIC,
+                Audience::DirectMessage,
+                false,
+                false,
+                None,
+                false
+            ),
             "resolve-agent-chat-assistant-participation.util.ts:27-32"
         );
     }
@@ -1617,7 +1626,14 @@ mod tests {
     #[test]
     fn a_mention_only_direct_message_joins_only_an_initial_mention() {
         assert!(
-            resolve_participation(MENTION_ONLY, Audience::DirectMessage, false, true, None, true),
+            resolve_participation(
+                MENTION_ONLY,
+                Audience::DirectMessage,
+                false,
+                true,
+                None,
+                true
+            ),
             "resolve-agent-chat-assistant-participation.util.ts:34-36"
         );
         assert!(
@@ -1765,7 +1781,15 @@ mod tests {
         let channel = member();
 
         assert_eq!(
-            audience_of(turns::CONVERSATION_DIRECT_MESSAGE, Some(owner), None, false, &[], false, 1),
+            audience_of(
+                turns::CONVERSATION_DIRECT_MESSAGE,
+                Some(owner),
+                None,
+                false,
+                &[],
+                false,
+                1
+            ),
             Audience::DirectMessage,
             "agent-chat-assistant-policy.service.ts:193-197"
         );
@@ -1788,7 +1812,15 @@ mod tests {
             "agent-chat-assistant-policy.service.ts:199-206 files a channel thread as a conversation"
         );
         assert_eq!(
-            audience_of(turns::CONVERSATION_STANDARD, None, None, false, &[], false, 1),
+            audience_of(
+                turns::CONVERSATION_STANDARD,
+                None,
+                None,
+                false,
+                &[],
+                false,
+                1
+            ),
             Audience::Conversation,
             "agent-chat-assistant-policy.service.ts:203 requires an owner"
         );
@@ -1995,8 +2027,14 @@ mod tests {
 
     #[test]
     fn addressing_survives_only_for_an_inbox_or_a_direct_message() {
-        assert!(keeps_addressing(true, false), "the inbox delivers mentions to participants");
-        assert!(keeps_addressing(false, true), "a direct message always addresses its pair");
+        assert!(
+            keeps_addressing(true, false),
+            "the inbox delivers mentions to participants"
+        );
+        assert!(
+            keeps_addressing(false, true),
+            "a direct message always addresses its pair"
+        );
         assert!(
             !keeps_addressing(false, false),
             "without the inbox flag the participant rows are not written, so nothing is delivered"
@@ -2060,7 +2098,11 @@ mod tests {
             280,
             "agent-chat-thread-last-message-text-max-length.constant.ts:1 caps the preview"
         );
-        assert_eq!(truncated_text("short"), "short", "a short preview is untouched");
+        assert_eq!(
+            truncated_text("short"),
+            "short",
+            "a short preview is untouched"
+        );
         assert_eq!(truncated_text(""), "", "an empty message previews as empty");
     }
 
@@ -2121,7 +2163,11 @@ mod tests {
         let missing = retry_result(None, None);
 
         assert_eq!(result["messageId"], json!(message_id.to_string()));
-        assert_eq!(result["queued"], json!(false), "retryChatMessage never re-queues");
+        assert_eq!(
+            result["queued"],
+            json!(false),
+            "retryChatMessage never re-queues"
+        );
         assert_eq!(result["streamId"], json!("stream-2"));
         assert_eq!(
             result["mentionedParticipantWorkspaceMemberIds"],
@@ -2166,8 +2212,7 @@ mod tests {
     #[test]
     fn the_system_prompt_is_the_ported_assistant_identity() {
         assert_eq!(
-            CHAT_SYSTEM_PROMPT,
-            "You are a helpful AI assistant integrated into Nudge, a CRM.",
+            CHAT_SYSTEM_PROMPT, "You are a helpful AI assistant integrated into Nudge, a CRM.",
             "the prompt the port sends ahead of the conversation history"
         );
         assert_eq!(
@@ -2189,5 +2234,1164 @@ mod tests {
             crate::metadata::api::errors::CONFLICT,
             "retryChatMessage reports an absent failed turn as a conflict"
         );
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::metadata::api::graphql::parse_request;
+    use crate::metadata::api::graphql::select_operation;
+    use crate::metadata::api::graphql::GraphqlRequestBody;
+    use crate::metadata::api::graphql::OperationKind;
+    use crate::query::runner::test_support::drop_workspace;
+    use crate::query::runner::test_support::seeded_workspace;
+    use crate::query::runner::test_support::SeededWorkspace;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+    use sqlx::Row;
+
+    const DTO_KEYS: [&str; 14] = [
+        "__typename",
+        "contextWindowTokens",
+        "conversationSize",
+        "createdAt",
+        "deletedAt",
+        "id",
+        "isAssistantParticipant",
+        "title",
+        "totalCacheReadTokens",
+        "totalInputCredits",
+        "totalInputTokens",
+        "totalOutputCredits",
+        "totalOutputTokens",
+        "updatedAt",
+    ];
+
+    const SEND_KEYS: [&str; 5] = [
+        "messageId",
+        "mentionedParticipantWorkspaceMemberIds",
+        "queued",
+        "recipientParticipantWorkspaceMemberIds",
+        "streamId",
+    ];
+
+    fn sorted_keys(value: &Value) -> Vec<String> {
+        value
+            .as_object()
+            .map(|object| {
+                let mut keys: Vec<String> = object.keys().cloned().collect();
+                keys.sort();
+                keys
+            })
+            .unwrap_or_default()
+    }
+
+    fn holds_exactly(value: &Value, expected: &[&str]) -> bool {
+        let mut want: Vec<String> = expected.iter().map(|key| key.to_string()).collect();
+        want.sort();
+        sorted_keys(value) == want
+    }
+
+    fn pin_mock_provider() {
+        std::env::set_var(llm::ENV_MODEL_IDS, "openai/gpt-4o-mini");
+        std::env::set_var(llm::ENV_DEFAULT_MODEL_ID, "openai/gpt-4o-mini");
+        std::env::remove_var(llm::ENV_BASE_URL);
+        std::env::remove_var(llm::ENV_API_KEY);
+    }
+
+    async fn answer(
+        seeded: &SeededWorkspace,
+        auth: &AuthContext,
+        query: &str,
+    ) -> Result<Value, GraphQlError> {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parses the ai mutation");
+        let selected = select_operation(&request).expect("selects the ai operation");
+        let ctx = OperationContext {
+            state: &seeded.state,
+            workspace_id: seeded.workspace_id,
+            auth: Some(auth),
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: selected.kind == OperationKind::Query,
+        };
+
+        crate::ai::dispatch(&ctx).await
+    }
+
+    async fn enable_chat(seeded: &SeededWorkspace, key: &str) {
+        sqlx::query(
+            "INSERT INTO core.\"featureFlag\" (key, \"workspaceId\", value) \
+             VALUES ($1, $2, true) ON CONFLICT DO NOTHING",
+        )
+        .bind(key)
+        .bind(seeded.workspace_id)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("enables the chat feature flag");
+    }
+
+    async fn available_member(seeded: &SeededWorkspace, tag: &str) -> Uuid {
+        let pool = &seeded.state.core_pool;
+        let user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("ai-{}-{}@example.test", tag, user_id.simple()))
+            .execute(pool)
+            .await
+            .expect("inserts the peer user");
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") VALUES ($1, $2)",
+        )
+        .bind(user_id)
+        .bind(seeded.workspace_id)
+        .execute(pool)
+        .await
+        .expect("links the peer to the workspace");
+        let member_id = Uuid::new_v4();
+        access::db_tests::seed_member_row(seeded, member_id, user_id).await;
+        member_id
+    }
+
+    struct ThreadRow {
+        is_private: bool,
+        is_assistant_participant: bool,
+        conversation_type: String,
+        active_stream_id: Option<String>,
+        last_message_text: Option<String>,
+        owner_member_id: Option<Uuid>,
+        input_credits: f64,
+        output_credits: f64,
+        conversation_size: f64,
+    }
+
+    async fn thread_row(seeded: &SeededWorkspace, thread_id: Uuid) -> ThreadRow {
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT \"_isPrivate\", \"isAssistantParticipant\", \
+             \"conversationType\"::text AS conversation_type, \"activeStreamId\", \
+             \"lastMessageText\", \"workspaceMemberId\", \
+             \"totalInputCredits\"::float8 AS total_input_credits, \
+             \"totalOutputCredits\"::float8 AS total_output_credits, \
+             \"conversationSize\"::float8 AS conversation_size \
+             FROM \"{}\".\"{}\" WHERE id = $1",
+            seeded.schema_name,
+            turns::THREAD_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("reads the thread row");
+
+        ThreadRow {
+            is_private: row
+                .try_get::<bool, _>("_isPrivate")
+                .expect("thread privacy"),
+            is_assistant_participant: row
+                .try_get::<bool, _>("isAssistantParticipant")
+                .expect("assistant participation"),
+            conversation_type: row
+                .try_get::<String, _>("conversation_type")
+                .expect("conversation type"),
+            active_stream_id: row
+                .try_get::<Option<String>, _>("activeStreamId")
+                .expect("active stream id"),
+            last_message_text: row
+                .try_get::<Option<String>, _>("lastMessageText")
+                .expect("last message text"),
+            owner_member_id: row
+                .try_get::<Option<Uuid>, _>("workspaceMemberId")
+                .expect("owner member id"),
+            input_credits: row
+                .try_get::<f64, _>("total_input_credits")
+                .expect("input credits"),
+            output_credits: row
+                .try_get::<f64, _>("total_output_credits")
+                .expect("output credits"),
+            conversation_size: row
+                .try_get::<f64, _>("conversation_size")
+                .expect("conversation size"),
+        }
+    }
+
+    struct MessageRow {
+        role: String,
+        status: String,
+        turn_id: Option<Uuid>,
+        sender_member_id: Option<Uuid>,
+    }
+
+    async fn message_rows(seeded: &SeededWorkspace, thread_id: Uuid) -> Vec<MessageRow> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT role, status, \"turnId\", \"senderWorkspaceMemberId\" \
+             FROM \"{}\".\"{}\" WHERE \"threadId\" = $1 ORDER BY \"createdAt\" ASC, role ASC",
+            seeded.schema_name,
+            turns::MESSAGE_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the message rows");
+
+        rows.into_iter()
+            .map(|row| MessageRow {
+                role: row.try_get::<String, _>("role").expect("message role"),
+                status: row.try_get::<String, _>("status").expect("message status"),
+                turn_id: row
+                    .try_get::<Option<Uuid>, _>("turnId")
+                    .expect("message turn id"),
+                sender_member_id: row
+                    .try_get::<Option<Uuid>, _>("senderWorkspaceMemberId")
+                    .expect("message sender"),
+            })
+            .collect()
+    }
+
+    async fn turn_rows(seeded: &SeededWorkspace, thread_id: Uuid) -> Vec<(String, bool)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT status, (\"endedAt\" IS NOT NULL) AS is_ended FROM \"{}\".\"{}\" \
+             WHERE \"threadId\" = $1 ORDER BY \"createdAt\" ASC",
+            seeded.schema_name,
+            turns::TURN_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the turn rows");
+
+        rows.into_iter()
+            .map(|row| {
+                (
+                    row.try_get::<String, _>("status").expect("turn status"),
+                    row.try_get::<bool, _>("is_ended")
+                        .expect("turn ended marker"),
+                )
+            })
+            .collect()
+    }
+
+    async fn part_rows(
+        seeded: &SeededWorkspace,
+        message_id: Uuid,
+    ) -> Vec<(String, Option<String>)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT type, \"textContent\" FROM \"{}\".\"{}\" WHERE \"messageId\" = $1 \
+             ORDER BY \"orderIndex\" ASC",
+            seeded.schema_name,
+            turns::PART_TABLE
+        )))
+        .bind(message_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the part rows");
+
+        rows.into_iter()
+            .map(|row| {
+                (
+                    row.try_get::<String, _>("type").expect("part type"),
+                    row.try_get::<Option<String>, _>("textContent")
+                        .expect("part text"),
+                )
+            })
+            .collect()
+    }
+
+    async fn share_rows(seeded: &SeededWorkspace, thread_id: Uuid) -> Vec<(String, String, Uuid)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT \"principalType\"::text AS principal_type, \
+             \"accessLevel\"::text AS access_level, \"rowCause\"::text AS row_cause, \"principalId\" \
+             FROM \"{}\".\"{}\" WHERE \"recordId\" = $1",
+            seeded.schema_name,
+            turns::RECORD_SHARE_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the share rows");
+
+        rows.into_iter()
+            .map(|row| {
+                (
+                    row.try_get::<String, _>("principal_type")
+                        .expect("share principal type"),
+                    row.try_get::<String, _>("access_level")
+                        .expect("share access level"),
+                    row.try_get::<Uuid, _>("principalId")
+                        .expect("share principal id"),
+                )
+            })
+            .collect()
+    }
+
+    async fn participant_rows(seeded: &SeededWorkspace, thread_id: Uuid) -> Vec<(Uuid, bool)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT \"workspaceMemberId\", (\"lastReadAt\" IS NOT NULL) AS has_read_stamp \
+             FROM \"{}\".\"{}\" WHERE \"threadId\" = $1",
+            seeded.schema_name,
+            turns::PARTICIPANT_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the participant rows");
+
+        rows.into_iter()
+            .map(|row| {
+                (
+                    row.try_get::<Uuid, _>("workspaceMemberId")
+                        .expect("participant member id"),
+                    row.try_get::<bool, _>("has_read_stamp")
+                        .expect("participant read stamp"),
+                )
+            })
+            .collect()
+    }
+
+    async fn pair_of(seeded: &SeededWorkspace, thread_id: Uuid) -> (Option<Uuid>, Option<Uuid>) {
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT \"directMessageFirstWorkspaceMemberId\" AS first_member, \
+             \"directMessageSecondWorkspaceMemberId\" AS second_member \
+             FROM \"{}\".\"{}\" WHERE id = $1",
+            seeded.schema_name,
+            turns::THREAD_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("reads the direct message pair");
+
+        (
+            row.try_get::<Option<Uuid>, _>("first_member")
+                .expect("first pair member"),
+            row.try_get::<Option<Uuid>, _>("second_member")
+                .expect("second pair member"),
+        )
+    }
+
+    async fn created_thread(seeded: &SeededWorkspace, auth: &AuthContext) -> Uuid {
+        let query = format!(
+            "mutation {{ createChatThread {{ {} }} }}",
+            DTO_KEYS.join(" ")
+        );
+        let value = answer(seeded, auth, query.as_str())
+            .await
+            .expect("createChatThread opens the thread the later roots act on");
+
+        Uuid::parse_str(value["id"].as_str().unwrap_or_default()).expect("thread uuid")
+    }
+
+    struct Ready {
+        auth: AuthContext,
+        member_id: Uuid,
+    }
+
+    async fn ready_caller(seeded: &SeededWorkspace) -> Ready {
+        let (role_id, application_id) = access::db_tests::fixture_role(seeded).await;
+        let object_id = access::db_tests::thread_object_id(seeded).await;
+        let caller = access::db_tests::seed_caller(seeded, role_id, application_id).await;
+        access::db_tests::grant_ai_flag(seeded, role_id, application_id).await;
+        access::db_tests::grant_object_operations(
+            seeded,
+            role_id,
+            application_id,
+            object_id,
+            true,
+            true,
+        )
+        .await;
+        access::db_tests::refresh_permissions(seeded);
+
+        Ready {
+            auth: access::db_tests::auth(seeded, &caller),
+            member_id: caller.workspace_member_id,
+        }
+    }
+
+    #[tokio::test]
+    async fn create_chat_thread_answers_the_dto_and_writes_the_owner_share() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url).await.expect("seeded chat workspace");
+        let caller = ready_caller(&seeded).await;
+        let query = format!(
+            "mutation {{ createChatThread {{ {} }} }}",
+            DTO_KEYS.join(" ")
+        );
+
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("createChatThread answers with the thread dto");
+
+        assert!(
+            holds_exactly(&value, &DTO_KEYS),
+            "the AgentChatThread dto key set drifted: {:?}",
+            sorted_keys(&value)
+        );
+        assert_eq!(value["__typename"], "AgentChatThread");
+        assert!(value["title"].is_null());
+        assert!(value["deletedAt"].is_null());
+        assert!(value["contextWindowTokens"].is_null());
+        assert_eq!(value["isAssistantParticipant"], json!(true));
+        assert_eq!(value["conversationSize"].as_i64(), Some(0));
+        assert_eq!(value["totalInputCredits"].as_f64(), Some(0.0));
+        let thread_id = Uuid::parse_str(value["id"].as_str().unwrap_or_default())
+            .expect("the dto id is the created thread uuid");
+        let row = thread_row(&seeded, thread_id).await;
+
+        assert!(
+            row.is_private,
+            "createChatThread marks the row private as a PRIVATE_BY_DEFAULT object"
+        );
+        assert!(
+            row.is_assistant_participant,
+            "a channel-less thread keeps Ada as a participant"
+        );
+        assert_eq!(row.conversation_type, turns::CONVERSATION_STANDARD);
+        assert_eq!(row.owner_member_id, Some(caller.member_id));
+        assert_eq!(
+            share_rows(&seeded, thread_id).await,
+            vec![(
+                "WORKSPACE_MEMBER".to_string(),
+                "FULL".to_string(),
+                caller.member_id
+            )],
+            "the owner is reached through the OWNER/FULL record share, not a participation check"
+        );
+        assert_eq!(
+            participant_rows(&seeded, thread_id).await,
+            vec![(caller.member_id, true)],
+            "the creating member is stamped as a read participant"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_caller_without_the_ai_flag_is_laundered_before_any_row_lands() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded unflagged workspace");
+        let (role_id, application_id) = access::db_tests::fixture_role(&seeded).await;
+        let object_id = access::db_tests::thread_object_id(&seeded).await;
+        let caller = access::db_tests::seed_caller(&seeded, role_id, application_id).await;
+        access::db_tests::grant_object_operations(
+            &seeded,
+            role_id,
+            application_id,
+            object_id,
+            true,
+            true,
+        )
+        .await;
+        access::db_tests::refresh_permissions(&seeded);
+        let before = thread_count(&seeded).await;
+        let auth = access::db_tests::auth(&seeded, &caller);
+        let create = format!(
+            "mutation {{ createChatThread {{ {} }} }}",
+            DTO_KEYS.join(" ")
+        );
+
+        let denied = answer(&seeded, &auth, create.as_str())
+            .await
+            .expect_err("the ai flag gate refuses an unflagged caller");
+        assert_eq!(denied.code, crate::metadata::api::errors::NOT_FOUND);
+        assert_eq!(errors::ai_code(&denied), Some(errors::THREAD_NOT_FOUND));
+        assert_eq!(denied.message, errors::THREAD_NOT_FOUND_MESSAGE);
+        assert_eq!(
+            errors::extension_keys(&denied).join(","),
+            "code,subCode,userFriendlyMessage"
+        );
+        assert_eq!(
+            thread_count(&seeded).await,
+            before,
+            "the flag gate runs ahead of the thread insert"
+        );
+
+        let thread_id = Uuid::new_v4();
+        let message_id = Uuid::new_v4();
+        let send = send_query(thread_id, message_id, "Hi Ada");
+        let denied_send = answer(&seeded, &auth, send.as_str())
+            .await
+            .expect_err("sendChatMessage is gated by the same flag");
+        assert_eq!(
+            errors::ai_code(&denied_send),
+            Some(errors::THREAD_NOT_FOUND),
+            "sendChatMessage launders the flag denial like the reference resolver"
+        );
+        assert_eq!(
+            thread_count(&seeded).await,
+            before,
+            "a flagged-out send must not create the thread it was asked to start"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    async fn thread_count(seeded: &SeededWorkspace) -> i64 {
+        sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{}\".\"{}\"",
+            seeded.schema_name,
+            turns::THREAD_TABLE
+        )))
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("counts thread rows")
+    }
+
+    fn send_query(thread_id: Uuid, message_id: Uuid, text: &str) -> String {
+        format!(
+            "mutation {{ sendChatMessage(threadId: \"{thread_id}\", messageId: \"{message_id}\", \
+             text: \"{text}\") {{ {} }} }}",
+            SEND_KEYS.join(" ")
+        )
+    }
+
+    #[tokio::test]
+    async fn a_defined_channel_id_answers_chat_channel_not_found_without_creating_a_thread() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded channel workspace");
+        let caller = ready_caller(&seeded).await;
+        let before = thread_count(&seeded).await;
+        let channel_id = Uuid::new_v4();
+        let query = format!(
+            "mutation {{ createChatThread(channelId: \"{channel_id}\") {{ {} }} }}",
+            DTO_KEYS.join(" ")
+        );
+
+        let error = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("a defined channel is refused while no channel store exists");
+        assert_eq!(error.code, crate::metadata::api::errors::NOT_FOUND);
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::CHAT_CHANNEL_NOT_FOUND)
+        );
+        assert_eq!(error.message, errors::CHAT_CHANNEL_NOT_FOUND_MESSAGE);
+        assert_eq!(
+            error
+                .extensions
+                .get("userFriendlyMessage")
+                .and_then(Value::as_str),
+            Some("Channel not found.")
+        );
+        assert_eq!(
+            thread_count(&seeded).await,
+            before,
+            "the channel check precedes the thread insert"
+        );
+
+        let thread_id = Uuid::new_v4();
+        let message_id = Uuid::new_v4();
+        let send = format!(
+            "mutation {{ sendChatMessage(threadId: \"{thread_id}\", messageId: \"{message_id}\", \
+             text: \"Hi\", channelId: \"{channel_id}\") {{ {} }} }}",
+            SEND_KEYS.join(" ")
+        );
+        let send_error = answer(&seeded, &caller.auth, send.as_str())
+            .await
+            .expect_err("sendChatMessage cannot start a channel thread either");
+        assert_eq!(
+            errors::ai_code(&send_error),
+            Some(errors::CHAT_CHANNEL_NOT_FOUND)
+        );
+        assert_eq!(
+            thread_count(&seeded).await,
+            before,
+            "the rejected send leaves no thread behind"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_send_with_a_reply_completes_the_turn_and_prices_it_against_the_thread() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded reply workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        let message_id = Uuid::new_v4();
+        let query = send_query(thread_id, message_id, "Hi Ada");
+
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("sendChatMessage answers with the send result");
+        assert!(
+            holds_exactly(&value, &SEND_KEYS),
+            "the sendChatMessage result key set drifted: {:?}",
+            sorted_keys(&value)
+        );
+        assert_eq!(value["messageId"], message_id.to_string());
+        assert_eq!(value["queued"], json!(false));
+        assert_eq!(value["mentionedParticipantWorkspaceMemberIds"], json!([]));
+        assert_eq!(value["recipientParticipantWorkspaceMemberIds"], json!([]));
+        let stream_id = value["streamId"].as_str().unwrap_or_default().to_string();
+        assert!(
+            !stream_id.is_empty(),
+            "a started reply reports the stream that owns it"
+        );
+
+        let row = thread_row(&seeded, thread_id).await;
+        assert!(
+            row.active_stream_id.is_none(),
+            "the drained reply releases the thread claim"
+        );
+        assert_eq!(
+            row.last_message_text.as_deref(),
+            Some("Hi Ada"),
+            "the thread preview keeps the member text"
+        );
+        assert!(
+            row.input_credits > 0.0,
+            "the input leg of the mock usage is deducted through credits.rs"
+        );
+        assert!(
+            row.output_credits > 0.0,
+            "the output leg of the mock usage is deducted through credits.rs"
+        );
+        assert_eq!(
+            row.conversation_size, 15.0,
+            "conversationSize holds the summed usage the provider reported"
+        );
+
+        let messages = message_rows(&seeded, thread_id).await;
+        let mut roles: Vec<&str> = messages
+            .iter()
+            .map(|message| message.role.as_str())
+            .collect();
+        roles.sort_unstable();
+        assert_eq!(
+            roles,
+            vec![turns::ROLE_ASSISTANT, turns::ROLE_USER],
+            "a drained reply persists both sides of the exchange"
+        );
+        let sent = messages
+            .iter()
+            .find(|message| message.role == turns::ROLE_USER)
+            .expect("the member message row");
+        assert_eq!(sent.status, turns::MESSAGE_SENT);
+        assert_eq!(sent.sender_member_id, Some(caller.member_id));
+        let turn_id = sent.turn_id.expect("the member message owns the turn");
+        let answered = messages
+            .iter()
+            .find(|message| message.role == turns::ROLE_ASSISTANT)
+            .expect("the assistant message row");
+        assert_eq!(answered.turn_id, Some(turn_id));
+        assert_eq!(
+            turn_rows(&seeded, thread_id).await,
+            vec![(turns::TURN_COMPLETED.to_string(), true)],
+            "a text-only run settles the turn as completed and closed"
+        );
+
+        let assistant_id = llm::assistant_message_id(stream_id.as_str());
+        let parts = part_rows(&seeded, assistant_id).await;
+        assert_eq!(
+            parts,
+            vec![("text".to_string(), Some("mock reply".to_string()))],
+            "the streamed text lands as one ordered text part on the assistant message"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_send_that_cannot_claim_the_thread_stays_queued() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded queue workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = created_thread(&seeded, &caller.auth).await;
+        let held = "held-by-another-worker";
+
+        assert!(
+            stream::try_claim_stream(
+                &seeded.state.core_pool,
+                &seeded.schema_name,
+                thread_id,
+                held
+            )
+            .await
+            .expect("claims the thread"),
+            "the held claim must land on an unclaimed thread"
+        );
+        stream::mark_running(&seeded.state.redis, held)
+            .await
+            .expect("heartbeat for the held claim");
+
+        let message_id = Uuid::new_v4();
+        let query = send_query(thread_id, message_id, "queued text");
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("a send against a busy thread still answers");
+
+        assert_eq!(value["queued"], json!(true));
+        assert_eq!(
+            value["streamId"],
+            Value::Null,
+            "a queued message reports no stream of its own"
+        );
+        assert_eq!(value["messageId"], message_id.to_string());
+
+        let messages = message_rows(&seeded, thread_id).await;
+        assert_eq!(
+            messages.len(),
+            1,
+            "the queued send writes exactly its own message row"
+        );
+        assert_eq!(messages[0].status, turns::MESSAGE_QUEUED);
+        assert_eq!(
+            messages[0].turn_id, None,
+            "a queued message waits without opening a turn"
+        );
+        assert!(
+            turn_rows(&seeded, thread_id).await.is_empty(),
+            "the inline drain yields to the worker holding the claim"
+        );
+        let row = thread_row(&seeded, thread_id).await;
+        assert_eq!(
+            row.active_stream_id.as_deref(),
+            Some(held),
+            "the queued send leaves the foreign claim untouched"
+        );
+
+        stream::clear_heartbeat(&seeded.state.redis, held).await;
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn stop_answers_true_when_nothing_holds_the_thread() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url).await.expect("seeded stop workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = created_thread(&seeded, &caller.auth).await;
+        let query = format!("mutation {{ stopAgentChatStream(threadId: \"{thread_id}\") }}");
+
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("stop on an idle thread answers like the reference");
+
+        assert_eq!(value, json!(true));
+        assert_eq!(
+            turn_rows(&seeded, thread_id).await,
+            Vec::<(String, bool)>::new(),
+            "an idle stop writes no turn"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn stop_ends_a_held_claim_as_a_cancelled_turn() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded cancel workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = created_thread(&seeded, &caller.auth).await;
+        let stream_id = "stream-to-cancel";
+        let turn_id = Uuid::new_v4();
+
+        turns::insert_turn(
+            &seeded.state.core_pool,
+            &seeded.schema_name,
+            turn_id,
+            Some(thread_id),
+            turns::TURN_RUNNING,
+            Some("openai/gpt-4o-mini"),
+        )
+        .await
+        .expect("opens a running turn");
+        assert!(
+            stream::try_claim_stream(
+                &seeded.state.core_pool,
+                &seeded.schema_name,
+                thread_id,
+                stream_id
+            )
+            .await
+            .expect("claims the thread"),
+            "the cancel target needs a live claim"
+        );
+
+        let query = format!("mutation {{ stopAgentChatStream(threadId: \"{thread_id}\") }}");
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("stopAgentChatStream answers true");
+
+        assert_eq!(value, json!(true));
+        let row = thread_row(&seeded, thread_id).await;
+        assert_eq!(
+            row.active_stream_id, None,
+            "the stop releases the thread claim it was asked to abort"
+        );
+        assert_eq!(
+            turn_rows(&seeded, thread_id).await,
+            vec![(turns::TURN_CANCELLED.to_string(), true)],
+            "the running turn is closed as cancelled with its end marker"
+        );
+        assert_eq!(
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "SELECT error FROM \"{}\".\"{}\" WHERE id = $1",
+                seeded.schema_name,
+                turns::TURN_TABLE
+            )))
+            .bind(turn_id)
+            .fetch_one(&seeded.state.core_pool)
+            .await
+            .expect("reads the cancelled turn")
+            .try_get::<Option<Value>, _>("error")
+            .expect("turn error column"),
+            None,
+            "a user cancel keeps the turn error empty, unlike an interrupted stream"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn retry_reports_a_conflict_when_the_latest_turn_is_not_failed() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded retry workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = created_thread(&seeded, &caller.auth).await;
+        let message_id = Uuid::new_v4();
+        let send = send_query(thread_id, message_id, "first");
+        answer(&seeded, &caller.auth, send.as_str())
+            .await
+            .expect("the reply path completes a turn");
+        let query = format!(
+            "mutation {{ retryChatMessage(threadId: \"{thread_id}\") {{ messageId queued streamId }} }}"
+        );
+
+        let error = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("a completed turn is not retryable");
+        assert_eq!(error.code, crate::metadata::api::errors::CONFLICT);
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::NO_FAILED_TURN_TO_RETRY),
+            "the completed-turn leg is what refused the retry"
+        );
+        assert_eq!(error.message, errors::NO_FAILED_TURN_TO_RETRY_MESSAGE);
+        assert_eq!(
+            error
+                .extensions
+                .get("userFriendlyMessage")
+                .and_then(Value::as_str),
+            Some("There is no failed message to retry.")
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn retry_reports_a_conflict_while_a_stream_still_holds_the_thread() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded busy retry workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = created_thread(&seeded, &caller.auth).await;
+        let turn_id = Uuid::new_v4();
+        let held = "held-while-retrying";
+
+        turns::insert_turn(
+            &seeded.state.core_pool,
+            &seeded.schema_name,
+            turn_id,
+            Some(thread_id),
+            turns::TURN_FAILED,
+            Some("openai/gpt-4o-mini"),
+        )
+        .await
+        .expect("opens a failed turn");
+        assert!(
+            stream::try_claim_stream(
+                &seeded.state.core_pool,
+                &seeded.schema_name,
+                thread_id,
+                held
+            )
+            .await
+            .expect("claims the thread"),
+            "the busy leg needs a live claim"
+        );
+
+        let query = format!(
+            "mutation {{ retryChatMessage(threadId: \"{thread_id}\") {{ messageId queued streamId }} }}"
+        );
+        let error = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("an alive stream blocks the retry ahead of the turn lookup");
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::NO_FAILED_TURN_TO_RETRY)
+        );
+        assert_eq!(
+            thread_row(&seeded, thread_id)
+                .await
+                .active_stream_id
+                .as_deref(),
+            Some(held),
+            "the refused retry leaves the running claim owned by its worker"
+        );
+        assert_eq!(
+            turn_rows(&seeded, thread_id).await,
+            vec![(turns::TURN_FAILED.to_string(), true)],
+            "the refused retry leaves the failed turn untouched"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn open_direct_message_needs_both_chat_feature_flags() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url).await.expect("seeded flag workspace");
+        let caller = ready_caller(&seeded).await;
+        let peer = available_member(&seeded, "peer").await;
+        let before = thread_count(&seeded).await;
+        let query = format!("mutation {{ openDirectMessage(workspaceMemberId: \"{peer}\") }}");
+
+        let self_pair = format!(
+            "mutation {{ openDirectMessage(workspaceMemberId: \"{}\") }}",
+            caller.member_id
+        );
+        let same_member = answer(&seeded, &caller.auth, self_pair.as_str())
+            .await
+            .expect_err("a direct message needs two members");
+        assert_eq!(
+            same_member.code,
+            crate::metadata::api::errors::BAD_USER_INPUT
+        );
+        assert_eq!(
+            errors::ai_code(&same_member),
+            Some(errors::INVALID_AGENT_INPUT)
+        );
+        assert_eq!(
+            same_member.message,
+            errors::DIRECT_MESSAGE_PAIR_DISTINCT_MESSAGE
+        );
+        assert_eq!(thread_count(&seeded).await, before);
+
+        let without_inbox = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("a workspace without the chat inbox flag cannot open a direct message");
+        assert!(
+            errors::is_thread_not_found(&without_inbox),
+            "the inbox flag leg launders to THREAD_NOT_FOUND"
+        );
+        assert_eq!(thread_count(&seeded).await, before);
+
+        enable_chat(&seeded, flags::IS_AI_CHAT_INBOX_ENABLED).await;
+        let mid_upgrade = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("the identity flag is still migrating for this workspace");
+        assert_eq!(mid_upgrade.code, crate::metadata::api::errors::CONFLICT);
+        assert_eq!(
+            errors::ai_code(&mid_upgrade),
+            Some(errors::CHAT_UPGRADE_IN_PROGRESS)
+        );
+        assert_eq!(
+            mid_upgrade.message,
+            errors::CHAT_UPGRADE_IN_PROGRESS_DIRECT_MESSAGE_MESSAGE
+        );
+        assert_eq!(thread_count(&seeded).await, before);
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn open_direct_message_creates_once_and_reuses_the_pair_row() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded direct message workspace");
+        let caller = ready_caller(&seeded).await;
+        let peer = available_member(&seeded, "pair").await;
+        enable_chat(&seeded, flags::IS_AI_CHAT_INBOX_ENABLED).await;
+        enable_chat(
+            &seeded,
+            flags::IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
+        )
+        .await;
+        let query = format!("mutation {{ openDirectMessage(workspaceMemberId: \"{peer}\") }}");
+        let before = thread_count(&seeded).await;
+
+        let first = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("an enabled workspace opens the direct message");
+        let thread_id = Uuid::parse_str(first.as_str().unwrap_or_default())
+            .expect("openDirectMessage answers the bare thread uuid");
+        let row = thread_row(&seeded, thread_id).await;
+        assert_eq!(row.conversation_type, turns::CONVERSATION_DIRECT_MESSAGE);
+        assert!(
+            row.is_private,
+            "a direct message thread is private at the row level"
+        );
+        assert!(
+            !row.is_assistant_participant,
+            "Ada is not a participant of a member-to-member direct message"
+        );
+        assert_eq!(row.owner_member_id, Some(caller.member_id));
+        assert_eq!(
+            pair_of(&seeded, thread_id).await,
+            (
+                Some(turns::direct_message_pair(caller.member_id, peer).0),
+                Some(turns::direct_message_pair(caller.member_id, peer).1)
+            ),
+            "the pair columns are written in the reference's sorted order"
+        );
+        assert_eq!(thread_count(&seeded).await, before + 1);
+
+        let second = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("a repeat open answers the existing thread");
+        assert_eq!(
+            second.as_str(),
+            Some(thread_id.to_string().as_str()),
+            "the pair row is reused instead of opening a second thread"
+        );
+        assert_eq!(thread_count(&seeded).await, before + 1);
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_read_write_share_on_a_foreign_thread_answers_a_send() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded share workspace");
+        let (role_id, application_id) = access::db_tests::fixture_role(&seeded).await;
+        let object_id = access::db_tests::thread_object_id(&seeded).await;
+        let caller = access::db_tests::seed_caller(&seeded, role_id, application_id).await;
+        let auth = access::db_tests::auth(&seeded, &caller);
+        access::db_tests::grant_ai_flag(&seeded, role_id, application_id).await;
+        access::db_tests::grant_object_operations(
+            &seeded,
+            role_id,
+            application_id,
+            object_id,
+            false,
+            false,
+        )
+        .await;
+        access::db_tests::refresh_permissions(&seeded);
+        let owner = access::db_tests::fresh_member(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        access::db_tests::insert_thread(&seeded, thread_id, Some(owner), true).await;
+        access::db_tests::insert_share(
+            &seeded,
+            thread_id,
+            object_id,
+            caller.workspace_member_id,
+            "READ_WRITE",
+            "MANUAL",
+        )
+        .await;
+
+        let message_id = Uuid::new_v4();
+        let query = send_query(thread_id, message_id, "shared thread");
+        let value = answer(&seeded, &auth, query.as_str())
+            .await
+            .expect("a READ_WRITE share answers a send the role leg cannot see");
+        assert_eq!(value["messageId"], message_id.to_string());
+        let messages = message_rows(&seeded, thread_id).await;
+        let sent = messages
+            .iter()
+            .find(|message| message.role == turns::ROLE_USER)
+            .expect("the shared-thread send persisted its member message");
+        assert_eq!(
+            sent.sender_member_id,
+            Some(caller.workspace_member_id),
+            "the shared thread keeps the caller as the author of the sent message"
+        );
+        assert_eq!(sent.status, turns::MESSAGE_SENT);
+        let row = thread_row(&seeded, thread_id).await;
+        assert_eq!(
+            row.owner_member_id,
+            Some(owner),
+            "writing through a share never re-homes the thread owner"
+        );
+
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE \"{}\".\"{}\" SET \"accessLevel\" = 'READ'",
+            seeded.schema_name,
+            turns::RECORD_SHARE_TABLE
+        )))
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("downgrades the share to read only");
+        let second_message = Uuid::new_v4();
+        let denied = answer(
+            &seeded,
+            &auth,
+            send_query(thread_id, second_message, "after downgrade").as_str(),
+        )
+        .await
+        .expect_err("a READ share does not answer an update");
+        assert!(
+            errors::is_thread_not_found(&denied),
+            "the share leg downgrade launders to THREAD_NOT_FOUND as the reference does"
+        );
+        assert_eq!(
+            message_rows(&seeded, thread_id).await.len(),
+            messages.len(),
+            "the refused write leaves no message row behind"
+        );
+
+        drop_workspace(&seeded).await;
     }
 }

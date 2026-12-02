@@ -1217,7 +1217,8 @@ mod tests {
             cache_write_tokens: 0,
             reasoning_tokens: 4_500,
         };
-        let micro_read = convert_dollars_to_credits_micro(cost_in_dollars(sonnet, &read_then_write));
+        let micro_read =
+            convert_dollars_to_credits_micro(cost_in_dollars(sonnet, &read_then_write));
 
         assert_eq!(micro_read, 99_600);
 
