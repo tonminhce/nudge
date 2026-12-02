@@ -1,0 +1,34 @@
+{
+ "method": "information_schema.columns on table_schema=core, both live",
+ "identity": true,
+ "referenceTables": 83,
+ "portTables": 81,
+ "referenceColumns": 1229,
+ "portColumns": 1220,
+ "ormBookkeepingColumns": [
+  "_typeorm_generated_columns_and_materialized_views.database",
+  "_typeorm_generated_columns_and_materialized_views.name",
+  "_typeorm_generated_columns_and_materialized_views.schema",
+  "_typeorm_generated_columns_and_materialized_views.table",
+  "_typeorm_generated_columns_and_materialized_views.type",
+  "_typeorm_generated_columns_and_materialized_views.value",
+  "_typeorm_migrations.id",
+  "_typeorm_migrations.name",
+  "_typeorm_migrations.timestamp"
+ ],
+ "missingOnPort": [],
+ "extraOnPort": [],
+ "typeMismatch": [],
+ "defaultMismatch": [],
+ "enumTypes": {
+  "reference": 57,
+  "port": 57,
+  "missingOnPort": [],
+  "extraOnPort": [],
+  "labelOrderMismatch": []
+ },
+ "publicTables": {
+  "reference": 1,
+  "port": 1
+ }
+}

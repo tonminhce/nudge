@@ -43,6 +43,32 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
 - Auth surface checkpoint: the exact upstream Inter 400/500/600 font files are bundled. `parity/ui/welcome-reference.json`, `welcome-nudge.json` and `welcome-diff.json` are regenerated with the strict harness; full auth-surface parity remains open.
 - UI evidence: reference/Nudge auth captures are in `parity/auth/`; live People-table and record-show captures are in `parity/people-index/` and `parity/record-show/`. The reusable DOM/style/icon/animation harness is `tools/ui-parity-harness.mjs`; it records all attributes plus selector/tolerance/ignore metadata, and `tools/ui-parity-harness.test.mjs` covers strict diff behavior. Evidence under `parity/ui/` is not a full-parity certificate.
 
+### Database schema equivalence (2026-12-02, measured, closes the migration row)
+
+`rust/tools/core-schema-diff.py` compares `information_schema` on the live reference database
+(`twenty_ref`) and the live port database (`nudge_ui_parity`), with `--identity` so column defaults
+are compared byte for byte rather than normalised:
+
+- `core` tables: reference 83, port 81. The 2 absent on the port are `_typeorm_migrations` and
+  `_typeorm_generated_columns_and_materialized_views` — TypeORM's own bookkeeping, which has no
+  Rust counterpart. The port has **zero** extra `core` tables.
+- `core` columns: reference 1229, port 1220. All 9 differences are the columns of those two ORM
+  tables. Over the 1220 shared columns: **0** type mismatches, **0** nullability mismatches,
+  **0** default mismatches (raw text, both directions).
+- Enum types across `core`+`public`: 57 on each side, **0** missing, **0** extra, **0** label or
+  label-order differences. `public` table count: 1 vs 1.
+- Evidence: `rust/parity/backend/core-schema-columns-2026-12-02.json`; the tool exits non-zero if
+  any of those counters becomes non-zero, so it can be re-run after every batch.
+
+Open consequence for the current batch: a lane that adds a table breaks the zero-extra property and
+must be recorded here. The event-outbox lane (`b20e184c`) introduces `core."databaseEvent"`
+(`crates/server/migrations/core/20260101000400_core_database_event.sql`, 18 columns). The reference
+has no event-, queue- or outbox-named table in `core` (measured over its 83-table list), and upstream
+2.61.0 emits `DatabaseEvent` in-process (`twenty-server/src/engine/workspace-event-emitter/`) instead
+of persisting it. Decision to record at merge: keep the table as port-side durability only if it is
+not reachable from `/graphql` or `/metadata` (the differ must show no new rows for it), and list it as
+a deliberate architectural deviation, not as parity.
+
 ### Measured checkpoints (2026-12-02, api-surface re-measure on the rebuilt reference)
 
 - `rust/tools/api-surface-diff.py` ran end-to-end against the live reference (`twenty-ref`,
