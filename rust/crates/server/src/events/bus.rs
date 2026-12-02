@@ -592,10 +592,6 @@ mod tests {
             eprintln!("skipping the cross node bus test: NUDGE_TEST_DATABASE_URL is unset");
             return;
         };
-        let Some(redis_url) = crate::test_support::test_redis_url() else {
-            eprintln!("skipping the cross node bus test: TEST_REDIS_URL is unset");
-            return;
-        };
         let _guard = crate::query::runner::test_support::DB_TEST_LOCK
             .lock()
             .await;
@@ -605,11 +601,11 @@ mod tests {
         };
         let workspace_id = seeded.workspace_id;
         let subscriber = seeded.state.clone();
-        let mut publisher_config = crate::query::runner::test_support::test_config(url.clone());
-        publisher_config.redis_url = redis_url;
-        let publisher = crate::state::AppState::connect(&publisher_config)
-            .await
-            .expect("connecting the publishing node");
+        let publisher = crate::state::AppState::connect(
+            &crate::query::runner::test_support::test_config(url.clone()),
+        )
+        .await
+        .expect("connecting the publishing node");
 
         let subscriber_node = subscriber
             .event_streams
@@ -737,10 +733,6 @@ mod tests {
             eprintln!("skipping the bus echo test: NUDGE_TEST_DATABASE_URL is unset");
             return;
         };
-        let Some(redis_url) = crate::test_support::test_redis_url() else {
-            eprintln!("skipping the bus echo test: TEST_REDIS_URL is unset");
-            return;
-        };
         let _guard = crate::query::runner::test_support::DB_TEST_LOCK
             .lock()
             .await;
@@ -749,11 +741,11 @@ mod tests {
             return;
         };
         let workspace_id = seeded.workspace_id;
-        let mut other_config = crate::query::runner::test_support::test_config(url.clone());
-        other_config.redis_url = redis_url;
-        let other = crate::state::AppState::connect(&other_config)
-            .await
-            .expect("connecting the second node");
+        let other = crate::state::AppState::connect(
+            &crate::query::runner::test_support::test_config(url.clone()),
+        )
+        .await
+        .expect("connecting the second node");
         let schema = crate::query::runner::test_support::runner_schema(&seeded).await;
         let object_metadata_id = schema
             .object("company")
