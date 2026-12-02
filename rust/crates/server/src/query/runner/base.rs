@@ -1037,17 +1037,6 @@ pub fn select_columns(
 
     for field_name in &selection.field_names {
         if let Some(column) = model.shape.column(field_name) {
-            if let Some(sibling) = relation_scalar_projection(model, column, field_name) {
-                match selected
-                    .iter_mut()
-                    .find(|pushed| pushed.column_name == sibling.column_name)
-                {
-                    Some(existing) => existing.field_name = sibling.field_name,
-                    None => selected.push(sibling),
-                }
-                continue;
-            }
-
             push_selected_column(&mut selected, column);
             continue;
         }
@@ -1138,32 +1127,48 @@ pub fn normalize_record_links(model: &ObjectModel, record: &mut serde_json::Map<
     }
 }
 
-fn relation_scalar_projection(
+pub fn project_requested_join_columns(
     model: &ObjectModel,
-    column: &ColumnShape,
-    requested: &str,
-) -> Option<ColumnShape> {
-    if column.column_name != requested
-        || column.field_name == requested
-        || column.composite_parent_field_name.is_some()
-    {
-        return None;
+    records: &mut [Value],
+    columns: &[(ColumnShape, String, String)],
+    requested: &[String],
+) {
+    for (column, _, _) in columns {
+        if column.column_name == column.field_name
+            || column.composite_parent_field_name.is_some()
+            || !requested
+                .iter()
+                .any(|name| name == &column.column_name)
+        {
+            continue;
+        }
+
+        if model
+            .shape
+            .relation(&column.field_name)
+            .and_then(|relation| relation.join_column_name.as_deref())
+            != Some(column.column_name.as_str())
+        {
+            continue;
+        }
+
+        let keep_relation_key = requested
+            .iter()
+            .any(|name| name == &column.field_name);
+
+        for record in records.iter_mut() {
+            let Some(entries) = record.as_object_mut() else {
+                continue;
+            };
+            let Some(value) = entries.remove(&column.field_name) else {
+                continue;
+            };
+            if keep_relation_key {
+                entries.insert(column.field_name.clone(), value.clone());
+            }
+            entries.insert(column.column_name.clone(), value);
+        }
     }
-
-    let is_join_column = model
-        .shape
-        .relation(&column.field_name)
-        .and_then(|relation| relation.join_column_name.as_deref())
-        == Some(requested);
-
-    if !is_join_column {
-        return None;
-    }
-
-    let mut projection = column.clone();
-    projection.field_name = requested.to_string();
-
-    Some(projection)
 }
 
 fn push_selected_column(selected: &mut Vec<ColumnShape>, column: &ColumnShape) {
@@ -1805,43 +1810,80 @@ mod tests {
     }
 
     #[test]
-    fn a_join_column_requested_by_name_projects_under_the_scalar_key() {
+    fn a_requested_join_column_re_keys_the_record_without_changing_the_selection() {
         let schema = runner_fixture_schema();
         let model = schema.object(PERSON_TABLE).expect("person model");
-        let projection = |names: &[&str]| -> Vec<(String, String)> {
+        let join_id = fixture_id(7).to_string();
+        let shaped = |names: &[&str]| -> Vec<(ColumnShape, String, String)> {
             let selection =
                 Selection::from_fields(names.iter().map(|name| name.to_string()).collect());
 
             select_columns(model, &selection)
                 .expect("selected columns")
                 .into_iter()
-                .map(|column| (column.column_name, column.field_name))
+                .map(|column| {
+                    let alias = column_result_alias("person", &column.column_name);
+
+                    (column, alias.clone(), alias)
+                })
+                .collect()
+        };
+        let record_of = |columns: &[(ColumnShape, String, String)]| -> Value {
+            let mut record = serde_json::Map::new();
+
+            for (column, _, _) in columns {
+                record.insert(column.field_name.clone(), json!(join_id));
+            }
+
+            Value::Object(record)
+        };
+        let keys_after = |names: &[&str]| -> Vec<String> {
+            let columns = shaped(names);
+            let requested = names
+                .iter()
+                .map(|name| (*name).to_string())
+                .collect::<Vec<String>>();
+            let mut records = vec![record_of(&columns)];
+            project_requested_join_columns(model, &mut records, &columns, &requested);
+
+            records[0]
+                .as_object()
+                .expect("record object")
+                .keys()
+                .cloned()
                 .collect()
         };
 
         assert_eq!(
-            projection(&["company"]),
-            vec![(String::from("companyId"), String::from("company"))]
+            shaped(&["company"])
+                .iter()
+                .map(|(column, _, _)| (column.column_name.clone(), column.field_name.clone()))
+                .collect::<Vec<_>>(),
+            vec![(
+                String::from("companyId"),
+                String::from("company")
+            )],
+            "the relation column keeps its registered field name in the select list"
         );
         assert_eq!(
-            projection(&["companyId"]),
-            vec![(String::from("companyId"), String::from("companyId"))]
-        );
-        assert_eq!(
-            projection(&["company", "companyId"]),
-            projection(&["companyId", "company"]),
-            "the record key must not depend on the selection order"
-        );
-        assert_eq!(
-            projection(&["id", "company", "companyId"]),
-            vec![
-                (String::from("id"), String::from("id")),
-                (String::from("companyId"), String::from("companyId")),
-            ]
+            shaped(&["company", "companyId"]),
+            shaped(&["companyId", "company"]),
+            "the select list must not depend on the request order"
         );
         assert_eq!(
             select_sql(model, &["companyId"]),
             "\"person\".\"companyId\" AS \"person_companyId\""
+        );
+        assert_eq!(keys_after(&["company"]), ["company".to_string()]);
+        assert_eq!(keys_after(&["companyId"]), ["companyId".to_string()]);
+        assert_eq!(
+            keys_after(&["company", "companyId"]),
+            ["company".to_string(), "companyId".to_string()]
+        );
+        assert_eq!(
+            keys_after(&["name"]),
+            ["name".to_string()],
+            "a composite child column is never re-keyed"
         );
     }
 

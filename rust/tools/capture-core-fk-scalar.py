@@ -111,7 +111,14 @@ def fk_cases():
     ]
     cases = sorted(r["case"] for r in rows if not (r.get("note") or "").startswith("data-derived"))
     fixture = sorted(r["case"] for r in rows if (r.get("note") or "").startswith("data-derived"))
-    return cases, fixture
+    source = "ledger"
+    if not cases and os.path.exists(OUT):
+        with open(OUT, encoding="utf-8") as handle:
+            previous = json.load(handle)
+        cases = list(previous.get("cases") or [])
+        fixture = list(previous.get("fixtureCases") or [])
+        source = "prior artifact"
+    return cases, fixture, source
 
 
 def type_names(cases):
@@ -263,8 +270,10 @@ def nullability_agreement(result, cases):
 def main():
     sides = ["reference", "port"]
     if "--side" in sys.argv:
-        sides = [sys.argv[sys.argv.index("--side") + 1]]
-    cases, fixture_cases = fk_cases()
+        requested = sys.argv[sys.argv.index("--side") + 1]
+        sides = ["reference", "port"] if requested == "both" else [requested]
+    cases, fixture_cases, case_source = fk_cases()
+    print("cases from the %s: %d product, %d fixture" % (case_source, len(cases), len(fixture_cases)))
     result = {
         "measuredAt": RUN_DATE,
         "ledger": os.path.relpath(LEDGER, REPO),
@@ -289,6 +298,17 @@ def main():
         port_base, port_host = loopback(PORT_ORIGIN)
     else:
         port_token = port_base = port_host = None
+    both_legs = len(sides) > 1
+    if os.path.exists(OUT) and not both_legs:
+        with open(OUT, encoding="utf-8") as handle:
+            previous = json.load(handle)
+        for side in ("reference", "port"):
+            if side not in sides:
+                result["surfaces"][side] = (previous.get("surfaces") or {}).get(side, {})
+                result["liveRows"][side] = (previous.get("liveRows") or {}).get(side, {})
+        both_legs = bool(result["surfaces"].get("reference")) and bool(
+            result["surfaces"].get("port")
+        )
     for side in sides:
         if side == "reference":
             token, base, host = ref_token["token"], ref_base, ref_host
@@ -302,7 +322,7 @@ def main():
         }
         result["surfaces"][side] = surface
         result["liveRows"][side] = live_rows(side, base, token, host)
-    if len(sides) > 1:
+    if both_legs:
         result["rowCompare"] = compare_rows(result)
         result["nullability"] = nullability_agreement(result, cases + fixture_cases)
     with open(OUT, "w", encoding="utf-8") as handle:
