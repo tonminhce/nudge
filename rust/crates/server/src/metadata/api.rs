@@ -199,6 +199,13 @@ async fn execute_metadata_request(
     body: GraphqlRequestBody,
 ) -> Response {
     let raw_query = body.query.clone().unwrap_or_default();
+    let mut authenticated: Option<AuthContext> = None;
+    if has_bearer_token(&parts.headers) {
+        match AuthContext::from_request_parts(&mut parts, &state).await {
+            Ok(context) => authenticated = Some(context),
+            Err(error) => return credential_rejection(&parts.headers, &error),
+        }
+    }
     let execution_request = match parse_request(body) {
         Ok(execution_request) => execution_request,
         Err(error) => {
@@ -267,19 +274,12 @@ async fn execute_metadata_request(
             handlers::dispatch_public(&state, &selected.field, &execution_request.variables).await;
         return graphql_json_response(StatusCode::OK, &parts.headers, payload.to_json());
     }
-    let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
-        Ok(context) => context,
-        Err(error) => {
-            let mut payload = error_payload(&[GraphQlError::from_auth_error(&error)]);
-
-            if error.is_missing_authentication_token() {
-                if let Some(object) = payload.as_object_mut() {
-                    object.insert("data".to_string(), Value::Null);
-                }
-            }
-
-            return graphql_json_response(StatusCode::OK, &parts.headers, payload);
-        }
+    let auth = match authenticated {
+        Some(context) => context,
+        None => match AuthContext::from_request_parts(&mut parts, &state).await {
+            Ok(context) => context,
+            Err(error) => return credential_rejection(&parts.headers, &error),
+        },
     };
     let Some(workspace_id) = auth.workspace_id else {
         return graphql_json_response(
@@ -327,6 +327,18 @@ async fn execute_metadata_request(
     };
     let payload = dispatch(&ctx).await;
     graphql_json_response(StatusCode::OK, &parts.headers, payload.to_json())
+}
+
+fn credential_rejection(headers: &HeaderMap, error: &AuthError) -> Response {
+    let mut payload = error_payload(&[GraphQlError::from_auth_error(error)]);
+
+    if error.is_missing_authentication_token() {
+        if let Some(object) = payload.as_object_mut() {
+            object.insert("data".to_string(), Value::Null);
+        }
+    }
+
+    graphql_json_response(StatusCode::OK, headers, payload)
 }
 
 async fn record_export_subscription_response(
