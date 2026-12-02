@@ -5831,6 +5831,65 @@ filter (`.github/workflows/ci.yml:30`). Note `cargo test -p nudge-server --lib` 
 valid leg at all: the crate declares only `[[bin]]` (`crates/server/Cargo.toml:9-11`), so the
 command errors `no library targets found in package 'nudge-server'`; use `--bins`.
 
+### Task 3 closed, task 4 corrected (2026-12-02, dashboard-open-tasks lane)
+
+Commits: `22781590` (single bulk request + uuid drafts), `63813f30` (view body follows the
+selected tab). Proving capture:
+`parity/dashboards/edit-nudge-bulk-save-bulksave4-2026-12-02.json` (+ `.png`,
+`edit-nudge-bulk-save-reloaded-bulksave4-2026-12-02.png`), steps in
+`parity/dashboards/routes-bulk-save-port-2026-12-02.json`, live server `:3010`, lane DB
+`nudge_dash_route_cap`, viewport 1440x900, theme light.
+`edit-nudge-bulk-save-bulksave2-2026-12-02.json` is kept as the pre-`63813f30` capture that
+shows the body mismatch described under task 4.
+
+3. CLOSED. `save()` (`dashboard.rs:1124`) now issues the reference's single request.
+   - Draft rows carry uuids: `browser_uuid` (`dashboard.rs:467`) is
+     `crypto.randomUUID()` (web-sys `Crypto` feature added at
+     `crates/front-app/Cargo.toml:27`), `draft_uuid` (`dashboard.rs:480`) falls back to
+     `DRAFT_UUID_PREFIX` (`dashboard.rs:78`) plus the counter so host tests stay
+     deterministic, and `next_id` (`dashboard.rs:750`) no longer prefixes a kind.
+   - The six per-operation mutation constants and `LayoutOp` / `diff_layout_ops` /
+     `resolve_draft_ids` / `run_layout_ops` are deleted (-171 lines).
+     `bulk_layout_input` (`dashboard.rs:1211`) emits
+     `{name, type, tabs: [{id, title, position, layoutMode, widgets: []}]}` with
+     `widget_input_body` (`dashboard.rs:590`) starting from the draft's own widget id, and
+     `run_bulk_save` (`dashboard.rs:1235`) requires the echoed layout id.
+   - Measured in `bulksave4`: `request ops` over the whole session contains exactly
+     `UpdatePageLayoutWithTabsAndWidgets: 1` and no
+     `createPageLayoutTab`/`createPageLayoutWidget`/`updatePageLayoutWidget`/`destroy*`
+     root. The payload's `input.tabs` = the existing `7a7a…011` tab (8 widgets, ids
+     unchanged) + the new `7de9fa8d-bc24-4c4c-ade6-969c1b3c6c3a` "Untitled" at position 1
+     holding the new `1140c39a-d53f-4915-8674-1d09e5b3bd00` `STANDALONE_RICH_TEXT` at
+     `{"row":0,"column":0,"rowSpan":4,"columnSpan":4,"layoutMode":"GRID"}`. Same ids in the
+     DB after the request (`core."pageLayoutTab"`, `core."pageLayoutWidget"`), same ids in
+     probes `05-picked` → `06-saved` → `07-after-reload`, so nothing remaps ids any more.
+   - Host tests: `the_bulk_input_carries_the_whole_desired_layout` (`dashboard.rs:2993`),
+     `an_emptied_tab_is_submitted_without_the_widget_it_lost` (`:3042`),
+     `a_draft_id_is_a_uuid_the_bulk_root_accepts` (`:3328`),
+     `the_draft_ids_are_the_ids_the_saved_layout_keeps` (`:3344`),
+     `the_bulk_save_documents_its_own_operation` (`:3389`); the two drag tests now assert
+     `draft_layout`/`is_dirty` (`dashboard.rs:1116-1122`).
+     `cargo test -j 2 -p nudge-front-app dashboard::` 47/0.
+
+4. CORRECTED - the closure above was partial. Its own artifact shows the defect: in
+   `edit-nudge-tab-url-taburl4-2026-12-02.json`, `05-after-save` and `06-reloaded-new-tab`
+   keep `Untitled:true` in the strip while the cards list is Tab 1's eight widgets. The
+   view-mode body read only `viewed_tab`, which `sync`/`cancel`/`save` clear, and
+   `render_dashboard` then falls back to the first grid tab that has widgets
+   (`dashboard.rs:2166-2174`). `63813f30`: `view_tab_id` (`dashboard.rs:642`) falls back to
+   the selected tab and `DashboardSurface` renders the live tab list rather than the fetched
+   snapshot (`dashboard.rs:1900-1911`). Measured in `bulksave4`: `06-saved` cards
+   `["1140c39a-…"]` and `07-after-reload` cards `["1140c39a-…:1/1"]`, both under hash
+   `#7de9fa8d-…`, i.e. strip, body and URL agree in-session and after a reload. Host test
+   `the_view_body_renders_the_tab_the_url_names` (`dashboard.rs:3695`). The reference leg
+   stays source-based (`PageLayoutTabList.tsx:193-217`,
+   `usePageLayoutAddTabStrategy.ts:42-60`): the reference workspace has no dashboard rows and
+   this lane may not provision them.
+
+Tooling: `tools/capture-dashboard-edit.mjs:21` adds `PARITY_POST_DATA_LIMIT` (default `3000`,
+so existing captures are byte-identical); the proving run used `20000` to record the whole
+bulk payload at `:225`.
+
 ## Record-index row chrome + scrollbar render (2026-12-02, record-visual-diff lane)
 
 Authenticated people and companies grids captured on both sides (same viewport 1440x900,

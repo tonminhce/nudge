@@ -1,0 +1,78 @@
+[
+ {
+  "name": "bulk-save",
+  "path": "/object/dashboard/7a7a0000-0000-4000-8000-000000000021",
+  "waitFor": "document.querySelectorAll('[role=tab]').length > 0",
+  "steps": [
+   {
+    "do": "eval",
+    "name": "01-before",
+    "expr": "({url: location.href, tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map(t => (t.textContent || '').trim() + '|' + t.getAttribute('aria-selected') + '|' + t.getAttribute('data-testid')), cards: [...document.querySelectorAll('.react-grid-item .widget[data-widget-id]')].map(w => w.getAttribute('data-widget-id')), grid: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]')), actions: [...document.querySelectorAll('.dashboard-layout-actions button')].map(b => (b.textContent || '').trim())})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Edit')",
+    "wait": 1800
+   },
+   {
+    "do": "eval",
+    "name": "02-edit-mode",
+    "expr": "({url: location.href, grid: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]')), newTab: Boolean(document.querySelector('.page-layout-tab-new button')), actions: [...document.querySelectorAll('.dashboard-layout-actions button')].map(b => (b.textContent || '').trim())})"
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.page-layout-tab-new button')",
+    "wait": 1500
+   },
+   {
+    "do": "eval",
+    "name": "03-new-tab",
+    "expr": "({url: location.href, tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map(t => (t.textContent || '').trim() + '|' + t.getAttribute('aria-selected') + '|' + t.getAttribute('data-testid')), placeholder: Boolean(document.querySelector('.dashboard-placeholder-item')), cards: [...document.querySelectorAll('.react-grid-item .widget[data-widget-id]')].map(w => w.getAttribute('data-widget-id'))})"
+   },
+   {
+    "do": "clickSel",
+    "find": "document.querySelector('.dashboard-widget-placeholder')",
+    "wait": 1200
+   },
+   {
+    "do": "eval",
+    "name": "04-picker",
+    "expr": "({picker: Boolean(document.querySelector('.dashboard-widget-picker')), headings: [...document.querySelectorAll('.dashboard-widget-picker-heading')].map(h => (h.textContent || '').trim()), items: [...document.querySelectorAll('.dashboard-widget-picker .command-menu-item')].map(b => (b.textContent || '').trim())})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-widget-picker .command-menu-item')].find(b => (b.textContent || '').trim() === 'Rich Text')",
+    "wait": 1500
+   },
+   {
+    "do": "eval",
+    "name": "05-picked",
+    "expr": "({picker: Boolean(document.querySelector('.dashboard-widget-picker')), tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map(t => (t.textContent || '').trim() + '|' + t.getAttribute('aria-selected') + '|' + t.getAttribute('data-testid')), cards: [...document.querySelectorAll('.react-grid-item .widget[data-widget-id]')].map(w => w.getAttribute('data-widget-id') + ':' + getComputedStyle(w.closest('.react-grid-item')).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(w.closest('.react-grid-item')).getPropertyValue('--widget-column-start'))})"
+   },
+   {
+    "do": "clickSel",
+    "find": "[...document.querySelectorAll('.dashboard-layout-actions button')].find(b => (b.textContent || '').trim() === 'Save')",
+    "wait": 3000
+   },
+   {
+    "do": "eval",
+    "name": "06-saved",
+    "expr": "({url: location.href, grid: Boolean(document.querySelector('.page-layout-grid[data-editing=\"true\"]')), error: (document.querySelector('.record-error') || {}).textContent ?? null, tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map(t => (t.textContent || '').trim() + '|' + t.getAttribute('aria-selected') + '|' + t.getAttribute('data-testid')), cards: [...document.querySelectorAll('.react-grid-item .widget[data-widget-id]')].map(w => w.getAttribute('data-widget-id'))})"
+   },
+   {
+    "do": "reload",
+    "wait": 5000
+   },
+   {
+    "do": "eval",
+    "name": "07-after-reload",
+    "expr": "({url: location.href, tabs: [...document.querySelectorAll('.page-layout-tab[role=tab]')].map(t => (t.textContent || '').trim() + '|' + t.getAttribute('aria-selected') + '|' + t.getAttribute('data-testid')), cards: [...document.querySelectorAll('.react-grid-item .widget[data-widget-id]')].map(w => w.getAttribute('data-widget-id') + ':' + getComputedStyle(w.closest('.react-grid-item')).getPropertyValue('--widget-row-start') + '/' + getComputedStyle(w.closest('.react-grid-item')).getPropertyValue('--widget-column-start'))})"
+   },
+   {
+    "do": "shot",
+    "name": "reloaded",
+    "wait": 500
+   }
+  ]
+ }
+]

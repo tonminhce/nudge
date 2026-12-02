@@ -18,6 +18,7 @@ const STEPS = JSON.parse(
     : process.env.PARITY_STEPS ?? '[]',
 );
 const ROOT_SELECTOR = process.env.PARITY_ROOT ?? 'body';
+const POST_DATA_LIMIT = Number(process.env.PARITY_POST_DATA_LIMIT ?? 3000);
 
 const creds = JSON.parse(readFileSync(CREDS_PATH, 'utf8'));
 let token = creds.accessToken;
@@ -221,7 +222,7 @@ session.onMessage((message) => {
   requests.push({
     method: message.params.request.method,
     url,
-    postData: message.params.request.postData?.slice(0, 3000) ?? null,
+    postData: message.params.request.postData?.slice(0, POST_DATA_LIMIT) ?? null,
   });
 });
 
