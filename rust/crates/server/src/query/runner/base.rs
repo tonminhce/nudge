@@ -1136,9 +1136,7 @@ pub fn project_requested_join_columns(
     for (column, _, _) in columns {
         if column.column_name == column.field_name
             || column.composite_parent_field_name.is_some()
-            || !requested
-                .iter()
-                .any(|name| name == &column.column_name)
+            || !requested.iter().any(|name| name == &column.column_name)
         {
             continue;
         }
@@ -1152,9 +1150,7 @@ pub fn project_requested_join_columns(
             continue;
         }
 
-        let keep_relation_key = requested
-            .iter()
-            .any(|name| name == &column.field_name);
+        let keep_relation_key = requested.iter().any(|name| name == &column.field_name);
 
         for record in records.iter_mut() {
             let Some(entries) = record.as_object_mut() else {
@@ -1859,10 +1855,7 @@ mod tests {
                 .iter()
                 .map(|(column, _, _)| (column.column_name.clone(), column.field_name.clone()))
                 .collect::<Vec<_>>(),
-            vec![(
-                String::from("companyId"),
-                String::from("company")
-            )],
+            vec![(String::from("companyId"), String::from("company"))],
             "the relation column keeps its registered field name in the select list"
         );
         assert_eq!(
