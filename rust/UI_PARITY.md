@@ -6570,11 +6570,11 @@ Task verdicts, with the record each one points at above:
 | 2 | `PageLayoutWidgetPosition` union read order | CLOSED | `selection.rs:691-695`, `page_layout_position.rs:3-21`, `service.rs:1681`, `position-contract-reference-2026-12-02.json` |
 | 3 | bulk save accepts new rows | SERVER CLOSED, CLIENT OPEN | `roles.rs:1700` test; `dashboard.rs:1246` still one mutation per op (`require_uuid`, `page_layouts.rs:189`) |
 | 4 | view-mode tabs own the URL hash | CLOSED | `dashboard.rs:952-997`, `routes-tab-url-port-2026-12-02.json` |
-| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | OPEN | not started; needs a `frontComponents` root in `metadata/api/**` |
+| 5 | picker groups Views/Front Components + direct vs dropdown add-tab | OPEN | the reference's picker has Charts, Views, Other, Front Components; the port has Charts and Other (the chart items match the reference's `GRAPH_TYPE_OPTIONS`). The Views group is the record-table layout options (Table/Kanban/List/Calendar) with a draft view per widget; Front Components lists the workspace's front components (the port already serves the `frontComponents` root) |
 | 6 | tab overflow measurement + More dropdown | CLOSED | `dashboard.rs:1798-1845`, `edit-nudge-tabs-overflow-after-after3.json`, `…-afternarrow.json` |
 | 7 | roving-focus keyboard model | CLOSED | `dashboard.rs:855`, keyboard capture cited in the task-7 section |
 | 8 | grid compaction/collision | OPEN | not started |
-| 9 | chart default field selection | OPEN | not started |
+| 9 | chart default field selection | CLOSED | the reference's `useOpportunityDefaultChartConfig` builds the selection from the opportunity object's `amount` (aggregate) and `stage` (group by) and `buildDefaultBarChartConfiguration` adds the member's `timezone` and `firstDayOfTheWeek`; the port now does the same (`dashboard.rs` `chart_defaults_from_objects`, `chart_user_preferences`, `default_widget_configuration`) |
 | 10 | widget/tab settings side-panel pages | OPEN | not started; also carries the `handleSelectTab` edit-mode branches |
 
 The audit row in `parity/objective-completion-audit.md:42` states the branch "did not compile the
