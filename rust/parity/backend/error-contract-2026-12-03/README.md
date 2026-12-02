@@ -222,14 +222,22 @@ under Open rows.
 * **`data` key order for a leading `__typename` (metadata).** With
   `query{ __typename objects(…) }` the reference returns `["__typename","objects"]`, the port returns
   `["objects","__typename"]`; with the root field first both return `["objects","__typename"]`. The
-  rejection is gone, so the four ledger rows close, but the response map is assembled in
-  `metadata/api.rs` (frozen for this lane) rather than from the parsed selection order.
+  rejection is gone, so the four ledger rows close, but the sibling meta field is appended after the
+  dispatched root's keys: `metadata/api.rs:388`-`:393` inserts every `root.type_names` entry into
+  `data` once the handler already built the body (`type_names` is collected in
+  `metadata/api/graphql.rs:262`). Emitting it at its source position means re-ordering the response
+  map there, which is in the frozen half of the plane.
 * **`unknown-argument-beats-undeclared-variable` (metadata) is an error-COUNT gap, not an ordering
-  one.** The reference emits `Unknown argument "bogusArg" on field "Query.objects".` and
-  `Variable "$undeclaredN" is not defined.`; the port emits only the variable error, so the
-  KnownArgumentNames leg is skipped whenever an undeclared variable appears in the same argument list.
-  The port DOES have that leg (see `mutation-non-null-null`), so the missing call is in
-  `metadata/api/selection.rs`'s argument walk, not in the ordering code.
+  one, and it is exactly where the one interleave rule belongs.** The reference emits
+  `Unknown argument "bogusArg" on field "Query.objects".` THEN `Variable "$undeclaredN" is not defined.`
+  as one 200 body; the port emits only the variable error because the pipeline returns
+  `VariableRules::Validation` as soon as it is non-empty (`metadata/api.rs:266`-`:273`), which is
+  before `selection::validate` runs for a validated root (`metadata/api.rs:288`). Collecting the
+  registry's document errors first, ordering them by rule priority and stable source order (the
+  mechanism is already in `errors.rs::with_location`/`to_json`), and keeping coercion for clean
+  documents is a change in the frozen half of the plane. The port DOES have the argument leg — see
+  `mutation-non-null-null`, where it reports `Unknown argument "data" on field
+  "Mutation.createOneObject".` — so nothing needs to be written, only reordered/collected.
 * **The interleave rule as such needs no new implementation on the shared errors.** Where the port and
   the reference emit the same errors, they already agree on order (`mutation-non-null-null`'s two
   shared errors, `unused-and-undeclared`, `undeclared-variable-unknown-root`), which confirms the
