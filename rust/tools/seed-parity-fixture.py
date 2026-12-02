@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seed a Nudge parity database with the reference fixture row.
+"""Seed a Nudge parity database with the reference fixture.
 
 Usage: python3 rust/tools/seed-parity-fixture.py <database> [workspace-id]
 
@@ -8,6 +8,14 @@ missing, signs the parity user up when the workspace does not exist yet, inserts
 the reference record (Bob Diaz, id bc41a498-9c3b-44b7-a7b4-29d3b31af2ed, created
 2026-11-28T16:44:12.635Z) into the per-workspace schema and writes the token
 file to /tmp/nudge-token-mine.json.
+
+It then replicates the reference workspace's one custom object (`probe`/`probes`,
+see rust/parity/backend/probe-objects-reference-2026-12-03.json) through the
+port's own metadata createOneObject mutation, so the api-surface-diff fixture is
+symmetric: without it the differ flags `probe`/`probes` as a one-sided user
+object and reclassifies ~135 rows as unprovable data-derived noise. The object
+creation is idempotent (skipped when the row already exists) and must run against
+the live server, so the origin is taken from NUDGE_PORT_ORIGIN when set.
 """
 
 import json
@@ -27,6 +35,93 @@ FIXTURE = {
     "first_name": "Bob",
     "last_name": "Diaz",
 }
+# The reference workspace's single custom object, captured read-only from its
+# /metadata objects query (probe-objects-reference-2026-12-03.json). Replicating
+# it in the port removes the differ's one-sided-user-object blind spot.
+PROBE_OBJECT = {
+    "nameSingular": "probe",
+    "namePlural": "probes",
+    "labelSingular": "Probe",
+    "labelPlural": "Probes",
+}
+
+
+def gql(origin, token, path, query):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(
+        origin.rstrip("/") + path,
+        data=json.dumps({"query": query}).encode(),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        return {"_http": error.code, "_body": error.read()[:200].decode("utf8", "replace")}
+
+
+def access_token(origin, creds, signed_up_token, workspace_id):
+    if signed_up_token:
+        return signed_up_token
+    body = {"email": creds["email"], "password": creds["password"]}
+    if workspace_id:
+        body["workspaceId"] = workspace_id
+    login = post(origin, "/auth/login-token", body)
+    login_token = login.get("loginToken")
+    if not login_token:
+        return None
+    exchanged = gql(
+        origin,
+        None,
+        "/metadata",
+        'mutation { getAuthTokensFromLoginToken(loginToken: "%s", origin: "%s") '
+        "{ tokens { accessOrWorkspaceAgnosticToken { token } } } }" % (login_token, origin),
+    )
+    try:
+        return exchanged["data"]["getAuthTokensFromLoginToken"]["tokens"][
+            "accessOrWorkspaceAgnosticToken"
+        ]["token"]
+    except (KeyError, TypeError):
+        return None
+
+
+def create_probe_object(origin, token, database, workspace_id):
+    existing = psql(
+        database,
+        "select count(*) from core.\"objectMetadata\" where \"workspaceId\"::text = "
+        "'%s' and \"nameSingular\" = 'probe';" % workspace_id,
+    )
+    if existing and existing.strip() != "0":
+        print("probe object already present (%s row)" % existing.strip())
+        return 0
+    created = gql(
+        origin,
+        token,
+        "/metadata",
+        'mutation { createOneObject(input: {object: {nameSingular: "%s", namePlural: "%s", '
+        'labelSingular: "%s", labelPlural: "%s"}}) { id nameSingular } }'
+        % (
+            PROBE_OBJECT["nameSingular"],
+            PROBE_OBJECT["namePlural"],
+            PROBE_OBJECT["labelSingular"],
+            PROBE_OBJECT["labelPlural"],
+        ),
+    )
+    node = (created.get("data") or {}).get("createOneObject")
+    if not node:
+        print("probe object creation failed:", json.dumps(created)[:240])
+        return 1
+    after = psql(
+        database,
+        "select count(*) from core.\"objectMetadata\" where \"workspaceId\"::text = "
+        "'%s' and \"nameSingular\" = 'probe';" % workspace_id,
+    )
+    print("probe object created", node.get("id"), "objectMetadata rows now", after.strip())
+    return 0
+
 
 
 def psql(database, statement, tuples=False):
@@ -65,8 +160,9 @@ def post(origin, path, payload):
 
 def main():
     database = sys.argv[1] if len(sys.argv) > 1 else "nudge_ui_parity"
+    pinned_workspace = sys.argv[2] if len(sys.argv) > 2 else None
     creds = json.load(open(CREDS))
-    origin = creds["origin"].rstrip("/")
+    origin = (os.environ.get("NUDGE_PORT_ORIGIN") or creds["origin"]).rstrip("/")
 
     if psql("postgres", "select 1") is None:
         print("parity postgres on 5444 is unreachable - start it with LC_ALL=C")
@@ -78,20 +174,32 @@ def main():
             check=True,
         )
 
-    sign_up = post(
-        origin,
-        "/auth/sign-up",
-        {
-            "email": creds["email"],
-            "password": creds["password"],
-            "workspaceDisplayName": "My Workspace",
-            "locale": "en",
-        },
-    )
-    token = sign_up.get("accessToken")
-    workspace_id = sign_up.get("workspaceId")
-    if not workspace_id:
-        existing = psql(database, 'select "id" from core.workspace limit 1;')
+    if pinned_workspace:
+        # Re-seed a specific existing workspace (the parity DB holds many; sign-up
+        # would create another). Token minted by login-token so the object lands
+        # in this workspace, and its schema is resolved from core.workspace.
+        workspace_id = pinned_workspace
+        token = None
+        schema = psql(
+            database,
+            'select "databaseSchema" from core.workspace where id::text = \'%s\';' % workspace_id,
+        )
+        sign_up = {}
+    else:
+        sign_up = post(
+            origin,
+            "/auth/sign-up",
+            {
+                "email": creds["email"],
+                "password": creds["password"],
+                "workspaceDisplayName": "My Workspace",
+                "locale": "en",
+            },
+        )
+        token = sign_up.get("accessToken")
+        workspace_id = sign_up.get("workspaceId")
+        if not workspace_id:
+            existing = psql(database, 'select "id" from core.workspace limit 1;')
         if not existing:
             print("sign-up failed:", json.dumps(sign_up)[:200])
             return 1
@@ -99,10 +207,11 @@ def main():
         print("workspace already present:", workspace_id)
         token = None
 
-    schema = psql(
-        database,
-        "select schema_name from information_schema.schemata where schema_name like 'workspace_%' limit 1;",
-    )
+    if not pinned_workspace:
+        schema = psql(
+            database,
+            "select schema_name from information_schema.schemata where schema_name like 'workspace_%' limit 1;",
+        )
     if not schema:
         print("no workspace schema yet - query the metadata API once so the server seeds it")
         return 1
@@ -115,6 +224,12 @@ def main():
                     '{FIXTURE["first_name"]}', '{FIXTURE["last_name"]}', 0)
             on conflict (id) do nothing;''',
     )
+
+    seed_token = access_token(origin, creds, token, workspace_id)
+    if create_probe_object(origin, seed_token, database, workspace_id) != 0:
+        return 1
+    if seed_token:
+        token = seed_token
 
     if token:
         json.dump(

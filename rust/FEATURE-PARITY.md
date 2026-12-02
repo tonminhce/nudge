@@ -1660,3 +1660,34 @@ it a row rather than a guess.
    custom objects an earlier mutation battery persisted in the reference's parity workspace, and the
    instrument reclassifies their rows as data-derived rather than counting them as port gaps.
    Any future merge still owes its own run before its numbers are quoted.
+8. **Probe-fixture asymmetry — the 61/74 data-derived rows are closed by replicating the reference's
+   custom object into the port; what they were hiding is now open as real surface.** The 2026-12-03
+   baseline differ (controlled `before`, probe absent in the port) read `rows=249 groups=81
+   dataDerived=74 workspaceDataRows=61 apiDivergences=175` with
+   `oneSidedUserObjects {port:[], reference:["probes","probe"]}`. `rust/tools/seed-parity-fixture.py`
+   was extended to recreate that object through the port's own metadata API (`create_probe_object` →
+   `createOneObject(input:{object:{nameSingular:"probe",namePlural:"probes",labelSingular:"Probe",
+   labelPlural:"Probes"}})`, with an idempotent `core."objectMetadata"` count check; reference shape
+   captured read-only in `rust/parity/backend/probe-objects-reference-2026-12-03.json`). Running it
+   against a clean port DB is the reproducible path — proven here by deleting the hand-created object
+   (`deleteOneObject`, which hard-deletes the row) and re-seeding: SQL `objectMetadata` rows for
+   `nameSingular='probe'` went `0 → 1` and the port `/metadata objects()` count went `37 → 38`.
+   The post-seed differ (controlled `after`) reads `rows=339 groups=89 dataDerived=0
+   workspaceDataRows=0 apiDivergences=339` with `oneSidedUserObjects {port:[], reference:[]}`. The
+   counters that moved are the point: `dataDerived` and `workspaceDataRows` collapsed to 0 (the gate),
+   but `apiDivergences` rose `175 → 339` because the now-symmetric `probe` object makes a large family
+   of rows comparable that the exclusion had been suppressing — chiefly the `targetProbe`/
+   `targetProbeId` reverse-relation and `…TargetProbe` aggregate columns on the standard types. Those
+   are NOT a fixture artifact and NOT closed: Twenty synthesizes them as an object-creation side effect
+   (the reverse `target<Child>` relation + aggregate family), which the port does not emit — the query
+   roots for the object itself come from `crates/server/src/query/entry/schema.rs:497`, the per-type
+   relation fields are rendered straight from `fieldMetadata` at `schema.rs:332` (a `targetProbe` field
+   would appear there only if creation declared it), and `transpile_create_field` in
+   `crates/server/src/metadata/api/service.rs:602` names an inverse from `targetFieldLabel`
+   (`service.rs:799`) rather than as `target<Name>`. Closing that reverse/aggregate family is a Rust
+   change, not a fixture change, and is the open item. The `writeGuard` port probe is unchanged by all this:
+   both `before` and `after` report `portBefore:null portAfter:null` against `referenceBefore:1
+   referenceAfter:1` (`coverage.errorBattery.writeGuard`) — `people{totalCount}` on the port answers
+   `{"data":{"people":null}}` + `User workspace not found` (`INTERNAL_SERVER_ERROR`) over the core
+   plane, so it is a core-plane workspace-resolution issue independent of the fixture and reproduces
+   identically either way.
