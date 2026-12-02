@@ -5829,3 +5829,41 @@ Open rows:
   check).
 - vertical scrollbar geometry not measured (only the horizontal band).
 >>>>>>> origin/feature/record-visual-diff
+
+## Overlay motion — two-sided capture (2026-12-02, `feature/overlay-motion`)
+
+Resumed the U1 overlay-motion follow-ups. Re-captured the port side live against
+current-main `:3000` with `rust/tools/overlay-auth-parity.mjs`; reference leg is the
+stored `rust/parity/overlays/u1auth-reference.json` (read-only app, token expired).
+Evidence: `rust/parity/overlays/overlay-motion-2026-12-02.md`,
+`rust/parity/overlays/overlay-motion-transition-diff.json`,
+`rust/parity/overlays/u1auth-motion-before-port.json` + per-surface PNGs.
+
+Verdict: **before == after — no motion declaration changed.** Every overlay the port
+renders already animates on Twenty's tokens (`.t-menu-root`/`.t-popover-content`/
+`.t-select-popup` opacity 0.15s ease-out at `primitives.css:144/:162/:202`; side-panel
+width 0.3s). The three mission-flagged deltas resolve as:
+
+- menu-options: measured 0.15s ease-out on the port (never 0s); the `all 0s` reference
+  row is a listbox mis-grab. MATCHED.
+- popover-sort / popover-filter: the port renders these as **inline** controls
+  (`record_index.rs:3314` native `record-sort` select; `record_index.rs:3378`
+  `record-filter-bar` form), not popups — no primitive node to transition. The 0.1s on
+  `popover-filter.surface` is the toolbar Filter `.t-button` hover background
+  (`--t-clickable-element-background-transition`), a mis-grab, not overlay motion.
+- dialog-aggregate: **renders** as a `.t-menu-root` (Count/Percent/None) at 0.15s
+  (`record_aggregates.rs:6`) — was flagged missing but is present. MATCHED.
+- menu-column-header / dialog-add-column: **no such control on the port** (the only
+  `aria-haspopup="menu"` at `record_index.rs:3817` is the create-row Options button).
+  Feature gaps in the record grid.
+
+Open rows handed to the record-visual-diff lane (owns `record_index.rs` /
+`record_aggregates.rs`, off-limits here): sort-as-popup, column-header menu, add-column
+control — each becomes motion-correct automatically once it renders a primitive overlay.
+Command-menu panel animates on `transform 0.3s` vs the reference `width 0.3s` (same
+normal token, different property) — recorded, not in this mission's scope.
+
+Note: `rust/UI_PARITY.md` still carries committed merge-conflict markers from the
+record-visual-diff merge (`aa4ef14d`) at lines 4793 / 5761 / 5831 in the blob on both
+`origin/main` and this branch; left unresolved (out of lane scope), flagged for that
+merge's owner.
