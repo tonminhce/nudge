@@ -1,0 +1,66 @@
+#!/bin/sh
+# Drive the API-surface differ against a dedicated instance of the current build.
+#
+# The instance carries NUDGE_FRONTEND_DIST so the REST leg sees the same app-shell
+# behaviour the merged baseline was measured with, and the run lands in its own artifact
+# pair instead of overwriting the shared one.
+set -e
+
+WORKTREE=$(cd "$(dirname "$0")/../.." && pwd)
+NUDGE_PORT=${NUDGE_PORT:-3021}
+RUN_LABEL=${RUN_LABEL:-2026-12-03-differ-fidelity}
+OUT=${OUT_DIR:-$WORKTREE/rust/parity/backend}
+BIN=${NUDGE_BIN:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/target/debug/nudge-server}
+DIST=${NUDGE_FRONTEND_DIST:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app/dist}
+TOKEN_FILE=${PORT_TOKEN_FILE_TMP:-/tmp/nudge-token-differ.json}
+REF_TOKEN_FILE=${REF_TOKEN_FILE_TMP:-/tmp/ref-token-creds.json}
+
+if [ ! -x "$BIN" ]; then
+  printf 'no nudge-server binary at %s\n' "$BIN" >&2
+  exit 1
+fi
+if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$NUDGE_PORT/metadata"; then
+  printf 'port %s is already served, pick NUDGE_PORT\n' "$NUDGE_PORT" >&2
+  exit 1
+fi
+
+set -a
+. /tmp/nudge-server.env
+set +a
+
+NODE_PORT=$NUDGE_PORT \
+SERVER_URL="http://127.0.0.1:$NUDGE_PORT" \
+FRONTEND_URL="http://localhost:$NUDGE_PORT" \
+NUDGE_FRONTEND_DIST="$DIST" \
+SKIP_MIGRATIONS=true \
+"$BIN" > "/tmp/nudge-differ-$RUN_LABEL.log" 2>&1 &
+SERVER_PID=$!
+echo "server pid $SERVER_PID on $NUDGE_PORT"
+trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT INT TERM
+
+ready=0
+for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  if curl -s -o /dev/null --max-time 3 "http://127.0.0.1:$NUDGE_PORT/metadata"; then
+    ready=1
+    break
+  fi
+  sleep 2
+done
+if [ "$ready" != 1 ]; then
+  printf 'the instance on %s never answered, see /tmp/nudge-differ-%s.log\n' "$NUDGE_PORT" "$RUN_LABEL" >&2
+  exit 1
+fi
+
+python3 "$WORKTREE/rust/tools/mint-port-token.py" "http://localhost:$NUDGE_PORT" "$TOKEN_FILE"
+python3 "$WORKTREE/rust/tools/mint-reference-token.py" /tmp/nudge-ref-creds.json "$REF_TOKEN_FILE"
+
+REPO_ROOT="$WORKTREE" \
+OUT_DIR="$OUT" \
+PORT_ORIGIN="http://127.0.0.1:$NUDGE_PORT" \
+PORT_TOKEN_FILE="$TOKEN_FILE" \
+REF_TOKEN_FILE="$REF_TOKEN_FILE" \
+RUN_DATE="$RUN_LABEL" \
+python3 "$WORKTREE/rust/tools/api-surface-diff.py"
+
+kill "$SERVER_PID" 2>/dev/null || true
+echo "stopped $SERVER_PID"
