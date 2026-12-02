@@ -81,7 +81,8 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
   - 73 of the 133 `dto-field-missing` — the core DTOs omit the scalar foreign-key sibling of every
     many-to-one relation that the reference declares (`Person.companyId`, `Opportunity.ownerId`,
     `TimelineActivity.targetCompanyId`, `NoteTarget.noteId`, `Attachment.targetAgentChatThreadId`,
-    …); the remaining 60 are the `probe` fixture rows above.
+    …); the remaining 60 are the `probe` fixture rows above. This cluster is re-measured in the
+    "core scalar foreign-key siblings" checkpoint below.
   - 69 metadata argument rows — 52 roots accept no argument the reference declares (mostly
     `id: UUID!`, `filter`/`paging` with defaults), 15 declared defaults are missing, 2 required
     flags differ.
@@ -107,6 +108,56 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
   persist a fresh EC P-256 pair under the current secret, after which
   `rust/tools/mint-reference-token.py` mints a working token. Consequence: previously encrypted
   column secrets are unreadable, which does not affect wire/DTO/UI measurement.
+
+### Measured checkpoints (2026-12-02, core scalar foreign-key siblings)
+
+- The core DTOs derive one scalar sibling per many-to-one relation from relation metadata rather
+  than a name list: `crates/server/src/query/entry/schema.rs:932` (`relation_scalar_sibling` — the
+  sibling name is `compute_relation_join_column_name`, `crates/server/src/metadata/names.rs:147`,
+  and the type is `ID` or `ID!` from the field's own `is_nullable`) with the already-declared
+  collision filter at `schema.rs:952`. It is wired into the SDL object block at `schema.rs:365`
+  and into live core introspection at `crates/server/src/query/entry/graphql.rs:4773`. An
+  explicitly selected sibling projects the relation's own join column under the requested key:
+  `crates/server/src/query/runner/base.rs:1040` plus `relation_scalar_projection` at `base.rs:1141`
+  (composite children excluded); the morph-head predicate is shared with the DDL builder, now
+  `pub` at `crates/server/src/query/repository/table_shape.rs:77`.
+- Reference type strings for all 73 cases are captured in `parity/backend/core-fk-scalar-2026-12-02.json`
+  (`tools/capture-core-fk-scalar.py --side both`): 59 `ID`, 14 `ID!`, the non-null set being
+  `AgentChatThreadParticipant.threadId`/`.workspaceMemberId`, `AgentChatThreadTarget.threadId`,
+  `AgentMessage.threadId`, `AgentMessagePart.messageId`, `AgentMessageReaction.messageId`,
+  `CalendarChannelEventAssociation.calendarEventId`, `CalendarEventParticipant.calendarEventId`,
+  `CalendarEventTarget.calendarEventId`,
+  `MessageChannelMessageAssociationMessageFolder.messageChannelMessageAssociationId`,
+  `MessageListMember.listId`/`.personId`, `MessageParticipant.messageId`,
+  `MessageThreadTarget.messageThreadId`. Both legs declare 73/73 with 0 type mismatches and 0
+  port-only siblings, and no `probe`-shaped sibling appears on either side.
+- Unlinked-relation behaviour was measured, not assumed: the reference answers
+  `{"id":"…","companyId":null,"jobTitle":"","company":null}` for a person with no company — `null`
+  for the join column even though its optional `Text` columns are stored as `''`. `information_schema`
+  in `twenty_ref` reports every core join column as `uuid / nullable YES / no default`, and the 10
+  captured documents are `identicalAfterIdStripping: true` in the artifact's `rowCompare`.
+- The same instrument re-measured against this branch (port on `:3100` over the harness DB):
+  `rows=388 apiDivergences=314 dataDerived=74 gaps=0`, core coverage 14779/14949 DTO fields (98.9%)
+  where the 461-row checkpoint above read 13903/14949 (93.0%). One row class moved —
+  `core/dto dto-field-missing` 133 → 60 — and the 60 left are the `probe` fixture rows above (5
+  `…targetProbeId` plus the `TargetProbe` aggregate family). `dto-field-extra` is unchanged at 77
+  and no new class appeared.
+- Open rows from this checkpoint:
+  - Field order is not parity: the siblings append at the end of each object block/spec while the
+    reference interleaves them in its scalar block — measured `Person.companyId` is index 8 of 28
+    on the reference and 27 of 28 on the port (`schema.rs:365`, `query/entry/graphql.rs:4773`). The
+    differ compares field *sets*, so the ledger cannot see this.
+  - The 14 `ID!` come from the fixture workspace's field-metadata nullability (`schema.rs:932`),
+    while the reference's SQL join columns are all nullable `uuid` and its `/metadata` reports
+    `isNullable: true` for every relation field — the reference's non-nullness is asserted at its
+    ORM DTO layer, so a workspace with different metadata nullability drifts.
+  - Reference *populated* sibling values are uncaptured: the parity workspace has no rows in
+    `noteTarget`/`taskTarget`/`messageThreadTarget`/`timelineActivity` and no person with a company,
+    and the other reference workspaces hold populated join columns but no credential usable under the
+    read-only rule. Populated ids are measured on the port only.
+  - Multi-root core queries still answer `Operation "query" has more than one root field.`
+    (`crates/server/src/metadata/api/graphql.rs:198`) where the reference returns both roots —
+    already tracked at `UI_PARITY.md:4957`.
 
 ## A. Data model and metadata engine
 
