@@ -7733,3 +7733,158 @@ CARGO_TARGET_DIR=/tmp/nudge-auth-error-target cargo build -j 2 -p nudge-server -
 PORT_ORIGIN=http://127.0.0.1:3117 PORT_TOKEN_FILE=/tmp/auth-error-mine-token.json \
   OUT_DIR=/tmp/auth-error-surface RUN_DATE=2026-12-03-after-mine python3 rust/tools/api-surface-diff.py
 ```
+
+## FE stub routes: `/workflows`, `/workflow/:id`, `/agents`, `/agent/:id` (2026-12-03, branch `feature/fe-stub-pages`, worktree `.worktrees/fe-stub-pages`)
+
+Four of the twenty `StubPage` mounts named in the table above are now real pages. Everything claimed
+here was measured from two sides on 2026-12-03 (reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`,
+port `127.0.0.1:3077`, both color schemes); the artifacts are under
+`rust/parity/frontend/workflows/` and `rust/parity/frontend/agents/` and the exact re-run commands are
+in `rust/parity/frontend/README.md`. The differ output quoted below is
+`rust/parity/frontend/diff-stub-output.txt`.
+
+### What was built
+
+| route | mount | component | reference ops | port ops now issued |
+| --- | --- | --- | --- | --- |
+| `/workflows` | `app.rs:307` | `WorkflowIndexPage` (`pages/core_index.rs:884`) | `GetCoreWorkflows` → root `coreWorkflows` on `/graphql` | same operation, same variables (`first:60`, `orderBy:UPDATED_AT DESC`, `filter` `IS_SYSTEM IS false`), same plane |
+| `/workflow/:id` | `app.rs:308` | `WorkflowShowPage` (`core_index.rs:1225`) + `WorkflowShowEditor` (`core_index.rs:1414`) | `GetCoreWorkflow` → `coreWorkflowById`, `GetCoreWorkflowVersions` → `coreWorkflowVersionsByCoreWorkflowId`, `GetCoreWorkflowRunInsights` → `coreWorkflowRunInsights`, all `/graphql` | same three, same order (`core_index.rs:1275`, `:1283`, `:1291`), issued one after another inside a single `spawn_scoped` |
+| `/agents` | `app.rs:309` | `AgentIndexPage` (`core_index.rs:1036`) | `FindManyAgents` → root `findManyAgents` on `/metadata` | same operation, same plane |
+| `/agent/:id` | `app.rs:310` | `AgentShowPage` (`core_index.rs:1507`) | `FindOneAgent` → root `findOneAgent` on `/metadata` | same operation; a null record, a missing `id` and an empty projection all route to `/not-found`, as the reference does |
+
+The list pages reuse the shell already on `main` — `CoreIndexShell` / `CoreIndexHeader` / `CoreIndexPrimaryButton`
+(`core_index.rs:784`, `:767`, `:843`) and `GridEmptyState` from `src/record_empty_state.rs` — plus `PageTitle`;
+the show page reuses `CoreShowSkeleton` (`core_index.rs:1386`) while in flight. No server file was touched, and
+no fixture was invented — every string and number in the markup either comes from the response or is already
+on `main`.
+
+The route-specific wire requests match on all three pairs, from `*-requests.json`:
+
+| route | reference | port |
+| --- | --- | --- |
+| `/workflows` | `GetCoreWorkflows` (POST `/graphql`) | `GetCoreWorkflows` (POST `/graphql`) |
+| `/workflow/:id` | `GetCoreWorkflow`, `GetCoreWorkflowVersions`, `GetCoreWorkflowRunInsights` | the same three, same order |
+| `/agents` | `FindManyAgents` (POST `/metadata`) | `FindManyAgents` (POST `/metadata`) |
+| `/agent/:id` | `FindOneAgent` (POST `/metadata`) | `FindOneAgent` (POST `/metadata`) |
+
+Around the route, the two shells still differ: the reference boot fires `GetCurrentUser`, `FindMinimalMetadata`,
+`GetPublicWorkspaceDataByDomain`, `FindManyApplications`, `MyConnectedAccounts`, two `AddQueryToEventStream`
+and `TrackAnalytics` (plus `ObjectMetadataItems`, `FindAllRecordPageLayouts`, `FindAllRecordFormPageLayouts`,
+`FindManyLogicFunctions`, `FindManyNavigationMenuItems`, `FindManyCommandMenuItems`, `FindManyFrontComponents`
+on `/workflows`); the port fires `PublicWorkspaceData` and `GET /metadata` instead and no analytics or
+SSE registration. Those are shell-wide differences, not this cluster's, and are listed as such.
+
+### Measured
+
+Card region, `/workflows` light: reference content area `1219x852@(221,48)`, port `.core-index-card`
+`1219x852@(221,48)` → **0px on all four axes**. (Before the fix the port card was 217.1 high: `.workspace-main`
+is `display:block`, so `flex:1` on the root did nothing. Pinned by
+`the_card_region_fills_the_shell_so_the_reference_centres_the_empty_state` in `core_index.rs` tests.)
+
+The two list pages are not on the same branch today, because of what the two databases hold (see
+"Structural limits"). So the state internals are paired twice, error-vs-error and empty-vs-empty:
+
+*error-vs-error* — reference `/agents` card (its `findManyAgents` returns `FORBIDDEN` for the probe
+user) against the port `/workflows` card (its `coreWorkflows` root is absent, so the error branch
+renders). The two cards render the same component, so every style agrees:
+
+| node | reference | port | delta |
+| --- | --- | --- | --- |
+| placeholder box | 160x100.2 | 160x100.2 | 0 |
+| content block | 1219x44.9 | 1218x44.9 | width −1 |
+| headline | 178.5x19, fs 15.99, fw 600 | 178.5x19, fs 15.99, fw 600 | x +0.5, y +24 |
+| description | 609.5x17.9, fs 11.96 | 609x17.9, fs 11.96 | width −0.5, x +0.7, y +24 |
+| state container | 1219x852@(221,48) | 1218x804@(222,96) | w −1, **h −48, y +48** |
+
+The `+48` is not the empty state's own error. The reference has no bar above the content at
+`/workflows` (its only top band is the settings drawer, `x -280`, hidden) and puts the page title inside
+the card; the port renders a global 48px `app-header` (`src/layout.rs:996`) above the content, so the
+card starts at y 96 where the reference's starts at y 48. Closing that row means moving the title into
+the card and hiding the band on these two routes — recorded below, not attempted blind.
+
+*empty-vs-empty* — the port `/agents` card (the branch it can reach: the root exists, the workspace has
+no agents) against the reference `/workflows` card (its `coreWorkflows totalCount` is 0):
+
+| node | reference `/workflows` | port `/agents` | delta |
+| --- | --- | --- | --- |
+| placeholder box | 160x100.2 | 160x100.2 | 0 |
+| content block | 1219x44.9 | 1218x44.9 | width −1 |
+| headline | 181.1x19 | 191.4x19 | **x +11.7, y −4.1**, width +10.3 (different copy) |
+| description | 609.5x17.9 | 609x17.9 | width −0.5, x +0.7, y −4.1 |
+
+The CTA row cannot be paired: the port's `/workflows` reaches no CTA because the list root is missing,
+and the port's `/agents` empty branch has no CTA — the reference list has one only on `/workflows`.
+Recorded below rather than invented.
+
+Node counts, same origin, same theme: reference 157 / port 182 on `/workflows`, reference 153 / port
+197 on `/agents`. The surplus is shell chrome plus the `Filter`/`Sort` buttons the reference renders only
+over rows (reference has none of them in either of its branches).
+
+`/agent/:id` is verified behaviourally rather than geometrically: the port at `/agent/00000000-0000-4000-8000-000000000000`
+redirects and its capture reports `url: http://127.0.0.1:3077/not-found`, `title: "Page Not Found | Nudge"`
+(155 nodes) — the same two facts the reference records for the same request. Its `FindOneAgent` document is
+pinned against the reference's own capture by `the_wire_documents_match_the_operations_captured_from_the_reference`
+(`core_index.rs` tests), which asserts operation name, GraphQL plane and root field for all five operations.
+
+`/workflow/:id` unreachable id: reference message `172.7x900@(220,0)` vs port `.core-route-unavailable`
+`226.1x852@(221,48)` — width +53.4 (the port's sentence is longer), height −48 and y +48 (the same 48px
+band), x +1 (the card's `border-left`), `gap` normal → 8px. The port now renders a single untranslated
+sentence with no affordance, which is what the reference renders; the copy itself is a recorded open row.
+
+Gates for this cluster on the branch tip: `cargo fmt --all --check` 0 diffs,
+`cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` 0,
+`cargo check -j 2 --target wasm32-unknown-unknown -p nudge-front-app` 0 errors,
+`cargo test -j 2 -p nudge-front-app --bins core_index` 14 passed / 0 failed (the crate has no lib target).
+Four of them are wire-contract pins against the reference's own captures, the rest are CSS/DOM pins on the
+ported shell; the reference documents they are pinned to are in `reference-graphql-documents.json`, which
+`extract-reference-documents.py` regenerates from the `*-requests.json` artifacts.
+
+### Open tasks
+
+1. **Missing server roots block `/workflows` from its populated branch, its footer and its CTA.**
+   The port has no `coreWorkflows` on either plane. The reference answers `POST /graphql`
+   `GetCoreWorkflows` with `{coreWorkflows:{edges:[{node:{id,name,statuses,lastPublishedCoreWorkflowVersionId,
+   applicationId,visibility,canChangeVisibility,createdAt,updatedAt,trigger,...},cursor}],
+   pageInfo:{hasNextPage,hasPreviousPage,startCursor,endCursor},totalCount,
+   runSummaries:[{coreWorkflowId,workflowId,status,successCount,failureCount,runtimeSeconds,averageRuntimeSeconds}],
+   recentRuns:[{coreWorkflowId,workflowId,status,runtimeSeconds,...}]}}` with `totalCount:0` in the
+   reference workspace. Outside this lane's ownership (`rust/crates/server/src/workflow/`), so the page
+   ships on its error branch instead of faking a success shape.
+2. **No `/metadata` field `agents` on the port.** `FindManyAgents` reaches a workspace whose agents root is
+   absent here, which is why the port `/agents` list renders the "Something went wrong" branch on the
+   reference and the empty branch on the port. The reference's populated list cannot be paired either way
+   because its own workspace holds zero agents and it is read-only.
+3. **48px band above these two cards** — `rust/crates/front-app/src/layout.rs:996` always renders the
+   global `header.app-header` and `layout.rs:1105` puts the outlet in `main.workspace-main`, which
+   `assets/style.css:323` gives only `min-width:0; overflow:auto` (block, not flex). The reference has no
+   top band on `/workflows` (its only band is the drawer, off-screen at `x -280`) and puts the page title
+   inside the card. Needs the shell decision (hide the band on these routes, move `PageTitle` into
+   `.core-index-header`); measured, not attempted.
+4. **Copy** — `.core-route-unavailable` renders the port's own sentence for an unreachable workflow and the
+   empty branch's heading is the port's own ("Something went wrong" matches the reference only in the
+   error branch, not in the CTA copy on `/workflows`). No translation key exists yet for the CTA strings.
+5. **`Filter` button shown over a card with no rows** — `CoreIndexFilterButton` (`core_index.rs:823`) is
+   emitted unconditionally in both header action rows (`core_index.rs:975`, `core_index.rs:1133`), so it sits
+   on the empty/error card at `24x24@(1372,59.5)`. The reference DOM has no such node in either branch (its
+   list controls appear over rows), so the port's control-row geometry cannot be paired at all.
+6. **No `ToastContext` provider mounted in the workspace shell** — the reference shows a `Forbidden resource`
+   toast for these failures; the port stays silent. Would need a provider in `src/layout.rs`, outside this
+   lane.
+7. **`.core-index-*` rules live in the crate, not in an asset file** — they are injected at runtime by
+   `ensure_core_index_css` (`core_index.rs:660-679`, `style.set_text_content(CORE_INDEX_CSS)`) while the rest
+   of the shell ships as `<link data-trunk rel="css">` entries in `index.html:82-100`; that part works
+   (`empty-states-b25b6bf552e21db2.css` returns `200 text/css`, 2727 bytes, from the :3077 bundle). Because
+   the injector is wasm-only with a non-wasm no-op twin at `core_index.rs:680-681`, the constant is read only
+   by tests on the host target, hence `#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]` at
+   `core_index.rs:199`. Moving these rules to `assets/core-index.css` + one link line would delete the
+   injector and let the CSS assertions read the file the way `record_index.rs:5249` reads `record-table.css`;
+   `index.html` is owned by the parent, so it is recorded rather than done.
+8. **Not ported, deliberately** — `CoreObjectShowPageTabList`, the read-only step summary inside
+   `CoreWorkflowEditor` and the mobile breadcrumb. The show page renders the workflow's name and
+   version/run summary, not an editable step canvas.
+9. **Untouched stub mounts, all still `StubPage`** — `/chat/*rest` (`app.rs:311`) from cluster 2, the six
+   onboarding routes `/verify-email`, `/reset-password/:token`, `/invite/:hash`, `/workspace-activation`,
+   `/create/profile`, `/getting-started` (`app.rs:288-292`, `app.rs:306`) and the utility set `/sync/emails`,
+   `/invite-team`, `/book-call`, `/plan-required`, `/authorize`, `/home`, `/page/:id`, `/dpa`, `/inbox/*rest`
+   (`app.rs:293-297` and the remaining mounts). No partial wiring: each of these still renders the stub, so
+   none of them carries an unverified parity claim.

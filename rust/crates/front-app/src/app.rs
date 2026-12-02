@@ -25,6 +25,10 @@ use crate::head::PageTitle;
 use crate::head::RoutePageTitle;
 use crate::head::WorkspaceLogoEffect;
 use crate::layout::WorkspaceLayout;
+use crate::pages::core_index::AgentIndexPage;
+use crate::pages::core_index::AgentShowPage;
+use crate::pages::core_index::WorkflowIndexPage;
+use crate::pages::core_index::WorkflowShowPage;
 use crate::pages::NotFoundPage;
 use crate::pages::RecordShowPage;
 use crate::pages::StubPage;
@@ -300,10 +304,10 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/object/:singular/:id") view=RecordShowPage />
                     <Route path=path!("/settings/*rest") view=SettingsPage />
                     <Route path=path!("/getting-started") view=|| view! { <PageTitle title="Getting started" /> <StubPage title="Getting started" /> } />
-                    <Route path=path!("/workflows") view=|| view! { <StubPage title="Workflows" /> } />
-                    <Route path=path!("/workflow/:id") view=|| view! { <StubPage title="Workflow" /> } />
-                    <Route path=path!("/agents") view=|| view! { <StubPage title="Agents" /> } />
-                    <Route path=path!("/agent/:id") view=|| view! { <StubPage title="Agent" /> } />
+                    <Route path=path!("/workflows") view=WorkflowIndexPage />
+                    <Route path=path!("/workflow/:id") view=WorkflowShowPage />
+                    <Route path=path!("/agents") view=AgentIndexPage />
+                    <Route path=path!("/agent/:id") view=AgentShowPage />
                     <Route path=path!("/chat/*rest") view=|| view! { <StubPage title="Chat" /> } />
                     <Route path=path!("/inbox/*rest") view=|| view! { <StubPage title="Inbox" /> } />
                     <Route path=path!("/home") view=|| view! { <StubPage title="Home" /> } />
