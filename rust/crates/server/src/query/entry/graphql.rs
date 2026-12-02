@@ -29,8 +29,10 @@ use crate::file::folder::FileFolder;
 use crate::file::sign_search_avatars;
 use crate::file::FileUrlSigner;
 use crate::metadata::api::errors::GraphQlError;
-use crate::metadata::api::graphql::parse_request;
+use crate::metadata::api::graphql::parse_request_lenient;
 use crate::metadata::api::graphql::select_operation;
+use crate::metadata::api::graphql::variable_validation_errors;
+use crate::metadata::api::graphql::SelectedOperation;
 use crate::metadata::api::graphql::ExecutionRequest;
 use crate::metadata::api::graphql::FieldSelection;
 use crate::metadata::api::graphql::GraphqlRequestBody;
@@ -227,7 +229,7 @@ async fn execute_graphql(
         }
     }
 
-    let execution_request = match parse_request(query_parameters) {
+    let execution_request = match parse_request_lenient(query_parameters) {
         Ok(request) => request,
         Err(error) => return error_response(&parts.headers, &[error]),
     };
@@ -257,8 +259,7 @@ async fn execute_graphql(
                 &parts.headers,
                 &[GraphQlError::user_input(
                     "This query cannot be executed as a single request. Please split it into separate queries.",
-                )
-                .with_sub_code("CORE_WORKSPACE_MIX")],
+                )],
             );
         }
     }
@@ -273,6 +274,15 @@ async fn execute_graphql(
     }
 
     let classification = classify_root(&selected.field.name, schema);
+    let variable_errors = core_validation_errors(&selected, &execution_request, classification);
+
+    if !variable_errors.is_empty() {
+        return error_response_for_key(
+            &parts.headers,
+            Some(selected.field.response_key()),
+            &variable_errors,
+        );
+    }
 
     match classification {
         RootClassification::Introspection => {
@@ -306,8 +316,7 @@ async fn execute_graphql(
                     &parts.headers,
                     &[GraphQlError::user_input(
                         "This query cannot be executed as a single request. Please split it into separate queries.",
-                    )
-                    .with_sub_code("CORE_WORKSPACE_MIX")],
+                    )],
                 );
             }
 
@@ -321,6 +330,24 @@ async fn execute_graphql(
             }
         }
     }
+}
+
+fn core_validation_errors(
+    selected: &SelectedOperation,
+    request: &ExecutionRequest,
+    classification: RootClassification,
+) -> Vec<GraphQlError> {
+    let variable_errors = variable_validation_errors(request);
+
+    if classification == RootClassification::Core && !core_root_field(&selected.field.name) {
+        let mut errors = vec![cannot_query_core_field(&selected.field.name)];
+
+        errors.extend(variable_errors);
+
+        return errors;
+    }
+
+    variable_errors
 }
 
 fn has_workspace_field(request: &ExecutionRequest, schema: &WorkspaceSchema) -> bool {
@@ -3511,6 +3538,26 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
+const CORE_ROOT_FIELDS: [&str; 6] = [
+    "currentWorkspace",
+    "recordPermissions",
+    "createFileUpload",
+    "completeFileUpload",
+    "abortFileUpload",
+    "__typename",
+];
+
+fn core_root_field(name: &str) -> bool {
+    CORE_ROOT_FIELDS.contains(&name)
+}
+
+fn cannot_query_core_field(name: &str) -> GraphQlError {
+    GraphQlError::validation(format!(
+        "Cannot query field \"{}\" on type \"Query\".",
+        name
+    ))
+}
+
 async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
@@ -3560,10 +3607,7 @@ async fn core_operation(
             .await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
-        _ => Err(GraphQlError::validation(format!(
-            "Cannot query field \"{}\" on type \"Query\".",
-            field.name
-        ))),
+        _ => Err(cannot_query_core_field(&field.name)),
     }
 }
 
@@ -5236,6 +5280,7 @@ fn unused_camel_marker(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::metadata::api::graphql::parse_request;
     use crate::metadata::flat::FlatFieldMetadata;
     use crate::metadata::flat::FlatObjectMetadata;
     use crate::metadata::flat::FlatWorkspaceMaps;
@@ -9966,5 +10011,109 @@ mod tests {
         );
 
         test_support::drop_workspace(&seeded).await;
+    }
+
+    fn core_request(query: &str) -> ExecutionRequest {
+        parse_request_lenient(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("the core plane defers undefined variables instead of failing the parse")
+    }
+
+    fn core_messages(query: &str, classification: RootClassification) -> Vec<String> {
+        let request = core_request(query);
+        let selected = select_operation(&request).expect("one root field");
+
+        core_validation_errors(&selected, &request, classification)
+            .iter()
+            .map(|error| error.message.clone())
+            .collect()
+    }
+
+    #[test]
+    fn an_unknown_core_root_names_the_field_before_its_undefined_variable() {
+        assert_eq!(
+            core_messages(
+                "query{ findManyPeople(limit: $undeclaredN){ id } }",
+                RootClassification::Core,
+            ),
+            [
+                "Cannot query field \"findManyPeople\" on type \"Query\".",
+                "Variable \"$undeclaredN\" is not defined.",
+            ]
+        );
+    }
+
+    #[test]
+    fn an_unknown_core_root_names_the_field_before_its_unused_variable() {
+        assert_eq!(
+            core_messages(
+                "query($n:Int!){ findManyPeople(limit:1){ id } }",
+                RootClassification::Core,
+            ),
+            [
+                "Cannot query field \"findManyPeople\" on type \"Query\".",
+                "Variable \"$n\" is never used.",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_served_core_root_reports_only_the_variable_rule() {
+        assert_eq!(
+            core_messages(
+                "query($n:Int!){ currentWorkspace { id } }",
+                RootClassification::Core,
+            ),
+            ["Variable \"$n\" is never used."]
+        );
+    }
+
+    #[test]
+    fn a_workspace_root_is_rejected_on_its_variables_before_it_runs() {
+        assert_eq!(
+            core_messages(
+                "query($n:Int!){ people(first:1){ edges{ node{ id } } } }",
+                RootClassification::Workspace,
+            ),
+            ["Variable \"$n\" is never used."]
+        );
+    }
+
+    #[test]
+    fn a_document_without_variable_problems_passes_the_core_gate() {
+        assert!(core_messages(
+            "query{ people(first:1){ edges{ node{ id } } } }",
+            RootClassification::Workspace,
+        )
+        .is_empty());
+        assert!(
+            core_messages("mutation{ destroyPerson(data:{}){ id } }", RootClassification::Core)
+                .first()
+                .is_some_and(|message| message.starts_with("Cannot query field")),
+            "a root the core plane does not serve keeps its field rejection"
+        );
+    }
+
+    #[test]
+    fn the_core_root_catalog_matches_the_roots_the_handler_serves() {
+        assert_eq!(
+            CORE_ROOT_FIELDS,
+            [
+                "currentWorkspace",
+                "recordPermissions",
+                "createFileUpload",
+                "completeFileUpload",
+                "abortFileUpload",
+                "__typename",
+            ]
+        );
+        assert!(core_root_field("currentWorkspace"));
+        assert!(!core_root_field("findManyPeople"));
+        assert!(!core_root_field("destroyPerson"));
+        assert!(!core_root_field("bogusRootZzz"));
     }
 }
