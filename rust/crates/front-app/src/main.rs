@@ -1,3 +1,4 @@
+#![recursion_limit = "512"]
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
