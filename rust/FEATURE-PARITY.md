@@ -308,6 +308,29 @@ a deliberate architectural deviation, not as parity.
     The port's 404 bodies are the Nest-shaped fallback in `crates/server/src/routes/mod.rs:55-70`
     because this instance runs without `NUDGE_FRONTEND_DIST`; with a dist the same paths answer the SPA
     shell, which is why the census classifies by body shape rather than status alone.
+- The census re-ran on `1b7acb6f` at 18:19Z (`rust/parity/backend/rest-route-surface-2026-12-02.json`)
+  and the split is now `port 53 / ref 93 / overlap 13 / refOnly 80 / portOnly 40`. The largest single
+  cluster among the 80 is `restAliases`: 38 routes, all under `/rest`. The method sets come from the
+  decorator parse, so the shape is exact: every collection is `GET` + `POST`, every `{id}` item is
+  `GET` + `PATCH` + `DELETE`, and only two items add `PUT` (`/rest/metadata/fields/{}` and
+  `/rest/metadata/objects/{}`). That is 17 metadata entities (`apiKeys`, `fields`, `objects`,
+  `pageLayouts`, `pageLayoutTabs`, `pageLayoutWidgets`, `views`, `viewFields`, `viewFilters`,
+  `viewFilterGroups`, `viewGroups`, `viewSorts`, `webhooks`) plus `/rest/apiKeys`, `/rest/webhooks`,
+  `/rest/sdk-client/metadata`, `/rest/sdk-client/{}/{}`, `/rest/ai/generate-text`,
+  `/rest/ai-front-components/drafts/{}`, `.../drafts/{}/preview-error`, `/rest/front-components/{}`,
+  `/rest/front-component-shared-dependencies/{}` and `/rest/dashboards/{}/duplicate`.
+- Two lanes in the ownership map below produced nothing, and the record here corrects that so nobody
+  reads their session ids as commits: `bdeb060a-0f33-5a3d-aab9-7d58169c7ec5` and
+  `70c70bfb-1ae9-5329-a417-781f0af3a3d5` are Qoder *session* uuids, not object names — `git cat-file`
+  on their 8-char prefixes fails with "Not a valid object name" for that reason. Their branches
+  (`feature/rest-metadata`, `feature/api-surface-recheck`, and `feature/meta-args-recheck`) all still
+  point at main's ancestor `9b1c3e26` with zero unique commits and clean worktrees. So the
+  `/rest/metadata` layer is not "awaiting review", it is unimplemented, and the API-surface
+  re-measure is not a lane deliverable — it is the post-batch gate leg (`#99`). The REST block is
+  handed to `.worktrees/rest-metadata-crud` with the reference's own contract as the source:
+  `GET /open-api/metadata` answers 200 without credentials and returns the OpenAPI 3.1.1 document for
+  exactly these routes, so the DTO/argument shapes come from that capture rather than from any write
+  against the read-only reference.
 - Gate leg D (2026-12-02, `/tmp/gate-harness-d-raw.log`): the canonical harness on the batch-A merge
   measured 1618 passed / 13 failed. Every failure carries the same database error, not a logic
   difference: `column "actorSource" of relation "databaseEvent" does not exist`, raised from the outbox
@@ -865,10 +888,13 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
 - `.worktrees/job-queue` — idle dirt (~68 minutes at this note): `email/service.rs`,
   `email/worker.rs`, `main.rs`, `queue/worker.rs`, `webhook/dispatch.rs`, `webhook/service.rs`. Its
   `webhook/service.rs` edit overlaps the gate-leg-e lane; salvage after that lane lands.
-- `.worktrees/rest-metadata` (session bdeb060a-0f33-5a3d-aab9-7d58169c7ec5) owns
-  `query/entry/rest.rs`, `routes/mod.rs` and a new `rest_metadata` module.
-- `.worktrees/api-surface-recheck` (session 70c70bfb-1ae9-5329-a417-781f0af3a3d5) owns
-  `rust/tools/api-surface-diff.py` and the generated block in `rust/UI_PARITY.md`.
+- `.worktrees/rest-metadata` (session bdeb060a-0f33-5a3d-aab9-7d58169c7ec5) was granted
+  `query/entry/rest.rs`, `routes/mod.rs` and a new `rest_metadata` module, and never committed: the
+  branch sits at `9b1c3e26`, the worktree is clean, so the grant is void and re-issued to
+  `.worktrees/rest-metadata-crud`.
+- `.worktrees/api-surface-recheck` (session 70c70bfb-1ae9-5329-a417-781f0af3a3d5) was granted
+  `rust/tools/api-surface-diff.py` and the generated block in `rust/UI_PARITY.md`; likewise zero
+  commits at `9b1c3e26`, grant void — the re-measure now runs as a gate leg on main, not a lane.
 - `.worktrees/ui-behavior` (session 27571673-d445-5666-a10e-46ee7decdba2) owns
   `front-ui/src/components/{popover,menu,select,tooltip}.rs`, `gallery.rs`,
   `front-app/src/{layout,record_index}.rs` and the two front-app css assets.
