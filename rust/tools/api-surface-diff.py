@@ -977,7 +977,10 @@ def render_ledger(artifact, ledger):
                 (order.get(plane) or {}).get("rootsWithTwoOrMoreArgs", 0),
                 (order.get(plane) or {}).get("orderRowsEmitted", 0),
                 "" if (order.get(plane) or {}).get("orderRowsEmitted") == 1 else "s")
-            for plane in ("metadata", "core")),
+            for plane in ("metadata", "core"))
+        + " The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a "
+        "deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for "
+        "the default non-deprecated view and reports a smaller denominator for the same comparison.",
         "",
         "Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator "
         "on both sides, so no side gains a phantom root or DTO field. This run dropped %d name(s) on the "
