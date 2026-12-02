@@ -664,7 +664,7 @@ pub async fn run_stale_run_reconciler(dispatcher: Arc<WorkflowTriggerDispatcher>
 
 static WORKFLOW_DISPATCHER: OnceLock<Arc<WorkflowTriggerDispatcher>> = OnceLock::new();
 
-pub fn install(state: AppState) -> bool {
+pub fn install(state: AppState, consume: bool) -> bool {
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
     }
@@ -676,8 +676,10 @@ pub fn install(state: AppState) -> bool {
         return false;
     }
 
-    if let Some(dispatcher) = WORKFLOW_DISPATCHER.get() {
-        tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
+    if consume {
+        if let Some(dispatcher) = WORKFLOW_DISPATCHER.get() {
+            tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
+        }
     }
 
     true

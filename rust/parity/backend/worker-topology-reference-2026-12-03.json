@@ -1,0 +1,132 @@
+{
+  "capture": "worker-topology-reference",
+  "date": "2026-12-03",
+  "ledger_item": 128,
+  "reference": {
+    "image": "twentycrm/twenty:v2.61.0",
+    "container": "twenty-ref",
+    "url": "http://127.0.0.1:3001",
+    "read_only": true,
+    "method": "docker top / docker inspect (read-only) plus the pinned upstream checkout",
+    "upstream_checkout": "/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src",
+    "env": {
+      "MESSAGE_QUEUE_TYPE": "BULL_MQ",
+      "DISABLE_CRON_JOBS_REGISTRATION": "true",
+      "DISABLE_DB_MIGRATIONS": "true",
+      "NODE_PORT": "server default (served on 3001 behind nginx)"
+    }
+  },
+  "processes": {
+    "running_in_this_deployment": [
+      {
+        "cmd": "node dist/main",
+        "role": "api-server",
+        "note": "docker top twenty-ref returned exactly one node process (the API server). The worker and command processes are not started in this read-only reference container."
+      }
+    ],
+    "declared_entrypoints": [
+      {
+        "script": "start:prod",
+        "cmd": "node dist/main",
+        "role": "api-server",
+        "bootstrap": "src/main.ts -> AppModule (NestFactory.create, app.listen(NODE_PORT))",
+        "message_queue_registration": "src/engine/core-modules/core-engine.module.ts:149 MessageQueueModule.registerAsync({...}) [producer only]"
+      },
+      {
+        "script": "worker:prod",
+        "cmd": "node dist/queue-worker/queue-worker",
+        "role": "worker",
+        "bootstrap": "src/queue-worker/queue-worker.ts -> QueueWorkerModule (NestFactory.createApplicationContext, NO app.listen)",
+        "message_queue_registration": "src/queue-worker/queue-worker.module.ts:15 MessageQueueModule.registerExplorer() [THE ONLY consumer registration in the whole server tree]"
+      },
+      {
+        "script": "command:prod",
+        "cmd": "node dist/command/command",
+        "role": "command",
+        "bootstrap": "src/command/command.ts -> CommandModule (nest-commander CommandFactory)"
+      }
+    ],
+    "consumer_discriminator": "grep -rn registerExplorer src returns exactly one hit outside the module definition itself: src/queue-worker/queue-worker.module.ts:15. The API AppModule (main.ts) and the command process never register the explorer, so only the queue-worker process starts BullMQ consumer workers."
+  },
+  "queue_enum": {
+    "source": "src/engine/core-modules/message-queue/message-queue.constants.ts (export enum MessageQueue)",
+    "count": 29,
+    "names": [
+      "record-export-queue",
+      "workspace-data-export-queue",
+      "task-assigned-queue",
+      "messaging-queue",
+      "webhook-queue",
+      "cron-queue",
+      "email-queue",
+      "campaign-queue",
+      "campaign-send-queue",
+      "campaign-engagement-queue",
+      "calendar-queue",
+      "connected-account-sync-webhook-queue",
+      "contact-creation-queue",
+      "billing-queue",
+      "workspace-queue",
+      "workspace-destroy-queue",
+      "entity-events-to-db-queue",
+      "event-log-queue",
+      "workflow-queue",
+      "delayed-jobs-queue",
+      "delete-cascade-queue",
+      "logic-function-queue",
+      "lambda-management-queue",
+      "application-lifecycle-hook-queue",
+      "application-upgrade-queue",
+      "trigger-queue",
+      "ai-queue",
+      "ai-stream-queue",
+      "access-group-queue"
+    ]
+  },
+  "processor_census": {
+    "mechanism": "@Processor(MessageQueue.<queue>) + @Process(<JobName>.name) job handler classes; MessageQueueExplorer (worker only) scans and starts them",
+    "total_processor_classes": 94,
+    "distinct_queues_with_processors": 24,
+    "per_queue": {
+      "cronQueue": 36,
+      "workspaceQueue": 10,
+      "campaignQueue": 9,
+      "webhookQueue": 7,
+      "deleteCascadeQueue": 4,
+      "aiQueue": 4,
+      "accessGroupQueue": 3,
+      "triggerQueue": 2,
+      "entityEventsToDbQueue": 2,
+      "delayedJobsQueue": 2,
+      "applicationUpgradeQueue": 2,
+      "workspaceDestroyQueue": 1,
+      "workspaceDataExportQueue": 1,
+      "recordExportQueue": 1,
+      "messagingQueue": 1,
+      "lambdaManagementQueue": 1,
+      "eventLogQueue": 1,
+      "emailQueue": 1,
+      "contactCreationQueue": 1,
+      "campaignSendQueue": 1,
+      "campaignEngagementQueue": 1,
+      "calendarQueue": 1,
+      "billingQueue": 1,
+      "applicationLifecycleHookQueue": 1
+    },
+    "consumer_processes_note": "All 94 @Processor classes resolve inside the single queue-worker process. cronQueue handlers are still @Processor on the worker; the separate concern is cron *registration* (scheduling), which this reference container disables with DISABLE_CRON_JOBS_REGISTRATION=true."
+  },
+  "port_relevant_processors": {
+    "email": [
+      "engine/core-modules/email/email-sender.job.ts"
+    ],
+    "webhook": [
+      "engine/metadata-modules/webhook/jobs/call-webhook.job.ts",
+      "engine/metadata-modules/webhook/jobs/call-webhook-jobs.job.ts",
+      "engine/metadata-modules/webhook/jobs/call-webhook-jobs-for-metadata.job.ts",
+      "modules/connected-account/webhook-subscription-manager/jobs/create-webhook-subscription.job.ts",
+      "modules/connected-account/webhook-subscription-manager/jobs/revoke-webhook-subscription.job.ts",
+      "modules/connected-account/webhook-subscription-manager/jobs/renew-webhook-subscription.job.ts",
+      "modules/connected-account/webhook-subscription-manager/jobs/sync-workspace-webhook-subscriptions.job.ts"
+    ]
+  }
+}
