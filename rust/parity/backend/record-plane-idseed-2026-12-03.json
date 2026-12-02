@@ -1,0 +1,102 @@
+{
+  "port_create_flat": {
+    "data": {
+      "createProbe": {
+        "id": "d709eea6-d8de-4d53-bac2-8694adc559dc",
+        "name": "ofn-flat",
+        "position": -1
+      }
+    }
+  },
+  "port_create_object_envelope": {
+    "data": {
+      "createProbe": {
+        "object": null
+      }
+    }
+  },
+  "port_delete": {
+    "data": {
+      "deleteProbe": {
+        "deletedAt": "2026-12-02T20:47:21.937Z"
+      }
+    }
+  },
+  "port_probes_paging": {
+    "data": {
+      "probes": {
+        "edges": []
+      }
+    }
+  },
+  "port_read_connection": {
+    "data": {
+      "probes": {
+        "edges": [
+          {
+            "node": {
+              "createdAt": "2026-12-02T20:47:21.702Z",
+              "id": "aeb48f94-ab19-42f7-9aca-46cc05826312",
+              "name": "ofn-envelope",
+              "position": 0,
+              "updatedAt": "2026-12-02T20:47:21.702Z"
+            }
+          },
+          {
+            "node": {
+              "createdAt": "2026-12-02T20:47:21.776Z",
+              "id": "d709eea6-d8de-4d53-bac2-8694adc559dc",
+              "name": "ofn-flat",
+              "position": -1,
+              "updatedAt": "2026-12-02T20:47:21.776Z"
+            }
+          }
+        ],
+        "totalCount": 2
+      }
+    }
+  },
+  "port_read_singular": {
+    "data": {
+      "probe": {
+        "id": "d709eea6-d8de-4d53-bac2-8694adc559dc",
+        "name": "ofn-flat"
+      }
+    }
+  },
+  "port_record_roots": {},
+  "port_rows_after_cleanup": "1",
+  "port_rows_after_create": "2",
+  "port_rows_after_soft_delete": "1",
+  "port_rows_before": "0",
+  "record_id": "d709eea6-d8de-4d53-bac2-8694adc559dc",
+  "reference_probes_first": {
+    "data": {
+      "probes": {
+        "edges": [
+          {
+            "node": {
+              "id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "reference_probes_paging": {
+    "data": {
+      "probes": null
+    },
+    "errors": [
+      {
+        "extensions": {
+          "code": "BAD_USER_INPUT",
+          "subCode": "INVALID_QUERY_INPUT",
+          "userFriendlyMessage": "An error occurred."
+        },
+        "message": "Argument not allowed: paging"
+      }
+    ]
+  },
+  "reference_record_roots": {}
+}

@@ -4,6 +4,7 @@ pub mod health;
 pub mod oauth_server;
 pub mod provider_envelope;
 pub mod provider_webhooks;
+pub mod rest_clusters;
 
 use std::path::Component;
 use std::path::Path;
@@ -43,6 +44,12 @@ pub fn router(state: AppState) -> Router {
                 crate::api_rate_limit::middleware::graphql_rate_limit,
             )),
         )
+        .merge(
+            crate::rest_metadata::router().layer(middleware::from_fn_with_state(
+                state.clone(),
+                crate::api_rate_limit::middleware::rest_rate_limit,
+            )),
+        )
         .nest(
             "/rest",
             crate::query::entry::rest::router().layer(middleware::from_fn_with_state(
@@ -58,6 +65,7 @@ pub fn router(state: AppState) -> Router {
         .layer(CompressionLayer::new().br(true).gzip(true))
         .merge(discovery::routes())
         .merge(crate::file::router())
+        .merge(rest_clusters::routes())
         .with_state(state)
 }
 

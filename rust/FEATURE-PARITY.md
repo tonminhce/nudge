@@ -1793,6 +1793,228 @@ Open tasks this measurement created:
   the argument legs already measure 569/569 and 1262/1262 on the current registry, so the held branch
   carries validation wording, not argument coverage.
 
+### Measured checkpoints (2026-12-03, batch D close: four lane merges, one red gate and its two stale fixtures)
+
+- Merged into main this batch: `2639418e` (`feature/arg-order` — `50992edc` metadata `ARG_SPECS`
+  declared in reference order, `2e387473` the core create roots in the same order, `d6184bc5` the pins,
+  `37c3ae6f` the close-out), `2779c372` (`feature/error-contract` — `f61ffaf4` the reference's
+  variable-coercion and `__typename` answers, `336a7a49` the two-sided capture), `6c4d98c7`
+  (`feature/obj-field-naming` — `8300cfda` a relation's inverse named from its own object plus the
+  reserved custom-object field family, `ac5bff8c` the seeded `position`/`searchVector` columns matched to
+  the port's own standard objects), `09494855` (`feature/discovery-residuals` — `f06c4ab4`, `ffd41e74`,
+  `4a3af320`, `632a1a17`), then `334fcc6d` clearing the batch's clippy inventory (slice literals over
+  single-item `vec!`, method references over redundant closures).
+- Canonical gate for the merged tree, run from main's worktree against the isolated database
+  `nudge_workspace_test_68297` (retained) on `127.0.0.1:5444`, harness redis `6386`, metadata redis
+  `redis://127.0.0.1:6380/15`: `bash rust/tools/test-workspace.sh` → **2586 passed / 0 failed / 1 ignored**
+  over 11 `test result: ok` blocks, the `nudge-server` suite alone 1886 passed in 142.99 s, and
+  `/tmp/gate-batchD2.log` carries no `FAILED`, `panicked` or `error[` line (`GATE_RC=0`). Cheap legs on
+  the same tree: `cargo fmt --all --check` exit 0 with an empty log, `cargo clippy -j 2 --workspace
+  --all-targets -- -D warnings` exit 0 with zero warning lines.
+- **The first batch-D run was red and the notification said exit 0.** `/tmp/gate-batchD.log` ended
+  `error: test failed` with `GATE_RC=101` appended by the command itself — the task-tool exit code
+  reports the wrapper, never the verdict. Read the log and the echoed rc.
+- Two harness reds came from merged code, reproduced in isolation before either fixture was touched
+  (both failed alone), and were fixed by tightening, never relaxing (`1ab8623d`): `8300cfda` made the
+  metadata create path seed the reserved system field family, so
+  `create_one_object_persists_object_and_name_field_end_to_end` was asserting one response field where
+  the create path answers eight — the assertion now enumerates the sorted name set at
+  `rust/crates/server/src/metadata/api/service.rs:5568` and the seeded row count at `:5594` — and
+  `delete_field_cascades_options_index_and_search_vector` inserted its own `searchVector` field row and
+  hit the unique index, so it reads the production-seeded row instead and drops the physical column the
+  create path already added before re-adding it in the generated form. Every hunk of that commit is
+  inside `mod db_tests` or is `rustfmt` output, so the harness verdict above covers the production tree
+  exactly as merged.
+- Why the owning lane's own gate missed both reds: the `db_tests` bodies open with
+  `let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else { return; }`, so a filtered `cargo test`
+  outside the harness passes them vacuously. From this batch on, a lane reports a harness run, not a
+  targeted test run.
+- Rows this batch does **not** close, with their owners: #160 the port seeds the `searchVector` field
+  row and column but no `searchFieldMetadata` link, so a fresh custom object's generated column
+  degenerates to `to_tsvector('simple', NULL::text)` where the reference answers
+  `COALESCE(unaccent_immutable(name), '')` — custom-object records cannot be found by record search;
+  #161 the `rest_clusters` slice the discovery session died leaving uncommitted is secured as
+  `1ab2f3b4` on `feature/discovery-residuals` (ahead 1, worktree clean) but has not compiled since and
+  reaches for `discovery::{env_optional, json_response, nest_not_found, VARY_ORIGIN, JSON_UTF8}`, of
+  which only `gate` was widened to `pub(crate)` in that commit; #162 no CORS layer exists anywhere in
+  the port, so all 24 measured REST legs differ on exactly the three `access-control-*` headers; #163
+  `not_found_fallback` at `rust/crates/server/src/routes/mod.rs:66-95` answers the SPA shell for an
+  unmatched extension-less `GET`, which is the one true behavioural divergence in the pair; #164 the
+  engagement and suppression writes; #151 the unwired queue producers; #152 the meta-event-shape
+  residuals; #153 the morph-head proof; #154/#155 the stub responders and their unpinned defaults; #156
+  the outbox relay; #157 uuid v5 plus the cross-process SSE bus; #109 the `/app/billing` routes; #127
+  the `/rest` metadata CRUD plane; #129 the 20 stub frontend routes; #145 the full-surface re-measure on
+  this merged tip, still owed.
+- `feature/obj-field-naming` follow-up landed on top of this tip: `reserved_system_fields()` now carries
+  eight specs, the extra one being `id` (UUID, non-null, `defaultValue: "uuid"`). The uniqueness the
+  earlier note assumed is not part of the contract — the port's `core."fieldMetadata"` has no
+  `isUnique` column, and the reference's own custom-object `id` row answers `isUnique: false` through
+  `/metadata` (`rust/parity/backend/field-order-ref-probe-2026-12-03.json`), so the seeder carries no
+  uniqueness flag either. The nine-name assertions this moves are `service.rs:5568` and `:5594`, updated
+  in the same commit as the seed.
+
+### Measured checkpoints (2026-12-03, batch E close: the `/rest` metadata plane, error-contract round 3, and one error-size regression)
+
+- Merged into main this batch: `fdc0e5c4` (`feature/rest-metadata-crud` — the `/rest` metadata CRUD
+  plane over 13 entities in `rust/crates/server/src/rest_metadata/{mod.rs,entities.rs,page.rs}`,
+  `mod rest_metadata;` declared at `rust/crates/server/src/lib.rs:12`, mounted behind the record rate
+  limiter at `rust/crates/server/src/routes/mod.rs:47-48`), `36658a07` (`feature/error-contract` round 3:
+  task #135 — the core `Mutation` root type named and the field `locations` carried, commits
+  `01373a1c`/`f189559e`/`bcb94399`), `c68567f5` (`feature/discovery-residuals` — the stranded
+  `rest_clusters` slice `1ab2f3b4`, `rust/crates/server/src/routes/rest_clusters/{mod.rs,emailing.rs,cloudflare.rs,application_connections.rs}`,
+  mounted at `routes/mod.rs:68`), then `d8bcd0d7` (documentation only). This closes open rows #127, #161,
+  #165 and #135.
+- The `main.rs` conflict was positional, not semantic: after the worker split, `crates/server/src/main.rs`
+  is a four-line `run_api()` shim and the module tree lives in `lib.rs`, so each side's declarations had
+  to be kept in a different file.
+- Canonical gate for the merged tree, run from main's worktree against the isolated database
+  `nudge_workspace_test_97448` (retained) on `127.0.0.1:5444`, harness redis `6386`, metadata redis
+  `redis://127.0.0.1:6380/15`: `bash rust/tools/test-workspace.sh` → **2632 passed / 0 failed / 0 ignored**
+  over 11 `test result: ok` blocks, the `nudge-server` suite alone 1932 passed in 211.69 s, and
+  `/tmp/gate-batchE.log` carries no `FAILED`, `panicked` or `error[` line (`GATE_RC=0`). Non-vacuity
+  evidence: the harness `nudge-server` process was confirmed `LISTEN` on `:3040` (pid 2300, cwd
+  `rust/`) while the test leg ran. Cheap legs on the same tree: `cargo fmt --all --check` exit 0
+  (`/tmp/batchE-fmt2.log`), `cargo clippy -j 2 --workspace --all-targets -- -D warnings` exit 0 with zero
+  error and zero warning lines (`/tmp/batchE-clippy3.log`).
+- What the clippy leg caught: carrying `locations` on the crate-wide `GraphQlError` pushed that type over
+  clippy's `result_large_err` budget and emitted **386** findings under `-D warnings` across every module
+  (`/tmp/batchE-clippy2.log`, exit 101). Resolved by boxing the payload at its source —
+  `pub locations: Option<Box<Value>>` at `rust/crates/server/src/metadata/api/errors.rs:26`, set at `:40`,
+  read at `:166` (`c9f8712f`) — no threshold bump, no crate-wide allow. Consequence for other lanes: any
+  branch based on a commit older than `c9f8712f` still carries the un-boxed field, so merging it silently
+  reverts this; `git -C <worktree> diff main -- rust/crates/server/src/metadata/api/errors.rs` is the
+  check, and one lane was already found in that state.
+- Review of the landed plane: no comments and no `TODO`/`unimplemented!` under `rest_metadata/**`; the
+  plane dispatches real metadata GraphQL roots rather than fixtures (`getViews` at
+  `rest_metadata/mod.rs:451`, workspace-scoped SQL at `:107-116`, `:1050`, `:1083`); its catch-all is
+  scoped to the prefix (`/rest/metadata/{*tail}` at `:141-143`), and the harness server building and
+  serving without an axum duplicate-route panic proves it does not collide with
+  `rest_clusters::routes()`.
+- Folded after the gate, data only: `d49e2009` (`feature/arg-order` tip `cb6b6c0d`,
+  `rust/parity/backend/arg-order-reference-live-2026-12-03.json` +2,390 lines, zero `.rs` files), so the
+  gate above still describes the compiled tree.
+- Root cause recorded for row #149 (15 `core/dto` `enum-flattened-to-string` rows), two-sided capture in
+  `rust/parity/backend/enum-rich-types-2026-12-03/`: the `output_type` match at
+  `rust/crates/server/src/query/entry/graphql.rs:4751-4806` has no `FieldMetadataType::Select` arm, so
+  Select falls to `_ => scalar_type(graphql_scalar_name(...))` (`graphql.rs:4990-5003`) and answers
+  `String`, while the enum type is already emitted at `graphql.rs:4922-4935` and the create/update inputs
+  already reference it (`query/entry/schema.rs:1043-1046`). The differ's `portFileLine` for these rows is
+  a first-quoted-string token match (`rust/tools/api-surface-diff.py`, `line_for`), not the emission site.
+- Unlanded work this batch does not cover, with owners: `1290a73b` on the **local** `feature/obj-field-naming`
+  only (`metadata/api/service.rs` +75/−8, `id` as the eighth reserved system field, plus ~20 uncommitted
+  evidence paths in that worktree) — it has to reconcile against main's `skip_name_field` branch at
+  `service.rs:514` and the `is_unique` literal removed near `:2519`, and it moves the seeded field count to
+  nine so `service.rs:5568`/`:5594` change in the same commit; `feature/ai-runtime` 3 commits / +9,183
+  lines (`ai/step_loop.rs`, `ai/turns.rs`, `ai/stream.rs`, the four chat-plane roots) awaiting the batch-F
+  gate (row #171); the event-delivery lane's uncommitted +685/−94 including a new
+  `rust/crates/server/src/events/bus.rs` (rows #156/#157). Rows #160, #162, #163, #164, #166, #168, #169,
+  #170, #151, #152, #153, #154, #155, #140, #136, #109, #129 and #145 stay open with the same owners as at
+  batch D.
+
+### Measured checkpoints (2026-12-03, batch F: the id seed lands, six lanes tasked, gate green and pushed)
+
+- Local `main` advanced twice past the pushed batch-E tip: `ccad256d` merges `feature/obj-field-naming`
+  (tip `848eea90` = `1290a73b` id seed + `ab531388` base merge + `848eea90` evidence/reproducers) and
+  `9d40ea05` folds two docs-only slices (`feature/error-contract` `d08d8150` README, and the branch audit
+  `802f2e48`). `origin/main` was still `be3c3e7b`, so batch F was unpushed pending its canonical gate.
+- Batch F canonical gate, run on `8652bad5` (log `/tmp/gate-f.log`, clippy `/tmp/gate-f-clippy.txt`,
+  harness `/tmp/gate-f-harness.txt`, 21:00:58Z–21:09:17Z): `cargo fmt --all --check` → `FMT_RC=0`;
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` → `CLIPPY_RC=0`, 21.75s, no warnings;
+  `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0`, 11 `test result:` lines totalling **2632 passed /
+  0 failed** (largest suite 1932, plus 381, 171, 143, 5). The gate tree's Rust sources never moved after
+  launch: `git diff --name-only f74592df..HEAD` touches only `FEATURE-PARITY.md` and three capture
+  artifacts, so the two enum-order folds ride the same verdict without invalidating it.
+- Checks made before landing the id seed, because the branch sat 18 commits behind: the lane's
+  `service.rs` blob `e79637fb` is identical at `ab531388` and `848eea90`, and main's blob `2219b912` is
+  unchanged from that merge base, so the merge cannot silently revert main (`git diff main <behind-ref>`
+  direction is what hides this). The removed `is_unique: false,` literal near `service.rs:2519` is
+  behavior-neutral: `UniversalFlatFieldMetadata::default()` is `FlatFieldMetadata::default()`, which sets
+  `is_unique: false` at `metadata/flat/field.rs:157`. Merge result vs `be3c3e7b`: 28 files, +21,329/−97,
+  deletions confined to `FEATURE-PARITY.md`, `UI_PARITY.md`, `service.rs` and `capture-obj-field-verify.py`.
+- NOT independently measured: the lane's `rows 420 → 163` was taken on its own base. The re-measure lane
+  (`78be08a0`) was redirected to run `rust/tools/api-surface-diff.py` against `ccad256d` and must report
+  both numbers side by side — a mismatch is the finding, not something to reconcile by hand. The seeded
+  field count is now nine (`service.rs:2353` `reserved_system_fields() -> [..; 8]`, assertions at
+  `:2952+` and `:5590+`).
+- Row #149 dispatched to a new lane (`484cff1e`, `feature/enum-select`, base `be3c3e7b`) owning
+  `query/entry/graphql.rs` exclusively — no other open branch touches `query/entry/`. Re-confirmed on the
+  current tree: the record-object `output_type` match spans `graphql.rs:4802-4855`, the catch-all
+  `_ => scalar_type(graphql_scalar_name(field.field_type))` is at `:4855`, and `graphql_scalar_name`
+  returns `"String"` at `:5052`. The line numbers in the enum-rich findings (`4751-4806`, `4990-5003`) had
+  drifted ~50 lines, and `record_enum_type_name` is `pub` at `schema.rs:990` with `declared_object_type`
+  at `graphql.rs:3999`. The lane is required to prove the runner both READS and FILTERS an enum-typed
+  field, and not to edit `schema.rs` if it cannot.
+- Revived lane caught and held: `feature/arg-order` reappeared at `5481881a` (+844 test-only lines in
+  `metadata/api/selection.rs`, `the_enum_value_registries_keep_the_reference_value_declaration_order`)
+  after its worktree was swept. Not merged — it owes the origin of the expected sequence (an authenticated
+  reference leg, not a stored or alphabetised list) and a demonstration that the pin actually fails if one
+  of the 88 enums is sorted. Both were delivered: the expectation comes from the authenticated
+  `includeDeprecated: true` leg captured in `enum-order-reference-live-2026-12-03.json`, and the lane
+  showed the pin red after sorting one enum's list. Its two artifact commits (`e070d20a`, `8dc24fc7`)
+  landed on main as `2cfcfe6b` and `8652bad5`; the source pin `5481881a` is deferred to batch G (#179),
+  since merging compiled source into a running gate invalidates the verdict stamped above.
+- Row #140 is now attributed to source rather than to the differ's wording. The reference declares
+  `GRID, VERTICAL_LIST, CANVAS` at `twenty-shared/src/types/page-layout/PageLayoutTabLayoutMode.ts:1-5`
+  (CANVAS last) and attaches the deprecation at
+  `twenty-server/src/engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:15-23`
+  (`valuesMap.CANVAS.deprecationReason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."`);
+  the same DTO declares `layoutMode` nullable with `defaultValue: GRID` at `:54-58`. The port already
+  accepts CANVAS on the write side — `metadata/api/page_layouts.rs:65` lists all three and `:588-593`
+  defaults to GRID — so the contract gap is the read side only: `ENUM_VALUES` at
+  `metadata/api/selection.rs:7807` declares `["GRID", "VERTICAL_LIST"]`. The port has no enum-VALUE
+  deprecation mechanism; `query/entry/graphql.rs:4041-4055` emits `isDeprecated`/`deprecationReason` for
+  INPUT_OBJECT fields through `schema::input_field_deprecation`, which is a different selector. #140
+  therefore stays open as two pieces: one registry entry (batch G), and the deprecation reason, which
+  first needs the instrument to keep what it already asks for —
+  `rust/tools/api-surface-diff.py:108` requests `enumValues(includeDeprecated: true)` and then keeps only
+  the names.
+- Working-tree-only work tasked to commit on its own branch: `event-delivery` `1e591d22` (13 paths, new
+  `events/bus.rs`, plus `events/lane_probe.rs` flagged as possible scaffolding that must not land; shared
+  wiring in `lib.rs`, `metadata/api.rs`, `Cargo.toml` to be itemised), `fe-stub-pages` `9ac57f5c`
+  (4 paths, `pages/` dir; census must separate a rendered page from a stub), `workflow-steps` `58257abf`
+  (5 paths; `Code`/`LogicFunction` stay out pending the JS-engine decision), `ai-runtime` `8430b413`
+  (dirty `ai/{access,chat,llm,step_loop}.rs`, +9,183 over main, row #171).
+- Row #167 landed as `rust/parity/BRANCH-AUDIT-2026-12-03.md`: 6 of 7 audited refs are LANDED-EQUIVALENT.
+  The only residue is `origin/feature/kanban-hardening-gpt`, which becomes #174
+  (`replaceViewFilters`/`replaceViewSorts`, needing the four-place registration at `metadata/api.rs:628`
+  and `:1167`, `operation_kind.rs:27`, `selection.rs:4034`/`4568`/`5390`), #175
+  (`createView(input.copyFromViewId)`, ref `views.rs:819`/`:935`/`:980`) and #176 (the front-app transport
+  switch, blocked by both, and it must move the test pins at `records.rs:2019-2020`/`:2134-2147`
+  deliberately). The ref's overlap-direction flip stays rejected: Twenty intersects the uneditable lists of
+  all update-granting rules, asserted at `query/runner/mutation.rs:1579-1581`.
+- #174/#175 withdrawn the same day, before any lane time was spent on them: the residue above is not
+  unlanded work, it is work the reference does not have. In `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`
+  `copyFromViewId`, `replaceViewFilters` and `replaceViewSorts` return nothing under `packages/`, and
+  `twenty-server/src` has no `duplicateView`/`copyView`/`viewDuplicate`. Twenty duplicates a view in the
+  browser instead — `views/hooks/useCreateViewFromCurrentView.ts` issues `createView` (client-generated `v4()`
+  id), then `createManyViewFields`, then `createViewFilterGroup`/`createViewFilter`/`createViewSort` in loops,
+  remapping old→new `viewFilterGroupId` recursively in `views/utils/duplicateViewFiltersAndViewFilterGroups.ts`,
+  with `shouldCopyFiltersAndSortsAndAggregate` gating which parts copy. Porting the invented roots would add
+  operations the reference lacks, i.e. divergence, not parity. #176 was rewritten from "switch the transport onto
+  the new roots" into the comparison that actually matters, and dispatched as lane `40e5b67a`
+  (`feature/view-copy-parity`, base `5352a360`, owning `front-app/src/records.rs` only — verified that
+  `fe-stub-pages` is dirty in `app.rs`/`pages.rs`/`pages/` and so does not collide). Four divergences are
+  already measured from source: `create_view_input` (`records.rs:1426-1438`) writes `isPrivate`, which appears
+  zero times in Twenty's view modules — the reference contract is `visibility: UNLISTED | WORKSPACE`, and the
+  port's own server already takes it (`metadata/api/service.rs:1483`); the same input omits `key`,
+  `anyFieldFilterValue` and the `calendarLayout: MONTH` a CALENDAR view gets; `copy_view_filter_step` (:1291)
+  drops `viewFilterGroupId`/`positionInViewFilterGroup` even though `VIEWS_SELECTION` (:44) reads them, so a
+  copied grouped filter loses its group and order; `view_copy_steps` (:1328) filters on `is_active` where the
+  reference filters on `viewType === TABLE || isCanonicalRecordField`
+  (`object-record/record-field/utils/isRecordFieldSupportedByViewType.ts:12`). The pin at `records.rs:1579`
+  asserts the divergent `isPrivate` and has to move with the behaviour, deliberately, not to satisfy a gate.
+- Housekeeping: removed `.worktrees/arg-order` (re-created by the revived lane),
+  `.worktrees/discovery-residuals`, `.worktrees/rest-metadata-crud`, `.worktrees/obj-field-naming`,
+  `.worktrees/error-contract`, `.worktrees/branch-audit` and their branches. `git branch -d` refuses a
+  branch that is merged to HEAD but ahead of its configured upstream, so each deletion was done only after
+  both `main..<branch>` and `main..origin/<branch>` counted 0 — never with a bare `-D`. Freed ~42 GiB of
+  dead cargo caches; `/tmp` available 128 → 149 GiB.
+- Open after this batch, unchanged owners: #136, #140, #145, #151, #152, #153, #154, #155, #156, #157,
+  #158, #159, #160, #162, #163, #164, #166, #168, #169, #170, #171, #173, #176, plus the
+  frontend/animation/behavior scope (#6, #25, #26, #29, #129). #167 is closed (the audit landed) and
+  #174/#175 are withdrawn as premise corrections, so the count moved by three in the honest direction:
+  two rows that looked like backend work became one frontend contract row.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
@@ -2089,14 +2311,14 @@ it a row rather than a guess.
    | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | merged `9235de85` |
    | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | merged `9235de85` |
    | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | merged `474cffad` (`discovery/well_known.rs`) |
-   | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
+   | `/emailing` | 5 | 400 ×1, 404 ×2 | `modules/emailing/controllers/campaign-tracking.controller.ts:39-89`, `modules/emailing/controllers/unsubscribe.controller.ts:55-197` | measured two-sided 2026-12-03, ported on `feature/discovery-residuals` (`routes/rest_clusters/emailing.rs`) — see the three-cluster verdict below |
    | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | merged `9235de85` |
-   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), measurement owed |
-   | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
+   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), two-sided measurement recorded 2026-12-02 and re-recorded on the 2026-12-03 pair: all four `/app/billing/*` blocks identical |
+   | `/apps` | 2 | 404 ×2 | `engine/core-modules/application/connection-provider/connections/application-connections.controller.ts:32-61` | measured two-sided 2026-12-03, ported on `feature/discovery-residuals` (`routes/rest_clusters/application_connections.rs`) — see the three-cluster verdict below |
    | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | merged `474cffad` (`discovery/open_api.rs`) |
    | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | merged `474cffad` |
    | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | merged `474cffad` (`discovery/client_config.rs`) |
-   | `/cloudflare` | 1 | 404 | `cloudflare/controllers/dns-cloudflare.controller.ts` | open |
+   | `/cloudflare` | 1 | 404 | `engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:16-29` (one handler, two paths: `@Post` array at `:24-27`, `CloudflareSecretMatchGuard` at `:28`) | measured two-sided 2026-12-03, ported on `feature/discovery-residuals` (`routes/rest_clusters/cloudflare.rs`) — see the three-cluster verdict below |
    | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | merged `474cffad` (`discovery/mcp.rs`), belongs with the AI/MCP surface (item 4) |
 
    **Measured verdict for the discovery cluster (two-sided, `474cffad`)** —
@@ -2114,27 +2336,99 @@ it a row rather than a guess.
    (`discovery/mcp.rs:21-40`), both matching the reference strings exactly.
    The 3 divergences, each with the upstream rule it must match:
 
-   | # | route | what differs | upstream source | port site | class |
-   | --- | --- | --- | --- | --- | --- |
-   | D1 | `/.well-known/oauth-protected-resource` | `resource`: reference = the bare origin, port appends `/.well-known/oauth-protected-resource` | `application-oauth/controllers/oauth-discovery.controller.ts:68-76` passes ``${base}${OAUTH_PROTECTED_RESOURCE_PATHS.ROOT}`` and `constants/oauth-protected-resource-paths.constant.ts` sets `ROOT: ''` (the `/mcp` variant uses `MCP: '/mcp'`, which the port already gets right) | `routes/discovery/well_known.rs:147-150`, pinned wrong by the test at `well_known.rs:222-232` | code bug |
-   | D2 | `/client-config` | reference has the key `onboarding` with value `null`; the port omits the key entirely | `client-config/services/client-config.service.ts:255` `onboarding: isBillingEnabled ? {…} : null` — the key is always written | `routes/discovery/client_config.rs:178` (`is_billing_enabled.then(…)`) consumed at `:274` through `defined_object`, which drops `None` | code bug |
-   | D3 | `/.well-known/oauth-authorization-server` | `cli_client_id`: reference = `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, port = `00000000-0000-0000-0000-000000000000` | `oauth-discovery.controller.ts:40-43` resolves it from `applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(TWENTY_CLI_APPLICATION_REGISTRATION)` — a persisted built-in application row, not a constant | `routes/discovery/well_known.rs:22-24` | missing data dependency (needs the built-in CLI registration seeded/read, not a fixed UUID) |
+   | # | route | what differs | upstream source | port site | class | state on the 2026-12-03 re-measure |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | D1 | `/.well-known/oauth-protected-resource` | `resource`: reference = the bare origin, port appends `/.well-known/oauth-protected-resource` | `application-oauth/controllers/oauth-discovery.controller.ts:68-76` passes ``${base}${OAUTH_PROTECTED_RESOURCE_PATHS.ROOT}`` and `constants/oauth-protected-resource-paths.constant.ts` sets `ROOT: ''` (the `/mcp` variant uses `MCP: '/mcp'`, which the port already gets right) | `routes/discovery/well_known.rs:147-150`, pinned wrong by the test at `well_known.rs:222-232` | code bug (the empty-root constant landed in `f06c4ab4`) | 0 leaf diffs — the block is now byte- and header-identical; the root path constant is `well_known.rs:21` (`OAUTH_PROTECTED_RESOURCE_PATHS_ROOT: ""`) and both handlers apply it at `well_known.rs:204-216` / `well_known.rs:218-230` |
+   | D2 | `/client-config` | reference has the key `onboarding` with value `null`; the port omits the key entirely | `client-config/services/client-config.service.ts:255` `onboarding: isBillingEnabled ? {…} : null` — the key is always written | `routes/discovery/client_config.rs:178` (`is_billing_enabled.then(…)`) consumed at `:274` through `defined_object`, which drops `None` | code bug (always-written key, `f06c4ab4`) | no `onboarding` leaf in the diff — both sides answer `null` (`client_config.rs:224-266` builds the branch, `client_config.rs:322` writes the key unconditionally), and the two documents now hold the same 39 top-level keys with no one-sided key either way |
+   | D3 | `/.well-known/oauth-authorization-server` | `cli_client_id`: reference = `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, port = `00000000-0000-0000-0000-000000000000` | `oauth-discovery.controller.ts:40-43` resolves it from `applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(TWENTY_CLI_APPLICATION_REGISTRATION)` — a persisted built-in application row, not a constant | `routes/discovery/well_known.rs:22-24` | missing data dependency (needs the built-in CLI registration seeded/read, not a fixed UUID) | the zeros literal is gone; the port answers `e7d1c6bf-57bc-4c95-ab9d-17ef55a2b11b`, which is the `oAuthClientId` of its own `20202020-82da-4d5a-afd2-53c52090f5e1` row (`well_known.rs:37-71` find-or-create, exposed through `well_known.rs:73-75`, used at `well_known.rs:190-202`). The leaf still differs in **value**: see the by-construction note below |
 
-   Two `/client-config` differences are **environment configuration on the probed instance, not port
-   code**, and stay listed so nobody re-reads them as failures: the reference declares
-   `aiEvaluationModels[0]` (`modelId typesafe-ai/jev-latest`, 12 leaves) where the port emits `[]`, and
-   `isEmailingDomainInDemoMode` is `true` there / `false` here. One further key is data/env derived and
-   cannot be byte-matched: `webPushVapidPublicKey` is present on the reference (a 87-char P-256 key,
-   `client-config.service.ts:337` `deriveWebPushVapidKeyPair({…})`, typed non-null `string` at
-   `client-config.entity.ts:466`) and absent on the port because no VAPID env is set — the port owes
-   emitting the key whenever the env exists, which is present-shape parity, not value parity.
+   **Re-measured two-sided 2026-12-03 on `feature/discovery-residuals` (`ffd41e74` + `4a3af320`, base
+   `f06c4ab4`)** — reference leg refreshed into
+   `rust/parity/backend/discovery-routes-reference-2026-12-03.json` (base `http://127.0.0.1:3001`); the
+   leg needs no token (every read leg is credential-less and the two POST legs are rejected by their
+   guards before a handler runs), so this is a fresh capture rather than the stored one. It is
+   byte-stable against `…-2026-12-02.json`: 18/18 blocks equal on status, body bytes and the six
+   tracked headers. Port leg `discovery-routes-port-2026-12-03.json` from `cargo build -j 2 -p
+   nudge-server --bins` on this branch, second instance on `NODE_PORT=3018` serving
+   `NUDGE_FRONTEND_DIST` = main's `rust/crates/front-app/dist` (not rebuilt in this tree), against a
+   freshly created `nudge_discovery_resid` database on 5444 and redis db 12 on 6380, same replayed
+   `host_header ws-17jjf9u2w16ju9hkk0noxopgi.localhost`. Same field-by-field comparison, same
+   instrument, re-validated by reproducing the `474cffad` pair above at 15/18 with 3 divergent blocks.
+   Result: **16 of 18 blocks byte- and header-identical**, 2 divergent, and the whole divergence is 15
+   leaves — 13 in `/client-config` plus 1 more in the same block and 1 in
+   `/.well-known/oauth-authorization-server`. `/.well-known/oauth-protected-resource` no longer appears
+   in the divergent set, and `onboarding` no longer appears as a `/client-config` leaf.
+   Port-leg movement between the two dates is limited to those three blocks:
+   `client-config` 1804→1936 body bytes (the added `webPushVapidPublicKey`),
+   `well-known-oauth-authorization-server` 1079→1079 (same length, zeros replaced by the persisted id),
+   `well-known-oauth-protected-resource` 246→209 (the `resource` identifier lost its path suffix);
+   the other 15 blocks are byte-identical across both port captures. Legs run on this branch:
+   `cargo fmt --all --check` clean, `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings`
+   rc 0, `cargo test -j 2 -p nudge-server --bins routes::discovery` 18 passed / 0 failed. Clippy
+   needed one mechanical rewrite outside this task's scope: `client_config.rs` carried
+   `is_billing_enabled.then(…).unwrap_or(Value·Null)`, byte-identical to base `f06c4ab4`, which clippy
+   1.98 flags as `obfuscated_if_else`; it is now the equivalent `if/else`. The pre-existing finding is
+   worth noting because `rust/tools/test-workspace.sh` has no clippy leg at all, so a batch stamp of
+   "clippy 0" does not cover it and other branches will hit the same wall.
+
+   The `cli_client_id` row cannot be made byte-equal and should not be re-listed as a failure: the
+   reference answers `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, which is a random v4 generated by
+   `findOrCreateBuiltInRegistrationOrThrow` on **that** instance and stored in its own row, so any
+   two instances differ by construction. What was measured instead, on the port instance:
+   (1) the served id equals the `oAuthClientId` of the row with `universalIdentifier`
+   `20202020-82da-4d5a-afd2-53c52090f5e1` in the port's own `core` schema — `e7d1c6bf-57bc-4c95-ab9d-17ef55a2b11b`,
+   row id `ed3210f4-dea6-47f4-a08f-286a7c872572`, and that row's other columns match the reference
+   row's shape read live (name `Twenty CLI`, `oAuthClientSecretHash` NULL, `oAuthRedirectUris` `{}`,
+   `oAuthScopes` `{api,profile}`, `sourceType` `oauth-only`, `workspaceId` NULL, `createdByUserId`
+   NULL, `description` NULL); (2) stable across two consecutive GETs; (3) stable across a server
+   restart (pid 92609 → 95682, same value, because the row is persisted and the second GET took the
+   read path, not the insert); (4) not the `00000000-…` fallback. The insert reached the port database
+   only: `twenty_ref.core."applicationRegistration"` still holds 2 rows whose newest `createdAt` is
+   `2026-12-02T16:23:53Z`, hours before this instance booted, and its built-in row still answers
+   `8aec52a1-…`. `webPushVapidPublicKey` is instance identity for the same reason — the reference
+   value is derived from that instance's own key material.
+   Open on this row: no test exercises the find-or-create against a database (the reachable levels are
+   the document-builder contract test `well_known.rs:291-308`, the constant test `well_known.rs:311-327`,
+   the unreachable-database test `well_known.rs:330-333` and the 500-envelope test
+   `well_known.rs:336-355`, all in `routes/discovery/well_known.rs`); the two-sided value comparison
+   stays permanently open by construction.
+
+   Two `/client-config` leaves are **environment configuration on the probed instance, not port code**,
+   and stay listed so nobody re-reads them as failures: the reference declares `aiEvaluationModels[0]`
+   (`modelId typesafe-ai/jev-latest`, 12 leaves) where the port emits `[]` (`AI_EVALUATION_MODELS` is
+   set there and unset here), and `isEmailingDomainInDemoMode` is `true` there / `false` here
+   (`EMAILING_DOMAIN_DRIVER=LOG`). Those 13 leaves are unchanged on the 2026-12-03 re-measure and need
+   no port change. The third `/client-config` leaf is the one this branch moved:
+   `webPushVapidPublicKey` was `port=<absent>` on 2026-12-02 and is present on both sides on
+   2026-12-03 — 87 chars each, last in key order on each, and the two documents hold the same 39
+   top-level keys with no one-sided key either way. The premise that a VAPID env gates the key is
+   **wrong for 2.61.0** — upstream reads no such variable. `client-config.service.ts:325-354` derives
+   the key pair from the instance's own material: HKDF-SHA256 over the first encryption key
+   (`ENCRYPTION_KEY`, falling back to `APP_SECRET` — `resolve-encryption-keys-or-throw.util.ts`,
+   `secret-encryption.constant.ts:12-13`) with a 32-byte zero salt and info
+   `"twenty:hmac:v1:" + "web-push-vapid:" + new URL(SERVER_URL).origin`
+   (`derive-instance-hmac-key.util.ts`, `derive-web-push-vapid-key-pair.util.ts`); the 32-byte output
+   is used as a P-256 private scalar and the uncompressed SEC1 point is published base64url. The port
+   reproduces that at `client_config.rs:47-62` (`primary_encryption_key` `:32-38`, `server_origin`
+   `:40-45`) and writes the key at `client_config.rs:424-427`, last in the document. Byte-equality
+   across instances is impossible by construction, so the derivation is pinned instead by three
+   Node-generated known-answer vectors asserted in Rust at `client_config.rs:442-459`, the shape
+   assertions at `client_config.rs:462-468` (87 chars → 65 bytes, first byte `0x04`) and the
+   replay/track test at `client_config.rs:471-481`. Deliberately not done: this instance's
+   `APP_SECRET` was **not** aligned with the reference container's — a local instance sharing that
+   secret could mint tokens the live read-only reference would accept — so the proof is the vectors
+   plus present-shape, not a matched value.
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
    landed in order rather than in parallel: the discovery module (`474cffad`), then
-   `feature/provider-routes` (`9235de85`), with the `/rest` plane still in flight. The earlier note in
+   `feature/provider-routes` (`9235de85`), with the `/rest` plane still in flight. This branch added the
+   third unowned group as the smallest hunk the file allows — one `pub mod rest_clusters;` at
+   `routes/mod.rs:7` and one `.merge(rest_clusters::routes())` at `routes/mod.rs:62`, the last entry of
+   the merge chain, so a concurrent edit to the earlier mounts cannot conflict with it. The earlier note in
    this paragraph, which recorded `discovery/mod.rs` as declaring submodules that were never written,
    describes the pre-grant state and is now obsolete: all six files exist on main and the module
-   compiles and is mounted at `routes/mod.rs:59`. Granted to session
+   compiles and is mounted at `routes/mod.rs:59` (`:60` on this branch, pushed down one line by the
+   `pub mod rest_clusters;` added below). Granted to session
    `6d7f21db-b94f-5f88-a194-7636af3a4aae` on `feature/discovery-routes` with exclusive ownership of
    `routes/mod.rs` until its commit lands — the two other lanes that need that file
    (`rest-metadata-crud`, `provider-routes`) are expected to leave the mount alone while it is held. The upstream read that item 3 deferred is now
@@ -2157,6 +2451,74 @@ it a row rather than a guess.
    router, which is why a decorator scan finds only the `workflow-actions/mcp-tool/*` action types.
    Both of its measured shapes are reproduced on main (see the D-table above), so this row closes as
    measured rather than unproven.
+
+   **Measured verdict for the three remaining REST clusters (two-sided, 2026-12-03,
+   `feature/discovery-residuals` on top of `632a1a17`)** — `rest-clusters-reference-2026-12-03.json`
+   (26 345 B, base `http://127.0.0.1:3001`) against `rest-clusters-port-2026-12-03.json` (52 088 B,
+   base `http://127.0.0.1:3018`, the same second instance and `nudge_discovery_resid` database as the
+   discovery pair above). 24 legs over the 9 paths the ledger listed as unowned
+   (`/emailing/c/{token}`, `/emailing/o/{token}`, `/emailing/unsubscribe`,
+   `/emailing/unsubscribe/preferences`, `/emailing/unsubscribe/all`, `/apps/connections/list`,
+   `/apps/connections/get`, `/cloudflare/custom-hostname-webhooks`, `/webhooks/cloudflare`), compared
+   on method, status, raw body bytes and eight tracked headers. **23 of 24 legs are status- and
+   byte-identical**; every one of those 23 differs on the three CORS headers only, so
+   `identicalIncludingTrackedHeaders = 0`. Measured shapes: `400`/685 B (the "not valid" page),
+   `404`/632 B ("Link not found"), `500`/616 B (the filter's "Something went wrong"), `200`/42 B
+   (the GIF), `404`/88 and `/86` and `/95` and `/98` (Nest `Cannot {METHOD} {path}`), `403`/69 B
+   (`Forbidden resource`) and `403`/96 B (`This endpoint is not available to this caller`),
+   `500`/106 B (`CLOUDFLARE_WEBHOOK_SECRET is not configured`). Three of those branches were not
+   designed in — they came out of the measurement: the 616 B page when the short-link lookup throws,
+   the 632 B page for a real workspace with an unknown shortLinkId (obtained by signing up on **this**
+   instance, workspace `6a210031-3fb9-4104-919a-9e16d5feca38`, and minting a token), and the 96 B
+   policy denial for an authenticated but non-application caller — that leg is what shows the
+   `@UseGuards` chain at `application-connections.controller.ts:33` rejects before the handler body runs.
+   Reference-leg write guard: `campaignEngagement` / `messageSuppression` / `shortLink` counts across
+   every workspace schema were read with `SELECT count(*)` before and after the leg and are equal
+   (`writeGuard.unchanged: true`, all three still 0 when this paragraph was written), and
+   `core."applicationRegistration"` still holds 2 rows. No leg with a decodable token was replayed
+   against the reference, because a decodable `o/{token}` would call
+   `modules/emailing/services/campaign-engagement-capture.service.ts` and insert there (`campaign-tracking.controller.ts:97-103`).
+   Open rows this measurement leaves behind:
+   (1) **no CORS layer in the port at all.** The reference answers every one of the 24 legs with
+   `access-control-allow-origin: *`, `access-control-allow-credentials: true`,
+   `access-control-expose-headers: WWW-Authenticate`; the port answers none of the three. That is the
+   app-level middleware at `engine/core-modules/user-session/utils/apply-credentialed-cors.util.ts:85-115`
+   (`response.vary('Origin')` at `:86`, the per-request origin resolver at `:97-111`, `credentials:
+   true` and `exposedHeaders` at `:112-114`) — it belongs in the server root, not per route.
+   `tower-http` is compiled with the compression features only, so there is no `CorsLayer` anywhere in
+   `rust/crates/server/src`; the `vary: Origin` seen on the port's legs is written per handler
+   (`rest_clusters/mod.rs:112`) and is not the same mechanism. Not touched here because the mount point is
+   `crates/server/src/main.rs`, held by another in-flight lane.
+   (2) **`GET /emailing/sub` is the one behavioural divergence**: reference `404`/75 B JSON
+   (`content-type: application/json; charset=utf-8`, `vary: Origin`), port `200`/6 286 B
+   `text/html` (`vary: accept-encoding`, `cache-control: no-cache`). Cause is not the cluster — it is
+   `routes/mod.rs:66-95`, where `not_found_fallback` answers `index.html` for any extension-less GET,
+   so an unmatched API path becomes the SPA shell. Closing it needs the API prefixes excluded from that
+   fallback, which is the same contested file.
+   (3) **the engagement capture is not ported.** Upstream records a CLICK row before the redirect
+   (`campaign-tracking.controller.ts:77-81`) and an OPEN row before the GIF (`:97-103`); the port's
+   `rest_clusters/emailing.rs:152-164` reads `resolvedDestinationUrl` and redirects, and
+   `rest_clusters/emailing.rs:166-171` answers the pixel unconditionally, with no write to
+   `campaignEngagement` — that table has no port-side writer, so a two-sided capture of the row shape
+   would need the reference to be written. Out of scope for this lane; listed so the read-only
+   response-shape parity is not mistaken for the full feature.
+   (4) **the unsubscribe success branches are not ported**: a valid token is signed with the
+   instance's own `APP_SECRET`, which a read-only probe cannot produce, so all four unsubscribe legs
+   answer the measured `400`/685 page for every method they accept. The unported upstream branches are
+   in `modules/emailing/controllers/unsubscribe.controller.ts` — the GET preferences page
+   (`:115-149`, `getTopicOptOutState` at `:134`, `buildUnsubscribePreferencesPage` at `:140`) and the
+   two result pages (`:93-114` and `:151-195`, with `setTopicOptOuts` `:169`, `setTrackingOptOut` `:183`,
+   `unsubscribeFromEverything` `:109`/`:210` and `buildUnsubscribeResultPage` `:190`/`:215`), plus every
+   `MessageSuppressionService` write behind them (injected at `:61`).
+   (5) **licence provenance for the `/cloudflare` row**: both upstream sources are marked
+   `/* @license Enterprise */` at line 1 — `engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:1`
+   and `engine/core-modules/cloudflare/guards/cloudflare-secret.guard.ts:1`. `rust/crates` carries no
+   per-file licence marker today (0 matches), so the port has no convention to record it in; the flag
+   lives here instead.
+   Legs run for this task: `cargo fmt --all --check` rc 0, `cargo clippy -j 2 -p nudge-server
+   --all-targets -- -D warnings` rc 0, `cargo test -j 2 -p nudge-server --bins routes::rest_clusters`
+   25 passed / 0 failed (1.02 s) and `routes::discovery` 18 passed / 0 failed.
+
 4. **AI runtime**: landed. The agent roots and the grant-based `chatThread` predicate are on main, and
    the batch-B commit `af698550` moved the AI-flag denial to the front of
    `ai/access.rs:275` (`assert_caller_has_ai_flag`) so a caller without the flag gets the measured
@@ -2188,7 +2550,7 @@ it a row rather than a guess.
    redis dispatcher when the durable enqueue fails (`webhook/service.rs:610`, `:641`), so no batch is
    silently dropped, while the durable leg stays the primary path in the server binary. The email side
    was only additive (`register_durable`/`enqueue_durable`) and never lost its send path.
-6. **Argument order — now measured, 122 rows, handed to a lane.** The differ-fidelity work merged as
+6. **Argument order — measured 122 rows, closed at 0 on `feature/arg-order`.** The differ-fidelity work merged as
    `867795c1` makes argument *order* a counted leg (it previously compared arguments as a SET, so
    placement divergence produced no rows at all) and strips `__`-prefixed fields and arguments before
    counting. Its first run on merged main: `/metadata` `argOrder` **44/92 (47.8 %)**, core `/graphql`
@@ -2208,10 +2570,57 @@ it a row rather than a guess.
    `emoji,messageId`; `:6029` `threadId,assigneeWorkspaceMemberId` reversed; `:6059`
    `clientId,codeChallenge,redirectUrl,state,scope,issuer,resource` vs alphabetical; `:6122`
    `workspaceId,fileId` vs `fileId,workspaceId`). Session `31d4c8e5-8db8-5f98-a0ad-39921d28cca1` owns
-   the fix in `.worktrees/arg-order` (`feature/arg-order`); it closes only when both legs read 261/261
-   and 92/92 on a live two-sided measure, with a test pinning the order so it cannot drift back to
-   alphabetical. Order must come from the reference's introspection — an alphabetised capture is the
-   bug, not the contract.
+   the fix in `.worktrees/arg-order` (`feature/arg-order`). That bar is met: a live two-sided measure
+   on the branch reads `/metadata` `argOrder` **92/92** and core `/graphql` `argOrder` **268/268**
+   (`declarationOrderDiffers: 0` on both planes) with `totals.byKind["arg-order"] = 0`, artifact
+   `rust/parity/backend/api-surface-diff-2026-12-03-argorder-final.json`. The core leg was the single
+   `data,upsert,shareWith` rule emitted at `rust/crates/server/src/query/entry/graphql.rs:4568` and
+   `:4612` (the `schema.rs:561` attribution was the instrument's name lookup, not the serving path);
+   the metadata leg is 48 `ARG_SPECS` groups re-declared in `selection.rs`. Both are pinned so they
+   cannot drift back to alphabetical — `the_reordered_roots_keep_the_reference_argument_declaration_order`
+   (48 roots) and `the_create_roots_declare_the_reference_argument_order` (literal for
+   `createPerson`/`createPeople` plus a sweep over every Mutation root declaring both `upsert` and
+   `shareWith`); flipping either emission site back to the pre-fix order turns both tests red, so the
+   pins are not vacuous. Order must come from the reference's introspection — an alphabetised capture is
+   the bug, not the contract.
+6a. **Enum value order — measured 73 rows, re-measured 0 order rows on `feature/arg-order`.** The same
+    merge added `coverage.enumValues`, which compares each enum's value list as a *sequence* against
+    reference introspection with `includeDeprecated: true`. Its first run
+    (`rust/parity/backend/api-surface-diff-2026-12-03-enum-leg.json`) read `coverage.enumValues.metadata`
+    **37/110** — 72 `enum-value-order` rows plus one `enum-value-missing` — with core **21/21** and 0 rows.
+    The declared order on the current tree comes from the reference capture
+    `rust/parity/backend/enum-order-reference-live-2026-12-03.json` (110 enums, both planes, deprecated
+    values kept in place): 0 re-emitted sequence divergences across the 110 compared enums. A
+    fresh-instance re-measure through `rust/tools/differ-fidelity-run.sh`
+    (`RUN_LABEL=2026-12-03-enum-pin`, port instance on `:3023`, both tokens minted by the script) reads
+    `coverage.metadata.argOrder` **92/92**, `coverage.core.argOrder` **268/268**,
+    `coverage.enumValues.metadata` **109/110** (`valueOrderDiffers: 1`), `coverage.enumValues.core`
+    **21/21**, and `totals.byKind` with neither `arg-order` nor `enum-value-order`; rows **156** across
+    **67** groups, artifact `rust/parity/backend/api-surface-diff-2026-12-03-enum-pin.json`. The single
+    surviving enum row is `PageLayoutTabLayoutMode`: the reference declares `GRID, VERTICAL_LIST, CANVAS`
+    with `CANVAS` deprecated ("Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.") and the port
+    declares `GRID, VERTICAL_LIST` — a value-set row owned by tracker #140, not an order row.
+    Emission sites: `/metadata` argument order is declared in `ARG_SPECS`
+    (`metadata/api/selection.rs:5167`) and enum value order in `ENUM_VALUES` (`:7796`); the five consumers
+    of that table (`:12160`, `:12455`, `:12677`, `:12688`, `:12951`) look names up by key, so list order
+    carries no runtime behaviour and only the introspection contract depends on it. The core plane's order
+    is served by `schema_type_specs` (`query/entry/graphql.rs:4619-4626` for `create{singular}`,
+    `:4663-4672` for `create{plural}`) and mirrored in the SDL templates (`query/entry/schema.rs:537`,
+    `:555`); the `schema.rs:561` attribution in the older ledger is the instrument's name lookup, not a
+    serving path. Four pins hold the contract (line numbers as of the `feature/arg-order` tip):
+    `the_reordered_roots_keep_the_reference_argument_declaration_order` (48 roots, `selection.rs:12961`),
+    `the_enum_value_registries_keep_the_reference_value_declaration_order` (88 enums — every `/metadata`
+    enum whose reference sequence is not alphabetical, `selection.rs:13194`),
+    `sdl_contains_the_workspace_object_and_connection_names` (`schema.rs:1516-1517`, full literal
+    signatures), and `the_create_roots_declare_the_reference_argument_order` (`graphql.rs:7311`).
+    Two of those were exercised locally by flipping the declared order and reading the failure:
+    alphabetising `AgentChatChannelThreadStatus` inside `ENUM_VALUES` (`OPEN, SNOOZED, DONE` →
+    `DONE, OPEN, SNOOZED`) fails at `selection.rs:14029` with
+    `assertion 'left == right' failed: AgentChatChannelThreadStatus value order drifted`, and swapping
+    the `create{singular}` template back to `shareWith` before `upsert` fails at `schema.rs:1516` with
+    `assertion failed: sdl.contains("createPerson(data: PersonCreateInput!, upsert: Boolean,
+    shareWith: [ShareWithInput!]): Person!")`. Both flips were reverted; neither is in a commit.
+    Order comes from the reference's introspection — an alphabetised capture is the bug, not the contract.
 7. **Re-measurement debt — discharged for this tree on 2026-12-03.** The generated
    `api-surface-diff` block in `rust/UI_PARITY.md` was a pre-merge snapshot; it has now been re-run
    against an instance built from main with `RUN_LABEL=2026-12-03-merged`
@@ -2339,6 +2748,212 @@ it a row rather than a guess.
    removed with SQL. A warm instance keeps serving the deleted field because `load_flat_maps` reads the
    workspace's flat maps through `metadata_cache`
    (`rust/crates/server/src/metadata/api/service.rs:140`), so this half must be measured on a cold instance.
+11. **Custom-object field naming and reserved-field seeding — the 15 rows of item 10 are off the ledger,
+   60 remain and they are not this surface.** Two emission sites changed, both inside this lane's
+   ownership, and nothing else in `metadata/api` or `metadata/names.rs` was touched.
+   - *Relation inverse name (8 rows).* The inverse's `name` now comes from the object that owns the
+     forward relation — `parent_object.name_plural` for a MANY_TO_ONE, `parent_object.name_singular`
+     otherwise (`rust/crates/server/src/metadata/api/service.rs:821-824`, consumed as the field name at
+     `:876`) — taken directly when it is a valid field name, with the label derivation kept only as the
+     fallback for a metadata name that is not one (`:826-836`). The caller-supplied `targetFieldLabel` is
+     still what the inverse carries as `label` (`:877`), which is the reference's arrangement:
+     `probe-fields-reference-2026-12-03.json` `referenceFieldLabels.probeInverseFields` pairs name
+     `noteTargets` with label `Notes`, `agentChatThreadTargets` with `Chats`, and names `taskTargets`,
+     `timelineActivities`, `attachments` the same way. Compounding it, `slugify`
+     (`rust/crates/server/src/metadata/names.rs:534`) no longer lowercases its folded input, so
+     `compute_metadata_name_from_label` (`:565`) keeps the boundaries `camel_case` needs;
+     `is_valid_object_name_format` is exported at `:596`. Call sites checked before changing it: `slugify`
+     has one caller (`names.rs:565`), and that one has the two label validators plus this branch — the
+     golden vectors in `names.rs::tests` were rewritten case-preserving
+     (`Rocket_Model`, `New_App`, `3D_Printer`, `R_D_Projects`, `ACCRUEL`) rather than loosened, and the
+     forward side is unchanged because the field `name` still comes from the caller's `name`/`fieldName`
+     and the object's `nameSingular`/`namePlural` derivation was not modified. The base artifact shows the
+     old behaviour as `Probe.notetargets` / `.tasktargets` / `.timelineactivities` /
+     `.agentchatthreadtargets` (`dto-field-extra`, reported at `query/entry/schema.rs:254`); those four and
+     the four `dto-field-missing` pairs are all absent from the re-measure.
+   - *Reserved system fields (8 specs now).* `normalize_create_action_entities`
+     (`rust/crates/server/src/metadata/api/service.rs:2319`), which `metadata/api/handlers.rs:390` calls
+     only on the metadata mutation path, seeds the reserved custom-object fields through
+     `seed_reserved_system_fields` (call at `:2338`, definition `:2463`, specs `reserved_system_fields`
+     `:2353`), and `fold_fields_into_object_creates` (`:2540`) moves a field create that belongs to a
+     not-yet-created object into that object's create payload instead of leaving it as a standalone action
+     (`object_field_names_in_batch` `:2438` is the dedupe that keeps a field the caller already named
+     alone). `transpile_create_object` (`:472`) itself still builds only the `name` field
+     (`:514` picks the identifier name). Standard objects are created through `standard_objects.rs`, not
+     this path, and in the re-measure no `byKind` bucket grew, so the standard-object surface moved
+     nowhere. The eighth spec, added after the batch-D merge, is `id` — UUID, non-null, `defaultValue`
+     `"uuid"`; it is what carries the aggregate family for a custom object, because the aggregate rule
+     runs over the object's field rows (`get-available-aggregations-from-object-fields.util.ts:24-75`,
+     which skips only `FieldMetadataType.RELATION` at `:26-28`). Without it the port's
+     `ProbeConnection` served 49 fields / 46 aggregates against the reference's 54 / 51; with it the
+     measured pair is `54f/51a` and `ProbeGroupByConnection` `55f/51a` on both planes
+     (`rust/parity/backend/relation-aggregate-idseed-2026-12-03.json` before leg,
+     `relation-aggregate-idseed-after-2026-12-03.json` after leg, both captured with
+     `rust/parity/backend/capture-relation-aggregates.py`). The seeded rows were also read one by one
+     against the reference's `probe`: 14 field rows on each plane, and for all nine metadata names the
+     type / `isSystem` / `isNullable` / `isUnique` quadruple agrees
+     (`field-order-ref-probe-2026-12-03.json`, `field-order-port-probe-2026-12-03.json`). The DDL keeps
+     one column per base name — `_probe` answers `id|uuid|NO`, `createdAt`, `updatedAt`, `deletedAt` once
+     each (17 columns total), because a metadata row named for a base column reuses it
+     (`workspace_migrations/runner.rs:1115` `BASE_COLUMN_NAMES`, `:1153` `is_base_column_field`,
+     guard at `:1671`).
+   Re-measure: `rust/parity/backend/api-surface-diff-2026-12-03-obj-field.json` +
+   `-ledger.md`, produced by `RUN_LABEL=2026-12-03-obj-field bash rust/tools/differ-fidelity-run.sh`
+   (lane-owned instance, both tokens minted by the script, `UI_PARITY.md` block synced by the same run).
+   `totals.rows 517 → 420`, groups `208 → 196`, `dto-field-missing 153 → 60`, `dto-field-extra 4 → 0`,
+   `coverage.core.dtoFields 14952/15226 (98.2%) → 15166/15226 (99.6%)`, `dataDerived` held at `0`.
+   Second re-measure on the merged tip with the `id` spec:
+   `rust/parity/backend/api-surface-diff-2026-12-03-obj-field-id.json` + `-ledger.md`, produced by
+   `RUN_LABEL=2026-12-03-obj-field-id NUDGE_BIN=/tmp/nudge-target-obj-field-naming/debug/nudge-server
+   bash rust/tools/differ-fidelity-run.sh` against `ab531388` (origin/main `da1faacb` merged in).
+   `rows 420 → 163`, groups `196 → 66`, `dto-field-missing 60 → 50`,
+   `coverage.core.dtoFields 15166/15226 (99.6%) → 15176/15226 (99.7%)`, `dataDerived 0`, `gaps 0`.
+   The 420-row artifact's `dto-field-missing` breaks down as 50 `*TargetProbe` + 10 `*Id` aggregates
+   (per-target tally of `api-surface-diff-2026-12-03-obj-field.json`), and the 163-row artifact's 50 rows
+   are all `*TargetProbe` with zero `*Id` rows — so the seed closes the ten `id` aggregates and nothing
+   else in that family. The other buckets fell to the arg-order, enum-order, error-contract and REST
+   lanes merged in between; this lane is not credited for them.
+   Port-side live evidence: `rust/parity/backend/obj-field-naming-port-verify-2026-12-03.json`
+   (reproducer `rust/parity/backend/capture-obj-field-verify.py`, run against the lane instance on 3025).
+   The re-seeded `probe` answers `attachments`, `taskTargets`, `timelineActivities`,
+   `agentChatThreadTargets` with the supplied labels, and a scratch object made through the port's own
+   `createOneObject` carries nine field rows — `id, name, createdAt, updatedAt, deletedAt, createdBy,
+   updatedBy, position, searchVector` — with the reference's types and nullability (`id`/`createdAt`/
+   `updatedAt`/`createdBy`/`updatedBy`/`position` non-null, `name`/`deletedAt`/`searchVector` nullable,
+   matching `referenceFieldLabels.probeStandardFields` plus the `id` row). That run is
+   `rust/parity/backend/obj-field-idseed-scratch-2026-12-03.json` (reproducer
+   `rust/parity/backend/capture-obj-field-verify.py`, now against the lane instance on 3041, with the
+   destroy corrected to the shape the port answers: `deleteOneObject(input:{id})` — the
+   `filter:{id:{eq:}}` form the earlier artifact used is rejected as `Unknown argument "filter"`).
+   Metadata rows round-trip clean: `core.objectMetadata` `556 → 556`, `core.fieldMetadata`
+   `9559 → 9559`, `core.indexMetadata` `1850 → 1850`, and no orphan index row remains after the
+   destroy (`core."indexMetadata"` has no `indexFieldMetadata` column — the check is
+   `not exists (select 1 from core."objectMetadata" o where o.id = i."objectMetadataId")`, which
+   answers `0`). The scratch table's own columns came back
+   empty in that artifact because they were read in the same request cycle as the create; the
+   duplicate-column invariant is instead evidenced twice — the DB test reads
+   `information_schema.columns` for `_rocket` and requires exactly one column per base name
+   (`service.rs:5679-5696`), and the re-seeded `_probe` answers 17 columns with a single
+   `id|uuid|NO` (`workspace_2190d9uoeg8tjf8kgv258ik1y._probe`). The fixture changed with the rule:
+   `seed-parity-fixture.py` now passes the display labels (`Attachments`, `Notes`, `Tasks`,
+   `Timeline Activities`, `Chats`) instead of smuggling a plural into the label, so the naming path is
+   exercised rather than hidden. The record-plane and label follow-ups ran on the same 3041 instance:
+   `capture-record-plane.py` → `record-plane-idseed-2026-12-03.json`, `capture-record-surface.py` →
+   `record-mutation-surface-2026-12-03.json`, `capture-record-strictness.py` →
+   `record-plane-strictness-2026-12-03.json`, `capture-label-roundtrip.py` →
+   `label-roundtrip-2026-12-03.json`. Tests live in `metadata::api::service::custom_object_field_naming_tests`
+   (`service.rs:2628`, 6 tests) plus `names.rs:917`; non-vacuity was captured by flipping production code
+   only — label-derived naming back to `compute_metadata_name_from_label(&target_field_label, true)`,
+   the seed call to `seed_reserved_system_fields(&mut Vec::new())`, and `slugify` back to
+   `fold_to_slug_characters(label).to_lowercase()` — which failed 7 of the 8 targeted tests with
+   `noteTargetsOnTheProbeSide ≠ noteTargets`, `chats ≠ agentChatThreadTargets`, `probes ≠ probe`,
+   `["name"] ≠ the eight-name order`, `0 ≠ 1` for the dedupe case, `notetargets ≠ noteTargets` and
+   `rocket_model ≠ Rocket_Model`; the restored code answers `25 passed; 0 failed` on
+   `metadata::names metadata::api::service`. For the `id` spec the flip was the spec itself
+   (`reserved_system_fields` back to seven entries, no other edit): the unit test fails with
+   `["name", "createdAt", …] ≠ ["name", "id", "createdAt", …]` and
+   `create_one_object_persists_object_and_name_field_end_to_end` fails at `service.rs:5577` with
+   `left: ["createdAt", "createdBy", "deletedAt", "name", "position", "searchVector", "updatedAt",
+   "updatedBy"]` against the nine-name right side. Restored, `cargo test -p nudge-server --lib
+   metadata::api::service` answers `44 passed; 0 failed` and `metadata::names` `19 passed; 0 failed`
+   against an isolated `nudge_ofn_test` database on port 5444 and redis db 7 (the `--bins` leg is
+   vacuous on this tree — 0 tests, exit 0 — because the bin target is a thin `main.rs`).
+   Open, measured here but not closed:
+   - The 50 surviving `core/dto dto-field-missing` rows are one family: five aggregates
+     (`countUniqueValues`/`countEmpty`/`countNotEmpty`/`percentageEmpty`/`percentageNotEmpty`) over
+     `TargetProbe` on ten connection types — `NoteTargetConnection`/`NoteTargetGroupByConnection`,
+     the same pair for `TaskTarget`, `Attachment`, `TimelineActivity`, `AgentChatThreadTarget` (10 rows
+     per aggregate, tally in `rust/parity/backend/targetprobe-morph-2026-12-03.json`). They are not an
+     emitter gap. The reference stores each `targetProbe` as `MORPH_RELATION` inside the object's own
+     `target` morph group, and upstream's generator skips only `FieldMetadataType.RELATION`
+     (`get-available-aggregations-from-object-fields.util.ts:26-28`), so a morph child receives the
+     family; the port's fixture creates `targetProbe` as a plain `RELATION`/`MANY_TO_ONE`
+     (`rust/tools/seed-parity-fixture.py:155-186`), which the port — like upstream — skips. Two-sided
+     row capture: `targetprobe-morph-2026-12-03.json` answers `MORPH_RELATION` for all five reference
+     targets and `RELATION` for the port's `targetProbe` while its sibling children are
+     `MORPH_RELATION`. What is missing is creation, not emission: `transpile_create_field` branches on
+     `FieldMetadataType::Relation` only (`service.rs:733`), and although
+     `metadata/api/selection.rs:8751` and `:9226` declare `morphRelationsCreationPayload` /
+     `morphRelationsUpdatePayload` on the create/update inputs, nothing consumes them. A further
+     consequence measured in the same capture: the reference's morph children do carry the aggregate
+     family, so once the payload is honoured the rows should close without touching the emitter.
+   - Field row ORDER is not an observable axis on either plane. Reading
+     `/metadata fields(filter:{objectMetadataId:{eq:…}})` for the reference's `probe` returns
+     `updatedBy, timelineActivities, position, agentChatThreadTargets, createdBy, createdAt, id,
+     noteTargets, searchVector, deletedAt, attachments, name, taskTargets, updatedAt` and the port
+     returns `agentChatThreadTargets, updatedBy, timelineActivities, name, attachments, createdBy, id,
+     taskTargets, updatedAt, deletedAt, noteTargets, searchVector, position, createdAt` — unsorted on
+     both sides (`field-order-ref-probe-2026-12-03.json`, `field-order-port-probe-2026-12-03.json`),
+     with `position` not even a field of the reference's `Field` type
+     (`Cannot query field "position" on type "Field"`). The unit test therefore pins the order of the
+     actions the port emits, not a wire ordering; the instrument has no dto field-order kind.
+   - `searchVector` gets its column but no GIN index and no `searchFieldMetadata` row, unlike upstream's
+     side-effect handler (`object-search-vector-on-create-side-effect-handler.service.ts:22-70` in the
+     pinned checkout). The index half belongs to `metadata/builders/index.rs`, outside this lane.
+   - Re-seeding a fixture hit an unrelated blocker, and the two cases are now separated. Deleting an
+     object that OWNS relations leaves those relations' system-side-effect index rows behind: the old
+     `probe` carried five `targetProbe` relations, and its `deleteOneObject` left five
+     `core."indexMetadata"` rows that `deleteOneIndex` refuses
+     (`metadata/api/handlers.rs:1322-1328`, `metadata/builders/index.rs:187`), so that fixture could
+     only be re-created after direct SQL cleanup. A relation-free scratch object leaves nothing: the
+     round-trip in `parity/backend/obj-field-idseed-scratch-2026-12-03.json` ends at
+     `indexMetadata` `1850 → 1850`, and re-checking the shared parity database now answers zero
+     `indexMetadata` rows whose `objectMetadataId` has no `objectMetadata` row (`select count(*) from
+     core."indexMetadata" i where not exists (select 1 from core."objectMetadata" o where o.id =
+     i."objectMetadataId")` → `0`). The defect itself is unfixed and stays open for the index owner.
+   - Custom-object records are reachable now, which retires this bullet's earlier wording that the
+     `probes` root answered `Column "id" does not exist on "probe"` (that error was the missing `id`
+     row, and the table name was never the problem: `query/repository/table_shape.rs:91-97` resolves
+     the stored `targetTableName = "DEPRECATED"` through `compute_object_target_table` to `_probe`,
+     and `company` carries the same `DEPRECATED` value). Measured on the merged build with
+     `parity/backend/capture-record-plane.py` → `record-plane-idseed-2026-12-03.json`:
+     `createProbe(data:{name:…}){ id name position }` returns the record, `probes(first:5)` returns
+     edges with `id`/`name`/`position`/`createdAt`/`updatedAt` and `totalCount`,
+     `probe(filter:{id:{eq:…}})` reads the row back, `deleteProbe(id:…)` answers `deletedAt` (soft),
+     rows `0 → 2 → 1 → 0` with the scratch rows removed by direct SQL so the fixture table is empty
+     again. `capture-record-surface.py` → `record-mutation-surface-2026-12-03.json` compares the
+     declared surface on both planes and finds it identical: `probes`
+     `['first','last','offset','before','after','filter','orderBy']`, `probe` `['filter']`,
+     `createProbe` `['data','upsert','shareWith']`, `updateProbe` `['id','data']`, `deleteProbe`
+     `['id']`, and the `Probe` type's 14 field names identical as a set (again unordered, as the
+     metadata `fields` listing is). `__type(name:"CreateProbePayload")` is null on both planes, so a
+     create returns the record flat, and selecting an undefined subfield answers `nope: null` on both
+     planes — the leniency matches. The record roots stay out of the metadata plane (`__type` on
+     `/metadata` returns nothing for them on either plane, which is why the differ's op counts are
+     unaffected).
+   - Open record-plane row, not this lane's file: an undeclared argument is silently ignored by the
+     port and is a user error on the reference. `{ probes(paging:{first:1}){ edges{ node{ id } } } }`
+     returns rows on the port, where `paging` is not a declared argument of that root, and on the
+     reference returns `{"data":{"probes":null},"errors":[{"message":"Argument not allowed: paging",
+     "extensions":{"code":"BAD_USER_INPUT","subCode":"INVALID_QUERY_INPUT","userFriendlyMessage":
+     "An error occurred."}}]}` (`parity/backend/record-plane-strictness-2026-12-03.json`,
+     `capture-record-strictness.py`). The port has this message only for the group-by entry point
+     (`query/entry/graphql.rs:1470-1487`, text at `:1484`); the record connection path picks its
+     arguments by name (`query/entry/graphql.rs:1203-1204`, `:1321-1327`) and never rejects the rest,
+     so the one-line change is an allowlist over the declared record-root arguments emitting the same
+     `Argument not allowed: {name}` text.
+   - Open record-plane row: `position` for a custom-object record. Three sequential `createProbe`
+     calls on a table that already held three rows land at `-3`, `-4`, `-5` (the first three on the
+     same table were `0`, `-1`, `-2`), i.e. each new record takes `min(existing) - 1`, while the
+     reference's single stored probe row has `position: 0`
+     (`record-plane-strictness-2026-12-03.json`). A reference create sequence cannot be captured (the
+     reference is read-only), so this is an open measurement rather than a verdict. The write-side
+     `_positionFirstIndex`/`_positionLastIndex` injection is at `query/runner/create.rs:116-123`.
+   - The labels of the eight seeded rows equal the live reference's labels, nine of nine, so the
+     question this bullet used to leave open is settled for the port's side of it:
+     `capture-label-roundtrip.py` → `label-roundtrip-2026-12-03.json` creates a scratch object on the
+     port through `createOneObject(input:{object:{…}})`, reads
+     `fields(filter:{objectMetadataId:{eq:…}}){ name label type isSystem isNullable }` and destroys it
+     with the port's own `deleteOneObject(input:{id:…})` (visible objects `38 → 38`); against the
+     reference's stored capture (`probe-fields-reference-2026-12-03.json`,
+     `referenceFieldLabels.probeStandardFields`) every pair matches — `id ID`, `name Name`,
+     `createdAt Creation date`, `updatedAt Updated at`, `deletedAt Deleted at`,
+     `createdBy Created by`, `updatedBy Updated by`, `position Position`,
+     `searchVector Search vector`. The unit test pins the eight system triples at
+     `service.rs:3016-3023`. Worth recording because the pinned checkout disagrees with the running
+     reference on one of them: `build-reserved-system-flat-field-metadatas-for-custom-object.util.ts:14-100`
+     carries `Last update` where the reference's own `probe.updatedAt` answers `Updated at`; the port
+     follows the reference.
 
 ## Provider / webhook / OAuth-server REST routes (lane `feature/provider-routes`, 2026-12-03)
 
@@ -2513,8 +3128,7 @@ Nothing else, consistent with the 18/17 premise, so no new instrument blind spot
 run. REST enumeration counts: portDeclared 86, referenceDeclared 93 (31 templated), probed 63,
 pairedTemplated 8, referencePrefixes 12, referenceServesOutsideControllers `["/graphql"]`.
 
-Still open across the surface (not fixed here): the 124 `arg-order` rows (metadata 44/92, core
-192/268), the 73 metadata `enum-value-order` rows plus the `metadata` 37/110 enum-value set, the 153
+Still open across the surface: the 153
 `dto-field-missing` and 15 `dto-field-type` rows on the core DTO leg, and the 47 bucket-(a) route-missingpaths — of which 30 (`/rest` CRUD plane) close on the `feature/rest-metadata-crud-lane` merge and 17
 (8 `/rest` bespoke + 9 non-`/rest`) remain open pending a port router; the `/rest` route-extra is the
 `#[cfg(test)]` test-router artifact, not a gap. The 153 `dto-field-missing` are the seeded-fixture
@@ -2525,6 +3139,12 @@ countUniqueValues/percentageEmpty/percentageNotEmptyTargetProbe` across the five
 the earlier blanket "aggregate family never generated over a relation" attribution is withdrawn
 (`rust/parity/backend/relation-aggregate-contract-2026-12-03.md`); owned by items 9–10 / tracker #146,
 not by this REST pass.
+
+That same run counted 124 `arg-order` rows and 72 `enum-value-order` rows. Both families measured a
+pre-merge tree against a pre-merge instance (the port leg pointed at a server started before
+`2639418e`/`e741b3e6` landed), and item 6a records the counts from an instance built from the merged
+tree: `arg-order` 0 rows, `enum-value-order` 0 rows, one `enum-value-missing` row on
+`PageLayoutTabLayoutMode` owned by tracker #140.
 
 ## enum-rich-types lane — `core/dto` enum rows are graphql.rs-bound (measured 2026-12-03, tracker #149)
 

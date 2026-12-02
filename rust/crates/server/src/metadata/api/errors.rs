@@ -23,6 +23,7 @@ pub struct GraphQlError {
     pub message: String,
     pub code: &'static str,
     pub extensions: Value,
+    pub locations: Option<Box<Value>>,
 }
 
 impl GraphQlError {
@@ -31,7 +32,13 @@ impl GraphQlError {
             message: message.into(),
             code,
             extensions: json!({}),
+            locations: None,
         }
+    }
+
+    pub fn with_location(mut self, line: usize, column: usize) -> Self {
+        self.locations = Some(Box::new(json!([{ "line": line, "column": column }])));
+        self
     }
 
     pub fn with_extensions(mut self, extensions: Value) -> Self {
@@ -69,6 +76,13 @@ impl GraphQlError {
         ))
         .with_sub_code("INVALID_QUERY_INPUT")
         .with_user_friendly_message("An error occurred.")
+    }
+
+    pub fn variable_coercion(message: impl Into<String>) -> Self {
+        Self::user_input(message).with_extensions(json!({
+            "http": { "status": 400 },
+            "userFriendlyMessage": "An error occurred.",
+        }))
     }
 
     pub fn validation(message: impl Into<String>) -> Self {
@@ -118,6 +132,7 @@ impl GraphQlError {
             message: message.into(),
             code: METADATA_VALIDATION_FAILED,
             extensions,
+            locations: None,
         }
     }
 
@@ -143,29 +158,23 @@ impl GraphQlError {
 
         extensions.insert("code".to_string(), json!(code));
 
-        json!({
-            "message": self.message,
-            "extensions": extensions,
-        })
+        let mut payload = serde_json::Map::new();
+
+        payload.insert("message".to_string(), json!(self.message));
+
+        if let Some(locations) = &self.locations {
+            payload.insert("locations".to_string(), Value::clone(locations));
+        }
+
+        payload.insert("extensions".to_string(), Value::Object(extensions));
+
+        Value::Object(payload)
     }
 }
 
 impl Serialize for GraphQlError {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut extensions = match self.extensions.clone() {
-            Value::Object(object) => object,
-            _ => serde_json::Map::new(),
-        };
-
-        let code = self.code.to_string();
-
-        extensions.insert("code".to_string(), json!(code));
-
-        json!({
-            "message": self.message,
-            "extensions": extensions,
-        })
-        .serialize(serializer)
+        self.to_json().serialize(serializer)
     }
 }
 

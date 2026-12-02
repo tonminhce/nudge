@@ -1,0 +1,13 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Variable \"$n\" is never used."
+   }
+  ]
+ },
+ "status": 200
+}

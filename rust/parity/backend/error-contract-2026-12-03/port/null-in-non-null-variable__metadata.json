@@ -1,0 +1,17 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "BAD_USER_INPUT",
+     "http": {
+      "status": 400
+     },
+     "userFriendlyMessage": "An error occurred."
+    },
+    "message": "Variable \"$n\" of non-null type \"Int!\" must not be null."
+   }
+  ]
+ },
+ "status": 400
+}

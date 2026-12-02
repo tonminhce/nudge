@@ -1,0 +1,2390 @@
+{
+  "planes": {
+    "core": {
+      "kind": {
+        "agentChatThreadParticipants": "Query",
+        "agentChatThreadParticipantsGroupBy": "Query",
+        "agentChatThreadTargets": "Query",
+        "agentChatThreadTargetsGroupBy": "Query",
+        "agentChatThreads": "Query",
+        "agentChatThreadsGroupBy": "Query",
+        "agentMessageParts": "Query",
+        "agentMessagePartsGroupBy": "Query",
+        "agentMessageReactions": "Query",
+        "agentMessageReactionsGroupBy": "Query",
+        "agentMessages": "Query",
+        "agentMessagesGroupBy": "Query",
+        "agentTurns": "Query",
+        "agentTurnsGroupBy": "Query",
+        "attachments": "Query",
+        "attachmentsGroupBy": "Query",
+        "blocklists": "Query",
+        "blocklistsGroupBy": "Query",
+        "calendarChannelEventAssociations": "Query",
+        "calendarChannelEventAssociationsGroupBy": "Query",
+        "calendarEventParticipants": "Query",
+        "calendarEventParticipantsGroupBy": "Query",
+        "calendarEventTargets": "Query",
+        "calendarEventTargetsGroupBy": "Query",
+        "calendarEvents": "Query",
+        "calendarEventsGroupBy": "Query",
+        "callRecordings": "Query",
+        "callRecordingsGroupBy": "Query",
+        "campaignDeliveries": "Query",
+        "campaignDeliveriesGroupBy": "Query",
+        "companies": "Query",
+        "companiesGroupBy": "Query",
+        "companyDuplicates": "Query",
+        "createAgentChatThread": "Mutation",
+        "createAgentChatThreadParticipant": "Mutation",
+        "createAgentChatThreadParticipants": "Mutation",
+        "createAgentChatThreadTarget": "Mutation",
+        "createAgentChatThreadTargets": "Mutation",
+        "createAgentChatThreads": "Mutation",
+        "createAgentMessage": "Mutation",
+        "createAgentMessagePart": "Mutation",
+        "createAgentMessageParts": "Mutation",
+        "createAgentMessageReaction": "Mutation",
+        "createAgentMessageReactions": "Mutation",
+        "createAgentMessages": "Mutation",
+        "createAgentTurn": "Mutation",
+        "createAgentTurns": "Mutation",
+        "createAttachment": "Mutation",
+        "createAttachments": "Mutation",
+        "createBlocklist": "Mutation",
+        "createBlocklists": "Mutation",
+        "createCalendarChannelEventAssociation": "Mutation",
+        "createCalendarChannelEventAssociations": "Mutation",
+        "createCalendarEvent": "Mutation",
+        "createCalendarEventParticipant": "Mutation",
+        "createCalendarEventParticipants": "Mutation",
+        "createCalendarEventTarget": "Mutation",
+        "createCalendarEventTargets": "Mutation",
+        "createCalendarEvents": "Mutation",
+        "createCallRecording": "Mutation",
+        "createCallRecordings": "Mutation",
+        "createCampaignDeliveries": "Mutation",
+        "createCampaignDelivery": "Mutation",
+        "createCompanies": "Mutation",
+        "createCompany": "Mutation",
+        "createDashboard": "Mutation",
+        "createDashboards": "Mutation",
+        "createMessage": "Mutation",
+        "createMessageCampaign": "Mutation",
+        "createMessageCampaigns": "Mutation",
+        "createMessageChannelMessageAssociation": "Mutation",
+        "createMessageChannelMessageAssociationMessageFolder": "Mutation",
+        "createMessageChannelMessageAssociationMessageFolders": "Mutation",
+        "createMessageChannelMessageAssociations": "Mutation",
+        "createMessageList": "Mutation",
+        "createMessageListMember": "Mutation",
+        "createMessageListMembers": "Mutation",
+        "createMessageLists": "Mutation",
+        "createMessageParticipant": "Mutation",
+        "createMessageParticipants": "Mutation",
+        "createMessageSuppression": "Mutation",
+        "createMessageSuppressions": "Mutation",
+        "createMessageThread": "Mutation",
+        "createMessageThreadTarget": "Mutation",
+        "createMessageThreadTargets": "Mutation",
+        "createMessageThreads": "Mutation",
+        "createMessages": "Mutation",
+        "createNote": "Mutation",
+        "createNoteTarget": "Mutation",
+        "createNoteTargets": "Mutation",
+        "createNotes": "Mutation",
+        "createOpportunities": "Mutation",
+        "createOpportunity": "Mutation",
+        "createPeople": "Mutation",
+        "createPerson": "Mutation",
+        "createProbe": "Mutation",
+        "createProbes": "Mutation",
+        "createShortLink": "Mutation",
+        "createShortLinks": "Mutation",
+        "createTask": "Mutation",
+        "createTaskTarget": "Mutation",
+        "createTaskTargets": "Mutation",
+        "createTasks": "Mutation",
+        "createTimelineActivities": "Mutation",
+        "createTimelineActivity": "Mutation",
+        "createWorkflowRun": "Mutation",
+        "createWorkflowRuns": "Mutation",
+        "createWorkspaceMember": "Mutation",
+        "createWorkspaceMembers": "Mutation",
+        "dashboards": "Query",
+        "dashboardsGroupBy": "Query",
+        "mergeAgentChatThreadParticipants": "Mutation",
+        "mergeAgentChatThreadTargets": "Mutation",
+        "mergeAgentChatThreads": "Mutation",
+        "mergeAgentMessageParts": "Mutation",
+        "mergeAgentMessageReactions": "Mutation",
+        "mergeAgentMessages": "Mutation",
+        "mergeAgentTurns": "Mutation",
+        "mergeAttachments": "Mutation",
+        "mergeBlocklists": "Mutation",
+        "mergeCalendarChannelEventAssociations": "Mutation",
+        "mergeCalendarEventParticipants": "Mutation",
+        "mergeCalendarEventTargets": "Mutation",
+        "mergeCalendarEvents": "Mutation",
+        "mergeCallRecordings": "Mutation",
+        "mergeCampaignDeliveries": "Mutation",
+        "mergeCompanies": "Mutation",
+        "mergeDashboards": "Mutation",
+        "mergeMessageCampaigns": "Mutation",
+        "mergeMessageChannelMessageAssociationMessageFolders": "Mutation",
+        "mergeMessageChannelMessageAssociations": "Mutation",
+        "mergeMessageListMembers": "Mutation",
+        "mergeMessageLists": "Mutation",
+        "mergeMessageParticipants": "Mutation",
+        "mergeMessageSuppressions": "Mutation",
+        "mergeMessageThreadTargets": "Mutation",
+        "mergeMessageThreads": "Mutation",
+        "mergeMessages": "Mutation",
+        "mergeNoteTargets": "Mutation",
+        "mergeNotes": "Mutation",
+        "mergeOpportunities": "Mutation",
+        "mergePeople": "Mutation",
+        "mergeProbes": "Mutation",
+        "mergeShortLinks": "Mutation",
+        "mergeTaskTargets": "Mutation",
+        "mergeTasks": "Mutation",
+        "mergeTimelineActivities": "Mutation",
+        "mergeWorkflowRuns": "Mutation",
+        "mergeWorkspaceMembers": "Mutation",
+        "messageCampaigns": "Query",
+        "messageCampaignsGroupBy": "Query",
+        "messageChannelMessageAssociationMessageFolders": "Query",
+        "messageChannelMessageAssociationMessageFoldersGroupBy": "Query",
+        "messageChannelMessageAssociations": "Query",
+        "messageChannelMessageAssociationsGroupBy": "Query",
+        "messageListMembers": "Query",
+        "messageListMembersGroupBy": "Query",
+        "messageLists": "Query",
+        "messageListsGroupBy": "Query",
+        "messageParticipants": "Query",
+        "messageParticipantsGroupBy": "Query",
+        "messageSuppressions": "Query",
+        "messageSuppressionsGroupBy": "Query",
+        "messageThreadTargets": "Query",
+        "messageThreadTargetsGroupBy": "Query",
+        "messageThreads": "Query",
+        "messageThreadsGroupBy": "Query",
+        "messages": "Query",
+        "messagesGroupBy": "Query",
+        "noteTargets": "Query",
+        "noteTargetsGroupBy": "Query",
+        "notes": "Query",
+        "notesGroupBy": "Query",
+        "opportunities": "Query",
+        "opportunitiesGroupBy": "Query",
+        "people": "Query",
+        "peopleGroupBy": "Query",
+        "personDuplicates": "Query",
+        "probes": "Query",
+        "probesGroupBy": "Query",
+        "shortLinks": "Query",
+        "shortLinksGroupBy": "Query",
+        "taskTargets": "Query",
+        "taskTargetsGroupBy": "Query",
+        "tasks": "Query",
+        "tasksGroupBy": "Query",
+        "timelineActivities": "Query",
+        "timelineActivitiesGroupBy": "Query",
+        "updateAgentChatThread": "Mutation",
+        "updateAgentChatThreadParticipant": "Mutation",
+        "updateAgentChatThreadParticipants": "Mutation",
+        "updateAgentChatThreadTarget": "Mutation",
+        "updateAgentChatThreadTargets": "Mutation",
+        "updateAgentChatThreads": "Mutation",
+        "updateAgentMessage": "Mutation",
+        "updateAgentMessagePart": "Mutation",
+        "updateAgentMessageParts": "Mutation",
+        "updateAgentMessageReaction": "Mutation",
+        "updateAgentMessageReactions": "Mutation",
+        "updateAgentMessages": "Mutation",
+        "updateAgentTurn": "Mutation",
+        "updateAgentTurns": "Mutation",
+        "updateAttachment": "Mutation",
+        "updateAttachments": "Mutation",
+        "updateBlocklist": "Mutation",
+        "updateBlocklists": "Mutation",
+        "updateCalendarChannelEventAssociation": "Mutation",
+        "updateCalendarChannelEventAssociations": "Mutation",
+        "updateCalendarEvent": "Mutation",
+        "updateCalendarEventParticipant": "Mutation",
+        "updateCalendarEventParticipants": "Mutation",
+        "updateCalendarEventTarget": "Mutation",
+        "updateCalendarEventTargets": "Mutation",
+        "updateCalendarEvents": "Mutation",
+        "updateCallRecording": "Mutation",
+        "updateCallRecordings": "Mutation",
+        "updateCampaignDeliveries": "Mutation",
+        "updateCampaignDelivery": "Mutation",
+        "updateCompanies": "Mutation",
+        "updateCompany": "Mutation",
+        "updateDashboard": "Mutation",
+        "updateDashboards": "Mutation",
+        "updateMessage": "Mutation",
+        "updateMessageCampaign": "Mutation",
+        "updateMessageCampaigns": "Mutation",
+        "updateMessageChannelMessageAssociation": "Mutation",
+        "updateMessageChannelMessageAssociationMessageFolder": "Mutation",
+        "updateMessageChannelMessageAssociationMessageFolders": "Mutation",
+        "updateMessageChannelMessageAssociations": "Mutation",
+        "updateMessageList": "Mutation",
+        "updateMessageListMember": "Mutation",
+        "updateMessageListMembers": "Mutation",
+        "updateMessageLists": "Mutation",
+        "updateMessageParticipant": "Mutation",
+        "updateMessageParticipants": "Mutation",
+        "updateMessageSuppression": "Mutation",
+        "updateMessageSuppressions": "Mutation",
+        "updateMessageThread": "Mutation",
+        "updateMessageThreadTarget": "Mutation",
+        "updateMessageThreadTargets": "Mutation",
+        "updateMessageThreads": "Mutation",
+        "updateMessages": "Mutation",
+        "updateNote": "Mutation",
+        "updateNoteTarget": "Mutation",
+        "updateNoteTargets": "Mutation",
+        "updateNotes": "Mutation",
+        "updateOpportunities": "Mutation",
+        "updateOpportunity": "Mutation",
+        "updatePeople": "Mutation",
+        "updatePerson": "Mutation",
+        "updateProbe": "Mutation",
+        "updateProbes": "Mutation",
+        "updateShortLink": "Mutation",
+        "updateShortLinks": "Mutation",
+        "updateTask": "Mutation",
+        "updateTaskTarget": "Mutation",
+        "updateTaskTargets": "Mutation",
+        "updateTasks": "Mutation",
+        "updateTimelineActivities": "Mutation",
+        "updateTimelineActivity": "Mutation",
+        "updateWorkflowRun": "Mutation",
+        "updateWorkflowRuns": "Mutation",
+        "updateWorkspaceMember": "Mutation",
+        "updateWorkspaceMembers": "Mutation",
+        "workflowRuns": "Query",
+        "workflowRunsGroupBy": "Query",
+        "workspaceMembers": "Query",
+        "workspaceMembersGroupBy": "Query"
+      },
+      "order": {
+        "agentChatThreadParticipants": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentChatThreadParticipantsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "agentChatThreadTargets": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentChatThreadTargetsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "agentChatThreads": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentChatThreadsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "agentMessageParts": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentMessagePartsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "agentMessageReactions": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentMessageReactionsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "agentMessages": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentMessagesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "agentTurns": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "agentTurnsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "attachments": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "attachmentsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "blocklists": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "blocklistsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "calendarChannelEventAssociations": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "calendarChannelEventAssociationsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "calendarEventParticipants": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "calendarEventParticipantsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "calendarEventTargets": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "calendarEventTargetsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "calendarEvents": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "calendarEventsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "callRecordings": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "callRecordingsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "campaignDeliveries": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "campaignDeliveriesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "companies": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "companiesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "companyDuplicates": [
+          "ids",
+          "data"
+        ],
+        "createAgentChatThread": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentChatThreadParticipant": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentChatThreadParticipants": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentChatThreadTarget": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentChatThreadTargets": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentChatThreads": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentMessage": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentMessagePart": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentMessageParts": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentMessageReaction": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentMessageReactions": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentMessages": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentTurn": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAgentTurns": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAttachment": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createAttachments": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createBlocklist": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createBlocklists": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarChannelEventAssociation": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarChannelEventAssociations": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarEvent": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarEventParticipant": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarEventParticipants": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarEventTarget": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarEventTargets": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCalendarEvents": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCallRecording": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCallRecordings": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCampaignDeliveries": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCampaignDelivery": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCompanies": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createCompany": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createDashboard": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createDashboards": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessage": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageCampaign": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageCampaigns": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageChannelMessageAssociation": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageChannelMessageAssociationMessageFolder": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageChannelMessageAssociationMessageFolders": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageChannelMessageAssociations": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageList": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageListMember": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageListMembers": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageLists": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageParticipant": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageParticipants": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageSuppression": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageSuppressions": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageThread": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageThreadTarget": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageThreadTargets": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessageThreads": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createMessages": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createNote": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createNoteTarget": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createNoteTargets": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createNotes": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createOpportunities": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createOpportunity": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createPeople": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createPerson": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createProbe": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createProbes": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createShortLink": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createShortLinks": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createTask": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createTaskTarget": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createTaskTargets": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createTasks": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createTimelineActivities": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createTimelineActivity": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createWorkflowRun": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createWorkflowRuns": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createWorkspaceMember": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "createWorkspaceMembers": [
+          "data",
+          "upsert",
+          "shareWith"
+        ],
+        "dashboards": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "dashboardsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "mergeAgentChatThreadParticipants": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAgentChatThreadTargets": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAgentChatThreads": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAgentMessageParts": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAgentMessageReactions": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAgentMessages": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAgentTurns": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeAttachments": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeBlocklists": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCalendarChannelEventAssociations": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCalendarEventParticipants": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCalendarEventTargets": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCalendarEvents": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCallRecordings": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCampaignDeliveries": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeCompanies": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeDashboards": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageCampaigns": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageChannelMessageAssociationMessageFolders": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageChannelMessageAssociations": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageListMembers": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageLists": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageParticipants": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageSuppressions": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageThreadTargets": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessageThreads": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeMessages": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeNoteTargets": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeNotes": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeOpportunities": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergePeople": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeProbes": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeShortLinks": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeTaskTargets": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeTasks": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeTimelineActivities": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeWorkflowRuns": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "mergeWorkspaceMembers": [
+          "ids",
+          "conflictPriorityIndex",
+          "dryRun"
+        ],
+        "messageCampaigns": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageCampaignsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageChannelMessageAssociationMessageFolders": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageChannelMessageAssociationMessageFoldersGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageChannelMessageAssociations": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageChannelMessageAssociationsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageListMembers": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageListMembersGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageLists": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageListsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageParticipants": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageParticipantsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageSuppressions": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageSuppressionsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageThreadTargets": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageThreadTargetsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messageThreads": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messageThreadsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "messages": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "messagesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "noteTargets": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "noteTargetsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "notes": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "notesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "opportunities": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "opportunitiesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "people": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "peopleGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "personDuplicates": [
+          "ids",
+          "data"
+        ],
+        "probes": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "probesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "shortLinks": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "shortLinksGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "taskTargets": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "taskTargetsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "tasks": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "tasksGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "timelineActivities": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "timelineActivitiesGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "updateAgentChatThread": [
+          "id",
+          "data"
+        ],
+        "updateAgentChatThreadParticipant": [
+          "id",
+          "data"
+        ],
+        "updateAgentChatThreadParticipants": [
+          "data",
+          "filter"
+        ],
+        "updateAgentChatThreadTarget": [
+          "id",
+          "data"
+        ],
+        "updateAgentChatThreadTargets": [
+          "data",
+          "filter"
+        ],
+        "updateAgentChatThreads": [
+          "data",
+          "filter"
+        ],
+        "updateAgentMessage": [
+          "id",
+          "data"
+        ],
+        "updateAgentMessagePart": [
+          "id",
+          "data"
+        ],
+        "updateAgentMessageParts": [
+          "data",
+          "filter"
+        ],
+        "updateAgentMessageReaction": [
+          "id",
+          "data"
+        ],
+        "updateAgentMessageReactions": [
+          "data",
+          "filter"
+        ],
+        "updateAgentMessages": [
+          "data",
+          "filter"
+        ],
+        "updateAgentTurn": [
+          "id",
+          "data"
+        ],
+        "updateAgentTurns": [
+          "data",
+          "filter"
+        ],
+        "updateAttachment": [
+          "id",
+          "data"
+        ],
+        "updateAttachments": [
+          "data",
+          "filter"
+        ],
+        "updateBlocklist": [
+          "id",
+          "data"
+        ],
+        "updateBlocklists": [
+          "data",
+          "filter"
+        ],
+        "updateCalendarChannelEventAssociation": [
+          "id",
+          "data"
+        ],
+        "updateCalendarChannelEventAssociations": [
+          "data",
+          "filter"
+        ],
+        "updateCalendarEvent": [
+          "id",
+          "data"
+        ],
+        "updateCalendarEventParticipant": [
+          "id",
+          "data"
+        ],
+        "updateCalendarEventParticipants": [
+          "data",
+          "filter"
+        ],
+        "updateCalendarEventTarget": [
+          "id",
+          "data"
+        ],
+        "updateCalendarEventTargets": [
+          "data",
+          "filter"
+        ],
+        "updateCalendarEvents": [
+          "data",
+          "filter"
+        ],
+        "updateCallRecording": [
+          "id",
+          "data"
+        ],
+        "updateCallRecordings": [
+          "data",
+          "filter"
+        ],
+        "updateCampaignDeliveries": [
+          "data",
+          "filter"
+        ],
+        "updateCampaignDelivery": [
+          "id",
+          "data"
+        ],
+        "updateCompanies": [
+          "data",
+          "filter"
+        ],
+        "updateCompany": [
+          "id",
+          "data"
+        ],
+        "updateDashboard": [
+          "id",
+          "data"
+        ],
+        "updateDashboards": [
+          "data",
+          "filter"
+        ],
+        "updateMessage": [
+          "id",
+          "data"
+        ],
+        "updateMessageCampaign": [
+          "id",
+          "data"
+        ],
+        "updateMessageCampaigns": [
+          "data",
+          "filter"
+        ],
+        "updateMessageChannelMessageAssociation": [
+          "id",
+          "data"
+        ],
+        "updateMessageChannelMessageAssociationMessageFolder": [
+          "id",
+          "data"
+        ],
+        "updateMessageChannelMessageAssociationMessageFolders": [
+          "data",
+          "filter"
+        ],
+        "updateMessageChannelMessageAssociations": [
+          "data",
+          "filter"
+        ],
+        "updateMessageList": [
+          "id",
+          "data"
+        ],
+        "updateMessageListMember": [
+          "id",
+          "data"
+        ],
+        "updateMessageListMembers": [
+          "data",
+          "filter"
+        ],
+        "updateMessageLists": [
+          "data",
+          "filter"
+        ],
+        "updateMessageParticipant": [
+          "id",
+          "data"
+        ],
+        "updateMessageParticipants": [
+          "data",
+          "filter"
+        ],
+        "updateMessageSuppression": [
+          "id",
+          "data"
+        ],
+        "updateMessageSuppressions": [
+          "data",
+          "filter"
+        ],
+        "updateMessageThread": [
+          "id",
+          "data"
+        ],
+        "updateMessageThreadTarget": [
+          "id",
+          "data"
+        ],
+        "updateMessageThreadTargets": [
+          "data",
+          "filter"
+        ],
+        "updateMessageThreads": [
+          "data",
+          "filter"
+        ],
+        "updateMessages": [
+          "data",
+          "filter"
+        ],
+        "updateNote": [
+          "id",
+          "data"
+        ],
+        "updateNoteTarget": [
+          "id",
+          "data"
+        ],
+        "updateNoteTargets": [
+          "data",
+          "filter"
+        ],
+        "updateNotes": [
+          "data",
+          "filter"
+        ],
+        "updateOpportunities": [
+          "data",
+          "filter"
+        ],
+        "updateOpportunity": [
+          "id",
+          "data"
+        ],
+        "updatePeople": [
+          "data",
+          "filter"
+        ],
+        "updatePerson": [
+          "id",
+          "data"
+        ],
+        "updateProbe": [
+          "id",
+          "data"
+        ],
+        "updateProbes": [
+          "data",
+          "filter"
+        ],
+        "updateShortLink": [
+          "id",
+          "data"
+        ],
+        "updateShortLinks": [
+          "data",
+          "filter"
+        ],
+        "updateTask": [
+          "id",
+          "data"
+        ],
+        "updateTaskTarget": [
+          "id",
+          "data"
+        ],
+        "updateTaskTargets": [
+          "data",
+          "filter"
+        ],
+        "updateTasks": [
+          "data",
+          "filter"
+        ],
+        "updateTimelineActivities": [
+          "data",
+          "filter"
+        ],
+        "updateTimelineActivity": [
+          "id",
+          "data"
+        ],
+        "updateWorkflowRun": [
+          "id",
+          "data"
+        ],
+        "updateWorkflowRuns": [
+          "data",
+          "filter"
+        ],
+        "updateWorkspaceMember": [
+          "id",
+          "data"
+        ],
+        "updateWorkspaceMembers": [
+          "data",
+          "filter"
+        ],
+        "workflowRuns": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "workflowRunsGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ],
+        "workspaceMembers": [
+          "first",
+          "last",
+          "offset",
+          "before",
+          "after",
+          "filter",
+          "orderBy"
+        ],
+        "workspaceMembersGroupBy": [
+          "groupBy",
+          "filter",
+          "orderBy",
+          "orderByForRecords",
+          "viewId",
+          "limit",
+          "offsetForRecords"
+        ]
+      }
+    },
+    "metadata": {
+      "kind": {
+        "addAgentChatMessageReaction": "Mutation",
+        "agentChatChannelThreadIds": "Query",
+        "agentRunInsights": "Query",
+        "agentRuns": "Query",
+        "appKeyValue": "Query",
+        "approveApplicationIframeMediaPermissions": "Mutation",
+        "assignAgentChatThread": "Mutation",
+        "assignRoleToAgent": "Mutation",
+        "assignRoleToApiKey": "Mutation",
+        "authorizeApp": "Mutation",
+        "billingPortalSession": "Query",
+        "chatMessages": "Query",
+        "chatStreamCatchupChunks": "Query",
+        "checkUserExists": "Query",
+        "checkoutSession": "Mutation",
+        "completeApplicationFileUploads": "Mutation",
+        "completeBookCallOnboardingStep": "Mutation",
+        "completeNewWorkspaceLogoUpload": "Mutation",
+        "createApplicationFileUploads": "Mutation",
+        "createDevelopmentApplication": "Mutation",
+        "createFileUpload": "Mutation",
+        "createNewWorkspaceLogoUpload": "Mutation",
+        "createObjectEvent": "Mutation",
+        "createPublicDomain": "Mutation",
+        "createSubscriptionPaymentIntent": "Mutation",
+        "deleteAgentChatChannel": "Mutation",
+        "deleteAppKeyValue": "Mutation",
+        "emailPasswordResetLink": "Mutation",
+        "eventLogsLive": "Subscription",
+        "exportApplication": "Query",
+        "fields": "Query",
+        "findApplicationRegistrationMonitoring": "Query",
+        "findApplicationRegistrationStats": "Query",
+        "findClaimableApplicationRegistration": "Query",
+        "findInstallApplicationJobStatus": "Query",
+        "findOneApplication": "Query",
+        "findUninstallApplicationJobStatus": "Query",
+        "findUpgradeApplicationJobStatus": "Query",
+        "generateApiKeyToken": "Mutation",
+        "generateTwoFactorAuthenticationRecoveryCode": "Mutation",
+        "getAddressDetails": "Query",
+        "getAuthTokensFromLoginToken": "Mutation",
+        "getAuthTokensFromOTP": "Mutation",
+        "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": "Mutation",
+        "getAutoCompleteAddress": "Query",
+        "getLoginTokenFromCredentials": "Mutation",
+        "getPageLayouts": "Query",
+        "getViews": "Query",
+        "impersonate": "Mutation",
+        "initiateOTPProvisioning": "Mutation",
+        "installApplication": "Mutation",
+        "installMarketplaceApp": "Mutation",
+        "moveAgentChatThreadToChannel": "Mutation",
+        "objects": "Query",
+        "onAgentChatEvent": "Subscription",
+        "removeAgentChatMessageReaction": "Mutation",
+        "removeRecordShare": "Mutation",
+        "resendEmailVerificationToken": "Mutation",
+        "retryChatMessage": "Mutation",
+        "saveImapSmtpCaldavAccount": "Mutation",
+        "sendChatMessage": "Mutation",
+        "sendInvitations": "Mutation",
+        "setRecordPrivate": "Mutation",
+        "setRecordShare": "Mutation",
+        "signIn": "Mutation",
+        "signUp": "Mutation",
+        "signUpInWorkspace": "Mutation",
+        "snoozeAgentChatThreadInChannel": "Mutation",
+        "startWorkspaceSetupChat": "Mutation",
+        "syncApplication": "Mutation",
+        "trackAnalytics": "Mutation",
+        "transferApplicationRegistrationOwnership": "Mutation",
+        "updateAgentChatChannel": "Mutation",
+        "updateAgentChatThreadInboxState": "Mutation",
+        "updateApplication": "Mutation",
+        "updateMyUserApplicationVariable": "Mutation",
+        "updateOneApplicationVariable": "Mutation",
+        "updatePageLayout": "Mutation",
+        "updatePageLayoutTab": "Mutation",
+        "updatePageLayoutWidget": "Mutation",
+        "updatePageLayoutWithTabsAndWidgets": "Mutation",
+        "updatePasswordViaResetToken": "Mutation",
+        "updateUserEmail": "Mutation",
+        "updateView": "Mutation",
+        "updateViewFilterGroup": "Mutation",
+        "updateWorkspaceMemberRole": "Mutation",
+        "uploadAppTarball": "Mutation",
+        "uploadApplicationFile": "Mutation",
+        "uploadFilesFieldFileByUniversalIdentifier": "Mutation",
+        "uploadNewWorkspaceLogo": "Mutation",
+        "verifyEmailAndGetLoginToken": "Mutation",
+        "verifyEmailAndGetWorkspaceAgnosticToken": "Mutation"
+      },
+      "order": {
+        "addAgentChatMessageReaction": [
+          "messageId",
+          "emoji"
+        ],
+        "agentChatChannelThreadIds": [
+          "channelId",
+          "status",
+          "assignment",
+          "filter",
+          "first",
+          "after"
+        ],
+        "agentRunInsights": [
+          "agentId",
+          "timeZone"
+        ],
+        "agentRuns": [
+          "agentId",
+          "limit"
+        ],
+        "appKeyValue": [
+          "key",
+          "scope"
+        ],
+        "approveApplicationIframeMediaPermissions": [
+          "applicationId",
+          "approvedIframeMediaPermissions"
+        ],
+        "assignAgentChatThread": [
+          "threadId",
+          "assigneeWorkspaceMemberId"
+        ],
+        "assignRoleToAgent": [
+          "agentId",
+          "roleId"
+        ],
+        "assignRoleToApiKey": [
+          "apiKeyId",
+          "roleId"
+        ],
+        "authorizeApp": [
+          "clientId",
+          "codeChallenge",
+          "redirectUrl",
+          "state",
+          "scope",
+          "issuer",
+          "resource"
+        ],
+        "billingPortalSession": [
+          "returnUrlPath",
+          "forPaymentMethodUpdate"
+        ],
+        "chatMessages": [
+          "threadId",
+          "agentUniversalIdentifier",
+          "threadKey"
+        ],
+        "chatStreamCatchupChunks": [
+          "threadId",
+          "agentUniversalIdentifier",
+          "threadKey"
+        ],
+        "checkUserExists": [
+          "email",
+          "captchaToken"
+        ],
+        "checkoutSession": [
+          "recurringInterval",
+          "plan",
+          "requirePaymentMethod",
+          "successUrlPath"
+        ],
+        "completeApplicationFileUploads": [
+          "applicationUniversalIdentifier",
+          "fileIds"
+        ],
+        "completeBookCallOnboardingStep": [
+          "hasBookedCall",
+          "isAutoSkipped"
+        ],
+        "completeNewWorkspaceLogoUpload": [
+          "workspaceId",
+          "fileId"
+        ],
+        "createApplicationFileUploads": [
+          "applicationUniversalIdentifier",
+          "files"
+        ],
+        "createDevelopmentApplication": [
+          "universalIdentifier",
+          "name"
+        ],
+        "createFileUpload": [
+          "filename",
+          "size",
+          "fileFolder",
+          "fieldMetadataId",
+          "fieldMetadataUniversalIdentifier"
+        ],
+        "createNewWorkspaceLogoUpload": [
+          "workspaceId",
+          "filename",
+          "size"
+        ],
+        "createObjectEvent": [
+          "event",
+          "recordId",
+          "objectMetadataId",
+          "properties"
+        ],
+        "createPublicDomain": [
+          "domain",
+          "applicationId"
+        ],
+        "createSubscriptionPaymentIntent": [
+          "recurringInterval",
+          "plan",
+          "requirePaymentMethod",
+          "successUrlPath",
+          "idempotencyKey"
+        ],
+        "deleteAgentChatChannel": [
+          "channelId",
+          "destinationChannelId"
+        ],
+        "deleteAppKeyValue": [
+          "key",
+          "scope"
+        ],
+        "emailPasswordResetLink": [
+          "email",
+          "workspaceId",
+          "captchaToken"
+        ],
+        "eventLogsLive": [
+          "table",
+          "fieldFilters"
+        ],
+        "exportApplication": [
+          "universalIdentifier",
+          "shouldIncludeDependencies",
+          "shouldIncludeSourceFiles",
+          "shouldIncludeSourceDependencies",
+          "shouldIncludeLogicFunctionSources",
+          "shouldIncludePublicAssets"
+        ],
+        "fields": [
+          "paging",
+          "filter"
+        ],
+        "findApplicationRegistrationMonitoring": [
+          "id",
+          "periodStart",
+          "periodEnd"
+        ],
+        "findApplicationRegistrationStats": [
+          "id",
+          "periodStart",
+          "periodEnd"
+        ],
+        "findClaimableApplicationRegistration": [
+          "sourcePackage",
+          "universalIdentifier"
+        ],
+        "findInstallApplicationJobStatus": [
+          "universalIdentifier",
+          "jobId"
+        ],
+        "findOneApplication": [
+          "id",
+          "universalIdentifier"
+        ],
+        "findUninstallApplicationJobStatus": [
+          "universalIdentifier",
+          "jobId"
+        ],
+        "findUpgradeApplicationJobStatus": [
+          "universalIdentifier",
+          "jobId"
+        ],
+        "generateApiKeyToken": [
+          "apiKeyId",
+          "expiresAt"
+        ],
+        "generateTwoFactorAuthenticationRecoveryCode": [
+          "userId",
+          "otp"
+        ],
+        "getAddressDetails": [
+          "placeId",
+          "token"
+        ],
+        "getAuthTokensFromLoginToken": [
+          "loginToken",
+          "origin"
+        ],
+        "getAuthTokensFromOTP": [
+          "otp",
+          "loginToken",
+          "captchaToken",
+          "origin"
+        ],
+        "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": [
+          "recoveryCode",
+          "loginToken",
+          "captchaToken",
+          "origin"
+        ],
+        "getAutoCompleteAddress": [
+          "address",
+          "token",
+          "country",
+          "isFieldCity"
+        ],
+        "getLoginTokenFromCredentials": [
+          "email",
+          "password",
+          "captchaToken",
+          "locale",
+          "verifyEmailRedirectPath",
+          "origin"
+        ],
+        "getPageLayouts": [
+          "objectMetadataId",
+          "pageLayoutType"
+        ],
+        "getViews": [
+          "objectMetadataId",
+          "viewTypes"
+        ],
+        "impersonate": [
+          "userId",
+          "workspaceId"
+        ],
+        "initiateOTPProvisioning": [
+          "loginToken",
+          "origin"
+        ],
+        "installApplication": [
+          "universalIdentifier",
+          "version"
+        ],
+        "installMarketplaceApp": [
+          "universalIdentifier",
+          "version"
+        ],
+        "moveAgentChatThreadToChannel": [
+          "threadId",
+          "channelId"
+        ],
+        "objects": [
+          "paging",
+          "filter"
+        ],
+        "onAgentChatEvent": [
+          "threadId",
+          "agentUniversalIdentifier",
+          "threadKey",
+          "runId"
+        ],
+        "removeAgentChatMessageReaction": [
+          "messageId",
+          "emoji"
+        ],
+        "removeRecordShare": [
+          "target",
+          "principal"
+        ],
+        "resendEmailVerificationToken": [
+          "email",
+          "affiliatePartnerName",
+          "origin"
+        ],
+        "retryChatMessage": [
+          "threadId",
+          "modelId"
+        ],
+        "saveImapSmtpCaldavAccount": [
+          "handle",
+          "connectionParameters",
+          "id"
+        ],
+        "sendChatMessage": [
+          "threadId",
+          "text",
+          "messageId",
+          "browsingContext",
+          "modelId",
+          "fileAttachments",
+          "mentionedWorkspaceMemberIds",
+          "channelId",
+          "shouldAssistantReply",
+          "isAssistantParticipant",
+          "isAssistantMentioned",
+          "recipientWorkspaceMemberIds"
+        ],
+        "sendInvitations": [
+          "emails",
+          "roleId"
+        ],
+        "setRecordPrivate": [
+          "target",
+          "isPrivate"
+        ],
+        "setRecordShare": [
+          "target",
+          "principal",
+          "accessLevel"
+        ],
+        "signIn": [
+          "email",
+          "password",
+          "captchaToken",
+          "locale",
+          "verifyEmailRedirectPath"
+        ],
+        "signUp": [
+          "email",
+          "password",
+          "captchaToken",
+          "locale",
+          "verifyEmailRedirectPath",
+          "affiliatePartnerName"
+        ],
+        "signUpInWorkspace": [
+          "email",
+          "password",
+          "workspaceId",
+          "workspaceInviteHash",
+          "workspacePersonalInviteToken",
+          "captchaToken",
+          "locale",
+          "verifyEmailRedirectPath"
+        ],
+        "snoozeAgentChatThreadInChannel": [
+          "threadId",
+          "snoozedUntil"
+        ],
+        "startWorkspaceSetupChat": [
+          "companyContext",
+          "personContext"
+        ],
+        "syncApplication": [
+          "manifest",
+          "dryRun",
+          "inferDeletionFromMissingEntities"
+        ],
+        "trackAnalytics": [
+          "type",
+          "name",
+          "event",
+          "properties"
+        ],
+        "transferApplicationRegistrationOwnership": [
+          "applicationRegistrationId",
+          "targetWorkspaceSubdomain"
+        ],
+        "updateAgentChatChannel": [
+          "channelId",
+          "input"
+        ],
+        "updateAgentChatThreadInboxState": [
+          "threadIds",
+          "action",
+          "snoozedUntil"
+        ],
+        "updateApplication": [
+          "id",
+          "input"
+        ],
+        "updateMyUserApplicationVariable": [
+          "applicationUniversalIdentifier",
+          "key",
+          "value"
+        ],
+        "updateOneApplicationVariable": [
+          "key",
+          "value",
+          "applicationId"
+        ],
+        "updatePageLayout": [
+          "id",
+          "input"
+        ],
+        "updatePageLayoutTab": [
+          "id",
+          "input"
+        ],
+        "updatePageLayoutWidget": [
+          "id",
+          "input"
+        ],
+        "updatePageLayoutWithTabsAndWidgets": [
+          "id",
+          "input"
+        ],
+        "updatePasswordViaResetToken": [
+          "passwordResetToken",
+          "newPassword"
+        ],
+        "updateUserEmail": [
+          "newEmail",
+          "verifyEmailRedirectPath"
+        ],
+        "updateView": [
+          "id",
+          "input"
+        ],
+        "updateViewFilterGroup": [
+          "id",
+          "input"
+        ],
+        "updateWorkspaceMemberRole": [
+          "workspaceMemberId",
+          "roleId"
+        ],
+        "uploadAppTarball": [
+          "file",
+          "universalIdentifier"
+        ],
+        "uploadApplicationFile": [
+          "file",
+          "applicationUniversalIdentifier",
+          "fileFolder",
+          "filePath"
+        ],
+        "uploadFilesFieldFileByUniversalIdentifier": [
+          "file",
+          "fieldMetadataUniversalIdentifier"
+        ],
+        "uploadNewWorkspaceLogo": [
+          "workspaceId",
+          "file"
+        ],
+        "verifyEmailAndGetLoginToken": [
+          "emailVerificationToken",
+          "email",
+          "captchaToken",
+          "origin"
+        ],
+        "verifyEmailAndGetWorkspaceAgnosticToken": [
+          "emailVerificationToken",
+          "email",
+          "captchaToken"
+        ]
+      }
+    }
+  },
+  "referenceOrigin": "http://127.0.0.1:3001",
+  "tokenLen": 668
+}

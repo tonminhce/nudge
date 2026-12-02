@@ -1,0 +1,14 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "BAD_USER_INPUT",
+     "subCode": "CORE_WORKSPACE_MIX"
+    },
+    "message": "This query cannot be executed as a single request. Please split it into separate queries."
+   }
+  ]
+ },
+ "status": 200
+}

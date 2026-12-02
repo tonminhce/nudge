@@ -56,7 +56,7 @@ pub fn routes() -> Router<AppState> {
         )
 }
 
-async fn gate<F, Fut>(method: &Method, path: &str, allowed: Method, serve: F) -> Response
+pub(crate) async fn gate<F, Fut>(method: &Method, path: &str, allowed: Method, serve: F) -> Response
 where
     F: FnOnce() -> Fut,
     Fut: std::future::Future<Output = Response>,

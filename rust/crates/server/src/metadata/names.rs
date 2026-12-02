@@ -532,7 +532,7 @@ fn fold_to_slug_characters(label: &str) -> String {
 }
 
 pub fn slugify(label: &str) -> String {
-    let folded = fold_to_slug_characters(label).to_lowercase();
+    let folded = fold_to_slug_characters(label);
 
     let mut separator_replaced = String::with_capacity(folded.len());
     let mut previous_was_separator = false;
@@ -593,7 +593,7 @@ pub fn compute_metadata_name_from_label(
     }
 }
 
-fn is_valid_object_name_format(name: &str) -> bool {
+pub fn is_valid_object_name_format(name: &str) -> bool {
     let mut chars = name.chars();
 
     match chars.next() {
@@ -890,27 +890,45 @@ mod tests {
     #[test]
     fn slugify_matches_the_transliteration_package_golden_vectors() {
         let vectors: [(&str, &str); 16] = [
-            ("Rocket Model", "rocket_model"),
-            ("My Model", "my_model"),
-            ("New App", "new_app"),
+            ("Rocket Model", "Rocket_Model"),
+            ("My Model", "My_Model"),
+            ("New App", "New_App"),
             ("opportunity", "opportunity"),
-            ("3D Printer", "3d_printer"),
-            ("R&D Projects", "r_d_projects"),
+            ("3D Printer", "3D_Printer"),
+            ("R&D Projects", "R_D_Projects"),
             ("foo__bar", "foo_bar"),
             ("  spaced  out  ", "spaced_out"),
             ("héllo wörld", "hello_world"),
             ("naïve café", "naive_cafe"),
-            ("Ünicode", "unicode"),
-            ("ÀCCRUEL", "accruel"),
+            ("Ünicode", "Unicode"),
+            ("ÀCCRUEL", "ACCRUEL"),
             ("a-b-c", "a_b_c"),
             ("name.with.dots", "name_with_dots"),
-            ("100% Done", "100_done"),
-            ("FOO BAR", "foo_bar"),
+            ("100% Done", "100_Done"),
+            ("FOO BAR", "FOO_BAR"),
         ];
 
         for (input, expected) in vectors {
             assert_eq!(slugify(input), expected, "input {input:?}");
         }
+    }
+
+    #[test]
+    fn slugify_keeps_the_camel_case_word_boundaries_the_reference_keeps() {
+        assert_eq!(slugify("noteTargets"), "noteTargets");
+        assert_eq!(slugify("agentChatThreadTargets"), "agentChatThreadTargets");
+        assert_eq!(
+            compute_metadata_name_from_label("noteTargets", true).unwrap(),
+            "noteTargets"
+        );
+        assert_eq!(
+            compute_metadata_name_from_label("agentChatThreadTargets", true).unwrap(),
+            "agentChatThreadTargets"
+        );
+        assert_eq!(
+            compute_metadata_name_from_label("Timeline Activities", true).unwrap(),
+            "timelineActivities"
+        );
     }
 
     #[test]

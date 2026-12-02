@@ -1,0 +1,42 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 15,
+      "line": 1
+     }
+    ],
+    "message": "Unknown type \"GetObjectsInput\". Did you mean \"CreateObjectInput\", \"GenerateInput\", or \"GetApiKeyInput\"?"
+   }
+  ]
+ },
+ "plane": "metadata",
+ "query": "query($paging:GetObjectsInput!){ objects(paging:$paging){ edges{ node{ id } } } }",
+ "shape": {
+  "dataKeys": null,
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "locations": [
+     {
+      "column": 15,
+      "line": 1
+     }
+    ],
+    "message": "Unknown type \"GetObjectsInput\". Did you mean \"CreateObjectInput\", \"GenerateInput\", or \"GetApiKeyInput\"?"
+   }
+  ],
+  "noErrors": false
+ },
+ "status": 200,
+ "variables": {
+  "paging": null
+ }
+}

@@ -53,11 +53,14 @@ use crate::auth::middleware::parse_bearer_scheme;
 use crate::auth::middleware::AuthContext;
 use crate::events::EventStreamRegistry;
 use crate::metadata::api::errors::GraphQlError;
-use crate::metadata::api::graphql::parse_request;
-use crate::metadata::api::graphql::select_operation;
+use crate::metadata::api::graphql::parse_request_lenient;
+use crate::metadata::api::graphql::root_typename_field_errors;
+use crate::metadata::api::graphql::select_metadata_root;
+use crate::metadata::api::graphql::variable_rules;
 use crate::metadata::api::graphql::FieldSelection;
 use crate::metadata::api::graphql::GraphqlRequestBody;
 use crate::metadata::api::graphql::OperationKind;
+use crate::metadata::api::graphql::VariableRules;
 use crate::metadata::api::handlers::dispatch;
 use crate::metadata::api::service::OperationContext;
 use crate::state::AppState;
@@ -202,19 +205,75 @@ async fn execute_metadata_request(
             Err(error) => return credential_rejection(&parts.headers, &error),
         }
     }
-    let execution_request = match parse_request(body) {
+    let execution_request = match parse_request_lenient(body) {
         Ok(execution_request) => execution_request,
         Err(error) => {
             return graphql_json_response(StatusCode::OK, &parts.headers, error_payload(&[error]))
         }
     };
-    let selected = match select_operation(&execution_request) {
-        Ok(selected) => selected,
+    let rules = variable_rules(&execution_request);
+    let typename_errors = root_typename_field_errors(&execution_request)
+        .into_iter()
+        .map(|error| error.to_json())
+        .collect::<Vec<Value>>();
+
+    if !typename_errors.is_empty() {
+        return graphql_json_response(
+            StatusCode::OK,
+            &parts.headers,
+            json!({ "errors": validation_errors_with_variables(typename_errors, &rules) }),
+        );
+    }
+
+    let root = match select_metadata_root(&execution_request) {
+        Ok(root) => root,
         Err(error) => {
             return graphql_json_response(StatusCode::OK, &parts.headers, error_payload(&[error]))
         }
     };
-    if selection::is_root_typename(&selected.field, selected.kind) {
+    let type_names = root.type_names;
+    let selected = root.root;
+    let typename_root = selection::is_root_typename(&selected.field, selected.kind);
+    let mut field_errors: Vec<Value> = Vec::new();
+
+    if !typename_root {
+        let mut introspection_errors =
+            selection::introspection_errors(&selected.field, selected.kind);
+
+        if !introspection_errors.is_empty() {
+            if !has_bearer_token(&parts.headers) {
+                selection::hide_suggestions(&mut introspection_errors);
+            }
+
+            field_errors = introspection_errors
+                .iter()
+                .map(GraphQlError::to_json)
+                .collect::<Vec<Value>>();
+        } else if !operation_kind::serves_root(&selected.field.name, selected.kind) {
+            field_errors =
+                vec![unknown_root_rejection(&selected.field, selected.kind)["errors"][0].clone()];
+        }
+    }
+
+    if !field_errors.is_empty() {
+        return graphql_json_response(
+            StatusCode::OK,
+            &parts.headers,
+            json!({ "errors": validation_errors_with_variables(field_errors, &rules) }),
+        );
+    }
+
+    if let VariableRules::Validation(errors) = &rules {
+        if !errors.is_empty() {
+            return graphql_json_response(
+                StatusCode::OK,
+                &parts.headers,
+                json!({ "errors": error_values(errors) }),
+            );
+        }
+    }
+
+    if typename_root {
         return graphql_json_response(
             StatusCode::OK,
             &parts.headers,
@@ -225,25 +284,7 @@ async fn execute_metadata_request(
             }),
         );
     }
-    let mut introspection_errors = selection::introspection_errors(&selected.field, selected.kind);
-    if !introspection_errors.is_empty() {
-        if !has_bearer_token(&parts.headers) {
-            selection::hide_suggestions(&mut introspection_errors);
-        }
 
-        return graphql_json_response(
-            StatusCode::OK,
-            &parts.headers,
-            error_payload(&introspection_errors),
-        );
-    }
-    if !operation_kind::serves_root(&selected.field.name, selected.kind) {
-        return graphql_json_response(
-            StatusCode::OK,
-            &parts.headers,
-            unknown_root_rejection(&selected.field, selected.kind),
-        );
-    }
     if selection::is_validated_root(&selected.field.name) {
         let mut outcome = selection::validate(
             &selected.field,
@@ -252,17 +293,38 @@ async fn execute_metadata_request(
             &execution_request.variables,
             &selected.arg_lits,
         );
-        if !outcome.errors.is_empty() {
-            if !outcome.coerce && !has_bearer_token(&parts.headers) {
+        if !outcome.errors.is_empty()
+            && !outcome.coerce
+            && !(rules_reject_variables(&rules)
+                && outcome
+                    .errors
+                    .iter()
+                    .all(registry_reports_variable_coercion))
+        {
+            if !has_bearer_token(&parts.headers) {
                 selection::hide_suggestions(&mut outcome.errors);
             }
 
+            return graphql_json_response(
+                StatusCode::OK,
+                &parts.headers,
+                error_payload(&outcome.errors),
+            );
+        }
+
+        if let Some(rejection) = variable_coercion_rejection(&rules, &parts.headers) {
+            return rejection;
+        }
+
+        if !outcome.errors.is_empty() {
             return graphql_json_response(
                 selection::response_status(outcome.coerce),
                 &parts.headers,
                 error_payload(&outcome.errors),
             );
         }
+    } else if let Some(rejection) = variable_coercion_rejection(&rules, &parts.headers) {
+        return rejection;
     }
     if handlers::is_public_metadata_root_field(&selected.field.name) {
         let payload =
@@ -321,7 +383,77 @@ async fn execute_metadata_request(
         is_query: selected.kind == OperationKind::Query,
     };
     let payload = dispatch(&ctx).await;
-    graphql_json_response(StatusCode::OK, &parts.headers, payload.to_json())
+    let mut body = payload.to_json();
+
+    if !type_names.is_empty() {
+        let type_name = json!(selection::root_type_name(selected.kind));
+
+        if let Some(data) = body.get_mut("data").and_then(Value::as_object_mut) {
+            for key in type_names {
+                data.insert(key, type_name.clone());
+            }
+        }
+    }
+
+    graphql_json_response(StatusCode::OK, &parts.headers, body)
+}
+
+fn variable_rules_status(rules: &VariableRules) -> StatusCode {
+    match rules {
+        VariableRules::Coercion(_) => StatusCode::BAD_REQUEST,
+        VariableRules::Valid | VariableRules::Validation(_) => StatusCode::OK,
+    }
+}
+
+fn error_values(errors: &[GraphQlError]) -> Vec<Value> {
+    errors
+        .iter()
+        .map(GraphQlError::to_json)
+        .collect::<Vec<Value>>()
+}
+
+fn rules_reject_variables(rules: &VariableRules) -> bool {
+    matches!(rules, VariableRules::Coercion(errors) if !errors.is_empty())
+}
+
+fn registry_reports_variable_coercion(error: &GraphQlError) -> bool {
+    const COERCION_PREFIXES: [&str; 5] = [
+        "Int cannot represent",
+        "Float cannot represent",
+        "String cannot represent",
+        "Boolean cannot represent",
+        "ID cannot represent",
+    ];
+
+    COERCION_PREFIXES
+        .iter()
+        .any(|prefix| error.message.starts_with(prefix))
+}
+
+fn variable_coercion_rejection(rules: &VariableRules, headers: &HeaderMap) -> Option<Response> {
+    if !rules_reject_variables(rules) {
+        return None;
+    }
+
+    match rules {
+        VariableRules::Coercion(errors) => Some(graphql_json_response(
+            variable_rules_status(rules),
+            headers,
+            json!({ "errors": error_values(errors) }),
+        )),
+        _ => None,
+    }
+}
+
+fn validation_errors_with_variables(
+    mut field_errors: Vec<Value>,
+    rules: &VariableRules,
+) -> Vec<Value> {
+    if let VariableRules::Validation(variable_errors) = rules {
+        field_errors.extend(error_values(variable_errors));
+    }
+
+    field_errors
 }
 
 fn credential_rejection(headers: &HeaderMap, error: &AuthError) -> Response {
@@ -747,6 +879,8 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::metadata::api::graphql::parse_request;
+    use crate::metadata::api::graphql::select_operation;
 
     fn rejected_root_message(root: &str, kind: OperationKind) -> String {
         let field = FieldSelection {
@@ -1441,5 +1575,145 @@ mod tests {
                 ),
             }
         }
+    }
+
+    #[test]
+    fn only_variable_coercion_changes_the_http_status() {
+        let coercion = VariableRules::Coercion(vec![GraphQlError::variable_coercion(
+            "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+        )]);
+        let validation = VariableRules::Validation(vec![GraphQlError::validation(
+            "Variable \"$n\" is never used.",
+        )]);
+
+        assert_eq!(variable_rules_status(&coercion), StatusCode::BAD_REQUEST);
+        assert_eq!(variable_rules_status(&validation), StatusCode::OK);
+        assert_eq!(variable_rules_status(&VariableRules::Valid), StatusCode::OK);
+    }
+
+    #[test]
+    fn a_variable_rejection_carries_no_data_key() {
+        let errors = vec![GraphQlError::variable_coercion(
+            "Variable \"$n\" of non-null type \"Int!\" must not be null.",
+        )];
+        let payload = error_payload(&errors);
+
+        assert!(
+            payload.get("data").is_none(),
+            "the reference answers a coercion rejection without data"
+        );
+        assert_eq!(
+            payload["errors"][0]["extensions"]["http"]["status"],
+            json!(400)
+        );
+        assert_eq!(
+            payload["errors"][0]["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+    }
+
+    #[test]
+    fn only_a_coercion_rule_produces_the_bad_request_rejection() {
+        let headers = HeaderMap::new();
+        let coercion = VariableRules::Coercion(vec![GraphQlError::variable_coercion(
+            "Int cannot represent non-integer value: 5",
+        )]);
+        let rejection = variable_coercion_rejection(&coercion, &headers)
+            .expect("a coercion rejection answers the request");
+
+        assert_eq!(rejection.status(), StatusCode::BAD_REQUEST);
+        assert!(variable_coercion_rejection(&VariableRules::Valid, &headers).is_none());
+        assert!(variable_coercion_rejection(
+            &VariableRules::Validation(vec![GraphQlError::validation(
+                "Variable \"$n\" is never used.",
+            )]),
+            &headers,
+        )
+        .is_none());
+        assert!(
+            variable_coercion_rejection(&VariableRules::Coercion(Vec::new()), &headers).is_none()
+        );
+    }
+
+    #[test]
+    fn a_field_rejection_keeps_the_variable_errors_behind_it() {
+        let field = json!({
+            "message": "Cannot query field \"bogusZzz\" on type \"Query\".",
+            "extensions": { "code": "GRAPHQL_VALIDATION_FAILED" },
+        });
+        let validation = VariableRules::Validation(vec![GraphQlError::validation(
+            "Variable \"$n\" is never used.",
+        )]);
+        let merged = validation_errors_with_variables(vec![field.clone()], &validation);
+
+        assert_eq!(merged.len(), 2);
+        assert_eq!(merged[0]["message"], field["message"]);
+        assert_eq!(
+            merged[1]["message"],
+            json!("Variable \"$n\" is never used.")
+        );
+        assert_eq!(
+            merged[1]["extensions"]["code"],
+            json!("GRAPHQL_VALIDATION_FAILED")
+        );
+
+        let coercion = VariableRules::Coercion(vec![GraphQlError::variable_coercion(
+            "Int cannot represent non-integer value: \"abc\"",
+        )]);
+        let stopped = validation_errors_with_variables(vec![field], &coercion);
+
+        assert_eq!(stopped.len(), 1);
+        assert_eq!(
+            stopped[0]["message"],
+            "Cannot query field \"bogusZzz\" on type \"Query\"."
+        );
+    }
+
+    #[test]
+    fn a_scalar_representation_error_belongs_to_the_variable_coercion_class() {
+        assert!(registry_reports_variable_coercion(
+            &GraphQlError::validation("Int cannot represent non-integer value: {\"a\":1}")
+        ));
+        assert!(registry_reports_variable_coercion(
+            &GraphQlError::validation("String cannot represent a non string value: 5")
+        ));
+        assert!(registry_reports_variable_coercion(
+            &GraphQlError::validation("ID cannot represent value: true")
+        ));
+        assert!(!registry_reports_variable_coercion(&GraphQlError::validation(
+            "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+        )));
+        assert!(!registry_reports_variable_coercion(
+            &GraphQlError::validation(
+                "Unknown argument \"bogusArg\" on field \"Query.agentRuns\"."
+            )
+        ));
+        assert!(!registry_reports_variable_coercion(
+            &GraphQlError::validation("Enum \"ViewType\" cannot represent non-string value: 123.")
+        ));
+    }
+
+    #[test]
+    fn a_structural_registry_error_keeps_precedence_over_the_variable_rejection() {
+        let rules = VariableRules::Coercion(vec![GraphQlError::variable_coercion(
+            "Int cannot represent non-integer value: \"abc\"",
+        )]);
+        let structural = [GraphQlError::validation(
+            "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+        )];
+        let coercion_only = [GraphQlError::validation(
+            "Int cannot represent non-integer value: {\"a\":1}",
+        )];
+
+        assert!(rules_reject_variables(&rules));
+        assert!(!rules_reject_variables(&VariableRules::Valid));
+        assert!(!rules_reject_variables(
+            &VariableRules::Coercion(Vec::new())
+        ));
+        assert!(
+            !structural.iter().all(registry_reports_variable_coercion),
+            "a missing required argument is document validation, so the registry answers it"
+        );
+        assert!(coercion_only.iter().all(registry_reports_variable_coercion));
     }
 }

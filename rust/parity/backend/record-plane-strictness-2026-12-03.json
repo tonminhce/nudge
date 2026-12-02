@@ -1,0 +1,198 @@
+{
+  "port": {
+    "positions": {
+      "data": {
+        "probes": {
+          "edges": [
+            {
+              "node": {
+                "name": "ofn-pos-a",
+                "position": 0
+              }
+            },
+            {
+              "node": {
+                "name": "ofn-pos-b",
+                "position": -1
+              }
+            },
+            {
+              "node": {
+                "name": "ofn-pos-c",
+                "position": -2
+              }
+            }
+          ],
+          "totalCount": 3
+        }
+      }
+    },
+    "undefined_argument": {
+      "data": {
+        "probes": {
+          "edges": [
+            {
+              "node": {
+                "id": "4ea68f57-87a7-4505-af42-f7f2e3629b5f"
+              }
+            },
+            {
+              "node": {
+                "id": "60abb7bf-0ec2-4535-a9f8-3ade0d90618c"
+              }
+            },
+            {
+              "node": {
+                "id": "8ee7b2e7-c592-4488-80b7-388c1eea427c"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "undefined_subfield": {
+      "data": {
+        "probes": {
+          "edges": [
+            {
+              "node": {
+                "id": "4ea68f57-87a7-4505-af42-f7f2e3629b5f",
+                "nope": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "port_position_sequence": [
+    {
+      "create_response": {
+        "data": {
+          "createProbe": {
+            "id": "fab3a669-2dca-4ef3-9ad5-bb97177cad22"
+          }
+        }
+      },
+      "id": "fab3a669-2dca-4ef3-9ad5-bb97177cad22",
+      "name": "ofn-pos-a",
+      "position_after_create": "-3"
+    },
+    {
+      "create_response": {
+        "data": {
+          "createProbe": {
+            "id": "55cdef5c-49da-476c-bbdb-1a91953b6576"
+          }
+        }
+      },
+      "id": "55cdef5c-49da-476c-bbdb-1a91953b6576",
+      "name": "ofn-pos-b",
+      "position_after_create": "-4"
+    },
+    {
+      "create_response": {
+        "data": {
+          "createProbe": {
+            "id": "3059daac-4aca-4b8b-a8ad-91e3ceb8a911"
+          }
+        }
+      },
+      "id": "3059daac-4aca-4b8b-a8ad-91e3ceb8a911",
+      "name": "ofn-pos-c",
+      "position_after_create": "-5"
+    }
+  ],
+  "port_rows_after_cleanup": "0",
+  "port_sequence_read": {
+    "data": {
+      "probes": {
+        "edges": [
+          {
+            "node": {
+              "name": "ofn-pos-c",
+              "position": -5
+            }
+          },
+          {
+            "node": {
+              "name": "ofn-pos-a",
+              "position": 0
+            }
+          },
+          {
+            "node": {
+              "name": "ofn-pos-b",
+              "position": -4
+            }
+          },
+          {
+            "node": {
+              "name": "ofn-pos-b",
+              "position": -1
+            }
+          },
+          {
+            "node": {
+              "name": "ofn-pos-c",
+              "position": -2
+            }
+          },
+          {
+            "node": {
+              "name": "ofn-pos-a",
+              "position": -3
+            }
+          }
+        ],
+        "totalCount": 6
+      }
+    }
+  },
+  "reference": {
+    "positions": {
+      "data": {
+        "probes": {
+          "edges": [
+            {
+              "node": {
+                "name": "fgasdfsd",
+                "position": 0
+              }
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    },
+    "undefined_argument": {
+      "data": {
+        "probes": null
+      },
+      "errors": [
+        {
+          "extensions": {
+            "code": "BAD_USER_INPUT",
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          },
+          "message": "Argument not allowed: paging"
+        }
+      ]
+    },
+    "undefined_subfield": {
+      "data": {
+        "probes": {
+          "edges": [
+            {
+              "node": {
+                "id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+                "nope": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

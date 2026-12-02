@@ -50,6 +50,7 @@ use crate::metadata::names::compute_composite_column_name;
 use crate::metadata::names::compute_metadata_name_from_label;
 use crate::metadata::names::compute_object_target_table;
 use crate::metadata::names::compute_relation_join_column_name;
+use crate::metadata::names::is_valid_object_name_format;
 use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::state::AppState;
 
@@ -817,15 +818,24 @@ pub fn transpile_create_field(
             ));
         };
 
-        let target_field_name = compute_metadata_name_from_label(&target_field_label, true)
-            .map_err(|_| {
-                super::errors::field_transpilation_failure(
-                    "INVALID_FIELD_INPUT",
-                    "Relation target field label is invalid",
-                    "create",
-                    "Multiple validation errors occurred while creating field",
-                )
-            })?;
+        let counterpart_name = match relation_type {
+            crate::metadata::flat::RelationType::ManyToOne => &parent_object.name_plural,
+            _ => &parent_object.name_singular,
+        };
+
+        let target_field_name = if is_valid_object_name_format(counterpart_name) {
+            Ok(counterpart_name.clone())
+        } else {
+            compute_metadata_name_from_label(&target_field_label, true)
+        }
+        .map_err(|_| {
+            super::errors::field_transpilation_failure(
+                "INVALID_FIELD_INPUT",
+                "Relation target field label is invalid",
+                "create",
+                "Multiple validation errors occurred while creating field",
+            )
+        })?;
 
         let join_column = compute_relation_join_column_name(&name);
 
@@ -2325,7 +2335,206 @@ pub fn normalize_create_action_entities(
         }
     }
 
+    seed_reserved_system_fields(actions);
     fold_fields_into_object_creates(actions);
+}
+
+struct ReservedSystemFieldSpec {
+    name: &'static str,
+    label: &'static str,
+    description: &'static str,
+    icon: &'static str,
+    field_type: FieldMetadataType,
+    is_nullable: bool,
+    is_audit_logged: bool,
+    default_value: Option<Value>,
+}
+
+fn reserved_system_fields() -> [ReservedSystemFieldSpec; 8] {
+    [
+        ReservedSystemFieldSpec {
+            name: "id",
+            label: "ID",
+            description: "ID",
+            icon: "Icon123",
+            field_type: FieldMetadataType::Uuid,
+            is_nullable: false,
+            is_audit_logged: true,
+            default_value: Some(json!("uuid")),
+        },
+        ReservedSystemFieldSpec {
+            name: "createdAt",
+            label: "Creation date",
+            description: "Creation date",
+            icon: "IconCalendar",
+            field_type: FieldMetadataType::DateTime,
+            is_nullable: false,
+            is_audit_logged: true,
+            default_value: Some(json!("now")),
+        },
+        ReservedSystemFieldSpec {
+            name: "updatedAt",
+            label: "Updated at",
+            description: "Last time the record was changed",
+            icon: "IconCalendarClock",
+            field_type: FieldMetadataType::DateTime,
+            is_nullable: false,
+            is_audit_logged: true,
+            default_value: Some(json!("now")),
+        },
+        ReservedSystemFieldSpec {
+            name: "deletedAt",
+            label: "Deleted at",
+            description: "Deletion date",
+            icon: "IconCalendarClock",
+            field_type: FieldMetadataType::DateTime,
+            is_nullable: true,
+            is_audit_logged: true,
+            default_value: None,
+        },
+        ReservedSystemFieldSpec {
+            name: "createdBy",
+            label: "Created by",
+            description: "The creator of the record",
+            icon: "IconCreativeCommonsSa",
+            field_type: FieldMetadataType::Actor,
+            is_nullable: false,
+            is_audit_logged: true,
+            default_value: Some(json!({ "name": "''", "source": "'MANUAL'" })),
+        },
+        ReservedSystemFieldSpec {
+            name: "updatedBy",
+            label: "Updated by",
+            description: "The workspace member who last updated the record",
+            icon: "IconUserCircle",
+            field_type: FieldMetadataType::Actor,
+            is_nullable: false,
+            is_audit_logged: true,
+            default_value: Some(json!({ "name": "''", "source": "'MANUAL'" })),
+        },
+        ReservedSystemFieldSpec {
+            name: "position",
+            label: "Position",
+            description: "Position",
+            icon: "IconHierarchy2",
+            field_type: FieldMetadataType::Position,
+            is_nullable: false,
+            is_audit_logged: false,
+            default_value: Some(json!(0)),
+        },
+        ReservedSystemFieldSpec {
+            name: "searchVector",
+            label: "Search vector",
+            description: "Search vector",
+            icon: "IconSearch",
+            field_type: FieldMetadataType::TsVector,
+            is_nullable: true,
+            is_audit_logged: true,
+            default_value: None,
+        },
+    ]
+}
+
+fn object_field_names_in_batch(
+    actions: &[crate::metadata::actions::UniversalAction],
+    object_universal_identifier: &str,
+) -> Vec<String> {
+    actions
+        .iter()
+        .filter_map(|action| {
+            let crate::metadata::actions::UniversalAction::Create(create) = action else {
+                return None;
+            };
+
+            if create.metadata_name != MetadataName::FieldMetadata {
+                return None;
+            }
+
+            let Some(UniversalFlatEntity::FieldMetadata(field)) = &create.flat_entity else {
+                return None;
+            };
+
+            (field.object_metadata_universal_identifier == object_universal_identifier)
+                .then(|| field.name.clone())
+        })
+        .collect()
+}
+
+fn seed_reserved_system_fields(actions: &mut Vec<crate::metadata::actions::UniversalAction>) {
+    use crate::metadata::actions::UniversalAction;
+    use crate::metadata::actions::UniversalCreateAction;
+
+    let mut objects: Vec<(String, String)> = Vec::new();
+
+    for action in actions.iter() {
+        let UniversalAction::Create(create) = action else {
+            continue;
+        };
+
+        if create.metadata_name != MetadataName::ObjectMetadata {
+            continue;
+        }
+
+        if let Some(UniversalFlatEntity::ObjectMetadata(object)) = &create.flat_entity {
+            objects.push((
+                object.universal_identifier.clone(),
+                object.application_universal_identifier.clone(),
+            ));
+        }
+    }
+
+    if objects.is_empty() {
+        return;
+    }
+
+    let now = Utc::now();
+    let specs = reserved_system_fields();
+    let mut seeds: Vec<UniversalAction> = Vec::new();
+
+    for (object_universal_identifier, application_universal_identifier) in &objects {
+        let present = object_field_names_in_batch(actions, object_universal_identifier);
+
+        for spec in specs.iter() {
+            if present.iter().any(|name| name == spec.name) {
+                continue;
+            }
+
+            seeds.push(UniversalAction::Create(UniversalCreateAction {
+                metadata_name: MetadataName::FieldMetadata,
+                flat_entity: Some(UniversalFlatEntity::FieldMetadata(Box::new(
+                    UniversalFlatFieldMetadata {
+                        universal_identifier: field_universal_identifier(
+                            application_universal_identifier,
+                            object_universal_identifier,
+                            spec.name,
+                        ),
+                        application_universal_identifier: application_universal_identifier.clone(),
+                        object_metadata_universal_identifier: object_universal_identifier.clone(),
+                        field_type: spec.field_type,
+                        name: spec.name.to_string(),
+                        label: spec.label.to_string(),
+                        description: Some(spec.description.to_string()),
+                        icon: Some(spec.icon.to_string()),
+                        is_active: true,
+                        is_system: true,
+                        is_system_side_effect: true,
+                        is_nullable: spec.is_nullable,
+                        is_searchable: false,
+                        is_audit_logged: spec.is_audit_logged,
+                        is_ui_editable: false,
+                        is_label_synced_with_name: false,
+                        default_value: spec.default_value.clone(),
+                        created_at: now,
+                        updated_at: now,
+                        ..UniversalFlatFieldMetadata::default()
+                    },
+                ))),
+                ..UniversalCreateAction::default()
+            }));
+        }
+    }
+
+    actions.extend(seeds);
 }
 
 fn fold_fields_into_object_creates(actions: &mut Vec<crate::metadata::actions::UniversalAction>) {
@@ -2413,6 +2622,475 @@ fn fold_fields_into_object_creates(actions: &mut Vec<crate::metadata::actions::U
         .collect();
 
     actions.clone_from(&kept);
+}
+
+#[cfg(test)]
+mod custom_object_field_naming_tests {
+    use super::*;
+    use crate::metadata::actions::UniversalAction;
+    use crate::metadata::actions::UniversalCreateAction;
+
+    fn applications() -> ResolvedApplications {
+        ResolvedApplications {
+            custom_universal_identifier: Uuid::new_v4().to_string(),
+            standard_universal_identifier: TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+                .to_string(),
+            custom_id: Uuid::new_v4(),
+        }
+    }
+
+    fn add_object(
+        maps: &mut FlatWorkspaceMaps,
+        apps: &ResolvedApplications,
+        id: Uuid,
+        universal: &str,
+        singular: &str,
+        plural: &str,
+    ) {
+        maps.object_metadata_maps.add(
+            id.to_string(),
+            FlatObjectMetadata {
+                id,
+                universal_identifier: universal.to_string(),
+                application_id: apps.custom_id,
+                name_singular: singular.to_string(),
+                name_plural: plural.to_string(),
+                label_singular: capitalize(singular),
+                label_plural: capitalize(plural),
+                is_active: true,
+                ..Default::default()
+            },
+            universal.to_string(),
+            apps.custom_universal_identifier.clone(),
+        );
+    }
+
+    fn relation_input(
+        source_id: Uuid,
+        target_id: Uuid,
+        relation_type: &str,
+        target_field_label: &str,
+    ) -> Value {
+        json!({
+            "field": {
+                "objectMetadataId": source_id.to_string(),
+                "name": "targetProbe",
+                "label": "Probe",
+                "type": "RELATION",
+                "relationCreationPayload": {
+                    "targetObjectMetadataId": target_id.to_string(),
+                    "type": relation_type,
+                    "targetFieldLabel": target_field_label
+                }
+            }
+        })
+    }
+
+    #[test]
+    fn many_to_one_inverse_uses_the_source_object_plural_and_keeps_the_supplied_label_case() {
+        let apps = applications();
+        let mut maps = FlatWorkspaceMaps::default();
+        let note_target_id = Uuid::new_v4();
+        let probe_id = Uuid::new_v4();
+        add_object(
+            &mut maps,
+            &apps,
+            note_target_id,
+            "note-target-universal",
+            "noteTarget",
+            "noteTargets",
+        );
+        add_object(
+            &mut maps,
+            &apps,
+            probe_id,
+            "probe-universal",
+            "probe",
+            "probes",
+        );
+
+        let transpilation = transpile_create_field(
+            &relation_input(
+                note_target_id,
+                probe_id,
+                "MANY_TO_ONE",
+                "Note targets on the probe side",
+            ),
+            &maps,
+            &apps,
+        )
+        .expect("relation field transpiles");
+
+        let inverse = transpilation
+            .inverse
+            .expect("the relation target carries an inverse field");
+
+        assert_eq!(
+            inverse.object_metadata_universal_identifier,
+            "probe-universal"
+        );
+        assert_eq!(inverse.name, "noteTargets");
+        assert_eq!(inverse.label, "Note targets on the probe side");
+        assert_eq!(
+            inverse
+                .relation_target_object_metadata_universal_identifier
+                .as_deref(),
+            Some("note-target-universal")
+        );
+        assert_eq!(
+            transpilation
+                .field
+                .relation_target_object_metadata_universal_identifier
+                .as_deref(),
+            Some("probe-universal")
+        );
+        assert_eq!(
+            transpilation
+                .field
+                .universal_settings
+                .as_ref()
+                .and_then(|settings| settings.get("joinColumnName"))
+                .and_then(Value::as_str),
+            Some("targetProbeId")
+        );
+        assert_eq!(
+            inverse
+                .universal_settings
+                .as_ref()
+                .and_then(|settings| settings.get("relationType"))
+                .and_then(Value::as_str),
+            Some("ONE_TO_MANY")
+        );
+    }
+
+    #[test]
+    fn one_to_many_inverse_uses_the_source_object_singular() {
+        let apps = applications();
+        let mut maps = FlatWorkspaceMaps::default();
+        let task_target_id = Uuid::new_v4();
+        let probe_id = Uuid::new_v4();
+        add_object(
+            &mut maps,
+            &apps,
+            task_target_id,
+            "task-target-universal",
+            "taskTarget",
+            "taskTargets",
+        );
+        add_object(
+            &mut maps,
+            &apps,
+            probe_id,
+            "probe-universal",
+            "probe",
+            "probes",
+        );
+
+        let transpilation = transpile_create_field(
+            &relation_input(probe_id, task_target_id, "ONE_TO_MANY", "Probes"),
+            &maps,
+            &apps,
+        )
+        .expect("relation field transpiles");
+
+        let inverse = transpilation
+            .inverse
+            .expect("the relation target carries an inverse field");
+
+        assert_eq!(
+            inverse.object_metadata_universal_identifier,
+            "task-target-universal"
+        );
+        assert_eq!(inverse.name, "probe");
+        assert_eq!(inverse.label, "Probes");
+        assert_eq!(
+            inverse
+                .universal_settings
+                .as_ref()
+                .and_then(|settings| settings.get("relationType"))
+                .and_then(Value::as_str),
+            Some("MANY_TO_ONE")
+        );
+    }
+
+    #[test]
+    fn inverse_names_keep_the_camel_case_boundaries_of_the_metadata_names() {
+        let apps = applications();
+        let mut maps = FlatWorkspaceMaps::default();
+        let chat_id = Uuid::new_v4();
+        let probe_id = Uuid::new_v4();
+        add_object(
+            &mut maps,
+            &apps,
+            chat_id,
+            "chat-thread-target-universal",
+            "agentChatThreadTarget",
+            "agentChatThreadTargets",
+        );
+        add_object(
+            &mut maps,
+            &apps,
+            probe_id,
+            "probe-universal",
+            "probe",
+            "probes",
+        );
+
+        let transpilation = transpile_create_field(
+            &relation_input(chat_id, probe_id, "MANY_TO_ONE", "Chats"),
+            &maps,
+            &apps,
+        )
+        .expect("relation field transpiles");
+
+        let inverse = transpilation.inverse.expect("inverse field");
+
+        assert_eq!(inverse.name, "agentChatThreadTargets");
+        assert_eq!(inverse.label, "Chats");
+    }
+
+    #[test]
+    fn inverse_names_fall_back_to_the_label_when_the_metadata_name_is_not_a_field_name() {
+        let apps = applications();
+        let mut maps = FlatWorkspaceMaps::default();
+        let source_id = Uuid::new_v4();
+        let probe_id = Uuid::new_v4();
+        add_object(
+            &mut maps,
+            &apps,
+            source_id,
+            "source-object-universal",
+            "3dPrinter",
+            "3dPrinters",
+        );
+        add_object(
+            &mut maps,
+            &apps,
+            probe_id,
+            "probe-universal",
+            "probe",
+            "probes",
+        );
+
+        let transpilation = transpile_create_field(
+            &relation_input(source_id, probe_id, "MANY_TO_ONE", "Printers"),
+            &maps,
+            &apps,
+        )
+        .expect("relation field transpiles");
+
+        assert_eq!(
+            transpilation.inverse.expect("inverse field").name,
+            "printers"
+        );
+    }
+
+    fn object_create_batch(apps: &ResolvedApplications) -> (Vec<UniversalAction>, String) {
+        let transpilation = transpile_create_object(
+            &json!({
+                "object": {
+                    "nameSingular": "probe",
+                    "namePlural": "probes",
+                    "labelSingular": "Probe",
+                    "labelPlural": "Probes"
+                }
+            }),
+            apps,
+        )
+        .expect("custom object transpiles");
+
+        let object_universal_identifier = transpilation.entity.universal_identifier.clone();
+
+        let mut actions = vec![UniversalAction::Create(UniversalCreateAction {
+            metadata_name: MetadataName::ObjectMetadata,
+            flat_entity: Some(UniversalFlatEntity::ObjectMetadata(Box::new(
+                transpilation.entity,
+            ))),
+            ..UniversalCreateAction::default()
+        })];
+
+        if let Some(name_field) = transpilation.name_field {
+            actions.push(UniversalAction::Create(UniversalCreateAction {
+                metadata_name: MetadataName::FieldMetadata,
+                flat_entity: Some(UniversalFlatEntity::FieldMetadata(Box::new(name_field))),
+                ..UniversalCreateAction::default()
+            }));
+        }
+
+        (actions, object_universal_identifier)
+    }
+
+    fn folded_fields(actions: &[UniversalAction]) -> Vec<UniversalFlatFieldMetadata> {
+        let mut folded = Vec::new();
+
+        for action in actions {
+            let UniversalAction::Create(create) = action else {
+                continue;
+            };
+
+            if create.metadata_name != MetadataName::ObjectMetadata {
+                continue;
+            }
+
+            folded.extend(create.universal_flat_field_metadatas.iter().cloned());
+        }
+
+        folded
+    }
+
+    #[test]
+    fn a_new_custom_object_carries_the_reserved_system_fields_in_reference_order() {
+        let apps = applications();
+        let (mut actions, object_universal_identifier) = object_create_batch(&apps);
+
+        normalize_create_action_entities(&mut actions);
+
+        let fields = folded_fields(&actions);
+        let names: Vec<&str> = fields.iter().map(|field| field.name.as_str()).collect();
+
+        assert_eq!(
+            names,
+            vec![
+                "name",
+                "id",
+                "createdAt",
+                "updatedAt",
+                "deletedAt",
+                "createdBy",
+                "updatedBy",
+                "position",
+                "searchVector"
+            ]
+        );
+        assert!(
+            fields
+                .iter()
+                .all(|field| field.object_metadata_universal_identifier
+                    == object_universal_identifier)
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .map(|field| field.field_type)
+                .collect::<Vec<FieldMetadataType>>(),
+            vec![
+                FieldMetadataType::Text,
+                FieldMetadataType::Uuid,
+                FieldMetadataType::DateTime,
+                FieldMetadataType::DateTime,
+                FieldMetadataType::DateTime,
+                FieldMetadataType::Actor,
+                FieldMetadataType::Actor,
+                FieldMetadataType::Position,
+                FieldMetadataType::TsVector,
+            ]
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .map(|field| field.is_nullable)
+                .collect::<Vec<bool>>(),
+            vec![true, false, false, false, true, false, false, false, true]
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .map(|field| field.is_unique)
+                .collect::<Vec<bool>>(),
+            vec![false; 9]
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .map(|field| field.is_audit_logged)
+                .collect::<Vec<bool>>(),
+            vec![true, true, true, true, true, true, true, false, true]
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .skip(1)
+                .map(|field| (field.name.as_str(), field.label.as_str(), field.is_system))
+                .collect::<Vec<(&str, &str, bool)>>(),
+            vec![
+                ("id", "ID", true),
+                ("createdAt", "Creation date", true),
+                ("updatedAt", "Updated at", true),
+                ("deletedAt", "Deleted at", true),
+                ("createdBy", "Created by", true),
+                ("updatedBy", "Updated by", true),
+                ("position", "Position", true),
+                ("searchVector", "Search vector", true),
+            ]
+        );
+        assert_eq!(
+            fields
+                .iter()
+                .filter_map(|field| field.default_value.as_ref())
+                .map(|value| value.to_string())
+                .collect::<Vec<String>>(),
+            vec![
+                "\"uuid\"".to_string(),
+                "\"now\"".to_string(),
+                "\"now\"".to_string(),
+                "{\"name\":\"''\",\"source\":\"'MANUAL'\"}".to_string(),
+                "{\"name\":\"''\",\"source\":\"'MANUAL'\"}".to_string(),
+                "0".to_string(),
+            ]
+        );
+        assert!(fields
+            .iter()
+            .skip(1)
+            .all(|field| field.is_active && field.is_system_side_effect && !field.is_ui_editable));
+        assert_eq!(fields[0].name, "name");
+        assert_eq!(fields[0].label, "Name");
+    }
+
+    #[test]
+    fn reserved_field_seeding_leaves_a_field_the_caller_already_named_alone() {
+        let apps = applications();
+        let (mut actions, object_universal_identifier) = object_create_batch(&apps);
+
+        actions.push(UniversalAction::Create(UniversalCreateAction {
+            metadata_name: MetadataName::FieldMetadata,
+            flat_entity: Some(UniversalFlatEntity::FieldMetadata(Box::new(
+                UniversalFlatFieldMetadata {
+                    universal_identifier: field_universal_identifier(
+                        &apps.custom_universal_identifier,
+                        &object_universal_identifier,
+                        "createdAt",
+                    ),
+                    application_universal_identifier: apps.custom_universal_identifier.clone(),
+                    object_metadata_universal_identifier: object_universal_identifier.clone(),
+                    field_type: FieldMetadataType::DateTime,
+                    name: "createdAt".to_string(),
+                    label: "Added".to_string(),
+                    ..UniversalFlatFieldMetadata::default()
+                },
+            ))),
+            id: Some(Uuid::new_v4().to_string()),
+            ..UniversalCreateAction::default()
+        }));
+
+        normalize_create_action_entities(&mut actions);
+
+        let fields = folded_fields(&actions);
+        let created_at: Vec<&UniversalFlatFieldMetadata> = fields
+            .iter()
+            .filter(|field| field.name == "createdAt")
+            .collect();
+
+        assert_eq!(created_at.len(), 1);
+        assert_eq!(created_at[0].label, "Added");
+        assert_eq!(
+            fields
+                .iter()
+                .filter(|field| field.name == "updatedAt")
+                .count(),
+            1
+        );
+        assert_eq!(fields.len(), 9);
+    }
 }
 
 #[cfg(test)]
@@ -4895,13 +5573,31 @@ mod db_tests {
                 .as_str()
                 .expect("the dto exposes the label identifier as the field id")
         );
+        let mut response_field_names: Vec<&str> = created["fieldsList"]
+            .as_array()
+            .map(|fields| {
+                fields
+                    .iter()
+                    .filter_map(|field| field["name"].as_str())
+                    .collect()
+            })
+            .unwrap_or_default();
+        response_field_names.sort_unstable();
+
         assert_eq!(
-            created["fieldsList"]
-                .as_array()
-                .map(|fields| fields.len())
-                .unwrap_or_default(),
-            1,
-            "the create response carries the seeded name field"
+            response_field_names,
+            vec![
+                "createdAt",
+                "createdBy",
+                "deletedAt",
+                "id",
+                "name",
+                "position",
+                "searchVector",
+                "updatedAt",
+                "updatedBy"
+            ],
+            "the create response carries the name field and the eight reserved system fields"
         );
 
         let field_count = count_bound(
@@ -4914,7 +5610,36 @@ mod db_tests {
         )
         .await;
 
-        assert_eq!(field_count, 1, "exactly the name field is seeded");
+        assert_eq!(
+            field_count, 9,
+            "the name field plus the eight reserved system fields are seeded"
+        );
+
+        let seeded_names: Vec<String> = sqlx::query_scalar(
+            "SELECT f.name FROM core.\"fieldMetadata\" f \
+             JOIN core.\"objectMetadata\" o ON o.id = f.\"objectMetadataId\" \
+             WHERE o.id = $1 AND o.\"workspaceId\" = $2 ORDER BY f.name",
+        )
+        .bind(Uuid::parse_str(row["id"].as_str().unwrap()).expect("object id"))
+        .bind(workspace_id)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the seeded field names");
+
+        assert_eq!(
+            seeded_names,
+            vec![
+                "createdAt",
+                "createdBy",
+                "deletedAt",
+                "id",
+                "name",
+                "position",
+                "searchVector",
+                "updatedAt",
+                "updatedBy",
+            ]
+        );
 
         let rocket_object_id = Uuid::parse_str(row["id"].as_str().unwrap()).expect("object id");
 
@@ -4950,6 +5675,26 @@ mod db_tests {
             column_exists(&state, &schema_name, "_rocket", "id").await,
             "the physical rocket table carries the base id column"
         );
+
+        let rocket_columns: Vec<String> = sqlx::query_scalar(
+            "SELECT column_name FROM information_schema.columns \
+             WHERE table_schema = $1 AND table_name = '_rocket' ORDER BY column_name",
+        )
+        .bind(&schema_name)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the rocket table columns");
+
+        for base in ["id", "createdAt", "updatedAt", "deletedAt"] {
+            assert_eq!(
+                rocket_columns
+                    .iter()
+                    .filter(|column| column.as_str() == base)
+                    .count(),
+                1,
+                "the seeded {base} field row reuses the base column instead of adding a second one"
+            );
+        }
 
         let after = metadata_version(&state, workspace_id).await;
 
@@ -5182,24 +5927,16 @@ mod db_tests {
         .await
         .expect("reading the gadget workspace and application");
 
-        let ts_vector_id = Uuid::new_v4();
-
-        sqlx::query(
-            "INSERT INTO core.\"fieldMetadata\" \
-             (id, \"objectMetadataId\", type, name, label, \"isActive\", \"isSystem\", \
-              \"isNullable\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
-              \"isSystemSideEffect\") \
-             VALUES ($1, $2, 'TS_VECTOR', 'searchVector', 'Search Vector', true, false, \
-                     true, $3, $4, $5, true)",
+        let ts_vector: (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"fieldMetadata\" \
+             WHERE \"objectMetadataId\" = $1 AND name = 'searchVector'",
         )
-        .bind(ts_vector_id)
         .bind(gadget_id)
-        .bind(context.0)
-        .bind(ts_vector_id)
-        .bind(context.1)
-        .execute(&state.core_pool)
+        .fetch_one(&state.core_pool)
         .await
-        .expect("inserting the ts vector field row");
+        .expect("the object create path seeds the searchVector field row");
+
+        let ts_vector_id = ts_vector.0;
 
         let name_id: (Uuid,) = sqlx::query_as(
             "SELECT f.id FROM core.\"fieldMetadata\" f \
@@ -5233,6 +5970,13 @@ mod db_tests {
             .await
             .expect("seeding a search field row");
         }
+
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "ALTER TABLE \"{schema}\".\"_gadget\" DROP COLUMN IF EXISTS \"searchVector\""
+        )))
+        .execute(&state.core_pool)
+        .await
+        .expect("dropping the seeded searchVector column");
 
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE \"{schema}\".\"_gadget\" ADD COLUMN \"searchVector\" tsvector \

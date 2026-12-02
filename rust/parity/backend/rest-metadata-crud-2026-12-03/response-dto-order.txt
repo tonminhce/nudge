@@ -1,0 +1,36 @@
+## ApiKey
+    name, expiresAt, roleId
+## ApiKeyForResponse
+    id, name, expiresAt, revokedAt, roleId, workspaceId, createdAt, updatedAt
+## Field
+    type, objectMetadataId, name, label, description, icon, defaultValue, isNullable, settings, options
+## FieldForResponse
+    type, objectMetadataId, name, label, description, icon, defaultValue, isNullable, settings, options, id, isCustom, isActive, isSystem, createdAt, updatedAt
+## Object
+    nameSingular, namePlural, labelSingular, labelPlural, description, icon, labelIdentifierFieldMetadataId, imageIdentifierFieldMetadataId
+## ObjectForResponse
+    nameSingular, namePlural, labelSingular, labelPlural, description, icon, labelIdentifierFieldMetadataId, imageIdentifierFieldMetadataId, id, dataSourceId, isCustom, isActive, isSystem, createdAt, updatedAt, fields
+## PageLayoutForResponse
+    id, name, type, objectMetadataId, tabs, workspaceId, createdAt, updatedAt, deletedAt
+## PageLayoutTabForResponse
+    id, title, position, pageLayoutId, workspaceId, createdAt, updatedAt, deletedAt
+## PageLayoutWidgetForResponse
+    id, pageLayoutTabId, title, type, objectMetadataId, gridPosition, position, configuration, workspaceId, createdAt, updatedAt, deletedAt
+## View
+    name, objectMetadataId, type, key, icon, position, isCompact, openRecordIn, kanbanAggregateOperation, kanbanAggregateOperationFieldMetadataId, anyFieldFilterValue
+## ViewFieldForResponse
+    id, fieldMetadataId, viewId, isVisible, size, position, aggregateOperation, workspaceId, createdAt, updatedAt, deletedAt
+## ViewFilterForResponse
+    id, fieldMetadataId, viewId, operand, value, viewFilterGroupId, positionInViewFilterGroup, subFieldName, workspaceId, createdAt, updatedAt, deletedAt
+## ViewFilterGroupForResponse
+    id, viewId, parentViewFilterGroupId, logicalOperator, positionInViewFilterGroup, workspaceId, createdAt, updatedAt, deletedAt
+## ViewForResponse
+    id, name, objectMetadataId, type, key, icon, position, isCompact, openRecordIn, kanbanAggregateOperation, kanbanAggregateOperationFieldMetadataId, anyFieldFilterValue, workspaceId, createdAt, updatedAt, deletedAt
+## ViewGroupForResponse
+    id, fieldMetadataId, viewId, fieldValue, isVisible, position, workspaceId, createdAt, updatedAt, deletedAt
+## ViewSortForResponse
+    id, fieldMetadataId, viewId, direction, workspaceId, createdAt, updatedAt, deletedAt
+## Webhook
+    targetUrl, operations, description, secret
+## WebhookForResponse
+    id, targetUrl, operations, description, secret, workspaceId, createdAt, updatedAt, deletedAt

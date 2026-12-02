@@ -1,0 +1,13 @@
+{
+ "body": {
+  "errors": [
+   {
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    },
+    "message": "Operation \"query\" has more than one root field."
+   }
+  ]
+ },
+ "status": 200
+}

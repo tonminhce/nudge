@@ -534,7 +534,7 @@ impl WorkspaceSchema {
             let update_input = format!("{type_name}UpdateInput");
 
             sdl.push_str(&format!(
-                "  create{singular}(data: {create_input}!, shareWith: [ShareWithInput!], upsert: Boolean): {type_name}!\n"
+                "  create{singular}(data: {create_input}!, upsert: Boolean, shareWith: [ShareWithInput!]): {type_name}!\n"
             ));
             sdl.push_str(&format!(
                 "  update{singular}(id: UUID!, data: {update_input}!): {type_name}!\n"
@@ -552,7 +552,7 @@ impl WorkspaceSchema {
 
             let name = format!("create{plural}");
             sdl.push_str(&format!(
-                "  {name}(data: [{create_input}!]!, shareWith: [ShareWithInput!], upsert: Boolean): [{type_name}!]!\n"
+                "  {name}(data: [{create_input}!]!, upsert: Boolean, shareWith: [ShareWithInput!]): [{type_name}!]!\n"
             ));
             sdl.push_str(&format!(
                 "  update{plural}(data: {update_input}!, filter: {filter_input}!): [{type_name}!]\n"
@@ -1513,8 +1513,8 @@ mod tests {
         assert!(sdl.contains("enum FilterIs"));
         assert!(sdl.contains("search(searchInput: String!, limit: Int!"));
         assert!(sdl.contains("filter: ObjectRecordFilterInput"));
-        assert!(sdl.contains("createPerson(data: PersonCreateInput!, shareWith: [ShareWithInput!], upsert: Boolean): Person!"));
-        assert!(sdl.contains("createPeople(data: [PersonCreateInput!]!, shareWith: [ShareWithInput!], upsert: Boolean): [Person!]!"));
+        assert!(sdl.contains("createPerson(data: PersonCreateInput!, upsert: Boolean, shareWith: [ShareWithInput!]): Person!"));
+        assert!(sdl.contains("createPeople(data: [PersonCreateInput!]!, upsert: Boolean, shareWith: [ShareWithInput!]): [Person!]!"));
         assert!(sdl.contains("updatePerson(id: UUID!, data: PersonUpdateInput!): Person!"));
         assert!(schema_with_person()
             .query_root_fields()

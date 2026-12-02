@@ -1,0 +1,96 @@
+{
+  "port": {
+    "create_payload": null,
+    "mutation_roots": {
+      "createProbe": [
+        "data",
+        "upsert",
+        "shareWith"
+      ],
+      "deleteProbe": [
+        "id"
+      ],
+      "updateProbe": [
+        "id",
+        "data"
+      ]
+    },
+    "probe_type": [
+      "id",
+      "deletedAt",
+      "searchVector",
+      "createdBy",
+      "taskTargets",
+      "createdAt",
+      "attachments",
+      "agentChatThreadTargets",
+      "updatedAt",
+      "updatedBy",
+      "position",
+      "name",
+      "timelineActivities",
+      "noteTargets"
+    ],
+    "query_roots": {
+      "probe": [
+        "filter"
+      ],
+      "probes": [
+        "first",
+        "last",
+        "offset",
+        "before",
+        "after",
+        "filter",
+        "orderBy"
+      ]
+    }
+  },
+  "reference": {
+    "create_payload": null,
+    "mutation_roots": {
+      "createProbe": [
+        "data",
+        "upsert",
+        "shareWith"
+      ],
+      "deleteProbe": [
+        "id"
+      ],
+      "updateProbe": [
+        "id",
+        "data"
+      ]
+    },
+    "probe_type": [
+      "deletedAt",
+      "id",
+      "createdAt",
+      "searchVector",
+      "position",
+      "updatedAt",
+      "name",
+      "createdBy",
+      "updatedBy",
+      "timelineActivities",
+      "noteTargets",
+      "attachments",
+      "taskTargets",
+      "agentChatThreadTargets"
+    ],
+    "query_roots": {
+      "probe": [
+        "filter"
+      ],
+      "probes": [
+        "first",
+        "last",
+        "offset",
+        "before",
+        "after",
+        "filter",
+        "orderBy"
+      ]
+    }
+  }
+}

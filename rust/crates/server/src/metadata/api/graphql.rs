@@ -85,10 +85,19 @@ pub fn lit_from_json(value: &Value) -> Lit {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct VariableDefinition {
+    pub name: String,
+    pub type_ref: String,
+    pub has_default: bool,
+    pub used: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct ParsedOperation {
     pub kind: OperationKind,
     pub name: Option<String>,
     pub fields: Vec<FieldSelection>,
+    pub variables: Vec<VariableDefinition>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -103,6 +112,7 @@ pub struct ParsedDocument {
     pub operations: Vec<ParsedOperation>,
     pub fragments: HashMap<String, FragmentDefinition>,
     pub root_arg_lits: Vec<(String, Vec<(String, Lit)>)>,
+    pub unresolved_variables: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -129,10 +139,22 @@ struct Scope {
     variables: Vec<(String, Value)>,
     fields: Vec<FieldSelection>,
     spreads: Vec<String>,
+    definitions: Vec<VariableDefinition>,
 }
 
 pub fn parse_request(body: GraphqlRequestBody) -> Result<ExecutionRequest, GraphQlError> {
-    let variables = match body.variables {
+    parse_request_with(body, false)
+}
+
+pub fn parse_request_lenient(body: GraphqlRequestBody) -> Result<ExecutionRequest, GraphQlError> {
+    parse_request_with(body, true)
+}
+
+fn parse_request_with(
+    body: GraphqlRequestBody,
+    lenient_variables: bool,
+) -> Result<ExecutionRequest, GraphQlError> {
+    let mut variables = match body.variables {
         Some(Value::Object(_)) | None => body.variables.unwrap_or(Value::Null),
         Some(_) => {
             return Err(GraphQlError::validation(
@@ -141,16 +163,66 @@ pub fn parse_request(body: GraphqlRequestBody) -> Result<ExecutionRequest, Graph
         }
     };
 
-    let document = match &body.query {
-        Some(query) => Some(parse_document(query, &variables)?),
+    let mut document = match &body.query {
+        Some(query) => Some(parse_document(query, &variables, lenient_variables)?),
         None => None,
     };
+
+    if let Some(parsed) = document.as_ref() {
+        let rewrites =
+            integral_int_variable_rewrites(parsed, body.operation_name.as_deref(), &variables);
+
+        if !rewrites.is_empty() {
+            if let Value::Object(map) = &mut variables {
+                for (name, integer) in &rewrites {
+                    map.insert(name.clone(), Value::from(*integer));
+                }
+            }
+
+            if let Some(query) = &body.query {
+                document = Some(parse_document(query, &variables, lenient_variables)?);
+            }
+        }
+    }
 
     Ok(ExecutionRequest {
         operation_name: body.operation_name,
         variables,
         document,
     })
+}
+
+fn integral_int_variable_rewrites(
+    document: &ParsedDocument,
+    operation_name: Option<&str>,
+    variables: &Value,
+) -> Vec<(String, i64)> {
+    let Ok(operation) = matched_operation(document, operation_name) else {
+        return Vec::new();
+    };
+    let mut rewrites = Vec::new();
+
+    for definition in &operation.variables {
+        if definition.type_ref.replace('!', "").trim() != "Int" {
+            continue;
+        }
+
+        let Some(Value::Number(number)) = variables.get(&definition.name) else {
+            continue;
+        };
+
+        if number.is_i64() || number.is_u64() {
+            continue;
+        }
+
+        if let Some(value) = number.as_f64().filter(|value| value.fract() == 0.0) {
+            if value.abs() <= i64::MAX as f64 {
+                rewrites.push((definition.name.clone(), value as i64));
+            }
+        }
+    }
+
+    rewrites
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -166,17 +238,160 @@ pub fn select_operation(request: &ExecutionRequest) -> Result<SelectedOperation,
         .as_ref()
         .ok_or_else(|| GraphQlError::validation("Must provide query string."))?;
 
+    let operation = matched_operation(document, request.operation_name.as_deref())?;
+
+    if operation.fields.len() > 1 {
+        return Err(more_than_one_root_field(request, operation));
+    }
+
+    let field = operation
+        .fields
+        .first()
+        .cloned()
+        .ok_or_else(|| GraphQlError::parse("Syntax Error: Expected Name, found \"}\"."))?;
+
+    Ok(selected_operation(document, operation.kind, &field))
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SelectedRoot {
+    pub kind: OperationKind,
+    pub root: SelectedOperation,
+    pub type_names: Vec<String>,
+}
+
+pub fn select_metadata_root(request: &ExecutionRequest) -> Result<SelectedRoot, GraphQlError> {
+    let document = request
+        .document
+        .as_ref()
+        .ok_or_else(|| GraphQlError::validation("Must provide query string."))?;
+
+    let operation = matched_operation(document, request.operation_name.as_deref())?;
+    let mut data_root: Option<&FieldSelection> = None;
+    let mut type_names: Vec<String> = Vec::new();
+
+    for field in &operation.fields {
+        if is_meta_typename(field) {
+            let key = field.response_key().to_string();
+
+            if !type_names.contains(&key) {
+                type_names.push(key);
+            }
+        } else if data_root.is_none() {
+            data_root = Some(field);
+        }
+    }
+
+    let data_roots = operation
+        .fields
+        .iter()
+        .filter(|field| !is_meta_typename(field))
+        .count();
+
+    if data_roots > 1 {
+        return Err(more_than_one_root_field(request, operation));
+    }
+
+    let field = data_root
+        .or_else(|| operation.fields.first())
+        .cloned()
+        .ok_or_else(|| GraphQlError::parse("Syntax Error: Expected Name, found \"}\"."))?;
+    let key = field.response_key().to_string();
+
+    type_names.retain(|candidate| *candidate != key);
+
+    Ok(SelectedRoot {
+        root: selected_operation(document, operation.kind, &field),
+        kind: operation.kind,
+        type_names,
+    })
+}
+
+fn is_meta_typename(field: &FieldSelection) -> bool {
+    field.name == "__typename" && field.selection.is_empty() && field.arguments.is_empty()
+}
+
+pub fn root_typename_field_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
+    let Some(document) = request.document.as_ref() else {
+        return Vec::new();
+    };
+    let Ok(operation) = matched_operation(document, request.operation_name.as_deref()) else {
+        return Vec::new();
+    };
+    let type_label = match operation.kind {
+        OperationKind::Query => "Query",
+        OperationKind::Mutation => "Mutation",
+        OperationKind::Subscription => "Subscription",
+    };
+    let mut errors = Vec::new();
+
+    for field in &operation.fields {
+        if field.name != "__typename" {
+            continue;
+        }
+
+        for (argument, _) in &field.arguments {
+            errors.push(GraphQlError::validation(format!(
+                "Unknown argument \"{argument}\" on field \"{type_label}.__typename\"."
+            )));
+        }
+
+        if !field.selection.is_empty() {
+            errors.push(GraphQlError::validation(
+                "Field \"__typename\" must not have a selection since type \"String!\" has no subfields.",
+            ));
+        }
+    }
+
+    errors
+}
+
+fn selected_operation(
+    document: &ParsedDocument,
+    kind: OperationKind,
+    field: &FieldSelection,
+) -> SelectedOperation {
+    SelectedOperation {
+        kind,
+        arg_lits: document
+            .root_arg_lits
+            .iter()
+            .rev()
+            .find(|(name, _)| *name == field.name)
+            .map(|(_, lits)| lits.clone())
+            .unwrap_or_default(),
+        field: field.clone(),
+    }
+}
+
+fn more_than_one_root_field(
+    request: &ExecutionRequest,
+    operation: &ParsedOperation,
+) -> GraphQlError {
+    GraphQlError::validation(format!(
+        "Operation \"{}\" has more than one root field.",
+        request
+            .operation_name
+            .clone()
+            .unwrap_or_else(|| operation.kind.as_str().to_string())
+    ))
+}
+
+fn matched_operation<'a>(
+    document: &'a ParsedDocument,
+    operation_name: Option<&str>,
+) -> Result<&'a ParsedOperation, GraphQlError> {
     if document.operations.is_empty() {
         return Err(GraphQlError::validation(
             "Must provide an operation to execute.",
         ));
     }
 
-    let matched: Vec<&ParsedOperation> = match &request.operation_name {
+    let matched: Vec<&ParsedOperation> = match operation_name {
         Some(name) => document
             .operations
             .iter()
-            .filter(|operation| operation.name.as_deref() == Some(name.as_str()))
+            .filter(|operation| operation.name.as_deref() == Some(name))
             .collect(),
         None if document.operations.len() == 1 => document.operations.iter().collect(),
         None => {
@@ -186,44 +401,199 @@ pub fn select_operation(request: &ExecutionRequest) -> Result<SelectedOperation,
         }
     };
 
-    let operation = matched.first().ok_or_else(|| {
+    matched.first().copied().ok_or_else(|| {
         GraphQlError::validation(format!(
             "Unknown operation named \"{}\".",
-            request.operation_name.clone().unwrap_or_default()
+            operation_name.unwrap_or_default()
         ))
-    })?;
-
-    if operation.fields.len() > 1 {
-        return Err(GraphQlError::validation(format!(
-            "Operation \"{}\" has more than one root field.",
-            request
-                .operation_name
-                .clone()
-                .unwrap_or_else(|| operation.kind.as_str().to_string())
-        )));
-    }
-
-    let field = operation
-        .fields
-        .first()
-        .cloned()
-        .ok_or_else(|| GraphQlError::parse("Syntax Error: Expected Name, found \"}\"."))?;
-
-    Ok(SelectedOperation {
-        kind: operation.kind,
-        arg_lits: document
-            .root_arg_lits
-            .iter()
-            .rev()
-            .find(|(name, _)| *name == field.name)
-            .map(|(_, lits)| lits.clone())
-            .unwrap_or_default(),
-        field,
     })
 }
 
-fn parse_document(query: &str, variables: &Value) -> Result<ParsedDocument, GraphQlError> {
-    let mut parser = Parser::new(query);
+#[derive(Debug, Clone)]
+pub enum VariableRules {
+    Valid,
+    Validation(Vec<GraphQlError>),
+    Coercion(Vec<GraphQlError>),
+}
+
+pub fn variable_rules(request: &ExecutionRequest) -> VariableRules {
+    let errors = variable_validation_errors(request);
+
+    if !errors.is_empty() {
+        return VariableRules::Validation(errors);
+    }
+
+    let coercion = variable_coercion_errors(request);
+
+    if coercion.is_empty() {
+        VariableRules::Valid
+    } else {
+        VariableRules::Coercion(coercion)
+    }
+}
+
+pub fn variable_validation_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
+    let Some(document) = request.document.as_ref() else {
+        return Vec::new();
+    };
+    let Ok(operation) = matched_operation(document, request.operation_name.as_deref()) else {
+        return Vec::new();
+    };
+    let mut errors = document
+        .unresolved_variables
+        .iter()
+        .map(|name| GraphQlError::validation(format!("Variable \"${name}\" is not defined.")))
+        .collect::<Vec<_>>();
+
+    for definition in &operation.variables {
+        if !definition.used {
+            errors.push(GraphQlError::validation(format!(
+                "Variable \"${}\" is never used.",
+                definition.name
+            )));
+        }
+    }
+
+    errors
+}
+
+fn variable_coercion_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
+    let Some(document) = request.document.as_ref() else {
+        return Vec::new();
+    };
+    let Ok(operation) = matched_operation(document, request.operation_name.as_deref()) else {
+        return Vec::new();
+    };
+    let mut errors = Vec::new();
+
+    for definition in &operation.variables {
+        let non_null = definition.type_ref.ends_with('!');
+
+        match request.variables.get(&definition.name) {
+            None if non_null && !definition.has_default => {
+                errors.push(GraphQlError::variable_coercion(format!(
+                    "Variable \"${}\" of required type \"{}\" was not provided.",
+                    definition.name, definition.type_ref
+                )))
+            }
+            None => {}
+            Some(Value::Null) if non_null => errors.push(GraphQlError::variable_coercion(format!(
+                "Variable \"${}\" of non-null type \"{}\" must not be null.",
+                definition.name, definition.type_ref
+            ))),
+            Some(Value::Null) => {}
+            Some(value) => {
+                if let Some(error) = scalar_coercion_error(definition, value) {
+                    errors.push(error);
+                }
+            }
+        }
+    }
+
+    errors
+}
+
+fn declared_scalar(type_ref: &str) -> Option<&'static str> {
+    let stripped = type_ref.replace('!', "");
+    let trimmed = stripped.trim();
+
+    if trimmed.starts_with('[') || trimmed.ends_with(']') {
+        return None;
+    }
+
+    match trimmed {
+        "Int" => Some("Int"),
+        "String" => Some("String"),
+        "ID" => Some("ID"),
+        "Boolean" => Some("Boolean"),
+        _ => None,
+    }
+}
+
+fn scalar_coercion_error(definition: &VariableDefinition, value: &Value) -> Option<GraphQlError> {
+    let scalar = declared_scalar(&definition.type_ref)?;
+    let accepted = match scalar {
+        "Int" => match value {
+            Value::Number(number) => {
+                number.is_i64()
+                    || number.is_u64()
+                    || number.as_f64().is_some_and(|n| n.fract() == 0.0)
+            }
+            _ => false,
+        },
+        "String" => value.is_string(),
+        "ID" => match value {
+            Value::String(_) => true,
+            Value::Number(number) => {
+                number.is_i64()
+                    || number.is_u64()
+                    || number.as_f64().is_some_and(|n| n.fract() == 0.0)
+            }
+            _ => false,
+        },
+        _ => value.is_boolean(),
+    };
+
+    if accepted {
+        return None;
+    }
+
+    let detail = match scalar {
+        "Int" => format!(
+            "Int cannot represent non-integer value: {}",
+            print_value(value)
+        ),
+        "String" => format!(
+            "String cannot represent a non string value: {}",
+            print_value(value)
+        ),
+        "ID" => format!("ID cannot represent value: {}", print_value(value)),
+        _ => format!(
+            "Boolean cannot represent a non boolean value: {}",
+            print_value(value)
+        ),
+    };
+
+    Some(GraphQlError::variable_coercion(detail))
+}
+
+fn print_value(value: &Value) -> String {
+    match value {
+        Value::Null => "null".to_string(),
+        Value::Bool(flag) => flag.to_string(),
+        Value::Number(number) => number.to_string(),
+        Value::String(text) => serde_json::to_string(text).unwrap_or_else(|_| String::from("\"\"")),
+        Value::Array(items) => format!(
+            "[{}]",
+            items
+                .iter()
+                .map(print_value)
+                .collect::<Vec<String>>()
+                .join(", ")
+        ),
+        Value::Object(entries) => {
+            if entries.is_empty() {
+                return "{}".to_string();
+            }
+
+            format!(
+                "{{ {} }}",
+                entries
+                    .iter()
+                    .map(|(key, item)| format!("{key}: {}", print_value(item)))
+                    .collect::<Vec<String>>()
+                    .join(", ")
+            )
+        }
+    }
+}
+
+fn parse_document(
+    query: &str,
+    variables: &Value,
+    lenient_variables: bool,
+) -> Result<ParsedDocument, GraphQlError> {
+    let mut parser = Parser::new(query, lenient_variables);
 
     parser.parse_definitions(variables)
 }
@@ -232,14 +602,20 @@ struct Parser<'a> {
     input: &'a [u8],
     position: usize,
     field_lits: Vec<(String, Vec<(String, Lit)>)>,
+    lenient_variables: bool,
+    unresolved_variables: Vec<String>,
+    used_variables: Vec<String>,
 }
 
 impl<'a> Parser<'a> {
-    fn new(input: &'a str) -> Self {
+    fn new(input: &'a str, lenient_variables: bool) -> Self {
         Self {
             input: input.as_bytes(),
             position: 0,
             field_lits: Vec::new(),
+            lenient_variables,
+            unresolved_variables: Vec::new(),
+            used_variables: Vec::new(),
         }
     }
 
@@ -368,6 +744,7 @@ impl<'a> Parser<'a> {
                     kind: OperationKind::Query,
                     name: None,
                     fields: scope.fields,
+                    variables: Vec::new(),
                 }
             } else {
                 self.parse_operation_definition(variables)?
@@ -394,10 +771,19 @@ impl<'a> Parser<'a> {
             operation.fields = resolved;
         }
 
+        let used = std::mem::take(&mut self.used_variables);
+
+        for operation in &mut operations {
+            for definition in &mut operation.variables {
+                definition.used = used.contains(&definition.name);
+            }
+        }
+
         Ok(ParsedDocument {
+            unresolved_variables: std::mem::take(&mut self.unresolved_variables),
+            root_arg_lits: std::mem::take(&mut self.field_lits),
             operations,
             fragments,
-            root_arg_lits: std::mem::take(&mut self.field_lits),
         })
     }
 
@@ -484,6 +870,7 @@ impl<'a> Parser<'a> {
         self.selection_set(&mut scope, variables)?;
 
         Ok(ParsedOperation {
+            variables: scope.definitions,
             kind,
             name,
             fields: scope.fields,
@@ -507,38 +894,49 @@ impl<'a> Parser<'a> {
             let name = self.read_name()?;
 
             self.expect_byte(b':')?;
-            self.parse_type()?;
+            let type_ref = self.parse_type()?;
 
             self.skip_directives()?;
+
+            let mut default = None;
 
             if self.peek_byte_after_skipping() == Some(b'=') {
                 self.advance();
 
-                let default = self.parse_lit(variables, true, &scope.variables)?.value;
-
-                scope.variables.push((name, default));
-            } else {
-                scope.variables.push((name, Value::Null));
+                default = Some(self.parse_lit(variables, true, &scope.variables)?.value);
             }
+
+            scope
+                .variables
+                .push((name.clone(), default.clone().unwrap_or(Value::Null)));
+            scope.definitions.push(VariableDefinition {
+                has_default: default.is_some(),
+                used: false,
+                name,
+                type_ref,
+            });
         }
     }
 
-    fn parse_type(&mut self) -> Result<(), GraphQlError> {
+    fn parse_type(&mut self) -> Result<String, GraphQlError> {
         self.skip_insignificant();
 
-        if self.peek_byte() == Some(b'[') {
+        let mut rendered = if self.peek_byte() == Some(b'[') {
             self.advance();
-            self.parse_type()?;
+            let inner = self.parse_type()?;
             self.expect_byte(b']')?;
+
+            format!("[{inner}]")
         } else {
-            self.read_name()?;
-        }
+            self.read_name()?
+        };
 
         if self.peek_byte_after_skipping() == Some(b'!') {
             self.advance();
+            rendered.push('!');
         }
 
-        Ok(())
+        Ok(rendered)
     }
 
     fn skip_directives(&mut self) -> Result<(), GraphQlError> {
@@ -593,6 +991,7 @@ impl<'a> Parser<'a> {
                                 variables: scope.variables.clone(),
                                 fields: Vec::new(),
                                 spreads: Vec::new(),
+                                definitions: Vec::new(),
                             };
 
                             self.selection_set(&mut nested_scope, variables)?;
@@ -673,6 +1072,7 @@ impl<'a> Parser<'a> {
                 variables: scope.variables.clone(),
                 fields: Vec::new(),
                 spreads: Vec::new(),
+                definitions: Vec::new(),
             };
 
             self.selection_set(&mut nested_scope, variables)?;
@@ -747,6 +1147,8 @@ impl<'a> Parser<'a> {
 
                 let name = self.read_name()?;
 
+                self.used_variables.push(name.clone());
+
                 if let Some(value) = variables.get(&name).cloned() {
                     return Ok(scalar(value, false));
                 }
@@ -759,6 +1161,14 @@ impl<'a> Parser<'a> {
                 }
 
                 if allow_unresolved {
+                    return Ok(scalar(Value::Null, false));
+                }
+
+                if self.lenient_variables {
+                    if !self.unresolved_variables.contains(&name) {
+                        self.unresolved_variables.push(name);
+                    }
+
                     return Ok(scalar(Value::Null, false));
                 }
 
@@ -1073,7 +1483,11 @@ mod tests {
     use super::*;
 
     fn parse(query: &str, variables: Value) -> Result<ParsedDocument, GraphQlError> {
-        parse_document(query, &variables)
+        parse_document(query, &variables, false)
+    }
+
+    fn parse_lenient(query: &str, variables: Value) -> Result<ParsedDocument, GraphQlError> {
+        parse_document(query, &variables, true)
     }
 
     #[test]
@@ -1371,5 +1785,489 @@ mod tests {
         let error = parse_request(body).expect_err("non-object variables");
 
         assert_eq!(error.code, "GRAPHQL_VALIDATION_FAILED");
+    }
+
+    fn request(query: &str, variables: Value) -> ExecutionRequest {
+        parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("the document parses")
+    }
+
+    fn deferred_request(query: &str, variables: Value) -> ExecutionRequest {
+        parse_request_lenient(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("the document parses")
+    }
+
+    fn extension_keys(error: &GraphQlError) -> String {
+        let mut keys = error.to_json()["extensions"]
+            .as_object()
+            .expect("extensions are an object")
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>();
+
+        keys.sort();
+
+        keys.join(",")
+    }
+
+    #[test]
+    fn an_unused_variable_definition_is_a_validation_error() {
+        let request = request(
+            "query($n:Int!){ objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("an unused definition is rejected by validation, not by coercion")
+        };
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].message, "Variable \"$n\" is never used.");
+        assert_eq!(errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+        assert_eq!(extension_keys(&errors[0]), "code");
+    }
+
+    #[test]
+    fn a_null_supplied_for_a_non_null_variable_is_a_coercion_rejection() {
+        let request = request(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": null }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("a null for a non-null type is rejected while coercing variables")
+        };
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "Variable \"$n\" of non-null type \"Int!\" must not be null."
+        );
+        assert_eq!(errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(extension_keys(&errors[0]), "code,http,userFriendlyMessage");
+
+        let extensions = errors[0].to_json()["extensions"].clone();
+
+        assert_eq!(extensions["http"], json!({ "status": 400 }));
+        assert_eq!(
+            extensions["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+    }
+
+    #[test]
+    fn a_non_null_variable_the_client_omits_is_reported_as_not_provided() {
+        let request = request(
+            "query($n:[Int!]!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("a missing required variable is a coercion failure")
+        };
+
+        assert_eq!(
+            errors[0].message,
+            "Variable \"$n\" of required type \"[Int!]!\" was not provided."
+        );
+    }
+
+    #[test]
+    fn a_non_null_variable_with_a_default_is_not_reported_as_missing() {
+        let request = request(
+            "query($n:Int!=1){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        assert!(
+            matches!(variable_rules(&request), VariableRules::Valid),
+            "a defaulted variable satisfies the required type"
+        );
+    }
+
+    #[test]
+    fn variable_validation_runs_before_variable_coercion() {
+        let request = request(
+            "query($a:Int!,$b:Int!){ objects(paging:{first:$a}){ edges{ node{ id } } } }",
+            json!({ "a": null, "b": null }),
+        );
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("the unused definition must be reported before the null coercion")
+        };
+
+        assert_eq!(
+            errors
+                .iter()
+                .map(|error| error.message.as_str())
+                .collect::<Vec<_>>(),
+            ["Variable \"$b\" is never used."]
+        );
+    }
+
+    #[test]
+    fn a_lenient_parse_defers_undefined_variables_to_the_validation_list() {
+        let request = deferred_request(
+            "query{ objects(paging:{ first: $undeclaredN }){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        assert_eq!(
+            request
+                .document
+                .as_ref()
+                .expect("document")
+                .unresolved_variables,
+            vec!["undeclaredN".to_string()]
+        );
+
+        let errors = variable_validation_errors(&request);
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "Variable \"$undeclaredN\" is not defined."
+        );
+        assert_eq!(errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+    }
+
+    #[test]
+    fn a_root_typename_selects_alongside_the_data_root() {
+        let request = request(
+            "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        let root = select_metadata_root(&request).expect("the typename is metadata, not a root");
+
+        assert_eq!(root.root.field.name, "objects");
+        assert_eq!(root.kind, OperationKind::Query);
+        assert_eq!(root.type_names, vec!["__typename".to_string()]);
+    }
+
+    #[test]
+    fn aliased_and_repeated_root_typenames_collapse_to_one_key_each() {
+        let request = request(
+            "query{ meta: __typename objects(paging:{first:1}){ edges{ node{ id } } } __typename __typename }",
+            json!({}),
+        );
+
+        let root = select_metadata_root(&request).expect("typename siblings");
+
+        assert_eq!(root.root.field.name, "objects");
+        assert_eq!(
+            root.type_names,
+            vec!["meta".to_string(), "__typename".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_typename_only_operation_keeps_the_single_root_shape() {
+        let request = request("query{ __typename }", json!({}));
+
+        let root = select_metadata_root(&request).expect("typename root");
+
+        assert_eq!(root.root.field.name, "__typename");
+        assert!(root.type_names.is_empty());
+    }
+
+    #[test]
+    fn two_data_roots_are_rejected_even_with_a_typename() {
+        let request = request(
+            "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } fields{ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        let error = select_metadata_root(&request).expect_err("two data roots");
+
+        assert_eq!(
+            error.message,
+            "Operation \"query\" has more than one root field."
+        );
+    }
+
+    #[test]
+    fn a_typename_with_a_selection_is_not_treated_as_metadata() {
+        let request = request(
+            "query{ __typename{ nope } objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        let error = select_metadata_root(&request).expect_err("a selected __typename is a root");
+
+        assert_eq!(
+            error.message,
+            "Operation \"query\" has more than one root field."
+        );
+    }
+
+    #[test]
+    fn a_typename_root_with_a_selection_reports_the_reference_leaf_error() {
+        let request = request("query{ __typename { nope } }", json!({}));
+        let errors = root_typename_field_errors(&request);
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "Field \"__typename\" must not have a selection since type \"String!\" has no subfields."
+        );
+        assert_eq!(errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+        assert_eq!(extension_keys(&errors[0]), "code");
+    }
+
+    #[test]
+    fn a_typename_root_with_an_argument_reports_the_reference_argument_error() {
+        let request = request(
+            "query{ __typename(bogus: 1) objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+        let errors = root_typename_field_errors(&request);
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "Unknown argument \"bogus\" on field \"Query.__typename\"."
+        );
+    }
+
+    #[test]
+    fn a_mutation_typename_root_names_the_mutation_type() {
+        let request = request("mutation{ __typename(bogus: 1) }", json!({}));
+        let errors = root_typename_field_errors(&request);
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "Unknown argument \"bogus\" on field \"Mutation.__typename\"."
+        );
+    }
+
+    #[test]
+    fn a_bare_typename_root_reports_no_field_error() {
+        let request = request(
+            "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        assert!(root_typename_field_errors(&request).is_empty());
+    }
+
+    #[test]
+    fn an_unused_variable_still_rejects_a_typename_only_root() {
+        let request = request("query($n:Int!){ __typename }", json!({}));
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("a root __typename does not skip the variable rules")
+        };
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].message, "Variable \"$n\" is never used.");
+    }
+
+    #[test]
+    fn a_string_variable_given_a_number_is_a_coercion_rejection() {
+        let request = request(
+            "query($n:String!){ isApplicationStopped(applicationUniversalIdentifier:$n) }",
+            json!({ "n": 5 }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("a mistyped value fails while coercing variables")
+        };
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "String cannot represent a non string value: 5"
+        );
+        assert_eq!(errors[0].code, "BAD_USER_INPUT");
+        assert_eq!(extension_keys(&errors[0]), "code,http,userFriendlyMessage");
+    }
+
+    #[test]
+    fn an_id_variable_given_a_boolean_is_a_coercion_rejection() {
+        let request = request(
+            "query($n:ID!){ appConnection(id:$n){ __typename } }",
+            json!({ "n": true }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("an id is not a boolean")
+        };
+
+        assert_eq!(errors[0].message, "ID cannot represent value: true");
+    }
+
+    #[test]
+    fn an_id_variable_given_a_whole_number_still_coerces() {
+        let request = request(
+            "query($n:ID!){ appConnection(id:$n){ __typename } }",
+            json!({ "n": 7 }),
+        );
+
+        assert!(matches!(variable_rules(&request), VariableRules::Valid));
+    }
+
+    #[test]
+    fn a_boolean_variable_given_a_string_is_a_coercion_rejection() {
+        let request = request(
+            "query($n:Boolean!){ billingPortalSession(forPaymentMethodUpdate:$n) }",
+            json!({ "n": "x" }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("a string is not a boolean")
+        };
+
+        assert_eq!(
+            errors[0].message,
+            "Boolean cannot represent a non boolean value: \"x\""
+        );
+    }
+
+    #[test]
+    fn an_int_variable_given_a_whole_float_still_coerces() {
+        let request = request(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": 2.0 }),
+        );
+
+        assert!(matches!(variable_rules(&request), VariableRules::Valid));
+    }
+
+    #[test]
+    fn a_nullable_variable_still_rejects_a_mistyped_value() {
+        let request = request(
+            "query($n:Int){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": "abc" }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("a provided value is coerced whatever its nullability")
+        };
+
+        assert_eq!(
+            errors[0].message,
+            "Int cannot represent non-integer value: \"abc\""
+        );
+    }
+
+    #[test]
+    fn coercion_details_print_an_object_like_the_reference() {
+        let request = request(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": { "a": 1, "b": "x" } }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("an object is not an integer")
+        };
+
+        assert_eq!(
+            errors[0].message,
+            "Int cannot represent non-integer value: { a: 1, b: \"x\" }"
+        );
+    }
+
+    #[test]
+    fn coercion_details_print_an_array_like_the_reference() {
+        let request = request(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": [1] }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("an array is not an integer")
+        };
+
+        assert_eq!(
+            errors[0].message,
+            "Int cannot represent non-integer value: [1]"
+        );
+    }
+
+    #[test]
+    fn a_string_variable_given_an_empty_array_is_a_coercion_rejection() {
+        let request = request(
+            "query($n:String!){ isApplicationStopped(applicationUniversalIdentifier:$n) }",
+            json!({ "n": [] }),
+        );
+
+        let VariableRules::Coercion(errors) = variable_rules(&request) else {
+            panic!("an array is not a string")
+        };
+
+        assert_eq!(
+            errors[0].message,
+            "String cannot represent a non string value: []"
+        );
+    }
+
+    #[test]
+    fn a_list_variable_keeps_its_items_out_of_the_scalar_gate() {
+        let request = request(
+            "query($n:[Int!]){ objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({ "n": ["abc"] }),
+        );
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("an unused list variable is caught before any coercion")
+        };
+
+        assert_eq!(errors[0].message, "Variable \"$n\" is never used.");
+    }
+
+    #[test]
+    fn select_operation_still_rejects_a_typename_sibling() {
+        let request = request(
+            "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+            json!({}),
+        );
+
+        let error = select_operation(&request).expect_err("the single-root contract stands");
+
+        assert_eq!(
+            error.message,
+            "Operation \"query\" has more than one root field."
+        );
+    }
+
+    #[test]
+    fn an_int_variable_carrying_a_whole_float_reaches_execution_as_an_integer() {
+        let request = request(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": 2.0 }),
+        );
+
+        assert!(request.variables["n"].is_i64());
+        assert_eq!(request.variables["n"], json!(2));
+        assert!(matches!(variable_rules(&request), VariableRules::Valid));
+    }
+
+    #[test]
+    fn a_fractional_int_variable_and_a_mistyped_named_variable_keep_their_values() {
+        let fractional = request(
+            "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }",
+            json!({ "n": 2.5 }),
+        );
+
+        assert_eq!(fractional.variables["n"], json!(2.5));
+
+        let named = request(
+            "query($first:String!){ objects(paging:{first:$first}){ edges{ node{ id } } } }",
+            json!({ "first": 2.0 }),
+        );
+
+        assert_eq!(named.variables["first"], json!(2.0));
     }
 }

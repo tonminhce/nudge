@@ -1,0 +1,165 @@
+{
+ "objects": {
+  "status": 200,
+  "bytes": 473931,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+ },
+ "objects item": {
+  "status": 200,
+  "bytes": 7156,
+  "head": "{\"data\":{\"object\":{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"universalIdentifier\":\"41410724-723c-48ab-8312-9b85131b4d84\",\"applicationId\":\"9a778791-3e2e-4f27-"
+ },
+ "objects item-missing": {
+  "status": 404,
+  "bytes": 110,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Object metadata not found\"],\"code\":\"OBJECT_METADATA_NOT_FOUND\"}"
+ },
+ "fields": {
+  "status": 200,
+  "bytes": 43610,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": "fffd18fd-1492-466a-9eb8-70fd5510ebf8"
+ },
+ "fields item": {
+  "status": 200,
+  "bytes": 753,
+  "head": "{\"data\":{\"field\":{\"id\":\"fffd18fd-1492-466a-9eb8-70fd5510ebf8\",\"universalIdentifier\":\"2a0e0b57-e55b-5432-9ec1-04a43f4cd8b8\",\"applicationId\":\"9a778791-3e2e-4f27-9"
+ },
+ "fields item-missing": {
+  "status": 404,
+  "bytes": 108,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Field metadata not found\"],\"code\":\"FIELD_METADATA_NOT_FOUND\"}"
+ },
+ "views": {
+  "status": 200,
+  "bytes": 149114,
+  "shape": "keys=pageInfo,totalCount,data",
+  "first_id": "01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4"
+ },
+ "views item": {
+  "status": 200,
+  "bytes": 4645,
+  "head": "{\"id\":\"01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4\",\"workspaceId\":null,\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"universalIdentifier\":\"0769edd6-ff42-5c4b"
+ },
+ "views item-missing": {
+  "status": 404,
+  "bytes": 131,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View (id: 00000000-0000-0000-0000-000000000000) not found\"],\"code\":\"VIEW_NOT_FOUND\"}"
+ },
+ "viewFields": {
+  "status": 200,
+  "bytes": 42699,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": "ec42cac5-8919-50d4-a7ab-a11d3db723e3"
+ },
+ "viewFields item": {
+  "status": 200,
+  "bytes": 707,
+  "head": "{\"id\":\"ec42cac5-8919-50d4-a7ab-a11d3db723e3\",\"workspaceId\":null,\"applicationId\":null,\"universalIdentifier\":null,\"isSystemSideEffect\":null,\"isCanonical\":true,\"is"
+ },
+ "viewFields item-missing": {
+  "status": 404,
+  "bytes": 143,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View field (id: 00000000-0000-0000-0000-000000000000) not found\"],\"code\":\"VIEW_FIELD_NOT_FOUND\"}"
+ },
+ "viewFilters": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewFilters item-missing": {
+  "status": 404,
+  "bytes": 145,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View filter (id: 00000000-0000-0000-0000-000000000000) not found\"],\"code\":\"VIEW_FILTER_NOT_FOUND\"}"
+ },
+ "viewFilterGroups": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewFilterGroups item-missing": {
+  "status": 404,
+  "bytes": 157,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View filter group (id: 00000000-0000-0000-0000-000000000000) not found\"],\"code\":\"VIEW_FILTER_GROUP_NOT_FOUND\"}"
+ },
+ "viewGroups": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewGroups item-missing": {
+  "status": 404,
+  "bytes": 143,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View group (id: 00000000-0000-0000-0000-000000000000) not found\"],\"code\":\"VIEW_GROUP_NOT_FOUND\"}"
+ },
+ "viewSorts": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "viewSorts item-missing": {
+  "status": 404,
+  "bytes": 141,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View sort (id: 00000000-0000-0000-0000-000000000000) not found\"],\"code\":\"VIEW_SORT_NOT_FOUND\"}"
+ },
+ "pageLayouts": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "pageLayouts item-missing": {
+  "status": 404,
+  "bytes": 151,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout with ID \\\"00000000-0000-0000-0000-000000000000\\\" not found\"],\"code\":\"PAGE_LAYOUT_NOT_FOUND\"}"
+ },
+ "pageLayoutTabs": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "pageLayoutTabs item-missing": {
+  "status": 404,
+  "bytes": 159,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout tab with ID \\\"00000000-0000-0000-0000-000000000000\\\" not found\"],\"code\":\"PAGE_LAYOUT_TAB_NOT_FOUND\"}"
+ },
+ "pageLayoutWidgets": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "pageLayoutWidgets item-missing": {
+  "status": 404,
+  "bytes": 165,
+  "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout widget with ID \\\"00000000-0000-0000-0000-000000000000\\\" not found\"],\"code\":\"PAGE_LAYOUT_WIDGET_NOT_FO"
+ },
+ "webhooks": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "webhooks item-missing": {
+  "status": 200,
+  "bytes": 0,
+  "head": ""
+ },
+ "apiKeys": {
+  "status": 200,
+  "bytes": 119,
+  "shape": "keys=data,pageInfo,totalCount",
+  "first_id": null
+ },
+ "apiKeys item-missing": {
+  "status": 200,
+  "bytes": 0,
+  "head": ""
+ }
+}

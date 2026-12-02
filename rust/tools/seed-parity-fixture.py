@@ -49,14 +49,16 @@ PROBE_OBJECT = {
 # inverse of each as a MANY_TO_ONE `targetProbe` on the standard object; the port
 # has no object-creation side effect that synthesizes it, so the fixture creates
 # it directly through createOneField. The tuple is (object nameSingular, the
-# targetFieldLabel whose compute_metadata_name_from_label yields the reference's
-# inverse field name on probe).
+# reference's own targetFieldLabel for the inverse on probe). The label is NOT a
+# name: the reference names the inverse `noteTargets` while displaying "Notes",
+# so passing the stored label keeps the differ honest about where the name comes
+# from (probe-fields-reference-2026-12-03.json referenceFieldLabels).
 TARGET_PROBE_RELATIONS = [
-    ("attachment", "attachments"),
-    ("noteTarget", "noteTargets"),
-    ("taskTarget", "taskTargets"),
-    ("timelineActivity", "timelineActivities"),
-    ("agentChatThreadTarget", "agentChatThreadTargets"),
+    ("attachment", "Attachments"),
+    ("noteTarget", "Notes"),
+    ("taskTarget", "Tasks"),
+    ("timelineActivity", "Timeline Activities"),
+    ("agentChatThreadTarget", "Chats"),
 ]
 
 
