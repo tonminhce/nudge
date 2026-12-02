@@ -3901,6 +3901,22 @@ fn scalar_type(name: &str) -> Value {
     schema_type("SCALAR", name)
 }
 
+fn declared_scalar_type(field: &crate::metadata::flat::FlatFieldMetadata, name: &str) -> Value {
+    if field.is_nullable {
+        scalar_type(name)
+    } else {
+        non_null(scalar_type(name))
+    }
+}
+
+fn declared_object_type(field: &crate::metadata::flat::FlatFieldMetadata, name: &str) -> Value {
+    if field.is_nullable {
+        named_type(name)
+    } else {
+        non_null(named_type(name))
+    }
+}
+
 fn field_entry(name: &str, type_value: Value) -> Value {
     json!({
         "name": name,
@@ -4690,6 +4706,9 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         let mut fields = vec![field_entry("id", non_null(scalar_type("UUID")))];
 
         for field in schema.fields(&object.name_singular) {
+            if field.name == "id" {
+                continue;
+            }
             let output_type = match field.field_type {
                 FieldMetadataType::Relation => {
                     let relation_type = field
@@ -4706,7 +4725,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 }
                 FieldMetadataType::Uuid => scalar_type("UUID"),
                 FieldMetadataType::Boolean => non_null(scalar_type("Boolean")),
-                FieldMetadataType::Numeric => scalar_type("BigFloat"),
+                FieldMetadataType::Numeric => declared_scalar_type(field, "BigFloat"),
                 FieldMetadataType::MorphRelation => {
                     let target = relation_target(schema, field);
                     if target == "JSON" {
@@ -4722,23 +4741,24 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                         .and_then(|settings| settings.get("dataType"))
                         .and_then(Value::as_str);
                     match data_type {
-                        Some("int") => scalar_type("Int"),
-                        Some("bigint") => scalar_type("BigFloat"),
-                        _ => scalar_type("Float"),
+                        Some("int") => declared_scalar_type(field, "Int"),
+                        Some("bigint") => declared_scalar_type(field, "BigFloat"),
+                        _ => declared_scalar_type(field, "Float"),
                     }
                 }
                 FieldMetadataType::Rating => scalar_type("Float"),
-                FieldMetadataType::Position => scalar_type("Position"),
+                FieldMetadataType::Position => declared_scalar_type(field, "Position"),
+                FieldMetadataType::DateTime => declared_scalar_type(field, "DateTime"),
                 FieldMetadataType::TsVector => scalar_type("TSVector"),
-                FieldMetadataType::RawJson => scalar_type("JSON"),
-                FieldMetadataType::Actor => named_type("Actor"),
-                FieldMetadataType::FullName => named_type("FullName"),
-                FieldMetadataType::Links => named_type("Links"),
-                FieldMetadataType::Emails => named_type("Emails"),
-                FieldMetadataType::Phones => named_type("Phones"),
-                FieldMetadataType::Address => named_type("Address"),
-                FieldMetadataType::Currency => named_type("Currency"),
-                FieldMetadataType::RichText => named_type("RichText"),
+                FieldMetadataType::RawJson => declared_scalar_type(field, "JSON"),
+                FieldMetadataType::Actor => declared_object_type(field, "Actor"),
+                FieldMetadataType::FullName => declared_object_type(field, "FullName"),
+                FieldMetadataType::Links => declared_object_type(field, "Links"),
+                FieldMetadataType::Emails => declared_object_type(field, "Emails"),
+                FieldMetadataType::Phones => declared_object_type(field, "Phones"),
+                FieldMetadataType::Address => declared_object_type(field, "Address"),
+                FieldMetadataType::Currency => declared_object_type(field, "Currency"),
+                FieldMetadataType::RichText => declared_object_type(field, "RichText"),
                 FieldMetadataType::Array | FieldMetadataType::MultiSelect => {
                     list(non_null(scalar_type("String")))
                 }
@@ -6463,6 +6483,132 @@ mod tests {
         assert_eq!(target["fields"].as_array().expect("fields").len(), 4);
         assert_eq!(signed["kind"], "OBJECT");
         assert_eq!(signed["fields"].as_array().expect("fields").len(), 5);
+    }
+
+    fn rich_type_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let fields = [
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Actor,
+                name: String::from("createdBy"),
+                label: String::from("Created by"),
+                is_nullable: false,
+                ..Default::default()
+            },
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::Position,
+                name: String::from("position"),
+                label: String::from("Position"),
+                is_nullable: false,
+                ..Default::default()
+            },
+            FlatFieldMetadata {
+                id: Uuid::new_v4(),
+                object_metadata_id: object_id,
+                field_type: FieldMetadataType::TsVector,
+                name: String::from("searchVector"),
+                label: String::from("Search vector"),
+                ..Default::default()
+            },
+        ];
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("company-object"),
+            name_singular: String::from("company"),
+            name_plural: String::from("companies"),
+            field_ids: fields
+                .iter()
+                .map(|field| field.id.to_string())
+                .collect::<Vec<_>>(),
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn introspection_pins_the_reference_rich_type_shapes() {
+        let specs = schema_type_specs(&rich_type_schema());
+        let company = specs
+            .iter()
+            .find(|spec| spec["name"] == "Company")
+            .expect("Company type");
+        let fields = company["fields"].as_array().expect("company fields");
+        let type_of = |name: &str| {
+            fields
+                .iter()
+                .find(|entry| entry["name"] == name)
+                .and_then(|entry| entry.get("type"))
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+
+        assert_eq!(type_of("id")["kind"], "NON_NULL");
+        assert_eq!(type_of("id")["ofType"]["kind"], "SCALAR");
+        assert_eq!(type_of("id")["ofType"]["name"], "UUID");
+        assert_eq!(
+            fields.iter().filter(|entry| entry["name"] == "id").count(),
+            1,
+            "the object must declare id once"
+        );
+
+        assert_eq!(type_of("createdBy")["kind"], "NON_NULL");
+        assert_eq!(type_of("createdBy")["ofType"]["kind"], "OBJECT");
+        assert_eq!(type_of("createdBy")["ofType"]["name"], "Actor");
+
+        assert_eq!(type_of("position")["kind"], "NON_NULL");
+        assert_eq!(type_of("position")["ofType"]["kind"], "SCALAR");
+        assert_eq!(type_of("position")["ofType"]["name"], "Position");
+
+        assert_eq!(type_of("searchVector")["kind"], "SCALAR");
+        assert_eq!(type_of("searchVector")["name"], "TSVector");
+
+        for name in ["Position", "TSVector"] {
+            assert!(
+                specs
+                    .iter()
+                    .any(|spec| spec["kind"] == "SCALAR" && spec["name"] == name),
+                "{name} scalar is not declared"
+            );
+        }
+
+        let actor = specs
+            .iter()
+            .find(|spec| spec["name"] == "Actor")
+            .expect("Actor type");
+        assert_eq!(actor["kind"], "OBJECT");
+        assert_eq!(
+            actor["fields"]
+                .as_array()
+                .expect("actor fields")
+                .iter()
+                .map(|entry| entry["name"].as_str().expect("field name"))
+                .collect::<Vec<_>>(),
+            ["source", "workspaceMemberId", "name", "context"]
+        );
+        assert_eq!(actor["fields"][0]["type"]["kind"], "ENUM");
+        assert_eq!(actor["fields"][1]["type"]["name"], "UUID");
     }
 
     #[test]

@@ -7131,3 +7131,145 @@ Residuals, with the owning site:
   `did_you_mean` at `rust/crates/server/src/metadata/api/selection.rs:4190` draws from the port's
   own type names. Same row as the unknown-type suggestion list at
   `rust/UI_PARITY.md:6635`.
+
+## Core rich type shapes (2026-12-02, `feature/rich-type-shape`)
+
+Closes the DTO field **type-shape** divergence on the core `/graphql` plane: the port flattened the
+reference's rich types (`UUID!`, `Actor!`, `Position!`, `TSVector`, `BigFloat`, the composite objects,
+the `{Target}Connection` wrappers) to plain scalars and list types.
+
+Measured with `rust/tools/api-surface-diff.py`. Reference leg live on `:3001`; port leg on this
+worktree's own binary served on `:3016` against the `nudge_ui_parity` database on `:5444` (token
+minted for that origin, mode 0600). Baseline artifact
+`rust/parity/backend/api-surface-diff-2026-12-02.json` (the section above); after artifact
+`rust/parity/backend/api-surface-diff-2026-12-02-rich-type-shape.json` with
+`-ledger.md` (166 groups).
+
+| measure | before | after |
+| --- | --- | --- |
+| `dto-field-type` rows | 330 | **15** |
+| API divergences | 1102 | 787 |
+| `core/dto` divergences | 540 | 225 |
+| ledger rows / groups | 1118 / 271 | 803 / 166 |
+| core coverage ops / args / dtoFields / dtoTypes | 520/534 · 1262/1262 · 13903/14949 · 520/520 | unchanged (97.4% · 100% · 93.0% · 100%) |
+| `/metadata` coverage dtoFields / dtoTypes | 1136/1136 · 61/61 | unchanged (100% · 100%) |
+
+The four families this lane targeted, from `totals.byFamily`:
+
+| family | before | after |
+| --- | --- | --- |
+| `core/dto/field-type-diff` | 102 | 0 |
+| `core/dto/rich-type-flattened-to-scalar` | 140 | 0 |
+| `core/dto/relation-emitted-as-list` | 73 | 0 |
+| `core/dto/enum-flattened-to-string` | 15 | 15 (open, below) |
+
+### Reference authority
+
+`packages/twenty-server/src/engine/api/graphql/workspace-schema-builder/services/type-mapper.service.ts:69-78`
+is the base scalar map the arms now mirror — UUID `:69`, NUMERIC → BigFloat `:74`, POSITION →
+Position `:75`, RAW_JSON → GraphQLJSON `:76`, TS_VECTOR → TSVector `:78`; the scalar objects are
+`graphql-types/scalars/position.scalar.ts:24` and `graphql-types/scalars/ts-vector.scalar.ts:4`.
+Nullability comes from each field's own `isNullable`, and the port's standard definitions already
+agree with the reference: 57 ACTOR and 28 POSITION definitions carry `is_nullable: false`
+(`rust/crates/server/src/standard_objects/definitions.rs:2812`, `:3149`, `:3193`), and the reference
+answers `Actor!` on 57 rows and `Position!` on 28. Verified against the live reference rather than
+inferred: `WorkspaceMember` answers `calendarStartDay Int!`, `position Position!`, `createdBy Actor!`,
+`name FullName!`, `searchVector TSVector`, while `Company` answers `address Address`,
+`domainName Links`, `annualRevenue Currency` nullable.
+
+### Changes — all inside `rust/crates/server/src/query/entry/graphql.rs`
+
+| change | where |
+| --- | --- |
+| object `id` declared `UUID!` (was `ID!`) | `:4706` |
+| metadata `id` no longer re-declared beside the built-in one | `:4709` |
+| ONE_TO_MANY relation → `{Target}Connection` object (was `[TargetConnection!]!`) | `:4721` |
+| `Uuid` → `UUID` | `:4726` |
+| `Numeric` → `BigFloat` with metadata nullability | `:4728` |
+| `MorphRelation` → target object instead of a flattened scalar | `:4729-4736` |
+| `Number` split on `settings.dataType` (Int / BigFloat / Float, metadata nullability) | `:4737-4749` |
+| `Position` → `Position!` / `Position` | `:4750` |
+| `DateTime` → `DateTime!` / `DateTime` | `:4751` |
+| `TsVector` → `TSVector` (nullable, as the reference) | `:4752` |
+| `RawJson` → `JSON` with metadata nullability | `:4753` |
+| `Actor` `FullName` `Links` `Emails` `Phones` `Address` `Currency` `RichText` → declared objects, nullability from metadata | `:4754-4761` |
+| nullability helpers | `:3904` `declared_scalar_type`, `:3912` `declared_object_type` |
+| scalar specs `BigFloat` `TSVector` `Position`, enum spec `ActorSourceEnum` | `:4273`, `:4277`, `:4281`, `:4290` |
+| object specs `ActorContext` `Actor` `FullName` `SecondaryLink` `Links` `Emails` `AdditionalPhone` `Phones` `Address` `Currency` `RichText` | `:4042`, `:4051`, `:4061`, `:4069`, `:4077`, `:4086`, `:4094`, `:4103`, `:4113`, `:4127`, `:4135` |
+| `__typename` for the new composite types | `:2574` Actor, `:2578-2580` Address / Currency / RichText |
+| `graphql_scalar_name` fallback aligned with the arms | `:4945-4956` |
+| fixture + pinning test | `:6488` `rich_type_schema`, `:6551` `introspection_pins_the_reference_rich_type_shapes` |
+
+No file outside `query/entry/` was edited: the composite nesting already lives in the runner
+(`rust/crates/server/src/query/runner/mod.rs:353-387`) and the object projection in
+`graphql.rs:2609` `project_record`. The pinning test was proved non-vacuous — reverting the Actor
+arm to a nullable `named_type` fails it with `left: "OBJECT", right: "NON_NULL"`.
+
+### Types declared, value proven
+
+Nothing here is declared-without-value. Against the running server on real rows,
+`companies { edges { node { … } totalCount } }` returns no `errors` entry and yields objects:
+`createdBy {source: "MANUAL", name, workspaceMemberId}`, `address {addressCity, addressCountry}`,
+`annualRevenue {amountMicros, currencyCode}`, `domainName {primaryLinkUrl}`, and the many-relation
+side answers `taskTargets { totalCount edges }`. The reference-shaped composites read
+`Company.id UUID!`, `Company.createdBy Actor!`, `Company.updatedBy Actor!`, `Company.position Position!`,
+`Company.searchVector TSVector`, `Person.name FullName`, `WorkspaceMember.name FullName!`.
+Non-null is safe for the composite family because the runner always materialises the parent object
+for a selected composite column (`runner/mod.rs:380-384`) even when every sub-column is NULL, and
+every non-nullable scalar this lane emits was checked in the parity database: the 20
+NUMERIC/NUMBER/RATING/RAW_JSON and 3 DATE_TIME names flagged `is_nullable: false` all sit on `NOT NULL`
+columns, `position` is `NOT NULL` on all 28 tables and holds no NULL row, and no row anywhere has a
+NULL `createdBySource`. A two-sided field-by-field comparison over 14 object types now agrees on 293
+of 312 type strings including nullability (was 251 of 312 before this section).
+
+### Open rows
+
+15 `dto-field-type` rows remain, all `core/dto/enum-flattened-to-string`: the reference declares a
+dedicated enum type, the port answers `String`.
+
+| field | reference | port | port file:line |
+| --- | --- | --- | --- |
+| `WorkspaceMember.dateFormat` | `WorkspaceMemberDateFormatEnum!` | String | `rust/crates/server/src/metadata/api/handlers.rs:2027` |
+| `WorkspaceMember.timeFormat` | `WorkspaceMemberTimeFormatEnum!` | String | `rust/crates/server/src/metadata/api/handlers.rs:2028` |
+| `WorkspaceMember.numberFormat` | `WorkspaceMemberNumberFormatEnum!` | String | `rust/crates/server/src/metadata/api/handlers.rs:2029` |
+| `MessageParticipant.role` | `MessageParticipantRoleEnum!` | String | `rust/crates/server/src/metadata/api/collections.rs:25` |
+| `Task.status` | `TaskStatusEnum` | String | `rust/crates/server/src/metadata/api/selection.rs:1212` |
+| `Opportunity.stage` | `OpportunityStageEnum!` | String | `rust/crates/server/src/metadata/api/service.rs:5560` |
+| `MessageCampaign.status` | `MessageCampaignStatusEnum!` | String | `rust/crates/server/src/metadata/api/selection.rs:1212` |
+| `AgentChatThread.conversationType` | `AgentChatThreadConversationTypeEnum!` | String | `rust/crates/server/src/standard_objects/definitions.rs:131` |
+| `Blocklist.scope` | `BlocklistScopeEnum!` | String | `rust/crates/server/src/metadata/api/collections.rs:443` |
+| `CallRecording.recordingRequestStatus` | `CallRecordingRecordingRequestStatusEnum!` | String | `rust/crates/server/src/standard_objects/definitions.rs:5432` |
+| `CallRecording.status` | `CallRecordingStatusEnum!` | String | `rust/crates/server/src/metadata/api/selection.rs:1212` |
+| `WorkflowRun.status` | `WorkflowRunStatusEnum!` | String | `rust/crates/server/src/metadata/api/selection.rs:1212` |
+| `CalendarEventParticipant.responseStatus` | `CalendarEventParticipantResponseStatusEnum!` | String | `rust/crates/server/src/standard_objects/definitions.rs:4825` |
+| `MessageChannelMessageAssociation.direction` | `MessageChannelMessageAssociationDirectionEnum!` | String | `rust/crates/server/src/metadata/api/selection.rs:871` |
+| `Attachment.fileCategory` | `AttachmentFileCategoryEnum!` | String | `rust/crates/server/src/standard_objects/definitions.rs:3120` |
+
+Not taken here, and why: none of these enum names exists in the port's `ENUM_VALUES` registry
+(`rust/crates/server/src/metadata/api/selection.rs:3245`), and no fixture proves the port's stored
+values line up with the reference's members — declaring the enum without that proof produces exactly
+the declared-type-answers-broken-values case this lane is meant to avoid. The reference's member
+lists for all 15 enums are captured in `/tmp/rich-ref-enums.json`. Six of the 15 rows are declared
+outside this lane's ownership (`handlers.rs`, `definitions.rs`, `collections.rs`, `service.rs`), so
+the follow-up lane has to own those files too.
+
+Also open, invisible to the instrument because it strips `!` when comparing type strings: 8
+nullability-only rows measured two-sided — `WorkspaceMember.{colorScheme, locale, openRecordIn,
+timeZone, uiScale}` and `MessageCampaign.name` where the reference says `String!`, plus
+`WorkspaceMember.userId` (`UUID!` vs `UUID`) and `AgentChatThread.writerWorkspaceMemberIds`
+(`[String]` vs `[String!]`). A blanket non-null on the TEXT and `Uuid` arms was measured and
+rejected: `personId` is a nullable column on 3 of its 4 tables, and `name`, `state`, `status` are
+nullable on 5 of 6, 1 of 3 and 1 of 6 respectively, so those rows need a per-object column
+guarantee rather than one rule.
+
+### Reproduce
+
+```sh
+PORT_ORIGIN=http://127.0.0.1:3016 RUN_DATE=2026-12-02-rich-type-shape \
+  python3 rust/tools/api-surface-diff.py
+```
+
+Gates on this branch: `cargo fmt --all --check` clean, `cargo clippy -j 2 --workspace --all-targets
+-- -D warnings` clean, `cargo build -j 2 -p nudge-server --tests` clean,
+`bash rust/tools/test-workspace.sh` 2276 passed / 0 failed.
+
