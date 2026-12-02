@@ -143,13 +143,11 @@ actually declares; `isPrivate` no longer exists to assert. Other assertions touc
 - position assertions use `json!(0.0)` rather than `json!(0)` because
   `positionInViewFilterGroup` and `position` are measured `Float` on the reference.
 
-Gates on this branch: `cargo fmt --all --check` clean; `cargo clippy -j 2 -p nudge-front-app
--p nudge-front-core --all-targets -- -D warnings` clean (one clippy hit in my own
-`filter_groups_in_creation_order` fixed by using `append`); `cargo test -j 2
--p nudge-front-app --bins` 387 passed / 0 failed; `cargo test -j 2 -p nudge-front-core`
-143 passed / 0 failed. `cargo clippy -j 2 --workspace --all-targets -- -D warnings` was
-launched and stopped at the crate-level failure above; it did not reach `nudge-server`, so
-the workspace leg is unmeasured on this branch.
+Gates on this branch: `cargo fmt --all --check` clean; `cargo clippy -j 2 --workspace
+--all-targets -- -D warnings` clean (one clippy hit in my own `filter_groups_in_creation_order`
+was fixed by using `append`); `cargo test -j 2 -p nudge-front-app --bins` 387 passed /
+0 failed; `cargo test -j 2 -p nudge-front-core` 143 passed / 0 failed. All legs ran with
+`CARGO_TARGET_DIR=/tmp/nudge-view-copy-target`.
 
 ## Open rows
 
