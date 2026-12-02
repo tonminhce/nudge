@@ -870,8 +870,18 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   edit those paths. Tracked as an open task: commit that slice on `feature/workflow-actions`, then
   merge it together with `feature/workflow-executor` and re-run
   `rust/tools/workflow-executor-census.py` on the merged build.
-- `.worktrees/workflow-executor` — lane (session b5a9c3a7-a180-576e-a656-7cadba921d4e) gating the
-  9,890-line settings/variable/status-machine branch; forbidden from the ten paths above.
+- `feature/workflow-executor` merged into main as `6464d093` at 18:22Z: 20 files, +9,890 lines,
+  purely additive (no deletions anywhere in the diff), and the six `//` hits in its added lines are
+  all inside string literals (`https://example.com/...` in test fixtures), so the branch adds no
+  comments. Zero conflict markers after the merge. Its tip `a005b925` is itself a merge of
+  `feature/workflow-actions` at `d1667e92` (`git merge-base --is-ancestor` confirms WA sits inside
+  WE), so merging WE carried the committed part of the workflow-actions lane too — nobody should
+  expect a second merge of that branch to add source files until its lane commits the executor
+  slice still sitting uncommitted in `.worktrees/workflow-actions`.
+- `.worktrees/workflow-executor` — lane (session b5a9c3a7-a180-576e-a656-7cadba921d4e) that produced
+  the 9,890-line settings/variable/status-machine branch, now merged; its worktree holds only a
+  re-measured `rust/parity/workflow/workflow-executor-census-2026-12-02.json` as dirt, so the census
+  re-run on the merged build is still open.
 - `.worktrees/core-fk-scalar` — active writer (its `query/entry/graphql.rs` had been written 4
   seconds before this note; `query/runner/base.rs` and `query/runner/mod.rs` also dirty).
 - `.worktrees/gate-leg-e` — lane (session 98015f36-00f5-533e-af23-8d6732fdaca4) on
@@ -892,6 +902,18 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   `query/entry/rest.rs`, `routes/mod.rs` and a new `rest_metadata` module, and never committed: the
   branch sits at `9b1c3e26`, the worktree is clean, so the grant is void and re-issued to
   `.worktrees/rest-metadata-crud`.
+- `.worktrees/rest-metadata-crud` (session 09d24539-cdf8-5db1-a45f-6899ac654c3b, branched from
+  `731d2cdb`) owns `crates/server/src/rest_metadata/**`, `crates/server/src/query/entry/rest.rs` and
+  the `/rest` mount block in `routes/mod.rs`; its contract comes from the credential-less
+  `GET /open-api/metadata` document plus the upstream controllers, because writes against the
+  reference are forbidden.
+- The gate-leg-e worktree carries an uncommitted change to the canonical script itself:
+  `rust/tools/test-workspace.sh` points the harness server at `redis://127.0.0.1:${redis_port}/1`
+  instead of the tests' database, on the grounds that the server's own webhook delivery workers claim
+  the queue entries the webhook fixtures drive. That is a plausible isolation fix (db index 1 is
+  inside the `<= 15` rule), but it edits the gate, so I required the difference to be measured — the
+  test re-run under both configs, both `test result:` lines in the report — before I take it, and the
+  isolation must not stand in for the product-side answer to why the attempt-count key read back nil.
 - `.worktrees/api-surface-recheck` (session 70c70bfb-1ae9-5329-a417-781f0af3a3d5) was granted
   `rust/tools/api-surface-diff.py` and the generated block in `rust/UI_PARITY.md`; likewise zero
   commits at `9b1c3e26`, grant void — the re-measure now runs as a gate leg on main, not a lane.
