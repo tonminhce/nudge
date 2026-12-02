@@ -1,0 +1,18 @@
+{
+ "Probe": {
+  "agentChatThreadTargets": "AgentChatThreadTargetConnection",
+  "attachments": "AttachmentConnection",
+  "createdAt": "DateTime!",
+  "createdBy": "Actor!",
+  "deletedAt": "DateTime",
+  "id": "UUID!",
+  "name": "String",
+  "noteTargets": "NoteTargetConnection",
+  "position": "Position!",
+  "searchVector": "TSVector",
+  "taskTargets": "TaskTargetConnection",
+  "timelineActivities": "TimelineActivityConnection",
+  "updatedAt": "DateTime!",
+  "updatedBy": "Actor!"
+ }
+}
