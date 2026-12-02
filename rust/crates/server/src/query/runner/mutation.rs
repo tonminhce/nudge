@@ -213,6 +213,7 @@ pub async fn run_mutation_with_snapshots(
     .snapshots)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub async fn run_mutation_one_snapshot_with_outbox(
     pool: &sqlx::PgPool,
     schema: &RunnerSchema,
