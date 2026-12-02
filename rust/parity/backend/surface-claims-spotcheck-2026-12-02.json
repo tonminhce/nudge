@@ -1,0 +1,272 @@
+{
+ "coreScalarForeignKey": {
+  "introspection": [
+   {
+    "data": {
+     "__type": {
+      "fields": [
+       {
+        "name": "createdAt"
+       },
+       {
+        "name": "id"
+       },
+       {
+        "name": "phones"
+       },
+       {
+        "name": "name"
+       },
+       {
+        "name": "emails"
+       },
+       {
+        "name": "avatarFile"
+       },
+       {
+        "name": "jobTitle"
+       },
+       {
+        "name": "avatarUrl"
+       },
+       {
+        "name": "companyId"
+       },
+       {
+        "name": "linkedinLink"
+       },
+       {
+        "name": "updatedBy"
+       },
+       {
+        "name": "createdBy"
+       },
+       {
+        "name": "updatedAt"
+       },
+       {
+        "name": "deletedAt"
+       },
+       {
+        "name": "position"
+       },
+       {
+        "name": "searchVector"
+       },
+       {
+        "name": "calendarEventTargets"
+       },
+       {
+        "name": "noteTargets"
+       },
+       {
+        "name": "messageParticipants"
+       },
+       {
+        "name": "calendarEventParticipants"
+       },
+       {
+        "name": "pointOfContactForOpportunities"
+       },
+       {
+        "name": "company"
+       },
+       {
+        "name": "timelineActivities"
+       },
+       {
+        "name": "attachments"
+       },
+       {
+        "name": "listMemberships"
+       },
+       {
+        "name": "agentChatThreadTargets"
+       },
+       {
+        "name": "taskTargets"
+       },
+       {
+        "name": "messageThreadTargets"
+       }
+      ],
+      "name": "Person"
+     }
+    },
+    "errors": [],
+    "fieldCount": 28,
+    "hasCompanyId": true,
+    "http": 200,
+    "request": "{ __type(name: \"Person\") { name fields { name } } }"
+   },
+   {
+    "data": {
+     "__type": {
+      "fields": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "calendarEventParticipants"
+       },
+       {
+        "name": "searchVector"
+       },
+       {
+        "name": "jobTitle"
+       },
+       {
+        "name": "emails"
+       },
+       {
+        "name": "deletedAt"
+       },
+       {
+        "name": "agentChatThreadTargets"
+       },
+       {
+        "name": "avatarFile"
+       },
+       {
+        "name": "noteTargets"
+       },
+       {
+        "name": "linkedinLink"
+       },
+       {
+        "name": "updatedAt"
+       },
+       {
+        "name": "createdBy"
+       },
+       {
+        "name": "messageParticipants"
+       },
+       {
+        "name": "updatedBy"
+       },
+       {
+        "name": "phones"
+       },
+       {
+        "name": "company"
+       },
+       {
+        "name": "position"
+       },
+       {
+        "name": "timelineActivities"
+       },
+       {
+        "name": "pointOfContactForOpportunities"
+       },
+       {
+        "name": "messageThreadTargets"
+       },
+       {
+        "name": "taskTargets"
+       },
+       {
+        "name": "listMemberships"
+       },
+       {
+        "name": "avatarUrl"
+       },
+       {
+        "name": "createdAt"
+       },
+       {
+        "name": "attachments"
+       },
+       {
+        "name": "calendarEventTargets"
+       },
+       {
+        "name": "name"
+       }
+      ],
+      "name": "Person"
+     }
+    },
+    "errors": [],
+    "fieldCount": 27,
+    "hasCompanyId": false,
+    "http": 200,
+    "request": "{ __type(name: \"Person\") { name fields { name } } }"
+   }
+  ],
+  "live": [
+   {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "companyId": null,
+         "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+        }
+       }
+      ]
+     }
+    },
+    "errors": [],
+    "http": 200,
+    "request": "{ people { edges { node { id companyId } } } }"
+   },
+   {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "companyId": null,
+         "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+        }
+       }
+      ]
+     }
+    },
+    "errors": [],
+    "http": 200,
+    "request": "{ people { edges { node { id companyId } } } }"
+   }
+  ]
+ },
+ "measuredAt": "2026-12-02",
+ "metadataOperationPlacement": [
+  {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "message": "Cannot query field \"getView\" on type \"Mutation\"."
+    }
+   ],
+   "http": 200,
+   "request": "mutation { getView { id } }"
+  },
+  {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "message": "Field \"getView\" argument \"id\" of type \"String!\" is required, but it was not provided."
+    }
+   ],
+   "http": 200,
+   "request": "mutation { getView { id } }"
+  },
+  {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_PARSE_FAILED",
+     "message": "Syntax Error: Expected Name, found String \"x\"."
+    }
+   ],
+   "http": 200,
+   "request": "query { getView { id: \"x\" } }"
+  }
+ ],
+ "purpose": "independent live spot-check of two claims published by rust/tools/api-surface-diff.py in api-surface-diff-2026-12-02.json; reference is read-only"
+}

@@ -4,6 +4,7 @@ pub mod acl;
 pub mod clock;
 pub mod constants;
 pub mod gate;
+pub mod outbox;
 pub mod payload;
 pub mod record;
 pub mod registry;
