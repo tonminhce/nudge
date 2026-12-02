@@ -1,0 +1,2842 @@
+{
+ "cases": {
+  "bogus_subfield": {
+   "portAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "query": "query{ currentUser { bogusZzz } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "currentUserWorkspace_bare": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { currentUserWorkspace } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Field \"currentUserWorkspace\" of type \"UserWorkspace\" must have a selection of subfields.",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Field \"currentUserWorkspace\" of type \"UserWorkspace\" must have a selection of subfields. Did you mean \"currentUserWorkspace { ... }\"?",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "near_miss_subfield": {
+   "portAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"emial\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"emial\" on type \"User\". Did you mean \"email\"?",
+    "status": "error",
+    "subCode": null
+   },
+   "query": "query{ currentUser { emial } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"emial\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"emial\" on type \"User\". Did you mean \"email\"?",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "parse_error": {
+   "portAnonymous": {
+    "code": "GRAPHQL_PARSE_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Syntax Error: Unexpected <EOF>.",
+    "status": "error",
+    "subCode": null
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "code": "GRAPHQL_PARSE_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Syntax Error: Unexpected <EOF>.",
+    "status": "error",
+    "subCode": null
+   },
+   "query": "query{ currentUser { ",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_PARSE_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Syntax Error: Expected Name, found <EOF>.",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_PARSE_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Syntax Error: Expected Name, found <EOF>.",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "port_settings_document": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions"
+    ],
+    "status": "ok"
+   },
+   "query": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale openRecordIn calendarStartDay currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "port_sign_in_document": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions",
+     "currentUser.currentUserWorkspace.objectRecordsPermissions.rowLevelRecordsPermissions"
+    ],
+    "status": "ok"
+   },
+   "query": "query { currentUser { id email firstName lastName isEmailVerified locale timeZone dateFormat timeFormat numberFormat colorScheme uiScale currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:avatarUrl": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.avatarUrl"
+    ],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { avatarUrl } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"avatarUrl\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"avatarUrl\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:calendarStartDay": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { calendarStartDay } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"calendarStartDay\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"calendarStartDay\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:canAccessFullAdminPanel": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { canAccessFullAdminPanel } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:canImpersonate": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { canImpersonate } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:colorScheme": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { colorScheme } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"colorScheme\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"colorScheme\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:createdAt": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { createdAt } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:dateFormat": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { dateFormat } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"dateFormat\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"dateFormat\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:deletedAt": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.deletedAt"
+    ],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { deletedAt } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.deletedAt"
+    ],
+    "status": "ok"
+   }
+  },
+  "scalar:disabled": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { disabled } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:email": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { email } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:firstName": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { firstName } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:hasPassword": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { hasPassword } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:id": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { id } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:isEmailVerified": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { isEmailVerified } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:isWorkspaceCreator": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.isWorkspaceCreator"
+    ],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { isWorkspaceCreator } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:lastName": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { lastName } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:locale": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { locale } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:name": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { name } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"name\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"name\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:numberFormat": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { numberFormat } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"numberFormat\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"numberFormat\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:onboardingStatus": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { onboardingStatus } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:openRecordIn": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { openRecordIn } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"openRecordIn\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"openRecordIn\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:previousOnboardingStatus": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.previousOnboardingStatus"
+    ],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { previousOnboardingStatus } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:supportUserHash": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.supportUserHash"
+    ],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { supportUserHash } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.supportUserHash"
+    ],
+    "status": "ok"
+   }
+  },
+  "scalar:timeFormat": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { timeFormat } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeFormat\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeFormat\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:timeZone": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { timeZone } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"timeZone\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:uiScale": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { uiScale } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"uiScale\" on type \"User\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"uiScale\" on type \"User\". Did you mean \"locale\"?",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "scalar:updatedAt": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { updatedAt } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "scalar:userVars": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.userVars"
+    ],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { userVars } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "unknown_root": {
+   "portAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusRootXyz\" on type \"Query\".",
+    "status": "error",
+    "subCode": null
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusRootXyz\" on type \"Query\".",
+    "status": "error",
+    "subCode": null
+   },
+   "query": "query{ bogusRootXyz{ id } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusRootXyz\" on type \"Query\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusRootXyz\" on type \"Query\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "user_typename": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { __typename } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  },
+  "workspaceMember_bare": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   },
+   "query": "query{ currentUser { workspaceMember } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Field \"workspaceMember\" of type \"WorkspaceMember\" must have a selection of subfields.",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Field \"workspaceMember\" of type \"WorkspaceMember\" must have a selection of subfields. Did you mean \"workspaceMember { ... }\"?",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "workspaceMember_bogus": {
+   "portAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"WorkspaceMember\".",
+    "status": "error",
+    "subCode": null
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"WorkspaceMember\".",
+    "status": "error",
+    "subCode": null
+   },
+   "query": "query{ currentUser { workspaceMember { bogusZzz } } }",
+   "referenceAnonymous": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"WorkspaceMember\".",
+    "status": "error",
+    "subCode": null
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Cannot query field \"bogusZzz\" on type \"WorkspaceMember\".",
+    "status": "error",
+    "subCode": null
+   }
+  },
+  "workspaceMember_preferences": {
+   "portAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "portJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "portSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [
+     "currentUser.userVars"
+    ],
+    "status": "ok"
+   },
+   "query": "query { currentUser { __typename id email firstName lastName isEmailVerified locale userVars workspaceMember { __typename id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags } } }",
+   "referenceAnonymous": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": true,
+    "httpStatus": 200,
+    "message": "Missing authentication token",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceGarbageBearer": {
+    "code": "UNAUTHENTICATED",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Token invalid.",
+    "status": "error",
+    "subCode": "UNAUTHENTICATED"
+   },
+   "referenceJwtShapedBearer": {
+    "code": "FORBIDDEN",
+    "dataKeyPresent": false,
+    "httpStatus": 200,
+    "message": "Invalid token type",
+    "status": "error",
+    "subCode": "INVALID_JWT_TOKEN_TYPE"
+   },
+   "referenceSigned": {
+    "httpStatus": 200,
+    "nullLeaves": [],
+    "status": "ok"
+   }
+  }
+ },
+ "introspection": {
+  "AvailableWorkspace": {
+   "fields": {
+    "displayName": "String",
+    "id": "UUID!",
+    "inviteHash": "String",
+    "loginToken": "String",
+    "logo": "String",
+    "personalInviteToken": "String",
+    "sso": "[SSOConnection!]!",
+    "workspaceUrls": "WorkspaceUrls!"
+   },
+   "kind": "OBJECT"
+  },
+  "AvailableWorkspaces": {
+   "fields": {
+    "availableWorkspacesForSignIn": "[AvailableWorkspace!]!",
+    "availableWorkspacesForSignUp": "[AvailableWorkspace!]!"
+   },
+   "kind": "OBJECT"
+  },
+  "DeletedWorkspaceMember": {
+   "fields": {
+    "avatarUrl": "String",
+    "id": "UUID!",
+    "name": "FullName!",
+    "userEmail": "String!",
+    "userWorkspaceId": "UUID"
+   },
+   "kind": "OBJECT"
+  },
+  "FullName": {
+   "fields": {
+    "firstName": "String!",
+    "lastName": "String!"
+   },
+   "kind": "OBJECT"
+  },
+  "ObjectRecordsPermissions": {
+   "fields": {
+    "canCreateAllRecords": "Boolean!",
+    "canDestroyAllRecords": "Boolean!",
+    "canReadAllRecords": "Boolean!",
+    "canReadSomeRecords": "Boolean!",
+    "canSoftDeleteAllRecords": "Boolean!",
+    "canUpdateAllRecords": "Boolean!",
+    "objectMetadataId": "UUID!",
+    "restrictedFields": "JSON!",
+    "rowLevelRecordsPermissions": "[RowLevelRecordsPermissions!]",
+    "uneditableFields": "[UUID!]!",
+    "unreadableFields": "[UUID!]!"
+   },
+   "kind": "OBJECT"
+  },
+  "OnboardingStatus": {
+   "enumValues": [
+    "PLAN_REQUIRED",
+    "WORKSPACE_ACTIVATION",
+    "PROFILE_CREATION",
+    "SYNC_EMAIL",
+    "INVITE_TEAM",
+    "BOOK_CALL",
+    "COMPLETED"
+   ],
+   "fields": {},
+   "kind": "ENUM"
+  },
+  "OpenRecordIn": {
+   "enumValues": [
+    "SIDE_PANEL",
+    "RECORD_PAGE"
+   ],
+   "fields": {},
+   "kind": "ENUM"
+  },
+  "PermissionFlagType": {
+   "enumValues": [
+    "API_KEYS_AND_WEBHOOKS",
+    "WORKSPACE",
+    "WORKSPACE_MEMBERS",
+    "ROLES",
+    "DATA_MODEL",
+    "SECURITY",
+    "WORKFLOWS",
+    "IMPERSONATE",
+    "SSO_BYPASS",
+    "APPLICATIONS",
+    "MARKETPLACE_APPS",
+    "LAYOUTS",
+    "BILLING",
+    "AI_SETTINGS",
+    "AI",
+    "VIEWS",
+    "UPLOAD_FILE",
+    "DOWNLOAD_FILE",
+    "SEND_EMAIL_TOOL",
+    "CREATE_CALENDAR_EVENT_TOOL",
+    "HTTP_REQUEST_TOOL",
+    "CODE_INTERPRETER_TOOL",
+    "IMPORT_CSV",
+    "EXPORT_CSV",
+    "CONNECTED_ACCOUNTS",
+    "PROFILE_INFORMATION",
+    "READ_PRIVATE_CHANNELS"
+   ],
+   "fields": {},
+   "kind": "ENUM"
+  },
+  "RowLevelRecordsPermissions": {
+   "fields": {
+    "canCreateRecords": "Boolean!",
+    "canDestroyRecords": "Boolean!",
+    "canReadRecords": "Boolean!",
+    "canSoftDeleteRecords": "Boolean!",
+    "canUpdateRecords": "Boolean!",
+    "predicateGroups": "[RowLevelPermissionPredicateGroup!]!",
+    "predicates": "[RowLevelPermissionPredicate!]!",
+    "ruleId": "UUID!",
+    "uneditableFields": "[UUID!]!",
+    "unreadableFields": "[UUID!]!"
+   },
+   "kind": "OBJECT"
+  },
+  "TwoFactorAuthenticationMethodSummary": {
+   "fields": {
+    "status": "String!",
+    "strategy": "String!",
+    "twoFactorAuthenticationMethodId": "UUID!"
+   },
+   "kind": "OBJECT"
+  },
+  "User": {
+   "fields": {
+    "availableWorkspaces": "AvailableWorkspaces!",
+    "canAccessFullAdminPanel": "Boolean!",
+    "canImpersonate": "Boolean!",
+    "createdAt": "DateTime!",
+    "currentUserWorkspace": "UserWorkspace",
+    "currentWorkspace": "Workspace",
+    "deletedAt": "DateTime",
+    "deletedWorkspaceMembers": "[DeletedWorkspaceMember!]",
+    "disabled": "Boolean",
+    "email": "String!",
+    "firstName": "String!",
+    "hasPassword": "Boolean!",
+    "id": "UUID!",
+    "isEmailVerified": "Boolean!",
+    "isWorkspaceCreator": "Boolean",
+    "lastName": "String!",
+    "locale": "String!",
+    "onboardingStatus": "OnboardingStatus",
+    "previousOnboardingStatus": "OnboardingStatus",
+    "supportUserHash": "String",
+    "updatedAt": "DateTime!",
+    "userVars": "JSONObject",
+    "userWorkspaces": "[UserWorkspace!]!",
+    "workspaceMember": "WorkspaceMember",
+    "workspaceMembers": "[WorkspaceMember!]",
+    "workspaces": "[UserWorkspace!]!"
+   },
+   "kind": "OBJECT"
+  },
+  "UserWorkspace": {
+   "fields": {
+    "createdAt": "DateTime!",
+    "deletedAt": "DateTime",
+    "id": "UUID!",
+    "inboxNotificationLevel": "String",
+    "isImpersonating": "Boolean",
+    "isInboxNotificationPreviewEnabled": "Boolean",
+    "locale": "String!",
+    "objectRecordsPermissions": "[ObjectRecordsPermissions!]",
+    "permissionFlags": "[PermissionFlagType!]",
+    "twoFactorAuthenticationMethodSummary": "[TwoFactorAuthenticationMethodSummary!]",
+    "updatedAt": "DateTime!",
+    "user": "User!",
+    "userId": "UUID!"
+   },
+   "kind": "OBJECT"
+  },
+  "WorkspaceMember": {
+   "fields": {
+    "avatarUrl": "String",
+    "calendarStartDay": "Int",
+    "colorScheme": "String!",
+    "dateFormat": "WorkspaceMemberDateFormatEnum",
+    "id": "UUID!",
+    "locale": "String",
+    "name": "FullName!",
+    "numberFormat": "WorkspaceMemberNumberFormatEnum",
+    "openRecordIn": "OpenRecordIn!",
+    "roles": "[Role!]",
+    "timeFormat": "WorkspaceMemberTimeFormatEnum",
+    "timeZone": "String",
+    "uiScale": "String!",
+    "userEmail": "String!",
+    "userId": "UUID!",
+    "userWorkspaceId": "UUID"
+   },
+   "kind": "OBJECT"
+  },
+  "WorkspaceMemberDateFormatEnum": {
+   "enumValues": [
+    "SYSTEM",
+    "MONTH_FIRST",
+    "DAY_FIRST",
+    "YEAR_FIRST"
+   ],
+   "fields": {},
+   "kind": "ENUM"
+  },
+  "WorkspaceMemberNumberFormatEnum": {
+   "enumValues": [
+    "SYSTEM",
+    "COMMAS_AND_DOT",
+    "SPACES_AND_COMMA",
+    "DOTS_AND_COMMA",
+    "APOSTROPHE_AND_DOT"
+   ],
+   "fields": {},
+   "kind": "ENUM"
+  },
+  "WorkspaceMemberTimeFormatEnum": {
+   "enumValues": [
+    "SYSTEM",
+    "HOUR_12",
+    "HOUR_24"
+   ],
+   "fields": {},
+   "kind": "ENUM"
+  }
+ },
+ "measuredAt": "2026-12-02",
+ "port": "http://127.0.0.1:3055",
+ "reference": "http://127.0.0.1:3001/metadata (read-only, Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001)",
+ "referencePayload": {
+  "__typename": "User",
+  "currentUserWorkspace": {
+   "id": "8da28b93-c1c3-44e6-83d7-bb211c287d37",
+   "permissionFlags": [
+    "API_KEYS_AND_WEBHOOKS",
+    "WORKSPACE",
+    "WORKSPACE_MEMBERS",
+    "ROLES",
+    "DATA_MODEL",
+    "SECURITY",
+    "WORKFLOWS",
+    "IMPERSONATE",
+    "SSO_BYPASS",
+    "APPLICATIONS",
+    "MARKETPLACE_APPS",
+    "LAYOUTS",
+    "BILLING",
+    "AI_SETTINGS",
+    "READ_PRIVATE_CHANNELS"
+   ]
+  },
+  "email": "parity-probe-55ec671a@refhq.test",
+  "firstName": "",
+  "id": "af0aa949-a253-4280-be73-20b9b655161c",
+  "isEmailVerified": false,
+  "lastName": "",
+  "locale": "en",
+  "userVars": {},
+  "workspaceMember": {
+   "__typename": "WorkspaceMember",
+   "avatarUrl": "",
+   "calendarStartDay": 7,
+   "colorScheme": "System",
+   "dateFormat": "SYSTEM",
+   "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+   "locale": "en",
+   "name": {
+    "firstName": "Parity",
+    "lastName": "Probe"
+   },
+   "numberFormat": "SYSTEM",
+   "openRecordIn": "SIDE_PANEL",
+   "roles": [
+    {
+     "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+     "label": "Admin"
+    }
+   ],
+   "timeFormat": "SYSTEM",
+   "timeZone": "system",
+   "uiScale": "Default",
+   "userEmail": "parity-probe-55ec671a@refhq.test",
+   "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+   "userWorkspaceId": "8da28b93-c1c3-44e6-83d7-bb211c287d37"
+  }
+ },
+ "referencePayloadErrors": []
+}
