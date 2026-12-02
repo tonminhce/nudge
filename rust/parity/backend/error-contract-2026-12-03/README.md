@@ -4,19 +4,22 @@ Closes the `core/error` + `metadata/error` rows of
 `rust/parity/backend/api-surface-diff-2026-12-03.json` against the live reference at
 `http://127.0.0.1:3001`, on both planes (`/graphql` core, `/metadata`).
 
-| counter | before (tracked artifact, `:3000` port leg) | after (this branch, `:3155` leg) |
+| counter | before (tracked artifact, `:3000` port leg) | after (this branch rebased on `dad61f14`, `:3155` leg) |
 | --- | --- | --- |
-| `totals.rows` | 377 | 424 |
+| `totals.rows` | 377 | 310 |
 | `totals.bySurface["core/error"]` | 22 | absent → 0 |
 | `totals.bySurface["metadata/error"]` | 16 | absent → 0 |
 | `coverage.errorBattery.casesWithAnyDifference` | 11 (of 42 executed) | 0 (of 42) |
 | `totals.byKind` error kinds | message 10, extensionKeys 8, code 7, subCode 4, userFriendlyMessage 4, hasData 3, http 1, httpExtension 1 | all 0 |
+| `coverage.errorBattery.writeGuard` | reference 1 before / 1 after | port 1 before / 1 after, reference 1 / 1 |
 
-`totals.rows` is **not** directly comparable: this lane removes 38 rows and the same measurement
-adds rows in other families because main moved in and the port leg points at a different instance
-(`core/dto` 75 → 172, `arg-order` 122 → 124, `workspaceDataRows` 61 → 0). `rest` stayed 118 and
-`metadata/dto` 3. After-artifact: `after/differ-2026-12-03.json`, `after/ledger-2026-12-03.md`;
-the before-artifact is the tracked `rust/parity/backend/api-surface-diff-2026-12-03.json`.
+`totals.rows` is **not** directly comparable: this lane removes 38 error rows and the surrounding
+families move for reasons of their own — main landed the enum-value-order close (its own re-measure
+says 412 rows), and the port leg points at a different instance and database state
+(`rest` 118 → 85, `core/dto` 75 → 90, `workspaceDataRows` 61 → 0). The same branch measured 424 rows
+before the rebase and 310 after it, with both legs showing zero error rows. After-artifacts:
+`after/differ-2026-12-03.json` (pre-rebase) and `after/differ-rebased-2026-12-03.json`; the
+before-artifact is the tracked `rust/parity/backend/api-surface-diff-2026-12-03.json`.
 
 ## How the evidence here was produced
 
@@ -27,7 +30,7 @@ the before-artifact is the tracked `rust/parity/backend/api-surface-diff-2026-12
 | `before/` | copy of the first run | the port side as it measured BEFORE the fixes in this lane (21 of 26 variable probes differed) |
 | `variable-rules-2026-12-03.json` | `probe-variable-rules.py` | 32 probes pinning the reference's variable-definition, scalar-coercion, `__typename` and multi-root rule set on both planes (8 still differ, listed below) |
 | `expired-token-live.py` → `reference/expired-token-live.json` | background waiter | the reference's answer to a token expired by its own `exp`, recorded while valid and after expiry |
-| `after/` | `rust/tools/api-surface-diff.py` | the re-measure run against this branch's instance |
+| `after/` | `rust/tools/api-surface-diff.py` | the re-measure against this branch's instance, before and after the rebase onto `dad61f14` |
 
 The port legs run against an instance built from this branch (`:3155`,
 `CARGO_TARGET_DIR=/private/tmp/nudge-error-contract-target`), never `:3000`, which serves main's
@@ -37,9 +40,9 @@ binary. Reproduce with:
 REPO_ROOT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/error-contract \
 PORT_ORIGIN=http://127.0.0.1:3155 \
 PORT_TOKEN_FILE=/tmp/nudge-token-error-contract.json \
-REF_TOKEN_FILE=/tmp/ref-token-errcontract-r3.json \
+REF_TOKEN_FILE=/tmp/ref-token-errcontract-r5.json \
 REF_CREDS_FILE=/tmp/nudge-ref-creds-errcontract.json \
-OUT_DIR=/tmp/errcontract-measure RUN_DATE=2026-12-03 \
+OUT_DIR=/tmp/errcontract-measure-r5 RUN_DATE=2026-12-03 \
 python3 rust/tools/api-surface-diff.py
 ```
 
@@ -91,8 +94,12 @@ read `people totalCount` 1 before and 1 after.
 | `undeclared-variable:core`, `literal-in-variable-position:core`, `typename-alongside-root-field:core` | field-existence error first, nothing executes with a substituted null argument, and the split-request rejection carries `extensions.code` only | `rust/crates/server/src/query/entry/graphql.rs:335` (`core_validation_errors`), `:3541` (`CORE_ROOT_FIELDS`) |
 
 Pinned by tests: `metadata::api::graphql::tests` 49, `metadata::api::tests` 23,
-`metadata::api::errors::tests` 8, and the 6 core-plane tests
-(`cargo test -j 2 -p nudge-server --bins -- --test-threads=1 metadata::api`).
+`metadata::api::errors::tests` 8, `query::entry::graphql::tests` 52
+(`cargo test -j 2 -p nudge-server --bins -- --test-threads=1 metadata::api`). Across the whole
+`metadata::` module 328 pass and one fails on this machine for an unrelated reason:
+`metadata::api::events::redis_collection_tokens_are_opaque_scoped_and_rotate_on_mutation` panics with
+`test-workspace.sh configures metadata token Redis: NotPresent` (`rust/crates/server/src/metadata/api/events.rs:380`),
+which needs the harness-provided `TEST_REDIS_URL`.
 
 ## Open rows
 
