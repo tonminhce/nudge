@@ -6353,6 +6353,42 @@ Known rows carried from earlier lanes, now measured:
 - **unvalidated unions** (3 rows): `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and `CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the unknown type condition while the port reports a field error against the union itself, i.e. it never resolves a member type.
 <!-- END GENERATED api-surface-diff -->
 
+### Rows the capture at 2026-12-02 predates (committed, not yet re-measured)
+
+- `core/error | error-message` (5 rows) and the companion
+  `error-extensionKeys` / `error-subCode` / `error-userFriendlyMessage` rows (4 + 4 + 4): the core
+  `/graphql` required-argument path now builds the reference envelope through
+  `GraphQlError::missing_argument` (`rust/crates/server/src/metadata/api/errors.rs:66`), called from
+  `required_object` (`rust/crates/server/src/query/entry/graphql.rs:3416`) and `required_id`
+  (`rust/crates/server/src/query/entry/graphql.rs:3424`). Envelope shape is pinned by
+  `errors.rs:391`, `graphql.rs:5240` and `graphql.rs:5258`. These rows stay open until
+  `rust/tools/api-surface-diff.py` is re-run against a port built from this tree — the battery is
+  the only two-sided evidence.
+- `metadata/Subscription | op-missing` (3 rows) is untouched by this work. Measured 2026-12-02 16:44Z:
+  the reference's `/metadata` plane declares five Subscription roots —
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`
+  (`rust/parity/backend/subscription-refusal-reference-2026-12-02.json`). `/metadata` also rejects an
+  unknown root with `Cannot query field "X" on type "Subscription".` and `EventLogRecord` has no `id`
+  field (its seven fields are `event: String!`, `timestamp: DateTime!`, `userId`, `recordId`,
+  `objectMetadataId: String`, `properties: JSON`, `isCustom: Boolean`); `EventLogTable` is
+  `WORKSPACE_EVENT | PAGEVIEW | OBJECT_EVENT | USAGE_EVENT | APPLICATION_LOG`.
+  What changed instead is the core plane's refusal shape. The core schema has no Subscription root
+  (`__schema.subscriptionType` answers `null`), and the reference's answer to a subscription over
+  `/graphql` is now captured rather than inferred: HTTP 200, `application/json; charset=utf-8`, body
+  `{"errors":[{"message":"Schema is not configured to execute subscription operation.","locations":[{"line":1,"column":1}]}]}`
+  with no `extensions` and no `data` key (`rust/crates/server/src/query/entry/graphql.rs:272`, body at
+  `:410`, pinned by `graphql.rs:5278`) — byte-identical to the capture. Ordering matches too: core
+  answers the auth guard before validation (`Authentication required` / `UNAUTHENTICATED` with
+  `subCode` and the `userFriendlyMessage` object), `/metadata` validates first and its introspection
+  is disabled only for credential-less requests, served to a valid access token.
+  Open: whether the port serves all five `/metadata` roots with those argument shapes on the
+  WebSocket (the differ's HTTP leg cannot reach a stream), and whether it projects `EventLogRecord`
+  without an `id`.
+
 ### Reference write incident during the first battery (2026-12-02)
 
 The battery's `page-layout-create-bad-payload` case originally sent

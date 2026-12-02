@@ -268,6 +268,10 @@ async fn execute_graphql(
         Err(error) => return error_response(&parts.headers, &[error]),
     };
 
+    if selected.kind == OperationKind::Subscription {
+        return subscription_not_configured_response(&parts.headers);
+    }
+
     let classification = classify_root(&selected.field.name, schema);
 
     match classification {
@@ -399,6 +403,20 @@ fn error_response_for_key(
         StatusCode::OK,
         [(CONTENT_TYPE, "application/json")],
         Json(payload),
+    )
+        .into_response()
+}
+
+fn subscription_not_configured_response(_headers: &HeaderMap) -> Response {
+    (
+        StatusCode::OK,
+        [(CONTENT_TYPE, "application/json")],
+        Json(json!({
+            "errors": [{
+                "message": "Schema is not configured to execute subscription operation.",
+                "locations": [{ "line": 1, "column": 1 }],
+            }],
+        })),
     )
         .into_response()
 }
@@ -3395,7 +3413,7 @@ fn required_object(field: &FieldSelection, name: &str) -> Result<Map<String, Val
         .argument(name)
         .and_then(Value::as_object)
         .cloned()
-        .ok_or_else(|| GraphQlError::user_input(format!("{name} is required")))
+        .ok_or_else(|| GraphQlError::missing_argument(name, "object"))
 }
 
 fn required_id(field: &FieldSelection) -> Result<Uuid, GraphQlError> {
@@ -3403,7 +3421,7 @@ fn required_id(field: &FieldSelection) -> Result<Uuid, GraphQlError> {
         .argument("id")
         .and_then(Value::as_str)
         .and_then(|value| Uuid::parse_str(value).ok())
-        .ok_or_else(|| GraphQlError::user_input("id is required"))
+        .ok_or_else(|| GraphQlError::missing_argument("id", "UUID"))
 }
 
 fn optional_uuid_list_arg(
@@ -5204,6 +5222,81 @@ mod tests {
     use tokio::net::TcpListener;
     use tokio::sync::mpsc::UnboundedReceiver;
     use tokio::sync::oneshot;
+
+    fn field_without_args(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+            type_condition: None,
+        }
+    }
+
+    #[test]
+    fn required_id_reports_the_reference_missing_argument_envelope() {
+        let value =
+            serde_json::to_value(required_id(&field_without_args("destroyPerson")).unwrap_err())
+                .unwrap();
+
+        assert_eq!(
+            value["message"],
+            json!("Missing required argument: \"id\" (UUID)")
+        );
+        assert_eq!(value["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert_eq!(value["extensions"]["subCode"], json!("INVALID_QUERY_INPUT"));
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+    }
+
+    #[test]
+    fn required_object_reports_the_reference_missing_argument_envelope() {
+        let value = serde_json::to_value(
+            required_object(&field_without_args("createPerson"), "data").unwrap_err(),
+        )
+        .unwrap();
+
+        assert_eq!(
+            value["message"],
+            json!("Missing required argument: \"data\" (object)")
+        );
+        assert_eq!(value["extensions"]["code"], json!("BAD_USER_INPUT"));
+        assert_eq!(value["extensions"]["subCode"], json!("INVALID_QUERY_INPUT"));
+        assert_eq!(
+            value["extensions"]["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+    }
+
+    #[tokio::test]
+    async fn core_subscription_answers_bare_not_configured_error_without_data() {
+        let response = subscription_not_configured_response(&axum::http::HeaderMap::new());
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+
+        let bytes = axum::body::to_bytes(response.into_body(), 4096)
+            .await
+            .unwrap();
+        let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+
+        assert!(
+            body.get("data").is_none(),
+            "subscription error must omit data"
+        );
+        let first = &body["errors"][0];
+        assert_eq!(
+            first["message"],
+            json!("Schema is not configured to execute subscription operation.")
+        );
+        assert!(
+            first.get("extensions").is_none(),
+            "subscription error must not carry an extensions object"
+        );
+    }
 
     fn event_test_auth() -> AuthContext {
         AuthContext {
