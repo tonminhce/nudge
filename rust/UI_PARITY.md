@@ -90,6 +90,45 @@ button background and the focus outline change; object-hue icons keep their hue.
   the audited routes. Upstream gates `:hover` behind `@media (hover:hover)`; the
   port applies it unconditionally (no pointer-side difference, verified live).
 
+## Stub routes in the port's router (2026-12-03, measured on main 9da1d6a1)
+
+The port's `<Routes>` table declares these paths, so the SPA does not 404 on them, but each one
+mounts `StubPage` (a title-only placeholder) instead of the reference's page. Counted directly from
+`rust/crates/front-app/src/app.rs:284-311`; the reference's own onboarding-state→path mapping is
+exercised in `packages/twenty-front/src/modules/app/hooks/__tests__/usePageChangeEffectNavigateLocation.test.ts:200-215`
+and its `/workflows`, `/agents`, `/inbox`, `/chat` routes in
+`packages/twenty-front/src/modules/context-store/components/__tests__/RouteContextStoreProvider.test.tsx:220-279`.
+
+| port route | placeholder | port file:line | open task |
+| --- | --- | --- | --- |
+| `/verify-email` | `StubPage "Verify email"` | `rust/crates/front-app/src/app.rs:284` | port the verify-email page (form + resend + status) |
+| `/reset-password/:token` | `StubPage "Reset password"` | `rust/crates/front-app/src/app.rs:285` | port the reset-password form and its token-error states |
+| `/invite/:hash` | `StubPage "Join workspace"` | `rust/crates/front-app/src/app.rs:286` | port the invite join page |
+| `/workspace-activation` | `StubPage "Activate workspace"` | `rust/crates/front-app/src/app.rs:287` | port the workspace-activation onboarding step |
+| `/create/profile` | `StubPage "Create profile"` | `rust/crates/front-app/src/app.rs:288` | port the profile-creation onboarding step |
+| `/sync/emails` | `StubPage "Sync emails"` | `rust/crates/front-app/src/app.rs:289` | port the email-sync onboarding step |
+| `/invite-team` | `StubPage "Invite team"` | `rust/crates/front-app/src/app.rs:290` | port the invite-team onboarding step |
+| `/book-call` | `StubPage "Book a call"` | `rust/crates/front-app/src/app.rs:291` | port the book-a-call page |
+| `/plan-required` | `StubPage "Plan required"` | `rust/crates/front-app/src/app.rs:292` | port the plan-required gate |
+| `/authorize` | `StubPage "Authorize"` | `rust/crates/front-app/src/app.rs:293` | port the OAuth consent screen (pairs with the `/auth/apps/authorize` server row) |
+| `/getting-started` | `StubPage "Getting started"` | `rust/crates/front-app/src/app.rs:302` | port the guided setup page |
+| `/workflows` | `StubPage "Workflows"` | `rust/crates/front-app/src/app.rs:303` | port the workflow list page (cards, filters, create) |
+| `/workflow/:id` | `StubPage "Workflow"` | `rust/crates/front-app/src/app.rs:304` | port the workflow editor (step canvas, 23 action types, 4 trigger kinds, Handlebars variable picker) |
+| `/agents` | `StubPage "Agents"` | `rust/crates/front-app/src/app.rs:305` | port the agents list page |
+| `/agent/:id` | `StubPage "Agent"` | `rust/crates/front-app/src/app.rs:306` | port the agent detail/run page |
+| `/chat/*rest` | `StubPage "Chat"` | `rust/crates/front-app/src/app.rs:307` | port the chat surface |
+| `/inbox/*rest` | `StubPage "Inbox"` | `rust/crates/front-app/src/app.rs:308` | port the inbox surface (thread list, triage, thread detail) |
+| `/home` | `StubPage "Home"` | `rust/crates/front-app/src/app.rs:309` | port the home page (page-layout customisation) |
+| `/page/:id` | `StubPage "Page"` | `rust/crates/front-app/src/app.rs:310` | port a custom page view |
+| `/dpa` | `StubPage "Data processing"` | `rust/crates/front-app/src/app.rs:311` | port the data-processing-agreement page |
+
+Real pages already mounted: `/welcome` (`AuthPage`), `/objects/:plural`, `/objects/:plural/:id`
+(`RecordIndexPage`), `/object/dashboard/:id` (`DashboardPage`), `/object/:singular/:id`
+(`RecordShowPage`), `/settings/*rest` (`SettingsPage`), `/gallery`. The catch-all
+`path!("*rest")` renders `NotFoundPage`, so an unmigrated reference path is indistinguishable from a
+404 by URL alone — `rust/tools/fe-route-census.py` (lane `feature/fe-route-census`) measures the
+declaration set and the live DOM per route.
+
 ## Remaining UI units
 
 ### U1: production overlays and navigation
