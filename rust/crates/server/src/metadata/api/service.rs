@@ -6821,6 +6821,122 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn the_current_user_lists_carry_the_workspace_members() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("members-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the member lists");
+
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"isEmailVerified\", \"firstName\", \
+             \"lastName\", locale) VALUES ($1, $2, true, 'Grace', 'Hopper', 'en')",
+        )
+        .bind(user_id)
+        .bind(&email)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the member list test user");
+        let user_workspace_id = crate::auth::workspace_membership::add_user_to_workspace(
+            &state,
+            user_id,
+            &email,
+            workspace_id,
+            None,
+            false,
+        )
+        .await
+        .expect("adding the member list test member");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: Some("password".to_string()),
+            application: None,
+            is_impersonating: false,
+        };
+        let payload = run_query_with_auth(
+            &state,
+            workspace_id,
+            "query { currentUser { workspaceMembers { id userEmail userId userWorkspaceId \
+             roles { id label } } deletedWorkspaceMembers { id userEmail } \
+             userWorkspaces { id userId locale } workspaces { id userId } } }",
+            json!({}),
+            Some(&auth),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "the member list query failed: {}",
+            payload.to_json()
+        );
+
+        let schema = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let member_id: Uuid = sqlx::query_as::<_, (Uuid,)>(sqlx::AssertSqlSafe(format!(
+            "SELECT id FROM \"{schema}\".\"workspaceMember\" WHERE \"userId\" = $1 AND \
+             \"deletedAt\" IS NULL"
+        )))
+        .bind(user_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the seeded member row")
+        .0;
+
+        let user = node(&payload, "currentUser");
+        let members = user["workspaceMembers"]
+            .as_array()
+            .expect("the workspace member list must be an array");
+        assert!(
+            members
+                .iter()
+                .any(|member| member["id"] == member_id.to_string()
+                    && member["userEmail"] == email
+                    && member["userId"] == user_id.to_string()
+                    && member["userWorkspaceId"] == user_workspace_id.to_string()
+                    && member["roles"].as_array().is_some()),
+            "the seeded member must travel with its workspace row and roles: {members:?}"
+        );
+        assert!(
+            user["deletedWorkspaceMembers"]
+                .as_array()
+                .is_some_and(|rows| rows.is_empty()),
+            "a fresh workspace has no deleted members: {}",
+            payload.to_json()
+        );
+        let workspaces = user["userWorkspaces"]
+            .as_array()
+            .expect("the user workspace list must be an array");
+        assert!(
+            workspaces
+                .iter()
+                .any(|row| row["id"] == user_workspace_id.to_string()
+                    && row["userId"] == user_id.to_string()),
+            "the seeded user workspace row must appear in userWorkspaces: {workspaces:?}"
+        );
+        let workspace_rows = user["workspaces"]
+            .as_array()
+            .expect("the workspaces list must be an array");
+        assert_eq!(
+            user["workspaces"].as_array().map(|rows| rows.len()),
+            Some(workspace_rows.len()),
+            "workspaces mirrors the user's workspace rows"
+        );
+    }
+
+    #[tokio::test]
     async fn view_updates_accept_the_upstream_nested_payload() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;

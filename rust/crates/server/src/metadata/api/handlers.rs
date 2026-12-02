@@ -1926,6 +1926,163 @@ struct MemberRoleRow {
     label: String,
 }
 
+#[derive(sqlx::FromRow)]
+struct WorkspaceMemberListRow {
+    id: Uuid,
+    first_name: Option<String>,
+    last_name: Option<String>,
+    user_email: Option<String>,
+    avatar_url: Option<String>,
+    locale: Option<String>,
+    color_scheme: Option<String>,
+    ui_scale: Option<String>,
+    open_record_in: Option<String>,
+    calendar_start_day: Option<f64>,
+    time_zone: Option<String>,
+    date_format: Option<String>,
+    time_format: Option<String>,
+    number_format: Option<String>,
+    user_id: Uuid,
+    user_workspace_id: Option<Uuid>,
+}
+
+#[derive(sqlx::FromRow)]
+struct MemberRoleOwnerRow {
+    user_workspace_id: Uuid,
+    id: Uuid,
+    label: String,
+}
+
+#[derive(sqlx::FromRow)]
+struct UserWorkspaceListRow {
+    id: Uuid,
+    user_id: Uuid,
+    locale: Option<String>,
+    inbox_notification_level: Option<String>,
+    is_inbox_notification_preview_enabled: Option<bool>,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+    deleted_at: Option<DateTime<Utc>>,
+}
+
+async fn workspace_member_rows(
+    ctx: &OperationContext<'_>,
+    deleted: bool,
+) -> Result<Vec<Value>, GraphQlError> {
+    let schema = nudge_core::ids::workspace_schema_name(&ctx.workspace_id);
+    let deleted_clause = if deleted { "IS NOT NULL" } else { "IS NULL" };
+    let rows = sqlx::query_as::<_, WorkspaceMemberListRow>(sqlx::AssertSqlSafe(format!(
+        "SELECT m.id, m.\"nameFirstName\" AS first_name, m.\"nameLastName\" AS last_name, \
+         m.\"userEmail\" AS user_email, m.\"avatarUrl\" AS avatar_url, m.locale, \
+         m.\"colorScheme\" AS color_scheme, m.\"uiScale\" AS ui_scale, \
+         m.\"openRecordIn\" AS open_record_in, m.\"calendarStartDay\" AS calendar_start_day, \
+         m.\"timeZone\"::text AS time_zone, m.\"dateFormat\"::text AS date_format, \
+         m.\"timeFormat\"::text AS time_format, m.\"numberFormat\"::text AS number_format, \
+         m.\"userId\" AS user_id, uw.id AS user_workspace_id \
+         FROM \"{schema}\".\"workspaceMember\" m \
+         LEFT JOIN core.\"userWorkspace\" uw \
+           ON uw.\"userId\" = m.\"userId\" AND uw.\"workspaceId\" = $1 AND uw.\"deletedAt\" IS NULL \
+         WHERE m.\"deletedAt\" {deleted_clause} \
+         ORDER BY m.\"createdAt\", m.id",
+    )))
+    .bind(ctx.workspace_id)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let role_rows = sqlx::query_as::<_, MemberRoleOwnerRow>(
+        "SELECT rt.\"userWorkspaceId\" AS user_workspace_id, r.id, r.label FROM core.\"roleTarget\" rt \
+         JOIN core.\"role\" r ON r.id = rt.\"roleId\" \
+         WHERE rt.\"isSystemSideEffect\" = false \
+         ORDER BY rt.\"createdAt\", rt.id",
+    )
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(rows
+        .iter()
+        .map(|row| {
+            let roles = role_rows
+                .iter()
+                .filter(|role| Some(role.user_workspace_id) == row.user_workspace_id)
+                .map(|role| json!({"__typename": "Role", "id": role.id, "label": role.label}))
+                .collect::<Vec<_>>();
+            json!({
+                "__typename": if deleted { "DeletedWorkspaceMember" } else { "WorkspaceMember" },
+                "id": row.id,
+                "name": {
+                    "firstName": row.first_name.clone().unwrap_or_default(),
+                    "lastName": row.last_name.clone().unwrap_or_default(),
+                },
+                "userEmail": row.user_email.clone().unwrap_or_default(),
+                "avatarUrl": row.avatar_url.clone().unwrap_or_default(),
+                "colorScheme": row.color_scheme,
+                "uiScale": row.ui_scale,
+                "openRecordIn": row.open_record_in,
+                "locale": row.locale,
+                "calendarStartDay": row.calendar_start_day,
+                "timeZone": row.time_zone,
+                "dateFormat": row.date_format,
+                "timeFormat": row.time_format,
+                "numberFormat": row.number_format,
+                "roles": roles,
+                "userId": row.user_id,
+                "userWorkspaceId": row.user_workspace_id.map(|id| id.to_string()),
+            })
+        })
+        .collect())
+}
+
+async fn user_workspace_rows(
+    ctx: &OperationContext<'_>,
+    user_id: Uuid,
+    all_workspaces: bool,
+) -> Result<Vec<Value>, GraphQlError> {
+    let filter = if all_workspaces {
+        "uw.\"userId\" = $1"
+    } else {
+        "uw.\"userId\" = $1 AND uw.\"workspaceId\" = $2"
+    };
+    let query = sqlx::query_as::<_, UserWorkspaceListRow>(sqlx::AssertSqlSafe(format!(
+        "SELECT uw.id, uw.\"userId\" AS user_id, uw.locale, \
+         uw.\"inboxNotificationLevel\" AS inbox_notification_level, \
+         uw.\"isInboxNotificationPreviewEnabled\" AS is_inbox_notification_preview_enabled, \
+         uw.\"createdAt\" AS created_at, uw.\"updatedAt\" AS updated_at, \
+         uw.\"deletedAt\" AS deleted_at \
+         FROM core.\"userWorkspace\" uw \
+         WHERE uw.\"deletedAt\" IS NULL AND {filter} \
+         ORDER BY uw.\"createdAt\", uw.id",
+    )))
+    .bind(user_id);
+    let query = if all_workspaces {
+        query
+    } else {
+        query.bind(ctx.workspace_id)
+    };
+    let rows = query
+        .fetch_all(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(rows
+        .iter()
+        .map(|row| {
+            json!({
+                "__typename": "UserWorkspace",
+                "id": row.id,
+                "userId": row.user_id,
+                "locale": row.locale,
+                "inboxNotificationLevel": row.inbox_notification_level,
+                "isInboxNotificationPreviewEnabled": row.is_inbox_notification_preview_enabled,
+                "createdAt": format_timestamp(row.created_at),
+                "updatedAt": format_timestamp(row.updated_at),
+                "deletedAt": row.deleted_at.map(format_timestamp),
+            })
+        })
+        .collect())
+}
+
 async fn current_workspace_member(
     ctx: &OperationContext<'_>,
     user_id: Uuid,
@@ -2052,6 +2209,10 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     if let Some(member) = member {
         record["workspaceMember"] = member;
     }
+    record["workspaceMembers"] = Value::Array(workspace_member_rows(ctx, false).await?);
+    record["deletedWorkspaceMembers"] = Value::Array(workspace_member_rows(ctx, true).await?);
+    record["userWorkspaces"] = Value::Array(user_workspace_rows(ctx, user_id, false).await?);
+    record["workspaces"] = Value::Array(user_workspace_rows(ctx, user_id, true).await?);
     Ok(record)
 }
 

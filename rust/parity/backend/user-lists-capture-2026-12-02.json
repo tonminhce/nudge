@@ -1,0 +1,102 @@
+{
+ "capturedAt": "2026-12-02T04:29:24Z",
+ "query": "query { currentUser { workspaceMembers { id name { firstName lastName } userEmail userId userWorkspaceId roles { id label } colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat } deletedWorkspaceMembers { id name { firstName lastName } userEmail avatarUrl userWorkspaceId } userWorkspaces { id userId locale inboxNotificationLevel isInboxNotificationPreviewEnabled createdAt } workspaces { id userId } } }",
+ "reference": {
+  "status": "ok",
+  "message": null,
+  "shape": {
+   "workspaceMembers": {
+    "count": 3,
+    "keys": [
+     "avatarUrl",
+     "calendarStartDay",
+     "colorScheme",
+     "dateFormat",
+     "id",
+     "locale",
+     "name",
+     "numberFormat",
+     "openRecordIn",
+     "roles",
+     "timeFormat",
+     "timeZone",
+     "uiScale",
+     "userEmail",
+     "userId",
+     "userWorkspaceId"
+    ]
+   },
+   "deletedWorkspaceMembers": {
+    "count": 0,
+    "keys": []
+   },
+   "userWorkspaces": {
+    "count": 1,
+    "keys": [
+     "createdAt",
+     "id",
+     "inboxNotificationLevel",
+     "isInboxNotificationPreviewEnabled",
+     "locale",
+     "userId"
+    ]
+   },
+   "workspaces": {
+    "count": 1,
+    "keys": [
+     "id",
+     "userId"
+    ]
+   }
+  }
+ },
+ "port": {
+  "status": "ok",
+  "message": null,
+  "shape": {
+   "workspaceMembers": {
+    "count": 1,
+    "keys": [
+     "avatarUrl",
+     "calendarStartDay",
+     "colorScheme",
+     "dateFormat",
+     "id",
+     "locale",
+     "name",
+     "numberFormat",
+     "openRecordIn",
+     "roles",
+     "timeFormat",
+     "timeZone",
+     "uiScale",
+     "userEmail",
+     "userId",
+     "userWorkspaceId"
+    ]
+   },
+   "deletedWorkspaceMembers": {
+    "count": 0,
+    "keys": []
+   },
+   "userWorkspaces": {
+    "count": 1,
+    "keys": [
+     "createdAt",
+     "id",
+     "inboxNotificationLevel",
+     "isInboxNotificationPreviewEnabled",
+     "locale",
+     "userId"
+    ]
+   },
+   "workspaces": {
+    "count": 1,
+    "keys": [
+     "id",
+     "userId"
+    ]
+   }
+  }
+ }
+}
