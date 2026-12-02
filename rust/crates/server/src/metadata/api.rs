@@ -245,18 +245,20 @@ async fn execute_metadata_request(
         );
     }
     if let Some(stub) = service::stub_root(&selected.field.name) {
-        let served_here = match stub.kind {
-            service::StubRootKind::Query => selected.kind == OperationKind::Query,
-            service::StubRootKind::Mutation => selected.kind == OperationKind::Mutation,
-            service::StubRootKind::Subscription => false,
-        };
+        if !port_metadata_root_field(&selected.field.name) {
+            let served_here = match stub.kind {
+                service::StubRootKind::Query => selected.kind == OperationKind::Query,
+                service::StubRootKind::Mutation => selected.kind == OperationKind::Mutation,
+                service::StubRootKind::Subscription => false,
+            };
 
-        if !served_here {
-            return graphql_json_response(
-                StatusCode::OK,
-                &parts.headers,
-                unknown_root_rejection(&selected.field, selected.kind),
-            );
+            if !served_here {
+                return graphql_json_response(
+                    StatusCode::OK,
+                    &parts.headers,
+                    unknown_root_rejection(&selected.field, selected.kind),
+                );
+            }
         }
     }
     if selection::is_validated_root(&selected.field.name) {
@@ -458,10 +460,10 @@ fn record_export_payload(
 }
 
 pub(crate) fn is_metadata_root_field(name: &str) -> bool {
-    if service::stub_root(name).is_some() {
-        return true;
-    }
+    service::stub_root(name).is_some() || port_metadata_root_field(name)
+}
 
+pub(crate) fn port_metadata_root_field(name: &str) -> bool {
     matches!(
         name,
         "createOneObject"
@@ -595,6 +597,8 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | handlers::GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD
             | "addQueryToEventStream"
             | "removeQueryFromEventStream"
+            | "exportRecords"
+            | "onEventSubscription"
     )
 }
 
