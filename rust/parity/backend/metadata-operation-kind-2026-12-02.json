@@ -295,6 +295,216 @@
     ]
    }
   },
+  "event-logs-live-inside-query": {
+   "request": "query { eventLogsLive { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Query\". Did you mean \"eventLogs\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "event-logs-live-inside-mutation": {
+   "request": "mutation { eventLogsLive { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "logic-function-logs-inside-query": {
+   "request": "query { logicFunctionLogs { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"logicFunctionLogs\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "logic-function-logs-inside-mutation": {
+   "request": "mutation { logicFunctionLogs { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"logicFunctionLogs\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-agent-chat-event-inside-query": {
+   "request": "query { onAgentChatEvent { __typename } }",
+   "note": "subscription root the port only registers as a stub",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onAgentChatEvent\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-agent-chat-event-inside-mutation": {
+   "request": "mutation { onAgentChatEvent { __typename } }",
+   "note": "same root under Mutation",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onAgentChatEvent\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "export-records-inside-query": {
+   "request": "query { exportRecords { id } }",
+   "note": "exportRecords is a Subscription root on the reference",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"exportRecords\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "on-event-subscription-inside-mutation": {
+   "request": "mutation { onEventSubscription { eventStreamId } }",
+   "note": "completes the wrong-kind pair for onEventSubscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"onEventSubscription\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "object-root-inside-subscription": {
+   "request": "subscription { object { id } }",
+   "note": "a second Query root requested under Subscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"object\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "getPage-layout-inside-subscription": {
+   "request": "subscription { getPageLayout { id } }",
+   "note": "a page-layout Query root requested under Subscription",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getPageLayout\" on type \"Subscription\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 16
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
   "misplaced-root-plus-unknown-argument": {
    "request": "mutation { getView(id: \"00000000-0000-0000-0000-000000000000\") { id } }",
    "note": "two validation problems in one document: does the reference report only the placement or the placement plus the argument?",
@@ -372,492 +582,653 @@
      }
     ]
    }
+  },
+  "suggestion-event-logs-live-under-query": {
+   "request": "query { eventLogsLive { __typename } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"eventLogsLive\" on type \"Query\". Did you mean \"eventLogs\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-tie-create-page-layout-tab-under-query": {
+   "request": "query { createPageLayoutTab { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createPageLayoutTab\" on type \"Query\". Did you mean \"getPageLayoutTab\", \"getPageLayoutTabs\", \"getPageLayout\", or \"getPageLayouts\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-tie-create-view-field-group-under-query": {
+   "request": "query { createViewFieldGroup { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createViewFieldGroup\" on type \"Query\". Did you mean \"getViewFieldGroup\", \"getViewFieldGroups\", \"getViewFilterGroup\", \"getViewField\", or \"getViewFields\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-tie-claim-registration-ownership-under-query": {
+   "request": "query { claimApplicationRegistrationOwnership { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"claimApplicationRegistrationOwnership\" on type \"Query\". Did you mean \"findApplicationRegistrationMonitoring\", \"findApplicationRegistrationStats\", \"findApplicationRegistrationByClientId\", \"findApplicationRegistrationVariables\", or \"applicationRegistrationTarballUrl\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "suggestion-many-create-command-menu-item-under-query": {
+   "request": "query { createCommandMenuItem { id } }",
+   "note": "wording check: does the reference append a did-you-mean list to a misplaced-root rejection?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createCommandMenuItem\" on type \"Query\". Did you mean \"commandMenuItem\" or \"commandMenuItems\"?",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
   }
  },
  "referenceRootKinds": {
   "Query": {
-   "accessGroupPropagationProgress": "AccessGroupPropagationProgress!",
-   "agentChatChannelRoles": "[]!",
-   "agentChatChannelSummaries": "[]!",
-   "agentChatChannelThreadIds": "AgentChatChannelThreadIds!",
-   "agentChatChannels": "[]!",
-   "agentChatOpenThreadsSummary": "AgentChatOpenThreadsSummary!",
-   "agentRunInsights": "AgentRunInsights!",
-   "agentRunSummaries": "[]!",
-   "agentRuns": "[]!",
-   "aiChatUsage": "AiChatUsage",
-   "aiChatUserCreditsUsage": "AiChatUserCreditsUsage",
-   "apiKey": "ApiKey",
-   "apiKeys": "[]!",
-   "appConnection": "AppConnection!",
-   "appConnections": "[]!",
-   "appKeyValue": "AppKeyValue",
-   "appMessageChannels": "[]!",
-   "appMessageFolders": "[]!",
-   "applicationConnectedAccounts": "[]!",
-   "applicationConnectionProviders": "[]!",
-   "applicationCoreGraphqlSchema": "String!",
-   "applicationRegistrationTarballUrl": "String",
    "applicationSdkClientChecksums": "SdkClientChecksums",
-   "barChartData": "BarChartData!",
+   "isApplicationStopped": "Boolean!",
+   "getPageLayoutWidgets": "[]!",
+   "getPageLayoutWidget": "PageLayoutWidget!",
+   "getPageLayoutTabs": "[]!",
+   "getPageLayoutTab": "PageLayoutTab!",
+   "getPageLayouts": "[]!",
+   "getPageLayout": "PageLayout",
+   "getViews": "[]!",
+   "getView": "View",
+   "getViewFields": "[]!",
+   "getViewField": "ViewField",
+   "getViewFieldGroups": "[]!",
+   "getViewFieldGroup": "ViewFieldGroup",
+   "recordSharing": "RecordSharingDTO!",
+   "apiKeys": "[]!",
+   "getApiKeyRoles": "[]!",
+   "apiKey": "ApiKey",
+   "currentUserApplicationAuthorizations": "[]!",
+   "workspaceApplicationAuthorizations": "[]!",
+   "workspaceApplicationConnectedMemberCounts": "[]!",
+   "currentUserSessions": "[]!",
+   "enterprisePortalSession": "String",
+   "enterpriseCheckoutSession": "String",
+   "enterpriseSubscriptionStatus": "EnterpriseSubscriptionStatusDTO",
+   "getUsageAnalytics": "UsageAnalytics!",
+   "billingPortalSession": "BillingSession!",
    "billingPartnerCode": "BillingPartnerCode!",
    "billingPlans": "[]!",
-   "billingPortalSession": "BillingSession!",
-   "calendarChannels": "[]!",
-   "callRecordingIdForCalendarEvent": "UUID",
-   "chatMessages": "[]!",
-   "chatStreamCatchupChunks": "ChatStreamCatchupChunks!",
-   "chatThread": "AgentChatThread!",
-   "checkUserExists": "CheckUserExist!",
-   "checkWorkspaceInviteHashIsValid": "WorkspaceInviteHashValid!",
-   "checkWorkspaceSubdomainAvailability": "SubdomainAvailabilityDTO!",
-   "commandMenuItem": "CommandMenuItem",
-   "commandMenuItems": "[]!",
-   "currentUser": "User!",
-   "currentUserApplicationAuthorizations": "[]!",
-   "currentUserSessions": "[]!",
-   "currentWorkspace": "Workspace!",
-   "enterpriseCheckoutSession": "String",
-   "enterprisePortalSession": "String",
-   "enterpriseSubscriptionStatus": "EnterpriseSubscriptionStatusDTO",
-   "eventLogs": "EventLogQueryResult!",
-   "exportApplication": "ApplicationExport!",
-   "field": "Field!",
-   "fields": "FieldConnection!",
-   "findApplicationRegistrationByClientId": "PublicApplicationRegistration",
-   "findApplicationRegistrationByUniversalIdentifier": "ApplicationRegistration",
-   "findApplicationRegistrationMonitoring": "ApplicationMonitoring!",
-   "findApplicationRegistrationStats": "ApplicationRegistrationStats!",
-   "findApplicationRegistrationVariables": "[]!",
-   "findClaimableApplicationRegistration": "ClaimableApplicationRegistration",
-   "findInstallApplicationJobStatus": "JobStatus",
-   "findManyAgents": "[]!",
-   "findManyApplicationRegistrations": "[]!",
-   "findManyApplications": "[]!",
-   "findManyLogicFunctions": "[]!",
-   "findManyMarketplaceApps": "[]!",
-   "findManyPublicDomains": "[]!",
-   "findMarketplaceAppDetail": "MarketplaceAppDetail!",
-   "findOneAgent": "Agent!",
-   "findOneApplication": "Application!",
-   "findOneApplicationRegistration": "ApplicationRegistration!",
-   "findOneLogicFunction": "LogicFunction!",
-   "findUninstallApplicationJobStatus": "JobStatus",
-   "findUpgradeApplicationJobStatus": "JobStatus",
-   "findWorkspaceAiStats": "WorkspaceAiStats!",
-   "findWorkspaceFromInviteHash": "WorkspaceFromInviteHash!",
-   "findWorkspaceInvitations": "[]!",
-   "frontComponent": "FrontComponent",
-   "frontComponents": "[]!",
-   "getAddressDetails": "PlaceDetailsResult!",
-   "getAiSystemPromptPreview": "AiSystemPromptPreview!",
-   "getApiKeyRoles": "[]!",
-   "getApprovedAccessDomains": "[]!",
-   "getAutoCompleteAddress": "[]!",
-   "getAvailablePackages": "JSON!",
-   "getConnectedImapSmtpCaldavAccount": "ConnectedImapSmtpCaldavAccount!",
-   "getEmailingDomains": "[]!",
-   "getInviteSuggestions": "[]!",
-   "getJobs": "[]!",
-   "getLogicFunctionSourceCode": "String",
-   "getPageLayout": "PageLayout",
-   "getPageLayoutTab": "PageLayoutTab!",
-   "getPageLayoutTabs": "[]!",
-   "getPageLayoutWidget": "PageLayoutWidget!",
-   "getPageLayoutWidgets": "[]!",
-   "getPageLayouts": "[]!",
-   "getPermissionFlags": "[]!",
-   "getPublicWorkspaceDataByDomain": "PublicWorkspaceData!",
-   "getPublicWorkspaceDataById": "PublicWorkspaceDataSummary!",
-   "getResourceCreditUsage": "[]!",
-   "getRole": "Role!",
-   "getRoles": "[]!",
-   "getSSOIdentityProviders": "[]!",
-   "getToolIndex": "[]!",
-   "getToolInputSchema": "JSON",
-   "getUsageAnalytics": "UsageAnalytics!",
-   "getView": "View",
-   "getViewField": "ViewField",
-   "getViewFieldGroup": "ViewFieldGroup",
-   "getViewFieldGroups": "[]!",
-   "getViewFields": "[]!",
-   "getViewFilter": "ViewFilter",
-   "getViewFilterGroup": "ViewFilterGroup",
-   "getViewFilterGroups": "[]!",
-   "getViewFilters": "[]!",
-   "getViewGroup": "ViewGroup",
-   "getViewGroups": "[]!",
-   "getViewSort": "ViewSort",
-   "getViewSorts": "[]!",
-   "getViews": "[]!",
-   "getWorkspaceCreationDefaults": "WorkspaceCreationDefaultsDTO!",
-   "gettingStartedProgress": "GettingStartedProgress!",
-   "gettingStartedWorkflowPreviews": "[]!",
-   "githubClaimAuthorizationUrl": "String!",
-   "isApplicationStopped": "Boolean!",
-   "lineChartData": "LineChartData!",
    "listPlans": "[]!",
-   "mcpServer": "McpServer",
-   "mcpServers": "[]!",
-   "messageSuppressions": "MessageSuppressionList!",
-   "metadataTranslations": "[]!",
-   "minimalMetadata": "MinimalMetadata!",
-   "mostlyEmptyFieldMetadataIds": "[]!",
-   "myApplicationPreferences": "[]!",
-   "myCalendarChannels": "[]!",
-   "myConnectedAccounts": "[]!",
-   "myMessageChannels": "[]!",
-   "myMessageFolders": "[]!",
-   "myUserApplicationVariables": "[]!",
-   "navigationMenuItem": "NavigationMenuItem",
-   "navigationMenuItems": "[]!",
-   "object": "Object!",
-   "objectRecordCounts": "[]!",
-   "objects": "ObjectConnection!",
-   "pieChartData": "PieChartData!",
-   "previewMessageCampaignAudience": "CampaignAudiencePreviewDTO!",
-   "previewMessageCampaignSend": "PreviewMessageCampaignSendOutputDTO!",
-   "publicMarketplaceAppDetail": "MarketplaceAppDetail!",
-   "publicMarketplaceApps": "[]!",
-   "recordPermissions": "[]!",
-   "recordSharing": "RecordSharingDTO!",
-   "relatedRecordPaths": "[]!",
-   "skill": "Skill",
-   "skills": "[]!",
-   "timelineActivityTypes": "[]!",
-   "twoFactorAuthenticationBackupCodeStatus": "TwoFactorAuthenticationBackupCodeStatus!",
-   "twoFactorAuthenticationRecoveryStatus": "TwoFactorAuthenticationRecoveryStatus!",
-   "unsubscribeTopics": "[]!",
+   "getResourceCreditUsage": "[]!",
    "usageLimits": "[]!",
+   "usageQuotasWithConsumption": "[]!",
    "usageQuotaDefinitions": "UsageQuotaDefinitions!",
    "usageQuotaScopeConsumption": "UsageQuotaScopeConsumption",
-   "usageQuotasWithConsumption": "[]!",
-   "validatePasswordResetToken": "ValidatePasswordResetToken!",
+   "getViewFilterGroups": "[]!",
+   "getViewFilterGroup": "ViewFilterGroup",
+   "getViewFilters": "[]!",
+   "getViewFilter": "ViewFilter",
+   "getInviteSuggestions": "[]!",
+   "applicationConnectionProviders": "[]!",
+   "findWorkspaceInvitations": "[]!",
+   "gettingStartedProgress": "GettingStartedProgress!",
+   "findManyMarketplaceApps": "[]!",
+   "findMarketplaceAppDetail": "MarketplaceAppDetail!",
+   "publicMarketplaceApps": "[]!",
+   "publicMarketplaceAppDetail": "MarketplaceAppDetail!",
+   "findApplicationRegistrationByUniversalIdentifier": "ApplicationRegistration",
+   "findManyApplicationRegistrations": "[]!",
+   "findOneApplicationRegistration": "ApplicationRegistration!",
+   "findApplicationRegistrationStats": "ApplicationRegistrationStats!",
+   "findApplicationRegistrationVariables": "[]!",
+   "applicationRegistrationTarballUrl": "String",
+   "findClaimableApplicationRegistration": "ClaimableApplicationRegistration",
+   "githubClaimAuthorizationUrl": "String!",
+   "myConnectedAccounts": "[]!",
+   "applicationConnectedAccounts": "[]!",
+   "getApprovedAccessDomains": "[]!",
+   "frontComponents": "[]!",
+   "frontComponent": "FrontComponent",
+   "myUserApplicationVariables": "[]!",
+   "navigationMenuItems": "[]!",
+   "navigationMenuItem": "NavigationMenuItem",
+   "findManyAgents": "[]!",
+   "findOneAgent": "Agent!",
+   "getToolIndex": "[]!",
+   "getToolInputSchema": "JSON",
+   "previewMessageCampaignAudience": "CampaignAudiencePreviewDTO!",
+   "previewMessageCampaignSend": "PreviewMessageCampaignSendOutputDTO!",
+   "messageSuppressions": "MessageSuppressionList!",
+   "unsubscribeTopics": "[]!",
+   "myMessageChannels": "[]!",
+   "appMessageChannels": "[]!",
+   "appMessageFolders": "[]!",
+   "getEmailingDomains": "[]!",
    "validationRules": "[]!",
    "validationRulesReadingField": "[]!",
-   "webhook": "Webhook",
+   "fields": "FieldConnection!",
+   "field": "Field!",
+   "getViewGroups": "[]!",
+   "getViewGroup": "ViewGroup",
+   "objects": "ObjectConnection!",
+   "object": "Object!",
+   "objectRecordCounts": "[]!",
+   "mostlyEmptyFieldMetadataIds": "[]!",
+   "getRoles": "[]!",
+   "getRole": "Role!",
+   "accessGroupPropagationProgress": "AccessGroupPropagationProgress!",
    "webhooks": "[]!",
-   "workspaceApplicationAuthorizations": "[]!",
-   "workspaceApplicationConnectedMemberCounts": "[]!"
+   "webhook": "Webhook",
+   "getViewSorts": "[]!",
+   "getViewSort": "ViewSort",
+   "skills": "[]!",
+   "skill": "Skill",
+   "findOneLogicFunction": "LogicFunction!",
+   "findManyLogicFunctions": "[]!",
+   "getAvailablePackages": "JSON!",
+   "getLogicFunctionSourceCode": "String",
+   "commandMenuItems": "[]!",
+   "commandMenuItem": "CommandMenuItem",
+   "myMessageFolders": "[]!",
+   "myCalendarChannels": "[]!",
+   "calendarChannels": "[]!",
+   "mcpServers": "[]!",
+   "mcpServer": "McpServer",
+   "getPermissionFlags": "[]!",
+   "minimalMetadata": "MinimalMetadata!",
+   "myApplicationPreferences": "[]!",
+   "appKeyValue": "AppKeyValue",
+   "getJobs": "[]!",
+   "appConnections": "[]!",
+   "appConnection": "AppConnection!",
+   "findWorkspaceAiStats": "WorkspaceAiStats!",
+   "aiChatUsage": "AiChatUsage",
+   "aiChatUserCreditsUsage": "AiChatUserCreditsUsage",
+   "chatThread": "AgentChatThread!",
+   "getAiSystemPromptPreview": "AiSystemPromptPreview!",
+   "chatMessages": "[]!",
+   "chatStreamCatchupChunks": "ChatStreamCatchupChunks!",
+   "agentChatChannelThreadIds": "AgentChatChannelThreadIds!",
+   "agentChatChannelSummaries": "[]!",
+   "agentChatChannels": "[]!",
+   "agentChatChannelRoles": "[]!",
+   "agentChatOpenThreadsSummary": "AgentChatOpenThreadsSummary!",
+   "agentRuns": "[]!",
+   "agentRunSummaries": "[]!",
+   "agentRunInsights": "AgentRunInsights!",
+   "relatedRecordPaths": "[]!",
+   "timelineActivityTypes": "[]!",
+   "metadataTranslations": "[]!",
+   "recordPermissions": "[]!",
+   "checkUserExists": "CheckUserExist!",
+   "checkWorkspaceInviteHashIsValid": "WorkspaceInviteHashValid!",
+   "findWorkspaceFromInviteHash": "WorkspaceFromInviteHash!",
+   "checkWorkspaceSubdomainAvailability": "SubdomainAvailabilityDTO!",
+   "getWorkspaceCreationDefaults": "WorkspaceCreationDefaultsDTO!",
+   "validatePasswordResetToken": "ValidatePasswordResetToken!",
+   "findApplicationRegistrationByClientId": "PublicApplicationRegistration",
+   "twoFactorAuthenticationBackupCodeStatus": "TwoFactorAuthenticationBackupCodeStatus!",
+   "twoFactorAuthenticationRecoveryStatus": "TwoFactorAuthenticationRecoveryStatus!",
+   "currentUser": "User!",
+   "currentWorkspace": "Workspace!",
+   "getPublicWorkspaceDataByDomain": "PublicWorkspaceData!",
+   "getPublicWorkspaceDataById": "PublicWorkspaceDataSummary!",
+   "findUpgradeApplicationJobStatus": "JobStatus",
+   "findManyApplications": "[]!",
+   "findOneApplication": "Application!",
+   "findInstallApplicationJobStatus": "JobStatus",
+   "findUninstallApplicationJobStatus": "JobStatus",
+   "getSSOIdentityProviders": "[]!",
+   "eventLogs": "EventLogQueryResult!",
+   "getConnectedImapSmtpCaldavAccount": "ConnectedImapSmtpCaldavAccount!",
+   "getAutoCompleteAddress": "[]!",
+   "getAddressDetails": "PlaceDetailsResult!",
+   "gettingStartedWorkflowPreviews": "[]!",
+   "findManyPublicDomains": "[]!",
+   "exportApplication": "ApplicationExport!",
+   "applicationCoreGraphqlSchema": "String!",
+   "findApplicationRegistrationMonitoring": "ApplicationMonitoring!",
+   "pieChartData": "PieChartData!",
+   "lineChartData": "LineChartData!",
+   "barChartData": "BarChartData!",
+   "callRecordingIdForCalendarEvent": "UUID"
   },
   "Mutation": {
-   "activateSkill": "Skill!",
-   "activateWorkspace": "Workspace!",
-   "addAgentChatMessageReaction": "[]!",
    "addQueryToEventStream": "Boolean!",
-   "approveApplicationIframeMediaPermissions": "Application!",
-   "archiveInboxThread": "Boolean!",
-   "assignAgentChatThread": "Boolean!",
-   "assignRoleToAgent": "Boolean!",
-   "assignRoleToApiKey": "Boolean!",
-   "attachRecordToInboxThread": "Boolean!",
-   "authorizeApp": "AuthorizeApp!",
-   "cancelMessageCampaign": "CancelMessageCampaignOutputDTO!",
-   "cancelSwitchBillingInterval": "BillingUpdate!",
-   "cancelSwitchBillingPlan": "BillingUpdate!",
-   "cancelSwitchResourceCreditPrice": "BillingUpdate!",
-   "checkCustomDomainValidRecords": "DomainValidRecords",
-   "checkPublicDomainValidRecords": "DomainValidRecords",
-   "checkoutSession": "BillingSession!",
-   "claimApplicationRegistrationOwnership": "ApplicationRegistration!",
-   "completeAppTarballUpload": "ApplicationRegistration!",
-   "completeApplicationFileUploads": "CompleteApplicationFileUploadsResult!",
-   "completeBookCallOnboardingStep": "OnboardingStepSuccess!",
-   "completeFileUpload": "FileWithSignedUrl!",
-   "completeNewWorkspaceLogoUpload": "FileWithSignedUrl!",
-   "completeWorkspaceLogoUpload": "FileWithSignedUrl!",
-   "completeWorkspaceMemberProfilePictureUpload": "FileWithSignedUrl!",
-   "connectApplicationWithApiKey": "UUID!",
-   "createAgentChatChannel": "AgentChatChannel!",
-   "createApiKey": "ApiKey!",
-   "createAppMessageChannel": "MessageChannel!",
-   "createApplicationFileUploads": "CreateApplicationFileUploadsResult!",
-   "createApplicationRegistration": "CreateApplicationRegistration!",
-   "createApprovedAccessDomain": "ApprovedAccessDomain!",
-   "createBillingPaymentMethodSetupIntent": "BillingPaymentIntent!",
-   "createCalendarEvent": "CreateCalendarEventOutput!",
-   "createChatThread": "AgentChatThread!",
-   "createCommandMenuItem": "CommandMenuItem!",
-   "createDevelopmentApplication": "DevelopmentApplication!",
-   "createEmailGroupChannel": "CreateEmailGroupChannelOutput!",
-   "createEmailingDomain": "EmailingDomain!",
-   "createFileUpload": "FileUploadTarget!",
-   "createFrontComponent": "FrontComponent!",
-   "createManyNavigationMenuItems": "[]!",
-   "createManyViewFieldGroups": "[]!",
-   "createManyViewFields": "[]!",
-   "createManyViewGroups": "[]!",
-   "createMcpServer": "McpServer!",
-   "createMessageSuppression": "MessageSuppression!",
-   "createNavigationMenuItem": "NavigationMenuItem!",
-   "createNewWorkspaceLogoUpload": "FileUploadTarget!",
-   "createOIDCIdentityProvider": "SetupSso!",
-   "createObjectEvent": "Analytics!",
-   "createOneAgent": "Agent!",
-   "createOneField": "Field!",
-   "createOneIndex": "Index!",
-   "createOneLogicFunction": "LogicFunction!",
-   "createOneObject": "Object!",
-   "createOneRole": "Role!",
-   "createPageLayout": "PageLayout!",
-   "createPageLayoutTab": "PageLayoutTab!",
-   "createPageLayoutWidget": "PageLayoutWidget!",
-   "createPublicDomain": "PublicDomain!",
-   "createRelatedRecordPath": "RelatedRecordPath!",
-   "createSAMLIdentityProvider": "SetupSso!",
-   "createSkill": "Skill!",
-   "createSubscriptionPaymentIntent": "BillingPaymentIntent!",
-   "createUnsubscribeTopic": "UnsubscribeTopic!",
-   "createUsageLimit": "UsageLimit!",
-   "createValidationRule": "ValidationRule!",
-   "createView": "View!",
-   "createViewField": "ViewField!",
-   "createViewFieldGroup": "ViewFieldGroup!",
-   "createViewFilter": "ViewFilter!",
-   "createViewFilterGroup": "ViewFilterGroup!",
-   "createViewGroup": "ViewGroup!",
-   "createViewSort": "ViewSort!",
-   "createWebhook": "Webhook!",
-   "deactivateSkill": "Skill!",
-   "deleteAgentChatChannel": "Boolean!",
-   "deleteAppKeyValue": "Boolean!",
-   "deleteAppMessageChannel": "MessageChannel!",
-   "deleteApplicationRegistration": "Boolean!",
-   "deleteApprovedAccessDomain": "Boolean!",
-   "deleteCommandMenuItem": "CommandMenuItem!",
-   "deleteConnectedAccount": "ConnectedAccountPublicDTO!",
-   "deleteCurrentWorkspace": "Workspace!",
-   "deleteEmailGroupChannel": "MessageChannel!",
-   "deleteEmailingDomain": "Boolean!",
-   "deleteFrontComponent": "FrontComponent!",
-   "deleteManyNavigationMenuItems": "[]!",
-   "deleteMcpServer": "McpServer!",
-   "deleteMessageSuppression": "Boolean!",
-   "deleteNavigationMenuItem": "NavigationMenuItem!",
-   "deleteOneAgent": "Agent!",
-   "deleteOneField": "Field!",
-   "deleteOneIndex": "Index!",
-   "deleteOneLogicFunction": "LogicFunction!",
-   "deleteOneObject": "Object!",
-   "deleteOneRole": "String!",
-   "deletePublicDomain": "Boolean!",
-   "deleteQueuedChatMessage": "Boolean!",
-   "deleteRelatedRecordPath": "RelatedRecordPath!",
-   "deleteSSOIdentityProvider": "DeleteSso!",
-   "deleteSkill": "Skill!",
-   "deleteTwoFactorAuthenticationMethod": "DeleteTwoFactorAuthenticationMethod!",
-   "deleteUnsubscribeTopic": "Boolean!",
-   "deleteUsageLimit": "Boolean!",
-   "deleteUser": "User!",
-   "deleteUserFromWorkspace": "UserWorkspace!",
-   "deleteValidationRule": "ValidationRule!",
-   "deleteView": "Boolean!",
-   "deleteViewField": "ViewField!",
-   "deleteViewFieldGroup": "ViewFieldGroup!",
-   "deleteViewFilter": "ViewFilter!",
-   "deleteViewFilterGroup": "Boolean!",
-   "deleteViewGroup": "ViewGroup!",
-   "deleteViewSort": "Boolean!",
-   "deleteWebhook": "Webhook!",
-   "deleteWorkspaceInvitation": "String!",
-   "destroyPageLayout": "Boolean!",
-   "destroyPageLayoutTab": "Boolean!",
-   "destroyPageLayoutWidget": "Boolean!",
-   "destroyView": "Boolean!",
-   "destroyViewField": "ViewField!",
-   "destroyViewFieldGroup": "ViewFieldGroup!",
-   "destroyViewFilter": "ViewFilter!",
-   "destroyViewFilterGroup": "Boolean!",
-   "destroyViewGroup": "ViewGroup!",
-   "destroyViewSort": "Boolean!",
-   "detachRecordFromInboxThread": "Boolean!",
-   "disconnectConnectedAccount": "ConnectedAccountPublicDTO!",
-   "duplicateDashboard": "DuplicatedDashboard!",
-   "duplicateMessageList": "DuplicatedMessageList!",
-   "editSSOIdentityProvider": "EditSso!",
-   "emailPasswordResetLink": "EmailPasswordResetLink!",
-   "endSubscriptionTrialPeriod": "BillingEndTrialPeriod!",
-   "enqueueJob": "EnqueueJobResult!",
-   "enqueueJobs": "EnqueueJobsResult!",
-   "enrichWorkspaceCompany": "WorkspaceCompanyEnrichmentResult!",
-   "executeOneLogicFunction": "LogicFunctionExecutionResult!",
-   "generate": "GenerateResult!",
-   "generateApiKeyToken": "ApiKeyToken!",
-   "generateFrontComponentApplicationTokenPair": "ApplicationTokenPair!",
-   "generatePlaygroundToken": "AuthToken!",
-   "generateTransientToken": "TransientToken!",
-   "generateTwoFactorAuthenticationBackupCodes": "TwoFactorAuthenticationBackupCodes!",
-   "generateTwoFactorAuthenticationRecoveryCode": "TwoFactorAuthenticationRecoveryCode!",
-   "getAuthTokensFromLoginToken": "AuthTokens!",
-   "getAuthTokensFromOTP": "AuthTokens!",
-   "getAuthTokensFromSSOExchangeToken": "AuthTokens!",
-   "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": "TwoFactorAuthenticationRecoveryCodeRedemption!",
-   "getAuthorizationUrlForSSO": "GetAuthorizationUrlForSSO!",
-   "getLoginTokenFromCredentials": "LoginToken!",
-   "goBackToPreviousOnboardingStep": "OnboardingStepNavigation!",
-   "grantApplicationCapabilities": "ApplicationCapabilityGrant!",
-   "impersonate": "Impersonate!",
-   "ingestAppMessages": "IngestAppMessagesOutput!",
-   "initiateOTPProvisioning": "InitiateTwoFactorAuthenticationProvisioning!",
-   "initiateOTPProvisioningForAuthenticatedUser": "InitiateTwoFactorAuthenticationProvisioning!",
-   "installApplication": "Application!",
-   "installMarketplaceApp": "Boolean!",
-   "markAgentChatThreadAsDoneInChannel": "Boolean!",
-   "markAppChannelThreadAsRead": "Boolean!",
-   "moveAgentChatThreadToChannel": "Boolean!",
-   "openDirectMessage": "UUID!",
-   "prepareGettingStartedWorkflow": "GettingStartedWorkflow!",
-   "refreshEnterpriseValidityToken": "Boolean!",
-   "releaseEnterpriseServerBinding": "EnterpriseLicenseInfoDTO!",
-   "removeAgentChatMessageReaction": "[]!",
    "removeQueryFromEventStream": "Boolean!",
-   "removeRecordShare": "RecordSharingDTO!",
-   "removeRoleFromAgent": "Boolean!",
-   "renewApplicationToken": "ApplicationTokenPair!",
-   "renewToken": "AuthTokens!",
-   "reopenAgentChatThreadInChannel": "Boolean!",
-   "reportAppConnectionAuthFailure": "Boolean!",
-   "resendEmailVerificationToken": "ResendEmailVerificationToken!",
-   "resendWorkspaceInvitation": "SendInvitations!",
-   "resetAiChatAssistantProfile": "AiChatAssistantProfile!",
-   "resetCommandMenuItem": "CommandMenuItem!",
-   "resetPageLayoutTabToDefault": "PageLayoutTab!",
+   "createPageLayoutWidget": "PageLayoutWidget!",
+   "updatePageLayoutWidget": "PageLayoutWidget!",
+   "destroyPageLayoutWidget": "Boolean!",
+   "createPageLayoutTab": "PageLayoutTab!",
+   "updatePageLayoutTab": "PageLayoutTab!",
+   "destroyPageLayoutTab": "Boolean!",
+   "createPageLayout": "PageLayout!",
+   "updatePageLayout": "PageLayout!",
+   "destroyPageLayout": "Boolean!",
+   "updatePageLayoutWithTabsAndWidgets": "PageLayout!",
    "resetPageLayoutToDefault": "PageLayout!",
    "resetPageLayoutWidgetToDefault": "PageLayoutWidget!",
-   "resetTimelineActivityType": "TimelineActivityType!",
-   "retryChatMessage": "SendChatMessageResult!",
-   "revokeAllOtherUserSessions": "Int!",
-   "revokeApiKey": "ApiKey",
-   "revokeApplicationAuthorization": "Boolean!",
-   "revokeTwoFactorAuthenticationRecoveryCode": "Boolean!",
-   "revokeUserSession": "Boolean!",
-   "revokeWorkspaceApplicationAuthorization": "Boolean!",
-   "rotateApplicationRegistrationClientSecret": "RotateClientSecret!",
-   "runAgent": "RunAgentResult!",
-   "runApplicationHealthCheck": "ApplicationHealthCheckResult",
-   "runMyApplicationHealthCheck": "ApplicationHealthCheckResult",
-   "saveImapSmtpCaldavAccount": "ImapSmtpCaldavConnectionSuccess!",
-   "sendAppChannelMessage": "SendAppChannelMessageOutput!",
-   "sendChatMessage": "SendChatMessageResult!",
-   "sendEmail": "SendEmailOutput!",
-   "sendInboxMessage": "SendInboxMessageResult!",
-   "sendInvitations": "SendInvitations!",
-   "sendMessageCampaign": "SendMessageCampaignOutputDTO!",
-   "sendMessageCampaignTest": "SendEmailViaDomainOutput!",
-   "setAppKeyValue": "AppKeyValue!",
-   "setBillingPartnerCode": "BillingPartnerCode!",
-   "setEnterpriseKey": "EnterpriseLicenseInfoDTO!",
+   "resetPageLayoutTabToDefault": "PageLayoutTab!",
+   "createView": "View!",
+   "updateView": "View!",
+   "deleteView": "Boolean!",
+   "destroyView": "Boolean!",
+   "upsertViewWidget": "View!",
+   "updateViewField": "ViewField!",
+   "createViewField": "ViewField!",
+   "createManyViewFields": "[]!",
+   "deleteViewField": "ViewField!",
+   "destroyViewField": "ViewField!",
+   "updateViewFieldGroup": "ViewFieldGroup!",
+   "createViewFieldGroup": "ViewFieldGroup!",
+   "createManyViewFieldGroups": "[]!",
+   "deleteViewFieldGroup": "ViewFieldGroup!",
+   "destroyViewFieldGroup": "ViewFieldGroup!",
+   "upsertFieldsWidget": "View!",
    "setRecordPrivate": "RecordSharingDTO!",
    "setRecordShare": "RecordSharingDTO!",
-   "setResourceCreditSubscriptionPrice": "BillingUpdate!",
-   "signIn": "AvailableWorkspacesAndAccessTokens!",
-   "signOut": "Boolean!",
-   "signUp": "AvailableWorkspacesAndAccessTokens!",
-   "signUpInNewWorkspace": "SignUp!",
-   "signUpInWorkspace": "SignUp!",
-   "skipSyncEmailOnboardingStep": "OnboardingStepSuccess!",
-   "snoozeAgentChatThreadInChannel": "Boolean!",
-   "startChannelSync": "ChannelSyncSuccess!",
-   "startWorkspaceSetupChat": "StartWorkspaceSetupChatResult!",
-   "stopAgentChatStream": "Boolean!",
-   "stopGenerate": "Boolean!",
-   "stopImpersonation": "StopImpersonation!",
-   "switchBillingPlan": "BillingUpdate!",
-   "switchSubscriptionInterval": "BillingUpdate!",
-   "syncAppMessageFolders": "[]!",
-   "syncApplication": "WorkspaceMigration!",
-   "syncMarketplaceCatalog": "Boolean!",
-   "syncMcpServerTools": "McpServer!",
-   "trackAnalytics": "Analytics!",
-   "transferApplicationRegistrationOwnership": "ApplicationRegistration!",
-   "triggerAddPeopleToMessageListJob": "TriggerAddPeopleToMessageListJobResult!",
-   "triggerInstallApplication": "TriggerInstallApplicationResult!",
-   "triggerInstallApplicationJob": "TriggerInstallApplicationJobResult!",
-   "triggerUninstallApplication": "TriggerUninstallApplicationResult!",
-   "triggerUninstallApplicationJob": "TriggerUninstallApplicationJobResult!",
-   "triggerUpgradeApplication": "TriggerUpgradeApplicationResult!",
-   "uninstallApplication": "Boolean!",
-   "updateAgentChatChannel": "AgentChatChannel!",
-   "updateAgentChatThreadInboxState": "[]!",
+   "removeRecordShare": "RecordSharingDTO!",
+   "createApiKey": "ApiKey!",
    "updateApiKey": "ApiKey",
-   "updateAppMessageChannel": "MessageChannel!",
-   "updateApplication": "Application!",
-   "updateApplicationRegistration": "ApplicationRegistration!",
-   "updateApplicationRegistrationVariable": "ApplicationRegistrationVariable!",
-   "updateCalendarChannel": "CalendarChannel!",
-   "updateCommandMenuItem": "CommandMenuItem!",
-   "updateEmailGroupChannel": "MessageChannel!",
-   "updateFocusedTab": "Boolean!",
-   "updateFrontComponent": "FrontComponent!",
+   "revokeApiKey": "ApiKey",
+   "assignRoleToApiKey": "Boolean!",
+   "revokeApplicationAuthorization": "Boolean!",
+   "revokeWorkspaceApplicationAuthorization": "Boolean!",
+   "revokeUserSession": "Boolean!",
+   "revokeAllOtherUserSessions": "Int!",
+   "refreshEnterpriseValidityToken": "Boolean!",
+   "releaseEnterpriseServerBinding": "EnterpriseLicenseInfoDTO!",
+   "setEnterpriseKey": "EnterpriseLicenseInfoDTO!",
+   "setBillingPartnerCode": "BillingPartnerCode!",
+   "checkoutSession": "BillingSession!",
+   "createSubscriptionPaymentIntent": "BillingPaymentIntent!",
+   "createBillingPaymentMethodSetupIntent": "BillingPaymentIntent!",
+   "switchSubscriptionInterval": "BillingUpdate!",
+   "switchBillingPlan": "BillingUpdate!",
+   "cancelSwitchBillingPlan": "BillingUpdate!",
+   "cancelSwitchBillingInterval": "BillingUpdate!",
+   "setResourceCreditSubscriptionPrice": "BillingUpdate!",
+   "updateUserCreditsFallback": "BillingCustomer!",
+   "endSubscriptionTrialPeriod": "BillingEndTrialPeriod!",
+   "cancelSwitchResourceCreditPrice": "BillingUpdate!",
+   "createUsageLimit": "UsageLimit!",
+   "updateUsageLimit": "UsageLimit!",
+   "deleteUsageLimit": "Boolean!",
+   "createViewFilterGroup": "ViewFilterGroup!",
+   "updateViewFilterGroup": "ViewFilterGroup!",
+   "deleteViewFilterGroup": "Boolean!",
+   "destroyViewFilterGroup": "Boolean!",
+   "createViewFilter": "ViewFilter!",
+   "updateViewFilter": "ViewFilter!",
+   "deleteViewFilter": "ViewFilter!",
+   "destroyViewFilter": "ViewFilter!",
+   "createFileUpload": "FileUploadTarget!",
+   "completeFileUpload": "FileWithSignedUrl!",
+   "uploadWorkspaceLogo": "FileWithSignedUrl!",
+   "uploadWorkspaceMemberProfilePicture": "FileWithSignedUrl!",
+   "completeWorkspaceLogoUpload": "FileWithSignedUrl!",
+   "completeWorkspaceMemberProfilePictureUpload": "FileWithSignedUrl!",
+   "skipSyncEmailOnboardingStep": "OnboardingStepSuccess!",
+   "completeBookCallOnboardingStep": "OnboardingStepSuccess!",
+   "goBackToPreviousOnboardingStep": "OnboardingStepNavigation!",
+   "connectApplicationWithApiKey": "UUID!",
+   "deleteWorkspaceInvitation": "String!",
+   "resendWorkspaceInvitation": "SendInvitations!",
+   "sendInvitations": "SendInvitations!",
    "updateGettingStarted": "GettingStartedProgress!",
-   "updateInboxNotificationSettings": "UserWorkspace!",
-   "updateLabPublicFeatureFlag": "FeatureFlag!",
+   "syncMarketplaceCatalog": "Boolean!",
+   "createApplicationRegistration": "CreateApplicationRegistration!",
+   "updateApplicationRegistration": "ApplicationRegistration!",
+   "deleteApplicationRegistration": "Boolean!",
+   "rotateApplicationRegistrationClientSecret": "RotateClientSecret!",
+   "updateApplicationRegistrationVariable": "ApplicationRegistrationVariable!",
+   "completeAppTarballUpload": "ApplicationRegistration!",
+   "uploadAppTarball": "ApplicationRegistration!",
+   "claimApplicationRegistrationOwnership": "ApplicationRegistration!",
+   "transferApplicationRegistrationOwnership": "ApplicationRegistration!",
+   "deleteConnectedAccount": "ConnectedAccountPublicDTO!",
+   "disconnectConnectedAccount": "ConnectedAccountPublicDTO!",
+   "createApprovedAccessDomain": "ApprovedAccessDomain!",
+   "deleteApprovedAccessDomain": "Boolean!",
+   "validateApprovedAccessDomain": "ApprovedAccessDomain!",
+   "generateFrontComponentApplicationTokenPair": "ApplicationTokenPair!",
+   "createFrontComponent": "FrontComponent!",
+   "updateFrontComponent": "FrontComponent!",
+   "deleteFrontComponent": "FrontComponent!",
+   "updateOneApplicationVariable": "Boolean!",
+   "updateMyUserApplicationVariable": "Boolean!",
+   "createManyNavigationMenuItems": "[]!",
+   "createNavigationMenuItem": "NavigationMenuItem!",
    "updateManyNavigationMenuItems": "[]!",
-   "updateManyObjects": "[]!",
-   "updateManyViewGroups": "[]!",
-   "updateMcpServer": "McpServer!",
+   "updateNavigationMenuItem": "NavigationMenuItem!",
+   "deleteManyNavigationMenuItems": "[]!",
+   "deleteNavigationMenuItem": "NavigationMenuItem!",
+   "createOneAgent": "Agent!",
+   "updateOneAgent": "Agent!",
+   "deleteOneAgent": "Agent!",
+   "runAgent": "RunAgentResult!",
+   "generate": "GenerateResult!",
+   "stopGenerate": "Boolean!",
+   "sendMessageCampaign": "SendMessageCampaignOutputDTO!",
+   "cancelMessageCampaign": "CancelMessageCampaignOutputDTO!",
+   "sendMessageCampaignTest": "SendEmailViaDomainOutput!",
+   "duplicateMessageList": "DuplicatedMessageList!",
+   "triggerAddPeopleToMessageListJob": "TriggerAddPeopleToMessageListJobResult!",
+   "createMessageSuppression": "MessageSuppression!",
+   "deleteMessageSuppression": "Boolean!",
+   "createUnsubscribeTopic": "UnsubscribeTopic!",
+   "updateUnsubscribeTopic": "UnsubscribeTopic!",
+   "deleteUnsubscribeTopic": "Boolean!",
    "updateMessageChannel": "MessageChannel!",
+   "createEmailGroupChannel": "CreateEmailGroupChannelOutput!",
+   "updateEmailGroupChannel": "MessageChannel!",
+   "deleteEmailGroupChannel": "MessageChannel!",
+   "createAppMessageChannel": "MessageChannel!",
+   "updateAppMessageChannel": "MessageChannel!",
+   "deleteAppMessageChannel": "MessageChannel!",
+   "syncAppMessageFolders": "[]!",
+   "ingestAppMessages": "IngestAppMessagesOutput!",
+   "markAppChannelThreadAsRead": "Boolean!",
+   "sendAppChannelMessage": "SendAppChannelMessageOutput!",
+   "uploadFilesFieldFileByUniversalIdentifier": "FileWithSignedUrl!",
+   "createEmailingDomain": "EmailingDomain!",
+   "deleteEmailingDomain": "Boolean!",
+   "verifyEmailingDomain": "EmailingDomain!",
+   "createValidationRule": "ValidationRule!",
+   "updateValidationRule": "ValidationRule!",
+   "deleteValidationRule": "ValidationRule!",
+   "createOneField": "Field!",
+   "updateOneField": "Field!",
+   "deleteOneField": "Field!",
+   "createViewGroup": "ViewGroup!",
+   "createManyViewGroups": "[]!",
+   "updateViewGroup": "ViewGroup!",
+   "updateManyViewGroups": "[]!",
+   "deleteViewGroup": "ViewGroup!",
+   "destroyViewGroup": "ViewGroup!",
+   "createOneObject": "Object!",
+   "deleteOneObject": "Object!",
+   "updateOneObject": "Object!",
+   "updateManyObjects": "[]!",
+   "createOneIndex": "Index!",
+   "deleteOneIndex": "Index!",
+   "updateWorkspaceMemberRole": "WorkspaceMember!",
+   "createOneRole": "Role!",
+   "updateOneRole": "Role!",
+   "deleteOneRole": "String!",
+   "upsertObjectPermissions": "[]!",
+   "upsertPermissionFlags": "[]!",
+   "upsertFieldPermissions": "[]!",
+   "upsertRowLevelPermissionRules": "UpsertRowLevelPermissionRulesResult!",
+   "assignRoleToAgent": "Boolean!",
+   "removeRoleFromAgent": "Boolean!",
+   "createWebhook": "Webhook!",
+   "updateWebhook": "Webhook!",
+   "deleteWebhook": "Webhook!",
+   "createViewSort": "ViewSort!",
+   "updateViewSort": "ViewSort!",
+   "deleteViewSort": "Boolean!",
+   "destroyViewSort": "Boolean!",
+   "createSkill": "Skill!",
+   "updateSkill": "Skill!",
+   "deleteSkill": "Skill!",
+   "activateSkill": "Skill!",
+   "deactivateSkill": "Skill!",
+   "deleteOneLogicFunction": "LogicFunction!",
+   "createOneLogicFunction": "LogicFunction!",
+   "executeOneLogicFunction": "LogicFunctionExecutionResult!",
+   "updateOneLogicFunction": "Boolean!",
+   "createCommandMenuItem": "CommandMenuItem!",
+   "updateCommandMenuItem": "CommandMenuItem!",
+   "resetCommandMenuItem": "CommandMenuItem!",
+   "deleteCommandMenuItem": "CommandMenuItem!",
    "updateMessageFolder": "MessageFolder!",
    "updateMessageFolders": "[]!",
-   "updateMyUserApplicationVariable": "Boolean!",
-   "updateNavigationMenuItem": "NavigationMenuItem!",
-   "updateOneAgent": "Agent!",
-   "updateOneApplicationVariable": "Boolean!",
-   "updateOneField": "Field!",
-   "updateOneLogicFunction": "Boolean!",
-   "updateOneObject": "Object!",
-   "updateOneRole": "Role!",
-   "updatePageLayout": "PageLayout!",
-   "updatePageLayoutTab": "PageLayoutTab!",
-   "updatePageLayoutWidget": "PageLayoutWidget!",
-   "updatePageLayoutWithTabsAndWidgets": "PageLayout!",
-   "updatePasswordViaResetToken": "InvalidatePassword!",
-   "updateSkill": "Skill!",
+   "updateCalendarChannel": "CalendarChannel!",
+   "createMcpServer": "McpServer!",
+   "updateMcpServer": "McpServer!",
+   "syncMcpServerTools": "McpServer!",
+   "deleteMcpServer": "McpServer!",
+   "runMyApplicationHealthCheck": "ApplicationHealthCheckResult",
+   "runApplicationHealthCheck": "ApplicationHealthCheckResult",
+   "setAppKeyValue": "AppKeyValue!",
+   "deleteAppKeyValue": "Boolean!",
+   "enqueueJob": "EnqueueJobResult!",
+   "enqueueJobs": "EnqueueJobsResult!",
+   "reportAppConnectionAuthFailure": "Boolean!",
+   "openDirectMessage": "UUID!",
+   "createChatThread": "AgentChatThread!",
+   "sendChatMessage": "SendChatMessageResult!",
+   "retryChatMessage": "SendChatMessageResult!",
+   "stopAgentChatStream": "Boolean!",
+   "deleteQueuedChatMessage": "Boolean!",
+   "createAgentChatChannel": "AgentChatChannel!",
+   "updateAgentChatChannel": "AgentChatChannel!",
+   "deleteAgentChatChannel": "Boolean!",
+   "moveAgentChatThreadToChannel": "Boolean!",
+   "markAgentChatThreadAsDoneInChannel": "Boolean!",
+   "snoozeAgentChatThreadInChannel": "Boolean!",
+   "reopenAgentChatThreadInChannel": "Boolean!",
+   "updateAgentChatThreadInboxState": "[]!",
+   "assignAgentChatThread": "Boolean!",
+   "addAgentChatMessageReaction": "[]!",
+   "removeAgentChatMessageReaction": "[]!",
+   "startWorkspaceSetupChat": "StartWorkspaceSetupChatResult!",
+   "sendInboxMessage": "SendInboxMessageResult!",
+   "archiveInboxThread": "Boolean!",
+   "attachRecordToInboxThread": "Boolean!",
+   "detachRecordFromInboxThread": "Boolean!",
+   "upsertWebPushSubscription": "Boolean!",
+   "updateFocusedTab": "Boolean!",
+   "updateInboxNotificationSettings": "UserWorkspace!",
+   "createRelatedRecordPath": "RelatedRecordPath!",
+   "deleteRelatedRecordPath": "RelatedRecordPath!",
    "updateTimelineActivityType": "TimelineActivityType!",
-   "updateUnsubscribeTopic": "UnsubscribeTopic!",
-   "updateUsageLimit": "UsageLimit!",
-   "updateUserCreditsFallback": "BillingCustomer!",
+   "resetTimelineActivityType": "TimelineActivityType!",
+   "getAuthorizationUrlForSSO": "GetAuthorizationUrlForSSO!",
+   "getLoginTokenFromCredentials": "LoginToken!",
+   "signIn": "AvailableWorkspacesAndAccessTokens!",
+   "verifyEmailAndGetLoginToken": "VerifyEmailAndGetLoginToken!",
+   "verifyEmailAndGetWorkspaceAgnosticToken": "AvailableWorkspacesAndAccessTokens!",
+   "getAuthTokensFromOTP": "AuthTokens!",
+   "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": "TwoFactorAuthenticationRecoveryCodeRedemption!",
+   "signUp": "AvailableWorkspacesAndAccessTokens!",
+   "signUpInWorkspace": "SignUp!",
+   "signUpInNewWorkspace": "SignUp!",
+   "uploadNewWorkspaceLogo": "FileWithSignedUrl!",
+   "createNewWorkspaceLogoUpload": "FileUploadTarget!",
+   "completeNewWorkspaceLogoUpload": "FileWithSignedUrl!",
+   "generateTransientToken": "TransientToken!",
+   "getAuthTokensFromLoginToken": "AuthTokens!",
+   "getAuthTokensFromSSOExchangeToken": "AuthTokens!",
+   "authorizeApp": "AuthorizeApp!",
+   "renewToken": "AuthTokens!",
+   "signOut": "Boolean!",
+   "generateApiKeyToken": "ApiKeyToken!",
+   "generatePlaygroundToken": "AuthToken!",
+   "emailPasswordResetLink": "EmailPasswordResetLink!",
+   "updatePasswordViaResetToken": "InvalidatePassword!",
+   "initiateOTPProvisioning": "InitiateTwoFactorAuthenticationProvisioning!",
+   "initiateOTPProvisioningForAuthenticatedUser": "InitiateTwoFactorAuthenticationProvisioning!",
+   "deleteTwoFactorAuthenticationMethod": "DeleteTwoFactorAuthenticationMethod!",
+   "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": "VerifyTwoFactorAuthenticationMethod!",
+   "generateTwoFactorAuthenticationBackupCodes": "TwoFactorAuthenticationBackupCodes!",
+   "generateTwoFactorAuthenticationRecoveryCode": "TwoFactorAuthenticationRecoveryCode!",
+   "revokeTwoFactorAuthenticationRecoveryCode": "Boolean!",
+   "deleteUser": "User!",
+   "deleteUserFromWorkspace": "UserWorkspace!",
+   "updateWorkspaceMemberSettings": "Boolean!",
    "updateUserEmail": "Boolean!",
-   "updateValidationRule": "ValidationRule!",
-   "updateView": "View!",
-   "updateViewField": "ViewField!",
-   "updateViewFieldGroup": "ViewFieldGroup!",
-   "updateViewFilter": "ViewFilter!",
-   "updateViewFilterGroup": "ViewFilterGroup!",
-   "updateViewGroup": "ViewGroup!",
-   "updateViewSort": "ViewSort!",
-   "updateWebhook": "Webhook!",
+   "resendEmailVerificationToken": "ResendEmailVerificationToken!",
+   "activateWorkspace": "Workspace!",
    "updateWorkspace": "Workspace!",
    "updateWorkspaceAllowedEmbeddingOrigins": "Workspace!",
    "updateWorkspaceIframeMediaPermissions": "Workspace!",
-   "updateWorkspaceMemberRole": "WorkspaceMember!",
-   "updateWorkspaceMemberSettings": "Boolean!",
-   "uploadAppTarball": "ApplicationRegistration!",
+   "deleteCurrentWorkspace": "Workspace!",
+   "checkCustomDomainValidRecords": "DomainValidRecords",
+   "resetAiChatAssistantProfile": "AiChatAssistantProfile!",
+   "enrichWorkspaceCompany": "WorkspaceCompanyEnrichmentResult!",
+   "triggerUpgradeApplication": "TriggerUpgradeApplicationResult!",
+   "grantApplicationCapabilities": "ApplicationCapabilityGrant!",
+   "approveApplicationIframeMediaPermissions": "Application!",
+   "installMarketplaceApp": "Boolean!",
+   "installApplication": "Application!",
+   "triggerInstallApplication": "TriggerInstallApplicationResult!",
+   "triggerUninstallApplication": "TriggerUninstallApplicationResult!",
+   "triggerInstallApplicationJob": "TriggerInstallApplicationJobResult!",
+   "triggerUninstallApplicationJob": "TriggerUninstallApplicationJobResult!",
+   "updateApplication": "Application!",
+   "uninstallApplication": "Boolean!",
+   "createOIDCIdentityProvider": "SetupSso!",
+   "createSAMLIdentityProvider": "SetupSso!",
+   "deleteSSOIdentityProvider": "DeleteSso!",
+   "editSSOIdentityProvider": "EditSso!",
+   "createObjectEvent": "Analytics!",
+   "trackAnalytics": "Analytics!",
+   "impersonate": "Impersonate!",
+   "stopImpersonation": "StopImpersonation!",
+   "saveImapSmtpCaldavAccount": "ImapSmtpCaldavConnectionSuccess!",
+   "updateLabPublicFeatureFlag": "FeatureFlag!",
+   "prepareGettingStartedWorkflow": "GettingStartedWorkflow!",
+   "createPublicDomain": "PublicDomain!",
+   "deletePublicDomain": "Boolean!",
+   "checkPublicDomainValidRecords": "DomainValidRecords",
+   "createDevelopmentApplication": "DevelopmentApplication!",
+   "syncApplication": "WorkspaceMigration!",
    "uploadApplicationFile": "File!",
-   "uploadFilesFieldFileByUniversalIdentifier": "FileWithSignedUrl!",
-   "uploadNewWorkspaceLogo": "FileWithSignedUrl!",
-   "uploadWorkspaceLogo": "FileWithSignedUrl!",
-   "uploadWorkspaceMemberProfilePicture": "FileWithSignedUrl!",
-   "upsertFieldPermissions": "[]!",
-   "upsertFieldsWidget": "View!",
-   "upsertObjectPermissions": "[]!",
-   "upsertPermissionFlags": "[]!",
-   "upsertRowLevelPermissionRules": "UpsertRowLevelPermissionRulesResult!",
-   "upsertViewWidget": "View!",
-   "upsertWebPushSubscription": "Boolean!",
-   "validateApprovedAccessDomain": "ApprovedAccessDomain!",
-   "verifyEmailAndGetLoginToken": "VerifyEmailAndGetLoginToken!",
-   "verifyEmailAndGetWorkspaceAgnosticToken": "AvailableWorkspacesAndAccessTokens!",
-   "verifyEmailingDomain": "EmailingDomain!",
-   "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": "VerifyTwoFactorAuthenticationMethod!"
+   "createApplicationFileUploads": "CreateApplicationFileUploadsResult!",
+   "completeApplicationFileUploads": "CompleteApplicationFileUploadsResult!",
+   "renewApplicationToken": "ApplicationTokenPair!",
+   "sendEmail": "SendEmailOutput!",
+   "duplicateDashboard": "DuplicatedDashboard!",
+   "createCalendarEvent": "CreateCalendarEventOutput!",
+   "startChannelSync": "ChannelSyncSuccess!"
   },
   "Subscription": {
-   "eventLogsLive": "EventLogRecord",
-   "exportRecords": "RecordExport!",
+   "onEventSubscription": "EventSubscription",
    "logicFunctionLogs": "LogicFunctionLogs!",
    "onAgentChatEvent": "AgentChatEvent!",
-   "onEventSubscription": "EventSubscription"
+   "eventLogsLive": "EventLogRecord",
+   "exportRecords": "RecordExport!"
   }
  },
- "namesDeclaredUnderSeveralKinds": []
+ "referenceSubscriptionRootArgs": {
+  "onEventSubscription": {
+   "argOrder": [
+    "eventStreamId"
+   ],
+   "args": {
+    "eventStreamId": "String!"
+   },
+   "returns": "EventSubscription"
+  },
+  "logicFunctionLogs": {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": "LogicFunctionLogsInput!"
+   },
+   "returns": "LogicFunctionLogs!"
+  },
+  "onAgentChatEvent": {
+   "argOrder": [
+    "threadId",
+    "agentUniversalIdentifier",
+    "threadKey",
+    "runId"
+   ],
+   "args": {
+    "threadId": "UUID",
+    "agentUniversalIdentifier": "UUID",
+    "threadKey": "String",
+    "runId": "UUID"
+   },
+   "returns": "AgentChatEvent!"
+  },
+  "eventLogsLive": {
+   "argOrder": [
+    "table",
+    "fieldFilters"
+   ],
+   "args": {
+    "table": "EventLogTable!",
+    "fieldFilters": "[EventLogFieldFilterInput!]"
+   },
+   "returns": "[EventLogRecord!]"
+  },
+  "exportRecords": {
+   "argOrder": [
+    "input"
+   ],
+   "args": {
+    "input": "CreateRecordExportInput!"
+   },
+   "returns": "RecordExport!"
+  }
+ },
+ "namesDeclaredUnderSeveralKinds": [],
+ "note": "referenceRootKinds keeps the introspection (schema) order of each root type; the reference serves /metadata introspection to a request carrying a valid access token and refuses it only when the request has no credential."
 }

@@ -24,6 +24,37 @@ ROOT_DOC = (
     "{ name type { kind name ofType { kind name ofType { kind name } } } } } }"
 )
 
+SUB_ARG_DOC = (
+    "query { __type(name: \"Subscription\"){ fields { name args { name"
+    " type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } }"
+    " type { kind name ofType { kind name ofType { kind name } } } } } }"
+)
+
+SUGGESTION_PROBES = OrderedDict(
+    [
+        (
+            "suggestion-event-logs-live-under-query",
+            "query { eventLogsLive { __typename } }",
+        ),
+        (
+            "suggestion-tie-create-page-layout-tab-under-query",
+            "query { createPageLayoutTab { id } }",
+        ),
+        (
+            "suggestion-tie-create-view-field-group-under-query",
+            "query { createViewFieldGroup { id } }",
+        ),
+        (
+            "suggestion-tie-claim-registration-ownership-under-query",
+            "query { claimApplicationRegistrationOwnership { id } }",
+        ),
+        (
+            "suggestion-many-create-command-menu-item-under-query",
+            "query { createCommandMenuItem { id } }",
+        ),
+    ]
+)
+
 PROBES = OrderedDict(
     [
         (
@@ -125,6 +156,76 @@ PROBES = OrderedDict(
             },
         ),
         (
+            "event-logs-live-inside-query",
+            {
+                "query": "query { eventLogsLive { __typename } }",
+                "note": "subscription root the port only registers as a stub",
+            },
+        ),
+        (
+            "event-logs-live-inside-mutation",
+            {
+                "query": "mutation { eventLogsLive { __typename } }",
+                "note": "same root under Mutation",
+            },
+        ),
+        (
+            "logic-function-logs-inside-query",
+            {
+                "query": "query { logicFunctionLogs { __typename } }",
+                "note": "subscription root the port only registers as a stub",
+            },
+        ),
+        (
+            "logic-function-logs-inside-mutation",
+            {
+                "query": "mutation { logicFunctionLogs { __typename } }",
+                "note": "same root under Mutation",
+            },
+        ),
+        (
+            "on-agent-chat-event-inside-query",
+            {
+                "query": "query { onAgentChatEvent { __typename } }",
+                "note": "subscription root the port only registers as a stub",
+            },
+        ),
+        (
+            "on-agent-chat-event-inside-mutation",
+            {
+                "query": "mutation { onAgentChatEvent { __typename } }",
+                "note": "same root under Mutation",
+            },
+        ),
+        (
+            "export-records-inside-query",
+            {
+                "query": "query { exportRecords { id } }",
+                "note": "exportRecords is a Subscription root on the reference",
+            },
+        ),
+        (
+            "on-event-subscription-inside-mutation",
+            {
+                "query": "mutation { onEventSubscription { eventStreamId } }",
+                "note": "completes the wrong-kind pair for onEventSubscription",
+            },
+        ),
+        (
+            "object-root-inside-subscription",
+            {
+                "query": "subscription { object { id } }",
+                "note": "a second Query root requested under Subscription",
+            },
+        ),
+        (
+            "getPage-layout-inside-subscription",
+            {
+                "query": "subscription { getPageLayout { id } }",
+                "note": "a page-layout Query root requested under Subscription",
+            },
+        ),
+        (
             "misplaced-root-plus-unknown-argument",
             {
                 "query": 'mutation { getView(id: "00000000-0000-0000-0000-000000000000") { id } }',
@@ -170,6 +271,20 @@ def post(document, token):
             return error.code, {"_raw": raw[:500]}
     except Exception as exc:
         return 0, {"_transport": str(exc)[:300]}
+
+
+def render_type(node):
+    if not node:
+        return None
+    kind = node.get("kind")
+    if node.get("name"):
+        return node["name"]
+    inner = render_type(node.get("ofType") or {})
+    if kind == "LIST":
+        return "[" + (inner or "") + "]"
+    if kind == "NON_NULL":
+        return (inner or "") + "!"
+    return inner
 
 
 def root_fields(name, token):
@@ -225,8 +340,8 @@ def main():
                 ("referenceHost", REF_HOST or None),
                 ("readOnly", True),
                 ("probes", results),
-                ("note", "the target serves no introspection on /metadata, so the kind table "
-                         "comes from the reference capture"),
+                ("note", "the port target answers no introspection on /metadata, so the kind "
+                         "table comes from the reference capture"),
             ]
         )
         with open(sys.argv[2], "w", encoding="utf-8") as handle:
@@ -246,8 +361,31 @@ def main():
     for kind in ("Query", "Mutation", "Subscription"):
         names = set(kind_table[kind])
         shared = names if shared is None else shared & names
-    for kind in ("Query", "Mutation", "Subscription"):
-        kind_table[kind] = OrderedDict(sorted(kind_table[kind].items()))
+
+    status, sub_body = post({"query": SUB_ARG_DOC}, token)
+    sub_args = OrderedDict()
+    for field in ((sub_body.get("data") or {}).get("__type") or {}).get("fields") or []:
+        args = OrderedDict()
+        for arg in field.get("args") or []:
+            args[arg["name"]] = render_type(arg.get("type") or {})
+        sub_args[field["name"]] = {
+            "argOrder": list(args),
+            "args": args,
+            "returns": render_type(field.get("type") or {}),
+        }
+    print("subscriptionArgs http=%s roots=%s" % (status, len(sub_args)))
+
+    for case, document in SUGGESTION_PROBES.items():
+        s_status, s_body = post({"query": document}, token)
+        results[case] = {
+            "request": document,
+            "note": "wording check: does the reference append a did-you-mean list to a "
+                    "misplaced-root rejection?",
+            "httpStatus": s_status,
+            "response": s_body,
+        }
+        errs = s_body.get("errors") or []
+        print("%-52s http=%s msg=%s" % (case, s_status, (errs or [{}])[0].get("message")))
 
     artifact = OrderedDict(
         [
@@ -257,7 +395,11 @@ def main():
             ("readOnly", True),
             ("probes", results),
             ("referenceRootKinds", kind_table),
+            ("referenceSubscriptionRootArgs", sub_args),
             ("namesDeclaredUnderSeveralKinds", sorted(shared)),
+            ("note", "referenceRootKinds keeps the introspection (schema) order of each root type; "
+                     "the reference serves /metadata introspection to a request carrying a valid "
+                     "access token and refuses it only when the request has no credential."),
         ]
     )
     out_path = sys.argv[2] if len(sys.argv) > 2 else "rust/parity/backend/metadata-operation-kind-2026-12-02.json"

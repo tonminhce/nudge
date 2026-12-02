@@ -2784,8 +2784,11 @@ validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
    Closed by `feature/server-auth-surface` (`694af8a`, `9b070cc`, `97a60ca`).
 7. `isPrivate` is declared in the port's `CreateViewInput`/`UpdateViewInput`
    (`selection.rs:1494`, `:1884`) and rejected by the reference.
-8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port; the reference answers
-   `GraphQL introspection has been disabled…` unauthenticated.
+8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port, which answers
+   `GraphQL introspection has been disabled…` in both credential states; the reference answers that
+   only to a credential-less request and gives a token holder the full schema
+   (`parity/backend/subscription-refusal-reference-2026-12-02.json`,
+   `parity/backend/metadata-operation-kind-2026-12-02.json`).
 
 **Gates.**
 
@@ -6260,6 +6263,9 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 | `ROOT_KINDS` has to be regenerated when a root moves | `rust/parity/backend/gen-root-kinds.py`, pins at `crates/server/src/metadata/api.rs:1018` and `crates/server/src/metadata/api/operation_kind.rs:166`, `:199` | the table is capture-derived, not hand-written: a root added to the registry without a kind row answers under no operation, and the 477-name/disjointness pin is the signal |
 | REST leg of the differ depends on the probed instance's config | `rust/tools/api-surface-diff.py:1772`, `rust/parity/backend/opkind-recheck.sh` | the same branch build measured `rest=58` (29 `route-missing`) when served without `NUDGE_FRONTEND_DIST` and `rest=44` (1) with it — an instance without the app shell turns every shell path into a missing route |
 | the differ's ledger group examples rotate between runs | `rust/tools/api-surface-diff.py:730` | `distinctReference`/`distinctPort` accumulate into an unordered set capped at 50, so the printed example for a group (e.g. `ID` vs `ID!`, `WorkflowRunStatusEnum` vs `TaskStatusEnum`) changes with hash order and churns rows in the generated table below |
+| a misplaced root gets no did-you-mean clause on the port | `crates/server/src/metadata/api.rs:588` | the reference appends one to 214 of the misplaced-root combinations, e.g. `query { eventLogsLive { __typename } }` → `… Did you mean "eventLogs"?`; 54 of those combinations tie between two candidates and graphql-js orders ties by the schema's own field order, so the clause needs the SDL-order candidate list that `parity/backend/metadata-operation-kind-probe.py` now captures |
+| subscription argument and enum order follows the alphabetized SDK file, not the live schema | `crates/server/src/metadata/api/selection.rs:7389`, `:7419`, `:8291` | the reference order is `eventLogsLive(table, fieldFilters)`, `onAgentChatEvent(threadId, agentUniversalIdentifier, threadKey, runId)` and `EventLogTable = WORKSPACE_EVENT, PAGEVIEW, OBJECT_EVENT, USAGE_EVENT, APPLICATION_LOG`; names, shapes and required flags already match and the differ compares arguments as a set, so it reports no row |
+| `/metadata` introspection differs by plane and by credential | `crates/server/src/metadata/api/selection.rs:12028`, `crates/server/src/query/entry/graphql.rs:4093` | the reference refuses `__schema`/`__type` only for a credential-less request and serves the full schema to a token holder (`Subscription` with five roots on `/metadata`, `subscriptionType: null` on core `/graphql`); the port answers `GraphQL introspection has been disabled.` on `/metadata` in both states |
 
 <!-- BEGIN GENERATED api-surface-diff -->
 

@@ -219,13 +219,39 @@ a deliberate architectural deviation, not as parity.
   `-unknown-field-in-selection`). That is why the gate sits before `selection::validate`
   (`crates/server/src/metadata/api.rs:240` and `:248`).
 - The classification is registry data rather than a verb heuristic:
-  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (127 port-implemented
-  roots — 48 Query, 79 Mutation) and the generated `service::STUB_ROOTS`
+  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (132 port-implemented
+  roots — 48 Query, 79 Mutation, 5 Subscription) and the generated `service::STUB_ROOTS`
   (`crates/server/src/metadata/api/service.rs:9878`) supplies the rest, 477 names in total;
-  `root_kind` and `serves_root` are `operation_kind.rs:144` and `:156`. The names a verb guess gets
+  `root_kind` and `serves_root` are `operation_kind.rs:157` and `:169`. The names a verb guess gets
   wrong are in the table on purpose: `validationRules` Query vs `createValidationRule` Mutation,
   `getViewField` Query vs `deleteViewField` Mutation, `checkUserExists` Query, `trackAnalytics`
   Mutation, `exportRecords` Subscription.
+- The five `Subscription` roots are carried by `ROOT_KINDS` itself, not only by the generated stubs
+  (`operation_kind.rs:142` `SUBSCRIPTION_ROOTS`), because the stub table declares them under Query;
+  `every_metadata_root_resolves_to_exactly_one_operation_kind` (`operation_kind.rs:179`) allows the
+  two tables to overlap on exactly those five names and requires the kinds to agree, and
+  `the_subscription_roots_answer_no_other_operation_kind` (`operation_kind.rs:220`) rejects each of
+  them under Query and under Mutation. Live reference order and signatures, from
+  `parity/backend/metadata-operation-kind-2026-12-02.json` (`referenceRootKinds.Subscription`,
+  `referenceSubscriptionRootArgs`, captured by `parity/backend/metadata-operation-kind-probe.py`
+  with an access token — the reference refuses `/metadata` introspection only for a credential-less
+  request, so the table is read from the reference and not from the port's registries):
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`. Same file, same request shape, on
+  the branch build: `parity/backend/metadata-operation-kind-port-2026-12-03.json`
+  (`parity/backend/opkind-port-capture.sh`).
+- Core plane: a `subscription` operation over `/graphql` refuses before any classification —
+  `crates/server/src/query/entry/graphql.rs:271` returns
+  `subscription_not_configured_response` (`:410`), whose body is
+  `Schema is not configured to execute subscription operation.` with `locations [{line: 1, column: 1}]`,
+  no `extensions` and no `data`; pinned by `core_subscription_answers_bare_not_configured_error_without_data`
+  (`graphql.rs:5278`). The reference answers the same for an authenticated caller
+  (`parity/backend/subscription-refusal-reference-2026-12-02.json`, `coreGraphqlSubscriptionType: null`).
+  The metadata plane is the opposite: `__schema.subscriptionType` there is `Subscription` with those
+  five fields, which is why the port's refusal is per plane.
 - Two-sided wording check: `parity/backend/metadata-operation-kind-port-2026-12-02.json` is the same
   probe set run against the branch build (`parity/backend/opkind-port-capture.sh`). 11 of 18 probes
   agree byte-for-byte, and every misplacement and baseline case is among them; the 7 that differ are
@@ -248,6 +274,26 @@ a deliberate architectural deviation, not as parity.
     `metadata/api.rs:1018` and `metadata/api/operation_kind.rs:166`, `:199`. A root registered
     without a kind entry serves under no operation; the 477-name/disjointness pin is what surfaces it
     at test time, so the table has to be regenerated whenever a root is added or a stub kind moves.
+  - The reference appends a did-you-mean clause to some misplaced-root rejections:
+    `query { eventLogsLive { __typename } }` answers
+    `Cannot query field "eventLogsLive" on type "Query". Did you mean "eventLogs"?`. The port answers
+    the plain sentence (`crates/server/src/metadata/api.rs:588`), pinned by
+    `event_logs_live_under_query_is_rejected_before_the_measured_suggestion_clause`
+    (`metadata/api.rs:1297`). Simulating graphql-js `suggestionList` over the reference's own 477
+    names gives 214 misplaced-root rejections that carry a clause and 54 where two candidates tie, so
+    reproducing the wording needs the per-kind candidate list kept in the reference's SDL order
+    (which `metadata-operation-kind-probe.py` now captures) plus the `floor(len * 0.4) + 1` threshold,
+    the 5-candidate cap and the `orList` comma form.
+  - Argument and enum ORDER on the subscription roots: the port's `ARG_SPECS` list
+    `eventLogsLive` as `fieldFilters, table` (`crates/server/src/metadata/api/selection.rs:7389`) and
+    `onAgentChatEvent` as `agentUniversalIdentifier, runId, threadId, threadKey` (`:7419`), where the
+    live introspection order is `table, fieldFilters` and
+    `threadId, agentUniversalIdentifier, threadKey, runId`; `ENUM_VALUES` lists `EventLogTable`
+    alphabetically (`:8291`) where the reference order is `WORKSPACE_EVENT, PAGEVIEW, OBJECT_EVENT,
+    USAGE_EVENT, APPLICATION_LOG`. Names, shapes and required flags match; the order came from the
+    alphabetized SDK `.graphql` file rather than the live schema, and a client that renders
+    `__Type.fields.args` or `enumValues` in schema order sees a different list. The differ compares
+    arguments as a set, so no row counts this today.
   - Instrument notes: the `/metadata` legs now probe three operation kinds
     (`rust/tools/api-surface-diff.py:1478`, `:1021`), which is what makes the 5 reference Subscription
     roots visible and moved 9 arguments into the argument denominator (506/560 → 515/569); the REST
