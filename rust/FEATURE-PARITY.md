@@ -1915,7 +1915,7 @@ it a row rather than a guess.
    | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | merged `474cffad` (`discovery/well_known.rs`) |
    | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
    | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | merged `9235de85` |
-   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), measurement owed |
+   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), two-sided measurement recorded 2026-12-02 and re-recorded on the 2026-12-03 pair: all four `/app/billing/*` blocks identical |
    | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
    | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | merged `474cffad` (`discovery/open_api.rs`) |
    | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | merged `474cffad` |
@@ -1938,20 +1938,88 @@ it a row rather than a guess.
    (`discovery/mcp.rs:21-40`), both matching the reference strings exactly.
    The 3 divergences, each with the upstream rule it must match:
 
-   | # | route | what differs | upstream source | port site | class |
-   | --- | --- | --- | --- | --- | --- |
-   | D1 | `/.well-known/oauth-protected-resource` | `resource`: reference = the bare origin, port appends `/.well-known/oauth-protected-resource` | `application-oauth/controllers/oauth-discovery.controller.ts:68-76` passes ``${base}${OAUTH_PROTECTED_RESOURCE_PATHS.ROOT}`` and `constants/oauth-protected-resource-paths.constant.ts` sets `ROOT: ''` (the `/mcp` variant uses `MCP: '/mcp'`, which the port already gets right) | `routes/discovery/well_known.rs:147-150`, pinned wrong by the test at `well_known.rs:222-232` | code bug |
-   | D2 | `/client-config` | reference has the key `onboarding` with value `null`; the port omits the key entirely | `client-config/services/client-config.service.ts:255` `onboarding: isBillingEnabled ? {…} : null` — the key is always written | `routes/discovery/client_config.rs:178` (`is_billing_enabled.then(…)`) consumed at `:274` through `defined_object`, which drops `None` | code bug |
-   | D3 | `/.well-known/oauth-authorization-server` | `cli_client_id`: reference = `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, port = `00000000-0000-0000-0000-000000000000` | `oauth-discovery.controller.ts:40-43` resolves it from `applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(TWENTY_CLI_APPLICATION_REGISTRATION)` — a persisted built-in application row, not a constant | `routes/discovery/well_known.rs:22-24` | missing data dependency (needs the built-in CLI registration seeded/read, not a fixed UUID) |
+   | # | route | what differs | upstream source | port site | class | state on the 2026-12-03 re-measure |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | D1 | `/.well-known/oauth-protected-resource` | `resource`: reference = the bare origin, port appends `/.well-known/oauth-protected-resource` | `application-oauth/controllers/oauth-discovery.controller.ts:68-76` passes ``${base}${OAUTH_PROTECTED_RESOURCE_PATHS.ROOT}`` and `constants/oauth-protected-resource-paths.constant.ts` sets `ROOT: ''` (the `/mcp` variant uses `MCP: '/mcp'`, which the port already gets right) | `routes/discovery/well_known.rs:147-150`, pinned wrong by the test at `well_known.rs:222-232` | code bug (the empty-root constant landed in `f06c4ab4`) | 0 leaf diffs — the block is now byte- and header-identical; the root path constant is `well_known.rs:21` (`OAUTH_PROTECTED_RESOURCE_PATHS_ROOT: ""`) and both handlers apply it at `well_known.rs:204-216` / `well_known.rs:218-230` |
+   | D2 | `/client-config` | reference has the key `onboarding` with value `null`; the port omits the key entirely | `client-config/services/client-config.service.ts:255` `onboarding: isBillingEnabled ? {…} : null` — the key is always written | `routes/discovery/client_config.rs:178` (`is_billing_enabled.then(…)`) consumed at `:274` through `defined_object`, which drops `None` | code bug (always-written key, `f06c4ab4`) | no `onboarding` leaf in the diff — both sides answer `null` (`client_config.rs:224-266` builds the branch, `client_config.rs:322` writes the key unconditionally), and the two documents now hold the same 39 top-level keys with no one-sided key either way |
+   | D3 | `/.well-known/oauth-authorization-server` | `cli_client_id`: reference = `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, port = `00000000-0000-0000-0000-000000000000` | `oauth-discovery.controller.ts:40-43` resolves it from `applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(TWENTY_CLI_APPLICATION_REGISTRATION)` — a persisted built-in application row, not a constant | `routes/discovery/well_known.rs:22-24` | missing data dependency (needs the built-in CLI registration seeded/read, not a fixed UUID) | the zeros literal is gone; the port answers `e7d1c6bf-57bc-4c95-ab9d-17ef55a2b11b`, which is the `oAuthClientId` of its own `20202020-82da-4d5a-afd2-53c52090f5e1` row (`well_known.rs:37-71` find-or-create, exposed through `well_known.rs:73-75`, used at `well_known.rs:190-202`). The leaf still differs in **value**: see the by-construction note below |
 
-   Two `/client-config` differences are **environment configuration on the probed instance, not port
-   code**, and stay listed so nobody re-reads them as failures: the reference declares
-   `aiEvaluationModels[0]` (`modelId typesafe-ai/jev-latest`, 12 leaves) where the port emits `[]`, and
-   `isEmailingDomainInDemoMode` is `true` there / `false` here. One further key is data/env derived and
-   cannot be byte-matched: `webPushVapidPublicKey` is present on the reference (a 87-char P-256 key,
-   `client-config.service.ts:337` `deriveWebPushVapidKeyPair({…})`, typed non-null `string` at
-   `client-config.entity.ts:466`) and absent on the port because no VAPID env is set — the port owes
-   emitting the key whenever the env exists, which is present-shape parity, not value parity.
+   **Re-measured two-sided 2026-12-03 on `feature/discovery-residuals` (`ffd41e74` + `4a3af320`, base
+   `f06c4ab4`)** — reference leg refreshed into
+   `rust/parity/backend/discovery-routes-reference-2026-12-03.json` (base `http://127.0.0.1:3001`); the
+   leg needs no token (every read leg is credential-less and the two POST legs are rejected by their
+   guards before a handler runs), so this is a fresh capture rather than the stored one. It is
+   byte-stable against `…-2026-12-02.json`: 18/18 blocks equal on status, body bytes and the six
+   tracked headers. Port leg `discovery-routes-port-2026-12-03.json` from `cargo build -j 2 -p
+   nudge-server --bins` on this branch, second instance on `NODE_PORT=3018` serving
+   `NUDGE_FRONTEND_DIST` = main's `rust/crates/front-app/dist` (not rebuilt in this tree), against a
+   freshly created `nudge_discovery_resid` database on 5444 and redis db 12 on 6380, same replayed
+   `host_header ws-17jjf9u2w16ju9hkk0noxopgi.localhost`. Same field-by-field comparison, same
+   instrument, re-validated by reproducing the `474cffad` pair above at 15/18 with 3 divergent blocks.
+   Result: **16 of 18 blocks byte- and header-identical**, 2 divergent, and the whole divergence is 15
+   leaves — 13 in `/client-config` plus 1 more in the same block and 1 in
+   `/.well-known/oauth-authorization-server`. `/.well-known/oauth-protected-resource` no longer appears
+   in the divergent set, and `onboarding` no longer appears as a `/client-config` leaf.
+   Port-leg movement between the two dates is limited to those three blocks:
+   `client-config` 1804→1936 body bytes (the added `webPushVapidPublicKey`),
+   `well-known-oauth-authorization-server` 1079→1079 (same length, zeros replaced by the persisted id),
+   `well-known-oauth-protected-resource` 246→209 (the `resource` identifier lost its path suffix);
+   the other 15 blocks are byte-identical across both port captures. Legs run on this branch:
+   `cargo fmt --all --check` clean, `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings`
+   rc 0, `cargo test -j 2 -p nudge-server --bins routes::discovery` 18 passed / 0 failed. Clippy
+   needed one mechanical rewrite outside this task's scope: `client_config.rs` carried
+   `is_billing_enabled.then(…).unwrap_or(Value·Null)`, byte-identical to base `f06c4ab4`, which clippy
+   1.98 flags as `obfuscated_if_else`; it is now the equivalent `if/else`. The pre-existing finding is
+   worth noting because `rust/tools/test-workspace.sh` has no clippy leg at all, so a batch stamp of
+   "clippy 0" does not cover it and other branches will hit the same wall.
+
+   The `cli_client_id` row cannot be made byte-equal and should not be re-listed as a failure: the
+   reference answers `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, which is a random v4 generated by
+   `findOrCreateBuiltInRegistrationOrThrow` on **that** instance and stored in its own row, so any
+   two instances differ by construction. What was measured instead, on the port instance:
+   (1) the served id equals the `oAuthClientId` of the row with `universalIdentifier`
+   `20202020-82da-4d5a-afd2-53c52090f5e1` in the port's own `core` schema — `e7d1c6bf-57bc-4c95-ab9d-17ef55a2b11b`,
+   row id `ed3210f4-dea6-47f4-a08f-286a7c872572`, and that row's other columns match the reference
+   row's shape read live (name `Twenty CLI`, `oAuthClientSecretHash` NULL, `oAuthRedirectUris` `{}`,
+   `oAuthScopes` `{api,profile}`, `sourceType` `oauth-only`, `workspaceId` NULL, `createdByUserId`
+   NULL, `description` NULL); (2) stable across two consecutive GETs; (3) stable across a server
+   restart (pid 92609 → 95682, same value, because the row is persisted and the second GET took the
+   read path, not the insert); (4) not the `00000000-…` fallback. The insert reached the port database
+   only: `twenty_ref.core."applicationRegistration"` still holds 2 rows whose newest `createdAt` is
+   `2026-12-02T16:23:53Z`, hours before this instance booted, and its built-in row still answers
+   `8aec52a1-…`. `webPushVapidPublicKey` is instance identity for the same reason — the reference
+   value is derived from that instance's own key material.
+   Open on this row: no test exercises the find-or-create against a database (the reachable levels are
+   the document-builder contract test `well_known.rs:291-308`, the constant test `well_known.rs:311-327`,
+   the unreachable-database test `well_known.rs:330-333` and the 500-envelope test
+   `well_known.rs:336-355`, all in `routes/discovery/well_known.rs`); the two-sided value comparison
+   stays permanently open by construction.
+
+   Two `/client-config` leaves are **environment configuration on the probed instance, not port code**,
+   and stay listed so nobody re-reads them as failures: the reference declares `aiEvaluationModels[0]`
+   (`modelId typesafe-ai/jev-latest`, 12 leaves) where the port emits `[]` (`AI_EVALUATION_MODELS` is
+   set there and unset here), and `isEmailingDomainInDemoMode` is `true` there / `false` here
+   (`EMAILING_DOMAIN_DRIVER=LOG`). Those 13 leaves are unchanged on the 2026-12-03 re-measure and need
+   no port change. The third `/client-config` leaf is the one this branch moved:
+   `webPushVapidPublicKey` was `port=<absent>` on 2026-12-02 and is present on both sides on
+   2026-12-03 — 87 chars each, last in key order on each, and the two documents hold the same 39
+   top-level keys with no one-sided key either way. The premise that a VAPID env gates the key is
+   **wrong for 2.61.0** — upstream reads no such variable. `client-config.service.ts:325-354` derives
+   the key pair from the instance's own material: HKDF-SHA256 over the first encryption key
+   (`ENCRYPTION_KEY`, falling back to `APP_SECRET` — `resolve-encryption-keys-or-throw.util.ts`,
+   `secret-encryption.constant.ts:12-13`) with a 32-byte zero salt and info
+   `"twenty:hmac:v1:" + "web-push-vapid:" + new URL(SERVER_URL).origin`
+   (`derive-instance-hmac-key.util.ts`, `derive-web-push-vapid-key-pair.util.ts`); the 32-byte output
+   is used as a P-256 private scalar and the uncompressed SEC1 point is published base64url. The port
+   reproduces that at `client_config.rs:47-62` (`primary_encryption_key` `:32-38`, `server_origin`
+   `:40-45`) and writes the key at `client_config.rs:424-427`, last in the document. Byte-equality
+   across instances is impossible by construction, so the derivation is pinned instead by three
+   Node-generated known-answer vectors asserted in Rust at `client_config.rs:442-459`, the shape
+   assertions at `client_config.rs:462-468` (87 chars → 65 bytes, first byte `0x04`) and the
+   replay/track test at `client_config.rs:471-481`. Deliberately not done: this instance's
+   `APP_SECRET` was **not** aligned with the reference container's — a local instance sharing that
+   secret could mint tokens the live read-only reference would accept — so the proof is the vectors
+   plus present-shape, not a matched value.
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
    landed in order rather than in parallel: the discovery module (`474cffad`), then

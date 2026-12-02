@@ -1,0 +1,1519 @@
+{
+  "side": "reference",
+  "base": "http://127.0.0.1:3001",
+  "host_header": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost",
+  "token_minted": false,
+  "token_len": 0,
+  "routes": {
+    "client-config": {
+      "path": "/client-config",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/client-config",
+        "status": 200,
+        "body": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[{\"modelId\":\"typesafe-ai/jev-latest\",\"label\":\"Jev\",\"description\":\"Structured decisions in one round trip: classification, routing, scoring and verification. Returns calibrated probabilities instead of text.\",\"providerLabel\":\"TypeSafe AI\",\"isAvailable\":false,\"supportedQuestionTypes\":[\"choice\",\"score\",\"boolean\"],\"maxCriteriaPerQuestion\":255,\"maxScoreLevels\":10,\"medianLatencyMs\":200,\"inputCostPerMillionTokens\":0.042,\"outputCostPerMillionTokens\":0}],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"localhost\",\"serverUrl\":\"http://localhost:3001\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmentPreviewEnabled\":true,\"analyticsEnabled\":false,\"canManageFeatureFlags\":false,\"publicFeatureFlags\":[{\"key\":\"IS_AI_CHAT_INBOX_ENABLED\",\"metadata\":{\"label\":\"Inbox\",\"description\":\"Share AI chat threads with teammates and triage them from a shared inbox\",\"icon\":\"IconInbox\"}},{\"key\":\"IS_REST_METADATA_API_NEW_FORMAT_DIRECT\",\"metadata\":{\"label\":\"New REST Metadata API Format\",\"description\":\"Return objects and fields from /rest/metadata without the legacy data.objects / data.fields wrapper. The legacy format will be discontinued on November 15, 2026.\",\"icon\":\"IconApi\"}}],\"isCookieSessionEnabled\":true,\"isMicrosoftMessagingEnabled\":false,\"isMicrosoftCalendarEnabled\":false,\"isGoogleMessagingEnabled\":false,\"isGoogleCalendarEnabled\":false,\"isConfigVariablesInDbEnabled\":true,\"isImapSmtpCaldavEnabled\":true,\"isEmailingDomainInDemoMode\":true,\"allowRequestsToTwentyIcons\":true,\"isBookCallOnboardingStepEnabled\":false,\"isCompanyEnrichmentEnabled\":false,\"isCloudflareIntegrationEnabled\":false,\"isClickHouseConfigured\":false,\"isWorkspaceSchemaDDLLocked\":false,\"isOnboardingAiChatEnabled\":false,\"enterpriseInstanceType\":\"production\",\"webPushVapidPublicKey\":\"BMDu9lZlke4TIEoKTLLRUgJS2AteN1Fp14OGbeK_qn_otLN3SUXlPcbZhFrZCcgfBO45c02-ElsDTWl7eYQZwZY\"}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "appVersion",
+          "billing",
+          "aiModels",
+          "aiEvaluationModels",
+          "aiModelTiers",
+          "authProviders",
+          "signInPrefilled",
+          "isMultiWorkspaceEnabled",
+          "isEmailVerificationRequired",
+          "defaultSubdomain",
+          "frontDomain",
+          "serverUrl",
+          "publicFunctionDomain",
+          "support",
+          "sentry",
+          "captcha",
+          "api",
+          "onboarding",
+          "isAttachmentPreviewEnabled",
+          "analyticsEnabled",
+          "canManageFeatureFlags",
+          "publicFeatureFlags",
+          "isCookieSessionEnabled",
+          "isMicrosoftMessagingEnabled",
+          "isMicrosoftCalendarEnabled",
+          "isGoogleMessagingEnabled",
+          "isGoogleCalendarEnabled",
+          "isConfigVariablesInDbEnabled",
+          "isImapSmtpCaldavEnabled",
+          "isEmailingDomainInDemoMode",
+          "allowRequestsToTwentyIcons",
+          "isBookCallOnboardingStepEnabled",
+          "isCompanyEnrichmentEnabled",
+          "isCloudflareIntegrationEnabled",
+          "isClickHouseConfigured",
+          "isWorkspaceSchemaDDLLocked",
+          "isOnboardingAiChatEnabled",
+          "enterpriseInstanceType",
+          "webPushVapidPublicKey"
+        ],
+        "key_shapes": {
+          "appVersion": "str",
+          "billing": "dict",
+          "billing.isBillingEnabled": "bool",
+          "billing.trialPeriods": "list",
+          "billing.trialPeriods[0]": "dict",
+          "billing.trialPeriods[0].duration": "int",
+          "billing.trialPeriods[0].isCreditCardRequired": "bool",
+          "billing.trialPeriods[1]": "dict",
+          "billing.trialPeriods[1].duration": "int",
+          "billing.trialPeriods[1].isCreditCardRequired": "bool",
+          "aiModels": "list",
+          "aiEvaluationModels": "list",
+          "aiEvaluationModels[0]": "dict",
+          "aiEvaluationModels[0].modelId": "str",
+          "aiEvaluationModels[0].label": "str",
+          "aiEvaluationModels[0].description": "str",
+          "aiEvaluationModels[0].providerLabel": "str",
+          "aiEvaluationModels[0].isAvailable": "bool",
+          "aiEvaluationModels[0].supportedQuestionTypes": "list",
+          "aiEvaluationModels[0].supportedQuestionTypes[0]": "str",
+          "aiEvaluationModels[0].supportedQuestionTypes[1]": "str",
+          "aiEvaluationModels[0].supportedQuestionTypes[2]": "str",
+          "aiEvaluationModels[0].maxCriteriaPerQuestion": "int",
+          "aiEvaluationModels[0].maxScoreLevels": "int",
+          "aiEvaluationModels[0].medianLatencyMs": "int",
+          "aiEvaluationModels[0].inputCostPerMillionTokens": "float",
+          "aiEvaluationModels[0].outputCostPerMillionTokens": "int",
+          "aiModelTiers": "list",
+          "authProviders": "dict",
+          "authProviders.google": "bool",
+          "authProviders.magicLink": "bool",
+          "authProviders.password": "bool",
+          "authProviders.microsoft": "bool",
+          "authProviders.sso": "list",
+          "signInPrefilled": "bool",
+          "isMultiWorkspaceEnabled": "bool",
+          "isEmailVerificationRequired": "bool",
+          "defaultSubdomain": "str",
+          "frontDomain": "str",
+          "serverUrl": "str",
+          "publicFunctionDomain": "null",
+          "support": "dict",
+          "support.supportDriver": "str",
+          "sentry": "dict",
+          "sentry.release": "str",
+          "sentry.tracesSampleRate": "float",
+          "captcha": "dict",
+          "api": "dict",
+          "api.mutationMaximumAffectedRecords": "int",
+          "onboarding": "null",
+          "isAttachmentPreviewEnabled": "bool",
+          "analyticsEnabled": "bool",
+          "canManageFeatureFlags": "bool",
+          "publicFeatureFlags": "list",
+          "publicFeatureFlags[0]": "dict",
+          "publicFeatureFlags[0].key": "str",
+          "publicFeatureFlags[0].metadata": "dict",
+          "publicFeatureFlags[0].metadata.label": "str",
+          "publicFeatureFlags[0].metadata.description": "str",
+          "publicFeatureFlags[0].metadata.icon": "str",
+          "publicFeatureFlags[1]": "dict",
+          "publicFeatureFlags[1].key": "str",
+          "publicFeatureFlags[1].metadata": "dict",
+          "publicFeatureFlags[1].metadata.label": "str",
+          "publicFeatureFlags[1].metadata.description": "str",
+          "publicFeatureFlags[1].metadata.icon": "str",
+          "isCookieSessionEnabled": "bool",
+          "isMicrosoftMessagingEnabled": "bool",
+          "isMicrosoftCalendarEnabled": "bool",
+          "isGoogleMessagingEnabled": "bool",
+          "isGoogleCalendarEnabled": "bool",
+          "isConfigVariablesInDbEnabled": "bool",
+          "isImapSmtpCaldavEnabled": "bool",
+          "isEmailingDomainInDemoMode": "bool",
+          "allowRequestsToTwentyIcons": "bool",
+          "isBookCallOnboardingStepEnabled": "bool",
+          "isCompanyEnrichmentEnabled": "bool",
+          "isCloudflareIntegrationEnabled": "bool",
+          "isClickHouseConfigured": "bool",
+          "isWorkspaceSchemaDDLLocked": "bool",
+          "isOnboardingAiChatEnabled": "bool",
+          "enterpriseInstanceType": "str",
+          "webPushVapidPublicKey": "str"
+        },
+        "parsed": {
+          "appVersion": "v2.61.0",
+          "billing": {
+            "isBillingEnabled": false,
+            "trialPeriods": [
+              {
+                "duration": 30,
+                "isCreditCardRequired": true
+              },
+              {
+                "duration": 7,
+                "isCreditCardRequired": false
+              }
+            ]
+          },
+          "aiModels": [],
+          "aiEvaluationModels": [
+            {
+              "modelId": "typesafe-ai/jev-latest",
+              "label": "Jev",
+              "description": "Structured decisions in one round trip: classification, routing, scoring and verification. Returns calibrated probabilities instead of text.",
+              "providerLabel": "TypeSafe AI",
+              "isAvailable": false,
+              "supportedQuestionTypes": [
+                "choice",
+                "score",
+                "boolean"
+              ],
+              "maxCriteriaPerQuestion": 255,
+              "maxScoreLevels": 10,
+              "medianLatencyMs": 200,
+              "inputCostPerMillionTokens": 0.042,
+              "outputCostPerMillionTokens": 0
+            }
+          ],
+          "aiModelTiers": [],
+          "authProviders": {
+            "google": false,
+            "magicLink": false,
+            "password": true,
+            "microsoft": false,
+            "sso": []
+          },
+          "signInPrefilled": false,
+          "isMultiWorkspaceEnabled": false,
+          "isEmailVerificationRequired": false,
+          "defaultSubdomain": "app",
+          "frontDomain": "localhost",
+          "serverUrl": "http://localhost:3001",
+          "publicFunctionDomain": null,
+          "support": {
+            "supportDriver": "NONE"
+          },
+          "sentry": {
+            "release": "v2.61.0",
+            "tracesSampleRate": 0.1
+          },
+          "captcha": {},
+          "api": {
+            "mutationMaximumAffectedRecords": 100
+          },
+          "onboarding": null,
+          "isAttachmentPreviewEnabled": true,
+          "analyticsEnabled": false,
+          "canManageFeatureFlags": false,
+          "publicFeatureFlags": [
+            {
+              "key": "IS_AI_CHAT_INBOX_ENABLED",
+              "metadata": {
+                "label": "Inbox",
+                "description": "Share AI chat threads with teammates and triage them from a shared inbox",
+                "icon": "IconInbox"
+              }
+            },
+            {
+              "key": "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+              "metadata": {
+                "label": "New REST Metadata API Format",
+                "description": "Return objects and fields from /rest/metadata without the legacy data.objects / data.fields wrapper. The legacy format will be discontinued on November 15, 2026.",
+                "icon": "IconApi"
+              }
+            }
+          ],
+          "isCookieSessionEnabled": true,
+          "isMicrosoftMessagingEnabled": false,
+          "isMicrosoftCalendarEnabled": false,
+          "isGoogleMessagingEnabled": false,
+          "isGoogleCalendarEnabled": false,
+          "isConfigVariablesInDbEnabled": true,
+          "isImapSmtpCaldavEnabled": true,
+          "isEmailingDomainInDemoMode": true,
+          "allowRequestsToTwentyIcons": true,
+          "isBookCallOnboardingStepEnabled": false,
+          "isCompanyEnrichmentEnabled": false,
+          "isCloudflareIntegrationEnabled": false,
+          "isClickHouseConfigured": false,
+          "isWorkspaceSchemaDDLLocked": false,
+          "isOnboardingAiChatEnabled": false,
+          "enterpriseInstanceType": "production",
+          "webPushVapidPublicKey": "BMDu9lZlke4TIEoKTLLRUgJS2AteN1Fp14OGbeK_qn_otLN3SUXlPcbZhFrZCcgfBO45c02-ElsDTWl7eYQZwZY"
+        }
+      }
+    },
+    "open-api-core": {
+      "path": "/open-api/core",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/open-api/core",
+        "status": 200,
+        "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nSend a Bearer token with each request:\\n\\n```http\\nAuthorization: Bearer <token>\\n```\\n\\nExample cURL:\\n\\n```bash\\ncurl -H 'Authorization: Bearer <token>' <server>/rest/core/companies\\n```\\n\\nTokens can be generated in Settings → Playground and are workspace-scoped.\\n\\n> **Never put your token in a URL.** Tokens passed as query parameters end up in\\n> server access logs, browser history, and `Referer` headers, which is why the\\n> API only accepts tokens from the `Authorization` header.\\n\\n\\n## Filters\\n\\nUse the `filter` query parameter to narrow results.\\n\\n- Format: `field[COMPARATOR]:value`\\n- Multiple conditions: `field1[eq]:1,field2[gte]:10` (root conjunction is AND)\\n- Composite fields: `field.subField[COMPARATOR]:value`\\n- Common comparators: `eq`, `neq`, `in`, `containsAny`, `is`, `gt`, `gte`, `lt`, `lte`, `startsWith`, `like`, `ilike`\\n- Wildcards: For `like`/`ilike`, use `%` as a wildcard (e.g. `%value%` for substring match)\\n\\nExamples:\\n\\n```text\\nfilter=status[eq]:\\\"open\\\"\\nfilter=createdAt[gte]:\\\"2024-01-01\\\"\\nfilter=owner.name[ilike]:\\\"%smith%\\\"\\nfilter=id[in]:[\\\"id-1\\\",\\\"id-2\\\"]\\nfilter=deletedAt[is]:NULL\\nfilter=isActive[eq]:true\\n```\\n\\nAdvanced (optional): `and(...)`, `or(...)`, `not(...)` (`not` wraps one condition)\\n\\n```text\\nfilter=or(status[eq]:\\\"open\\\",assigneeId[is]:NULL)\\n```\\n\\nNotes: Strings and dates are quoted; numbers are not.\\n\\n## Pagination and ordering\\n\\nAll list endpoints use cursor-based pagination.\\n\\n- Use **limit** to cap page size (default: 60, max: 200).\\n- Use **starting_after** to fetch the next page (forward).\\n- Use **ending_before** to fetch the previous page (backward).\\n- Responses include **pageInfo** with `hasNextPage`, `hasPreviousPage`, `startCursor`, and `endCursor`.\\n\\nExamples:\\n\\n```bash\\n# First page\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  '<server>/rest/core/companies?limit=60'\\n\\n# Next page\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  '<server>/rest/core/companies?limit=60&starting_after=<endCursorFromPreviousPage>'\\n\\n# Previous page\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  '<server>/rest/core/companies?limit=60&ending_before=<startCursorFromCurrentPage>'\\n```\\n\\nYou can combine pagination with filters and ordering.\\n\\nOrdering with `order_by`:\\n- Shape: `field1,field2[DIRECTION2]`\\n- Directions: AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast\\n- Default per-field direction: AscNullsFirst\\n\\nExamples:\\n```text\\norder_by=createdAt\\norder_by=id[AscNullsFirst],createdAt[DescNullsLast]\\n```\\n\\n## Usage with LLMs\\n\\nThe recommended way to give an LLM agent (Claude Desktop, Cursor, Windsurf, …)\\naccess to your workspace is the **Twenty MCP server**, not this OpenAPI schema.\\nThe MCP server exposes typed tools the agent can call directly with proper\\nheader-based auth (OAuth or API key), no tokens in URLs.\\n\\nConfigure it from **Settings → AI → MCP** in your workspace. The endpoint is:\\n\\n```text\\nhttp://localhost:3001/mcp\\n```\\n\\nIf you specifically need the raw OpenAPI document (for code generation, type\\ngeneration, etc.), download it locally with a header-authenticated request and\\nhand the file to your tool — never paste a tokenized URL into a chat:\\n\\n```bash\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  http://localhost:3001/rest/open-api/core > twenty-core.json\\n```\\n\",\"termsOfService\":\"https://github.com/twentyhq/twenty?tab=coc-ov-file#readme\",\"contact\":{\"email\":\"felix@twenty.com\"},\"license\":{\"name\":\"AGPL-3.0\",\"url\":\"https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme\"},\"version\":\"v0.1\"},\"servers\":[{\"url\":\"http://localhost:3001/rest/\",\"description\":\"Production Development\"}],\"components\":{\"securitySchemes\":{\"bearerAuth\":{\"type\":\"http\",\"scheme\":\"bearer\",\"bearerFormat\":\"JWT\",\"description\":\"Enter the token with the `Bearer: ` prefix, e.g. \\\"Bearer abcde12345\\\".\"}}},\"security\":[{\"bearerAuth\":[]}],\"externalDocs\":{\"description\":\"Find out more about **Twenty**\",\"url\":\"https://twenty.com\"},\"paths\":{\"/open-api/core\":{\"get\":{\"tags\":[\"General\"],\"summary\":\"Get Open Api Schema\",\"operationId\":\"GetOpenApiSchema\",\"servers\":[{\"url\":\"http://localhost:3001\"}],\"responses\":{\"200\":{\"description\":\"Successful operation\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"properties\":{\"openapi\":{\"type\":\"string\"},\"info\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"termsOfService\":{\"type\":\"string\"},\"contact\":{\"type\":\"object\",\"properties\":{\"email\":{\"type\":\"string\"}}},\"license\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"url\":{\"type\":\"string\"}}}}},\"servers\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"}}}},\"components\":{\"type\":\"object\",\"properties\":{\"schemas\":{\"type\":\"object\"},\"parameters\":{\"type\":\"object\"},\"responses\":{\"type\":\"object\"}}},\"paths\":{\"type\":\"object\"},\"tags\":{\"type\":\"object\"}}}}}}}}}}}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "openapi",
+          "info",
+          "servers",
+          "components",
+          "security",
+          "externalDocs",
+          "paths"
+        ],
+        "key_shapes": {
+          "openapi": "str",
+          "info": "dict",
+          "info.title": "str",
+          "info.description": "str",
+          "info.termsOfService": "str",
+          "info.contact": "dict",
+          "info.contact.email": "str",
+          "info.license": "dict",
+          "info.license.name": "str",
+          "info.license.url": "str",
+          "info.version": "str",
+          "servers": "list",
+          "servers[0]": "dict",
+          "servers[0].url": "str",
+          "servers[0].description": "str",
+          "components": "dict",
+          "components.securitySchemes": "dict",
+          "components.securitySchemes.bearerAuth": "dict",
+          "components.securitySchemes.bearerAuth.type": "str",
+          "components.securitySchemes.bearerAuth.scheme": "str",
+          "components.securitySchemes.bearerAuth.bearerFormat": "str",
+          "components.securitySchemes.bearerAuth.description": "str",
+          "security": "list",
+          "security[0]": "dict",
+          "security[0].bearerAuth": "list",
+          "externalDocs": "dict",
+          "externalDocs.description": "str",
+          "externalDocs.url": "str",
+          "paths": "dict",
+          "paths./open-api/core": "dict",
+          "paths./open-api/core.get": "dict",
+          "paths./open-api/core.get.tags": "list",
+          "paths./open-api/core.get.tags[0]": "str",
+          "paths./open-api/core.get.summary": "str",
+          "paths./open-api/core.get.operationId": "str",
+          "paths./open-api/core.get.servers": "list",
+          "paths./open-api/core.get.servers[0]": "dict",
+          "paths./open-api/core.get.servers[0].url": "str",
+          "paths./open-api/core.get.responses": "dict",
+          "paths./open-api/core.get.responses.200": "dict",
+          "paths./open-api/core.get.responses.200.description": "str",
+          "paths./open-api/core.get.responses.200.content": "dict",
+          "paths./open-api/core.get.responses.200.content.application/json": "dict",
+          "paths./open-api/core.get.responses.200.content.application/json.schema": "dict"
+        },
+        "parsed": {
+          "openapi": "3.1.1",
+          "info": {
+            "title": "Twenty Api",
+            "description": "Use this page to explore and call the **REST API**.\n\n## Authentication\n\nSend a Bearer token with each request:\n\n```http\nAuthorization: Bearer <token>\n```\n\nExample cURL:\n\n```bash\ncurl -H 'Authorization: Bearer <token>' <server>/rest/core/companies\n```\n\nTokens can be generated in Settings → Playground and are workspace-scoped.\n\n> **Never put your token in a URL.** Tokens passed as query parameters end up in\n> server access logs, browser history, and `Referer` headers, which is why the\n> API only accepts tokens from the `Authorization` header.\n\n\n## Filters\n\nUse the `filter` query parameter to narrow results.\n\n- Format: `field[COMPARATOR]:value`\n- Multiple conditions: `field1[eq]:1,field2[gte]:10` (root conjunction is AND)\n- Composite fields: `field.subField[COMPARATOR]:value`\n- Common comparators: `eq`, `neq`, `in`, `containsAny`, `is`, `gt`, `gte`, `lt`, `lte`, `startsWith`, `like`, `ilike`\n- Wildcards: For `like`/`ilike`, use `%` as a wildcard (e.g. `%value%` for substring match)\n\nExamples:\n\n```text\nfilter=status[eq]:\"open\"\nfilter=createdAt[gte]:\"2024-01-01\"\nfilter=owner.name[ilike]:\"%smith%\"\nfilter=id[in]:[\"id-1\",\"id-2\"]\nfilter=deletedAt[is]:NULL\nfilter=isActive[eq]:true\n```\n\nAdvanced (optional): `and(...)`, `or(...)`, `not(...)` (`not` wraps one condition)\n\n```text\nfilter=or(status[eq]:\"open\",assigneeId[is]:NULL)\n```\n\nNotes: Strings and dates are quoted; numbers are not.\n\n## Pagination and ordering\n\nAll list endpoints use cursor-based pagination.\n\n- Use **limit** to cap page size (default: 60, max: 200).\n- Use **starting_after** to fetch the next page (forward).\n- Use **ending_before** to fetch the previous page (backward).\n- Responses include **pageInfo** with `hasNextPage`, `hasPreviousPage`, `startCursor`, and `endCursor`.\n\nExamples:\n\n```bash\n# First page\ncurl -H 'Authorization: Bearer <token>' \\\n  '<server>/rest/core/companies?limit=60'\n\n# Next page\ncurl -H 'Authorization: Bearer <token>' \\\n  '<server>/rest/core/companies?limit=60&starting_after=<endCursorFromPreviousPage>'\n\n# Previous page\ncurl -H 'Authorization: Bearer <token>' \\\n  '<server>/rest/core/companies?limit=60&ending_before=<startCursorFromCurrentPage>'\n```\n\nYou can combine pagination with filters and ordering.\n\nOrdering with `order_by`:\n- Shape: `field1,field2[DIRECTION2]`\n- Directions: AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast\n- Default per-field direction: AscNullsFirst\n\nExamples:\n```text\norder_by=createdAt\norder_by=id[AscNullsFirst],createdAt[DescNullsLast]\n```\n\n## Usage with LLMs\n\nThe recommended way to give an LLM agent (Claude Desktop, Cursor, Windsurf, …)\naccess to your workspace is the **Twenty MCP server**, not this OpenAPI schema.\nThe MCP server exposes typed tools the agent can call directly with proper\nheader-based auth (OAuth or API key), no tokens in URLs.\n\nConfigure it from **Settings → AI → MCP** in your workspace. The endpoint is:\n\n```text\nhttp://localhost:3001/mcp\n```\n\nIf you specifically need the raw OpenAPI document (for code generation, type\ngeneration, etc.), download it locally with a header-authenticated request and\nhand the file to your tool — never paste a tokenized URL into a chat:\n\n```bash\ncurl -H 'Authorization: Bearer <token>' \\\n  http://localhost:3001/rest/open-api/core > twenty-core.json\n```\n",
+            "termsOfService": "https://github.com/twentyhq/twenty?tab=coc-ov-file#readme",
+            "contact": {
+              "email": "felix@twenty.com"
+            },
+            "license": {
+              "name": "AGPL-3.0",
+              "url": "https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme"
+            },
+            "version": "v0.1"
+          },
+          "servers": [
+            {
+              "url": "http://localhost:3001/rest/",
+              "description": "Production Development"
+            }
+          ],
+          "components": {
+            "securitySchemes": {
+              "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "description": "Enter the token with the `Bearer: ` prefix, e.g. \"Bearer abcde12345\"."
+              }
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "externalDocs": {
+            "description": "Find out more about **Twenty**",
+            "url": "https://twenty.com"
+          },
+          "paths": {
+            "/open-api/core": {
+              "get": {
+                "tags": [
+                  "General"
+                ],
+                "summary": "Get Open Api Schema",
+                "operationId": "GetOpenApiSchema",
+                "servers": [
+                  {
+                    "url": "http://localhost:3001"
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Successful operation",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "openapi": {
+                              "type": "string"
+                            },
+                            "info": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "termsOfService": {
+                                  "type": "string"
+                                },
+                                "contact": {
+                                  "type": "object",
+                                  "properties": {
+                                    "email": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "license": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "servers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "components": {
+                              "type": "object",
+                              "properties": {
+                                "schemas": {
+                                  "type": "object"
+                                },
+                                "parameters": {
+                                  "type": "object"
+                                },
+                                "responses": {
+                                  "type": "object"
+                                }
+                              }
+                            },
+                            "paths": {
+                              "type": "object"
+                            },
+                            "tags": {
+                              "type": "object"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "open-api-metadata": {
+      "path": "/open-api/metadata",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/open-api/metadata",
+        "status": 200,
+        "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nSend a Bearer token with each request:\\n\\n```http\\nAuthorization: Bearer <token>\\n```\\n\\nExample cURL:\\n\\n```bash\\ncurl -H 'Authorization: Bearer <token>' <server>/rest/core/companies\\n```\\n\\nTokens can be generated in Settings → Playground and are workspace-scoped.\\n\\n> **Never put your token in a URL.** Tokens passed as query parameters end up in\\n> server access logs, browser history, and `Referer` headers, which is why the\\n> API only accepts tokens from the `Authorization` header.\\n\\n\\n## Filters\\n\\nUse the `filter` query parameter to narrow results.\\n\\n- Format: `field[COMPARATOR]:value`\\n- Multiple conditions: `field1[eq]:1,field2[gte]:10` (root conjunction is AND)\\n- Composite fields: `field.subField[COMPARATOR]:value`\\n- Common comparators: `eq`, `neq`, `in`, `containsAny`, `is`, `gt`, `gte`, `lt`, `lte`, `startsWith`, `like`, `ilike`\\n- Wildcards: For `like`/`ilike`, use `%` as a wildcard (e.g. `%value%` for substring match)\\n\\nExamples:\\n\\n```text\\nfilter=status[eq]:\\\"open\\\"\\nfilter=createdAt[gte]:\\\"2024-01-01\\\"\\nfilter=owner.name[ilike]:\\\"%smith%\\\"\\nfilter=id[in]:[\\\"id-1\\\",\\\"id-2\\\"]\\nfilter=deletedAt[is]:NULL\\nfilter=isActive[eq]:true\\n```\\n\\nAdvanced (optional): `and(...)`, `or(...)`, `not(...)` (`not` wraps one condition)\\n\\n```text\\nfilter=or(status[eq]:\\\"open\\\",assigneeId[is]:NULL)\\n```\\n\\nNotes: Strings and dates are quoted; numbers are not.\\n\\n## Pagination and ordering\\n\\nAll list endpoints use cursor-based pagination.\\n\\n- Use **limit** to cap page size (default: 60, max: 200).\\n- Use **starting_after** to fetch the next page (forward).\\n- Use **ending_before** to fetch the previous page (backward).\\n- Responses include **pageInfo** with `hasNextPage`, `hasPreviousPage`, `startCursor`, and `endCursor`.\\n\\nExamples:\\n\\n```bash\\n# First page\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  '<server>/rest/core/companies?limit=60'\\n\\n# Next page\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  '<server>/rest/core/companies?limit=60&starting_after=<endCursorFromPreviousPage>'\\n\\n# Previous page\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  '<server>/rest/core/companies?limit=60&ending_before=<startCursorFromCurrentPage>'\\n```\\n\\nYou can combine pagination with filters and ordering.\\n\\nOrdering with `order_by`:\\n- Shape: `field1,field2[DIRECTION2]`\\n- Directions: AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast\\n- Default per-field direction: AscNullsFirst\\n\\nExamples:\\n```text\\norder_by=createdAt\\norder_by=id[AscNullsFirst],createdAt[DescNullsLast]\\n```\\n\\n## Usage with LLMs\\n\\nThe recommended way to give an LLM agent (Claude Desktop, Cursor, Windsurf, …)\\naccess to your workspace is the **Twenty MCP server**, not this OpenAPI schema.\\nThe MCP server exposes typed tools the agent can call directly with proper\\nheader-based auth (OAuth or API key), no tokens in URLs.\\n\\nConfigure it from **Settings → AI → MCP** in your workspace. The endpoint is:\\n\\n```text\\nhttp://localhost:3001/mcp\\n```\\n\\nIf you specifically need the raw OpenAPI document (for code generation, type\\ngeneration, etc.), download it locally with a header-authenticated request and\\nhand the file to your tool — never paste a tokenized URL into a chat:\\n\\n```bash\\ncurl -H 'Authorization: Bearer <token>' \\\\\\n  http://localhost:3001/rest/open-api/metadata > twenty-metadata.json\\n```\\n\",\"termsOfService\":\"https://github.com/twentyhq/twenty?tab=coc-ov-file#readme\",\"contact\":{\"email\":\"felix@twenty.com\"},\"license\":{\"name\":\"AGPL-3.0\",\"url\":\"https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme\"},\"version\":\"v0.1\"},\"servers\":[{\"url\":\"http://localhost:3001/rest/metadata\",\"description\":\"Production Development\"}],\"components\":{\"securitySchemes\":{\"bearerAuth\":{\"type\":\"http\",\"scheme\":\"bearer\",\"bearerFormat\":\"JWT\",\"description\":\"Enter the token with the `Bearer: ` prefix, e.g. \\\"Bearer abcde12345\\\".\"}}},\"security\":[{\"bearerAuth\":[]}],\"externalDocs\":{\"description\":\"Find out more about **Twenty**\",\"url\":\"https://twenty.com\"},\"paths\":{\"/open-api/metadata\":{\"get\":{\"tags\":[\"General\"],\"summary\":\"Get Open Api Schema\",\"operationId\":\"GetOpenApiSchema\",\"servers\":[{\"url\":\"http://localhost:3001\"}],\"responses\":{\"200\":{\"description\":\"Successful operation\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"properties\":{\"openapi\":{\"type\":\"string\"},\"info\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"termsOfService\":{\"type\":\"string\"},\"contact\":{\"type\":\"object\",\"properties\":{\"email\":{\"type\":\"string\"}}},\"license\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"url\":{\"type\":\"string\"}}}}},\"servers\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"}}}},\"components\":{\"type\":\"object\",\"properties\":{\"schemas\":{\"type\":\"object\"},\"parameters\":{\"type\":\"object\"},\"responses\":{\"type\":\"object\"}}},\"paths\":{\"type\":\"object\"},\"tags\":{\"type\":\"object\"}}}}}}}}}}}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "openapi",
+          "info",
+          "servers",
+          "components",
+          "security",
+          "externalDocs",
+          "paths"
+        ],
+        "key_shapes": {
+          "openapi": "str",
+          "info": "dict",
+          "info.title": "str",
+          "info.description": "str",
+          "info.termsOfService": "str",
+          "info.contact": "dict",
+          "info.contact.email": "str",
+          "info.license": "dict",
+          "info.license.name": "str",
+          "info.license.url": "str",
+          "info.version": "str",
+          "servers": "list",
+          "servers[0]": "dict",
+          "servers[0].url": "str",
+          "servers[0].description": "str",
+          "components": "dict",
+          "components.securitySchemes": "dict",
+          "components.securitySchemes.bearerAuth": "dict",
+          "components.securitySchemes.bearerAuth.type": "str",
+          "components.securitySchemes.bearerAuth.scheme": "str",
+          "components.securitySchemes.bearerAuth.bearerFormat": "str",
+          "components.securitySchemes.bearerAuth.description": "str",
+          "security": "list",
+          "security[0]": "dict",
+          "security[0].bearerAuth": "list",
+          "externalDocs": "dict",
+          "externalDocs.description": "str",
+          "externalDocs.url": "str",
+          "paths": "dict",
+          "paths./open-api/metadata": "dict",
+          "paths./open-api/metadata.get": "dict",
+          "paths./open-api/metadata.get.tags": "list",
+          "paths./open-api/metadata.get.tags[0]": "str",
+          "paths./open-api/metadata.get.summary": "str",
+          "paths./open-api/metadata.get.operationId": "str",
+          "paths./open-api/metadata.get.servers": "list",
+          "paths./open-api/metadata.get.servers[0]": "dict",
+          "paths./open-api/metadata.get.servers[0].url": "str",
+          "paths./open-api/metadata.get.responses": "dict",
+          "paths./open-api/metadata.get.responses.200": "dict",
+          "paths./open-api/metadata.get.responses.200.description": "str",
+          "paths./open-api/metadata.get.responses.200.content": "dict",
+          "paths./open-api/metadata.get.responses.200.content.application/json": "dict",
+          "paths./open-api/metadata.get.responses.200.content.application/json.schema": "dict"
+        },
+        "parsed": {
+          "openapi": "3.1.1",
+          "info": {
+            "title": "Twenty Api",
+            "description": "Use this page to explore and call the **REST API**.\n\n## Authentication\n\nSend a Bearer token with each request:\n\n```http\nAuthorization: Bearer <token>\n```\n\nExample cURL:\n\n```bash\ncurl -H 'Authorization: Bearer <token>' <server>/rest/core/companies\n```\n\nTokens can be generated in Settings → Playground and are workspace-scoped.\n\n> **Never put your token in a URL.** Tokens passed as query parameters end up in\n> server access logs, browser history, and `Referer` headers, which is why the\n> API only accepts tokens from the `Authorization` header.\n\n\n## Filters\n\nUse the `filter` query parameter to narrow results.\n\n- Format: `field[COMPARATOR]:value`\n- Multiple conditions: `field1[eq]:1,field2[gte]:10` (root conjunction is AND)\n- Composite fields: `field.subField[COMPARATOR]:value`\n- Common comparators: `eq`, `neq`, `in`, `containsAny`, `is`, `gt`, `gte`, `lt`, `lte`, `startsWith`, `like`, `ilike`\n- Wildcards: For `like`/`ilike`, use `%` as a wildcard (e.g. `%value%` for substring match)\n\nExamples:\n\n```text\nfilter=status[eq]:\"open\"\nfilter=createdAt[gte]:\"2024-01-01\"\nfilter=owner.name[ilike]:\"%smith%\"\nfilter=id[in]:[\"id-1\",\"id-2\"]\nfilter=deletedAt[is]:NULL\nfilter=isActive[eq]:true\n```\n\nAdvanced (optional): `and(...)`, `or(...)`, `not(...)` (`not` wraps one condition)\n\n```text\nfilter=or(status[eq]:\"open\",assigneeId[is]:NULL)\n```\n\nNotes: Strings and dates are quoted; numbers are not.\n\n## Pagination and ordering\n\nAll list endpoints use cursor-based pagination.\n\n- Use **limit** to cap page size (default: 60, max: 200).\n- Use **starting_after** to fetch the next page (forward).\n- Use **ending_before** to fetch the previous page (backward).\n- Responses include **pageInfo** with `hasNextPage`, `hasPreviousPage`, `startCursor`, and `endCursor`.\n\nExamples:\n\n```bash\n# First page\ncurl -H 'Authorization: Bearer <token>' \\\n  '<server>/rest/core/companies?limit=60'\n\n# Next page\ncurl -H 'Authorization: Bearer <token>' \\\n  '<server>/rest/core/companies?limit=60&starting_after=<endCursorFromPreviousPage>'\n\n# Previous page\ncurl -H 'Authorization: Bearer <token>' \\\n  '<server>/rest/core/companies?limit=60&ending_before=<startCursorFromCurrentPage>'\n```\n\nYou can combine pagination with filters and ordering.\n\nOrdering with `order_by`:\n- Shape: `field1,field2[DIRECTION2]`\n- Directions: AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast\n- Default per-field direction: AscNullsFirst\n\nExamples:\n```text\norder_by=createdAt\norder_by=id[AscNullsFirst],createdAt[DescNullsLast]\n```\n\n## Usage with LLMs\n\nThe recommended way to give an LLM agent (Claude Desktop, Cursor, Windsurf, …)\naccess to your workspace is the **Twenty MCP server**, not this OpenAPI schema.\nThe MCP server exposes typed tools the agent can call directly with proper\nheader-based auth (OAuth or API key), no tokens in URLs.\n\nConfigure it from **Settings → AI → MCP** in your workspace. The endpoint is:\n\n```text\nhttp://localhost:3001/mcp\n```\n\nIf you specifically need the raw OpenAPI document (for code generation, type\ngeneration, etc.), download it locally with a header-authenticated request and\nhand the file to your tool — never paste a tokenized URL into a chat:\n\n```bash\ncurl -H 'Authorization: Bearer <token>' \\\n  http://localhost:3001/rest/open-api/metadata > twenty-metadata.json\n```\n",
+            "termsOfService": "https://github.com/twentyhq/twenty?tab=coc-ov-file#readme",
+            "contact": {
+              "email": "felix@twenty.com"
+            },
+            "license": {
+              "name": "AGPL-3.0",
+              "url": "https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme"
+            },
+            "version": "v0.1"
+          },
+          "servers": [
+            {
+              "url": "http://localhost:3001/rest/metadata",
+              "description": "Production Development"
+            }
+          ],
+          "components": {
+            "securitySchemes": {
+              "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "description": "Enter the token with the `Bearer: ` prefix, e.g. \"Bearer abcde12345\"."
+              }
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "externalDocs": {
+            "description": "Find out more about **Twenty**",
+            "url": "https://twenty.com"
+          },
+          "paths": {
+            "/open-api/metadata": {
+              "get": {
+                "tags": [
+                  "General"
+                ],
+                "summary": "Get Open Api Schema",
+                "operationId": "GetOpenApiSchema",
+                "servers": [
+                  {
+                    "url": "http://localhost:3001"
+                  }
+                ],
+                "responses": {
+                  "200": {
+                    "description": "Successful operation",
+                    "content": {
+                      "application/json": {
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "openapi": {
+                              "type": "string"
+                            },
+                            "info": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "termsOfService": {
+                                  "type": "string"
+                                },
+                                "contact": {
+                                  "type": "object",
+                                  "properties": {
+                                    "email": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "license": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "servers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "components": {
+                              "type": "object",
+                              "properties": {
+                                "schemas": {
+                                  "type": "object"
+                                },
+                                "parameters": {
+                                  "type": "object"
+                                },
+                                "responses": {
+                                  "type": "object"
+                                }
+                              }
+                            },
+                            "paths": {
+                              "type": "object"
+                            },
+                            "tags": {
+                              "type": "object"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "app-billing-credits": {
+      "path": "/app/billing/credits",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/app/billing/credits",
+        "status": 403,
+        "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    "app-billing-charge": {
+      "path": "/app/billing/charge",
+      "result": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/app/billing/charge",
+        "status": 403,
+        "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    "mcp-post": {
+      "path": "/mcp",
+      "result": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/mcp",
+        "status": 401,
+        "body": "{\"statusCode\":401,\"error\":\"UnauthorizedException\",\"messages\":[\"Unauthorized\"]}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": "Bearer resource_metadata=\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/.well-known/oauth-protected-resource/mcp\", scope=\"api profile\"",
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary",
+          "www-authenticate"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "statusCode",
+          "error",
+          "messages"
+        ],
+        "key_shapes": {
+          "statusCode": "int",
+          "error": "str",
+          "messages": "list",
+          "messages[0]": "str"
+        },
+        "parsed": {
+          "statusCode": 401,
+          "error": "UnauthorizedException",
+          "messages": [
+            "Unauthorized"
+          ]
+        }
+      }
+    },
+    "well-known-api-catalog": {
+      "path": "/.well-known/api-catalog",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/.well-known/api-catalog",
+        "status": 200,
+        "body": "{\n  \"linkset\": [\n    {\n      \"anchor\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest/open-api/core\",\n          \"type\": \"application/json\"\n        }\n      ],\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/developers/extend/api\",\n          \"type\": \"text/html\"\n        }\n      ],\n      \"service-meta\": [\n        {\n          \"href\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/.well-known/oauth-protected-resource\",\n          \"type\": \"application/json\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest/metadata\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest/open-api/metadata\",\n          \"type\": \"application/json\"\n        }\n      ],\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/developers/extend/api\",\n          \"type\": \"text/html\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/graphql\",\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/developers/extend/api\",\n          \"type\": \"text/html\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/mcp\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/.well-known/mcp/server-card.json\",\n          \"type\": \"application/json\"\n        }\n      ],\n      \"service-doc\": [\n        {\n          \"href\": \"https://docs.twenty.com/user-guide/ai/capabilities/mcp\",\n          \"type\": \"text/html\"\n        }\n      ]\n    }\n  ]\n}",
+        "tracked": {
+          "content-type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "cache-control",
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "linkset"
+        ],
+        "key_shapes": {
+          "linkset": "list",
+          "linkset[0]": "dict",
+          "linkset[0].anchor": "str",
+          "linkset[0].service-desc": "list",
+          "linkset[0].service-desc[0]": "dict",
+          "linkset[0].service-desc[0].href": "str",
+          "linkset[0].service-desc[0].type": "str",
+          "linkset[0].service-doc": "list",
+          "linkset[0].service-doc[0]": "dict",
+          "linkset[0].service-doc[0].href": "str",
+          "linkset[0].service-doc[0].type": "str",
+          "linkset[0].service-meta": "list",
+          "linkset[0].service-meta[0]": "dict",
+          "linkset[0].service-meta[0].href": "str",
+          "linkset[0].service-meta[0].type": "str",
+          "linkset[1]": "dict",
+          "linkset[1].anchor": "str",
+          "linkset[1].service-desc": "list",
+          "linkset[1].service-desc[0]": "dict",
+          "linkset[1].service-desc[0].href": "str",
+          "linkset[1].service-desc[0].type": "str",
+          "linkset[1].service-doc": "list",
+          "linkset[1].service-doc[0]": "dict",
+          "linkset[1].service-doc[0].href": "str",
+          "linkset[1].service-doc[0].type": "str",
+          "linkset[2]": "dict",
+          "linkset[2].anchor": "str",
+          "linkset[2].service-doc": "list",
+          "linkset[2].service-doc[0]": "dict",
+          "linkset[2].service-doc[0].href": "str",
+          "linkset[2].service-doc[0].type": "str",
+          "linkset[3]": "dict",
+          "linkset[3].anchor": "str",
+          "linkset[3].service-desc": "list",
+          "linkset[3].service-desc[0]": "dict",
+          "linkset[3].service-desc[0].href": "str",
+          "linkset[3].service-desc[0].type": "str",
+          "linkset[3].service-doc": "list",
+          "linkset[3].service-doc[0]": "dict",
+          "linkset[3].service-doc[0].href": "str",
+          "linkset[3].service-doc[0].type": "str"
+        },
+        "parsed": {
+          "linkset": [
+            {
+              "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest",
+              "service-desc": [
+                {
+                  "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest/open-api/core",
+                  "type": "application/json"
+                }
+              ],
+              "service-doc": [
+                {
+                  "href": "https://docs.twenty.com/developers/extend/api",
+                  "type": "text/html"
+                }
+              ],
+              "service-meta": [
+                {
+                  "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/.well-known/oauth-protected-resource",
+                  "type": "application/json"
+                }
+              ]
+            },
+            {
+              "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest/metadata",
+              "service-desc": [
+                {
+                  "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/rest/open-api/metadata",
+                  "type": "application/json"
+                }
+              ],
+              "service-doc": [
+                {
+                  "href": "https://docs.twenty.com/developers/extend/api",
+                  "type": "text/html"
+                }
+              ]
+            },
+            {
+              "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/graphql",
+              "service-doc": [
+                {
+                  "href": "https://docs.twenty.com/developers/extend/api",
+                  "type": "text/html"
+                }
+              ]
+            },
+            {
+              "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/mcp",
+              "service-desc": [
+                {
+                  "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/.well-known/mcp/server-card.json",
+                  "type": "application/json"
+                }
+              ],
+              "service-doc": [
+                {
+                  "href": "https://docs.twenty.com/user-guide/ai/capabilities/mcp",
+                  "type": "text/html"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "well-known-server-card": {
+      "path": "/.well-known/mcp/server-card.json",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/.well-known/mcp/server-card.json",
+        "status": 200,
+        "body": "{\"$schema\":\"https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json\",\"name\":\"com.twenty/twenty\",\"version\":\"2.61.0\",\"title\":\"Twenty CRM\",\"description\":\"Read and write your Twenty CRM data - companies, people, opportunities, tasks, notes and any custom objects - from AI assistants. Tools are discovered at runtime and scoped to the authenticated workspace.\",\"websiteUrl\":\"https://twenty.com\",\"repository\":{\"url\":\"https://github.com/twentyhq/twenty\",\"source\":\"github\"},\"remotes\":[{\"type\":\"streamable-http\",\"url\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/mcp\",\"supportedProtocolVersions\":[\"2025-06-18\"],\"headers\":[{\"name\":\"Authorization\",\"description\":\"Optional. Bearer <api-key> for static API-key auth. Omit to use OAuth 2.1, auto-discovered from this host's /.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server.\",\"isRequired\":false,\"isSecret\":true}]}]}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "cache-control",
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "$schema",
+          "name",
+          "version",
+          "title",
+          "description",
+          "websiteUrl",
+          "repository",
+          "remotes"
+        ],
+        "key_shapes": {
+          "$schema": "str",
+          "name": "str",
+          "version": "str",
+          "title": "str",
+          "description": "str",
+          "websiteUrl": "str",
+          "repository": "dict",
+          "repository.url": "str",
+          "repository.source": "str",
+          "remotes": "list",
+          "remotes[0]": "dict",
+          "remotes[0].type": "str",
+          "remotes[0].url": "str",
+          "remotes[0].supportedProtocolVersions": "list",
+          "remotes[0].supportedProtocolVersions[0]": "str",
+          "remotes[0].headers": "list",
+          "remotes[0].headers[0]": "dict",
+          "remotes[0].headers[0].name": "str",
+          "remotes[0].headers[0].description": "str",
+          "remotes[0].headers[0].isRequired": "bool",
+          "remotes[0].headers[0].isSecret": "bool"
+        },
+        "parsed": {
+          "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+          "name": "com.twenty/twenty",
+          "version": "2.61.0",
+          "title": "Twenty CRM",
+          "description": "Read and write your Twenty CRM data - companies, people, opportunities, tasks, notes and any custom objects - from AI assistants. Tools are discovered at runtime and scoped to the authenticated workspace.",
+          "websiteUrl": "https://twenty.com",
+          "repository": {
+            "url": "https://github.com/twentyhq/twenty",
+            "source": "github"
+          },
+          "remotes": [
+            {
+              "type": "streamable-http",
+              "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/mcp",
+              "supportedProtocolVersions": [
+                "2025-06-18"
+              ],
+              "headers": [
+                {
+                  "name": "Authorization",
+                  "description": "Optional. Bearer <api-key> for static API-key auth. Omit to use OAuth 2.1, auto-discovered from this host's /.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server.",
+                  "isRequired": false,
+                  "isSecret": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "well-known-oauth-authorization-server": {
+      "path": "/.well-known/oauth-authorization-server",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/.well-known/oauth-authorization-server",
+        "status": 200,
+        "body": "{\"issuer\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost\",\"authorization_endpoint\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/authorize\",\"token_endpoint\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/token\",\"registration_endpoint\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/register\",\"revocation_endpoint\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/revoke\",\"introspection_endpoint\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/introspect\",\"scopes_supported\":[\"api\",\"profile\"],\"response_types_supported\":[\"code\"],\"response_modes_supported\":[\"query\"],\"grant_types_supported\":[\"authorization_code\",\"client_credentials\",\"refresh_token\"],\"code_challenge_methods_supported\":[\"S256\"],\"client_id_metadata_document_supported\":true,\"token_endpoint_auth_methods_supported\":[\"client_secret_post\",\"none\"],\"revocation_endpoint_auth_methods_supported\":[\"client_secret_post\"],\"introspection_endpoint_auth_methods_supported\":[\"client_secret_post\"],\"authorization_response_iss_parameter_supported\":true,\"cli_client_id\":\"8aec52a1-11f9-49d6-943d-d6e7a2fae89e\"}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "issuer",
+          "authorization_endpoint",
+          "token_endpoint",
+          "registration_endpoint",
+          "revocation_endpoint",
+          "introspection_endpoint",
+          "scopes_supported",
+          "response_types_supported",
+          "response_modes_supported",
+          "grant_types_supported",
+          "code_challenge_methods_supported",
+          "client_id_metadata_document_supported",
+          "token_endpoint_auth_methods_supported",
+          "revocation_endpoint_auth_methods_supported",
+          "introspection_endpoint_auth_methods_supported",
+          "authorization_response_iss_parameter_supported",
+          "cli_client_id"
+        ],
+        "key_shapes": {
+          "issuer": "str",
+          "authorization_endpoint": "str",
+          "token_endpoint": "str",
+          "registration_endpoint": "str",
+          "revocation_endpoint": "str",
+          "introspection_endpoint": "str",
+          "scopes_supported": "list",
+          "scopes_supported[0]": "str",
+          "scopes_supported[1]": "str",
+          "response_types_supported": "list",
+          "response_types_supported[0]": "str",
+          "response_modes_supported": "list",
+          "response_modes_supported[0]": "str",
+          "grant_types_supported": "list",
+          "grant_types_supported[0]": "str",
+          "grant_types_supported[1]": "str",
+          "grant_types_supported[2]": "str",
+          "code_challenge_methods_supported": "list",
+          "code_challenge_methods_supported[0]": "str",
+          "client_id_metadata_document_supported": "bool",
+          "token_endpoint_auth_methods_supported": "list",
+          "token_endpoint_auth_methods_supported[0]": "str",
+          "token_endpoint_auth_methods_supported[1]": "str",
+          "revocation_endpoint_auth_methods_supported": "list",
+          "revocation_endpoint_auth_methods_supported[0]": "str",
+          "introspection_endpoint_auth_methods_supported": "list",
+          "introspection_endpoint_auth_methods_supported[0]": "str",
+          "authorization_response_iss_parameter_supported": "bool",
+          "cli_client_id": "str"
+        },
+        "parsed": {
+          "issuer": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost",
+          "authorization_endpoint": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/authorize",
+          "token_endpoint": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/token",
+          "registration_endpoint": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/register",
+          "revocation_endpoint": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/revoke",
+          "introspection_endpoint": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/oauth/introspect",
+          "scopes_supported": [
+            "api",
+            "profile"
+          ],
+          "response_types_supported": [
+            "code"
+          ],
+          "response_modes_supported": [
+            "query"
+          ],
+          "grant_types_supported": [
+            "authorization_code",
+            "client_credentials",
+            "refresh_token"
+          ],
+          "code_challenge_methods_supported": [
+            "S256"
+          ],
+          "client_id_metadata_document_supported": true,
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_post",
+            "none"
+          ],
+          "revocation_endpoint_auth_methods_supported": [
+            "client_secret_post"
+          ],
+          "introspection_endpoint_auth_methods_supported": [
+            "client_secret_post"
+          ],
+          "authorization_response_iss_parameter_supported": true,
+          "cli_client_id": "8aec52a1-11f9-49d6-943d-d6e7a2fae89e"
+        }
+      }
+    },
+    "well-known-oauth-protected-resource": {
+      "path": "/.well-known/oauth-protected-resource",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/.well-known/oauth-protected-resource",
+        "status": 200,
+        "body": "{\"resource\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost\",\"authorization_servers\":[\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost\"],\"scopes_supported\":[\"api\",\"profile\"],\"bearer_methods_supported\":[\"header\"]}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "resource",
+          "authorization_servers",
+          "scopes_supported",
+          "bearer_methods_supported"
+        ],
+        "key_shapes": {
+          "resource": "str",
+          "authorization_servers": "list",
+          "authorization_servers[0]": "str",
+          "scopes_supported": "list",
+          "scopes_supported[0]": "str",
+          "scopes_supported[1]": "str",
+          "bearer_methods_supported": "list",
+          "bearer_methods_supported[0]": "str"
+        },
+        "parsed": {
+          "resource": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost",
+          "authorization_servers": [
+            "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost"
+          ],
+          "scopes_supported": [
+            "api",
+            "profile"
+          ],
+          "bearer_methods_supported": [
+            "header"
+          ]
+        }
+      }
+    },
+    "well-known-oauth-protected-resource-mcp": {
+      "path": "/.well-known/oauth-protected-resource/mcp",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/.well-known/oauth-protected-resource/mcp",
+        "status": 200,
+        "body": "{\"resource\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/mcp\",\"authorization_servers\":[\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost\"],\"scopes_supported\":[\"api\",\"profile\"],\"bearer_methods_supported\":[\"header\"]}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "resource",
+          "authorization_servers",
+          "scopes_supported",
+          "bearer_methods_supported"
+        ],
+        "key_shapes": {
+          "resource": "str",
+          "authorization_servers": "list",
+          "authorization_servers[0]": "str",
+          "scopes_supported": "list",
+          "scopes_supported[0]": "str",
+          "scopes_supported[1]": "str",
+          "bearer_methods_supported": "list",
+          "bearer_methods_supported[0]": "str"
+        },
+        "parsed": {
+          "resource": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost/mcp",
+          "authorization_servers": [
+            "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost"
+          ],
+          "scopes_supported": [
+            "api",
+            "profile"
+          ],
+          "bearer_methods_supported": [
+            "header"
+          ]
+        }
+      }
+    }
+  },
+  "method_mismatches": {
+    "mcp-get": {
+      "path": "/mcp",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/mcp",
+        "status": 405,
+        "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32600,\"message\":\"HTTP method GET is not allowed. This MCP endpoint only accepts POST requests.\"},\"id\":null}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": "POST",
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "allow",
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "jsonrpc",
+          "error",
+          "id"
+        ],
+        "key_shapes": {
+          "jsonrpc": "str",
+          "error": "dict",
+          "error.code": "int",
+          "error.message": "str",
+          "id": "null"
+        },
+        "parsed": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "HTTP method GET is not allowed. This MCP endpoint only accepts POST requests."
+          },
+          "id": null
+        }
+      }
+    },
+    "mcp-put": {
+      "path": "/mcp",
+      "result": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:3001/mcp",
+        "status": 405,
+        "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32600,\"message\":\"HTTP method PUT is not allowed. This MCP endpoint only accepts POST requests.\"},\"id\":null}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": "POST",
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "allow",
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "jsonrpc",
+          "error",
+          "id"
+        ],
+        "key_shapes": {
+          "jsonrpc": "str",
+          "error": "dict",
+          "error.code": "int",
+          "error.message": "str",
+          "id": "null"
+        },
+        "parsed": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "HTTP method PUT is not allowed. This MCP endpoint only accepts POST requests."
+          },
+          "id": null
+        }
+      }
+    },
+    "mcp-delete": {
+      "path": "/mcp",
+      "result": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:3001/mcp",
+        "status": 405,
+        "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32600,\"message\":\"HTTP method DELETE is not allowed. This MCP endpoint only accepts POST requests.\"},\"id\":null}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": "POST",
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "allow",
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "jsonrpc",
+          "error",
+          "id"
+        ],
+        "key_shapes": {
+          "jsonrpc": "str",
+          "error": "dict",
+          "error.code": "int",
+          "error.message": "str",
+          "id": "null"
+        },
+        "parsed": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "HTTP method DELETE is not allowed. This MCP endpoint only accepts POST requests."
+          },
+          "id": null
+        }
+      }
+    },
+    "app-billing-credits-post": {
+      "path": "/app/billing/credits",
+      "result": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/app/billing/credits",
+        "status": 404,
+        "body": "{\"message\":\"Cannot POST /app/billing/credits\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot POST /app/billing/credits",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    "app-billing-charge-get": {
+      "path": "/app/billing/charge",
+      "result": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/app/billing/charge",
+        "status": 404,
+        "body": "{\"message\":\"Cannot GET /app/billing/charge\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot GET /app/billing/charge",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    "well-known-api-catalog-post": {
+      "path": "/.well-known/api-catalog",
+      "result": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/.well-known/api-catalog",
+        "status": 404,
+        "body": "{\"message\":\"Cannot POST /.well-known/api-catalog\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot POST /.well-known/api-catalog",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    "open-api-core-post": {
+      "path": "/open-api/core",
+      "result": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/open-api/core",
+        "status": 404,
+        "body": "{\"message\":\"Cannot POST /open-api/core\",\"error\":\"Not Found\",\"statusCode\":404}",
+        "tracked": {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": null,
+          "vary": "Origin",
+          "allow": null,
+          "www-authenticate": null,
+          "content-encoding": null
+        },
+        "header_keys": [
+          "content-type",
+          "vary"
+        ],
+        "json": true,
+        "top_level_keys": [
+          "message",
+          "error",
+          "statusCode"
+        ],
+        "key_shapes": {
+          "message": "str",
+          "error": "str",
+          "statusCode": "int"
+        },
+        "parsed": {
+          "message": "Cannot POST /open-api/core",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    }
+  }
+}
