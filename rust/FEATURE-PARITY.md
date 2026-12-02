@@ -1112,12 +1112,26 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   `webhook::service::tests::process_claimed_retries_subscription_reload_failures_only_to_the_queue_limit`
   panic at `webhook/service.rs:949` does not reproduce when that test runs alone, so the failure is
   a suite-ordering/state effect, not only the attempts-hash write.
-- `.worktrees/morph-publication` — idle dirt (~30 minutes at this note): `query/entry/graphql.rs`,
-  `query/entry/schema.rs`, `rust/UI_PARITY.md`, and untracked
-  `rust/parity/backend/morph-publication-{before,after}-2026-12-03.json`,
-  `morph-publication-probe.py`, `api-surface-diff-2026-12-03-before{,-ledger}.json,.md`. Its
-  `graphql.rs` overlaps the core-fk-scalar writer, so the two must be reconciled before either
-  merges.
+- `.worktrees/morph-publication` — CORRECTED, worktree removed 2026-12-02. The premise that the
+  polymorphic morph head is still published by main is false on the current tree, and the lane's
+  `morph-publication-before-2026-12-03.json` was therefore measured against a stale `nudge-server`
+  binary, not against main. Three independent reads agree: the merged ledger
+  (`api-surface-diff-2026-12-03-merged.json`, 77 rows) contains no row whose case or note mentions
+  `target`; `query::entry::schema::core_relation_field_kind` (schema.rs:944) classifies a head
+  through `table_shape::is_morph_relation_head` (table_shape.rs:78, `morphId == universalIdentifier`)
+  and the parity database satisfies that predicate for every `target` row
+  (`core."fieldMetadata"` × `core."objectMetadata"`, all `EQ-UID` with
+  `relationTargetObjectMetadataId = NULL`); and main already pins the behaviour on both paths —
+  `the_morph_head_stays_out_of_the_core_sdl_declarations` (schema.rs:2988),
+  `introspection_hides_the_morph_head_from_objects_and_connection_aggregates` (graphql.rs:6850) and
+  the live `the_live_core_entry_hides_the_morph_head_and_answers_the_reference_column_error`
+  (graphql.rs:9883). The lane's three production guards are ad-hoc restatements of the same rule
+  (`relation_target_object_metadata_id.is_none()`) and were not applied. Kept from the lane:
+  `rust/parity/backend/morph-publication-probe.py`, which is the instrument that reproduces the
+  core-plane `target*` set difference against both origins whenever a rebuild makes the stale-binary
+  reading possible again. Remaining open question this lane raised but did not answer: whether a
+  morph head with a *set* `relationTargetObjectMetadataId` (a shape the database does not currently
+  contain) should also stay unpublished — unproven, no reference evidence, no test.
 - `.worktrees/job-queue` — idle dirt (~68 minutes at this note): `email/service.rs`,
   `email/worker.rs`, `main.rs`, `queue/worker.rs`, `webhook/dispatch.rs`, `webhook/service.rs`. Its
   `webhook/service.rs` edit overlaps the gate-leg-e lane; salvage after that lane lands.
