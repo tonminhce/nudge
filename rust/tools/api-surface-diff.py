@@ -1860,6 +1860,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
     port_routes = collect_port_routes()
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    served_outside_controllers = []
     probed = 0
     for path in sorted(set(port_routes) | set(ref_routes)):
         if "{" in path or path in ("/", ""):
@@ -1871,9 +1872,12 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
             status, body = get(ref_origin + path, ref_host)
             probed += 1
             entry = port_routes[path]
+            if status != 404 and not is_spa_shell(body):
+                served_outside_controllers.append({"path": path, "http": status})
+                continue
             add("rest", "extra-route:%s" % path,
-                "http %s%s on the reference, no upstream controller declares it"
-                % (status, " (the SPA shell)" if is_spa_shell(body) else ""),
+                "http %s for GET on the reference, no upstream controller declares it"
+                % status,
                 "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
                 entry["line"], "route-extra",
                 known="the port's /auth/impersonate* routes have no reference counterpart"
@@ -1889,7 +1893,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
                 % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
                 ANCHORS["routes"], "route-missing",
                 known=rest_group_note(path))
-    return rest_summary(port_routes, ref_routes, probed)
+    return rest_summary(port_routes, ref_routes, probed, served_outside_controllers)
 
 
 SPA_SHELL_MARKERS = ("<!doctype html", "<html")
@@ -1963,6 +1967,8 @@ _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
 _API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
+_PATH_OPTION_RE = re.compile(r"\bpath\s*:\s*")
+_OPTION_KEY_AFTER_RE = re.compile(r",\s*\w+\s*:")
 
 
 def upstream_api_paths():
@@ -1983,16 +1989,38 @@ def resolve_template(text, api_paths):
     return re.sub(r"\$\{([^}]+)\}", substitute, text)
 
 
+def decorator_path_argument(args):
+    text = (args or "").strip()
+    match = _PATH_OPTION_RE.search(text)
+    if not match:
+        return text
+    rest = text[match.end():]
+    if rest.lstrip().startswith("["):
+        depth = 0
+        for index, char in enumerate(rest):
+            if char == "[":
+                depth += 1
+            elif char == "]":
+                depth -= 1
+                if depth == 0:
+                    return rest[:index + 1]
+        return rest
+    return _OPTION_KEY_AFTER_RE.split(rest, 1)[0]
+
+
 def decorator_bases(args, api_paths):
-    if not (args or "").strip():
+    text = decorator_path_argument(args)
+    if not text:
         return [""]
     bases = []
-    for literal in _DECORATOR_STRING_RE.finditer(args):
+    for literal in _DECORATOR_STRING_RE.finditer(text):
         value = resolve_template(
             next(group for group in literal.groups() if group is not None), api_paths)
         if value and "\x00" not in value:
             bases.append(value.strip("/"))
-    for name in _API_PATH_REF_RE.findall(args):
+    if bases:
+        return bases
+    for name in _API_PATH_REF_RE.findall(text):
         value = api_paths.get(name)
         if value:
             bases.append(value.strip("/"))
@@ -2000,6 +2028,7 @@ def decorator_bases(args, api_paths):
 
 
 def decorator_path(args, api_paths):
+    args = decorator_path_argument(args)
     literal = _DECORATOR_STRING_RE.search(args or "")
     if not literal:
         if (args or "").strip():
@@ -2053,9 +2082,10 @@ def collect_reference_routes():
     return {path: entry for path, entry in out.items() if not entry["templated"]}
 
 
-def rest_summary(port_routes, ref_routes, probed):
+def rest_summary(port_routes, ref_routes, probed, served_outside_controllers):
     return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
             "probed": probed,
+            "referenceServesOutsideControllers": sorted(entry["path"] for entry in served_outside_controllers),
             "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}
 
 

@@ -31,10 +31,18 @@ print(urlunsplit((parts.scheme, parts.netloc, "/" + sys.argv[1], "", "")))
 PY
 )"
 
-if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
+if createdb --maintenance-db="$base_url" "$database_name" 2>/dev/null; then
+  :
+elif docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
   docker exec "$container" createdb -U postgres "$database_name"
 else
-  createdb --maintenance-db="$base_url" "$database_name"
+  printf 'Could not create the isolated database %s against %s\n' "$database_name" "$base_url" >&2
+  exit 1
+fi
+
+if ! psql "$database_url" -tAc 'select 1' >/dev/null 2>&1; then
+  printf 'The isolated database %s is not reachable at the URL the server will use\n' "$database_name" >&2
+  exit 1
 fi
 
 port_is_open() {

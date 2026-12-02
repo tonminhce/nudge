@@ -161,6 +161,26 @@ a deliberate architectural deviation, not as parity.
     authorization-handshake state machine behind `authorize` and both `callback` handlers, so the
     row closes with the route shapes plus a two-sided capture of each redirect, not with the client
     metadata document alone.
+- New census, measured 2026-12-02 by `rust/tools/rest-route-census.py` (artifact
+  `parity/backend/rest-route-surface-2026-12-02.json`): both legs come from route *declarations* —
+  axum `.route()` strings under `crates/server/src` against `@Controller`/`@Get`/`@Post` decorators
+  under the pinned `twenty-server` src, with `ApiPath` values, template literals and
+  `{path: [...], version: …}` option objects resolved and `:param`/`*` handlers excluded. That gives
+  port 55, reference 62, 6 overlapping (`/auth/google`, `/auth/google/redirect`, `/auth/microsoft`,
+  `/auth/microsoft/redirect`, `/auth/oidc/callback`, `/healthz`), **56 reference-declared routes the
+  port does not register** and 49 port-declared routes upstream does not. The 56 group as
+  `restAliases` 17 (`/rest/metadata/*`, `/rest/apiKeys`, `/rest/webhooks`, `/rest/sdk-client/metadata`,
+  `/rest/ai/generate-text`), `webhooks` 9, `connectionProvider` 6, `providerApis` 5, `wellKnown` 5,
+  `oauthAuthorizationServer` 4, `emailing` 3, `discovery` 3, `billing` 2, `openApi` 2. The port-only
+  direction is GET-probed against the read-only reference (no mutating verb is ever sent): 43 of the
+  49 answer 404 there, 4 answer the SPA shell, and `/graphql` answers 200 — it is mounted outside any
+  `@Controller`, so `api-surface-diff.py` now drops a `route-extra` row when the reference answers
+  non-404 and non-shell instead of trusting the decorator scan. The 43 real extras are the port's own
+  REST auth surface (`/auth/sign-up`, `/auth/token`, `/auth/otp/*`, `/auth/workspace-invitations/*`):
+  Twenty 2.61.0 has no REST auth routes at all — its 18 `/auth/*` routes are SSO redirects and auth is
+  GraphQL on `/metadata` — so each row closes when the caller moves to the `/metadata` operation
+  (`crates/front-app/src/auth.rs:357,369,397` are the only product callers) or the route is deleted,
+  not when a probe happens to 404.
 - Error-contract lane (2026-12-02, `feature/error-contract`, capture
   `parity/backend/error-contract-2026-12-02.json`, reference person count 1→1): the shared
   extension builder in `crates/server/src/metadata/api/errors.rs` now emits
