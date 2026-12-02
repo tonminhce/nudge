@@ -2784,8 +2784,11 @@ validation dispatch, `:215-219` suggestion strip, `:656` `has_bearer_token`;
    Closed by `feature/server-auth-surface` (`694af8a`, `9b070cc`, `97a60ca`).
 7. `isPrivate` is declared in the port's `CreateViewInput`/`UpdateViewInput`
    (`selection.rs:1494`, `:1884`) and rejected by the reference.
-8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port; the reference answers
-   `GraphQL introspection has been disabled…` unauthenticated.
+8. `/metadata` introspection (`__schema`/`__type`) is unsupported on the port, which answers
+   `GraphQL introspection has been disabled…` in both credential states; the reference answers that
+   only to a credential-less request and gives a token holder the full schema
+   (`parity/backend/subscription-refusal-reference-2026-12-02.json`,
+   `parity/backend/metadata-operation-kind-2026-12-02.json`).
 
 **Gates.**
 
@@ -6238,6 +6241,32 @@ Measured against the live reference; full artifact and derivation in
 | `PageLayoutWidget.gridPosition` is read by the dashboard lane | `crates/front-app/src/dashboard.rs:41`, `:1439` | the reference exposes `position` only; removing the port extra needs the dashboard query re-pointed |
 | `core."user"` carried six preference columns the reference does not have — CLOSED | `rust/crates/server/migrations/core/20260101000300_core_user_preference_columns.sql` | the reference's `core."user"` has 13 columns and none of them is a preference column; the port now drops `timeZone`/`dateFormat`/`timeFormat`/`numberFormat`/`colorScheme`/`uiScale` in a follow-up migration (the applied migration stays in place so the sqlx history stays valid), and the `the_current_user_dto_carries_the_user_preferences` test asserts the columns are gone |
 | `currentUser` list resolvers — 4 of 6 CLOSED by the member/workspace lists | `rust/crates/server/src/metadata/api/handlers.rs` (`workspace_member_rows`, `user_workspace_rows`), `rust/parity/backend/user-lists-capture-2026-12-02.json` | `workspaceMembers` (16 reference keys incl. per-member `roles`), `deletedWorkspaceMembers` (5), `userWorkspaces` and `workspaces` (the 8 scalar `UserWorkspace` fields) now answer the reference's shapes; the two-sided capture records the identical key sets. The nested heavy fields of `UserWorkspace` match too: the reference answers **null** for `permissionFlags`, `objectRecordsPermissions`, `isImpersonating` and `twoFactorAuthenticationMethodSummary` on the list, and so does the port (the keys stay unset). `availableWorkspaces` is closed too (the sign-in list with the reference's empty `personalInviteToken`/`inviteHash`/`logo`/`sso` and the `WorkspaceUrls` origin). Only `currentWorkspace` still answers null |
+## /metadata operation-kind gate (2026-12-02 evening, `feature/meta-op-kind`)
+
+The reference restricts every one of its 477 `/metadata` root names to a single operation kind, and
+the port dispatched on the name alone. Two-sided captures:
+`rust/parity/backend/metadata-operation-kind-2026-12-02.json` (reference, read-only, `rust/parity/backend/metadata-operation-kind-probe.py`)
+and `rust/parity/backend/metadata-operation-kind-port-2026-12-02.json` (branch build on :3010,
+`rust/parity/backend/opkind-port-capture.sh`). The gate is `crates/server/src/metadata/api.rs:240`;
+the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure recipe
+`rust/parity/backend/opkind-recheck.sh`. Measured reference wording for a misplaced root: HTTP 200,
+`Cannot query field "<name>" on type "<Query|Mutation|Subscription>".`,
+`extensions.code = GRAPHQL_VALIDATION_FAILED`, keys `message`/`locations`/`extensions`.
+
+### Open rows this measurement produced
+
+| Row | Where | Note |
+| --- | --- | --- |
+| `onAgentChatEvent` answers the port's subscription-support wording | `crates/server/src/metadata/api.rs:302` | the reference answers `Entity performing the request does not have permission` with `extensions {code: FORBIDDEN, subCode: PERMISSION_DENIED, userFriendlyMessage: {id: "Sl1ElS", message: "User does not have permission."}}` plus a `path` member, i.e. the root exists and reaches an authorization check the port has no counterpart for |
+| required-argument rejections carry no `locations` | `crates/server/src/metadata/api/graphql.rs:134`, `crates/server/src/metadata/api/selection.rs` (feature/meta-args owns this file) | 6 probes: message byte-identical to the reference, error keys `["extensions","message"]` vs `["extensions","locations","message"]` |
+| an unexpected parameter in the request body is ignored | `crates/server/src/metadata/api.rs:133`, `crates/server/src/metadata/api/graphql.rs:109` | the reference answers HTTP 400 `Unexpected parameter "note" in the request body.` with `extensions.code = BAD_REQUEST`; the port deserializes `GraphqlRequestBody` leniently and executes the document |
+| `ROOT_KINDS` has to be regenerated when a root moves | `rust/parity/backend/gen-root-kinds.py`, pins at `crates/server/src/metadata/api.rs:1018` and `crates/server/src/metadata/api/operation_kind.rs:166`, `:199` | the table is capture-derived, not hand-written: a root added to the registry without a kind row answers under no operation, and the 477-name/disjointness pin is the signal |
+| REST leg of the differ depends on the probed instance's config | `rust/tools/api-surface-diff.py:1772`, `rust/parity/backend/opkind-recheck.sh` | the same branch build measured `rest=58` (29 `route-missing`) when served without `NUDGE_FRONTEND_DIST` and `rest=44` (1) with it — an instance without the app shell turns every shell path into a missing route |
+| the differ's ledger group examples rotate between runs | `rust/tools/api-surface-diff.py:730` | `distinctReference`/`distinctPort` accumulate into an unordered set capped at 50, so the printed example for a group (e.g. `ID` vs `ID!`, `WorkflowRunStatusEnum` vs `TaskStatusEnum`) changes with hash order and churns rows in the generated table below |
+| a misplaced root gets no did-you-mean clause on the port | `crates/server/src/metadata/api.rs:588` | the reference appends one to 214 of the misplaced-root combinations, e.g. `query { eventLogsLive { __typename } }` → `… Did you mean "eventLogs"?`; 54 of those combinations tie between two candidates and graphql-js orders ties by the schema's own field order, so the clause needs the SDL-order candidate list that `parity/backend/metadata-operation-kind-probe.py` now captures |
+| subscription argument and enum order follows the alphabetized SDK file, not the live schema | `crates/server/src/metadata/api/selection.rs:7389`, `:7419`, `:8291` | the reference order is `eventLogsLive(table, fieldFilters)`, `onAgentChatEvent(threadId, agentUniversalIdentifier, threadKey, runId)` and `EventLogTable = WORKSPACE_EVENT, PAGEVIEW, OBJECT_EVENT, USAGE_EVENT, APPLICATION_LOG`; names, shapes and required flags already match and the differ compares arguments as a set, so it reports no row |
+| `/metadata` introspection differs by plane and by credential | `crates/server/src/metadata/api/selection.rs:12028`, `crates/server/src/query/entry/graphql.rs:4093` | the reference refuses `__schema`/`__type` only for a credential-less request and serves the full schema to a token holder (`Subscription` with five roots on `/metadata`, `subscriptionType: null` on core `/graphql`); the port answers `GraphQL introspection has been disabled.` on `/metadata` in both states |
+
 <!-- BEGIN GENERATED api-surface-diff -->
 
 ## API surface divergence (measured 2026-12-03, feature/api-surface-diff)
