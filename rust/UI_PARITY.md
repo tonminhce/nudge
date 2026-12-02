@@ -6577,7 +6577,7 @@ Task verdicts, with the record each one points at above:
 | 7 | roving-focus keyboard model | CLOSED | `dashboard.rs:855`, keyboard capture cited in the task-7 section |
 | 8 | grid compaction/collision | CLOSED | `dashboard.rs:483`, `:587`, `:708`, `:729`; the Rust cases are measured from `react-grid-layout@2.2.4` and pinned at `dashboard.rs:5877`, `:5894`, `:5911` |
 | 9 | chart default field selection | CLOSED | the reference's `useOpportunityDefaultChartConfig` builds the selection from the opportunity object's `amount` (aggregate) and `stage` (group by) and `buildDefaultBarChartConfiguration` adds the member's `timezone` and `firstDayOfTheWeek`; the port now does the same (`dashboard.rs` `chart_defaults_from_objects`, `chart_user_preferences`, `default_widget_configuration`) |
-| 10 | widget/tab settings side-panel pages | OPEN | not started; also carries the `handleSelectTab` edit-mode branches |
+| 10 | widget/tab settings side-panel pages | PARTIAL (tab settings CLOSED, per-type widget bodies OPEN) | the tab-settings side panel is ported and live-captured on the `:3017` lane: it opens from the active tab / new tab / duplicate, shows a **Placement** group (Move left / Move right) and a **Manage** group (Duplicate, "Reset to default" disabled with tooltip, Delete), and Delete/Move/Escape drive the real draft. Code `crates/front-app/src/dashboard_settings.rs:19` (`DashboardSettingsPanel`) + `dashboard.rs:1391`/`:1407`/`:1421` and the actions `dashboard.rs:1793-1968`, mount `dashboard.rs:3774`, widget trigger `dashboard.rs:2881`, CSS `assets/dashboard.css:909-930`. Port leg `parity/dashboards/edit-nudge-tab-settings-settings-2026-12-02.json`; reference leg SOURCE-DERIVED (the reference workspace has no dashboard, so no two-sided pixel capture) from `twenty-v2.61.0` `side-panel/pages/page-layout/components/SidePanelPageLayoutTabSettingsContent.tsx` (`canMoveLeft=currentIndex>0`, `canDelete=tabsSorted.length>1`, `canSetAsPinned=isRecordPage&&…` → a dashboard shows no Pin/Unpin, which the port mirrors). OPEN: per-widget-type settings bodies (chart series/colour/filters, iframe URL, record-table view picker) and the tab colour/filter fields |
 
 The audit row in `parity/objective-completion-audit.md:42` states the branch "did not compile the
 server TEST target (`position_node` was out of scope)". That is not reproducible on the branch:
@@ -7156,3 +7156,71 @@ are deliberate and are recorded here so the ledger is not read as unfixed work.
 Owners: `crates/server/src/auth/routes.rs:21-31`, `crates/server/src/auth/two_factor.rs:1949-1959`,
 `crates/server/src/auth/workspace_lifecycle.rs:1577-1578` (port-only REST routes) and
 `crates/server/src/routes/mod.rs:24` (the reference's OAuth controller paths).
+## Dashboard settings panel — lane `feature/dashboard-settings-panel` (2026-12-02)
+
+Port of the Twenty 2.61.0 dashboard tab/widget settings side panel (task 10, the last open
+dashboard row). Scope is `crates/front-app/**` only. The reference workspace has no dashboard,
+so the reference leg is **source-derived** (`twenty-v2.61.0`) and the port leg is a live capture
+against the `:3017` lane server serving this branch's release bundle over the private
+`nudge_dash_edit` DB — there is no two-sided pixel capture.
+
+### What closed
+
+The side panel opens from the real dashboard draft state and closes like the reference:
+
+- Opening: re-clicking the ACTIVE tab in edit mode, creating a New Tab, or duplicating a tab
+  all open Tab Settings (`dashboard.rs:1793` `open_tab_settings`, called from `select_tab` and
+  `add_tab` `dashboard.rs:1775`). The new-tab/duplicate path focuses the title input
+  (`focus_title=true`), the active-tab click path does not — matching the reference
+  `useOpenPageLayoutTabSettings`.
+- Panel shell `dashboard_settings.rs:19` `DashboardSettingsPanel` renders a right-anchored
+  `aside.dashboard-settings-shell[role=dialog]` with a backdrop, an `h2.dashboard-settings-heading`
+  and an `x` close button; Escape closes it (`dashboard_settings.rs:32` window keydown listener that
+  skips INPUT/TEXTAREA so typing is not interrupted).
+- **Placement** group (`dashboard_settings.rs:130`): the reference order `Pin tab`
+  (`dashboard_settings.rs:149`), `Unpin tab` (`:158`), `Move left` (`:167`), `Move right` (`:176`),
+  each shown only when `tab_settings_flags` (`dashboard.rs:1407`) allows it.
+- **Manage** group (`dashboard_settings.rs:184`): Duplicate (`copy_suffix` `dashboard.rs:1421`,
+  mirrors the reference's ` (Copy)` append), "Reset to default" always disabled with tooltip
+  "No default configuration available for this tab", and Delete shown only when >1 tab. Disabled
+  items use `aria-disabled`/`data-disabled` (not native `disabled`) so the tooltip still shows on
+  hover (`dashboard_settings.rs:288`).
+- Widget settings (`dashboard_settings.rs:237`) opens from the per-card `dots-vertical` trigger
+  (`dashboard.rs:2881` `WidgetCardSettings`) with a **Manage** group: Replace widget
+  (`begin_replace_widget` `dashboard.rs:1962`), Reset-disabled, Delete widget
+  (`delete_open_widget` `dashboard.rs:1967`).
+- Tab actions: `duplicate_tab` (`dashboard.rs:1853`), `delete_tab` (`:1895`), `move_tab` (`:1920`),
+  `pin_tab` (`:1934`), `unpin_tab` (`:1948`), `rename_tab` (`:1845`).
+- CSS: dedicated `.dashboard-settings-*` block and the `.widget-card-settings` visibility mirror of
+  `.widget-card-remove` at `assets/dashboard.css:909-930`.
+
+### Measured on the port (theme=dark, 1440×900)
+
+`parity/dashboards/edit-nudge-tab-settings-settings-2026-12-02.json`:
+
+- panel `box { x:940, width:500, height:900 }`, `position:fixed`,
+  `transition:transform 0.3s`, `boxShadow` = `--t-box-shadow-strong`, `fontFamily` = Inter — i.e.
+  `--t-side-panel-width` 500px and `--t-animation-duration-normal`.
+- item `min-height:32px`, `border-radius:12px` (`--t-border-radius-md` 16 − `--t-spacing-1` 4),
+  `gap:8px` (`--t-spacing-2`), `font-size:13px` (`--t-font-size-md`), `cursor:pointer`.
+- Behaviour steps: single tab → items `[Duplicate, Reset(disabled)]`, `pinShown:false`; after
+  Duplicate → tabs `[Tab 1, "Tab 1 (Copy)"]`, items `[Move left, Duplicate, Reset, Delete]`, title
+  focused; New Tab → 3 tabs; opening the MIDDLE tab → items in exact reference order
+  `[Move left, Move right, Duplicate, Reset to default, Delete]` with `pinShown:false`; Move right
+  reorders `Tab 1 | Untitled | Tab 1 (Copy)`; Delete → 2 tabs and panel closes; re-click reopens;
+  Escape closes; card dots → Widget Settings `[Replace widget, Reset(disabled), Delete widget]`.
+
+### Open (deferred, not this lane)
+
+- Per-widget-type settings bodies: the reference renders a different content page per widget type
+  (`SidePanelPageLayoutWidgetSettings.tsx`) — chart series/colour/filters, iframe URL, record-table
+  view picker. The port shows the shared Manage group only.
+- Tab colour and visibility/filter fields on the tab page.
+- Pin / Unpin: the placement section renders `Pin tab` (`IconPinned`) and `Unpin tab`
+  (`IconPinnedOff`) as the first two entries in the reference's order (`getTabSettingsPlacementItems.ts`),
+  wired to live reorder actions (`dashboard.rs:1934` `pin_tab` → front, `dashboard.rs:1948`
+  `unpin_tab` → demote). They are gated by `tab_settings_flags` where `can_set_as_pinned=false` /
+  `can_unpin=false`, mirroring the reference rule `canSetAsPinned = isRecordPage && …`: a dashboard
+  is never a record page, so they correctly do not render on the dashboard capture (`pinShown:false`).
+  The persisted pinned-state marker a record page needs (a flag that reorders the tab strip) is the
+  record-page layout work, not this lane.
