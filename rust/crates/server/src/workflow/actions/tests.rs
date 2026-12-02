@@ -1,9 +1,21 @@
+use std::collections::HashMap;
+
+use serde_json::{json, Value};
+
 use super::action_type::{WorkflowActionType, ALL_WORKFLOW_ACTION_TYPES};
 use super::email_document::{
     is_canonical_email_document, is_valid_email_document, EMAIL_DOCUMENT_SCHEMA_VERSION,
 };
+use super::error::WorkflowStepExecutorErrorCode;
+use super::exec::{
+    compute_workflow_duration_in_ms, is_wait_event_name, iso_from_epoch_ms, least_loaded_index,
+    order_records_by_id, pick_record_plan, record_id_text, round_robin_index,
+    wait_for_event_action_output, DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE,
+    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, PICK_INVALID_INPUT_MESSAGE,
+    PICK_NO_CANDIDATES_MESSAGE, PICK_NOT_A_PICK_ACTION, PickRecordPlan, ROUND_ROBIN_STRATEGY,
+    WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION, WAIT_UNRESOLVED_RECORD_MESSAGE,
+};
 use super::settings::*;
-use serde_json::{json, Value};
 
 const STEP_ID: &str = "8d5a0b6c-3f1e-4e4a-9a3b-2f6d1c0e7a11";
 const OTHER_ID: &str = "2b7c4e1a-5d3f-4a8b-9c6e-1f0a2d3b4c5e";
@@ -1773,4 +1785,444 @@ fn a_canonical_document_carries_the_current_schema_version() {
 
 fn email_document_attrs_version_of(value: &Value) -> Option<i64> {
     super::email_document::email_document_attrs_version(value)
+}
+
+const WAIT_NOW_MS: i64 = 1_791_108_000_000;
+
+fn trigger_context() -> Value {
+    json!({ "trigger": { "object": { "id": "company-id" } } })
+}
+
+fn wait_step(input: Value) -> Value {
+    step("WAIT_FOR_EVENT", "Wait for event", input)
+}
+
+fn pick_step(input: Value) -> Value {
+    step("PICK_RECORD", "Pick a record", input)
+}
+
+fn wait_error(input: Value, context: &Value) -> super::error::WorkflowStepExecutorError {
+    wait_for_event_action_output(&wait_step(input), context, WAIT_NOW_MS)
+        .expect_err("the step should refuse")
+}
+
+fn wait_output(input: Value, context: &Value) -> Value {
+    wait_for_event_action_output(&wait_step(input), context, WAIT_NOW_MS)
+        .expect("wait output")
+        .wait
+        .expect("the step should arm a wait")
+}
+
+fn wait_keys(wait: &Value) -> Vec<String> {
+    wait.as_object()
+        .expect("wait object")
+        .keys()
+        .cloned()
+        .collect()
+}
+
+#[test]
+fn a_wait_step_arms_the_event_for_the_record_its_variable_resolves_to() {
+    let output = wait_for_event_action_output(
+        &wait_step(json!({
+            "eventName": "company.updated",
+            "recordId": "{{trigger.object.id}}",
+            "updatedFields": ["stage"]
+        })),
+        &trigger_context(),
+        WAIT_NOW_MS,
+    )
+    .expect("wait output");
+
+    assert_eq!(
+        output.wait,
+        Some(json!({
+            "type": "EVENT",
+            "eventName": "company.updated",
+            "recordId": "company-id",
+            "updatedFields": ["stage"]
+        }))
+    );
+    assert_eq!(output.result, None, "arming a wait hands the step no result");
+    assert_eq!(output.error, None);
+}
+
+#[test]
+fn a_wait_step_expires_after_its_timeout() {
+    assert_eq!(
+        wait_output(
+            json!({ "eventName": "task.created", "timeout": { "days": 1, "hours": "2", "minutes": "" } }),
+            &trigger_context()
+        ),
+        json!({
+            "type": "EVENT",
+            "eventName": "task.created",
+            "expiresAt": "2026-10-05T12:00:00.000Z"
+        })
+    );
+}
+
+#[test]
+fn a_wait_step_writes_its_wait_keys_in_the_reference_order() {
+    let wait = wait_output(
+        json!({
+            "eventName": "deal.updated",
+            "recordId": "{{trigger.object.id}}",
+            "updatedFields": ["stage"],
+            "timeout": { "minutes": 5 }
+        }),
+        &trigger_context(),
+    );
+
+    assert_eq!(
+        wait_keys(&wait),
+        vec![
+            String::from("type"),
+            String::from("eventName"),
+            String::from("recordId"),
+            String::from("updatedFields"),
+            String::from("expiresAt")
+        ]
+    );
+}
+
+#[test]
+fn a_wait_step_without_options_arms_only_its_event() {
+    let wait = wait_output(json!({ "eventName": "company.created" }), &json!({}));
+
+    assert_eq!(wait, json!({ "type": "EVENT", "eventName": "company.created" }));
+    assert_eq!(
+        wait_keys(&wait),
+        vec![String::from("type"), String::from("eventName")]
+    );
+}
+
+#[test]
+fn a_wait_step_drops_empty_and_null_options() {
+    assert_eq!(
+        wait_output(
+            json!({ "eventName": "person.updated", "updatedFields": [], "timeout": null }),
+            &json!({})
+        ),
+        json!({ "type": "EVENT", "eventName": "person.updated" })
+    );
+    assert_eq!(
+        wait_output(
+            json!({ "eventName": "person.updated", "recordId": "", "timeout": { "seconds": 0 } }),
+            &json!({})
+        ),
+        json!({ "type": "EVENT", "eventName": "person.updated" })
+    );
+}
+
+#[test]
+fn a_wait_step_refuses_to_widen_when_its_record_resolves_to_nothing() {
+    let error = wait_error(
+        json!({ "eventName": "company.updated", "recordId": "{{trigger.missing.id}}" }),
+        &trigger_context(),
+    );
+
+    assert_eq!(error.message, WAIT_UNRESOLVED_RECORD_MESSAGE);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepInput);
+}
+
+#[test]
+fn a_wait_step_refuses_a_timeout_it_cannot_read() {
+    let error = wait_error(
+        json!({ "eventName": "company.updated", "timeout": { "hours": "soon" } }),
+        &trigger_context(),
+    );
+
+    assert_eq!(error.message, DURATION_NON_NEGATIVE_MESSAGE);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepInput);
+}
+
+#[test]
+fn a_wait_step_refuses_a_timeout_too_long_to_schedule() {
+    let error = wait_error(
+        json!({ "eventName": "company.updated", "timeout": { "days": 100000000 } }),
+        &trigger_context(),
+    );
+
+    assert_eq!(error.message, DURATION_ONE_YEAR_MESSAGE);
+}
+
+#[test]
+fn a_wait_step_refuses_an_event_it_could_never_match() {
+    let object_name = wait_error(json!({ "eventName": "my_object.created" }), &json!({}));
+    let no_suffix = wait_error(json!({ "eventName": "company" }), &json!({}));
+    let no_name = wait_error(json!({}), &json!({}));
+
+    assert_eq!(
+        object_name.message,
+        "Invalid event to wait for: \"my_object.created\""
+    );
+    assert_eq!(no_suffix.message, "Invalid event to wait for: \"company\"");
+    assert_eq!(no_name.message, "Invalid event to wait for: \"undefined\"");
+}
+
+#[test]
+fn a_wait_step_refuses_a_step_of_another_type() {
+    let error = wait_for_event_action_output(
+        &step("DELAY", "Delay", json!({ "eventName": "company.updated" })),
+        &json!({}),
+        WAIT_NOW_MS,
+    )
+    .expect_err("the step is not a wait for event action");
+
+    assert_eq!(error.message, WAIT_NOT_A_WAIT_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+}
+
+#[test]
+fn the_wait_event_name_predicate_matches_the_reference_pattern() {
+    for suffix in WAIT_EVENT_SUFFIXES {
+        assert!(
+            is_wait_event_name(format!("company.{suffix}").as_str()),
+            "{suffix} should be a waitable event"
+        );
+    }
+
+    assert!(is_wait_event_name("task2.deleted"));
+    assert!(!is_wait_event_name("Company.created"));
+    assert!(!is_wait_event_name("2company.created"));
+    assert!(!is_wait_event_name(".created"));
+    assert!(!is_wait_event_name("company.created.extra"));
+    assert!(!is_wait_event_name("company.created\n"));
+    assert!(!is_wait_event_name("company.archived"));
+    assert!(!is_wait_event_name("comp-any.created"));
+}
+
+#[test]
+fn the_duration_helper_adds_the_reference_units() {
+    assert_eq!(compute_workflow_duration_in_ms(&json!({})).expect("zero"), 0.0);
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "days": 1, "hours": "2", "minutes": "" }))
+            .expect("milliseconds"),
+        93_600_000.0
+    );
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "seconds": "30" })).expect("milliseconds"),
+        30_000.0
+    );
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "days": true })).expect("milliseconds"),
+        86_400_000.0
+    );
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "hours": false, "minutes": null }))
+            .expect("milliseconds"),
+        0.0
+    );
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "days": "0.5" })).expect("milliseconds"),
+        43_200_000.0
+    );
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "minutes": "1e3" })).expect("milliseconds"),
+        60_000_000.0
+    );
+    assert_eq!(
+        compute_workflow_duration_in_ms(&json!({ "seconds": 365.0 })).expect("one year"),
+        365_000.0
+    );
+}
+
+#[test]
+fn the_duration_helper_refuses_parts_the_reference_refuses() {
+    for duration in [
+        json!({ "minutes": -1 }),
+        json!({ "days": -0.5 }),
+        json!({ "hours": "1,5" }),
+        json!({ "seconds": "1.2.3" }),
+        json!({ "days": [1, 2] }),
+        json!({ "days": {} }),
+        json!({ "days": 100000000 }),
+        json!({ "seconds": 31_536_000_001.0 }),
+    ] {
+        let error = compute_workflow_duration_in_ms(&duration)
+            .expect_err("the duration should refuse");
+
+        assert!(
+            error.message == DURATION_NON_NEGATIVE_MESSAGE
+                || error.message == DURATION_ONE_YEAR_MESSAGE,
+            "unexpected refusal for {duration}: {}",
+            error.message
+        );
+    }
+}
+
+#[test]
+fn the_iso_helper_prints_the_reference_millisecond_utc_form() {
+    assert_eq!(iso_from_epoch_ms(WAIT_NOW_MS), "2026-10-04T10:00:00.000Z");
+    assert_eq!(iso_from_epoch_ms(WAIT_NOW_MS + 1), "2026-10-04T10:00:00.001Z");
+    assert_eq!(iso_from_epoch_ms(i64::MAX), INVALID_JS_DATE);
+}
+
+fn pick_request(input: Value) -> super::exec::PickRecordRequest {
+    match pick_record_plan(&pick_step(input), &trigger_context()).expect("pick plan") {
+        PickRecordPlan::Request(request) => request,
+        PickRecordPlan::StepError(message) => panic!("the step should not refuse: {message}"),
+    }
+}
+
+fn pick_refusal(input: Value) -> &'static str {
+    match pick_record_plan(&pick_step(input), &trigger_context()).expect("pick plan") {
+        PickRecordPlan::StepError(message) => message,
+        PickRecordPlan::Request(request) => panic!("the step should refuse: {request:?}"),
+    }
+}
+
+#[test]
+fn a_pick_step_reads_its_object_strategy_and_candidates() {
+    let request = pick_request(json!({
+        "objectName": "person",
+        "strategy": "ROUND_ROBIN",
+        "recordIds": ["b-id", "a-id"],
+        "loadBalance": { "objectNameSingular": "company", "fieldName": "people" }
+    }));
+
+    assert_eq!(request.object_name, "person");
+    assert_eq!(request.strategy.as_deref(), Some(ROUND_ROBIN_STRATEGY));
+    assert_eq!(request.record_ids, vec![json!("b-id"), json!("a-id")]);
+    assert_eq!(
+        request.load_balance,
+        Some(super::exec::PickRecordLoadBalance {
+            object_name_singular: Some(String::from("company")),
+            field_name: Some(String::from("people")),
+        })
+    );
+}
+
+#[test]
+fn a_pick_step_resolves_its_candidates_from_a_variable() {
+    let request = pick_record_plan(
+        &pick_step(json!({
+            "objectName": "{{trigger.objectName}}",
+            "strategy": "{{trigger.strategy}}",
+            "recordIds": "{{trigger.recordIds}}"
+        })),
+        &json!({
+            "trigger": {
+                "objectName": "company",
+                "strategy": "LOAD_BALANCED",
+                "recordIds": ["c-1", "c-2"]
+            }
+        }),
+    )
+    .expect("pick plan");
+    let PickRecordPlan::Request(request) = request else {
+        panic!("the step should build a request");
+    };
+
+    assert_eq!(request.object_name, "company");
+    assert_eq!(request.strategy.as_deref(), Some(LOAD_BALANCED_STRATEGY));
+    assert_eq!(request.record_ids, vec![json!("c-1"), json!("c-2")]);
+    assert_eq!(request.load_balance, None);
+}
+
+#[test]
+fn a_pick_step_refuses_input_it_cannot_run() {
+    assert_eq!(pick_refusal(json!({ "recordIds": ["a"] })), PICK_INVALID_INPUT_MESSAGE);
+    assert_eq!(
+        pick_refusal(json!({ "objectName": "", "recordIds": ["a"] })),
+        PICK_INVALID_INPUT_MESSAGE
+    );
+    assert_eq!(
+        pick_refusal(json!({ "objectName": "person", "recordIds": "{{trigger.object}" })),
+        PICK_INVALID_INPUT_MESSAGE
+    );
+    assert_eq!(
+        pick_refusal(json!({ "objectName": "person" })),
+        PICK_INVALID_INPUT_MESSAGE
+    );
+    assert_eq!(
+        pick_refusal(json!({ "objectName": "person", "recordIds": [] })),
+        PICK_NO_CANDIDATES_MESSAGE
+    );
+    assert_eq!(
+        pick_refusal(json!({ "recordIds": [] })),
+        PICK_INVALID_INPUT_MESSAGE,
+        "the object name is checked before the candidate list"
+    );
+}
+
+#[test]
+fn a_pick_step_refuses_a_step_of_another_type() {
+    let error = pick_record_plan(
+        &step("FIND_RECORDS", "Find", json!({ "recordIds": ["a"] })),
+        &json!({}),
+    )
+    .expect_err("the step is not a pick record action");
+
+    assert_eq!(error.message, PICK_NOT_A_PICK_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+}
+
+#[test]
+fn a_pick_step_orders_candidates_by_record_id() {
+    let ordered = order_records_by_id(vec![
+        json!({ "id": "f0000000-0000-4000-8000-000000000000" }),
+        json!({ "id": "0b8d3f1e-1a2b-4c3d-9e8f-000000000001" }),
+        json!({ "id": "11111111-1111-4111-8111-111111111111" }),
+    ]);
+    let ids = ordered
+        .iter()
+        .map(record_id_text)
+        .collect::<Vec<String>>();
+
+    assert_eq!(
+        ids,
+        vec![
+            String::from("0b8d3f1e-1a2b-4c3d-9e8f-000000000001"),
+            String::from("11111111-1111-4111-8111-111111111111"),
+            String::from("f0000000-0000-4000-8000-000000000000"),
+        ]
+    );
+    assert_eq!(record_id_text(&json!({ "name": "no id" })), "undefined");
+}
+
+#[test]
+fn the_least_loaded_candidate_wins_only_on_a_strict_smaller_count() {
+    let counts = [
+        (String::from("a"), 3.0),
+        (String::from("b"), 1.0),
+        (String::from("c"), 1.0),
+    ]
+    .into_iter()
+    .collect::<HashMap<String, f64>>();
+
+    assert_eq!(
+        least_loaded_index(&["a".into(), "b".into(), "c".into()], &counts),
+        1
+    );
+    assert_eq!(least_loaded_index(&[], &counts), 0);
+    assert_eq!(
+        least_loaded_index(&["a".into(), "unrelated".into()], &counts),
+        1,
+        "a candidate with no group counts as zero related records"
+    );
+    assert_eq!(
+        least_loaded_index(&["a".into(), "b".into()], &counts),
+        1
+    );
+    assert_eq!(
+        least_loaded_index(
+            &["b".into(), "c".into()],
+            &[(String::from("b"), 1.0), (String::from("c"), 1.0)]
+                .into_iter()
+                .collect::<HashMap<String, f64>>()
+        ),
+        0,
+        "a tie keeps the first ordered candidate"
+    );
+}
+
+#[test]
+fn the_round_robin_cursor_wraps_the_candidate_count() {
+    assert_eq!(round_robin_index(1, 3), 0);
+    assert_eq!(round_robin_index(2, 3), 1);
+    assert_eq!(round_robin_index(3, 3), 2);
+    assert_eq!(round_robin_index(4, 3), 0);
+    assert_eq!(round_robin_index(7, 1), 0);
 }

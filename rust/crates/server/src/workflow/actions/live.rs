@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
+use chrono::Utc;
+use rand::Rng;
 use reqwest::header::{HeaderName, HeaderValue};
 use reqwest::Method;
 use serde_json::{json, Map, Value};
@@ -10,8 +12,8 @@ use crate::email::service::send_transactional_email_with_from;
 use crate::email::templates::RenderedEmail;
 use crate::query::entry::workspace_cache::{cached_workspace, CachedWorkspace};
 use crate::query::runner::{
-    create_one_with_snapshot, find_many, run_mutation_one, FilteredMutationKind, FindManyArgs,
-    RunnerSchema,
+    create_one_with_snapshot, find_many, group_by, run_mutation_one, Aggregate,
+    FilteredMutationKind, FindManyArgs, GroupByDefinition, RunnerSchema, QUERY_MAX_RECORDS,
 };
 use crate::secure_http::client::SecureHttpClient;
 use crate::secure_http::error::{OutboundRequestContext, OutboundRequestSource};
@@ -20,6 +22,7 @@ use crate::workflow::filter::{evaluate_step_filters, StepFilter, StepFilterGroup
 use crate::workflow::runner::execute::{StepActionRunner, StepRunFuture};
 use crate::workflow::runner::machine::{ActionOutput, RunMachine};
 use crate::workflow::runner::state::build_iterator_reset_patch;
+use crate::workflow::variable::value::js_to_string;
 
 use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::email_document_to_plain_text;
@@ -28,9 +31,13 @@ use super::exec::{
     build_email_step_log, build_http_request_step_log, delay_action_output, email_action_output,
     email_plan, empty_action_output, find_records_output, form_action_output, http_action_output,
     http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
-    parse_comma_separated_emails, recipients_error, record_mutation_output, record_request,
-    run_context, unsupported_action, EmailPlan, EmailToolOutput, HttpToolOutput, RecordRequest,
-    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
+    least_loaded_index, order_records_by_id, parse_comma_separated_emails, pick_record_plan,
+    record_id_text, recipients_error, record_mutation_output, record_request, round_robin_index,
+    run_context, unsupported_action, wait_for_event_action_output, EmailPlan, EmailToolOutput,
+    HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest, LOAD_BALANCED_STRATEGY,
+    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE,
+    PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
+    ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS, ROUND_ROBIN_STRATEGY,
 };
 
 pub const WORKFLOW_ACTION_UNAVAILABLE: &str = "action execution is not available in this build";
@@ -521,6 +528,171 @@ impl LiveStepRunner {
                 + total_ms,
         )
     }
+    fn run_wait_for_event(step: &Value, context: &Value) -> ActionOutput {
+        wait_for_event_action_output(step, context, Utc::now().timestamp_millis())
+            .unwrap_or_else(|error| ActionOutput::user_failure(error.message))
+    }
+
+    async fn counts_by_candidate(
+        &self,
+        schema: &RunnerSchema,
+        load_balance: &PickRecordLoadBalance,
+        candidate_ids: &[String],
+    ) -> Result<HashMap<String, f64>, String> {
+        let object_name = load_balance
+            .object_name_singular
+            .clone()
+            .unwrap_or_default();
+        let field_name = load_balance.field_name.clone().unwrap_or_default();
+        let definition = GroupByDefinition {
+            field_name: field_name.clone(),
+            relation_target_field_name: Some(String::from("id")),
+            ..Default::default()
+        };
+        let mut relation_filter = Map::new();
+
+        relation_filter.insert(field_name, json!({ "id": { "in": candidate_ids } }));
+
+        let rows = group_by(
+            &self.state.core_pool,
+            schema,
+            &object_name,
+            Some(&Value::Object(relation_filter)),
+            false,
+            std::slice::from_ref(&definition),
+            std::slice::from_ref(&Aggregate::total_count()),
+            Some(QUERY_MAX_RECORDS),
+            None,
+        )
+        .await
+        .map_err(|_| String::from(PICK_FAILED_TO_COUNT_MESSAGE))?;
+
+        let mut counts = HashMap::new();
+
+        for row in rows {
+            let Some(dimension) = row
+                .group_key
+                .as_array()
+                .and_then(|keys| keys.first())
+                .filter(|dimension| !dimension.is_null())
+            else {
+                continue;
+            };
+            let count = row
+                .values
+                .first()
+                .and_then(|(_, value)| value.as_f64())
+                .unwrap_or(0.0);
+
+            counts.insert(js_to_string(dimension), count);
+        }
+
+        Ok(counts)
+    }
+
+    async fn round_robin_cursor(&self, step_id: &str) -> Result<i64, String> {
+        let key = format!(
+            "{ROUND_ROBIN_CURSOR_KEY_PREFIX}:{}:{step_id}",
+            self.workspace_id
+        );
+        let mut connection = self
+            .state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .map_err(|error| error.to_string())?;
+        let next_cursor = redis::cmd("INCR")
+            .arg(&key)
+            .query_async::<i64>(&mut connection)
+            .await
+            .map_err(|error| error.to_string())?;
+
+        redis::cmd("EXPIRE")
+            .arg(&key)
+            .arg(ROUND_ROBIN_CURSOR_TTL_SECONDS)
+            .query_async::<i64>(&mut connection)
+            .await
+            .map_err(|error| error.to_string())?;
+
+        Ok(next_cursor)
+    }
+
+    async fn run_pick_record(&self, step: &Value, context: &Value) -> ActionOutput {
+        let request = match pick_record_plan(step, context) {
+            Ok(PickRecordPlan::Request(request)) => request,
+            Ok(PickRecordPlan::StepError(message)) => {
+                return ActionOutput::system_failure(message)
+            }
+            Err(error) => return ActionOutput::user_failure(error.message),
+        };
+        let Ok(cached) = self.cached().await else {
+            return ActionOutput::system_failure("Workspace metadata could not be loaded");
+        };
+        let schema = Self::schema_of(&cached, self.workspace_member_id);
+        let args = FindManyArgs {
+            filter: Some(json!({ "id": { "in": request.record_ids } })),
+            order_by: None,
+            first: Some(QUERY_MAX_RECORDS),
+            last: None,
+            after: None,
+            before: None,
+            offset: None,
+            with_deleted: false,
+            selected_field_names: Vec::new(),
+            skip_channel_visibility: false,
+            should_bypass_query_max_records: false,
+        };
+
+        let page = match find_many(
+            &self.state.core_pool,
+            &schema,
+            &request.object_name,
+            &args,
+            true,
+            &[],
+        )
+        .await
+        {
+            Ok(page) => page,
+            Err(error) => return ActionOutput::system_failure(error.message().to_string()),
+        };
+        let ordered = order_records_by_id(page.records);
+
+        if ordered.is_empty() {
+            return ActionOutput::system_failure(PICK_RECORDS_NOT_FOUND_MESSAGE);
+        }
+
+        let candidate_ids = ordered
+            .iter()
+            .map(record_id_text)
+            .collect::<Vec<String>>();
+
+        if request.strategy.as_deref() == Some(LOAD_BALANCED_STRATEGY) {
+            let Some(load_balance) = request.load_balance.as_ref() else {
+                return ActionOutput::system_failure(PICK_MISSING_LOAD_BALANCE_MESSAGE);
+            };
+
+            return match self.counts_by_candidate(&schema, load_balance, &candidate_ids).await {
+                Ok(counts) => {
+                    let index = least_loaded_index(&candidate_ids, &counts);
+
+                    ActionOutput::success(ordered[index].clone())
+                }
+                Err(message) => ActionOutput::system_failure(message),
+            };
+        }
+
+        let index = if request.strategy.as_deref() == Some(ROUND_ROBIN_STRATEGY) {
+            match self.round_robin_cursor(step_id_of(step)).await {
+                Ok(cursor) => round_robin_index(cursor, ordered.len()),
+                Err(message) => return ActionOutput::system_failure(message),
+            }
+        } else {
+            rand::thread_rng().gen_range(0..ordered.len())
+        };
+
+        ActionOutput::success(ordered[index].clone())
+    }
 }
 
 fn object_name_of(step: &Value, context: &Value) -> Option<String> {
@@ -636,11 +808,537 @@ impl StepActionRunner for LiveStepRunner {
                 WorkflowActionType::Delay => Self::run_delay(step, &context),
                 WorkflowActionType::Form => form_action_output(),
                 WorkflowActionType::Empty => empty_action_output(),
+                WorkflowActionType::WaitForEvent => Self::run_wait_for_event(step, &context),
+                WorkflowActionType::PickRecord => self.run_pick_record(step, &context).await,
                 other => ActionOutput::system_failure(format!(
                     "{} {WORKFLOW_ACTION_UNAVAILABLE}",
                     unsupported_action(other)
                 )),
             }
         })
+    }
+}
+
+#[cfg(test)]
+mod live_step_db_tests {
+    use serde_json::{json, Value};
+    use uuid::Uuid;
+
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+    use crate::workflow::actions::exec::{
+        PICK_INVALID_INPUT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+        PICK_RECORDS_NOT_FOUND_MESSAGE,
+    };
+    use crate::workflow::runner::execute::StepActionRunner;
+    use crate::workflow::runner::machine::RunMachine;
+    use crate::workflow::test_support::drop_workflow_workspace;
+    use crate::workflow::test_support::insert_company;
+    use crate::workflow::test_support::insert_person;
+    use crate::workflow::test_support::seeded_workflow_workspace;
+    use crate::workflow::test_support::WorkflowWorkspace;
+
+    use super::LiveStepRunner;
+    use super::WORKFLOW_ACTION_UNAVAILABLE;
+
+    const FIRST: &str = "01111111-1111-4111-8111-111111111111";
+    const SECOND: &str = "02222222-2222-4222-8222-222222222222";
+    const THIRD: &str = "03333333-3333-4333-8333-333333333333";
+    const ABSENT: &str = "04444444-4444-4444-8444-444444444444";
+    const STEP: &str = "pick-1";
+
+    fn uuid_of(value: &str) -> Uuid {
+        Uuid::parse_str(value).expect("a uuid fixture")
+    }
+
+    fn pick_step(input: Value) -> Value {
+        json!({
+            "id": STEP,
+            "name": "Pick a record",
+            "type": "PICK_RECORD",
+            "valid": true,
+            "settings": { "input": input }
+        })
+    }
+
+    fn runner_of(workspace: &WorkflowWorkspace) -> LiveStepRunner {
+        LiveStepRunner::new(
+            workspace.state.clone(),
+            workspace.workspace_id(),
+            Uuid::new_v4(),
+            None,
+            None,
+        )
+    }
+
+    async fn run_pick(workspace: &WorkflowWorkspace, input: Value) -> Value {
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+
+        runner_of(workspace)
+            .run_step(&pick_step(input), &machine)
+            .await
+            .result
+            .expect("the pick step should return the record it chose")
+    }
+
+    #[tokio::test]
+    async fn a_live_pick_step_returns_one_of_the_candidate_people() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        for id in [FIRST, SECOND, THIRD] {
+            insert_person(
+                workspace.pool(),
+                workspace.schema_name(),
+                uuid_of(id),
+                "Candidate",
+                None,
+            )
+            .await;
+        }
+
+        let mut chosen = Vec::new();
+
+        for _ in 0..40 {
+            let record = run_pick(
+                &workspace,
+                json!({ "objectName": "person", "recordIds": [THIRD, FIRST, SECOND] }),
+            )
+            .await;
+            let id = record
+                .get("id")
+                .and_then(Value::as_str)
+                .expect("the chosen record carries its id");
+
+            assert!(
+                [FIRST, SECOND, THIRD].contains(&id),
+                "only a candidate can be chosen, got {id}"
+            );
+            assert_eq!(
+                record.get("jobTitle").and_then(Value::as_str),
+                Some("Candidate"),
+                "the chosen record carries its fields"
+            );
+            chosen.push(id.to_string());
+        }
+
+        let distinct = chosen
+            .iter()
+            .collect::<std::collections::BTreeSet<&String>>()
+            .len();
+
+        assert!(
+            distinct > 1,
+            "the random strategy spreads the choice over the candidates, measured {chosen:?}"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_pick_step_reports_candidates_that_are_not_records() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &pick_step(json!({ "objectName": "person", "recordIds": [ABSENT] })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(PICK_RECORDS_NOT_FOUND_MESSAGE)
+        );
+        assert!(output.result.is_none());
+        assert!(
+            !output.is_user_error,
+            "the reference retries a missing candidate as a system failure"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_pick_step_returns_unreadable_input_as_a_retried_step_error() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(&pick_step(json!({ "recordIds": [FIRST] })), &machine)
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(PICK_INVALID_INPUT_MESSAGE),
+            "the reference returns the error object rather than throwing one"
+        );
+        assert!(
+            !output.is_user_error,
+            "a returned error object carries no user-error flag, so the reference retries it"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_round_robin_pick_walks_the_candidates_in_id_order() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        for id in [THIRD, FIRST, SECOND] {
+            insert_person(
+                workspace.pool(),
+                workspace.schema_name(),
+                uuid_of(id),
+                "Round",
+                None,
+            )
+            .await;
+        }
+
+        let mut visited = Vec::new();
+
+        for _ in 0..4 {
+            let record = run_pick(
+                &workspace,
+                json!({
+                    "objectName": "person",
+                    "strategy": "ROUND_ROBIN",
+                    "recordIds": [THIRD, SECOND, FIRST]
+                }),
+            )
+            .await;
+
+            visited.push(
+                record
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .expect("a chosen id")
+                    .to_string(),
+            );
+        }
+
+        assert_eq!(
+            visited,
+            vec![
+                String::from(FIRST),
+                String::from(SECOND),
+                String::from(THIRD),
+                String::from(FIRST)
+            ],
+            "the cursor advances one candidate per run and wraps the ordered list"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_load_balanced_pick_chooses_the_company_with_the_fewest_people() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        for id in [FIRST, SECOND, THIRD] {
+            insert_company(
+                workspace.pool(),
+                workspace.schema_name(),
+                uuid_of(id),
+                "Company",
+            )
+            .await;
+        }
+
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            uuid_of("05555555-5555-4555-8555-555555555555"),
+            "One",
+            Some(uuid_of(FIRST)),
+        )
+        .await;
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            uuid_of("09999999-9999-4999-8999-999999999999"),
+            "Two",
+            Some(uuid_of(FIRST)),
+        )
+        .await;
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            uuid_of("06666666-6666-4666-8666-666666666666"),
+            "Three",
+            Some(uuid_of(SECOND)),
+        )
+        .await;
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            uuid_of("07777777-7777-4777-8777-777777777777"),
+            "Four",
+            Some(uuid_of(THIRD)),
+        )
+        .await;
+
+        let record = run_pick(
+            &workspace,
+            json!({
+                "objectName": "company",
+                "strategy": "LOAD_BALANCED",
+                "recordIds": [THIRD, FIRST, SECOND],
+                "loadBalance": { "objectNameSingular": "person", "fieldName": "company" }
+            }),
+        )
+        .await;
+
+        assert_eq!(
+            record.get("id").and_then(Value::as_str),
+            Some(SECOND),
+            "the first ordered company at the lowest count wins the tie with the third"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_load_balanced_pick_keeps_the_first_candidate_on_a_tie() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        for id in [SECOND, THIRD] {
+            insert_company(
+                workspace.pool(),
+                workspace.schema_name(),
+                uuid_of(id),
+                "Company",
+            )
+            .await;
+        }
+
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            uuid_of("08888888-8888-4888-8888-888888888888"),
+            "One",
+            Some(uuid_of(THIRD)),
+        )
+        .await;
+
+        let record = run_pick(
+            &workspace,
+            json!({
+                "objectName": "company",
+                "strategy": "LOAD_BALANCED",
+                "recordIds": [THIRD, SECOND],
+                "loadBalance": { "objectNameSingular": "person", "fieldName": "company" }
+            }),
+        )
+        .await;
+
+        assert_eq!(
+            record.get("id").and_then(Value::as_str),
+            Some(SECOND),
+            "a company with no people ties at zero and the ordered list decides"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_load_balanced_pick_without_configuration_fails_as_a_step_error() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            uuid_of(FIRST),
+            "Candidate",
+            None,
+        )
+        .await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &pick_step(json!({
+                    "objectName": "person",
+                    "strategy": "LOAD_BALANCED",
+                    "recordIds": [FIRST]
+                })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(PICK_MISSING_LOAD_BALANCE_MESSAGE)
+        );
+        assert!(
+            !output.is_user_error,
+            "the reference retries a missing load balance configuration"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_pick_step_resolves_its_candidates_from_a_step_result() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        for id in [FIRST, SECOND] {
+            insert_person(
+                workspace.pool(),
+                workspace.schema_name(),
+                uuid_of(id),
+                "Resolved",
+                None,
+            )
+            .await;
+        }
+
+        let machine = RunMachine::new(
+            "run-1",
+            "RUNNING",
+            json!({
+                "stepInfos": {
+                    "find-1": {
+                        "status": "SUCCESS",
+                        "result": { "objectName": "person", "ids": [SECOND] }
+                    }
+                }
+            }),
+        );
+        let output = runner_of(&workspace)
+            .run_step(
+                &pick_step(json!({
+                    "objectName": "{{find-1.objectName}}",
+                    "recordIds": "{{find-1.ids}}"
+                })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output
+                .result
+                .as_ref()
+                .and_then(|record| record.get("id"))
+                .and_then(Value::as_str),
+            Some(SECOND),
+            "the object name and the candidate list both come from the run context"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_wait_step_arms_its_event_and_hands_back_no_result() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Wait for a change",
+                    "type": "WAIT_FOR_EVENT",
+                    "valid": true,
+                    "settings": { "input": { "eventName": "person.created" } }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(output.wait, Some(json!({ "type": "EVENT", "eventName": "person.created" })));
+        assert!(output.result.is_none());
+        assert_eq!(output.error, None);
+        assert!(
+            !output.is_user_error,
+            "an armed wait is not a failure of any class"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_step_of_an_unported_type_reports_the_build_gap() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Send a chat message",
+                    "type": "SEND_CHAT_MESSAGE",
+                    "valid": true,
+                    "settings": { "input": { "recipientId": "member-1" } }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(format!("SEND_CHAT_MESSAGE {WORKFLOW_ACTION_UNAVAILABLE}").as_str())
+        );
+        assert!(output.wait.is_none());
+        assert!(
+            !output.is_user_error,
+            "the reference retries an unavailable action rather than failing the run"
+        );
+
+        drop_workflow_workspace(&workspace).await;
     }
 }
