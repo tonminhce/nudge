@@ -1168,17 +1168,18 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   `auth/routes.rs` +117 and `rust/UI_PARITY.md` +106. Batch B's merge (854d3fb) resolved the
   conflict the other way, so before any argument row is read from this batch, compare 3030ae47's
   `validate_arguments` hunks with main's `arg_default_text` path.
-- `.worktrees/discovery-routes` — active writer, untracked by the previous map: branch
-  `feature/discovery-routes` (2553c077, one commit ahead of main) carries the discovery-route
-  capture set under `rust/parity/backend/discovery-routes-2026-12-03/` (16 files, +2,036:
-  `client-config.json`, `app-billing-credits.json`, `app-billing-charge-port-methods.json`,
-  `auth-apps-client-metadata.json`, `mcp-get.json`, `open-api-{core,metadata}.json`,
-  `rest-open-api-{core,metadata}.json`, the four `/.well-known/*` bodies, `summary.txt`) plus
-  `rust/tools/discovery-routes-capture.py`. Uncommitted as of 18:07Z: a new
-  `rust/crates/server/src/routes/discovery/` module (`mod.rs` 4,999 bytes written 18:06Z,
-  `client_config.rs` 11,419 bytes written 18:07Z) and a re-measured
-  `rust/parity/backend/rest-route-surface-2026-12-02.json` (+4/-17). That new module collides with
-  the rest-metadata lane's `routes/mod.rs` ownership — whichever lands second must reconcile.
+- `feature/discovery-routes` is MERGED into main as `474cffad`, so the ownership collision this bullet
+  used to describe is resolved: main now carries `rust/crates/server/src/routes/discovery/`
+  (1,385 lines across `mod.rs` 280, `client_config.rs` 381, `open_api.rs` 294, `well_known.rs` 236,
+  `mcp.rs` 114, `billing.rs` 80, ten tests) mounted at `routes/mod.rs:59`, alongside the provider
+  mounts at `:35` `connection_provider`, `:36` `oauth_server`, `:37` `provider_webhooks`. `routes/mod.rs`
+  needed a union resolution at the module declarations to keep both `discovery` and `connection_provider`.
+  The capture set is in `rust/parity/backend/discovery-routes-2026-12-03/` (16 files, +2,036) plus the
+  two one-shot captures `discovery-routes-{port,reference}-2026-12-02.json`, produced by
+  `rust/tools/discovery-routes-capture.py` and `discovery-routes-capture-side.py`. What remains open
+  for this cluster is measurement, not code: the differ has not been run against a build containing
+  these routes, so the `/.well-known` (5 rows), `/open-api` (2), `/client-config` (1) and
+  `/application-registration-claim` (1) clusters in the table below have no post-merge number yet.
 - `.worktrees/fe-route-census` (session 431f836a-d29b-59f6-afc1-c3af2b39d8fa, branched from
   9da1d6a1) owns `rust/tools/fe-route-census.py` and `rust/parity/frontend/`; the reference leg reads
   `packages/twenty-shared/src/types/AppPath.ts` (the enum is in `twenty-shared`, not `twenty-front`).
@@ -1881,25 +1882,55 @@ it a row rather than a guess.
    | cluster | rows | reference statuses | upstream controller | owner |
    | --- | --- | --- | --- | --- |
    | `/rest` | 38 | 403 ×17 | `api-key.controller.ts`, `sdk-client.controller.ts`, `front-component-shared-dependencies.controller.ts` | in flight (`/rest` metadata CRUD plane) |
-   | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | `feature/provider-routes` |
-   | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | `feature/provider-routes` |
-   | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | `.worktrees/discovery-routes` (uncommitted handler) |
+   | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | merged `9235de85` |
+   | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | merged `9235de85` |
+   | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | merged `474cffad` (`discovery/well_known.rs`) |
    | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
-   | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | `feature/provider-routes` |
-   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | open |
+   | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | merged `9235de85` |
+   | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), measurement owed |
    | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
-   | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | `.worktrees/discovery-routes` (captures at `304acf66`) |
-   | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | `.worktrees/discovery-routes` |
-   | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | `.worktrees/discovery-routes` |
+   | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | merged `474cffad` (`discovery/open_api.rs`) |
+   | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | merged `474cffad` |
+   | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | merged `474cffad` (`discovery/client_config.rs`) |
    | `/cloudflare` | 1 | 404 | `cloudflare/controllers/dns-cloudflare.controller.ts` | open |
-   | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | open, belongs with the AI/MCP surface (item 4) |
+   | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | merged `474cffad` (`discovery/mcp.rs`), belongs with the AI/MCP surface (item 4) |
+
+   **Measured verdict for the discovery cluster (two-sided, `474cffad`)** —
+   `rust/parity/backend/discovery-routes-reference-2026-12-02.json` (base `http://127.0.0.1:3001`) and
+   `discovery-routes-port-2026-12-02.json` (base `http://127.0.0.1:3017`, same replayed
+   `host_header ws-17jjf9u2w16ju9hkk0noxopgi.localhost`) cover 18 request blocks (13 routes plus the
+   GET/PUT/DELETE/PATCH method mismatches and `POST /mcp`). Compared field by field — method, status,
+   body bytes, and the six tracked headers (`content-type`, `cache-control`, `vary`, `allow`,
+   `www-authenticate`, `content-encoding`): **15 of 18 blocks are byte- and header-identical**, 3
+   diverge, none is one-sided. Every reference response carries `vary: Origin` (the CORS middleware)
+   and the port reproduces it, so the earlier `/mcp` "scope unproven" note is closed: `GET/PUT/DELETE
+   /mcp` → 405 + `allow: POST` + the JSON-RPC `-32600` body (`discovery/mcp.rs:42-62`), `POST /mcp`
+   credential-less → 401 + `www-authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource/mcp", scope="api profile"`
+   and body `{"statusCode":401,"error":"UnauthorizedException","messages":["Unauthorized"]}`
+   (`discovery/mcp.rs:21-40`), both matching the reference strings exactly.
+   The 3 divergences, each with the upstream rule it must match:
+
+   | # | route | what differs | upstream source | port site | class |
+   | --- | --- | --- | --- | --- | --- |
+   | D1 | `/.well-known/oauth-protected-resource` | `resource`: reference = the bare origin, port appends `/.well-known/oauth-protected-resource` | `application-oauth/controllers/oauth-discovery.controller.ts:68-76` passes ``${base}${OAUTH_PROTECTED_RESOURCE_PATHS.ROOT}`` and `constants/oauth-protected-resource-paths.constant.ts` sets `ROOT: ''` (the `/mcp` variant uses `MCP: '/mcp'`, which the port already gets right) | `routes/discovery/well_known.rs:147-150`, pinned wrong by the test at `well_known.rs:222-232` | code bug |
+   | D2 | `/client-config` | reference has the key `onboarding` with value `null`; the port omits the key entirely | `client-config/services/client-config.service.ts:255` `onboarding: isBillingEnabled ? {…} : null` — the key is always written | `routes/discovery/client_config.rs:178` (`is_billing_enabled.then(…)`) consumed at `:274` through `defined_object`, which drops `None` | code bug |
+   | D3 | `/.well-known/oauth-authorization-server` | `cli_client_id`: reference = `8aec52a1-11f9-49d6-943d-d6e7a2fae89e`, port = `00000000-0000-0000-0000-000000000000` | `oauth-discovery.controller.ts:40-43` resolves it from `applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(TWENTY_CLI_APPLICATION_REGISTRATION)` — a persisted built-in application row, not a constant | `routes/discovery/well_known.rs:22-24` | missing data dependency (needs the built-in CLI registration seeded/read, not a fixed UUID) |
+
+   Two `/client-config` differences are **environment configuration on the probed instance, not port
+   code**, and stay listed so nobody re-reads them as failures: the reference declares
+   `aiEvaluationModels[0]` (`modelId typesafe-ai/jev-latest`, 12 leaves) where the port emits `[]`, and
+   `isEmailingDomainInDemoMode` is `true` there / `false` here. One further key is data/env derived and
+   cannot be byte-matched: `webPushVapidPublicKey` is present on the reference (a 87-char P-256 key,
+   `client-config.service.ts:337` `deriveWebPushVapidKeyPair({…})`, typed non-null `string` at
+   `client-config.entity.ts:466`) and absent on the port because no VAPID env is set — the port owes
+   emitting the key whenever the env exists, which is present-shape parity, not value parity.
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
-   land in order rather than in parallel: the discovery module first, then `feature/provider-routes`,
-   then the `/rest` plane. Discovery goes first because its files exist, and they are not what the
-   earlier note assumed: `rust/crates/server/src/routes/discovery/mod.rs` declares five submodules
-   (`billing`, `client_config`, `mcp`, `open_api`, `well_known`) but only `client_config.rs` was ever
-   written, so the module cannot compile and `routes/mod.rs` never referenced it. Granted to session
+   landed in order rather than in parallel: the discovery module (`474cffad`), then
+   `feature/provider-routes` (`9235de85`), with the `/rest` plane still in flight. The earlier note in
+   this paragraph, which recorded `discovery/mod.rs` as declaring submodules that were never written,
+   describes the pre-grant state and is now obsolete: all six files exist on main and the module
+   compiles and is mounted at `routes/mod.rs:59`. Granted to session
    `6d7f21db-b94f-5f88-a194-7636af3a4aae` on `feature/discovery-routes` with exclusive ownership of
    `routes/mod.rs` until its commit lands — the two other lanes that need that file
    (`rest-metadata-crud`, `provider-routes`) are expected to leave the mount alone while it is held. The upstream read that item 3 deferred is now
@@ -1914,13 +1945,24 @@ it a row rather than a guess.
    (`ApiPath.Apps` + `/connections`). Same cause for the `/rest/metadata/*`, `/rest/dashboards`,
    `/rest/ai` and `/rest/sdk-client` controllers and for `@Controller(ApiPath.WellKnown)` /
    `@Controller(ApiPath.OAuth)`. Fixing the attribution is a differ-leg change (resolved into the
-   owner list as part of `feature/differ-fidelity`), not a port change. `/mcp` remains the one row
-   with no controller file anywhere in `twenty-server/src` — the only MCP hits are the
-   `workflow-actions/mcp-tool/*` action types, so the mount really is outside the Nest router and its
-   scope stays unproven until a live wire capture shows what the reference answers on that path.
-4. **AI runtime**: the agent roots and the grant-based `chatThread` predicate are not landed
-   (`.worktrees/ai-runtime` holds uncommitted `ai/errors.rs` and a modified `ai/mod.rs`); the MCP and
-   skills surfaces have no measured parity capture.
+   owner list as part of `feature/differ-fidelity`), not a port change. The `/mcp` row is now resolved
+   by measurement and by an upstream read: the handler is not a controller-decorated class, it lives at
+   `twenty-server/src/engine/api/mcp/middlewares/mcp-method-guard.middleware.ts` (which produces the
+   405 + `-32600` body and `allow: POST`) and `…/engine/api/mcp/guards/mcp-auth.guard.ts` (which
+   produces the 401 + `www-authenticate` challenge) — a middleware/guard pair mounted outside the Nest
+   router, which is why a decorator scan finds only the `workflow-actions/mcp-tool/*` action types.
+   Both of its measured shapes are reproduced on main (see the D-table above), so this row closes as
+   measured rather than unproven.
+4. **AI runtime**: landed. The agent roots and the grant-based `chatThread` predicate are on main, and
+   the batch-B commit `af698550` moved the AI-flag denial to the front of
+   `ai/access.rs:275` (`assert_caller_has_ai_flag`) so a caller without the flag gets the measured
+   FORBIDDEN envelope (`ai/errors.rs` `permission_flag_denied()`, `PERMISSION_DENIED_MESSAGE`,
+   `PERMISSION_DENIED_FRIENDLY`) instead of a silently empty verdict; the sole external caller is
+   `ai/thread.rs:76`. What remains open for the AI surface is measurement of the transport, not the
+   guard: `rust/parity/ai/upstream-wire-contract-2026-12-03.json` and
+   `upstream-runtime-probes-2026-12-03.json` hold the reference-side contract and the 22-case read-only
+   probe battery, but the reference token died mid-capture, so the port leg for the MCP/skills
+   surfaces has no paired artifact yet — that is the row that keeps item 4 open.
 5. **Queue topology** (`webhook-queue-consumer-collision-2026-12-03.md`): the port runs its consumers
    inside the API server and shares one redis keyspace, so two replicas claim each other's jobs. The
    harness isolation merged at `827fa9b9` removes only the test harness's second consumer. The durable
