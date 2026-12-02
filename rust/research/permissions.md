@@ -11,7 +11,12 @@ from `git show twenty/v2.61.0:<path>` on that tag (verified in this session; the
 is 2.65 and NOT used as evidence). Paths are abbreviated as in the sibling docs:
 `srv/` = `packages/twenty-server/src`, `shared/` = `packages/twenty-shared/src`.
 Enterprise-licensed upstream files are marked **[ENT]** (`/* @license Enterprise */` header,
-first line of the file); everything else in the module is CC (**[CC]**).
+first line of the file; 815 such files under `packages/twenty-server/src/engine` in the pinned
+checkout); everything else in the module is the open-source portion and is marked **[CC]**. The
+open-source licence is **AGPL-3.0**, not Apache: `package.json:26` at the repository root and
+`packages/twenty-server/package.json:7` both declare `"license": "AGPL-3.0"` (measured 2026-12-02
+in `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0`). The [ENT] header, not the repository
+licence, is what gates a file's availability to a self-hosted build.
 
 Prior docs consumed, not restated: `auth-permissions.md` (roles, roleTargets, permissionFlags,
 principals, flags — wave 2 landed token/session/role *seeding*, not enforcement),
@@ -115,8 +120,8 @@ forks*, not runtime gating. What gates the features at runtime on a self-hosted 
   and the rule engine inert. Channel visibility is *not* an RLS rule at this commit: there is no
   `engine/permissions/internal/channel-visibility/` module in 2.61.0 (only
   `engine/core-modules/messaging/utils/get-effective-message-channel-visibility.util.ts`, an
-  Apache label resolver used by `timeline-messaging.service.ts:238,839`). Enforcement is the
-  Apache post-query field-redaction layer
+  AGPL-3.0 label resolver used by `timeline-messaging.service.ts:238,839`). Enforcement is the
+  AGPL-3.0 post-query field-redaction layer
   (`engine/api/common/common-record-visibility/common-record-visibility.service.ts:16`, called
   unconditionally from `common-base-query-runner.service.ts:343`), which blanks
   `message.subject/text/attachments`, `attachment`, `calendarEvent` and
@@ -693,10 +698,10 @@ Note `assertCanRunOperationOrThrow` passes `columnsToReturn` as `selectedColumns
 the *cheap*, metadata-only read restriction (no SQL), cached per context (`workspace-orm.manager.ts:146-150`).
 Nudge stores it on `PermissionsContext` (P1).
 
-### 2.10 Channel visibility is field redaction, not row filtering (Apache — open gap)
+### 2.10 Channel visibility is field redaction, not row filtering (AGPL-3.0 — open gap)
 
 At 2.61.0 there is **no** `engine/permissions/internal/channel-visibility/` module and no RLS rule
-behind channel visibility. Enforcement is a post-query redaction layer that is plain Apache code and
+behind channel visibility. Enforcement is a post-query redaction layer that is plain AGPL-3.0 code and
 runs **unconditionally** — no feature flag, no license or billing check:
 
 - `engine/api/common/common-record-visibility/common-record-visibility.service.ts:16` holds a
@@ -797,7 +802,7 @@ write anything, and the same check short-cuts predicate loading to `[]` (`:55-59
 mutation against the reference container returns `ROW_LEVEL_PERMISSION_FEATURE_DISABLED`
 (`subCode`, `code: FORBIDDEN`). Any RLS rule state therefore has to be provisioned at the database
 level, exactly as the harness does; there is no reference-API path to compare against on a
-self-hosted Apache install.
+self-hosted AGPL-3.0 install.
 
 Fixture shape that the reference actually reads (wrong shapes silently deny):
 `core."rowLevelPermissionPredicateGroup"` carries `logicalOperator`,
@@ -1327,7 +1332,7 @@ Upstream behavior is followed unless stated. Numbered like query-layer.md §11.
   viewer (`permission-table/**` ENT), runtime-limiting AI scopes (seam only,
   `restrict-records-permissions-to-runtime-limiting-role.util.ts` CC — computation ported, wiring
   awaits the AI wave), and the metrics trio shipped with this very tag (`internal/metrics/*` ENT; D9).
-  Not deferred: channel-visibility field redaction is Apache
+  Not deferred: channel-visibility field redaction is AGPL-3.0
   (`engine/api/common/common-record-visibility/common-record-visibility.service.ts:16`) and is still
   missing from Nudge — open gap, see §2.10.
 - **D1 — The wave-4 no-op row-access slot becomes live.** query-layer.md §5.3/D9 shipped
@@ -1358,7 +1363,7 @@ Upstream behavior is followed unless stated. Numbered like query-layer.md §11.
   (P4 `rls.rs`) because rows may carry rules imported from a Twenty instance with a plan (the
   migration story), and because it is the only way to exercise the flag-on path with fixtures.
   Internal system builds that write rules directly (the workflow-run path) bypass the entitlement
-  check; at 2.61.0 channel visibility is *not* one of them — it is the Apache field-redaction layer
+  check; at 2.61.0 channel visibility is *not* one of them — it is the AGPL-3.0 field-redaction layer
   in §2.7, which has no rule rows behind it.
 - **D4 — Sharing and privacy: condition renderers implemented, write services deferred, DTOs
   complete.** `build_record_share_sql_condition` and the private/creator conditions port the
