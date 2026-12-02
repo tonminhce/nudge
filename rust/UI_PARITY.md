@@ -6341,13 +6341,30 @@ Known rows carried from earlier lanes, now measured:
   `errors.rs:391`, `graphql.rs:5240` and `graphql.rs:5258`. These rows stay open until
   `rust/tools/api-surface-diff.py` is re-run against a port built from this tree — the battery is
   the only two-sided evidence.
-- `metadata/Subscription | op-missing` (3 rows) is untouched by this work: `eventLogsLive` is still
-  not served on `/metadata`. What changed instead is the core plane's refusal shape — a
-  subscription operation on `/graphql` now answers the bare
-  "Schema is not configured to execute subscription operation." error with no `extensions` and no
-  `data` key (`rust/crates/server/src/query/entry/graphql.rs:272`, body at `:410`, pinned by
-  `graphql.rs:5278`). No live reference capture backs that wording yet; it comes from the
-  graphql-js `subscribe.js` message at the pin.
+- `metadata/Subscription | op-missing` (3 rows) is untouched by this work. Measured 2026-12-02 16:44Z:
+  the reference's `/metadata` plane declares five Subscription roots —
+  `onEventSubscription(eventStreamId: String!): EventSubscription`,
+  `logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!`,
+  `onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!`,
+  `eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]`,
+  `exportRecords(input: CreateRecordExportInput!): RecordExport!`
+  (`rust/parity/backend/subscription-refusal-reference-2026-12-02.json`). `/metadata` also rejects an
+  unknown root with `Cannot query field "X" on type "Subscription".` and `EventLogRecord` has no `id`
+  field (its seven fields are `event: String!`, `timestamp: DateTime!`, `userId`, `recordId`,
+  `objectMetadataId: String`, `properties: JSON`, `isCustom: Boolean`); `EventLogTable` is
+  `WORKSPACE_EVENT | PAGEVIEW | OBJECT_EVENT | USAGE_EVENT | APPLICATION_LOG`.
+  What changed instead is the core plane's refusal shape. The core schema has no Subscription root
+  (`__schema.subscriptionType` answers `null`), and the reference's answer to a subscription over
+  `/graphql` is now captured rather than inferred: HTTP 200, `application/json; charset=utf-8`, body
+  `{"errors":[{"message":"Schema is not configured to execute subscription operation.","locations":[{"line":1,"column":1}]}]}`
+  with no `extensions` and no `data` key (`rust/crates/server/src/query/entry/graphql.rs:272`, body at
+  `:410`, pinned by `graphql.rs:5278`) — byte-identical to the capture. Ordering matches too: core
+  answers the auth guard before validation (`Authentication required` / `UNAUTHENTICATED` with
+  `subCode` and the `userFriendlyMessage` object), `/metadata` validates first and its introspection
+  is disabled only for credential-less requests, served to a valid access token.
+  Open: whether the port serves all five `/metadata` roots with those argument shapes on the
+  WebSocket (the differ's HTTP leg cannot reach a stream), and whether it projects `EventLogRecord`
+  without an `id`.
 
 ### Reference write incident during the first battery (2026-12-02)
 
