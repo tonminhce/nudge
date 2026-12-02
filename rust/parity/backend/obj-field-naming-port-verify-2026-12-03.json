@@ -1,0 +1,401 @@
+{
+  "create_scratch": {
+    "data": {
+      "createOneObject": {
+        "id": "3672c3eb-1553-4e49-8ea2-743b84dc60a6",
+        "nameSingular": "recordprobe"
+      }
+    }
+  },
+  "database": "nudge_ui_parity",
+  "destroy_fallback": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+          {
+            "column": 12,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"destroyOneObject\" on type \"Mutation\"."
+      }
+    ]
+  },
+  "destroy_scratch": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "message": "Unknown argument \"filter\" on field \"Mutation.deleteOneObject\"."
+      },
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "message": "Field \"deleteOneObject\" argument \"input\" of type \"DeleteOneObjectInput!\" is required, but it was not provided."
+      }
+    ]
+  },
+  "destroy_scratch_fixed": {
+    "data": {
+      "deleteOneObject": {
+        "id": "3672c3eb-1553-4e49-8ea2-743b84dc60a6"
+      }
+    }
+  },
+  "metadata_rows_after_cleanup": {
+    "fieldMetadata": "9558",
+    "objectMetadata": "556"
+  },
+  "metadata_rows_after_scratch": {
+    "fieldMetadata": "9566",
+    "objectMetadata": "557"
+  },
+  "metadata_rows_before_scratch": {
+    "fieldMetadata": "9558",
+    "objectMetadata": "556"
+  },
+  "object_count": 38,
+  "origin": "http://localhost:3025",
+  "probe_after_reseed": {
+    "error": null,
+    "fields": [
+      {
+        "isNullable": true,
+        "isSystem": false,
+        "isUnique": false,
+        "label": "Attachments",
+        "name": "attachments",
+        "settings": {
+          "relationType": "ONE_TO_MANY"
+        },
+        "type": "RELATION"
+      },
+      {
+        "isNullable": true,
+        "isSystem": false,
+        "isUnique": false,
+        "label": "Timeline Activities",
+        "name": "timelineActivities",
+        "settings": {
+          "relationType": "ONE_TO_MANY"
+        },
+        "type": "RELATION"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Created by",
+        "name": "createdBy",
+        "settings": null,
+        "type": "ACTOR"
+      },
+      {
+        "isNullable": true,
+        "isSystem": false,
+        "isUnique": false,
+        "label": "Name",
+        "name": "name",
+        "settings": null,
+        "type": "TEXT"
+      },
+      {
+        "isNullable": true,
+        "isSystem": false,
+        "isUnique": false,
+        "label": "Tasks",
+        "name": "taskTargets",
+        "settings": {
+          "relationType": "ONE_TO_MANY"
+        },
+        "type": "RELATION"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Updated at",
+        "name": "updatedAt",
+        "settings": null,
+        "type": "DATE_TIME"
+      },
+      {
+        "isNullable": true,
+        "isSystem": false,
+        "isUnique": false,
+        "label": "Chats",
+        "name": "agentChatThreadTargets",
+        "settings": {
+          "relationType": "ONE_TO_MANY"
+        },
+        "type": "RELATION"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Updated by",
+        "name": "updatedBy",
+        "settings": null,
+        "type": "ACTOR"
+      },
+      {
+        "isNullable": true,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Search vector",
+        "name": "searchVector",
+        "settings": null,
+        "type": "TS_VECTOR"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Creation date",
+        "name": "createdAt",
+        "settings": null,
+        "type": "DATE_TIME"
+      }
+    ],
+    "order": [
+      "attachments",
+      "timelineActivities",
+      "createdBy",
+      "name",
+      "taskTargets",
+      "updatedAt",
+      "agentChatThreadTargets",
+      "updatedBy",
+      "searchVector",
+      "createdAt"
+    ]
+  },
+  "probe_ddl": {
+    "column_count": "0",
+    "columns": [],
+    "nameSingular": "probe"
+  },
+  "probe_ddl_fixed": [
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.id|uuid",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdAt|timestamp with time zone",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedAt|timestamp with time zone",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.deletedAt|timestamp with time zone",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.name|text",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdBySource|USER-DEFINED",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdByWorkspaceMemberId|uuid",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdByName|text",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdByContext|jsonb",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedBySource|USER-DEFINED",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedByWorkspaceMemberId|uuid",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedByName|text",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedByContext|jsonb",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.position|double precision",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.searchVector|tsvector",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y._accessGroupIds|ARRAY",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y._isPrivate|boolean"
+  ],
+  "probe_record_count": "0",
+  "probe_table": "workspace_2190d9uoeg8tjf8kgv258ik1y._probe",
+  "record_plane_create_probe": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+          {
+            "column": 12,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"createProbe\" on type \"Mutation\"."
+      }
+    ]
+  },
+  "record_plane_read_probe": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+          {
+            "column": 3,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"probes\" on type \"Query\"."
+      }
+    ]
+  },
+  "scratch_ddl": {
+    "column_count": "0",
+    "columns": [],
+    "nameSingular": "recordprobe"
+  },
+  "scratch_ddl_fixed": [
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.id|uuid",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdAt|timestamp with time zone",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedAt|timestamp with time zone",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.deletedAt|timestamp with time zone",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.name|text",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdBySource|USER-DEFINED",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdByWorkspaceMemberId|uuid",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdByName|text",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.createdByContext|jsonb",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedBySource|USER-DEFINED",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedByWorkspaceMemberId|uuid",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedByName|text",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.updatedByContext|jsonb",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.position|double precision",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y.searchVector|tsvector",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y._accessGroupIds|ARRAY",
+    "workspace_2190d9uoeg8tjf8kgv258ik1y._isPrivate|boolean"
+  ],
+  "scratch_new_object": {
+    "error": null,
+    "fields": [
+      {
+        "isNullable": true,
+        "isSystem": false,
+        "isUnique": false,
+        "label": "Name",
+        "name": "name",
+        "settings": null,
+        "type": "TEXT"
+      },
+      {
+        "isNullable": true,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Search vector",
+        "name": "searchVector",
+        "settings": null,
+        "type": "TS_VECTOR"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Updated by",
+        "name": "updatedBy",
+        "settings": null,
+        "type": "ACTOR"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Creation date",
+        "name": "createdAt",
+        "settings": null,
+        "type": "DATE_TIME"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Position",
+        "name": "position",
+        "settings": null,
+        "type": "POSITION"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Created by",
+        "name": "createdBy",
+        "settings": null,
+        "type": "ACTOR"
+      },
+      {
+        "isNullable": false,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Updated at",
+        "name": "updatedAt",
+        "settings": null,
+        "type": "DATE_TIME"
+      },
+      {
+        "isNullable": true,
+        "isSystem": true,
+        "isUnique": false,
+        "label": "Deleted at",
+        "name": "deletedAt",
+        "settings": null,
+        "type": "DATE_TIME"
+      }
+    ],
+    "order": [
+      "name",
+      "searchVector",
+      "updatedBy",
+      "createdAt",
+      "position",
+      "createdBy",
+      "updatedAt",
+      "deletedAt"
+    ]
+  },
+  "scratch_record_count_after_create": {
+    "count": null,
+    "table": ""
+  },
+  "scratch_record_create_one_prefixed": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+          {
+            "column": 12,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"createOnerecordprobe\" on type \"Mutation\"."
+      }
+    ]
+  },
+  "scratch_record_create_singular": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+          {
+            "column": 12,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"createRecordprobe\" on type \"Mutation\"."
+      }
+    ]
+  },
+  "scratch_record_read": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+          {
+            "column": 3,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"recordprobes\" on type \"Query\"."
+      }
+    ]
+  },
+  "scratch_table_after_cleanup": ""
+}
