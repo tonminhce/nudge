@@ -1037,9 +1037,83 @@ the live reference in the browser.
 | Calendar sync: Google, Microsoft, CalDAV | todo | 7 | |
 | Contact auto creation and participant matching | todo | 7 | |
 | Timeline activities | todo | 6 | |
-| AI agents, chat and tools | todo | 7 | |
+| AI agents, chat and tools | **part** | 7 | Contract measured 48/48 (args 100%, DTO 47/48); every root was a StubRoot; `chatThread` behaviour shipped on the lane branch, live two-sided proof blocked by the reference AI entitlement — see `### AI agents, chat and tools (2026-12-02)` |
 | MCP server | todo | 7 | |
 | Logic functions and the app runtime | todo | 7 | needs a JavaScript runtime in Rust |
+
+### AI agents, chat and tools (2026-12-02)
+
+Measured with `rust/tools/ai-agent-parity.py` (reuses the `api-surface-diff.py`
+two-sided machinery: authenticated reference `/metadata` introspection of the
+v2.61.0 `@MetadataResolver` AI roots + the port's Rust registries + a live
+acceptance probe of the running port). Artifacts: `rust/parity/ai/upstream-contract-2026-12-02.json`
+(49 ops with reference arg/DTO shapes and upstream `file:line`) and
+`rust/parity/ai/port-surface-2026-12-02.json`. Reference traffic was introspection
+and arg-less read probes only — no mutations, no writes.
+
+Counts (`port-surface.counts`, 48 `/metadata` AI ops considered):
+`referenceDeclared 48/48`, `portDeclared 48/48`, `argsExact 48/48`,
+`dtoFieldsExact 47/48`. So the port's `/metadata` AI **contract** is complete —
+every root, argument name/type/default and DTO field the reference declares is
+declared identically. That is shape, not behaviour.
+
+Behaviour was **zero**: all 48 roots fall through to the `StubRoot` arm at
+`metadata/api/handlers.rs:253` (`name if stub_root(name).is_some() => stub_root(ctx)`)
+and return `stub_root_value(return_type)` (empty/null/default) — `service.rs:9878`
+`STUB_ROOTS`. A grep of `handlers.rs`/`menus.rs`/`events.rs`/`views.rs` for any real
+dispatch arm on the AI op names returns nothing. The live read probes confirm it:
+of 19 arg-less Query ops probed as `{ op { __typename } }`, 13 "resolve" on the port
+only as null stubs, and just **3** resolve on the reference with the parity
+credential — the rest answer `FORBIDDEN` because the AI roots are gated on
+`PermissionFlagType.AI` (`ai-chat-usage.resolver.ts:32`, `ai-workspace-stats.resolver.ts:27`),
+an entitlement the read-only parity workspace credential does not carry.
+
+This lane ships real behaviour for **one** root, `chatThread`
+(`agent-chat.resolver.ts:86`, returns the `AgentChatThread` DTO):
+`crates/server/src/ai/thread.rs::chat_thread` reads the port's own
+`"{schema}"."agentChatThread"` (columns at `standard_objects/definitions.rs:835`)
+under an owner-or-participant predicate joined through
+`agentChatThreadParticipant` (`:1136`), and `chat_thread_json` maps the 13 DTO
+fields, converting the `NUMERIC` credit columns to display credits via
+`ai/credits.rs::to_display_credits` (`internal / 1_000_000`, mirroring
+`core-modules/usage/utils/to-display-credits.util.ts:4` and
+`InternalCreditsPerDisplayCredit.ts:1`). Wired through
+`rust/parity/ai/registration-patch.txt` (`main.rs` `mod ai;` + a `handlers.rs`
+arm ahead of the stub fall-through). Verified: `cargo check -p nudge-server --bins`
+green; the pure mapper is unit-tested (`dto_reports_credits_in_display_units`
+asserts `1_500_000 → 1.5`, `dto_keeps_nullable_fields_null`, `dto_tags_the_agent_chat_thread_typename`,
+`numeric_text_parses_through_float_scale`). **Not live-verified two-sided**: the
+reference `FORBIDDEN`s the read, and `:3000` runs main's build (the lane must not
+restart it), so the new wiring is proven to compile and the mapping proven by unit
+test, but no reference value sits next to a port value — the behaviour row stays open.
+
+Open rows (all still declared-stub, with the blocking reason):
+- `chatThread` access predicate: the reference runs
+  `assertOperationAllowedForCallerOrThrow` over the record-permission grant model
+  (`agent-chat-sharing.service.ts:167,173`); the port approximates with
+  owner-or-participant. Full grant model open.
+- Agent **runtime** roots — `sendChatMessage`, `retryChatMessage`,
+  `stopAgentChatStream`, `createChatThread`, `openDirectMessage`, `runAgent`,
+  `generate`, `stopGenerate`, `answerToolCall` (core `/graphql`,
+  `tool-call-answer.resolver.ts:60`), `onAgentChatEvent` subscription: need the
+  LangGraph agent loop, LLM providers, Redis stream publishing and billing/credit
+  deduction, none of which exist on the port; the reference is READ-ONLY and these
+  persist, so no two-sided capture is possible.
+- **Entitlement-blocked reads** — the 11 `agentChatChannel*` ops, `agentChat*`
+  inbox/reaction/participant/history ops (`chatMessages`,
+  `chatStreamCatchupChunks`), `aiChatUsage`, `aiChatUserCreditsUsage`,
+  `findWorkspaceAiStats`, `getAiSystemPromptPreview`, `startWorkspaceSetupChat`:
+  the reference `FORBIDDEN`s them for the parity credential, so the contract is
+  captured but behaviour is unprovable here.
+- **Tool provider** — `getToolIndex`, `getToolInputSchema`
+  (`tool-index.resolver.ts:70,89`): dominated by workspace-data-derived
+  `DATABASE_CRUD` tools (measured `getToolIndex` = 394 tools, ~303 derived from
+  rows), i.e. data-dependent rather than a fixed contract; not implemented.
+- `DTO 47/48`: one return type's field set diverges (recorded per-row in the
+  port-surface artifact).
+
+Owner: ai-agents lane produced the instrument, artifacts, `src/ai/` module and
+`registration-patch.txt`; main integration applies the patch and runs the gate.
 
 ## F. Platform and operations
 
