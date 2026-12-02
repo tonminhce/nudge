@@ -216,6 +216,18 @@ soft-delete branch — an already-suspended workspace produces no event.
 4. `events/workspace_lifecycle.rs` ports the three event names, the `{workspaceId}` payload and the
    REVOKE/CREATE decision of `webhook-subscription-workspace-activation.listener.ts`.
 
+Overlap with the lanes that own the other files in this path: the job-queue lane has an open hop at
+`metadata/api/events.rs:244` (`spawn_metadata_event_delivery`), which this lane leaves alone, and
+`events/outbox.rs` is untouched here.
+
+Measured while writing this: no metadata event row is written today. `events/outbox.rs:168 insert`
+has exactly one caller, `query/runner/mutation.rs:667`, which is the record plane, so
+`events/outbox.rs:500 deliver_metadata` — which rebuilds each event from the persisted
+`properties` (`:514`) — is currently unreachable. When a metadata leg does start writing rows it
+must persist the enriched properties, i.e. go through `metadata_event_batch` or call
+`with_metadata_update_diff` itself; `events/registry.rs:466 publish_metadata` only fans out to the
+in-process SSE streams and never touches the table.
+
 ## 9. Measured divergence, deliberately kept
 
 - The port has no flat-entity layer, so `updatedFields` cannot be `Object.keys(flatAction.update)`.
@@ -228,6 +240,11 @@ soft-delete branch — an already-suspended workspace produces no event.
   per-workspace rewrite.
 - Union of keys is taken from `before` and `after`, sorted, deduplicated, so `updatedFields` order is
   deterministic where upstream order follows the patch insertion order.
+- `__typename`, `createdAt`, `updatedAt`, `deletedAt` are skipped
+  (`events/gate.rs::METADATA_BOOKKEEPING_KEYS`). The port's metadata DTOs carry them and the update
+  statement bumps `updatedAt`, while upstream's `updatedFields` is the patch key list, which never
+  contains a column the server writes itself. Same suppression family as the record plane
+  (`events/record.rs:218`, which skips `updatedAt` and `searchVector`).
 - `diff` values are the JSON values from the two DTOs; upstream reads them off the flat entity, which
   can carry relation keys the scalar `before`/`after` do not (`flat-entity-to-scalar-flat-entity.util.ts:20-27`).
   A port call site that passes a partial `before` therefore yields a `diff` entry whose `before` side
