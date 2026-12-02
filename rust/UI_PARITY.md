@@ -3975,6 +3975,13 @@ including `Cannot query field "deviceSessions" on type "User".`, which is what t
 document from a seeded workspace and compares `workspaceMember.id` against the row selected out of
 `"{schema}"."workspaceMember"`, so the nested path cannot silently become a constant again.
 
+**Gate.** `cargo fmt --check -p nudge-server` clean, clippy over the crate with `-D warnings` exit 0
+(`cargo clippy -j 2 -p nudge-server --all-targets`), and
+`cargo test -j 2 -p nudge-server --bins -- --test-threads=1` reports **1546 passed / 0 failed** against
+`NUDGE_TEST_DATABASE_URL` on a lane database (`nudge_upref_test` at 127.0.0.1:5444) with
+`TEST_REDIS_URL` / `TEST_METADATA_REDIS_URL` on redis 6389; the same suite at `aa4ef14d` counts 1543, the
+three added tests being the registry/selection pair above and the extended current-user DTO test.
+
 ### Members/Roles leaf parity (feature/settings-members lane, 2026-12-01)
 
 Scope: the `/settings/members` page — the three stateful Team/Invite/Roles tabs sharing the
