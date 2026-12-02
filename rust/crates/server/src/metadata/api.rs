@@ -237,7 +237,8 @@ async fn execute_metadata_request(
     let mut field_errors: Vec<Value> = Vec::new();
 
     if !typename_root {
-        let mut introspection_errors = selection::introspection_errors(&selected.field, selected.kind);
+        let mut introspection_errors =
+            selection::introspection_errors(&selected.field, selected.kind);
 
         if !introspection_errors.is_empty() {
             if !has_bearer_token(&parts.headers) {
@@ -249,10 +250,10 @@ async fn execute_metadata_request(
                 .map(GraphQlError::to_json)
                 .collect::<Vec<Value>>();
         } else if !operation_kind::serves_root(&selected.field.name, selected.kind) {
-            field_errors = vec![unknown_root_rejection(&selected.field, selected.kind)["errors"][0].clone()];
+            field_errors =
+                vec![unknown_root_rejection(&selected.field, selected.kind)["errors"][0].clone()];
         }
     }
-
 
     if !field_errors.is_empty() {
         return graphql_json_response(
@@ -298,7 +299,7 @@ async fn execute_metadata_request(
                 && outcome
                     .errors
                     .iter()
-                    .all(|error| registry_reports_variable_coercion(error)))
+                    .all(registry_reports_variable_coercion))
         {
             if !has_bearer_token(&parts.headers) {
                 selection::hide_suggestions(&mut outcome.errors);
@@ -1668,24 +1669,26 @@ mod tests {
 
     #[test]
     fn a_scalar_representation_error_belongs_to_the_variable_coercion_class() {
-        assert!(registry_reports_variable_coercion(&GraphQlError::validation(
-            "Int cannot represent non-integer value: {\"a\":1}"
-        )));
-        assert!(registry_reports_variable_coercion(&GraphQlError::validation(
-            "String cannot represent a non string value: 5"
-        )));
-        assert!(registry_reports_variable_coercion(&GraphQlError::validation(
-            "ID cannot represent value: true"
-        )));
+        assert!(registry_reports_variable_coercion(
+            &GraphQlError::validation("Int cannot represent non-integer value: {\"a\":1}")
+        ));
+        assert!(registry_reports_variable_coercion(
+            &GraphQlError::validation("String cannot represent a non string value: 5")
+        ));
+        assert!(registry_reports_variable_coercion(
+            &GraphQlError::validation("ID cannot represent value: true")
+        ));
         assert!(!registry_reports_variable_coercion(&GraphQlError::validation(
             "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
         )));
-        assert!(!registry_reports_variable_coercion(&GraphQlError::validation(
-            "Unknown argument \"bogusArg\" on field \"Query.agentRuns\"."
-        )));
-        assert!(!registry_reports_variable_coercion(&GraphQlError::validation(
-            "Enum \"ViewType\" cannot represent non-string value: 123."
-        )));
+        assert!(!registry_reports_variable_coercion(
+            &GraphQlError::validation(
+                "Unknown argument \"bogusArg\" on field \"Query.agentRuns\"."
+            )
+        ));
+        assert!(!registry_reports_variable_coercion(
+            &GraphQlError::validation("Enum \"ViewType\" cannot represent non-string value: 123.")
+        ));
     }
 
     #[test]
@@ -1693,16 +1696,18 @@ mod tests {
         let rules = VariableRules::Coercion(vec![GraphQlError::variable_coercion(
             "Int cannot represent non-integer value: \"abc\"",
         )]);
-        let structural = vec![GraphQlError::validation(
+        let structural = [GraphQlError::validation(
             "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
         )];
-        let coercion_only = vec![GraphQlError::validation(
+        let coercion_only = [GraphQlError::validation(
             "Int cannot represent non-integer value: {\"a\":1}",
         )];
 
         assert!(rules_reject_variables(&rules));
         assert!(!rules_reject_variables(&VariableRules::Valid));
-        assert!(!rules_reject_variables(&VariableRules::Coercion(Vec::new())));
+        assert!(!rules_reject_variables(
+            &VariableRules::Coercion(Vec::new())
+        ));
         assert!(
             !structural.iter().all(registry_reports_variable_coercion),
             "a missing required argument is document validation, so the registry answers it"

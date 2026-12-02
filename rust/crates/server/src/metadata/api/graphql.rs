@@ -169,7 +169,8 @@ fn parse_request_with(
     };
 
     if let Some(parsed) = document.as_ref() {
-        let rewrites = integral_int_variable_rewrites(parsed, body.operation_name.as_deref(), &variables);
+        let rewrites =
+            integral_int_variable_rewrites(parsed, body.operation_name.as_deref(), &variables);
 
         if !rewrites.is_empty() {
             if let Value::Object(map) = &mut variables {
@@ -441,9 +442,7 @@ pub fn variable_validation_errors(request: &ExecutionRequest) -> Vec<GraphQlErro
     let mut errors = document
         .unresolved_variables
         .iter()
-        .map(|name| {
-            GraphQlError::validation(format!("Variable \"${name}\" is not defined."))
-        })
+        .map(|name| GraphQlError::validation(format!("Variable \"${name}\" is not defined.")))
         .collect::<Vec<_>>();
 
     for definition in &operation.variables {
@@ -471,19 +470,17 @@ fn variable_coercion_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
         let non_null = definition.type_ref.ends_with('!');
 
         match request.variables.get(&definition.name) {
-            None if non_null && !definition.has_default => errors.push(
-                GraphQlError::variable_coercion(format!(
+            None if non_null && !definition.has_default => {
+                errors.push(GraphQlError::variable_coercion(format!(
                     "Variable \"${}\" of required type \"{}\" was not provided.",
                     definition.name, definition.type_ref
-                )),
-            ),
+                )))
+            }
             None => {}
-            Some(Value::Null) if non_null => errors.push(GraphQlError::variable_coercion(
-                format!(
-                    "Variable \"${}\" of non-null type \"{}\" must not be null.",
-                    definition.name, definition.type_ref
-                ),
-            )),
+            Some(Value::Null) if non_null => errors.push(GraphQlError::variable_coercion(format!(
+                "Variable \"${}\" of non-null type \"{}\" must not be null.",
+                definition.name, definition.type_ref
+            ))),
             Some(Value::Null) => {}
             Some(value) => {
                 if let Some(error) = scalar_coercion_error(definition, value) {
@@ -518,7 +515,9 @@ fn scalar_coercion_error(definition: &VariableDefinition, value: &Value) -> Opti
     let accepted = match scalar {
         "Int" => match value {
             Value::Number(number) => {
-                number.is_i64() || number.is_u64() || number.as_f64().is_some_and(|n| n.fract() == 0.0)
+                number.is_i64()
+                    || number.is_u64()
+                    || number.as_f64().is_some_and(|n| n.fract() == 0.0)
             }
             _ => false,
         },
@@ -526,7 +525,9 @@ fn scalar_coercion_error(definition: &VariableDefinition, value: &Value) -> Opti
         "ID" => match value {
             Value::String(_) => true,
             Value::Number(number) => {
-                number.is_i64() || number.is_u64() || number.as_f64().is_some_and(|n| n.fract() == 0.0)
+                number.is_i64()
+                    || number.is_u64()
+                    || number.as_f64().is_some_and(|n| n.fract() == 0.0)
             }
             _ => false,
         },
@@ -538,7 +539,10 @@ fn scalar_coercion_error(definition: &VariableDefinition, value: &Value) -> Opti
     }
 
     let detail = match scalar {
-        "Int" => format!("Int cannot represent non-integer value: {}", print_value(value)),
+        "Int" => format!(
+            "Int cannot represent non-integer value: {}",
+            print_value(value)
+        ),
         "String" => format!(
             "String cannot represent a non string value: {}",
             print_value(value)
@@ -771,7 +775,7 @@ impl<'a> Parser<'a> {
 
         for operation in &mut operations {
             for definition in &mut operation.variables {
-                definition.used = used.iter().any(|name| *name == definition.name);
+                definition.used = used.contains(&definition.name);
             }
         }
 
@@ -1855,7 +1859,10 @@ mod tests {
         let extensions = errors[0].to_json()["extensions"].clone();
 
         assert_eq!(extensions["http"], json!({ "status": 400 }));
-        assert_eq!(extensions["userFriendlyMessage"], json!("An error occurred."));
+        assert_eq!(
+            extensions["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
     }
 
     #[test]
