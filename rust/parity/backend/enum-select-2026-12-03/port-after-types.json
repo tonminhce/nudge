@@ -1,0 +1,2125 @@
+{
+  "base": "http://127.0.0.1:3140",
+  "fields": [
+    {
+      "object": "Task",
+      "field": "status",
+      "type_chain": [
+        {
+          "kind": "ENUM",
+          "name": "TaskStatusEnum"
+        }
+      ],
+      "type_name": "TaskStatusEnum",
+      "non_null": false,
+      "object_error": null
+    },
+    {
+      "object": "CallRecording",
+      "field": "status",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CallRecordingStatusEnum"
+        }
+      ],
+      "type_name": "CallRecordingStatusEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "CallRecording",
+      "field": "recordingRequestStatus",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CallRecordingRecordingRequestStatusEnum"
+        }
+      ],
+      "type_name": "CallRecordingRecordingRequestStatusEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "WorkflowRun",
+      "field": "status",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkflowRunStatusEnum"
+        }
+      ],
+      "type_name": "WorkflowRunStatusEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "MessageCampaign",
+      "field": "status",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageCampaignStatusEnum"
+        }
+      ],
+      "type_name": "MessageCampaignStatusEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "WorkspaceMember",
+      "field": "dateFormat",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberDateFormatEnum"
+        }
+      ],
+      "type_name": "WorkspaceMemberDateFormatEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "WorkspaceMember",
+      "field": "timeFormat",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberTimeFormatEnum"
+        }
+      ],
+      "type_name": "WorkspaceMemberTimeFormatEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "WorkspaceMember",
+      "field": "numberFormat",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberNumberFormatEnum"
+        }
+      ],
+      "type_name": "WorkspaceMemberNumberFormatEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "Blocklist",
+      "field": "scope",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "BlocklistScopeEnum"
+        }
+      ],
+      "type_name": "BlocklistScopeEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "MessageParticipant",
+      "field": "role",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageParticipantRoleEnum"
+        }
+      ],
+      "type_name": "MessageParticipantRoleEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "Attachment",
+      "field": "fileCategory",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "AttachmentFileCategoryEnum"
+        }
+      ],
+      "type_name": "AttachmentFileCategoryEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "AgentChatThread",
+      "field": "conversationType",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "AgentChatThreadConversationTypeEnum"
+        }
+      ],
+      "type_name": "AgentChatThreadConversationTypeEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "CalendarEventParticipant",
+      "field": "responseStatus",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "CalendarEventParticipantResponseStatusEnum"
+        }
+      ],
+      "type_name": "CalendarEventParticipantResponseStatusEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "MessageChannelMessageAssociation",
+      "field": "direction",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "MessageChannelMessageAssociationDirectionEnum"
+        }
+      ],
+      "type_name": "MessageChannelMessageAssociationDirectionEnum!",
+      "non_null": true,
+      "object_error": null
+    },
+    {
+      "object": "Opportunity",
+      "field": "stage",
+      "type_chain": [
+        {
+          "kind": "NON_NULL",
+          "name": null
+        },
+        {
+          "kind": "ENUM",
+          "name": "OpportunityStageEnum"
+        }
+      ],
+      "type_name": "OpportunityStageEnum!",
+      "non_null": true,
+      "object_error": null
+    }
+  ],
+  "raw_types": {
+    "AgentChatThread": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "archivedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "totalInputCredits": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "BigFloat",
+          "ofType": null
+        }
+      },
+      "conversationSize": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "pendingQuestionMessageId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "turns": {
+        "kind": "OBJECT",
+        "name": "AgentTurnConnection",
+        "ofType": null
+      },
+      "activeStreamId": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "assignee": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "messages": {
+        "kind": "OBJECT",
+        "name": "AgentMessageConnection",
+        "ofType": null
+      },
+      "recordTargets": {
+        "kind": "OBJECT",
+        "name": "AgentChatThreadTargetConnection",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "directMessageFirstWorkspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "writerWorkspaceMemberIds": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        }
+      },
+      "participants": {
+        "kind": "OBJECT",
+        "name": "AgentChatThreadParticipantConnection",
+        "ofType": null
+      },
+      "isAssistantParticipant": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+        }
+      },
+      "totalOutputTokens": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "channelArchivedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "lastMessageSenderWorkspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "totalCacheCreationTokens": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "BigFloat",
+          "ofType": null
+        }
+      },
+      "title": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "channelSnoozedUntil": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "contextWindowTokens": {
+        "kind": "SCALAR",
+        "name": "Float",
+        "ofType": null
+      },
+      "directMessageSecondWorkspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "channelId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "conversationType": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "AgentChatThreadConversationTypeEnum",
+          "ofType": null
+        }
+      },
+      "totalCacheReadTokens": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "BigFloat",
+          "ofType": null
+        }
+      },
+      "totalOutputCredits": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "BigFloat",
+          "ofType": null
+        }
+      },
+      "lastActivityAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "workspaceMember": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "attachments": {
+        "kind": "OBJECT",
+        "name": "AttachmentConnection",
+        "ofType": null
+      },
+      "totalInputTokens": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "lastMessageText": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "assigneeId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "workspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "Attachment": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "file": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "FileObject",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "targetPerson": {
+        "kind": "OBJECT",
+        "name": "Person",
+        "ofType": null
+      },
+      "targetOpportunity": {
+        "kind": "OBJECT",
+        "name": "Opportunity",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "targetNote": {
+        "kind": "OBJECT",
+        "name": "Note",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "targetDashboard": {
+        "kind": "OBJECT",
+        "name": "Dashboard",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "fileCategory": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "AttachmentFileCategoryEnum",
+          "ofType": null
+        }
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "targetMessage": {
+        "kind": "OBJECT",
+        "name": "Message",
+        "ofType": null
+      },
+      "fullPath": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "targetAgentChatThread": {
+        "kind": "OBJECT",
+        "name": "AgentChatThread",
+        "ofType": null
+      },
+      "targetProbe": {
+        "kind": "OBJECT",
+        "name": "Probe",
+        "ofType": null
+      },
+      "targetCompany": {
+        "kind": "OBJECT",
+        "name": "Company",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "targetTask": {
+        "kind": "OBJECT",
+        "name": "Task",
+        "ofType": null
+      },
+      "name": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "targetPersonId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetOpportunityId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetNoteId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetDashboardId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetMessageId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetAgentChatThreadId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetProbeId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetCompanyId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "targetTaskId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "Blocklist": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "handle": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "scope": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "BlocklistScopeEnum",
+          "ofType": null
+        }
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "workspaceMember": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "workspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "CalendarEventParticipant": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "calendarEvent": {
+        "kind": "OBJECT",
+        "name": "CalendarEvent",
+        "ofType": null
+      },
+      "person": {
+        "kind": "OBJECT",
+        "name": "Person",
+        "ofType": null
+      },
+      "handle": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "workspaceMember": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "isOrganizer": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+        }
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "responseStatus": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "CalendarEventParticipantResponseStatusEnum",
+          "ofType": null
+        }
+      },
+      "displayName": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "calendarEventId": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "ID",
+          "ofType": null
+        }
+      },
+      "personId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "workspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "CallRecording": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "externalRecordingId": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "audio": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "FileObject",
+          "ofType": null
+        }
+      },
+      "status": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "CallRecordingStatusEnum",
+          "ofType": null
+        }
+      },
+      "externalBotId": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "transcript": {
+        "kind": "SCALAR",
+        "name": "JSON",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "applicationId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "recordingRequestStatus": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "CallRecordingRecordingRequestStatusEnum",
+          "ofType": null
+        }
+      },
+      "summary": {
+        "kind": "OBJECT",
+        "name": "RichText",
+        "ofType": null
+      },
+      "title": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "endedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "startedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "calendarEvent": {
+        "kind": "OBJECT",
+        "name": "CalendarEvent",
+        "ofType": null
+      },
+      "video": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "FileObject",
+          "ofType": null
+        }
+      },
+      "calendarEventId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "MessageCampaign": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "name": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "list": {
+        "kind": "OBJECT",
+        "name": "MessageList",
+        "ofType": null
+      },
+      "sentCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "bouncedCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "bodyTemplate": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "sentAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "unsubscribeTopicId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "failedCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "uniqueOpenCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "uniqueClickCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "scheduledAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "subject": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "fromAddress": {
+        "kind": "OBJECT",
+        "name": "Emails",
+        "ofType": null
+      },
+      "recipients": {
+        "kind": "OBJECT",
+        "name": "MessageParticipantConnection",
+        "ofType": null
+      },
+      "messages": {
+        "kind": "OBJECT",
+        "name": "MessageConnection",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "status": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "MessageCampaignStatusEnum",
+          "ofType": null
+        }
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "deliveredCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "complainedCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "openRate": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "timelineActivities": {
+        "kind": "OBJECT",
+        "name": "TimelineActivityConnection",
+        "ofType": null
+      },
+      "clickRate": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "skippedCount": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Float",
+          "ofType": null
+        }
+      },
+      "listId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "MessageChannelMessageAssociation": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "messageExternalId": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "message": {
+        "kind": "OBJECT",
+        "name": "Message",
+        "ofType": null
+      },
+      "direction": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "MessageChannelMessageAssociationDirectionEnum",
+          "ofType": null
+        }
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "messageFolders": {
+        "kind": "OBJECT",
+        "name": "MessageChannelMessageAssociationMessageFolderConnection",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "messageThreadExternalId": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "messageChannelId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "messageThread": {
+        "kind": "OBJECT",
+        "name": "MessageThread",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "messageId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "messageThreadId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "MessageParticipant": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "workspaceMember": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "messageCampaign": {
+        "kind": "OBJECT",
+        "name": "MessageCampaign",
+        "ofType": null
+      },
+      "message": {
+        "kind": "OBJECT",
+        "name": "Message",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "displayName": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "handle": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "person": {
+        "kind": "OBJECT",
+        "name": "Person",
+        "ofType": null
+      },
+      "role": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "MessageParticipantRoleEnum",
+          "ofType": null
+        }
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "workspaceMemberId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "messageCampaignId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "messageId": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "ID",
+          "ofType": null
+        }
+      },
+      "personId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "Opportunity": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "owner": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "timelineActivities": {
+        "kind": "OBJECT",
+        "name": "TimelineActivityConnection",
+        "ofType": null
+      },
+      "calendarEventTargets": {
+        "kind": "OBJECT",
+        "name": "CalendarEventTargetConnection",
+        "ofType": null
+      },
+      "company": {
+        "kind": "OBJECT",
+        "name": "Company",
+        "ofType": null
+      },
+      "name": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "closeDate": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "stage": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "OpportunityStageEnum",
+          "ofType": null
+        }
+      },
+      "amount": {
+        "kind": "OBJECT",
+        "name": "Currency",
+        "ofType": null
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "noteTargets": {
+        "kind": "OBJECT",
+        "name": "NoteTargetConnection",
+        "ofType": null
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "pointOfContact": {
+        "kind": "OBJECT",
+        "name": "Person",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "messageThreadTargets": {
+        "kind": "OBJECT",
+        "name": "MessageThreadTargetConnection",
+        "ofType": null
+      },
+      "agentChatThreadTargets": {
+        "kind": "OBJECT",
+        "name": "AgentChatThreadTargetConnection",
+        "ofType": null
+      },
+      "attachments": {
+        "kind": "OBJECT",
+        "name": "AttachmentConnection",
+        "ofType": null
+      },
+      "taskTargets": {
+        "kind": "OBJECT",
+        "name": "TaskTargetConnection",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "ownerId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "companyId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      },
+      "pointOfContactId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "Task": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "title": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "taskTargets": {
+        "kind": "OBJECT",
+        "name": "TaskTargetConnection",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "bodyV2": {
+        "kind": "OBJECT",
+        "name": "RichText",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "dueAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "attachments": {
+        "kind": "OBJECT",
+        "name": "AttachmentConnection",
+        "ofType": null
+      },
+      "assignee": {
+        "kind": "OBJECT",
+        "name": "WorkspaceMember",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "timelineActivities": {
+        "kind": "OBJECT",
+        "name": "TimelineActivityConnection",
+        "ofType": null
+      },
+      "status": {
+        "kind": "ENUM",
+        "name": "TaskStatusEnum",
+        "ofType": null
+      },
+      "assigneeId": {
+        "kind": "SCALAR",
+        "name": "ID",
+        "ofType": null
+      }
+    },
+    "WorkflowRun": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "coreWorkflowId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "name": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "timelineActivities": {
+        "kind": "OBJECT",
+        "name": "TimelineActivityConnection",
+        "ofType": null
+      },
+      "stepLogs": {
+        "kind": "SCALAR",
+        "name": "JSON",
+        "ofType": null
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "startedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "coreWorkflowVersionId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "status": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "WorkflowRunStatusEnum",
+          "ofType": null
+        }
+      },
+      "endedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "enqueuedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "state": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "JSON",
+          "ofType": null
+        }
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      }
+    },
+    "WorkspaceMember": {
+      "id": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+        }
+      },
+      "userId": {
+        "kind": "SCALAR",
+        "name": "UUID",
+        "ofType": null
+      },
+      "jobTitle": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "deletedAt": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      },
+      "locale": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "timeFormat": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberTimeFormatEnum",
+          "ofType": null
+        }
+      },
+      "dateFormat": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberDateFormatEnum",
+          "ofType": null
+        }
+      },
+      "position": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Position",
+          "ofType": null
+        }
+      },
+      "accountOwnerForCompanies": {
+        "kind": "OBJECT",
+        "name": "CompanyConnection",
+        "ofType": null
+      },
+      "userEmail": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "avatarUrl": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "openRecordIn": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "name": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "FullName",
+          "ofType": null
+        }
+      },
+      "timeZone": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "colorScheme": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "searchVector": {
+        "kind": "SCALAR",
+        "name": "TSVector",
+        "ofType": null
+      },
+      "agentMessages": {
+        "kind": "OBJECT",
+        "name": "AgentMessageConnection",
+        "ofType": null
+      },
+      "uiScale": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+      },
+      "numberFormat": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "ENUM",
+          "name": "WorkspaceMemberNumberFormatEnum",
+          "ofType": null
+        }
+      },
+      "assignedAgentChatThreads": {
+        "kind": "OBJECT",
+        "name": "AgentChatThreadConnection",
+        "ofType": null
+      },
+      "blocklist": {
+        "kind": "OBJECT",
+        "name": "BlocklistConnection",
+        "ofType": null
+      },
+      "assignedTasks": {
+        "kind": "OBJECT",
+        "name": "TaskConnection",
+        "ofType": null
+      },
+      "calendarEventParticipants": {
+        "kind": "OBJECT",
+        "name": "CalendarEventParticipantConnection",
+        "ofType": null
+      },
+      "agentChatThreadParticipants": {
+        "kind": "OBJECT",
+        "name": "AgentChatThreadParticipantConnection",
+        "ofType": null
+      },
+      "createdBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "agentChatThreads": {
+        "kind": "OBJECT",
+        "name": "AgentChatThreadConnection",
+        "ofType": null
+      },
+      "updatedAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "messageParticipants": {
+        "kind": "OBJECT",
+        "name": "MessageParticipantConnection",
+        "ofType": null
+      },
+      "ownedOpportunities": {
+        "kind": "OBJECT",
+        "name": "OpportunityConnection",
+        "ofType": null
+      },
+      "createdAt": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "DateTime",
+          "ofType": null
+        }
+      },
+      "agentMessageReactions": {
+        "kind": "OBJECT",
+        "name": "AgentMessageReactionConnection",
+        "ofType": null
+      },
+      "timelineActivities": {
+        "kind": "OBJECT",
+        "name": "TimelineActivityConnection",
+        "ofType": null
+      },
+      "updatedBy": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "Actor",
+          "ofType": null
+        }
+      },
+      "calendarStartDay": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+        }
+      }
+    }
+  }
+}

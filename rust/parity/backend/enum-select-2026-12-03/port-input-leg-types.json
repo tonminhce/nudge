@@ -1,0 +1,552 @@
+{
+  "TaskFilterInput": {
+    "and": {
+      "kind": "LIST",
+      "name": null,
+      "ofType": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "TaskFilterInput"
+        }
+      }
+    },
+    "not": {
+      "kind": "OBJECT",
+      "name": "TaskFilterInput",
+      "ofType": null
+    },
+    "or": {
+      "kind": "LIST",
+      "name": null,
+      "ofType": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "TaskFilterInput"
+        }
+      }
+    },
+    "updatedBy": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "title": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "updatedAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "bodyV2": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "createdAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "dueAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "position": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "createdBy": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "assigneeId": {
+      "kind": "OBJECT",
+      "name": "UUIDFilter",
+      "ofType": null
+    },
+    "assignee": {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberFilterInput",
+      "ofType": null
+    },
+    "deletedAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "searchVector": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "status": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    }
+  },
+  "TaskCreateInput": {
+    "assignee": {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberRelationInput",
+      "ofType": null
+    },
+    "assigneeId": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "bodyV2": {
+      "kind": "OBJECT",
+      "name": "RichTextCreateInput",
+      "ofType": null
+    },
+    "createdAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "createdBy": {
+      "kind": "OBJECT",
+      "name": "ActorCreateInput",
+      "ofType": null
+    },
+    "deletedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "dueAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "position": {
+      "kind": "OBJECT",
+      "name": "Position",
+      "ofType": null
+    },
+    "searchVector": {
+      "kind": "OBJECT",
+      "name": "TSVector",
+      "ofType": null
+    },
+    "status": {
+      "kind": "OBJECT",
+      "name": "TaskStatusEnum",
+      "ofType": null
+    },
+    "title": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+    },
+    "updatedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "updatedBy": {
+      "kind": "OBJECT",
+      "name": "ActorCreateInput",
+      "ofType": null
+    }
+  },
+  "TaskUpdateInput": {
+    "assignee": {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberRelationInput",
+      "ofType": null
+    },
+    "assigneeId": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "bodyV2": {
+      "kind": "OBJECT",
+      "name": "RichTextUpdateInput",
+      "ofType": null
+    },
+    "createdAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "createdBy": {
+      "kind": "OBJECT",
+      "name": "ActorUpdateInput",
+      "ofType": null
+    },
+    "deletedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "dueAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "position": {
+      "kind": "OBJECT",
+      "name": "Position",
+      "ofType": null
+    },
+    "searchVector": {
+      "kind": "OBJECT",
+      "name": "TSVector",
+      "ofType": null
+    },
+    "status": {
+      "kind": "OBJECT",
+      "name": "TaskStatusEnum",
+      "ofType": null
+    },
+    "title": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+    },
+    "updatedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "updatedBy": {
+      "kind": "OBJECT",
+      "name": "ActorUpdateInput",
+      "ofType": null
+    }
+  },
+  "TaskOrderByInput": {
+    "updatedBy": {
+      "kind": "OBJECT",
+      "name": "ActorOrderByInput",
+      "ofType": null
+    },
+    "title": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "updatedAt": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "bodyV2": {
+      "kind": "OBJECT",
+      "name": "RichTextOrderByInput",
+      "ofType": null
+    },
+    "createdAt": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "dueAt": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "position": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "createdBy": {
+      "kind": "OBJECT",
+      "name": "ActorOrderByInput",
+      "ofType": null
+    },
+    "assigneeId": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "assignee": {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberOrderByInput",
+      "ofType": null
+    },
+    "deletedAt": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "searchVector": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "id": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "status": {
+      "kind": "OBJECT",
+      "name": "OrderByDirection",
+      "ofType": null
+    }
+  },
+  "OpportunityCreateInput": {
+    "amount": {
+      "kind": "OBJECT",
+      "name": "CurrencyCreateInput",
+      "ofType": null
+    },
+    "closeDate": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "company": {
+      "kind": "OBJECT",
+      "name": "CompanyRelationInput",
+      "ofType": null
+    },
+    "companyId": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "createdAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "createdBy": {
+      "kind": "OBJECT",
+      "name": "ActorCreateInput",
+      "ofType": null
+    },
+    "deletedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "name": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+    },
+    "owner": {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberRelationInput",
+      "ofType": null
+    },
+    "ownerId": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "pointOfContact": {
+      "kind": "OBJECT",
+      "name": "PersonRelationInput",
+      "ofType": null
+    },
+    "pointOfContactId": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    },
+    "position": {
+      "kind": "OBJECT",
+      "name": "Position",
+      "ofType": null
+    },
+    "searchVector": {
+      "kind": "OBJECT",
+      "name": "TSVector",
+      "ofType": null
+    },
+    "stage": {
+      "kind": "OBJECT",
+      "name": "OpportunityStageEnum",
+      "ofType": null
+    },
+    "updatedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "updatedBy": {
+      "kind": "OBJECT",
+      "name": "ActorCreateInput",
+      "ofType": null
+    }
+  },
+  "WorkspaceMemberFilterInput": {
+    "and": {
+      "kind": "LIST",
+      "name": null,
+      "ofType": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "WorkspaceMemberFilterInput"
+        }
+      }
+    },
+    "not": {
+      "kind": "OBJECT",
+      "name": "WorkspaceMemberFilterInput",
+      "ofType": null
+    },
+    "or": {
+      "kind": "LIST",
+      "name": null,
+      "ofType": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+          "kind": "OBJECT",
+          "name": "WorkspaceMemberFilterInput"
+        }
+      }
+    },
+    "userId": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "jobTitle": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "deletedAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "locale": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "timeFormat": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "dateFormat": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "position": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "userEmail": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "avatarUrl": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "openRecordIn": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "name": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "timeZone": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "colorScheme": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "searchVector": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "uiScale": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "numberFormat": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "createdBy": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "updatedAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "createdAt": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "updatedBy": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    },
+    "calendarStartDay": {
+      "kind": "SCALAR",
+      "name": "JSON",
+      "ofType": null
+    }
+  }
+}

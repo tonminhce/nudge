@@ -1,0 +1,50 @@
+{
+  "TaskFilterInput": {
+    "status": {
+      "kind": "INPUT_OBJECT",
+      "name": "TaskStatusEnumFilter",
+      "ofType": null
+    },
+    "id": {
+      "kind": "INPUT_OBJECT",
+      "name": "UUIDFilter",
+      "ofType": null
+    }
+  },
+  "TaskCreateInput": {
+    "status": {
+      "kind": "ENUM",
+      "name": "TaskStatusEnum",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    }
+  },
+  "TaskUpdateInput": {
+    "status": {
+      "kind": "ENUM",
+      "name": "TaskStatusEnum",
+      "ofType": null
+    },
+    "id": {
+      "kind": "SCALAR",
+      "name": "ID",
+      "ofType": null
+    }
+  },
+  "TaskOrderByInput": {
+    "status": {
+      "kind": "ENUM",
+      "name": "OrderByDirection",
+      "ofType": null
+    },
+    "id": {
+      "kind": "ENUM",
+      "name": "OrderByDirection",
+      "ofType": null
+    }
+  }
+}

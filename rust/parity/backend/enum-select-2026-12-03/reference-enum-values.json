@@ -1,0 +1,157 @@
+{
+  "TaskStatusEnum": {
+    "kind": "ENUM",
+    "values": [
+      "TODO",
+      "IN_PROGRESS",
+      "DONE"
+    ],
+    "errors": null
+  },
+  "CallRecordingStatusEnum": {
+    "kind": "ENUM",
+    "values": [
+      "SCHEDULED",
+      "JOINING",
+      "RECORDING",
+      "PROCESSING",
+      "COMPLETED",
+      "FAILED",
+      "NOT_RECORDED"
+    ],
+    "errors": null
+  },
+  "CallRecordingRecordingRequestStatusEnum": {
+    "kind": "ENUM",
+    "values": [
+      "REQUESTED",
+      "CANCELED"
+    ],
+    "errors": null
+  },
+  "WorkflowRunStatusEnum": {
+    "kind": "ENUM",
+    "values": [
+      "NOT_STARTED",
+      "RUNNING",
+      "COMPLETED",
+      "FAILED",
+      "ENQUEUED",
+      "STOPPING",
+      "STOPPED"
+    ],
+    "errors": null
+  },
+  "MessageCampaignStatusEnum": {
+    "kind": "ENUM",
+    "values": [
+      "DRAFT",
+      "SCHEDULED",
+      "SENDING",
+      "SENT",
+      "SENT_WITH_ERRORS",
+      "CANCELED"
+    ],
+    "errors": null
+  },
+  "WorkspaceMemberDateFormatEnum": {
+    "kind": "ENUM",
+    "values": [
+      "SYSTEM",
+      "MONTH_FIRST",
+      "DAY_FIRST",
+      "YEAR_FIRST"
+    ],
+    "errors": null
+  },
+  "WorkspaceMemberTimeFormatEnum": {
+    "kind": "ENUM",
+    "values": [
+      "SYSTEM",
+      "HOUR_24",
+      "HOUR_12"
+    ],
+    "errors": null
+  },
+  "WorkspaceMemberNumberFormatEnum": {
+    "kind": "ENUM",
+    "values": [
+      "SYSTEM",
+      "COMMAS_AND_DOT",
+      "SPACES_AND_COMMA",
+      "DOTS_AND_COMMA",
+      "APOSTROPHE_AND_DOT"
+    ],
+    "errors": null
+  },
+  "BlocklistScopeEnum": {
+    "kind": "ENUM",
+    "values": [
+      "WORKSPACE_MEMBER",
+      "WORKSPACE"
+    ],
+    "errors": null
+  },
+  "MessageParticipantRoleEnum": {
+    "kind": "ENUM",
+    "values": [
+      "FROM",
+      "TO",
+      "CC",
+      "BCC",
+      "REPLY_TO"
+    ],
+    "errors": null
+  },
+  "AttachmentFileCategoryEnum": {
+    "kind": "ENUM",
+    "values": [
+      "ARCHIVE",
+      "AUDIO",
+      "IMAGE",
+      "PRESENTATION",
+      "SPREADSHEET",
+      "TEXT_DOCUMENT",
+      "VIDEO",
+      "OTHER"
+    ],
+    "errors": null
+  },
+  "AgentChatThreadConversationTypeEnum": {
+    "kind": "ENUM",
+    "values": [
+      "STANDARD",
+      "DIRECT_MESSAGE"
+    ],
+    "errors": null
+  },
+  "CalendarEventParticipantResponseStatusEnum": {
+    "kind": "ENUM",
+    "values": [
+      "NEEDS_ACTION",
+      "DECLINED",
+      "TENTATIVE",
+      "ACCEPTED"
+    ],
+    "errors": null
+  },
+  "MessageChannelMessageAssociationDirectionEnum": {
+    "kind": "ENUM",
+    "values": [
+      "INCOMING",
+      "OUTGOING"
+    ],
+    "errors": null
+  },
+  "OpportunityStageEnum": {
+    "kind": "ENUM",
+    "values": [
+      "NEW",
+      "SCREENING",
+      "MEETING",
+      "PROPOSAL",
+      "CUSTOMER"
+    ],
+    "errors": null
+  }
+}
