@@ -2842,7 +2842,7 @@ it a row rather than a guess.
    `record-mutation-surface-2026-12-03.json`, `capture-record-strictness.py` →
    `record-plane-strictness-2026-12-03.json`, `capture-label-roundtrip.py` →
    `label-roundtrip-2026-12-03.json`. Tests live in `metadata::api::service::custom_object_field_naming_tests`
-   (`service.rs:2628`, 6 tests) plus `names.rs:917`; non-vacuity was captured by flipping production code
+   (`service.rs:2628`, 8 tests) plus `names.rs:917`; non-vacuity was captured by flipping production code
    only — label-derived naming back to `compute_metadata_name_from_label(&target_field_label, true)`,
    the seed call to `seed_reserved_system_fields(&mut Vec::new())`, and `slugify` back to
    `fold_to_slug_characters(label).to_lowercase()` — which failed 7 of the 8 targeted tests with
@@ -2855,9 +2855,46 @@ it a row rather than a guess.
    `create_one_object_persists_object_and_name_field_end_to_end` fails at `service.rs:5577` with
    `left: ["createdAt", "createdBy", "deletedAt", "name", "position", "searchVector", "updatedAt",
    "updatedBy"]` against the nine-name right side. Restored, `cargo test -p nudge-server --lib
-   metadata::api::service` answers `44 passed; 0 failed` and `metadata::names` `19 passed; 0 failed`
-   against an isolated `nudge_ofn_test` database on port 5444 and redis db 7 (the `--bins` leg is
-   vacuous on this tree — 0 tests, exit 0 — because the bin target is a thin `main.rs`).
+   metadata::api::service` answers `46 passed; 0 failed` (8 of them in `custom_object_field_naming_tests`)
+   and `metadata::names` `19 passed; 0 failed` against a freshly created isolated database `nudge_ofn_g3`
+   on port 5444 with `TEST_REDIS_URL` on redis db 7 and
+   `TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15` (the `--bins` leg is vacuous on this tree — 0 tests,
+   exit 0 — because the bin target is a thin `main.rs`). Two environment gaps red this filter with no code
+   change involved: without `TEST_METADATA_REDIS_URL` the metadata test state falls back to
+   `redis://127.0.0.1:6399` (`service.rs:3253-3254`, nothing listening on it) and
+   `index_mutations_publish_metadata_events_to_the_subscribers` plus
+   `update_many_objects_publishes_one_grouped_batch_with_one_collection_token` panic on the missing
+   `updatedCollectionHash`; and reusing a scratch database across interrupted passes left four
+   `currentUser` db_tests failing on `decoding column "user_workspace_id": unexpected null`, which a fresh
+   database clears.
+   Two integration hazards were checked on the test-only fold over `be22d2d9` (the `id`
+   spec itself reached main earlier in the `obj-field-naming` merge `ccad256d`), both by assertion rather
+   than argument. (1) `transpile_create_object` already
+   distinguishes `id` from `name` for `skipNameField` inputs: `identifier_field_name` is set at
+   `service.rs:514` and used ONLY to derive the object's label identifier (`:515-519`, stored at
+   `:568`); the caller's field action exists solely when the name field is not skipped (`:523`). So a
+   `skipNameField` create reaches `normalize_create_action_entities` (`:2319`) with no field row at all
+   and the seed contributes exactly one `id` row, while an ordinary create contributes `name` and the
+   seed keeps its own eight names disjoint from it — `object_field_names_in_batch` (`:2438`) plus the
+   skip at `:2498-2500` is what stops a double row when a caller names a field itself. Pinned by
+   `a_skip_name_field_object_seeds_one_id_row_at_the_label_identifier` (one `id` row, eight rows total,
+   no `name` row, and the object's label identifier equal to the seeded row's universal identifier) and
+   `an_id_field_the_caller_already_created_is_not_seeded_again` (caller's `Identifier` label kept,
+   `id_rows.len() == 1`, eight rows total). Both are non-vacuous against production code only: setting
+   `:514` to `let identifier_field_name = "name";` fails the first at its label-identifier assertion
+   (`service.rs:3167`), and replacing `:2495` with `let present: Vec<String> = Vec::new();` fails the second
+   at the `id_rows.len()` assertion (`:3214`); each flip ran as `running 1 test`, and restoring the file
+   answers `8 passed; 0 failed` for `custom_object_field_naming_tests`. The DDL side cannot duplicate the
+   column either:
+   `workspace_migrations/runner.rs:1115` `BASE_COLUMN_NAMES`, `is_base_column_field` at `:1153` and the
+   guard at `:1671` route a metadata row named `id` onto the base column, which is what the
+   `_probe` information_schema check and the DB test assert. (2) `is_unique` is no longer a field of
+   `ReservedSystemFieldSpec` (`:2342-2351` lists the eight knobs, none of them uniqueness) — every
+   seeded row takes it from `..UniversalFlatFieldMetadata::default()`, whose `is_unique: false` is
+   written at `metadata/flat/field.rs:157`, and the tests assert `vec![false; 9]` for the created rows
+   and zero unique rows among the folded seeds. Neither plane exposes uniqueness for these rows:
+   `core."fieldMetadata"` has no `isUnique` column and the reference's `probe` answers
+   `isUnique: false` for its `id` row (`field-order-ref-probe-2026-12-03.json`).
    Open, measured here but not closed:
    - The 50 surviving `core/dto dto-field-missing` rows are one family: five aggregates
      (`countUniqueValues`/`countEmpty`/`countNotEmpty`/`percentageEmpty`/`percentageNotEmpty`) over
