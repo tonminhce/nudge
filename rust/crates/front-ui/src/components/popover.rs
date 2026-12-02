@@ -10,6 +10,8 @@ use leptos::web_sys::{Event, HtmlElement, MouseEvent};
 use leptos::{ev, leptos_dom::helpers::window_event_listener};
 #[cfg(target_arch = "wasm32")]
 use std::panic::AssertUnwindSafe;
+#[cfg(target_arch = "wasm32")]
+use std::rc::Rc;
 
 use crate::components::button::join_classes;
 use crate::components::next_dom_id;
@@ -20,9 +22,9 @@ use crate::components::overlay_support::overlay_portal;
 use crate::components::overlay_support::window;
 #[cfg(target_arch = "wasm32")]
 use crate::components::overlay_support::{
-    focus_first, is_top_overlay, keyboard_key, next_overlay_id, push_overlay, remove_overlay,
-    restore_focus,
+    focus_first, is_top_overlay, next_overlay_id, push_overlay, remove_overlay, restore_focus,
 };
+use crate::components::overlay_support::keyboard_key;
 use crate::components::theme::{color_scheme_style, theme_class, ThemeState};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -95,19 +97,60 @@ impl PopoverPlacement {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum PopoverKind {
+    #[default]
+    Dialog,
+    Menu,
+    Picker,
+}
+
+impl PopoverKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PopoverKind::Menu => "menu",
+            PopoverKind::Picker => "picker",
+            PopoverKind::Dialog => "dialog",
+        }
+    }
+
+    pub fn role(self) -> &'static str {
+        match self {
+            PopoverKind::Menu => "menu",
+            PopoverKind::Picker | PopoverKind::Dialog => "dialog",
+        }
+    }
+
+    pub fn haspopup(self) -> &'static str {
+        self.role()
+    }
+}
+
 pub const POPOVER_CLASS: &str = "t-popover";
 pub const POPOVER_TRIGGER_CLASS: &str = "t-popover-trigger";
+pub const POPOVER_POSITIONER_CLASS: &str = "t-popover-positioner";
 pub const POPOVER_CONTENT_CLASS: &str = "t-popover-content";
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn position_popover(
+struct PopupAnchor {
+    left: f64,
+    top: f64,
+    side: &'static str,
+    align: &'static str,
+    anchor_width: f64,
+    available_width: f64,
+    available_height: f64,
+}
+
+#[cfg(target_arch = "wasm32")]
+fn resolve_popup_anchor(
     trigger: &HtmlElement,
     content: &HtmlElement,
     placement: PopoverPlacement,
-) {
-    let Some(window) = window() else {
-        return;
-    };
+    side_offset: f64,
+    align_offset: f64,
+) -> Option<PopupAnchor> {
+    let window = window()?;
     let anchor = trigger.get_bounding_client_rect();
     let popup = content.get_bounding_client_rect();
     let viewport_width = window
@@ -121,7 +164,7 @@ pub(crate) fn position_popover(
         .and_then(|height| height.as_f64())
         .unwrap_or(768.0);
     let padding = 5.0;
-    let offset = 8.0;
+    let offset = side_offset;
     let mut side = placement.side();
     let align = placement.align();
 
@@ -145,9 +188,9 @@ pub(crate) fn position_popover(
     let (mut left, mut top) = match side {
         "top" | "bottom" => {
             let left = match align {
-                "start" => anchor.left(),
-                "end" => anchor.right() - popup.width(),
-                _ => anchor.left() + (anchor.width() - popup.width()) / 2.0,
+                "start" => anchor.left() + align_offset,
+                "end" => anchor.right() - popup.width() + align_offset,
+                _ => anchor.left() + (anchor.width() - popup.width()) / 2.0 + align_offset,
             };
             let top = if side == "top" {
                 anchor.top() - popup.height() - offset
@@ -158,9 +201,9 @@ pub(crate) fn position_popover(
         }
         "left" | "right" => {
             let top = match align {
-                "start" => anchor.top(),
-                "end" => anchor.bottom() - popup.height(),
-                _ => anchor.top() + (anchor.height() - popup.height()) / 2.0,
+                "start" => anchor.top() + align_offset,
+                "end" => anchor.bottom() - popup.height() + align_offset,
+                _ => anchor.top() + (anchor.height() - popup.height()) / 2.0 + align_offset,
             };
             let left = if side == "left" {
                 anchor.left() - popup.width() - offset
@@ -180,23 +223,107 @@ pub(crate) fn position_popover(
         padding,
         (viewport_height - popup.height() - padding).max(padding),
     );
+    Some(PopupAnchor {
+        left,
+        top,
+        side,
+        align,
+        anchor_width: anchor.width(),
+        available_width: (viewport_width - 2.0 * padding).max(0.0),
+        available_height: (viewport_height - 2.0 * padding).max(0.0),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn position_popup(
+    trigger: &HtmlElement,
+    content: &HtmlElement,
+    placement: PopoverPlacement,
+) {
+    let Some(anchor) = resolve_popup_anchor(trigger, content, placement, 8.0, 0.0) else {
+        return;
+    };
     let _ = content.style().set_property("inset", "auto");
     let _ = content.style().set_property("position", "fixed");
-    let _ = content.style().set_property("left", &format!("{left}px"));
-    let _ = content.style().set_property("top", &format!("{top}px"));
     let _ = content
         .style()
-        .set_property("--anchor-width", &format!("{}px", anchor.width()));
+        .set_property("left", &format!("{}px", anchor.left));
+    let _ = content
+        .style()
+        .set_property("top", &format!("{}px", anchor.top));
+    let _ = content
+        .style()
+        .set_property("--anchor-width", &format!("{}px", anchor.anchor_width));
     let _ = content.style().set_property(
         "--available-width",
-        &format!("{}px", (viewport_width - 2.0 * padding).max(0.0)),
+        &format!("{}px", anchor.available_width),
     );
     let _ = content.style().set_property(
         "--available-height",
-        &format!("{}px", (viewport_height - 2.0 * padding).max(0.0)),
+        &format!("{}px", anchor.available_height),
     );
-    let _ = content.set_attribute("data-side", side);
-    let _ = content.set_attribute("data-align", align);
+    let _ = content.set_attribute("data-side", anchor.side);
+    let _ = content.set_attribute("data-align", anchor.align);
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn position_popover(
+    trigger: &HtmlElement,
+    positioner: &HtmlElement,
+    content: &HtmlElement,
+    placement: PopoverPlacement,
+    side_offset: f64,
+    align_offset: f64,
+) {
+    let Some(anchor) = resolve_popup_anchor(trigger, content, placement, side_offset, align_offset)
+    else {
+        return;
+    };
+    let popup = content.get_bounding_client_rect();
+    let scroll_left = window()
+        .and_then(|window| window.scroll_x().ok().filter(|value| value.is_finite()))
+        .unwrap_or(0.0);
+    let scroll_top = window()
+        .and_then(|window| window.scroll_y().ok())
+        .unwrap_or(0.0);
+    if let Some(container) = positioner.parent_element() {
+        let _ = container.set_attribute("dir", "ltr");
+        let container = container.dyn_ref::<HtmlElement>().cloned();
+        if let Some(container) = container {
+            let _ = container.style().set_property("position", "absolute");
+            let _ = container.style().set_property("top", "0px");
+            let _ = container.style().set_property("left", "0px");
+        }
+    }
+    let _ = positioner
+        .style()
+        .set_property("width", &format!("{}px", popup.width()));
+    let _ = positioner
+        .style()
+        .set_property("height", &format!("{}px", popup.height()));
+    let _ = positioner.style().set_property(
+        "transform",
+        &format!(
+            "translate({}px, {}px)",
+            anchor.left + scroll_left,
+            anchor.top + scroll_top
+        ),
+    );
+    let _ = positioner
+        .style()
+        .set_property("--anchor-width", &format!("{}px", anchor.anchor_width));
+    let _ = positioner.style().set_property(
+        "--available-width",
+        &format!("{}px", anchor.available_width),
+    );
+    let _ = positioner.style().set_property(
+        "--available-height",
+        &format!("{}px", anchor.available_height),
+    );
+    let _ = positioner.set_attribute("data-side", anchor.side);
+    let _ = positioner.set_attribute("data-align", anchor.align);
+    let _ = content.set_attribute("data-side", anchor.side);
+    let _ = content.set_attribute("data-align", anchor.align);
 }
 
 #[component]
@@ -207,6 +334,10 @@ pub fn Popover(
     #[prop(optional)] default_open: bool,
     #[prop(optional, into)] on_open_change: Option<Callback<bool>>,
     #[prop(optional)] placement: Option<PopoverPlacement>,
+    #[prop(optional)] kind: PopoverKind,
+    #[prop(default = true)] native_button: bool,
+    #[prop(optional)] side_offset: Option<f64>,
+    #[prop(optional)] align_offset: Option<f64>,
     #[prop(optional)] class: &'static str,
     #[prop(optional)] id: &'static str,
 ) -> impl IntoView {
@@ -221,7 +352,12 @@ pub fn Popover(
             set_internal_open.set(next);
         }
     };
+    #[cfg(target_arch = "wasm32")]
     let placement = placement.unwrap_or_default();
+    #[cfg(target_arch = "wasm32")]
+    let side_offset = side_offset.unwrap_or(8.0);
+    #[cfg(target_arch = "wasm32")]
+    let align_offset = align_offset.unwrap_or(0.0);
     let root_class = join_classes(&[
         Some(POPOVER_CLASS),
         if class.is_empty() { None } else { Some(class) },
@@ -235,7 +371,21 @@ pub fn Popover(
     let content_id = format!("{base_id}-content");
     let root_ref = NodeRef::<leptos::html::Div>::new();
     let trigger_ref = NodeRef::<leptos::html::Button>::new();
+    let div_trigger_ref = NodeRef::<leptos::html::Div>::new();
+    let positioner_ref = NodeRef::<leptos::html::Div>::new();
     let content_ref = NodeRef::<leptos::html::Div>::new();
+    #[cfg(target_arch = "wasm32")]
+    let trigger_element: Rc<dyn Fn() -> Option<HtmlElement>> = Rc::new(move || -> Option<HtmlElement> {
+        if native_button {
+            trigger_ref
+                .get_untracked()
+                .map(|trigger| trigger.unchecked_ref::<HtmlElement>().clone())
+        } else {
+            div_trigger_ref
+                .get_untracked()
+                .map(|trigger| trigger.unchecked_ref::<HtmlElement>().clone())
+        }
+    });
     #[cfg(target_arch = "wasm32")]
     let previous_focus = RwSignal::new(None::<web_sys::Element>);
     #[cfg(target_arch = "wasm32")]
@@ -252,6 +402,8 @@ pub fn Popover(
     let overlay_id = next_overlay_id();
 
     #[cfg(target_arch = "wasm32")]
+    let trigger_element_for_effect = trigger_element.clone();
+    #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
         let is_open = open.get();
         if is_open {
@@ -265,25 +417,52 @@ pub fn Popover(
                         .and_then(|element| element.dyn_into::<web_sys::Element>().ok()),
                 );
                 push_overlay(overlay_id);
-                request_animation_frame(move || {
-                    if !open.get_untracked() || !is_top_overlay(overlay_id) {
-                        return;
+                let trigger_lookup = trigger_element_for_effect.clone();
+                let position_now: Rc<dyn Fn() -> bool> = Rc::new(move || {
+                    if !open.get_untracked() {
+                        return true;
                     }
-                    let (Some(trigger), Some(content)) =
-                        (trigger_ref.get_untracked(), content_ref.get_untracked())
-                    else {
-                        return;
+                    let (Some(trigger), Some(positioner), Some(content)) = (
+                        trigger_lookup(),
+                        positioner_ref.get_untracked(),
+                        content_ref.get_untracked(),
+                    ) else {
+                        return false;
                     };
-                    position_popover(trigger.as_ref(), content.as_ref(), placement);
+                    position_popover(
+                        &trigger,
+                        positioner.as_ref(),
+                        content.as_ref(),
+                        placement,
+                        side_offset,
+                        align_offset,
+                    );
                     entered.set(true);
                     request_animation_frame(move || {
-                        if !open.get_untracked() || !is_top_overlay(overlay_id) {
+                        if !open.get_untracked() {
                             return;
                         }
                         if let Some(content) = content_ref.get_untracked() {
                             focus_first(content.as_ref());
                         }
                     });
+                    true
+                });
+                request_animation_frame({
+                    let retry = position_now.clone();
+                    move || {
+                        if position_now() {
+                            return;
+                        }
+                        crate::spawn_scoped(async move {
+                            for _ in 0..10 {
+                                gloo_timers::future::TimeoutFuture::new(16).await;
+                                if retry() {
+                                    return;
+                                }
+                            }
+                        });
+                    }
                 });
             }
         } else {
@@ -411,17 +590,26 @@ pub fn Popover(
             }
         });
 
-        let move_trigger = AssertUnwindSafe(trigger_ref);
+        let move_trigger = AssertUnwindSafe(trigger_element);
+        let move_positioner = AssertUnwindSafe(positioner_ref);
         let move_content = AssertUnwindSafe(content_ref);
         let move_store = StoredValue::new_local(Closure::wrap(Box::new(move |_: Event| {
             if !open.get_untracked() {
                 return;
             }
-            if let (Some(trigger), Some(content)) = (
-                move_trigger.0.get_untracked(),
+            if let (Some(trigger), Some(positioner), Some(content)) = (
+                move_trigger.0(),
+                move_positioner.0.get_untracked(),
                 move_content.0.get_untracked(),
             ) {
-                position_popover(trigger.as_ref(), content.as_ref(), placement);
+                position_popover(
+                    &trigger,
+                    positioner.as_ref(),
+                    content.as_ref(),
+                    placement,
+                    side_offset,
+                    align_offset,
+                );
             }
         }) as Box<dyn FnMut(Event)>));
         if let Some(window) = window() {
@@ -482,26 +670,29 @@ pub fn Popover(
             view! {
                 <Show when=move || mounted.get() fallback=|| view! { <span hidden></span> }>
                     <div
-                        node_ref=content_ref
-                    id=portal_content_id.clone()
-                    class=popup_class.clone()
-                    style=popup_style.clone()
-                    role="dialog"
-                    tabindex="-1"
-                    aria-labelledby=portal_trigger_id.clone()
-                    data-state=move || {
-                        if entered.get() {
-                            "open"
-                        } else {
-                            "closed"
-                        }
-                    }
-                    data-starting-style=move || (open.get() && !entered.get()).then_some("")
-                    data-ending-style=move || (!open.get() && mounted.get()).then_some("")
-                    data-placement=placement.as_str()
-                    inert=move || (!open.get()).then_some("")
-                >
-                    {move || content_slot.with_value(|content| content.clone()())}
+                        node_ref=positioner_ref
+                        class=POPOVER_POSITIONER_CLASS
+                        role="presentation"
+                        dir="ltr"
+                        data-open=move || open.get().then_some("")
+                    >
+                        <div
+                            node_ref=content_ref
+                        id=portal_content_id.clone()
+                        class=popup_class.clone()
+                        style=popup_style.clone()
+                        role=kind.role()
+                        tabindex="-1"
+                        aria-labelledby=portal_trigger_id.clone()
+                        data-open=move || open.get().then_some("")
+                        data-dropdown-content=""
+                        data-type=kind.as_str()
+                        data-starting-style=move || (open.get() && !entered.get()).then_some("")
+                        data-ending-style=move || (!open.get() && mounted.get()).then_some("")
+                        inert=move || (!open.get()).then_some("")
+                    >
+                        {move || content_slot.with_value(|content| content.clone()())}
+                        </div>
                     </div>
                 </Show>
             }
@@ -511,26 +702,63 @@ pub fn Popover(
         .into_any()
     };
 
+    let trigger_body = trigger;
+    let trigger_view: AnyView = if native_button {
+        view! {
+            <button
+                node_ref=trigger_ref
+                id=trigger_id.clone()
+                type="button"
+                tabindex="0"
+                class=POPOVER_TRIGGER_CLASS
+                aria-haspopup=kind.haspopup()
+                aria-expanded=move || open.get().to_string()
+                aria-controls=move || open.get().then(|| content_id.clone())
+                data-popup-open=move || open.get().then_some("")
+                data-pressed=move || open.get().then_some("")
+                on:click=move |_| request_open_change(!open.get_untracked())
+            >
+                {trigger_body}
+            </button>
+        }
+        .into_any()
+    } else {
+        view! {
+            <div
+                node_ref=div_trigger_ref
+                id=trigger_id.clone()
+                role="button"
+                tabindex="0"
+                class=POPOVER_TRIGGER_CLASS
+                aria-haspopup=kind.haspopup()
+                aria-expanded=move || open.get().to_string()
+                aria-controls=move || open.get().then(|| content_id.clone())
+                data-popup-open=move || open.get().then_some("")
+                data-pressed=move || open.get().then_some("")
+                on:click=move |_| request_open_change(!open.get_untracked())
+                on:keydown=move |event| {
+                    if matches!(
+                        keyboard_key(event.as_ref()).as_deref(),
+                        Some("Enter") | Some(" ")
+                    ) {
+                        event.prevent_default();
+                        request_open_change(!open.get_untracked());
+                    }
+                }
+            >
+                {trigger_body}
+            </div>
+        }
+        .into_any()
+    };
+
     view! {
         <div
             node_ref=root_ref
             class=root_class
             data-state=move || if open.get() { "open" } else { "closed" }
-            data-placement=placement.as_str()
         >
-            <button
-                node_ref=trigger_ref
-                id=trigger_id.clone()
-                type="button"
-                class=POPOVER_TRIGGER_CLASS
-                aria-haspopup="dialog"
-                aria-expanded=move || open.get().to_string()
-                aria-controls=content_id.clone()
-                data-state=move || if open.get() { "open" } else { "closed" }
-                on:click=move |_| request_open_change(!open.get_untracked())
-            >
-                {trigger}
-            </button>
+            {trigger_view}
             {portal_children()}
         </div>
     }
@@ -555,17 +783,26 @@ mod tests {
         .into_view()
         .to_html();
         assert!(out.contains("class=\"t-popover profile-popover\""), "{out}");
-        assert!(out.contains("data-placement=\"top-end\""), "{out}");
         assert!(out.contains("data-state=\"open\""), "{out}");
+        assert!(
+            out.contains("class=\"t-popover-positioner\""),
+            "{out}"
+        );
         assert!(out.contains("type=\"button\""), "{out}");
         assert!(out.contains("aria-haspopup=\"dialog\""), "{out}");
         assert!(out.contains("aria-expanded=\"true\""), "{out}");
+        assert!(out.contains("data-popup-open"), "{out}");
         assert!(
             out.contains("aria-controls=\"profile-popover-content\""),
             "{out}"
         );
         assert!(out.contains("id=\"profile-popover-trigger\""), "{out}");
         assert!(out.contains("role=\"dialog\""), "{out}");
+        assert!(out.contains("data-type=\"dialog\""), "{out}");
+        assert!(
+            out.contains("data-dropdown-content"),
+            "{out}"
+        );
         assert!(
             out.contains("aria-labelledby=\"profile-popover-trigger\""),
             "{out}"
@@ -575,7 +812,36 @@ mod tests {
     }
 
     #[test]
-    fn closed_popover_is_unmounted_and_uses_default_placement() {
+    fn menu_popover_renders_a_non_native_trigger_and_menu_popup() {
+        let out = (view! {
+            <Popover
+                open=true
+                id="workspace-popover"
+                kind=PopoverKind::Menu
+                native_button=false
+                trigger=view! { "Acme" }.into_any()
+                content=ChildrenFn::to_children(|| view! { "Theme" })
+            />
+        })
+        .into_view()
+        .to_html();
+        assert!(
+            !out.contains("<button id=\"workspace-popover-trigger\""),
+            "{out}"
+        );
+        assert!(
+            out.contains("id=\"workspace-popover-trigger\" role=\"button\""),
+            "{out}"
+        );
+        assert!(out.contains("aria-haspopup=\"menu\""), "{out}");
+        assert!(out.contains("role=\"menu\""), "{out}");
+        assert!(out.contains("data-type=\"menu\""), "{out}");
+        assert!(out.contains(">Acme<"), "{out}");
+        assert!(out.contains(">Theme<"), "{out}");
+    }
+
+    #[test]
+    fn closed_popover_is_unmounted_and_hides_the_trigger_link() {
         let out = (view! {
             <Popover
                 trigger=view! { "Open" }.into_any()
@@ -586,9 +852,10 @@ mod tests {
         .to_html();
         assert!(out.contains("class=\"t-popover\""), "{out}");
         assert!(out.contains("data-state=\"closed\""), "{out}");
-        assert!(out.contains("data-placement=\"bottom-start\""), "{out}");
         assert!(out.contains("aria-expanded=\"false\""), "{out}");
-        assert!(out.contains("aria-controls=\"t-popover-"), "{out}");
+        assert!(!out.contains("aria-controls="), "{out}");
+        assert!(!out.contains("data-popup-open"), "{out}");
+        assert!(!out.contains("t-popover-positioner"), "{out}");
         assert!(!out.contains("role=\"dialog\""), "{out}");
         assert!(!out.contains(">Details<"), "{out}");
     }

@@ -11,7 +11,7 @@ use front_ui::components::Avatar;
 use front_ui::components::AvatarShape;
 use front_ui::components::AvatarSize;
 use front_ui::components::Popover;
-use front_ui::components::PopoverPlacement;
+use front_ui::components::{PopoverKind, PopoverPlacement};
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
 use front_ui::icons::color::object_icon_color;
@@ -645,7 +645,11 @@ pub fn WorkspaceSwitcher(#[prop(into)] collapsed: Signal<bool>) -> impl IntoView
         <Popover
             open=move || open.get()
             on_open_change=request_open
+            kind=PopoverKind::Menu
+            native_button=false
             placement=PopoverPlacement::BottomStart
+            side_offset=-31.0
+            align_offset=5.0
             class="workspace-switcher-popover"
             trigger=view! {
                 <div class="workspace-switcher" data-testid="workspace-dropdown">
