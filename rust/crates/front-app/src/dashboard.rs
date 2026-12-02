@@ -3,6 +3,7 @@ use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::page_title::record_show_title;
+use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_ui::components::join_classes;
 use front_ui::components::Button;
@@ -30,6 +31,7 @@ use leptos_router::NavigateOptions;
 use serde_json::json;
 use serde_json::Value;
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 use crate::app::server_url;
 use crate::app::spawn_scoped;
@@ -94,7 +96,22 @@ const TAB_LIST_HORIZONTAL_PADDING_PX: f64 = 8.0;
 const UNTITLED_TAB_LABEL: &str = "Untitled";
 const PICKER_TITLE: &str = "New widget";
 const PICKER_CHARTS_GROUP: &str = "Charts";
+const PICKER_VIEWS_GROUP: &str = "Views";
 const PICKER_OTHER_GROUP: &str = "Other";
+const PICKER_FRONT_COMPONENTS_GROUP: &str = "Front Components";
+const RECORD_TABLE_TYPE: &str = "RECORD_TABLE";
+const FRONT_COMPONENT_TYPE: &str = "FRONT_COMPONENT";
+const VIEW_TABLE_WIDGET: &str = "TABLE_WIDGET";
+const VIEW_KANBAN_WIDGET: &str = "KANBAN_WIDGET";
+const VIEW_LIST_WIDGET: &str = "LIST_WIDGET";
+const VIEW_CALENDAR_WIDGET: &str = "CALENDAR_WIDGET";
+const FRONT_COMPONENTS_QUERY: &str = "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }";
+const CREATE_VIEW_MUTATION: &str =
+    "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }";
+const GET_VIEW_FIELDS_QUERY: &str = "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }";
+const CREATE_VIEW_FIELDS_MUTATION: &str = "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }";
+const FRONT_COMPONENT_TILE_ICON: &str = "apps";
+const DASHBOARD_LAYOUT_TYPE: &str = "DASHBOARD";
 const SAVE_ERROR_LABEL: &str = "Could not save the dashboard layout.";
 const IFRAME_PICKER_LABEL: &str = "iFrame";
 const IFRAME_PICKER_TITLE: &str = "Untitled iFrame";
@@ -118,6 +135,7 @@ pub struct WidgetPickerItem {
     pub bar_layout: &'static str,
     pub icon: &'static str,
     pub rotate_icon: bool,
+    pub view_type: &'static str,
 }
 
 const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
@@ -131,6 +149,7 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "VERTICAL",
         icon: "chart-bar",
         rotate_icon: false,
+        view_type: "",
     },
     WidgetPickerItem {
         label: "Horizontal Bar Chart",
@@ -142,6 +161,7 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "HORIZONTAL",
         icon: "chart-bar",
         rotate_icon: true,
+        view_type: "",
     },
     WidgetPickerItem {
         label: "Line Chart",
@@ -153,6 +173,7 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "VERTICAL",
         icon: "chart-line",
         rotate_icon: false,
+        view_type: "",
     },
     WidgetPickerItem {
         label: "Pie Chart",
@@ -164,6 +185,7 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "VERTICAL",
         icon: "chart-pie",
         rotate_icon: false,
+        view_type: "",
     },
     WidgetPickerItem {
         label: "Aggregate Chart",
@@ -175,6 +197,55 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "VERTICAL",
         icon: "sum",
         rotate_icon: false,
+        view_type: "",
+    },
+    WidgetPickerItem {
+        label: "Table",
+        title: "",
+        group: PICKER_VIEWS_GROUP,
+        widget_type: RECORD_TABLE_TYPE,
+        configuration_type: RECORD_TABLE_TYPE,
+        graph_key: "",
+        bar_layout: "",
+        icon: "table",
+        rotate_icon: false,
+        view_type: VIEW_TABLE_WIDGET,
+    },
+    WidgetPickerItem {
+        label: "Kanban",
+        title: "",
+        group: PICKER_VIEWS_GROUP,
+        widget_type: RECORD_TABLE_TYPE,
+        configuration_type: RECORD_TABLE_TYPE,
+        graph_key: "",
+        bar_layout: "",
+        icon: "layout-kanban",
+        rotate_icon: false,
+        view_type: VIEW_KANBAN_WIDGET,
+    },
+    WidgetPickerItem {
+        label: "List",
+        title: "",
+        group: PICKER_VIEWS_GROUP,
+        widget_type: RECORD_TABLE_TYPE,
+        configuration_type: RECORD_TABLE_TYPE,
+        graph_key: "",
+        bar_layout: "",
+        icon: "list",
+        rotate_icon: false,
+        view_type: VIEW_LIST_WIDGET,
+    },
+    WidgetPickerItem {
+        label: "Calendar",
+        title: "",
+        group: PICKER_VIEWS_GROUP,
+        widget_type: RECORD_TABLE_TYPE,
+        configuration_type: RECORD_TABLE_TYPE,
+        graph_key: "",
+        bar_layout: "",
+        icon: "calendar",
+        rotate_icon: false,
+        view_type: VIEW_CALENDAR_WIDGET,
     },
     WidgetPickerItem {
         label: IFRAME_PICKER_LABEL,
@@ -186,6 +257,7 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "",
         icon: "frame",
         rotate_icon: false,
+        view_type: "",
     },
     WidgetPickerItem {
         label: RICH_TEXT_PICKER_LABEL,
@@ -197,6 +269,7 @@ const WIDGET_PICKER_ITEMS: &[WidgetPickerItem] = &[
         bar_layout: "",
         icon: "align-box-left-top",
         rotate_icon: false,
+        view_type: "",
     },
 ];
 
@@ -321,6 +394,8 @@ pub fn widget_size(widget_type: &str, configuration_type: &str) -> (WidgetSize, 
     let by_type = match widget_type {
         IFRAME_TYPE => Some(((6, 6), (4, 5))),
         RICH_TEXT_TYPE => Some(((4, 4), (2, 2))),
+        RECORD_TABLE_TYPE => Some(((6, 6), (4, 3))),
+        FRONT_COMPONENT_TYPE => Some(((8, 8), (4, 4))),
         _ => None,
     };
     let by_configuration = match configuration_type {
@@ -402,6 +477,278 @@ pub fn cell_geometry(index: usize, columns: i64) -> WidgetGeometry {
 
 pub fn cell_id(column: i64, row: i64) -> String {
     format!("{CELL_ID_PREFIX}{column}-{row}")
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct GridItem {
+    pub id: String,
+    pub column: i64,
+    pub column_span: i64,
+    pub row: i64,
+    pub row_span: i64,
+    pub moved: bool,
+}
+
+impl GridItem {
+    pub fn of(id: &str, geometry: WidgetGeometry) -> Self {
+        Self {
+            id: id.to_string(),
+            column: geometry.column,
+            column_span: geometry.column_span,
+            row: geometry.row,
+            row_span: geometry.row_span,
+            moved: false,
+        }
+    }
+
+    pub fn geometry(&self) -> WidgetGeometry {
+        WidgetGeometry {
+            column: self.column,
+            column_span: self.column_span,
+            row: self.row,
+            row_span: self.row_span,
+        }
+    }
+}
+
+fn grid_collides(a: &GridItem, b: &GridItem) -> bool {
+    if a.id == b.id {
+        return false;
+    }
+    if a.column + a.column_span <= b.column {
+        return false;
+    }
+    if a.column >= b.column + b.column_span {
+        return false;
+    }
+    if a.row + a.row_span <= b.row {
+        return false;
+    }
+    if a.row >= b.row + b.row_span {
+        return false;
+    }
+    true
+}
+
+fn first_collision(items: &[GridItem], item: &GridItem) -> Option<usize> {
+    items.iter().position(|other| grid_collides(other, item))
+}
+
+fn sort_indices_by_row_col(items: &[GridItem]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by(|&a, &b| {
+        items[a]
+            .row
+            .cmp(&items[b].row)
+            .then(items[a].column.cmp(&items[b].column))
+    });
+    order
+}
+
+fn resolve_compaction_collision(items: &mut [GridItem], index: usize, move_to_row: i64) {
+    items[index].row += 1;
+    let height = items[index].row_span;
+    let bumped_row = items[index].row;
+    for other in index + 1..items.len() {
+        if items[other].row > bumped_row + height {
+            break;
+        }
+        let collides = grid_collides(&items[other], &items[index]);
+        if collides {
+            resolve_compaction_collision(items, other, move_to_row + height);
+        }
+    }
+    items[index].row = move_to_row;
+}
+
+fn compact_item_vertical(
+    sorted: &mut [GridItem],
+    compare_with: &[GridItem],
+    position: usize,
+    max_y: i64,
+) -> GridItem {
+    let mut item = sorted[position].clone();
+    item.column = item.column.max(0);
+    item.row = item.row.max(0).min(max_y);
+    while item.row > 0 && first_collision(compare_with, &item).is_none() {
+        item.row -= 1;
+    }
+    while let Some(collision) = first_collision(compare_with, &item) {
+        let move_to = compare_with[collision].row + compare_with[collision].row_span;
+        if let Some(index) = sorted.iter().position(|candidate| candidate.id == item.id) {
+            resolve_compaction_collision(sorted, index, move_to);
+        }
+        item.row = move_to;
+    }
+    item.row = item.row.max(0);
+    item
+}
+
+pub fn compact_layout(items: &mut [GridItem]) {
+    let order = sort_indices_by_row_col(items);
+    let mut sorted: Vec<GridItem> = order.iter().map(|&index| items[index].clone()).collect();
+    let mut compare_with: Vec<GridItem> = Vec::new();
+    let mut placed: Vec<Option<GridItem>> = vec![None; items.len()];
+    let mut max_y: i64 = 0;
+    for position in 0..sorted.len() {
+        let mut item = compact_item_vertical(&mut sorted, &compare_with, position, max_y);
+        max_y = max_y.max(item.row + item.row_span);
+        item.moved = false;
+        placed[order[position]] = Some(item.clone());
+        compare_with.push(item);
+    }
+    for (index, item) in placed.into_iter().enumerate() {
+        if let Some(item) = item {
+            items[index] = item;
+        }
+    }
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn move_element(
+    items: &mut Vec<GridItem>,
+    index: usize,
+    column: Option<i64>,
+    row: Option<i64>,
+    is_user_action: bool,
+) {
+    if let (Some(column), Some(row)) = (column, row) {
+        if items[index].column == column && items[index].row == row {
+            return;
+        }
+    }
+    let old_row = items[index].row;
+    if let Some(column) = column {
+        items[index].column = column;
+    }
+    if let Some(row) = row {
+        items[index].row = row;
+    }
+    items[index].moved = true;
+
+    let moving_up = row.is_some_and(|row| old_row >= row);
+    let mut order = sort_indices_by_row_col(items);
+    if moving_up {
+        order.reverse();
+    }
+    let dragged = items[index].clone();
+    let collisions: Vec<usize> = order
+        .into_iter()
+        .filter(|&other| grid_collides(&items[other], &dragged))
+        .collect();
+    for other in collisions {
+        if items[other].moved {
+            continue;
+        }
+        move_element_away_from_collision(items, index, other, is_user_action);
+    }
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+fn move_element_away_from_collision(
+    items: &mut Vec<GridItem>,
+    collides_with: usize,
+    item_to_move: usize,
+    is_user_action: bool,
+) {
+    if is_user_action {
+        let fake = GridItem {
+            id: String::new(),
+            column: items[item_to_move].column,
+            column_span: items[item_to_move].column_span,
+            row: (items[collides_with].row - items[item_to_move].row_span).max(0),
+            row_span: items[item_to_move].row_span,
+            moved: false,
+        };
+        match first_collision(items, &fake) {
+            None => {
+                move_element(items, item_to_move, None, Some(fake.row), false);
+                return;
+            }
+            Some(first_index) => {
+                let collision_north =
+                    items[first_index].row + items[first_index].row_span > items[collides_with].row;
+                if collision_north {
+                    let row = items[item_to_move].row + 1;
+                    move_element(items, item_to_move, None, Some(row), false);
+                    return;
+                }
+            }
+        }
+    }
+    let row = items[item_to_move].row + 1;
+    move_element(items, item_to_move, None, Some(row), false);
+}
+
+pub fn correct_bounds(items: &mut [GridItem], columns: i64) {
+    for item in items.iter_mut() {
+        if item.column + item.column_span > columns {
+            item.column = columns - item.column_span;
+        }
+        if item.column < 0 {
+            item.column = 0;
+            item.column_span = columns;
+        }
+        item.column = item.column.max(0);
+        item.column_span = item.column_span.max(1);
+    }
+}
+
+pub fn layout_items_of(widgets: &[DashboardWidget]) -> Vec<GridItem> {
+    widgets
+        .iter()
+        .map(|widget| GridItem::of(&widget.id, widget.geometry))
+        .collect()
+}
+
+pub fn apply_grid_items(widgets: &mut [DashboardWidget], items: &[GridItem]) {
+    for (widget, item) in widgets.iter_mut().zip(items) {
+        widget.geometry = item.geometry();
+    }
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+pub fn drag_widget_layout(
+    widgets: &mut [DashboardWidget],
+    dragged_id: &str,
+    target: WidgetGeometry,
+) {
+    let Some(index) = widgets.iter().position(|widget| widget.id == dragged_id) else {
+        return;
+    };
+    let mut items = layout_items_of(widgets);
+    move_element(
+        &mut items,
+        index,
+        Some(target.column),
+        Some(target.row),
+        true,
+    );
+    correct_bounds(&mut items, GRID_COLUMNS);
+    compact_layout(&mut items);
+    apply_grid_items(widgets, &items);
+}
+
+#[cfg(any(target_arch = "wasm32", test))]
+pub fn resize_widget_layout(
+    widgets: &mut [DashboardWidget],
+    resized_id: &str,
+    target: WidgetGeometry,
+) {
+    let mut items = layout_items_of(widgets);
+    if let Some(index) = items.iter().position(|item| item.id == resized_id) {
+        items[index] = GridItem::of(resized_id, target);
+    }
+    correct_bounds(&mut items, GRID_COLUMNS);
+    compact_layout(&mut items);
+    apply_grid_items(widgets, &items);
+}
+
+pub fn compact_widget_layout(widgets: &mut [DashboardWidget]) {
+    let mut items = layout_items_of(widgets);
+    correct_bounds(&mut items, GRID_COLUMNS);
+    compact_layout(&mut items);
+    apply_grid_items(widgets, &items);
 }
 
 fn clamp_span(value: i64, minimum: i64, maximum: i64) -> i64 {
@@ -531,6 +878,247 @@ pub fn current_graph_key(configuration: &Value) -> Option<&str> {
         "BAR_CHART" => Some("VERTICAL_BAR"),
         _ => None,
     }
+}
+
+pub fn widget_view_candidates(objects: &[ObjectMetadata]) -> Vec<&ObjectMetadata> {
+    let mut candidates: Vec<&ObjectMetadata> = Vec::new();
+    for name in ["company", OPPORTUNITY_OBJECT] {
+        if let Some(object) = objects.iter().find(|object| object.name_singular == name) {
+            candidates.push(object);
+        }
+    }
+    let mut rest: Vec<&ObjectMetadata> =
+        objects.iter().filter(|object| !object.is_system).collect();
+    rest.sort_by(|first, second| first.label_plural.cmp(&second.label_plural));
+    candidates.extend(rest);
+    candidates
+}
+
+fn is_widget_group_by_field(field: &FieldMetadata) -> bool {
+    field.is_active && field.field_type == "SELECT"
+}
+
+fn is_widget_calendar_field(field: &FieldMetadata) -> bool {
+    if !field.is_active || (field.field_type != "DATE" && field.field_type != "DATE_TIME") {
+        return false;
+    }
+    !(field.is_system && field.name != "createdAt" && field.name != "updatedAt")
+}
+
+fn default_group_by_field(object: &ObjectMetadata) -> Option<&FieldMetadata> {
+    object
+        .fields_list
+        .iter()
+        .find(|field| is_widget_group_by_field(field))
+}
+
+fn default_calendar_field(object: &ObjectMetadata) -> Option<&FieldMetadata> {
+    object
+        .fields_list
+        .iter()
+        .find(|field| is_widget_calendar_field(field))
+}
+
+pub fn record_table_layout_available(view_type: &str, object: &ObjectMetadata) -> bool {
+    match view_type {
+        VIEW_KANBAN_WIDGET => default_group_by_field(object).is_some(),
+        VIEW_CALENDAR_WIDGET => default_calendar_field(object).is_some(),
+        _ => true,
+    }
+}
+
+pub fn view_layout_items(
+    objects: &[ObjectMetadata],
+) -> Vec<(&'static WidgetPickerItem, ObjectMetadata)> {
+    let candidates = widget_view_candidates(objects);
+    let mut items: Vec<(&'static WidgetPickerItem, ObjectMetadata)> = Vec::new();
+    for item in WIDGET_PICKER_ITEMS
+        .iter()
+        .filter(|item| !item.view_type.is_empty())
+    {
+        if let Some(object) = candidates
+            .iter()
+            .copied()
+            .find(|object| record_table_layout_available(item.view_type, object))
+        {
+            items.push((item, object.clone()));
+        }
+    }
+    items
+}
+
+pub fn view_draft_input(view_id: &str, view_type: &str, object: &ObjectMetadata) -> Value {
+    let mut input = json!({
+        "id": view_id,
+        "name": format!("{} Table", object.label_plural),
+        "icon": object.icon.clone().unwrap_or_else(|| "IconTable".to_string()),
+        "objectMetadataId": object.id,
+        "type": view_type,
+        "position": 0,
+        "isCompact": false,
+        "visibility": "WORKSPACE",
+        "shouldHideEmptyGroups": false
+    });
+    let body = input.as_object_mut();
+    let Some(body) = body else {
+        return input;
+    };
+    if view_type == VIEW_KANBAN_WIDGET {
+        if let Some(field) = default_group_by_field(object) {
+            body.insert("mainGroupByFieldMetadataId".to_string(), json!(field.id));
+        }
+    }
+    if view_type == VIEW_CALENDAR_WIDGET {
+        body.insert("calendarLayout".to_string(), json!("MONTH"));
+        if let Some(field) = default_calendar_field(object) {
+            body.insert("calendarFieldMetadataId".to_string(), json!(field.id));
+        }
+    }
+    input
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ViewDraft {
+    pub input: Value,
+    pub fields: Vec<Value>,
+}
+
+fn compare_widget_view_fields(
+    first: &FieldMetadata,
+    second: &FieldMetadata,
+    label_identifier_field_id: &str,
+) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+
+    if first.id == second.id {
+        return Ordering::Equal;
+    }
+    if first.id == label_identifier_field_id {
+        return Ordering::Less;
+    }
+    if second.id == label_identifier_field_id {
+        return Ordering::Greater;
+    }
+    let first_reverse_relation = first.field_type == "RELATION"
+        && first
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "ONE_TO_MANY");
+    let second_reverse_relation = second.field_type == "RELATION"
+        && second
+            .relation
+            .as_ref()
+            .is_some_and(|relation| relation.relation_type == "ONE_TO_MANY");
+    match first_reverse_relation.cmp(&second_reverse_relation) {
+        Ordering::Equal => {}
+        ordering => return ordering,
+    }
+    let first_relation = first.field_type == "RELATION";
+    let second_relation = second.field_type == "RELATION";
+    first_relation.cmp(&second_relation)
+}
+
+pub fn view_field_inputs(view_id: &str, object: &ObjectMetadata) -> Vec<Value> {
+    let label_identifier_field_id = object
+        .label_identifier_field()
+        .map(|field| field.id.as_str())
+        .unwrap_or_default();
+    let mut fields: Vec<&FieldMetadata> = object
+        .fields_list
+        .iter()
+        .filter(|field| {
+            field.is_active && (field.id == label_identifier_field_id || !field.is_system)
+        })
+        .collect();
+    fields.sort_by(|first, second| {
+        compare_widget_view_fields(first, second, label_identifier_field_id)
+    });
+    fields
+        .into_iter()
+        .enumerate()
+        .map(|(index, field)| {
+            let id = browser_uuid().unwrap_or_else(|| draft_uuid(index as i64 + 1));
+            json!({
+                "id": id,
+                "viewId": view_id,
+                "fieldMetadataId": field.id,
+                "isVisible": index < 6,
+                "position": index,
+                "size": 180,
+                "isCanonical": true,
+                "aggregateOperation": null
+            })
+        })
+        .collect()
+}
+
+pub fn widget_view_id(widget: &DashboardWidget) -> Option<&str> {
+    if widget.widget_type != RECORD_TABLE_TYPE {
+        return None;
+    }
+    widget
+        .configuration
+        .get("viewId")
+        .and_then(Value::as_str)
+        .filter(|view_id| !view_id.is_empty())
+}
+
+pub fn pending_view_creations(
+    draft: &[DashboardTab],
+    persisted: &[DashboardTab],
+) -> Vec<ViewDraft> {
+    let mut views = Vec::new();
+    for widget in draft.iter().flat_map(|tab| tab.widgets.iter()) {
+        let Some(view_id) = widget_view_id(widget) else {
+            continue;
+        };
+        let Some(view_draft) = widget.view_draft.as_ref() else {
+            continue;
+        };
+        let unchanged = persisted
+            .iter()
+            .flat_map(|tab| tab.widgets.iter())
+            .any(|other| other.id == widget.id && widget_view_id(other) == Some(view_id));
+        if unchanged {
+            continue;
+        }
+        views.push(view_draft.clone());
+    }
+    views
+}
+
+pub fn front_components_in_picker(data: &Value) -> Vec<(String, String)> {
+    data.get("frontComponents")
+        .and_then(Value::as_array)
+        .map(|entries| {
+            entries
+                .iter()
+                .filter(|component| {
+                    component.get("isHeadless").and_then(Value::as_bool) != Some(true)
+                })
+                .filter(|component| {
+                    component
+                        .get("widgetAvailability")
+                        .and_then(Value::as_array)
+                        .is_some_and(|entries| {
+                            entries.iter().any(|entry| {
+                                entry.get("pageLayoutType").and_then(Value::as_str)
+                                    == Some(DASHBOARD_LAYOUT_TYPE)
+                                    && entry
+                                        .get("objectMetadataId")
+                                        .and_then(Value::as_str)
+                                        .is_none()
+                            })
+                        })
+                })
+                .filter_map(|component| {
+                    let id = component.get("id").and_then(Value::as_str)?;
+                    let name = component.get("name").and_then(Value::as_str)?;
+                    Some((id.to_string(), name.to_string()))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -674,6 +1262,56 @@ pub fn widget_from_picker(
         object_metadata_id: String::new(),
         configuration: default_widget_configuration(item, defaults),
         geometry: default_widget_position(dragged_area, default_size, minimum),
+        view_draft: None,
+    }
+}
+
+pub fn view_widget_from_picker(
+    item: &WidgetPickerItem,
+    object: &ObjectMetadata,
+    dragged_area: Option<WidgetGeometry>,
+    id: String,
+    view_id: String,
+) -> DashboardWidget {
+    let (default_size, minimum) = widget_size(item.widget_type, item.configuration_type);
+    let view_draft = ViewDraft {
+        input: view_draft_input(&view_id, item.view_type, object),
+        fields: view_field_inputs(&view_id, object),
+    };
+    DashboardWidget {
+        id,
+        title: object.label_plural.clone(),
+        widget_type: item.widget_type.to_string(),
+        object_metadata_id: object.id.clone(),
+        configuration: json!({
+            "configurationType": RECORD_TABLE_TYPE,
+            "isUIEditable": false,
+            "viewId": view_id
+        }),
+        geometry: default_widget_position(dragged_area, default_size, minimum),
+        view_draft: Some(view_draft),
+    }
+}
+
+pub fn front_component_widget(
+    id: String,
+    component_id: &str,
+    name: &str,
+    dragged_area: Option<WidgetGeometry>,
+) -> DashboardWidget {
+    let (default_size, minimum) = widget_size(FRONT_COMPONENT_TYPE, "");
+    DashboardWidget {
+        id,
+        title: name.to_string(),
+        widget_type: FRONT_COMPONENT_TYPE.to_string(),
+        object_metadata_id: String::new(),
+        configuration: json!({
+            "__typename": "FrontComponentConfiguration",
+            "configurationType": FRONT_COMPONENT_TYPE,
+            "frontComponentId": component_id
+        }),
+        geometry: default_widget_position(dragged_area, default_size, minimum),
+        view_draft: None,
     }
 }
 
@@ -736,6 +1374,8 @@ pub struct DashboardEditState {
     overflow_open: RwSignal<bool>,
     route_sink: RwSignal<Option<Callback<(String, bool)>>>,
     chart_defaults: RwSignal<ChartDefaults>,
+    view_items: RwSignal<Vec<(&'static WidgetPickerItem, ObjectMetadata)>>,
+    front_components: RwSignal<Vec<(String, String)>>,
     grid_ref: NodeRef<leptos::html::Div>,
 }
 
@@ -777,6 +1417,8 @@ impl DashboardEditState {
             overflow_open: RwSignal::new(false),
             route_sink: RwSignal::new(None),
             chart_defaults: RwSignal::new(ChartDefaults::default()),
+            view_items: RwSignal::new(Vec::new()),
+            front_components: RwSignal::new(Vec::new()),
             grid_ref: NodeRef::new(),
         }
     }
@@ -787,7 +1429,12 @@ impl DashboardEditState {
     }
 
     pub fn sync(self, layout: &DashboardLayout) {
-        let tabs = layout.tabs.clone();
+        let mut tabs = layout.tabs.clone();
+        for tab in &mut tabs {
+            if tab.layout_mode == GRID_TYPE {
+                compact_widget_layout(&mut tab.widgets);
+            }
+        }
         self.layout_name.set(layout.name.clone());
         self.layout_type.set(layout.layout_type.clone());
         let route = self.route_tab.get_untracked();
@@ -815,7 +1462,7 @@ impl DashboardEditState {
         self.counter.set(0);
         self.message.set(None);
         self.active_tab_id.set(active);
-        self.persisted.set(tabs.clone());
+        self.persisted.set(layout.tabs.clone());
         self.tabs.set(tabs);
     }
 
@@ -985,6 +1632,14 @@ impl DashboardEditState {
         self.chart_defaults.set(defaults);
     }
 
+    pub fn set_view_items(self, items: Vec<(&'static WidgetPickerItem, ObjectMetadata)>) {
+        self.view_items.set(items);
+    }
+
+    pub fn set_front_components(self, components: Vec<(String, String)>) {
+        self.front_components.set(components);
+    }
+
     pub fn set_route_sink(self, sink: Callback<(String, bool)>) {
         self.route_sink.set(Some(sink));
     }
@@ -1034,21 +1689,49 @@ impl DashboardEditState {
         let dragged = self.dragged_area.get_untracked();
         let defaults = self.chart_defaults.get_untracked();
         let widget = widget_from_picker(item, &self.tabs.get_untracked(), dragged, id, &defaults);
+        self.add_widget(widget);
+    }
+
+    pub fn pick_view(self, item: &'static WidgetPickerItem, object: &ObjectMetadata) {
+        let id = self.next_id();
+        let view_id = self.next_id();
+        let dragged = self.dragged_area.get_untracked();
+        let widget = view_widget_from_picker(item, object, dragged, id, view_id);
+        self.add_widget(widget);
+    }
+
+    pub fn pick_front_component(self, component_id: &str, name: &str) {
+        let id = self.next_id();
+        let dragged = self.dragged_area.get_untracked();
+        let widget = front_component_widget(id, component_id, name, dragged);
+        self.add_widget(widget);
+    }
+
+    fn add_widget(self, widget: DashboardWidget) {
         self.update_active_tab(|tab| tab.widgets.push(widget));
+        let mut widgets = self.tab_widgets();
+        compact_widget_layout(&mut widgets);
+        let geometries: HashMap<String, WidgetGeometry> = widgets
+            .iter()
+            .map(|widget| (widget.id.clone(), widget.geometry))
+            .collect();
+        self.update_active_tab(|tab| tab.widgets = widgets);
+        self.geometries.set(geometries);
         self.picker_open.set(false);
         self.dragged_area.set(None);
         self.selected_cell.set(None);
     }
 
     pub fn remove_widget(self, id: &str) {
-        self.tabs.update(|tabs| {
-            for tab in tabs {
-                tab.widgets.retain(|widget| widget.id != id);
-            }
-        });
-        self.geometries.update(|map| {
-            map.remove(id);
-        });
+        let mut widgets = self.tab_widgets();
+        widgets.retain(|widget| widget.id != id);
+        compact_widget_layout(&mut widgets);
+        let geometries: HashMap<String, WidgetGeometry> = widgets
+            .iter()
+            .map(|widget| (widget.id.clone(), widget.geometry))
+            .collect();
+        self.update_active_tab(|tab| tab.widgets = widgets);
+        self.geometries.set(geometries);
         if self.dragging_id.get_untracked().as_deref() == Some(id) {
             self.dragging_id.set(None);
         }
@@ -1122,9 +1805,24 @@ impl DashboardEditState {
             return;
         };
         let geometry = interacted_geometry(&interaction, pointer_x, pointer_y);
-        self.geometries.update(|map| {
-            map.insert(interaction.widget_id.clone(), geometry);
-        });
+        self.apply_interaction_layout(&interaction, geometry);
+    }
+
+    #[cfg(any(target_arch = "wasm32", test))]
+    fn apply_interaction_layout(self, interaction: &GridInteraction, geometry: WidgetGeometry) {
+        let id = interaction.widget_id.clone();
+        let mut widgets = self.tab_widgets();
+        if interaction.axis.is_none() {
+            drag_widget_layout(&mut widgets, &id, geometry);
+        } else {
+            resize_widget_layout(&mut widgets, &id, geometry);
+        }
+        let geometries: HashMap<String, WidgetGeometry> = widgets
+            .iter()
+            .map(|widget| (widget.id.clone(), widget.geometry))
+            .collect();
+        self.update_active_tab(|tab| tab.widgets = widgets);
+        self.geometries.set(geometries);
     }
 
     #[cfg(any(target_arch = "wasm32", test))]
@@ -1138,19 +1836,7 @@ impl DashboardEditState {
             .get(&interaction.widget_id)
             .copied()
             .unwrap_or(interaction.origin);
-        let id = interaction.widget_id.clone();
-        self.tabs.update(|tabs| {
-            for tab in tabs {
-                for widget in &mut tab.widgets {
-                    if widget.id == id {
-                        widget.geometry = geometry;
-                    }
-                }
-            }
-        });
-        self.geometries.update(|map| {
-            map.insert(id.clone(), geometry);
-        });
+        self.apply_interaction_layout(&interaction, geometry);
         self.interaction.set(None);
         self.dragging_id.set(None);
         self.resizing_id.set(None);
@@ -1279,6 +1965,7 @@ impl DashboardEditState {
             &self.layout_type.get_untracked(),
             &draft,
         );
+        let pending_views = pending_view_creations(&draft, &self.persisted.get_untracked());
         self.picker_open.set(false);
         self.dragged_area.set(None);
         self.selected_cell.set(None);
@@ -1286,7 +1973,17 @@ impl DashboardEditState {
         self.message.set(None);
         let state = self;
         let dispatch = async move {
-            match run_bulk_save(&token, &layout_id, &input).await {
+            let mut outcome = Ok(());
+            for view_draft in &pending_views {
+                if let Err(error) = run_create_view(&token, view_draft).await {
+                    outcome = Err(error);
+                    break;
+                }
+            }
+            if outcome.is_ok() {
+                outcome = run_bulk_save(&token, &layout_id, &input).await;
+            }
+            match outcome {
                 Ok(()) => {
                     state.persisted.set(draft.clone());
                     state.tabs.set(draft);
@@ -1393,6 +2090,117 @@ pub async fn run_bulk_save(token: &str, layout_id: &str, input: &Value) -> Resul
     Ok(())
 }
 
+pub async fn run_front_components_query(token: &str) -> Result<Value, String> {
+    let client = BrowserGraphQLClient::new();
+    client
+        .execute_data(
+            &server_url(),
+            FRONT_COMPONENTS_QUERY,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("FindManyFrontComponents")
+                .bearer_token(token.to_string()),
+        )
+        .await
+        .map_err(|_| SAVE_ERROR_LABEL.to_string())
+}
+
+async fn run_create_view(token: &str, draft: &ViewDraft) -> Result<(), String> {
+    let client = BrowserGraphQLClient::new();
+    let input = &draft.input;
+    let view_id = input.get("id").and_then(Value::as_str).unwrap_or_default();
+    let created = client
+        .execute_data(
+            &server_url(),
+            CREATE_VIEW_MUTATION,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("CreateView")
+                .variables(json!({ "input": input }))
+                .bearer_token(token.to_string()),
+        )
+        .await;
+    let created = created
+        .map(|response| response["createView"]["id"].as_str() == Some(view_id))
+        .unwrap_or(false);
+    if !created {
+        let existing = client
+            .execute_data(
+                &server_url(),
+                "query GetView($id: String!) { getView(id: $id) { id } }",
+                RequestOptions::new(Endpoint::Metadata)
+                    .operation_name("GetView")
+                    .variables(json!({ "id": view_id }))
+                    .bearer_token(token.to_string()),
+            )
+            .await;
+        if !existing
+            .map(|response| response["getView"]["id"].as_str() == Some(view_id))
+            .unwrap_or(false)
+        {
+            return Err(SAVE_ERROR_LABEL.to_string());
+        }
+    }
+    ensure_view_fields(&client, token, view_id, &draft.fields).await
+}
+
+async fn ensure_view_fields(
+    client: &BrowserGraphQLClient,
+    token: &str,
+    view_id: &str,
+    fields: &[Value],
+) -> Result<(), String> {
+    if fields.is_empty() {
+        return Ok(());
+    }
+    let existing = client
+        .execute_data(
+            &server_url(),
+            GET_VIEW_FIELDS_QUERY,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("GetViewFields")
+                .variables(json!({ "viewId": view_id }))
+                .bearer_token(token.to_string()),
+        )
+        .await
+        .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
+    let existing_ids: HashSet<&str> = existing["getViewFields"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|field| field.get("fieldMetadataId").and_then(Value::as_str))
+        .collect();
+    let missing: Vec<Value> = fields
+        .iter()
+        .filter(|field| {
+            field
+                .get("fieldMetadataId")
+                .and_then(Value::as_str)
+                .is_some_and(|field_id| !existing_ids.contains(field_id))
+        })
+        .cloned()
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    let response = client
+        .execute_data(
+            &server_url(),
+            CREATE_VIEW_FIELDS_MUTATION,
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("CreateManyViewFields")
+                .variables(json!({ "inputs": missing }))
+                .bearer_token(token.to_string()),
+        )
+        .await
+        .map_err(|_| SAVE_ERROR_LABEL.to_string())?;
+    if response["createManyViewFields"]
+        .as_array()
+        .is_none_or(|created| created.is_empty())
+    {
+        return Err(SAVE_ERROR_LABEL.to_string());
+    }
+    Ok(())
+}
+
 fn operation_name(query: &str) -> String {
     query
         .split_whitespace()
@@ -1411,6 +2219,7 @@ pub struct DashboardWidget {
     pub object_metadata_id: String,
     pub configuration: Value,
     pub geometry: WidgetGeometry,
+    pub view_draft: Option<ViewDraft>,
 }
 
 impl DashboardWidget {
@@ -1499,6 +2308,7 @@ pub fn parse_widget(value: &Value) -> DashboardWidget {
         object_metadata_id: text_field(value, "objectMetadataId"),
         configuration: value["configuration"].clone(),
         geometry: geometry_of(value),
+        view_draft: None,
     }
 }
 
@@ -1557,13 +2367,64 @@ fn corner_icon(axis: ResizeAxis) -> &'static str {
     }
 }
 
-fn picker_groups() -> Vec<(&'static str, Vec<&'static WidgetPickerItem>)> {
-    let mut groups: Vec<(&'static str, Vec<&'static WidgetPickerItem>)> = Vec::new();
-    for item in WIDGET_PICKER_ITEMS {
-        match groups.iter_mut().find(|(name, _)| *name == item.group) {
-            Some((_, items)) => items.push(item),
-            None => groups.push((item.group, vec![item])),
+#[derive(Clone, Debug)]
+pub enum PickerEntry {
+    Static(&'static WidgetPickerItem),
+    View(&'static WidgetPickerItem, Box<ObjectMetadata>),
+    FrontComponent(String, String),
+}
+
+impl PickerEntry {
+    fn icon(&self) -> &'static str {
+        match self {
+            PickerEntry::Static(item) => item.icon,
+            PickerEntry::View(item, _) => item.icon,
+            PickerEntry::FrontComponent(..) => FRONT_COMPONENT_TILE_ICON,
         }
+    }
+
+    fn label(&self) -> String {
+        match self {
+            PickerEntry::Static(item) => item.label.to_string(),
+            PickerEntry::View(item, _) => item.label.to_string(),
+            PickerEntry::FrontComponent(_, name) => name.clone(),
+        }
+    }
+
+    fn rotate_icon(&self) -> bool {
+        matches!(self, PickerEntry::Static(item) if item.rotate_icon)
+    }
+}
+
+pub fn picker_entries(state: &DashboardEditState) -> Vec<(&'static str, Vec<PickerEntry>)> {
+    let view_items = state.view_items.get();
+    let mut groups: Vec<(&'static str, Vec<PickerEntry>)> = Vec::new();
+    for item in WIDGET_PICKER_ITEMS.iter() {
+        let entry = if item.view_type.is_empty() {
+            PickerEntry::Static(item)
+        } else {
+            let Some((_, object)) = view_items
+                .iter()
+                .find(|(view_item, _)| view_item.view_type == item.view_type)
+            else {
+                continue;
+            };
+            PickerEntry::View(item, Box::new(object.clone()))
+        };
+        match groups.iter_mut().find(|(name, _)| *name == item.group) {
+            Some((_, entries)) => entries.push(entry),
+            None => groups.push((item.group, vec![entry])),
+        }
+    }
+    let front = state.front_components.get();
+    if !front.is_empty() {
+        groups.push((
+            PICKER_FRONT_COMPONENTS_GROUP,
+            front
+                .into_iter()
+                .map(|(id, name)| PickerEntry::FrontComponent(id, name))
+                .collect(),
+        ));
     }
     groups
 }
@@ -2365,7 +3226,7 @@ fn DashboardEditActions(state: DashboardEditState) -> impl IntoView {
 #[component]
 fn DashboardWidgetPicker(state: DashboardEditState) -> impl IntoView {
     let close = state;
-    let groups = picker_groups();
+    let groups = move || picker_entries(&state);
     view! {
         <div class="dashboard-widget-picker">
             <div class="dashboard-widget-picker-header">
@@ -2408,14 +3269,14 @@ fn DashboardWidgetPicker(state: DashboardEditState) -> impl IntoView {
             </div>
             <div class="dashboard-widget-picker-body">
                 <div class="dashboard-widget-picker-list">
-                    {groups
+                    {groups()
                         .into_iter()
-                        .map(|(heading, items)| view! {
+                        .map(|(heading, entries)| view! {
                             <div class="dashboard-widget-picker-heading">{heading}</div>
                             <div class="dashboard-widget-picker-group">
-                                {items
+                                {entries
                                     .into_iter()
-                                    .map(|item| picker_item(state, item))
+                                    .map(|entry| picker_item(state, entry))
                                     .collect::<Vec<AnyView>>()}
                             </div>
                         }
@@ -2427,11 +3288,11 @@ fn DashboardWidgetPicker(state: DashboardEditState) -> impl IntoView {
     }
 }
 
-fn picker_item(state: DashboardEditState, item: &'static WidgetPickerItem) -> AnyView {
+fn picker_item(state: DashboardEditState, entry: PickerEntry) -> AnyView {
     let pick_state = state;
-    let icon = item.icon;
-    let label = item.label;
-    let start = if item.rotate_icon {
+    let icon = entry.icon();
+    let label = entry.label();
+    let start = if entry.rotate_icon() {
         view! {
             <span class="dashboard-widget-picker-icon">
                 <Icon name=icon size=16 stroke=IconStroke::Sm />
@@ -2442,7 +3303,13 @@ fn picker_item(state: DashboardEditState, item: &'static WidgetPickerItem) -> An
         view! { <Icon name=icon size=16 stroke=IconStroke::Sm /> }.into_any()
     };
     view! {
-        <button type="button" class="command-menu-item" on:click=move |_| pick_state.pick(item)>
+        <button type="button" class="command-menu-item" on:click=move |_| {
+            match &entry {
+                PickerEntry::Static(item) => pick_state.pick(item),
+                PickerEntry::View(item, object) => pick_state.pick_view(item, object),
+                PickerEntry::FrontComponent(id, name) => pick_state.pick_front_component(id, name),
+            }
+        }>
             <span class="command-menu-item-start">{start}</span>
             <span class="command-menu-item-label">
                 <span class="command-menu-item-text">{label}</span>
@@ -2620,6 +3487,12 @@ pub fn DashboardPage() -> impl IntoView {
                     state.sync(&parsed);
                     layout.set(Some(parsed));
                     loading.set(false);
+                    if let Ok(metadata) = cache.load(&token).await {
+                        state.set_view_items(view_layout_items(&metadata.objects));
+                    }
+                    if let Ok(data) = run_front_components_query(&token).await {
+                        state.set_front_components(front_components_in_picker(&data));
+                    }
                 }
                 Err(message) => {
                     error.set(Some(message));
@@ -3587,6 +4460,7 @@ mod tests {
             object_metadata_id: "object-1".to_string(),
             configuration: json!({ "configurationType": "BAR_CHART" }),
             geometry,
+            view_draft: None,
         }
     }
 
@@ -4451,10 +5325,38 @@ mod tests {
             "type": "DASHBOARD",
             "tabs": [{ "id": "tab-1", "title": "Tab 1", "position": 0, "layoutMode": "GRID", "widgets": [] }]
         }));
+        let objects = vec![ObjectMetadata {
+            id: "object-1".to_string(),
+            name_singular: "company".to_string(),
+            label_plural: "Companies".to_string(),
+            fields_list: vec![
+                FieldMetadata {
+                    id: "stage".to_string(),
+                    name: "stage".to_string(),
+                    field_type: "SELECT".to_string(),
+                    is_active: true,
+                    ..FieldMetadata::default()
+                },
+                FieldMetadata {
+                    id: "created-at".to_string(),
+                    name: "createdAt".to_string(),
+                    field_type: "DATE_TIME".to_string(),
+                    is_active: true,
+                    is_system: true,
+                    ..FieldMetadata::default()
+                },
+            ],
+            ..ObjectMetadata::default()
+        }];
         let html = render_themed(
             || {
                 let state = DashboardEditState::new();
                 state.sync(&layout);
+                state.set_view_items(view_layout_items(&objects));
+                state.set_front_components(vec![(
+                    "component-1".to_string(),
+                    "Status Card".to_string(),
+                )]);
                 state.start_editing();
                 view! { <DashboardSurface state=state layout=layout.clone() /> }.into_any()
             },
@@ -4462,7 +5364,10 @@ mod tests {
         );
         assert!(html.contains(PICKER_TITLE), "{html}");
         assert!(html.contains(PICKER_CHARTS_GROUP), "{html}");
+        assert!(html.contains(PICKER_VIEWS_GROUP), "{html}");
         assert!(html.contains(PICKER_OTHER_GROUP), "{html}");
+        assert!(html.contains(PICKER_FRONT_COMPONENTS_GROUP), "{html}");
+        assert!(html.contains("Status Card"), "{html}");
         for item in WIDGET_PICKER_ITEMS {
             assert!(
                 html.contains(item.label),
@@ -4573,7 +5478,7 @@ mod tests {
     }
 
     #[test]
-    fn a_released_drag_keeps_its_cell() {
+    fn a_released_drag_compacts_like_the_reference() {
         Owner::default().with(|| {
             let layout = parse_layout(&json!({
                 "type": "DASHBOARD",
@@ -4600,7 +5505,7 @@ mod tests {
                 WidgetGeometry {
                     column: widget.geometry.column - 2,
                     column_span: widget.geometry.column_span,
-                    row: widget.geometry.row + 3,
+                    row: widget.geometry.row,
                     row_span: widget.geometry.row_span,
                 },
                 "{committed:?}"
@@ -4960,5 +5865,299 @@ mod tests {
             );
             assert_eq!(state.focused_tab.get(), Some(0));
         });
+    }
+
+    fn grid_item(id: &str, column: i64, row: i64, column_span: i64, row_span: i64) -> GridItem {
+        GridItem {
+            id: id.to_string(),
+            column,
+            column_span,
+            row,
+            row_span,
+            moved: false,
+        }
+    }
+
+    #[test]
+    fn the_grid_compactor_matches_the_reference_gap_and_stack_cases() {
+        let mut items = vec![grid_item("a", 0, 5, 2, 2), grid_item("b", 2, 1, 2, 3)];
+        compact_layout(&mut items);
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| (item.id.as_str(), item.column, item.row))
+                .collect::<Vec<_>>(),
+            vec![("a", 0, 0), ("b", 2, 0)]
+        );
+
+        let mut items = vec![grid_item("a", 0, 0, 2, 2), grid_item("b", 0, 5, 2, 2)];
+        compact_layout(&mut items);
+        assert_eq!(items[1].row, 2);
+    }
+
+    #[test]
+    fn the_grid_compactor_pushes_later_items_out_of_the_way() {
+        let mut items = vec![
+            grid_item("a", 0, 0, 4, 2),
+            grid_item("b", 0, 2, 4, 2),
+            grid_item("c", 0, 1, 4, 2),
+        ];
+        compact_layout(&mut items);
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| (item.id.as_str(), item.row))
+                .collect::<Vec<_>>(),
+            vec![("a", 0), ("b", 4), ("c", 2)]
+        );
+    }
+
+    #[test]
+    fn dragging_uses_the_reference_collision_order() {
+        let mut items = vec![grid_item("a", 0, 0, 4, 2), grid_item("b", 0, 2, 4, 2)];
+        move_element(&mut items, 0, Some(0), Some(2), true);
+        compact_layout(&mut items);
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| (item.id.as_str(), item.row))
+                .collect::<Vec<_>>(),
+            vec![("a", 2), ("b", 0)]
+        );
+
+        let mut items = vec![
+            grid_item("a", 0, 0, 4, 2),
+            grid_item("b", 0, 2, 4, 2),
+            grid_item("c", 4, 0, 4, 2),
+        ];
+        move_element(&mut items, 2, Some(0), Some(0), true);
+        compact_layout(&mut items);
+        assert_eq!(
+            items
+                .iter()
+                .map(|item| (item.id.as_str(), item.column, item.row))
+                .collect::<Vec<_>>(),
+            vec![("a", 0, 2), ("b", 0, 4), ("c", 0, 0)]
+        );
+    }
+
+    #[test]
+    fn a_view_widget_creates_the_reference_default_fields() {
+        let field = |id: &str, name: &str, field_type: &str, is_system: bool| FieldMetadata {
+            id: id.to_string(),
+            name: name.to_string(),
+            field_type: field_type.to_string(),
+            is_system,
+            is_active: true,
+            ..FieldMetadata::default()
+        };
+        let object = ObjectMetadata {
+            id: "object-1".to_string(),
+            label_plural: "People".to_string(),
+            label_identifier_field_metadata_id: Some("label".to_string()),
+            fields_list: vec![
+                field("label", "name", "TEXT", true),
+                field("created", "createdAt", "DATE_TIME", true),
+                field("email", "email", "TEXT", false),
+                field("f1", "f1", "TEXT", false),
+                field("f2", "f2", "TEXT", false),
+                field("f3", "f3", "TEXT", false),
+                field("f4", "f4", "TEXT", false),
+                field("f5", "f5", "TEXT", false),
+                field("f6", "f6", "TEXT", false),
+                FieldMetadata {
+                    id: "company".to_string(),
+                    name: "company".to_string(),
+                    field_type: "RELATION".to_string(),
+                    is_active: true,
+                    relation: Some(front_core::projection::RelationMetadata {
+                        relation_type: "MANY_TO_ONE".to_string(),
+                        target_object_metadata: Box::new(ObjectMetadata::default()),
+                    }),
+                    ..FieldMetadata::default()
+                },
+                FieldMetadata {
+                    id: "people".to_string(),
+                    name: "people".to_string(),
+                    field_type: "RELATION".to_string(),
+                    is_active: true,
+                    relation: Some(front_core::projection::RelationMetadata {
+                        relation_type: "ONE_TO_MANY".to_string(),
+                        target_object_metadata: Box::new(ObjectMetadata::default()),
+                    }),
+                    ..FieldMetadata::default()
+                },
+                FieldMetadata {
+                    id: "inactive".to_string(),
+                    name: "inactive".to_string(),
+                    field_type: "TEXT".to_string(),
+                    is_active: false,
+                    ..FieldMetadata::default()
+                },
+            ],
+            ..ObjectMetadata::default()
+        };
+        let fields = view_field_inputs("view-1", &object);
+        assert_eq!(
+            fields
+                .iter()
+                .map(|field| field["fieldMetadataId"].as_str().unwrap())
+                .collect::<Vec<_>>(),
+            vec!["label", "email", "f1", "f2", "f3", "f4", "f5", "f6", "company", "people",]
+        );
+        assert_eq!(fields[0]["position"], 0);
+        assert_eq!(fields[0]["size"], 180);
+        assert_eq!(fields[0]["isCanonical"], true);
+        assert_eq!(fields[5]["isVisible"], true);
+        assert_eq!(fields[6]["isVisible"], false);
+        assert_eq!(fields[9]["position"], 9);
+    }
+
+    #[test]
+    fn the_front_components_query_names_its_operation() {
+        assert_eq!(
+            operation_name(FRONT_COMPONENTS_QUERY),
+            "FindManyFrontComponents"
+        );
+        assert!(FRONT_COMPONENTS_QUERY.starts_with("query FindManyFrontComponents"));
+    }
+
+    #[test]
+    fn front_components_require_unscoped_dashboard_availability() {
+        let data = json!({
+            "frontComponents": [
+                {
+                    "id": "global",
+                    "name": "Global",
+                    "isHeadless": false,
+                    "widgetAvailability": [{ "pageLayoutType": "DASHBOARD", "objectMetadataId": null }]
+                },
+                {
+                    "id": "missing",
+                    "name": "Missing",
+                    "isHeadless": false,
+                    "widgetAvailability": [{ "pageLayoutType": "DASHBOARD" }]
+                },
+                {
+                    "id": "scoped",
+                    "name": "Scoped",
+                    "isHeadless": false,
+                    "widgetAvailability": [{ "pageLayoutType": "DASHBOARD", "objectMetadataId": "object-1" }]
+                },
+                {
+                    "id": "empty-scope",
+                    "name": "Empty scope",
+                    "isHeadless": false,
+                    "widgetAvailability": [{ "pageLayoutType": "DASHBOARD", "objectMetadataId": "" }]
+                },
+                {
+                    "id": "headless",
+                    "name": "Headless",
+                    "isHeadless": true,
+                    "widgetAvailability": [{ "pageLayoutType": "DASHBOARD", "objectMetadataId": null }]
+                }
+            ]
+        });
+        assert_eq!(
+            front_components_in_picker(&data),
+            vec![
+                ("global".to_string(), "Global".to_string()),
+                ("missing".to_string(), "Missing".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn each_view_layout_uses_the_first_object_that_supports_it() {
+        let objects = vec![
+            ObjectMetadata {
+                id: "company".to_string(),
+                name_singular: "company".to_string(),
+                label_plural: "Companies".to_string(),
+                fields_list: vec![FieldMetadata {
+                    id: "name".to_string(),
+                    name: "name".to_string(),
+                    field_type: "TEXT".to_string(),
+                    is_active: true,
+                    ..FieldMetadata::default()
+                }],
+                ..ObjectMetadata::default()
+            },
+            ObjectMetadata {
+                id: "opportunity".to_string(),
+                name_singular: "opportunity".to_string(),
+                label_plural: "Opportunities".to_string(),
+                fields_list: vec![
+                    FieldMetadata {
+                        id: "stage".to_string(),
+                        name: "stage".to_string(),
+                        field_type: "SELECT".to_string(),
+                        is_active: true,
+                        ..FieldMetadata::default()
+                    },
+                    FieldMetadata {
+                        id: "close-date".to_string(),
+                        name: "closeDate".to_string(),
+                        field_type: "DATE".to_string(),
+                        is_active: true,
+                        ..FieldMetadata::default()
+                    },
+                ],
+                ..ObjectMetadata::default()
+            },
+        ];
+        let items = view_layout_items(&objects);
+        assert_eq!(
+            items
+                .iter()
+                .map(|(item, object)| (item.view_type, object.id.as_str()))
+                .collect::<Vec<_>>(),
+            vec![
+                (VIEW_TABLE_WIDGET, "company"),
+                (VIEW_KANBAN_WIDGET, "opportunity"),
+                (VIEW_LIST_WIDGET, "company"),
+                (VIEW_CALENDAR_WIDGET, "opportunity"),
+            ]
+        );
+    }
+
+    #[test]
+    fn only_new_or_replaced_views_are_created() {
+        let mut draft_widget = widget(
+            "widget-1",
+            "People",
+            WidgetGeometry {
+                column: 0,
+                column_span: 6,
+                row: 0,
+                row_span: 6,
+            },
+        );
+        draft_widget.widget_type = RECORD_TABLE_TYPE.to_string();
+        draft_widget.configuration = json!({ "viewId": "view-1" });
+        draft_widget.view_draft = Some(ViewDraft {
+            input: json!({ "id": "view-1" }),
+            fields: vec![json!({ "fieldMetadataId": "field-1" })],
+        });
+        let draft = vec![DashboardTab {
+            id: "tab-1".to_string(),
+            title: "One".to_string(),
+            layout_mode: GRID_TYPE.to_string(),
+            widgets: vec![draft_widget.clone()],
+        }];
+        assert!(pending_view_creations(&draft, &draft).is_empty());
+
+        let mut persisted_widget = draft_widget;
+        persisted_widget.configuration = json!({ "viewId": "view-old" });
+        let persisted = vec![DashboardTab {
+            id: "tab-1".to_string(),
+            title: "One".to_string(),
+            layout_mode: GRID_TYPE.to_string(),
+            widgets: vec![persisted_widget],
+        }];
+        let pending = pending_view_creations(&draft, &persisted);
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].input["id"], "view-1");
+        assert_eq!(pending[0].fields.len(), 1);
     }
 }

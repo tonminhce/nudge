@@ -10,10 +10,6 @@ pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE: &str =
 
 pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID: &str = "z+7x/s";
 
-pub const AN_ERROR_OCCURRED_FRIENDLY_MESSAGE: &str = "An error occurred.";
-
-pub const AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID: &str = "XyOToQ";
-
 #[derive(Debug)]
 pub struct AuthError {
     pub status: u16,
@@ -71,7 +67,7 @@ impl AuthError {
     }
 
     pub fn invalid_jwt_token_type(message: impl Into<String>) -> Self {
-        Self::new(403, "INVALID_JWT_TOKEN_TYPE", message)
+        Self::new(401, "UNAUTHENTICATED", message)
     }
 
     pub fn internal(message: impl Into<String>) -> Self {

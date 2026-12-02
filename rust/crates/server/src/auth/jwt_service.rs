@@ -211,7 +211,7 @@ fn ensure_expected_type(payload: &Value, expected: TokenType) -> AuthResult<()> 
         .ok_or_else(|| AuthError::unauthenticated("Token invalid."))?;
 
     if token_type != expected.as_str() {
-        return Err(AuthError::invalid_jwt_token_type("Invalid token"));
+        return Err(AuthError::invalid_jwt_token_type("Token invalid."));
     }
 
     Ok(())
@@ -278,7 +278,7 @@ fn verify_signature_parts(
         };
 
         let Some(body) = body else {
-            return Err(AuthError::invalid_jwt_token_type("Invalid token type"));
+            return Err(AuthError::invalid_jwt_token_type("Token invalid."));
         };
 
         let token_type = payload
@@ -380,9 +380,9 @@ mod tests {
         let error =
             ensure_expected_type(&json!({ "type": "REFRESH" }), TokenType::Access).unwrap_err();
 
-        assert_eq!(error.status, 403);
-        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
-        assert_eq!(error.messages, vec!["Invalid token".to_string()]);
+        assert_eq!(error.status, 401);
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages, vec!["Token invalid.".to_string()]);
     }
 
     #[test]
@@ -413,9 +413,9 @@ mod tests {
         )
         .unwrap_err();
 
-        assert_eq!(error.status, 403);
-        assert_eq!(error.code, "INVALID_JWT_TOKEN_TYPE");
-        assert_eq!(error.messages, vec!["Invalid token type".to_string()]);
+        assert_eq!(error.status, 401);
+        assert_eq!(error.code, "UNAUTHENTICATED");
+        assert_eq!(error.messages, vec!["Token invalid.".to_string()]);
     }
 
     #[test]

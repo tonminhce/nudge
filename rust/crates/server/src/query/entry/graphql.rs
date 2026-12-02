@@ -21,8 +21,8 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::auth::error::{
-    AuthError, AN_ERROR_OCCURRED_FRIENDLY_MESSAGE, AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID,
-    AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE, AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
+    AuthError, AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE,
+    AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID,
 };
 use crate::auth::middleware::AuthContext;
 use crate::file::folder::FileFolder;
@@ -361,12 +361,6 @@ fn auth_error(error: &AuthError) -> GraphQlError {
         .unwrap_or_else(|| "Authentication required".to_string());
     let mut mapped = match error.code {
         "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => GraphQlError::unauthenticated(message),
-        "INVALID_JWT_TOKEN_TYPE" => GraphQlError::forbidden(message).with_extensions(json!({
-            "userFriendlyMessage": {
-                "id": AN_ERROR_OCCURRED_FRIENDLY_MESSAGE_ID,
-                "message": AN_ERROR_OCCURRED_FRIENDLY_MESSAGE,
-            }
-        })),
         "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => GraphQlError::forbidden(message),
         "INVALID_INPUT" => GraphQlError::user_input(message),
         _ => GraphQlError::internal(message),
@@ -5667,21 +5661,17 @@ mod tests {
         assert_eq!(garbage["extensions"]["code"], "UNAUTHENTICATED");
         assert_eq!(garbage["extensions"]["userFriendlyMessage"]["id"], "z+7x/s");
 
-        let wrong_type =
-            auth_error(&AuthError::invalid_jwt_token_type("Invalid token type")).to_json();
-        assert_eq!(wrong_type["message"], "Invalid token type");
-        assert_eq!(wrong_type["extensions"]["code"], "FORBIDDEN");
-        assert_eq!(
-            wrong_type["extensions"]["subCode"],
-            "INVALID_JWT_TOKEN_TYPE"
-        );
+        let wrong_type = auth_error(&AuthError::invalid_jwt_token_type("Token invalid.")).to_json();
+        assert_eq!(wrong_type["message"], "Token invalid.");
+        assert_eq!(wrong_type["extensions"]["code"], "UNAUTHENTICATED");
+        assert_eq!(wrong_type["extensions"]["subCode"], "UNAUTHENTICATED");
         assert_eq!(
             wrong_type["extensions"]["userFriendlyMessage"]["id"],
-            "XyOToQ"
+            "z+7x/s"
         );
         assert_eq!(
             wrong_type["extensions"]["userFriendlyMessage"]["message"],
-            "An error occurred."
+            "You must be authenticated to perform this action."
         );
     }
 

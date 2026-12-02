@@ -1,0 +1,106 @@
+{
+  "referenceVersion": "2.61.0",
+  "measurement": "Twenty source plus executed react-grid-layout@2.2.4 compactor; reference data remained read-only",
+  "capturedAt": "2026-12-02T08:48:11Z",
+  "sources": {
+    "picker": "packages/twenty-front/src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx",
+    "viewLayoutTypes": "packages/twenty-front/src/modules/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType.ts",
+    "viewSnapshot": "packages/twenty-front/src/modules/page-layout/widgets/record-table/utils/buildRecordTableWidgetViewSnapshot.ts",
+    "viewFieldFilter": "packages/twenty-front/src/modules/page-layout/widgets/record-table/utils/filterFieldsForRecordTableViewCreation.ts",
+    "viewFieldSort": "packages/twenty-front/src/modules/page-layout/widgets/record-table/utils/sortFieldsByRelevanceForRecordTableWidget.ts",
+    "frontComponentAvailability": "packages/twenty-shared/src/utils/pageLayout/isFrontComponentAvailableInWidgetPicker.ts",
+    "widgetSizes": "packages/twenty-front/src/modules/page-layout/constants/WidgetSizes.ts",
+    "grid": "packages/twenty-front/src/modules/page-layout/components/PageLayoutGridLayout.tsx",
+    "gridLibrary": "react-grid-layout@2.2.4"
+  },
+  "picker": {
+    "groups": ["Charts", "Views", "Other", "Front Components"],
+    "viewTypes": ["TABLE_WIDGET", "KANBAN_WIDGET", "LIST_WIDGET", "CALENDAR_WIDGET"],
+    "candidateObjects": ["company", "opportunity", "other non-system objects by labelPlural"],
+    "frontComponentRule": "!isHeadless && widgetAvailability.some(pageLayoutType === DASHBOARD && objectMetadataId is null or undefined)"
+  },
+  "widgetSizes": {
+    "RECORD_TABLE": { "default": [6, 6], "minimum": [4, 3] },
+    "FRONT_COMPONENT": { "default": [8, 8], "minimum": [4, 4] }
+  },
+  "viewSnapshot": {
+    "name": "{object.labelPlural} Table",
+    "icon": "object.icon ?? IconTable",
+    "type": "selected view type",
+    "position": 0,
+    "isCompact": false,
+    "visibility": "WORKSPACE",
+    "shouldHideEmptyGroups": false,
+    "eligibleFields": "isActive && (id === labelIdentifierFieldMetadataId || !isSystem)",
+    "fieldOrder": "label identifier, non-relations, relations, ONE_TO_MANY relations",
+    "initialVisibleFieldCount": 6,
+    "fieldSize": 180,
+    "labelIdentifier": { "isVisible": true, "position": 0 }
+  },
+  "gridCompactor": {
+    "type": "vertical",
+    "cases": [
+      {
+        "name": "gap",
+        "input": [
+          { "i": "a", "x": 0, "y": 5, "w": 2, "h": 2 },
+          { "i": "b", "x": 2, "y": 1, "w": 2, "h": 3 }
+        ],
+        "output": [
+          { "i": "a", "x": 0, "y": 0, "w": 2, "h": 2 },
+          { "i": "b", "x": 2, "y": 0, "w": 2, "h": 3 }
+        ]
+      },
+      {
+        "name": "stack",
+        "input": [
+          { "i": "a", "x": 0, "y": 0, "w": 2, "h": 2 },
+          { "i": "b", "x": 0, "y": 5, "w": 2, "h": 2 }
+        ],
+        "output": [
+          { "i": "a", "x": 0, "y": 0, "w": 2, "h": 2 },
+          { "i": "b", "x": 0, "y": 2, "w": 2, "h": 2 }
+        ]
+      },
+      {
+        "name": "push",
+        "input": [
+          { "i": "a", "x": 0, "y": 0, "w": 4, "h": 2 },
+          { "i": "b", "x": 0, "y": 2, "w": 4, "h": 2 },
+          { "i": "c", "x": 0, "y": 1, "w": 4, "h": 2 }
+        ],
+        "output": [
+          { "i": "a", "x": 0, "y": 0, "w": 4, "h": 2 },
+          { "i": "b", "x": 0, "y": 4, "w": 4, "h": 2 },
+          { "i": "c", "x": 0, "y": 2, "w": 4, "h": 2 }
+        ]
+      },
+      {
+        "name": "drag-down",
+        "input": [
+          { "i": "a", "x": 0, "y": 0, "w": 4, "h": 2 },
+          { "i": "b", "x": 0, "y": 2, "w": 4, "h": 2 }
+        ],
+        "move": { "i": "a", "x": 0, "y": 2 },
+        "output": [
+          { "i": "a", "x": 0, "y": 2, "w": 4, "h": 2 },
+          { "i": "b", "x": 0, "y": 0, "w": 4, "h": 2 }
+        ]
+      },
+      {
+        "name": "drag-right",
+        "input": [
+          { "i": "a", "x": 0, "y": 0, "w": 4, "h": 2 },
+          { "i": "b", "x": 0, "y": 2, "w": 4, "h": 2 },
+          { "i": "c", "x": 4, "y": 0, "w": 4, "h": 2 }
+        ],
+        "move": { "i": "c", "x": 0, "y": 0 },
+        "output": [
+          { "i": "a", "x": 0, "y": 2, "w": 4, "h": 2 },
+          { "i": "b", "x": 0, "y": 4, "w": 4, "h": 2 },
+          { "i": "c", "x": 0, "y": 0, "w": 4, "h": 2 }
+        ]
+      }
+    ]
+  }
+}
