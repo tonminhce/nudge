@@ -12,6 +12,7 @@ use crate::metadata::cache::WorkspaceFlatMapsCache;
 use crate::permissions::PermissionCache;
 use crate::queue::backoff::Backoff;
 use crate::queue::backoff::BackoffStrategy;
+use crate::queue::job::ClaimedJob;
 use crate::queue::job::JobInput;
 use crate::queue::job::JobOptions;
 use crate::queue::registry::Queue;
@@ -663,8 +664,7 @@ async fn enqueue_batch_job(job_name: &str, batch: &impl Serialize) -> bool {
         return false;
     };
     let input = JobInput::new(Queue::Webhook, job_name, &payload).with_options(
-        JobOptions::default()
-            .with_retry(DURABLE_BATCH_RETRY_LIMIT, Some(DURABLE_BATCH_BACKOFF)),
+        JobOptions::default().with_retry(DURABLE_BATCH_RETRY_LIMIT, Some(DURABLE_BATCH_BACKOFF)),
     );
 
     crate::queue::try_enqueue_job(&input).await
@@ -676,8 +676,10 @@ pub async fn register_durable(worker: &Arc<QueueWorker>) -> bool {
     };
 
     worker
-        .register(Queue::Webhook, DURABLE_RECORD_BATCH_JOB, move |job: ClaimedJob, _pool: PgPool| {
-            async move {
+        .register(
+            Queue::Webhook,
+            DURABLE_RECORD_BATCH_JOB,
+            move |job: ClaimedJob, _pool: PgPool| async move {
                 let batch = serde_json::from_value::<RecordEventBatchInput>(job.row.payload)
                     .map_err(|_| "the queued webhook record batch is not readable".to_string())?;
 
@@ -687,13 +689,15 @@ pub async fn register_durable(worker: &Arc<QueueWorker>) -> bool {
                     .map_err(|error| error.to_string())?;
 
                 Ok(JobOutcome::Finished { return_value: None })
-            }
-        })
+            },
+        )
         .await;
 
     worker
-        .register(Queue::Webhook, DURABLE_METADATA_BATCH_JOB, move |job, _pool| {
-            async move {
+        .register(
+            Queue::Webhook,
+            DURABLE_METADATA_BATCH_JOB,
+            move |job: ClaimedJob, _pool: PgPool| async move {
                 let batch = serde_json::from_value::<MetadataEventBatchInput>(job.row.payload)
                     .map_err(|_| "the queued webhook metadata batch is not readable".to_string())?;
 
@@ -703,8 +707,8 @@ pub async fn register_durable(worker: &Arc<QueueWorker>) -> bool {
                     .map_err(|error| error.to_string())?;
 
                 Ok(JobOutcome::Finished { return_value: None })
-            }
-        })
+            },
+        )
         .await;
 
     true

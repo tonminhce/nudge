@@ -112,20 +112,24 @@ pub async fn register_durable(worker: &Arc<QueueWorker>, config: &EmailSendConfi
     };
 
     worker
-        .register(Queue::Email, DURABLE_EMAIL_JOB_NAME, move |job: ClaimedJob, _pool: PgPool| {
-            let delivery = delivery.clone();
+        .register(
+            Queue::Email,
+            DURABLE_EMAIL_JOB_NAME,
+            move |job: ClaimedJob, _pool: PgPool| {
+                let delivery = delivery.clone();
 
-            async move {
-                let queued = serde_json::from_value::<QueuedEmailJob>(job.row.payload)
-                    .map_err(|_| "the queued email payload is not readable".to_string())?;
+                async move {
+                    let queued = serde_json::from_value::<QueuedEmailJob>(job.row.payload)
+                        .map_err(|_| "the queued email payload is not readable".to_string())?;
 
-                send(&delivery.to_send_config(), &queued.message(&delivery))
-                    .await
-                    .map_err(|error| error.to_string())?;
+                    send(&delivery.to_send_config(), &queued.message(&delivery))
+                        .await
+                        .map_err(|error| error.to_string())?;
 
-                Ok(JobOutcome::Finished { return_value: None })
-            }
-        })
+                    Ok(JobOutcome::Finished { return_value: None })
+                }
+            },
+        )
         .await;
 
     true
@@ -139,12 +143,16 @@ pub async fn enqueue_durable(
 ) -> bool {
     let queued = QueuedEmailJob::new(email_job_id(None), from, to, subject, rendered);
     let Ok(payload) = serde_json::to_value(&queued) else {
-        tracing::error!(delivery_id = queued.id.as_str(), "serialising the durable email job failed");
+        tracing::error!(
+            delivery_id = queued.id.as_str(),
+            "serialising the durable email job failed"
+        );
 
         return false;
     };
-    let input = JobInput::new(Queue::Email, DURABLE_EMAIL_JOB_NAME, &payload)
-        .with_options(JobOptions::default().with_retry(DURABLE_EMAIL_RETRY_LIMIT, Some(DURABLE_EMAIL_BACKOFF)));
+    let input = JobInput::new(Queue::Email, DURABLE_EMAIL_JOB_NAME, &payload).with_options(
+        JobOptions::default().with_retry(DURABLE_EMAIL_RETRY_LIMIT, Some(DURABLE_EMAIL_BACKOFF)),
+    );
 
     crate::queue::try_enqueue_job(&input).await
 }
