@@ -58,6 +58,8 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
     ("destroyViewFilterGroup", OperationKind::Mutation),
     ("destroyViewGroup", OperationKind::Mutation),
     ("destroyViewSort", OperationKind::Mutation),
+    ("eventLogsLive", OperationKind::Subscription),
+    ("exportRecords", OperationKind::Subscription),
     ("field", OperationKind::Query),
     ("fields", OperationKind::Query),
     ("findManyApplications", OperationKind::Query),
@@ -87,12 +89,15 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
     ("getViewSorts", OperationKind::Query),
     ("getViews", OperationKind::Query),
     ("lineChartData", OperationKind::Query),
+    ("logicFunctionLogs", OperationKind::Subscription),
     ("minimalMetadata", OperationKind::Query),
     ("myConnectedAccounts", OperationKind::Query),
     ("navigationMenuItem", OperationKind::Query),
     ("navigationMenuItems", OperationKind::Query),
     ("object", OperationKind::Query),
     ("objects", OperationKind::Query),
+    ("onAgentChatEvent", OperationKind::Subscription),
+    ("onEventSubscription", OperationKind::Subscription),
     ("pieChartData", OperationKind::Query),
     ("removeQueryFromEventStream", OperationKind::Mutation),
     ("resetCommandMenuItem", OperationKind::Mutation),
@@ -134,6 +139,14 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
     ("webhooks", OperationKind::Query),
 ];
 
+pub const SUBSCRIPTION_ROOTS: &[&str] = &[
+    "eventLogsLive",
+    "exportRecords",
+    "logicFunctionLogs",
+    "onAgentChatEvent",
+    "onEventSubscription",
+];
+
 pub fn port_root_kind(name: &str) -> Option<OperationKind> {
     ROOT_KINDS
         .iter()
@@ -172,26 +185,57 @@ mod tests {
             );
             assert_eq!(root_kind(name), Some(*kind), "{name}");
         }
+        let mut shared = std::collections::HashSet::new();
         for root in service::STUB_ROOTS {
-            assert!(
-                declared.insert(root.name),
-                "{} is declared by both STUB_ROOTS and ROOT_KINDS",
-                root.name
-            );
+            if !declared.insert(root.name) {
+                shared.insert(root.name);
+                assert_eq!(
+                    root_kind(root.name),
+                    Some(match root.kind {
+                        service::StubRootKind::Query => OperationKind::Query,
+                        service::StubRootKind::Mutation => OperationKind::Mutation,
+                        service::StubRootKind::Subscription => OperationKind::Subscription,
+                    }),
+                    "{} is declared by both tables with different kinds",
+                    root.name
+                );
+            }
         }
+        assert_eq!(
+            shared,
+            SUBSCRIPTION_ROOTS
+                .iter()
+                .copied()
+                .collect::<std::collections::HashSet<_>>(),
+            "only the Subscription roots may appear in both tables"
+        );
         assert_eq!(
             declared.len(),
             477,
             "the reference metadata schema declares 477 root fields"
         );
-        for name in [
-            "eventLogsLive",
-            "exportRecords",
-            "logicFunctionLogs",
-            "onAgentChatEvent",
-            "onEventSubscription",
-        ] {
-            assert_eq!(root_kind(name), Some(OperationKind::Subscription), "{name}");
+    }
+
+    #[test]
+    fn the_subscription_roots_answer_no_other_operation_kind() {
+        for name in SUBSCRIPTION_ROOTS {
+            assert_eq!(
+                port_root_kind(name),
+                Some(OperationKind::Subscription),
+                "{name} must be carried by ROOT_KINDS itself, not only by the generated stubs"
+            );
+            assert!(
+                !serves_root(name, OperationKind::Query),
+                "{name} under Query"
+            );
+            assert!(
+                !serves_root(name, OperationKind::Mutation),
+                "{name} under Mutation"
+            );
+            assert!(
+                serves_root(name, OperationKind::Subscription),
+                "{name} under Subscription"
+            );
         }
     }
 

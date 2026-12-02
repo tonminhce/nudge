@@ -1138,6 +1138,60 @@ mod tests {
                 "Subscription",
                 16,
             ),
+            (
+                "query { logicFunctionLogs { __typename } }",
+                "logicFunctionLogs",
+                "Query",
+                9,
+            ),
+            (
+                "query { onAgentChatEvent { __typename } }",
+                "onAgentChatEvent",
+                "Query",
+                9,
+            ),
+            (
+                "query { exportRecords { id } }",
+                "exportRecords",
+                "Query",
+                9,
+            ),
+            (
+                "mutation { eventLogsLive { __typename } }",
+                "eventLogsLive",
+                "Mutation",
+                12,
+            ),
+            (
+                "mutation { logicFunctionLogs { __typename } }",
+                "logicFunctionLogs",
+                "Mutation",
+                12,
+            ),
+            (
+                "mutation { onAgentChatEvent { __typename } }",
+                "onAgentChatEvent",
+                "Mutation",
+                12,
+            ),
+            (
+                "mutation { onEventSubscription { eventStreamId } }",
+                "onEventSubscription",
+                "Mutation",
+                12,
+            ),
+            (
+                "subscription { object { id } }",
+                "object",
+                "Subscription",
+                16,
+            ),
+            (
+                "subscription { getPageLayout { id } }",
+                "getPageLayout",
+                "Subscription",
+                16,
+            ),
         ] {
             let request = parse_request(GraphqlRequestBody {
                 query: Some(document.to_string()),
@@ -1186,6 +1240,88 @@ mod tests {
     }
 
     #[test]
+    fn the_five_subscription_roots_answer_no_query_and_no_mutation() {
+        for root in operation_kind::SUBSCRIPTION_ROOTS {
+            for (prefix, type_name) in [("query", "Query"), ("mutation", "Mutation")] {
+                let document = format!("{prefix} {{ {root} {{ __typename }} }}");
+                let request = parse_request(GraphqlRequestBody {
+                    query: Some(document.clone()),
+                    operation_name: None,
+                    variables: Some(json!({})),
+                    extensions: None,
+                })
+                .expect("parsing the document");
+                let selected =
+                    select_operation(&request).expect("selecting the root under the wrong kind");
+
+                assert_eq!(selected.field.name, *root, "{document}");
+                assert!(
+                    !operation_kind::serves_root(root, selected.kind),
+                    "{root} must not answer under {type_name}"
+                );
+
+                let Value::Object(payload) = unknown_root_rejection(&selected.field, selected.kind)
+                else {
+                    panic!("the gate answers with an object");
+                };
+
+                assert_eq!(
+                    payload["errors"][0]["message"],
+                    json!(format!(
+                        "Cannot query field \"{root}\" on type \"{type_name}\"."
+                    )),
+                    "the reference answers this wording for {document}"
+                );
+                assert_eq!(
+                    payload["errors"][0]["locations"],
+                    json!([{ "line": 1, "column": selected.field.column }])
+                );
+                assert_eq!(
+                    payload["errors"][0]["extensions"],
+                    json!({ "code": "GRAPHQL_VALIDATION_FAILED" })
+                );
+                assert_eq!(
+                    payload["errors"][0]
+                        .as_object()
+                        .expect("an error object")
+                        .keys()
+                        .collect::<Vec<_>>(),
+                    vec!["message", "locations", "extensions"],
+                    "the reference sends exactly these keys in this order for {document}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn event_logs_live_under_query_is_rejected_before_the_measured_suggestion_clause() {
+        let document = "query { eventLogsLive { __typename } }";
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(document.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the document");
+        let selected = select_operation(&request).expect("selecting the misplaced root");
+        let Value::Object(payload) = unknown_root_rejection(&selected.field, selected.kind) else {
+            panic!("the gate answers with an object");
+        };
+
+        assert_eq!(
+            payload["errors"][0]["message"],
+            json!("Cannot query field \"eventLogsLive\" on type \"Query\"."),
+            "the reference appends ' Did you mean \"eventLogs\"?' to this one rejection, \
+             which is the recorded open row for the suggestion clause"
+        );
+        assert_eq!(
+            payload["errors"][0]["locations"],
+            json!([{ "line": 1, "column": 9 }]),
+            "the reference reports column 9 for {document}"
+        );
+    }
+
+    #[test]
     fn a_root_still_answers_under_the_kind_the_reference_declares() {
         for (document, root, kind) in [
             ("query { getView { id } }", "getView", OperationKind::Query),
@@ -1219,6 +1355,26 @@ mod tests {
                 "agentChatChannelRoles",
                 OperationKind::Query,
             ),
+            (
+                "subscription { eventLogsLive(table: OBJECT_EVENT) { __typename } }",
+                "eventLogsLive",
+                OperationKind::Subscription,
+            ),
+            (
+                "subscription { logicFunctionLogs(input: {}) { __typename } }",
+                "logicFunctionLogs",
+                OperationKind::Subscription,
+            ),
+            (
+                "subscription { onAgentChatEvent(threadKey: \"thread\") { __typename } }",
+                "onAgentChatEvent",
+                OperationKind::Subscription,
+            ),
+            (
+                "subscription { exportRecords(input: {}) { id } }",
+                "exportRecords",
+                OperationKind::Subscription,
+            ),
         ] {
             let request = parse_request(GraphqlRequestBody {
                 query: Some(document.to_string()),
@@ -1235,6 +1391,53 @@ mod tests {
                 operation_kind::serves_root(root, selected.kind),
                 "{root} must answer {document}"
             );
+        }
+    }
+
+    #[test]
+    fn the_event_logs_live_subscription_contract_matches_the_measured_reference() {
+        for (document, expected) in [
+            (
+                "subscription { eventLogsLive(table: OBJECT_EVENT) { event } }",
+                None,
+            ),
+            (
+                "subscription { eventLogsLive(table: OBJECT_EVENT) { id } }",
+                Some("Cannot query field \"id\" on type \"EventLogRecord\"."),
+            ),
+            (
+                "subscription { eventLogsLive(table: PEOPLE) { __typename } }",
+                Some("Value \"PEOPLE\" does not exist in \"EventLogTable\" enum."),
+            ),
+        ] {
+            let request = parse_request(GraphqlRequestBody {
+                query: Some(document.to_string()),
+                operation_name: None,
+                variables: Some(json!({})),
+                extensions: None,
+            })
+            .expect("parsing the document");
+            let selected = select_operation(&request).expect("selecting the subscription root");
+            let outcome = selection::validate(
+                &selected.field,
+                selected.kind,
+                document,
+                &request.variables,
+                &selected.arg_lits,
+            );
+            let messages = outcome
+                .errors
+                .iter()
+                .map(|error| error.message.clone())
+                .collect::<Vec<String>>();
+
+            match expected {
+                None => assert!(messages.is_empty(), "{document} answers {messages:?}"),
+                Some(message) => assert!(
+                    messages.iter().any(|found| found == message),
+                    "{document} answers {messages:?}, expected {message:?}"
+                ),
+            }
         }
     }
 }
