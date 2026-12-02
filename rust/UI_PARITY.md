@@ -5865,3 +5865,4 @@ Note: `rust/UI_PARITY.md` still carries committed merge-conflict markers from th
 record-visual-diff merge (`aa4ef14d`) at lines 4793 / 5761 / 5831 in the blob on both
 `origin/main` and this branch; left unresolved (out of lane scope), flagged for that
 merge's owner.
+

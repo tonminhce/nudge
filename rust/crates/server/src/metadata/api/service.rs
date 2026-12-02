@@ -1660,6 +1660,24 @@ pub struct PageLayoutWidgetRow {
     pub deleted_at: Option<DateTime<Utc>>,
 }
 
+pub fn position_node(position: &Option<Value>) -> Option<Value> {
+    let Some(object) = position.as_ref().and_then(Value::as_object) else {
+        return position.clone();
+    };
+    let type_name = match object.get("layoutMode").and_then(Value::as_str) {
+        Some("GRID") => "PageLayoutWidgetGridPosition",
+        Some("VERTICAL_LIST") => "PageLayoutWidgetVerticalListPosition",
+        Some("CANVAS") => "PageLayoutWidgetCanvasPosition",
+        _ => return position.clone(),
+    };
+    let mut resolved = serde_json::Map::new();
+    resolved.insert("__typename".to_string(), json!(type_name));
+    for (key, value) in object {
+        resolved.insert(key.clone(), value.clone());
+    }
+    Some(Value::Object(resolved))
+}
+
 pub fn page_layout_widget_dto(widget: &PageLayoutWidgetRow) -> Value {
     json!({
         "__typename": "PageLayoutWidget",
@@ -1677,7 +1695,7 @@ pub fn page_layout_widget_dto(widget: &PageLayoutWidgetRow) -> Value {
         "conditionalDisplay": widget.conditional_display,
         "conditionalAvailabilityExpression": widget.conditional_availability_expression,
         "gridPosition": widget.grid_position,
-        "position": widget.position,
+        "position": position_node(&widget.position),
         "configuration": widget.configuration,
         "pageLayoutTabId": widget.page_layout_tab_id.to_string(),
     })
