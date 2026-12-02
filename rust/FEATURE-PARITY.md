@@ -1911,6 +1911,61 @@ Open tasks this measurement created:
   #170, #151, #152, #153, #154, #155, #140, #136, #109, #129 and #145 stay open with the same owners as at
   batch D.
 
+### Measured checkpoints (2026-12-03, batch F: the id seed lands, six lanes tasked, gate still owed)
+
+- Local `main` advanced twice past the pushed batch-E tip: `ccad256d` merges `feature/obj-field-naming`
+  (tip `848eea90` = `1290a73b` id seed + `ab531388` base merge + `848eea90` evidence/reproducers) and
+  `9d40ea05` folds two docs-only slices (`feature/error-contract` `d08d8150` README, and the branch audit
+  `802f2e48`). `origin/main` is still `be3c3e7b`, so **batch F is unpushed pending its canonical gate**.
+- Checks made before landing the id seed, because the branch sat 18 commits behind: the lane's
+  `service.rs` blob `e79637fb` is identical at `ab531388` and `848eea90`, and main's blob `2219b912` is
+  unchanged from that merge base, so the merge cannot silently revert main (`git diff main <behind-ref>`
+  direction is what hides this). The removed `is_unique: false,` literal near `service.rs:2519` is
+  behavior-neutral: `UniversalFlatFieldMetadata::default()` is `FlatFieldMetadata::default()`, which sets
+  `is_unique: false` at `metadata/flat/field.rs:157`. Merge result vs `be3c3e7b`: 28 files, +21,329/−97,
+  deletions confined to `FEATURE-PARITY.md`, `UI_PARITY.md`, `service.rs` and `capture-obj-field-verify.py`.
+- NOT independently measured: the lane's `rows 420 → 163` was taken on its own base. The re-measure lane
+  (`78be08a0`) was redirected to run `rust/tools/api-surface-diff.py` against `ccad256d` and must report
+  both numbers side by side — a mismatch is the finding, not something to reconcile by hand. The seeded
+  field count is now nine (`service.rs:2353` `reserved_system_fields() -> [..; 8]`, assertions at
+  `:2952+` and `:5590+`).
+- Row #149 dispatched to a new lane (`484cff1e`, `feature/enum-select`, base `be3c3e7b`) owning
+  `query/entry/graphql.rs` exclusively — no other open branch touches `query/entry/`. Re-confirmed on the
+  current tree: the record-object `output_type` match spans `graphql.rs:4802-4855`, the catch-all
+  `_ => scalar_type(graphql_scalar_name(field.field_type))` is at `:4855`, and `graphql_scalar_name`
+  returns `"String"` at `:5052`. The line numbers in the enum-rich findings (`4751-4806`, `4990-5003`) had
+  drifted ~50 lines, and `record_enum_type_name` is `pub` at `schema.rs:990` with `declared_object_type`
+  at `graphql.rs:3999`. The lane is required to prove the runner both READS and FILTERS an enum-typed
+  field, and not to edit `schema.rs` if it cannot.
+- Revived lane caught and held: `feature/arg-order` reappeared at `5481881a` (+844 test-only lines in
+  `metadata/api/selection.rs`, `the_enum_value_registries_keep_the_reference_value_declaration_order`)
+  after its worktree was swept. Not merged — it owes the origin of the expected sequence (an authenticated
+  reference leg, not a stored or alphabetised list) and a demonstration that the pin actually fails if one
+  of the 88 enums is sorted.
+- Working-tree-only work tasked to commit on its own branch: `event-delivery` `1e591d22` (13 paths, new
+  `events/bus.rs`, plus `events/lane_probe.rs` flagged as possible scaffolding that must not land; shared
+  wiring in `lib.rs`, `metadata/api.rs`, `Cargo.toml` to be itemised), `fe-stub-pages` `9ac57f5c`
+  (4 paths, `pages/` dir; census must separate a rendered page from a stub), `workflow-steps` `58257abf`
+  (5 paths; `Code`/`LogicFunction` stay out pending the JS-engine decision), `ai-runtime` `8430b413`
+  (dirty `ai/{access,chat,llm,step_loop}.rs`, +9,183 over main, row #171).
+- Row #167 landed as `rust/parity/BRANCH-AUDIT-2026-12-03.md`: 6 of 7 audited refs are LANDED-EQUIVALENT.
+  The only residue is `origin/feature/kanban-hardening-gpt`, which becomes #174
+  (`replaceViewFilters`/`replaceViewSorts`, needing the four-place registration at `metadata/api.rs:628`
+  and `:1167`, `operation_kind.rs:27`, `selection.rs:4034`/`4568`/`5390`), #175
+  (`createView(input.copyFromViewId)`, ref `views.rs:819`/`:935`/`:980`) and #176 (the front-app transport
+  switch, blocked by both, and it must move the test pins at `records.rs:2019-2020`/`:2134-2147`
+  deliberately). The ref's overlap-direction flip stays rejected: Twenty intersects the uneditable lists of
+  all update-granting rules, asserted at `query/runner/mutation.rs:1579-1581`.
+- Housekeeping: removed `.worktrees/arg-order` (re-created by the revived lane),
+  `.worktrees/discovery-residuals`, `.worktrees/rest-metadata-crud`, `.worktrees/obj-field-naming`,
+  `.worktrees/error-contract`, `.worktrees/branch-audit` and their branches. `git branch -d` refuses a
+  branch that is merged to HEAD but ahead of its configured upstream, so each deletion was done only after
+  both `main..<branch>` and `main..origin/<branch>` counted 0 — never with a bare `-D`. Freed ~42 GiB of
+  dead cargo caches; `/tmp` available 128 → 149 GiB.
+- Open after this batch, unchanged owners: #136, #140, #145, #151, #152, #153, #154, #155, #156, #157,
+  #158, #159, #160, #162, #163, #164, #166, #168, #169, #170, #171, #173, #174, #175, #176, plus the
+  frontend/animation/behavior scope (#6, #25, #26, #29, #129).
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
