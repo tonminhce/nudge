@@ -1851,6 +1851,64 @@ Open tasks this measurement created:
   seeded field count to nine and therefore has to update `service.rs:5568` and `:5594` in the same
   commit, or the next batch gate reads a correct test as a failure.
 
+### Measured checkpoints (2026-12-03, batch E close: the `/rest` metadata plane, error-contract round 3, and one error-size regression)
+
+- Merged into main this batch: `fdc0e5c4` (`feature/rest-metadata-crud` — the `/rest` metadata CRUD
+  plane over 13 entities in `rust/crates/server/src/rest_metadata/{mod.rs,entities.rs,page.rs}`,
+  `mod rest_metadata;` declared at `rust/crates/server/src/lib.rs:12`, mounted behind the record rate
+  limiter at `rust/crates/server/src/routes/mod.rs:47-48`), `36658a07` (`feature/error-contract` round 3:
+  task #135 — the core `Mutation` root type named and the field `locations` carried, commits
+  `01373a1c`/`f189559e`/`bcb94399`), `c68567f5` (`feature/discovery-residuals` — the stranded
+  `rest_clusters` slice `1ab2f3b4`, `rust/crates/server/src/routes/rest_clusters/{mod.rs,emailing.rs,cloudflare.rs,application_connections.rs}`,
+  mounted at `routes/mod.rs:68`), then `d8bcd0d7` (documentation only). This closes open rows #127, #161,
+  #165 and #135.
+- The `main.rs` conflict was positional, not semantic: after the worker split, `crates/server/src/main.rs`
+  is a four-line `run_api()` shim and the module tree lives in `lib.rs`, so each side's declarations had
+  to be kept in a different file.
+- Canonical gate for the merged tree, run from main's worktree against the isolated database
+  `nudge_workspace_test_97448` (retained) on `127.0.0.1:5444`, harness redis `6386`, metadata redis
+  `redis://127.0.0.1:6380/15`: `bash rust/tools/test-workspace.sh` → **2632 passed / 0 failed / 0 ignored**
+  over 11 `test result: ok` blocks, the `nudge-server` suite alone 1932 passed in 211.69 s, and
+  `/tmp/gate-batchE.log` carries no `FAILED`, `panicked` or `error[` line (`GATE_RC=0`). Non-vacuity
+  evidence: the harness `nudge-server` process was confirmed `LISTEN` on `:3040` (pid 2300, cwd
+  `rust/`) while the test leg ran. Cheap legs on the same tree: `cargo fmt --all --check` exit 0
+  (`/tmp/batchE-fmt2.log`), `cargo clippy -j 2 --workspace --all-targets -- -D warnings` exit 0 with zero
+  error and zero warning lines (`/tmp/batchE-clippy3.log`).
+- What the clippy leg caught: carrying `locations` on the crate-wide `GraphQlError` pushed that type over
+  clippy's `result_large_err` budget and emitted **386** findings under `-D warnings` across every module
+  (`/tmp/batchE-clippy2.log`, exit 101). Resolved by boxing the payload at its source —
+  `pub locations: Option<Box<Value>>` at `rust/crates/server/src/metadata/api/errors.rs:26`, set at `:40`,
+  read at `:166` (`c9f8712f`) — no threshold bump, no crate-wide allow. Consequence for other lanes: any
+  branch based on a commit older than `c9f8712f` still carries the un-boxed field, so merging it silently
+  reverts this; `git -C <worktree> diff main -- rust/crates/server/src/metadata/api/errors.rs` is the
+  check, and one lane was already found in that state.
+- Review of the landed plane: no comments and no `TODO`/`unimplemented!` under `rest_metadata/**`; the
+  plane dispatches real metadata GraphQL roots rather than fixtures (`getViews` at
+  `rest_metadata/mod.rs:451`, workspace-scoped SQL at `:107-116`, `:1050`, `:1083`); its catch-all is
+  scoped to the prefix (`/rest/metadata/{*tail}` at `:141-143`), and the harness server building and
+  serving without an axum duplicate-route panic proves it does not collide with
+  `rest_clusters::routes()`.
+- Folded after the gate, data only: `d49e2009` (`feature/arg-order` tip `cb6b6c0d`,
+  `rust/parity/backend/arg-order-reference-live-2026-12-03.json` +2,390 lines, zero `.rs` files), so the
+  gate above still describes the compiled tree.
+- Root cause recorded for row #149 (15 `core/dto` `enum-flattened-to-string` rows), two-sided capture in
+  `rust/parity/backend/enum-rich-types-2026-12-03/`: the `output_type` match at
+  `rust/crates/server/src/query/entry/graphql.rs:4751-4806` has no `FieldMetadataType::Select` arm, so
+  Select falls to `_ => scalar_type(graphql_scalar_name(...))` (`graphql.rs:4990-5003`) and answers
+  `String`, while the enum type is already emitted at `graphql.rs:4922-4935` and the create/update inputs
+  already reference it (`query/entry/schema.rs:1043-1046`). The differ's `portFileLine` for these rows is
+  a first-quoted-string token match (`rust/tools/api-surface-diff.py`, `line_for`), not the emission site.
+- Unlanded work this batch does not cover, with owners: `1290a73b` on the **local** `feature/obj-field-naming`
+  only (`metadata/api/service.rs` +75/−8, `id` as the eighth reserved system field, plus ~20 uncommitted
+  evidence paths in that worktree) — it has to reconcile against main's `skip_name_field` branch at
+  `service.rs:514` and the `is_unique` literal removed near `:2519`, and it moves the seeded field count to
+  nine so `service.rs:5568`/`:5594` change in the same commit; `feature/ai-runtime` 3 commits / +9,183
+  lines (`ai/step_loop.rs`, `ai/turns.rs`, `ai/stream.rs`, the four chat-plane roots) awaiting the batch-F
+  gate (row #171); the event-delivery lane's uncommitted +685/−94 including a new
+  `rust/crates/server/src/events/bus.rs` (rows #156/#157). Rows #160, #162, #163, #164, #166, #168, #169,
+  #170, #151, #152, #153, #154, #155, #140, #136, #109, #129 and #145 stay open with the same owners as at
+  batch D.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
