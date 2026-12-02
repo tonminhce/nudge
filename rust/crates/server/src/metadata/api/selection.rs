@@ -7793,13 +7793,11 @@ const ARG_DEFAULTS: &[(&str, &[(&str, &str)])] = &[
     ("skipSyncEmailOnboardingStep", &[("isAutoSkipped", "false")]),
 ];
 
-const ENUM_VALUE_DEPRECATIONS: &[(&str, &str, &str)] = &[
-    (
-        "PageLayoutTabLayoutMode",
-        "CANVAS",
-        "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
-    ),
-];
+const ENUM_VALUE_DEPRECATIONS: &[(&str, &str, &str)] = &[(
+    "PageLayoutTabLayoutMode",
+    "CANVAS",
+    "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
+)];
 
 const ENUM_VALUES: &[(&str, &[&str])] = &[
     (
