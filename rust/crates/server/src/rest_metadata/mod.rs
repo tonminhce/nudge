@@ -6,6 +6,7 @@ use axum::body::Bytes;
 use axum::extract::FromRequestParts;
 use axum::extract::Request;
 use axum::extract::State;
+use axum::http::request::Parts;
 use axum::http::Method;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
@@ -137,6 +138,108 @@ pub fn router() -> Router<AppState> {
     }
 
     router
+        .route(METADATA_PREFIX.trim_end_matches('/'), any(metadata_tail))
+        .route(&format!("{METADATA_PREFIX}{{*tail}}"), any(metadata_tail))
+}
+
+fn is_valid_uuid(value: &str) -> bool {
+    let groups = value.split('-').collect::<Vec<_>>();
+
+    if groups.len() != 5 {
+        return false;
+    }
+
+    for (group, length) in groups.iter().zip([8usize, 4, 4, 4, 12]) {
+        if group.len() != length || !group.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return false;
+        }
+    }
+
+    matches!(groups[2].as_bytes()[0], b'1'..=b'5')
+        && matches!(
+            groups[3].as_bytes()[0],
+            b'8' | b'9' | b'a' | b'b' | b'A' | b'B'
+        )
+}
+
+fn record_path_verdict(method: &Method, path: &str) -> Response {
+    let segments = path
+        .trim_start_matches("/rest/")
+        .split('/')
+        .filter(|segment| !segment.is_empty())
+        .collect::<Vec<_>>();
+    let restore = method == Method::PATCH && segments.last() == Some(&"restore");
+
+    if segments.is_empty() || segments.len() > if restore { 3 } else { 2 } {
+        return record_path_rejected(path);
+    }
+
+    let candidate = if restore {
+        segments.get(1).copied()
+    } else if segments.len() == 2 {
+        Some(segments[1])
+    } else {
+        None
+    };
+
+    if let Some(value) = candidate {
+        if !is_valid_uuid(value) {
+            return bad_request(format!("'{value}' is not a valid UUID")).response();
+        }
+    }
+
+    bad_request(format!("object '{}' not found. eg: companies", segments[0])).response()
+}
+
+async fn metadata_tail(State(state): State<AppState>, request: Request) -> Response {
+    let path = request.uri().path().to_string();
+    let method = request.method().clone();
+
+    if !is_record_verb(&method) {
+        return not_found(&method, &path);
+    }
+
+    let (mut parts, _body) = request.into_parts();
+
+    match authenticated(&mut parts, &state).await {
+        Ok(_) => record_path_verdict(&method, &path),
+        Err(response) => *response,
+    }
+}
+
+async fn authenticated(
+    parts: &mut Parts,
+    state: &AppState,
+) -> Result<(AuthContext, Uuid), Box<Response>> {
+    let auth = AuthContext::from_request_parts(parts, state)
+        .await
+        .map_err(|error| Box::new(auth_failure(&error)))?;
+
+    if auth.agent_id.is_some() {
+        return Err(Box::new(
+            RestError::new(
+                StatusCode::UNAUTHORIZED,
+                "UnauthorizedException",
+                "INVALID_AUTH_CONTEXT",
+                "This token is only accepted by MCP",
+            )
+            .response(),
+        ));
+    }
+
+    let workspace_id = auth.workspace_id.ok_or_else(|| {
+        Box::new(
+            RestError::new(
+                StatusCode::UNAUTHORIZED,
+                "UnauthorizedException",
+                "INVALID_AUTH_CONTEXT",
+                "Could not retrieve workspace ID",
+            )
+            .response(),
+        )
+    })?;
+
+    Ok((auth, workspace_id))
 }
 
 async fn metadata_route(State(state): State<AppState>, request: Request) -> Response {
@@ -161,37 +264,13 @@ async fn metadata_route(State(state): State<AppState>, request: Request) -> Resp
         Ok(bytes) => bytes,
         Err(error) => return RestError::bad_request(error.to_string()).response(),
     };
-    let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
+    let (auth, workspace_id) = match authenticated(&mut parts, &state).await {
         Ok(context) => context,
-        Err(error) => return auth_failure(&error),
-    };
-
-    if auth.agent_id.is_some() {
-        return RestError::new(
-            StatusCode::UNAUTHORIZED,
-            "UnauthorizedException",
-            "INVALID_AUTH_CONTEXT",
-            "This token is only accepted by MCP",
-        )
-        .response();
-    }
-
-    let Some(workspace_id) = auth.workspace_id else {
-        return RestError::new(
-            StatusCode::UNAUTHORIZED,
-            "UnauthorizedException",
-            "INVALID_AUTH_CONTEXT",
-            "Could not retrieve workspace ID",
-        )
-        .response();
+        Err(response) => return *response,
     };
 
     if !declared {
-        return if is_item {
-            record_path_rejected(&path)
-        } else {
-            bad_request(format!("'{}' is not a valid UUID", last_segment(&path))).response()
-        };
+        return record_path_verdict(&method, &path);
     }
 
     if is_item {
@@ -1615,11 +1694,58 @@ mod tests {
         );
     }
 
+    #[test]
+    fn the_delete_bodies_follow_the_upstream_controller_returns() {
+        let shape_of = |name: &str| -> &str {
+            SPECS
+                .iter()
+                .find(|spec| spec.name == name)
+                .map(|spec| match spec.delete_shape {
+                    Delete::True => "boolean",
+                    Delete::Success => "success",
+                    Delete::Entity => "entity",
+                })
+                .expect("the entity spec")
+        };
+
+        for (name, want) in [
+            ("objects", "entity"),
+            ("fields", "entity"),
+            ("views", "success"),
+            ("viewFields", "success"),
+            ("viewFilters", "success"),
+            ("viewFilterGroups", "success"),
+            ("viewGroups", "success"),
+            ("viewSorts", "success"),
+            ("pageLayouts", "boolean"),
+            ("pageLayoutTabs", "boolean"),
+            ("pageLayoutWidgets", "boolean"),
+            ("webhooks", "boolean"),
+            ("apiKeys", "entity"),
+        ] {
+            assert_eq!(shape_of(name), want, "{name}");
+        }
+    }
+
+    #[test]
+    fn the_record_path_uuid_check_follows_the_reference_version_and_variant_rules() {
+        assert!(is_valid_uuid("df689684-0ee2-4e1e-a595-a155be5dc2af"));
+        assert!(is_valid_uuid("DF689684-0EE2-4E1E-A595-A155BE5DC2AF"));
+        assert!(is_valid_uuid("22222222-2222-1222-8222-222222222222"));
+        assert!(is_valid_uuid("22222222-2222-5222-b222-222222222222"));
+        assert!(!is_valid_uuid("00000000-0000-0000-0000-000000000000"));
+        assert!(!is_valid_uuid("22222222-2222-7222-8222-222222222222"));
+        assert!(!is_valid_uuid("22222222-2222-4222-d222-222222222222"));
+        assert!(!is_valid_uuid("222222222222-4222-8222-222222222222"));
+        assert!(!is_valid_uuid("22222222-2222-4222-8222-222222222222-extra"));
+        assert!(!is_valid_uuid("views"));
+    }
+
     #[tokio::test]
     async fn the_record_plane_still_serves_every_other_rest_path() {
         let (status, body) = response_json(
             test_app(),
-            authed_request(Method::POST, "/rest/metadata/bogus", "123"),
+            authed_request(Method::POST, "/rest/companies", "123"),
         )
         .await;
 
@@ -1637,6 +1763,117 @@ mod tests {
 
         assert_eq!(status, StatusCode::FORBIDDEN);
         assert_eq!(body["error"], json!("FORBIDDEN_EXCEPTION"));
+    }
+
+    #[tokio::test]
+    async fn an_unknown_metadata_tail_answers_the_record_path_verdicts() {
+        let (status, body) = response_json(
+            test_app(),
+            authed_request(Method::GET, "/rest/metadata", ""),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            body,
+            json!({
+                "statusCode": 400,
+                "error": "BadRequestException",
+                "messages": ["object 'metadata' not found. eg: companies"],
+            })
+        );
+
+        let (_, body) = response_json(
+            test_app(),
+            authed_request(Method::GET, "/rest/metadata/unknownEntity", ""),
+        )
+        .await;
+
+        assert_eq!(
+            body["messages"].as_array().and_then(|m| m.first()),
+            Some(&json!("'unknownEntity' is not a valid UUID"))
+        );
+
+        let (status, body) = response_json(
+            test_app(),
+            authed_request(
+                Method::GET,
+                "/rest/metadata/unknownEntity/22222222-2222-4222-8222-222222222222",
+                "",
+            ),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        let message = body["messages"]
+            .as_array()
+            .and_then(|m| m.first())
+            .and_then(Value::as_str)
+            .expect("the rejection message");
+        assert!(
+            message.starts_with("Query path '/rest/metadata/unknownEntity/"),
+            "{message}"
+        );
+        assert!(
+            message.ends_with("invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"),
+            "{message}"
+        );
+
+        let (status, body) = response_json(
+            test_app(),
+            authed_request(
+                Method::GET,
+                "/rest/metadata/00000000-0000-0000-0000-000000000000",
+                "",
+            ),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            body["messages"].as_array().and_then(|m| m.first()),
+            Some(&json!(
+                "'00000000-0000-0000-0000-000000000000' is not a valid UUID"
+            ))
+        );
+
+        let (_, body) = response_json(
+            test_app(),
+            authed_request(
+                Method::GET,
+                "/rest/metadata/22222222-2222-4222-8222-222222222222",
+                "",
+            ),
+        )
+        .await;
+
+        assert_eq!(
+            body["messages"].as_array().and_then(|m| m.first()),
+            Some(&json!("object 'metadata' not found. eg: companies"))
+        );
+    }
+
+    #[tokio::test]
+    async fn the_metadata_tail_still_refuses_anonymous_and_undeclared_verbs() {
+        let (status, body) = response_json(
+            test_app(),
+            anonymous_request(Method::GET, "/rest/metadata/unknownEntity"),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(
+            body["messages"].as_array().and_then(|m| m.first()),
+            Some(&json!("Missing authentication token"))
+        );
+
+        let (status, _) = response_json(
+            test_app(),
+            authed_request(Method::TRACE, "/rest/metadata/unknownEntity", ""),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]
