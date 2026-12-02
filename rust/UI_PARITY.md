@@ -6554,14 +6554,22 @@ Residuals (measured, not closed here):
 
 - `probe-sort-anchor.json`: the port popup opens at x1029.36; a reposition pass moves it to
   x1044.36 = trigger right (1364.36) − 320, i.e. the reference value (1044.5).
-  `position_popover` (`front-ui/src/components/popover.rs:103`) reads the popup rect once,
-  in the frame before the 320px width lands, while the reference re-measures continuously.
+  `position_popover` (`front-ui/src/components/popover.rs:270`, cite was `:103` before the popover
+  merges moved the file) reads the popup rect once, in the frame before the 320px width lands,
+  while the reference re-measures continuously.
   Fix belongs to the front-ui/overlay lane; repro:
   `ANCHOR_ORIGIN=… ANCHOR_TOKEN_FILE=… ANCHOR_OUT=… node rust/tools/probe-sort-popup-anchor.mjs`.
+- Open, uncaptured: `4a66a640` reports the sort popup landing at (0,0) when it is opened after the
+  workspace-chip menu. No artifact in `rust/parity/popover/` covers that sequence — the captures open
+  the facets on `/objects/people` only, and `facets-port-light-2026-12-03-after2.json` contains no node
+  at x0/y0 — so the symptom is recorded from the lane's own run, not measured. Repro needed: CDP
+  open-chip-menu → close → open sort, then attribute between `position_popover`
+  (`popover.rs:270`) reading a rect while another overlay owns the portal, and the stack bookkeeping in
+  `overlay_support.rs:230`/`:247` (`push_overlay`, `is_top_overlay`).
 - The reference renders toolbar and sort-direction triggers as
   `<div role="button" tabindex="0" aria-haspopup="dialog" data-base-ui-click-trigger>`
-  (`probe-reference.json` → `sortPopupHtml`), whereas the primitive hardcodes
-  `button.t-popover-trigger` (`popover.rs:519`). That accounts for the remaining
+  (`probe-reference.json` → `sortPopupHtml`), whereas the primitive hardcodes a `button`
+  (`popover.rs:714` `type="button"` with `POPOVER_TRIGGER_CLASS` at `:716` and `:735`). That accounts for the remaining
   `filterButton`/`optionsButton` `display: flex` vs `inline-flex` pair (flex-item
   blockification) and the `toolbarRow` geometry/aria rows, where the capture pairs the
   reference's per-trigger wrapper against the port's toolbar row — a reference-side
