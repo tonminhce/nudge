@@ -2034,6 +2034,57 @@ async fn workspace_member_rows(
         .collect())
 }
 
+async fn available_workspaces_for_user(
+    ctx: &OperationContext<'_>,
+    user_id: Uuid,
+    email: &str,
+) -> Result<Value, GraphQlError> {
+    let rows = sqlx::query_as::<_, (Uuid, String)>(
+        "SELECT w.id, w.\"displayName\" FROM core.\"workspace\" w \
+         JOIN core.\"userWorkspace\" uw \
+           ON uw.\"workspaceId\" = w.id AND uw.\"userId\" = $1 \
+         WHERE uw.\"deletedAt\" IS NULL AND w.\"deletedAt\" IS NULL \
+         ORDER BY w.\"createdAt\"",
+    )
+    .bind(user_id)
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let mut sign_in = Vec::new();
+    for (workspace_id, display_name) in rows {
+        let login_token = crate::auth::tokens::issue_login_token(
+            ctx.state,
+            email,
+            workspace_id,
+            crate::auth::tokens::AuthProvider::Password,
+        )
+        .await
+        .ok();
+        sign_in.push(json!({
+            "__typename": "AvailableWorkspace",
+            "id": workspace_id,
+            "displayName": display_name,
+            "loginToken": login_token,
+            "personalInviteToken": Value::Null,
+            "inviteHash": Value::Null,
+            "logo": "",
+            "workspaceUrls": {
+                "__typename": "WorkspaceUrls",
+                "customUrl": Value::Null,
+                "subdomainUrl": format!("{}/", ctx.state.config.server_url),
+            },
+            "sso": [],
+        }));
+    }
+
+    Ok(json!({
+        "__typename": "AvailableWorkspaces",
+        "availableWorkspacesForSignIn": sign_in,
+        "availableWorkspacesForSignUp": [],
+    }))
+}
+
 async fn user_workspace_rows(
     ctx: &OperationContext<'_>,
     user_id: Uuid,
@@ -2211,6 +2262,7 @@ async fn current_user(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     }
     record["workspaceMembers"] = Value::Array(workspace_member_rows(ctx, false).await?);
     record["deletedWorkspaceMembers"] = Value::Array(workspace_member_rows(ctx, true).await?);
+    record["availableWorkspaces"] = available_workspaces_for_user(ctx, user_id, &row.email).await?;
     record["userWorkspaces"] = Value::Array(user_workspace_rows(ctx, user_id, false).await?);
     record["workspaces"] = Value::Array(user_workspace_rows(ctx, user_id, true).await?);
     Ok(record)

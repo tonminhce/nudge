@@ -6941,6 +6941,100 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn the_current_user_lists_the_available_workspaces() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("available-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the member lists");
+
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"isEmailVerified\", \"firstName\", \
+             \"lastName\", locale) VALUES ($1, $2, true, 'Alan', 'Turing', 'en')",
+        )
+        .bind(user_id)
+        .bind(&email)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the available workspace test user");
+        let user_workspace_id = crate::auth::workspace_membership::add_user_to_workspace(
+            &state,
+            user_id,
+            &email,
+            workspace_id,
+            None,
+            false,
+        )
+        .await
+        .expect("adding the available workspace test member");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: Some("password".to_string()),
+            application: None,
+            is_impersonating: false,
+        };
+        let payload = run_query_with_auth(
+            &state,
+            workspace_id,
+            "query { currentUser { availableWorkspaces { __typename \
+             availableWorkspacesForSignIn { id displayName logo personalInviteToken inviteHash \
+             workspaceUrls { customUrl subdomainUrl } sso { id } } \
+             availableWorkspacesForSignUp { id } } } }",
+            json!({}),
+            Some(&auth),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "the available workspaces query failed: {}",
+            payload.to_json()
+        );
+
+        let user = node(&payload, "currentUser");
+        let available = &user["availableWorkspaces"];
+        assert_eq!(available["__typename"], "AvailableWorkspaces");
+        let sign_in = available["availableWorkspacesForSignIn"]
+            .as_array()
+            .expect("the sign-in workspace list must be an array");
+        assert!(
+            sign_in
+                .iter()
+                .any(|workspace| workspace["id"] == workspace_id.to_string()
+                    && workspace["logo"] == ""
+                    && workspace["personalInviteToken"] == Value::Null
+                    && workspace["inviteHash"] == Value::Null
+                    && workspace["workspaceUrls"]["customUrl"] == Value::Null
+                    && workspace["workspaceUrls"]["subdomainUrl"].is_string()
+                    && workspace["sso"]
+                        .as_array()
+                        .is_some_and(|rows| rows.is_empty())),
+            "the member's workspace must appear with the reference's empty fields: {sign_in:?}"
+        );
+        assert!(
+            available["availableWorkspacesForSignUp"]
+                .as_array()
+                .is_some_and(|rows| rows.is_empty()),
+            "a signed-in user has no sign-up workspace list: {}",
+            payload.to_json()
+        );
+    }
+
+    #[tokio::test]
     async fn view_updates_accept_the_upstream_nested_payload() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
