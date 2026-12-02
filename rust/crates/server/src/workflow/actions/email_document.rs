@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::{Map, Value};
 
 use super::settings::is_valid_uuid;

@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use serde_json::{Map, Value};
 
 use super::action_type::WorkflowActionType;
@@ -583,8 +585,10 @@ fn validate_settings(sink: &mut Sink, kind: WorkflowActionType, settings: &Map<S
         WorkflowActionType::CreateRecord => check_input_object(
             sink,
             settings,
-            true,
-            &["objectName", "objectRecord"],
+            ShapeRules {
+                strict: true,
+                known: &["objectName", "objectRecord"],
+            },
             |sink, map| {
                 check_string(sink, map, "objectName", true);
                 check_record(sink, map, "objectRecord", true);
@@ -593,8 +597,10 @@ fn validate_settings(sink: &mut Sink, kind: WorkflowActionType, settings: &Map<S
         WorkflowActionType::UpsertRecord => check_input_object(
             sink,
             settings,
-            true,
-            &["objectName", "objectRecord"],
+            ShapeRules {
+                strict: true,
+                known: &["objectName", "objectRecord"],
+            },
             |sink, map| {
                 check_string(sink, map, "objectName", true);
                 check_record(sink, map, "objectRecord", true);
@@ -603,13 +609,15 @@ fn validate_settings(sink: &mut Sink, kind: WorkflowActionType, settings: &Map<S
         WorkflowActionType::UpdateRecord => check_input_object(
             sink,
             settings,
-            false,
-            &[
-                "objectName",
-                "objectRecord",
-                "objectRecordId",
-                "fieldsToUpdate",
-            ],
+            ShapeRules {
+                strict: false,
+                known: &[
+                    "objectName",
+                    "objectRecord",
+                    "objectRecordId",
+                    "fieldsToUpdate",
+                ],
+            },
             |sink, map| {
                 check_string(sink, map, "objectName", true);
                 check_record(sink, map, "objectRecord", true);
@@ -620,8 +628,10 @@ fn validate_settings(sink: &mut Sink, kind: WorkflowActionType, settings: &Map<S
         WorkflowActionType::DeleteRecord => check_input_object(
             sink,
             settings,
-            false,
-            &["objectName", "objectRecordId"],
+            ShapeRules {
+                strict: false,
+                known: &["objectName", "objectRecordId"],
+            },
             |sink, map| {
                 check_string(sink, map, "objectName", true);
                 check_string(sink, map, "objectRecordId", true);
@@ -768,7 +778,15 @@ fn check_object(
     strict: bool,
     known: &[&'static str],
 ) {
-    check_branch(sink, map, key, required, nullable, strict, known, |_, _| {});
+    check_branch(
+        sink,
+        map,
+        key,
+        required,
+        nullable,
+        ShapeRules { strict, known },
+        |_, _| {},
+    );
 }
 
 fn typed_object<'v>(
@@ -1022,19 +1040,30 @@ fn check_enum(
     }
 }
 
+#[derive(Clone, Copy)]
+struct ShapeRules<'k> {
+    strict: bool,
+    known: &'k [&'static str],
+}
+
+#[derive(Clone, Copy)]
+struct ArrayBounds {
+    min: usize,
+    max: Option<usize>,
+}
+
 fn check_object_shape<'v, F>(
     sink: &mut Sink,
     map: &'v Map<String, Value>,
-    strict: bool,
-    known: &[&'static str],
+    rules: ShapeRules<'_>,
     fields: F,
 ) where
     F: FnOnce(&mut Sink, &'v Map<String, Value>),
 {
-    if strict {
+    if rules.strict {
         let unknown: Vec<String> = map
             .keys()
-            .filter(|key| !known.contains(&key.as_str()))
+            .filter(|key| !rules.known.contains(&key.as_str()))
             .cloned()
             .collect();
         if !unknown.is_empty() {
@@ -1050,8 +1079,7 @@ fn check_branch<'v, F>(
     key: &str,
     required: bool,
     nullable: bool,
-    strict: bool,
-    known: &[&'static str],
+    rules: ShapeRules<'_>,
     fields: F,
 ) where
     F: FnOnce(&mut Sink, &'v Map<String, Value>),
@@ -1070,9 +1098,7 @@ fn check_branch<'v, F>(
         }
         Some(Value::Null) if nullable => {}
         Some(Value::Object(inner)) => {
-            sink.nest(key, |sink| {
-                check_object_shape(sink, inner, strict, known, fields)
-            });
+            sink.nest(key, |sink| check_object_shape(sink, inner, rules, fields));
         }
         Some(other) => sink.push(
             key,
@@ -1087,13 +1113,12 @@ fn check_branch<'v, F>(
 fn check_input_object<'v, F>(
     sink: &mut Sink,
     settings: &'v Map<String, Value>,
-    strict: bool,
-    known: &[&'static str],
+    rules: ShapeRules<'_>,
     fields: F,
 ) where
     F: FnOnce(&mut Sink, &'v Map<String, Value>),
 {
-    check_branch(sink, settings, "input", true, false, strict, known, fields);
+    check_branch(sink, settings, "input", true, false, rules, fields);
 }
 
 fn check_array_of_objects<'v, F>(
@@ -1101,10 +1126,8 @@ fn check_array_of_objects<'v, F>(
     map: &'v Map<String, Value>,
     key: &str,
     required: bool,
-    min: usize,
-    max: Option<usize>,
-    strict: bool,
-    known: &[&'static str],
+    bounds: ArrayBounds,
+    rules: ShapeRules<'_>,
     fields: F,
 ) where
     F: Fn(&mut Sink, &'v Map<String, Value>) + Copy,
@@ -1115,15 +1138,15 @@ fn check_array_of_objects<'v, F>(
         return;
     };
     let length = items.len();
-    if length < min {
+    if length < bounds.min {
         sink.push(
             key,
             IssueKind::TooSmallNumber {
-                limit: min.to_string(),
+                limit: bounds.min.to_string(),
             },
         );
     }
-    if let Some(limit) = max {
+    if let Some(limit) = bounds.max {
         if length > limit {
             sink.push(
                 key,
@@ -1137,7 +1160,7 @@ fn check_array_of_objects<'v, F>(
         let path = index_path(key, index);
         sink.nest(&path, |sink| match entry {
             Value::Object(inner) => {
-                check_object_shape(sink, inner, strict, known, fields);
+                check_object_shape(sink, inner, rules, fields);
             }
             other => sink.push(
                 "",
@@ -1232,8 +1255,10 @@ fn find_records_input(sink: &mut Sink, settings: &Map<String, Value>) {
     check_input_object(
         sink,
         settings,
-        false,
-        &["objectName", "limit", "offset", "filter", "orderBy"],
+        ShapeRules {
+            strict: false,
+            known: &["objectName", "limit", "offset", "filter", "orderBy"],
+        },
         |sink, map| {
             check_string(sink, map, "objectName", true);
             check_number_or_reference(sink, map, "limit", false);
@@ -1244,23 +1269,26 @@ fn find_records_input(sink: &mut Sink, settings: &Map<String, Value>) {
                 "filter",
                 false,
                 false,
-                false,
-                &["recordFilterGroups", "recordFilters"],
+                ShapeRules {
+                    strict: false,
+                    known: &["recordFilterGroups", "recordFilters"],
+                },
                 |sink, filter| {
                     check_array_of_objects(
                         sink,
                         filter,
                         "recordFilterGroups",
                         false,
-                        0,
-                        None,
-                        false,
-                        &[
-                            "id",
-                            "logicalOperator",
-                            "parentRecordFilterGroupId",
-                            "positionInRecordFilterGroup",
-                        ],
+                        ArrayBounds { min: 0, max: None },
+                        ShapeRules {
+                            strict: false,
+                            known: &[
+                                "id",
+                                "logicalOperator",
+                                "parentRecordFilterGroupId",
+                                "positionInRecordFilterGroup",
+                            ],
+                        },
                         record_filter_group_fields,
                     );
                     check_array_of_objects(
@@ -1268,19 +1296,20 @@ fn find_records_input(sink: &mut Sink, settings: &Map<String, Value>) {
                         filter,
                         "recordFilters",
                         false,
-                        0,
-                        None,
-                        false,
-                        &[
-                            "id",
-                            "fieldMetadataId",
-                            "operand",
-                            "value",
-                            "recordFilterGroupId",
-                            "positionInRecordFilterGroup",
-                            "subFieldName",
-                            "relationTargetFieldMetadataId",
-                        ],
+                        ArrayBounds { min: 0, max: None },
+                        ShapeRules {
+                            strict: false,
+                            known: &[
+                                "id",
+                                "fieldMetadataId",
+                                "operand",
+                                "value",
+                                "recordFilterGroupId",
+                                "positionInRecordFilterGroup",
+                                "subFieldName",
+                                "relationTargetFieldMetadataId",
+                            ],
+                        },
                         record_filter_fields,
                     );
                 },
@@ -1291,18 +1320,21 @@ fn find_records_input(sink: &mut Sink, settings: &Map<String, Value>) {
                 "orderBy",
                 false,
                 false,
-                true,
-                &["recordSorts"],
+                ShapeRules {
+                    strict: true,
+                    known: &["recordSorts"],
+                },
                 |sink, order| {
                     check_array_of_objects(
                         sink,
                         order,
                         "recordSorts",
                         false,
-                        0,
-                        None,
-                        false,
-                        &["fieldMetadataId", "direction", "subFieldName"],
+                        ArrayBounds { min: 0, max: None },
+                        ShapeRules {
+                            strict: false,
+                            known: &["fieldMetadataId", "direction", "subFieldName"],
+                        },
                         record_sort_fields,
                     );
                 },
@@ -1442,10 +1474,11 @@ fn filter_input(sink: &mut Sink, settings: &Map<String, Value>, with_branches: b
             map,
             "stepFilterGroups",
             true,
-            0,
-            None,
-            false,
-            &STEP_FILTER_GROUP_KEYS,
+            ArrayBounds { min: 0, max: None },
+            ShapeRules {
+                strict: false,
+                known: &STEP_FILTER_GROUP_KEYS,
+            },
             step_filter_group_fields,
         );
         check_array_of_objects(
@@ -1453,10 +1486,11 @@ fn filter_input(sink: &mut Sink, settings: &Map<String, Value>, with_branches: b
             map,
             "stepFilters",
             true,
-            0,
-            None,
-            false,
-            &STEP_FILTER_KEYS,
+            ArrayBounds { min: 0, max: None },
+            ShapeRules {
+                strict: false,
+                known: &STEP_FILTER_KEYS,
+            },
             step_filter_fields,
         );
         if with_branches {
@@ -1465,10 +1499,11 @@ fn filter_input(sink: &mut Sink, settings: &Map<String, Value>, with_branches: b
                 map,
                 "branches",
                 true,
-                0,
-                None,
-                false,
-                &["id", "nextStepIds", "filterGroupId"],
+                ArrayBounds { min: 0, max: None },
+                ShapeRules {
+                    strict: false,
+                    known: &["id", "nextStepIds", "filterGroupId"],
+                },
                 |sink, branch| {
                     check_string(sink, branch, "id", true);
                     check_string_array(sink, branch, "nextStepIds", true);
@@ -1583,7 +1618,7 @@ fn duration_units(sink: &mut Sink, map: &Map<String, Value>, key: &str, units: &
                 Value::Number(number) => {
                     if number.as_f64().is_some_and(|value| value < 0.0) {
                         sink.push(
-                            *unit,
+                            unit,
                             IssueKind::TooSmallNumber {
                                 limit: "0".to_string(),
                             },
@@ -1591,7 +1626,7 @@ fn duration_units(sink: &mut Sink, map: &Map<String, Value>, key: &str, units: &
                     }
                 }
                 other => sink.push(
-                    *unit,
+                    unit,
                     IssueKind::InvalidUnion {
                         allowed: &[],
                         received: received_of(other),
@@ -1716,8 +1751,10 @@ fn email_input(sink: &mut Sink, settings: &Map<String, Value>) {
             "recipients",
             true,
             false,
-            false,
-            &["to", "cc", "bcc"],
+            ShapeRules {
+                strict: false,
+                known: &["to", "cc", "bcc"],
+            },
             |sink, recipients| {
                 check_optional_string(sink, recipients, "to");
                 check_optional_string(sink, recipients, "cc");
@@ -1853,8 +1890,10 @@ fn chat_input(sink: &mut Sink, settings: &Map<String, Value>) {
             "toolCall",
             false,
             false,
-            false,
-            &["toolName", "arguments"],
+            ShapeRules {
+                strict: false,
+                known: &["toolName", "arguments"],
+            },
             |sink, tool| {
                 check_string(sink, tool, "toolName", true);
                 check_record(sink, tool, "arguments", true);
@@ -1866,8 +1905,10 @@ fn chat_input(sink: &mut Sink, settings: &Map<String, Value>) {
             "conversation",
             false,
             false,
-            false,
-            &CONVERSATION_KEYS,
+            ShapeRules {
+                strict: false,
+                known: &CONVERSATION_KEYS,
+            },
             conversation_fields,
         );
     });
@@ -1941,10 +1982,11 @@ fn ai_run_scope_fields(sink: &mut Sink, map: &Map<String, Value>) {
         map,
         "objectPermissions",
         false,
-        0,
-        None,
-        true,
-        &OBJECT_GRANT_KEYS,
+        ArrayBounds { min: 0, max: None },
+        ShapeRules {
+            strict: true,
+            known: &OBJECT_GRANT_KEYS,
+        },
         |sink, grant| {
             check_string(sink, grant, "objectUniversalIdentifier", true);
             for key in [
@@ -1962,10 +2004,11 @@ fn ai_run_scope_fields(sink: &mut Sink, map: &Map<String, Value>) {
         map,
         "fieldPermissions",
         false,
-        0,
-        None,
-        true,
-        &FIELD_GRANT_KEYS,
+        ArrayBounds { min: 0, max: None },
+        ShapeRules {
+            strict: true,
+            known: &FIELD_GRANT_KEYS,
+        },
         |sink, grant| {
             check_string(sink, grant, "objectUniversalIdentifier", true);
             check_string(sink, grant, "fieldUniversalIdentifier", true);
@@ -2092,8 +2135,10 @@ fn response_format_value(sink: &mut Sink, value: &Value) {
             "schema",
             true,
             false,
-            false,
-            &RESPONSE_SCHEMA_KEYS,
+            ShapeRules {
+                strict: false,
+                known: &RESPONSE_SCHEMA_KEYS,
+            },
             agent_response_schema_fields,
         ),
         _ => sink.push(
@@ -2117,8 +2162,10 @@ fn model_configuration_keys(sink: &mut Sink, map: &Map<String, Value>) {
             key,
             false,
             false,
-            false,
-            &NATIVE_TOOL_KEYS,
+            ShapeRules {
+                strict: false,
+                known: &NATIVE_TOOL_KEYS,
+            },
             native_tool_fields,
         );
     }
@@ -2147,8 +2194,10 @@ fn ai_agent_input(sink: &mut Sink, settings: &Map<String, Value>) {
             "modelConfiguration",
             false,
             false,
-            false,
-            &MODEL_CONFIGURATION_KEYS,
+            ShapeRules {
+                strict: false,
+                known: &MODEL_CONFIGURATION_KEYS,
+            },
             model_configuration_keys,
         );
         check_branch(
@@ -2157,8 +2206,10 @@ fn ai_agent_input(sink: &mut Sink, settings: &Map<String, Value>) {
             "scope",
             false,
             false,
-            true,
-            &AI_RUN_SCOPE_KEYS,
+            ShapeRules {
+                strict: true,
+                known: &AI_RUN_SCOPE_KEYS,
+            },
             ai_run_scope_fields,
         );
         if let Some(format) = map.get("responseFormat") {
@@ -2172,8 +2223,10 @@ fn ai_agent_input(sink: &mut Sink, settings: &Map<String, Value>) {
             "conversation",
             false,
             false,
-            false,
-            &CONVERSATION_KEYS,
+            ShapeRules {
+                strict: false,
+                known: &CONVERSATION_KEYS,
+            },
             conversation_fields,
         );
     });
@@ -2190,10 +2243,11 @@ fn classify_input(sink: &mut Sink, settings: &Map<String, Value>) {
             map,
             "questions",
             true,
-            0,
-            None,
-            false,
-            &["id", "name", "type", "instructions", "criteria"],
+            ArrayBounds { min: 0, max: None },
+            ShapeRules {
+                strict: false,
+                known: &["id", "name", "type", "instructions", "criteria"],
+            },
             |sink, question| {
                 check_uuid(sink, question, "id", true);
                 match question.get("name") {
@@ -2224,10 +2278,11 @@ fn classify_input(sink: &mut Sink, settings: &Map<String, Value>) {
                     question,
                     "criteria",
                     true,
-                    0,
-                    None,
-                    false,
-                    &["id", "name", "description"],
+                    ArrayBounds { min: 0, max: None },
+                    ShapeRules {
+                        strict: false,
+                        known: &["id", "name", "description"],
+                    },
                     |sink, criterion| {
                         check_uuid(sink, criterion, "id", true);
                         check_string(sink, criterion, "name", true);
