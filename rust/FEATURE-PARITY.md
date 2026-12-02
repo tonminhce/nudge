@@ -850,6 +850,30 @@ Writers measured by file mtime against the repository clock; nothing here is a v
   `auth/routes.rs` +117 and `rust/UI_PARITY.md` +106. Batch B's merge (854d3fb) resolved the
   conflict the other way, so before any argument row is read from this batch, compare 3030ae47's
   `validate_arguments` hunks with main's `arg_default_text` path.
+- `.worktrees/discovery-routes` — active writer, untracked by the previous map: branch
+  `feature/discovery-routes` (2553c077, one commit ahead of main) carries the discovery-route
+  capture set under `rust/parity/backend/discovery-routes-2026-12-03/` (16 files, +2,036:
+  `client-config.json`, `app-billing-credits.json`, `app-billing-charge-port-methods.json`,
+  `auth-apps-client-metadata.json`, `mcp-get.json`, `open-api-{core,metadata}.json`,
+  `rest-open-api-{core,metadata}.json`, the four `/.well-known/*` bodies, `summary.txt`) plus
+  `rust/tools/discovery-routes-capture.py`. Uncommitted as of 18:07Z: a new
+  `rust/crates/server/src/routes/discovery/` module (`mod.rs` 4,999 bytes written 18:06Z,
+  `client_config.rs` 11,419 bytes written 18:07Z) and a re-measured
+  `rust/parity/backend/rest-route-surface-2026-12-02.json` (+4/-17). That new module collides with
+  the rest-metadata lane's `routes/mod.rs` ownership — whichever lands second must reconcile.
+- `.worktrees/fe-route-census` (session 431f836a-d29b-59f6-afc1-c3af2b39d8fa, branched from
+  9da1d6a1) owns `rust/tools/fe-route-census.py` and `rust/parity/frontend/`; the reference leg reads
+  `packages/twenty-shared/src/types/AppPath.ts` (the enum is in `twenty-shared`, not `twenty-front`).
+- `.worktrees/fe-workflows` (session e289508b-ecd3-5ac9-a6cb-bfe03195f88d, branched from 98cdb927)
+  owns the `/workflows` and `/workflow/:id` views — `app.rs:303-304` plus a new
+  `front-app/src/workflow/` module and `rust/parity/frontend/workflows/`.
+- `.worktrees/fe-onboarding` (session 2dfd1105-8d95-50ef-ac37-f7122882ddf1, branched from 98cdb927)
+  owns the ten onboarding/auth-adjacent routes — `app.rs:284-292` and `:302` plus a new
+  `front-app/src/onboarding/` module and `rust/parity/frontend/onboarding/`. It is forbidden from
+  `front-app/src/auth.rs` and from `front-ui/src/**`.
+- The three frontend lanes touch `app.rs` at disjoint line ranges, and each appends its own dated
+  heading at the end of `rust/UI_PARITY.md`, so the router merges by union; the capture directories
+  are disjoint by name.
 - Batch B gate legs on main: `cargo fmt --all --check` returned 0 once a stray 0-byte untracked
   `rust/crates/server/src/lib.rs` (created 00:39 local, no process held it) was removed — that empty
   file was the only fmt diff and also made cargo auto-detect a lib target for `nudge-server`;
