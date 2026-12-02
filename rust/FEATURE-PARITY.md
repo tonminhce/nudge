@@ -2716,6 +2716,28 @@ it a row rather than a guess.
    metadata::api::service` answers `44 passed; 0 failed` and `metadata::names` `19 passed; 0 failed`
    against an isolated `nudge_ofn_test` database on port 5444 and redis db 7 (the `--bins` leg is
    vacuous on this tree — 0 tests, exit 0 — because the bin target is a thin `main.rs`).
+   Two integration hazards were checked against the rebased tree (`77ebad44`+`62b9507c` on
+   `origin/main`), both by assertion rather than argument. (1) `transpile_create_object` already
+   distinguishes `id` from `name` for `skipNameField` inputs: `identifier_field_name` is set at
+   `service.rs:514` and used ONLY to derive the object's label identifier (`:515-519`, stored at
+   `:568`); the caller's field action exists solely when the name field is not skipped (`:523`). So a
+   `skipNameField` create reaches `normalize_create_action_entities` (`:2319`) with no field row at all
+   and the seed contributes exactly one `id` row, while an ordinary create contributes `name` and the
+   seed keeps its own eight names disjoint from it — `object_field_names_in_batch` (`:2438`) plus the
+   skip at `:2498-2500` is what stops a double row when a caller names a field itself. Pinned by
+   `a_skip_name_field_object_seeds_one_id_row_at_the_label_identifier` (one `id` row, eight rows total,
+   no `name` row, and the object's label identifier equal to the seeded row's universal identifier) and
+   `an_id_field_the_caller_already_created_is_not_seeded_again` (caller's `Identifier` label kept,
+   `id_rows.len() == 1`, eight rows total). The DDL side cannot duplicate the column either:
+   `workspace_migrations/runner.rs:1115` `BASE_COLUMN_NAMES`, `is_base_column_field` at `:1153` and the
+   guard at `:1671` route a metadata row named `id` onto the base column, which is what the
+   `_probe` information_schema check and the DB test assert. (2) `is_unique` is no longer a field of
+   `ReservedSystemFieldSpec` (`:2342-2351` lists the eight knobs, none of them uniqueness) — every
+   seeded row takes it from `..UniversalFlatFieldMetadata::default()`, whose `is_unique: false` is
+   written at `metadata/flat/field.rs:157`, and the tests assert `vec![false; 9]` for the created rows
+   and zero unique rows among the folded seeds. Neither plane exposes uniqueness for these rows:
+   `core."fieldMetadata"` has no `isUnique` column and the reference's `probe` answers
+   `isUnique: false` for its `id` row (`field-order-ref-probe-2026-12-03.json`).
    Open, measured here but not closed:
    - The 50 surviving `core/dto dto-field-missing` rows are one family: five aggregates
      (`countUniqueValues`/`countEmpty`/`countNotEmpty`/`percentageEmpty`/`percentageNotEmpty`) over
