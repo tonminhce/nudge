@@ -357,11 +357,23 @@ a deliberate architectural deviation, not as parity.
     `coerce = true` and a new `GraphQlError::with_http_status(400)` plus
     `.with_user_friendly_message("An error occurred.")` (add alongside its call site), and to emit
     `GraphQlError::validation("Variable \"$n\" is never used.")` for the unused-variable case.
-  - `unknown-field-under-connection-node:core` (5 rows): the reference tolerates an unknown scalar
-    under a connection `node` and returns it as null (`people{edges{node{id bogusZzz}}}` → data, no
-    error); the port raises `Column "bogusZzz" does not exist on "person"` at
-    `crates/server/src/query/repository/mod.rs:71`. Making every unknown node column NULL would
-    mask real projection errors, so this stays a documented divergence.
+  - `unknown-field-under-connection-node:core` (5 rows) — implemented this block, no longer a
+    divergence. A selected name absent from the object's metadata now projects as `null` while the
+    rest of the selection still resolves, matching the reference (`people{edges{node{id bogusZzz}}}`
+    → `data.people.edges[0].node = { id, bogusZzz: null }`, no `errors`). The null-projection column
+    is built in `select_columns` (`crates/server/src/query/runner/base.rs:1076`, marker
+    `ColumnShape::is_null_projection` at `crates/server/src/query/repository/table_shape.rs:35`) and
+    rendered as a literal `NULL AS "…"` in `render_select_list`
+    (`crates/server/src/query/runner/base.rs:1161`), so it never references a physical column.
+    Preserved distinction: a name that IS in metadata but has no physical column still returns
+    UNKNOWN_COLUMN (`crates/server/src/query/runner/base.rs:1076`). Upstream basis: the reference's
+    direct-execution skips validation and shapes the null at response time
+    (`graphql-format-result-from-selected-fields.util.ts:156`), never adding an unknown name to the
+    SELECT (`common-selected-fields.parser.ts:87-153`), while a metadata field missing its column
+    throws (`build-select-statement.util.ts:322-327`). Measured on the live reference: a deeper
+    unknown object (`node { companyX { id } }`) also returns `companyX: null`; unknown names in
+    `filter`/`orderBy` still error (`INVALID_ARGS_FILTER` / `FIELD_NOT_FOUND`), so the null applies
+    only to selection projection.
   - `undeclared-variable:core` (message only): the reference has no `findManyPeople` on `Query`, so
     `errors[0]` is `Cannot query field "findManyPeople" on type "Query".`; the port intentionally
     serves `findManyPeople` as a core alias, so `errors[0]` is the undeclared-variable error.
