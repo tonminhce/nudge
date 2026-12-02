@@ -333,3 +333,28 @@ handler that keys off `diff` membership does not fire.
 
 The reference leg of this comparison is still the declared shape only (§11) — a non-empty reference
 `diff` frame needs a write to the read-only instance.
+
+## 13. Gate record, this branch, 2026-12-03
+
+Base `73d376da` (merged from `main`), branch tip before this section `947539b2`. `main` has since
+advanced 17 commits; none of them touch `events/gate.rs`, `events.rs`, or
+`metadata/api/events.rs`, so no integration re-run of these commands was needed for those paths.
+
+| command | exit | output |
+| --- | --- | --- |
+| `cargo fmt --all --check` | 0 | no diff |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | 0 | finished in 1m 48s, zero `error` lines |
+| `cargo test -j 2 -p nudge-server --bins -- events` | 0 | 97 passed, 0 failed, 1513 filtered, 9.04s |
+
+The 15 tests this branch adds: `the_metadata_update_diff_lists_every_changed_property_once`,
+`an_unchanged_metadata_update_diffs_to_empty_lists`,
+`update_events_gain_the_upstream_property_keys_and_order`,
+`events_that_already_carry_a_diff_or_are_not_updates_are_left_alone`,
+`the_metadata_diff_skips_the_columns_the_server_writes_itself` (all `events::gate::tests`);
+`a_role_update_publishes_the_upstream_diff_for_the_sse_and_webhook_copies`,
+`a_gated_workflow_update_broadcast_keeps_the_picker_keys_without_the_diff`
+(`metadata::api::events::tests`); the four `events::role_access::tests` and the four
+`events::workspace_lifecycle::tests`.
+
+Lane environment: database on the shared PostgreSQL at `127.0.0.1:5444`, its own workspace schema,
+Redis DB index reserved for this lane, server on `127.0.0.1:3041`; no reference row was written.
