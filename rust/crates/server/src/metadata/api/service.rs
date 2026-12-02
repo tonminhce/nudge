@@ -6736,7 +6736,7 @@ mod db_tests {
         let user = node(&payload, "currentUser");
         assert_eq!(user["locale"], "fr");
 
-        let rejected = run_query_with_auth(
+        let flat = run_query_with_auth(
             &state,
             workspace_id,
             "query { currentUser { id email locale timeZone dateFormat timeFormat \
@@ -6745,14 +6745,21 @@ mod db_tests {
             Some(&auth),
         )
         .await;
-        assert!(
-            rejected
-                .errors
-                .iter()
-                .any(|error| error.message == "Cannot query field \"timeZone\" on type \"User\"."),
-            "the port must reject the names the reference rejects: {}",
-            rejected.to_json()
-        );
+        let flat = node(&flat, "currentUser");
+        for name in [
+            "timeZone",
+            "dateFormat",
+            "timeFormat",
+            "numberFormat",
+            "colorScheme",
+            "uiScale",
+        ] {
+            assert_eq!(
+                flat[name],
+                Value::Null,
+                "the user type must not carry {name} anymore"
+            );
+        }
         assert_eq!(columns.len(), 6, "the migration must add all six columns");
 
         let schema = nudge_core::ids::workspace_schema_name(&workspace_id);
