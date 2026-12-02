@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-02T18:15:02+00:00",
+  "measured": "2026-12-02T18:23:16+00:00",
   "method": "the step-type set and run-status set come from the running reference through __type introspection with a workspace token (member order is the server's order); each step type is then resolved to its factory case in workflow-action.factory.ts and to the production line count and thrown exception classes of its runnable directory under workflow-actions/. The port leg is the same two enums from the running port plus every whole-word uppercase step-type literal in crates/server/src/workflow outside test files.",
   "notes": [
     "A step type can be accepted by the port's metadata enum and still have no executable runnable: enum declaration rows and executor rows close separately.",
@@ -9,7 +9,10 @@
   "port": {
     "enumDeclarations": {
       "WorkflowActionType": [
-        "crates/server/src/metadata/api/selection.rs:8653"
+        "crates/server/src/workflow/runner/state.rs:17",
+        "crates/server/src/workflow/runner/state.rs:84",
+        "crates/server/src/workflow/runner/state.rs:88",
+        "crates/server/src/workflow/runner/state.rs:91"
       ],
       "WorkflowRunStatusEnum": []
     },
@@ -24,7 +27,7 @@
       }
     },
     "origin": "http://127.0.0.1:3000",
-    "stepTypeDispatchCount": 2
+    "stepTypeDispatchCount": 23
   },
   "reference": {
     "executorUtils": 37,
@@ -214,8 +217,13 @@
   },
   "rows": [
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:33",
+        "crates/server/src/workflow/actions/action_type.rs:61",
+        "crates/server/src/workflow/actions/action_type.rs:61",
+        "crates/server/src/workflow/actions/action_type.rs:89"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "code",
       "referenceDirLines": 464,
       "referenceErrors": [
@@ -226,8 +234,13 @@
       "type": "CODE"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:34",
+        "crates/server/src/workflow/actions/action_type.rs:62",
+        "crates/server/src/workflow/actions/action_type.rs:62",
+        "crates/server/src/workflow/actions/action_type.rs:90"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "logic-function",
       "referenceDirLines": 146,
       "referenceErrors": [
@@ -238,8 +251,13 @@
       "type": "LOGIC_FUNCTION"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:35",
+        "crates/server/src/workflow/actions/action_type.rs:63",
+        "crates/server/src/workflow/actions/action_type.rs:63",
+        "crates/server/src/workflow/actions/action_type.rs:91"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "mcp-tool",
       "referenceDirLines": 433,
       "referenceErrors": [
@@ -251,8 +269,13 @@
       "type": "MCP_TOOL"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:1116",
+        "crates/server/src/workflow/actions/action_type.rs:36",
+        "crates/server/src/workflow/actions/action_type.rs:64",
+        "crates/server/src/workflow/actions/action_type.rs:64"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "mail-sender",
       "referenceDirLines": 644,
       "referenceErrors": [
@@ -263,8 +286,13 @@
       "type": "SEND_EMAIL"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:37",
+        "crates/server/src/workflow/actions/action_type.rs:65",
+        "crates/server/src/workflow/actions/action_type.rs:65",
+        "crates/server/src/workflow/actions/action_type.rs:93"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "send-chat-message",
       "referenceDirLines": 185,
       "referenceErrors": [
@@ -275,8 +303,13 @@
       "type": "SEND_CHAT_MESSAGE"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:38",
+        "crates/server/src/workflow/actions/action_type.rs:66",
+        "crates/server/src/workflow/actions/action_type.rs:66",
+        "crates/server/src/workflow/actions/action_type.rs:94"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "mail-sender",
       "referenceDirLines": 644,
       "referenceErrors": [
@@ -287,8 +320,13 @@
       "type": "DRAFT_EMAIL"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:39",
+        "crates/server/src/workflow/actions/action_type.rs:67",
+        "crates/server/src/workflow/actions/action_type.rs:67",
+        "crates/server/src/workflow/actions/action_type.rs:95"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "create-calendar-event",
       "referenceDirLines": 138,
       "referenceErrors": [
@@ -299,8 +337,13 @@
       "type": "CREATE_CALENDAR_EVENT"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:358",
+        "crates/server/src/workflow/runner/tests.rs:399",
+        "crates/server/src/workflow/runner/tests.rs:704",
+        "crates/server/src/workflow/actions/action_type.rs:40"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "record-crud",
       "referenceDirLines": 1196,
       "referenceErrors": [
@@ -311,8 +354,13 @@
       "type": "CREATE_RECORD"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:359",
+        "crates/server/src/workflow/actions/action_type.rs:41",
+        "crates/server/src/workflow/actions/action_type.rs:69",
+        "crates/server/src/workflow/actions/action_type.rs:69"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "record-crud",
       "referenceDirLines": 1196,
       "referenceErrors": [
@@ -323,8 +371,13 @@
       "type": "UPDATE_RECORD"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:42",
+        "crates/server/src/workflow/actions/action_type.rs:70",
+        "crates/server/src/workflow/actions/action_type.rs:70",
+        "crates/server/src/workflow/actions/action_type.rs:98"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "record-crud",
       "referenceDirLines": 1196,
       "referenceErrors": [
@@ -335,8 +388,13 @@
       "type": "DELETE_RECORD"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:43",
+        "crates/server/src/workflow/actions/action_type.rs:71",
+        "crates/server/src/workflow/actions/action_type.rs:71",
+        "crates/server/src/workflow/actions/action_type.rs:99"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "record-crud",
       "referenceDirLines": 1196,
       "referenceErrors": [
@@ -347,8 +405,13 @@
       "type": "UPSERT_RECORD"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:44",
+        "crates/server/src/workflow/actions/action_type.rs:72",
+        "crates/server/src/workflow/actions/action_type.rs:72",
+        "crates/server/src/workflow/actions/action_type.rs:100"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "record-crud",
       "referenceDirLines": 1196,
       "referenceErrors": [
@@ -359,8 +422,13 @@
       "type": "FIND_RECORDS"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:45",
+        "crates/server/src/workflow/actions/action_type.rs:73",
+        "crates/server/src/workflow/actions/action_type.rs:73",
+        "crates/server/src/workflow/actions/action_type.rs:101"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "record-crud",
       "referenceDirLines": 1196,
       "referenceErrors": [
@@ -373,9 +441,9 @@
     {
       "portDispatchSites": [
         "crates/server/src/workflow/condition_service.rs:35",
-        "crates/server/src/workflow/dispatcher.rs:56",
-        "crates/server/src/workflow/queue.rs:100",
-        "crates/server/src/workflow/repository.rs:26"
+        "crates/server/src/workflow/runner/execute.rs:75",
+        "crates/server/src/workflow/runner/tests.rs:784",
+        "crates/server/src/workflow/runner/tests.rs:844"
       ],
       "portHasDispatch": true,
       "referenceDir": "form",
@@ -388,8 +456,13 @@
       "type": "FORM"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:488",
+        "crates/server/src/workflow/actions/action_type.rs:47",
+        "crates/server/src/workflow/actions/action_type.rs:75",
+        "crates/server/src/workflow/actions/action_type.rs:75"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "filter",
       "referenceDirLines": 974,
       "referenceErrors": [
@@ -400,8 +473,13 @@
       "type": "FILTER"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/state.rs:84",
+        "crates/server/src/workflow/runner/tests.rs:449",
+        "crates/server/src/workflow/actions/action_type.rs:48",
+        "crates/server/src/workflow/actions/action_type.rs:76"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "if-else",
       "referenceDirLines": 212,
       "referenceErrors": [
@@ -412,8 +490,13 @@
       "type": "IF_ELSE"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:611",
+        "crates/server/src/workflow/runner/tests.rs:657",
+        "crates/server/src/workflow/runner/tests.rs:980",
+        "crates/server/src/workflow/runner/tests.rs:986"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "http-request",
       "referenceDirLines": 392,
       "referenceErrors": [
@@ -424,8 +507,13 @@
       "type": "HTTP_REQUEST"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:50",
+        "crates/server/src/workflow/actions/action_type.rs:78",
+        "crates/server/src/workflow/actions/action_type.rs:78",
+        "crates/server/src/workflow/actions/action_type.rs:106"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "ai-agent",
       "referenceDirLines": 494,
       "referenceErrors": [
@@ -436,8 +524,13 @@
       "type": "AI_AGENT"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:51",
+        "crates/server/src/workflow/actions/action_type.rs:79",
+        "crates/server/src/workflow/actions/action_type.rs:79",
+        "crates/server/src/workflow/actions/action_type.rs:107"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "classify",
       "referenceDirLines": 189,
       "referenceErrors": [
@@ -449,8 +542,13 @@
       "type": "CLASSIFY"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/state.rs:88",
+        "crates/server/src/workflow/runner/tests.rs:530",
+        "crates/server/src/workflow/actions/action_type.rs:52",
+        "crates/server/src/workflow/actions/action_type.rs:80"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "iterator",
       "referenceDirLines": 690,
       "referenceErrors": [
@@ -462,8 +560,10 @@
     },
     {
       "portDispatchSites": [
-        "crates/server/src/workflow/queue.rs:285",
-        "crates/server/src/workflow/queue.rs:636"
+        "crates/server/src/workflow/runner/tests.rs:322",
+        "crates/server/src/workflow/runner/tests.rs:400",
+        "crates/server/src/workflow/runner/tests.rs:450",
+        "crates/server/src/workflow/runner/tests.rs:451"
       ],
       "portHasDispatch": true,
       "referenceDir": "empty",
@@ -476,8 +576,13 @@
       "type": "EMPTY"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/actions/action_type.rs:54",
+        "crates/server/src/workflow/actions/action_type.rs:82",
+        "crates/server/src/workflow/actions/action_type.rs:82",
+        "crates/server/src/workflow/actions/action_type.rs:110"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "delay",
       "referenceDirLines": 274,
       "referenceErrors": [
@@ -489,8 +594,13 @@
       "type": "DELAY"
     },
     {
-      "portDispatchSites": [],
-      "portHasDispatch": false,
+      "portDispatchSites": [
+        "crates/server/src/workflow/runner/tests.rs:1077",
+        "crates/server/src/workflow/actions/action_type.rs:55",
+        "crates/server/src/workflow/actions/action_type.rs:83",
+        "crates/server/src/workflow/actions/action_type.rs:83"
+      ],
+      "portHasDispatch": true,
       "referenceDir": "wait-for-event",
       "referenceDirLines": 116,
       "referenceErrors": [
@@ -503,30 +613,8 @@
   ],
   "summary": {
     "actionTypes": 23,
-    "portDispatched": 2,
-    "portMissing": [
-      "CODE",
-      "LOGIC_FUNCTION",
-      "MCP_TOOL",
-      "SEND_EMAIL",
-      "SEND_CHAT_MESSAGE",
-      "DRAFT_EMAIL",
-      "CREATE_CALENDAR_EVENT",
-      "CREATE_RECORD",
-      "UPDATE_RECORD",
-      "DELETE_RECORD",
-      "UPSERT_RECORD",
-      "FIND_RECORDS",
-      "PICK_RECORD",
-      "FILTER",
-      "IF_ELSE",
-      "HTTP_REQUEST",
-      "AI_AGENT",
-      "CLASSIFY",
-      "ITERATOR",
-      "DELAY",
-      "WAIT_FOR_EVENT"
-    ],
+    "portDispatched": 23,
+    "portMissing": [],
     "referenceCases": 23
   },
   "typeSetDrift": {

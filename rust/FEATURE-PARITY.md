@@ -878,6 +878,32 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   WE), so merging WE carried the committed part of the workflow-actions lane too — nobody should
   expect a second merge of that branch to add source files until its lane commits the executor
   slice still sitting uncommitted in `.worktrees/workflow-actions`.
+- Two legs ran against the merged main (`/tmp/pre-gate.log`): `cargo fmt --all --check` = 0, and
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings` = 101 with **45 errors, all inside the
+  newly merged `crates/server/src/workflow/`** — the branch went in without that leg. They split into
+  a dead-code class (items phrased `is never used` / `is never constructed`, because no caller
+  advances the steps yet: `actions/action_type.rs:157`, `actions/error.rs:3,6,15,25,58`,
+  `actions/settings.rs:143`, `repository.rs:434,446,453,498,535`, `runner/execute.rs:70,277`,
+  `runner/machine.rs:54,241,266,321`, `runner/state.rs:661`, `runner/status.rs:12,31,65,85`,
+  `variable/path.rs:396`, `variable/template.rs:187,198`, `variable/value.rs:12,135`) and a style
+  class (`too_many_arguments` at `actions/settings.rs:1047,1099`, explicit auto-deref at
+  `actions/settings.rs:1586,1594`, `useless format!` at `actions/tests.rs:1620`,
+  `large_enum_variant` at `runner/execute.rs:44`, three manual `iter().any`, one collapsible `if` at
+  `runner/machine.rs:391`, a `needless_range_loop` at `runner/tests.rs:897`, two let-else at
+  `variable/path.rs:104,147`, a `matches!` at `variable/value.rs:21`, two `type_complexity` at
+  `variable/tests.rs:190,466`). The dead-code half is the crate's known state for modules ported
+  ahead of their caller — `webhook/mod.rs:1` and the twelve `workspace_migrations/` files carry a
+  module-level `#![allow(dead_code)]` for exactly that reason, 64 such sites exist — so the fix is
+  that idiom plus honest style repairs, not a synthetic caller. Handed back to the authoring lane
+  (session b5a9c3a7-a180-576e-a656-7cadba921d4e) on `feature/workflow-executor`, with
+  `dispatcher.rs`/`queue.rs`/`executor.rs`/`actions/exec.rs`/`actions/live.rs` excluded because the
+  workflow-actions lane holds uncommitted work there. Main stays unpushed until that leg is 0.
+- The census re-ran on the merged build (same artifact path, rewritten): `action types 23, reference
+  factory cases 23`, `trigger kinds: DATABASE_EVENT, MANUAL, CRON, WEBHOOK`, and
+  `port step types with a dispatch site: 23/23` with `missing:` empty — against 2/23 before the
+  merge. Both live legs of that run refused the connection (`[Errno 61]` on `/metadata` and
+  `/graphql`) because nothing is listening on :3000 right now, so the served-enum side of the row is
+  still unproven; the reference leg measured `WorkflowActionType: 23` and `WorkflowRunStatusEnum: 7`.
 - `.worktrees/workflow-executor` — lane (session b5a9c3a7-a180-576e-a656-7cadba921d4e) that produced
   the 9,890-line settings/variable/status-machine branch, now merged; its worktree holds only a
   re-measured `rust/parity/workflow/workflow-executor-census-2026-12-02.json` as dirt, so the census
