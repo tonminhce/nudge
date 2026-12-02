@@ -1589,6 +1589,34 @@ Open tasks this measurement created:
   stub-page work (task #129) and `/app/billing` (task #109); the second needs a per-path decision on
   whether the port keeps an endpoint the reference does not expose.
 
+### Measured checkpoints (2026-12-03, the batch-B canonical gate and the two discovery code-bug fixes)
+
+- **batch B is gate-green** — the tree `474cffad` + `af698550` + the ledger commit ran all three legs
+  (`/tmp/gate5b.log`: `FMT_RC=0`, `CLIPPY_RC=0`; `/tmp/gate5-harness.log`: `HARNESS_RC=0`,
+  19:21:28Z→19:24:50Z): **2528 passed / 0 failed / 1 ignored** across the 8 result lines
+  (`nudge_server` 1828, `nudge_front_app` 381, `front_ui` 171, `front_core` 143, `nudge_core` 5,
+  381/143/171 as before, two test-less binaries, and the env-gated `live_reference` integration test
+  ignored). The batch-A lesson held: the fmt/clippy legs run from `<repo>/rust` (the Cargo root) while
+  `bash rust/tools/test-workspace.sh` runs from the repo root — from the wrong cwd each returns
+  `FMT_RC=1` / `CLIPPY_RC=101` / `HARNESS_RC=127` in seconds, which is a path mistake and not a red suite.
+- **D1 and D2 — the two rows the discovery verdict classified as port code bugs — are changed in the
+  worktree**: `routes/discovery/well_known.rs` now builds `resource` from the two path constants
+  (`OAUTH_PROTECTED_RESOURCE_PATHS_ROOT: ""`, `OAUTH_PROTECTED_RESOURCE_PATHS_MCP: "/mcp"`) so the root
+  document answers the bare origin like `oauth-protected-resource-paths.constant.ts`, and the test
+  `protected_resource_root_and_mcp_variant_differ_only_by_resource` asserts `root["resource"] == HOST`,
+  the measured reference value (the previous test asserted the suffixed form, so it was corrected to
+  match the capture rather than loosened). `routes/discovery/client_config.rs` now yields
+  `Value::Null` for `onboarding` when billing is disabled and passes it as `Some(…)`, so the key is
+  always written the way `client-config.service.ts:255` writes it.
+- **no parity claim attaches to those two edits yet** — the green gate above describes `af698550`,
+  which predates them. Task #142 stays open until the targeted `cargo test -p nudge-server --bins
+  routes::discovery` is green on the edited tree and a fresh port-leg capture
+  (`rust/tools/discovery-routes-capture-side.py`, replayed host header) re-diffs to 17 of 18 blocks
+  identical; D3 (`cli_client_id`) stays open under task #143 because it needs the built-in CLI
+  registration row, not a constant.
+- **`nudge-server` has no lib target** — `cargo test -p nudge-server --lib …` exits 101 with
+  "no library targets found"; the module tests live in the binary, so the selector is `--bins`.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
