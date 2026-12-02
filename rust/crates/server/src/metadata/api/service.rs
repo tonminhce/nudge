@@ -6761,7 +6761,11 @@ mod db_tests {
                 "the user type must not carry {name} anymore"
             );
         }
-        assert_eq!(columns.len(), 6, "the migration must add all six columns");
+        assert!(
+            columns.is_empty(),
+            "the user table must not carry the preference columns the reference has no column for: \
+             {columns:?}"
+        );
 
         let schema = nudge_core::ids::workspace_schema_name(&workspace_id);
         let member_id: Uuid = sqlx::query_as::<_, (Uuid,)>(sqlx::AssertSqlSafe(format!(
