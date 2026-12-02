@@ -3869,7 +3869,22 @@ regenerated with `rust/tools/auth-credential-probe.py` and `rust/tools/probe-ref
     divergence below); it is the first bullet of open task 7 above and it is also what keeps the six
     `POST /metadata bogus_subfield …` probe rows open - `validate_selection` bails on the unregistered
     return type, so the port reaches the credential guard instead of answering the reference's
-    `Cannot query field "bogusZzz" on type "User".`
+    `Cannot query field "bogusZzz" on type "User".` (Closed for `/metadata` on 2026-12-02 by the
+    subsection below: the root was missing from `ROOT_FIELDS`, not only the type.)
+14. The ten flat `User` preference/identity names the reference does not expose (`timeZone`,
+    `dateFormat`, `timeFormat`, `numberFormat`, `colorScheme`, `uiScale`, `openRecordIn`,
+    `calendarStartDay`, `name`, `avatarUrl`) are still admitted by the port and served by
+    `current_user`, because `crates/front-app/src/auth.rs:461` and
+    `crates/front-app/src/settings.rs:37` select them. They drop only with a front-end change that
+    re-points both documents at `currentUser { workspaceMember { … } }`.
+15. `TYPE_REGISTRY` stores field names without type text, so `validate_selection` cannot enforce the
+    reference's nested leaf rule: `query{ currentUser { workspaceMember } }` and
+    `query{ currentUser { currentUserWorkspace } }` answer `ok` here and
+    `Field "X" of type "Y" must have a selection of subfields.` on the reference. Same for a selection
+    under a scalar object field such as `WorkspaceMember.avatarUrl`.
+16. Three `User` fields the port serves have no backing column: `userVars` (the reference answers `{}`),
+    `isWorkspaceCreator` and `previousOnboardingStatus`. The null leaves are recorded in
+    `parity/backend/user-preference-shape-2026-12-02-after.json`.
 
 **`User` shape divergence, measured (`tools/ref-user-shape-probe.py`).** The reference answers a
 credential-less `/metadata` document with schema validation before the credential guard, so field
@@ -3888,6 +3903,77 @@ noted at `handlers.rs:1933-1934`. Two client documents depend on the flat shape:
 `crates/front-app/src/auth.rs:461` and `crates/front-app/src/settings.rs:33`. Tabling `User` from the
 reference introspection would reject both, so this is a data-model task for whoever owns the sign-in
 surface, not a registry edit.
+
+**`User` preference shape closed on the metadata surface (2026-12-02, `feature/user-preference-shape`).**
+That last sentence is now superseded, and the reason is measurable. `tools/ref-user-shape-probe.py`
+replays 24 `currentUser` documents against the reference (`:3001`, read-only, token re-minted with
+`tools/mint-reference-token.py`) and against the port in four credential states (anonymous,
+`Bearer garbage`, jwt-shaped, valid token), recording code/subCode/HTTP status, whether the body carried
+a `data` key and every null leaf. Artifacts:
+`parity/backend/user-preference-shape-2026-12-02-before.json` (the `:3000` build, pre-change) and
+`parity/backend/user-preference-shape-2026-12-02-after.json` (this branch built in the worktree, served on
+`NODE_PORT` 3055 against a private DB `nudge_upref` at 127.0.0.1:5444, seeded by
+`tools/seed-parity-fixture.py`, token in `/tmp/nudge-token-upref.json`). Reference-vs-port state matches
+went **108 / 156 → 124 / 156**, sixteen states closed, none regressed.
+
+**Premise corrected.** Open task 13 recorded that table-ing `User` is what keeps the six
+`POST /metadata bogus_subfield …` rows open. Table-ing the type is necessary but not sufficient:
+`validate` only descends a selection for roots present in `ROOT_FIELDS` (`selection.rs:1224`), and
+`currentUser` was never in that table, so `validate_selection` never ran for it and any subfield name
+passed. `selection.rs:1240` adds `("currentUser", "User")`; the registry entry is then required or the
+descent returns early again (`selection.rs:3006`). `TYPE_REGISTRY` went 69 → 77 entries
+(`selection.rs:1077`): `User`, `AvailableWorkspaces`, `AvailableWorkspace`, `DeletedWorkspaceMember`,
+`UserWorkspace`, `ObjectRecordsPermissions`, `RowLevelRecordsPermissions` and
+`TwoFactorAuthenticationMethodSummary`, each field list copied from the captured introspection block.
+
+**Wire shape.** `current_user` reports `__typename: "User"` (`handlers.rs:2031`; it reported
+`"WorkspaceMember"`) and resolves the preference block from the real per-workspace row in
+`current_workspace_member` (`handlers.rs:1935`, attached at `handlers.rs:2066`): the reference's sixteen
+`WorkspaceMember` fields exactly. Live proof from the lane build: `calendarStartDay` is the member
+column's number (`7`), `dateFormat`/`timeFormat`/`numberFormat` come back through `::text` because they
+are per-workspace enum types, `avatarUrl` is `""` where the column is null (the reference answers `""`
+for the same row), and `roles` resolve to `Admin` over `core.roleTarget` ⋈ `core.role` for the auth
+context's `userWorkspaceId`. The flat names the port already served stay in the DTO and in the
+registry, because `crates/front-app/src/auth.rs:461` and `crates/front-app/src/settings.rs:37` select
+them; the after capture replays both documents and they still resolve (`status: ok`), which is the
+regression guard for the client.
+
+**Credential ordering.** `api.rs:202` authenticates before the parse, root-gate and selection gates
+whenever a bearer is presented, and `credential_rejection` (`api.rs:332`) answers the guard's payload in
+the shape the reference uses (`data: null` only for a missing token). A credential-less request keeps
+validating first, so the port reproduces the reference's asymmetry. That closed the four
+`parse_error`/`unknown_root` states where a garbage or jwt-shaped bearer used to reach validation
+(`unknown_root` and `parse_error`, `GarbageBearer` + `JwtShapedBearer`).
+
+**Probe recount.** `tools/auth-credential-probe.py` against the lane build
+(`parity/backend/auth-port-probe-2026-12-02-upref.json`, 80 cases) scored with
+`tools/credential-verdict.py` against the same stored reference leg as the `69 / 80` baseline moves to
+**74 / 80 on both the verdict and the strict basis**. The five rows that close are
+`POST /metadata bogus_subfield` in the `none`, `empty_bearer`, `no_scheme`, `basic` and `token` states;
+no row newly diverges. The six that remain are outside this lane's scope: four core-`/graphql`
+metadata-root rows (open task 5, `query/entry/graphql.rs`) and two `POST /rest/people not-json` rows
+(open task 6, `query/entry/rest.rs`).
+
+**Left open, measured.** Ten `User` names the reference rejects stay admitted by the port
+(`timeZone`, `dateFormat`, `timeFormat`, `numberFormat`, `colorScheme`, `uiScale`, `openRecordIn`,
+`calendarStartDay`, `name`, `avatarUrl`), which is the whole of the remaining `scalar:…` divergence in
+the shape probe; closing it means re-pointing the two client documents at
+`currentUser { workspaceMember { … } }`, which is front-end scope. Three served fields have no column to
+read: `userVars` (the reference answers `{}`), `isWorkspaceCreator` and `previousOnboardingStatus`. The
+nested "must have a selection of subfields" rule is not enforced under a tabled type —
+`query{ currentUser { workspaceMember } }` and `query{ currentUser { currentUserWorkspace } }` stay `ok`
+on the port while the reference rejects them — because `TYPE_REGISTRY` stores names without type text; it
+needs per-field types, not another name list.
+
+**Pinned by.** `the_user_type_is_tabled_with_the_reference_preference_block`,
+`user_selections_the_reference_accepts_stay_clean` and
+`a_bogus_field_under_the_tabled_user_reports_the_reference_wording` (`selection.rs:5115`, `:5171`,
+`:5199`) — the last compares the port message against the reference string copied from the artifact,
+including `Cannot query field "deviceSessions" on type "User".`, which is what the
+`tools/probe-ref-validation.py` `currentUser` "valid" case sends and the reference rejects.
+`the_current_user_dto_carries_the_user_preferences` (`service.rs:6659`) now also reads the nested
+document from a seeded workspace and compares `workspaceMember.id` against the row selected out of
+`"{schema}"."workspaceMember"`, so the nested path cannot silently become a constant again.
 
 ### Members/Roles leaf parity (feature/settings-members lane, 2026-12-01)
 
