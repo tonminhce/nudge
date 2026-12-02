@@ -436,6 +436,25 @@ fn role_not_found() -> GraphQlError {
     }))
 }
 
+pub(super) async fn role_node_by_id(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    id: Uuid,
+) -> Result<Option<Value>, GraphQlError> {
+    let Some(role) = load_role(pool, workspace_id, id).await? else {
+        return Ok(None);
+    };
+    let (objects, fields, flags, rules, members) = load_children(pool, workspace_id).await?;
+    Ok(Some(role_node(
+        &role,
+        objects.get(&role.id).map(Vec::as_slice).unwrap_or_default(),
+        fields.get(&role.id).map(Vec::as_slice).unwrap_or_default(),
+        flags.get(&role.id).map(Vec::as_slice).unwrap_or_default(),
+        rules.get(&role.id).map(Vec::as_slice).unwrap_or_default(),
+        members.get(&role.id).map(Vec::as_slice).unwrap_or_default(),
+    )))
+}
+
 async fn get_roles(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_permission_flag(ctx, "ROLES").await?;
     let pool = &ctx.state.core_pool;

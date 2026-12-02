@@ -17,6 +17,7 @@ pub mod service;
 pub(crate) mod test_support;
 pub mod validation_rules;
 pub mod views;
+pub mod workspace;
 
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -569,6 +570,7 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
             | "object"
             | "field"
             | "currentUser"
+            | "currentWorkspace"
             | handlers::PUBLIC_WORKSPACE_DATA_FIELD
             | handlers::SIGN_IN_FIELD
             | handlers::GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD

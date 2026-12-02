@@ -204,7 +204,7 @@ pub(super) fn view_node_dto(view: &ViewNodeRow) -> Value {
     })
 }
 
-async fn view_node_dto_with_groups(
+pub(super) async fn view_node_dto_with_groups(
     ctx: &OperationContext<'_>,
     view: &ViewNodeRow,
 ) -> Result<Value, GraphQlError> {
