@@ -108,8 +108,12 @@ Round 3 (`01373a1c`, `f189559e`, `bcb94399`) landed in main through the merge `3
 `git merge-base --is-ancestor bcb94399 main`. The round-1/2 code (`f61ffaf4`, `336a7a49`, `4e122dc5`)
 landed earlier, in batch D (`2779c372`). `metadata/api/` is untouched by either slice. The branch now
 carries only documentation on top of main: main's own `1ab8623d` repaired the two
-`metadata::api::service::db_tests` fixtures that made the first gate leg red, and the later merges
-(`fdc0e5c4` rest-metadata-crud, `c68567f5` discovery-residuals) moved the REST rows.
+`metadata::api::service::db_tests` fixtures that made the first gate leg red (2584 passed / 2 failed on
+the `334fcc6d` base, both failures inside `service.rs`, which this lane never edits), and the later
+merges (`fdc0e5c4` rest-metadata-crud, `c68567f5` discovery-residuals) moved the REST rows. Main also
+boxed the payload this lane added — `pub locations: Option<Box<Value>>` at
+`rust/crates/server/src/metadata/api/errors.rs:26` in `c9f8712f` — because the un-boxed `GraphQlError`
+breaks `cargo clippy -- -D warnings` with 386 `result_large_err` findings across every module.
 
 | counter | before | after (this tip, `:3155` leg, `after/differ-final-2026-12-03.json`) |
 | --- | --- | --- |
