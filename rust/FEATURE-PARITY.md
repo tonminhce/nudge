@@ -1310,6 +1310,106 @@ salvage-committed there as `89bf3484` after `rustfmt` fixed three files, and tha
   so two server replicas sharing one redis share these queues where upstream runs the consumers in the
   worker app. Splitting that topology is a design row for the parent.
 
+### Measured checkpoints (2026-12-03, durable job queue wiring — the job-queue lane)
+
+Branch `feature/job-queue`, worktree `.worktrees/job-queue`. Commits this leg: `11f48718` (the
+producer wiring the previous lane left uncommitted), `f82090f8`, `4a8ecee1`, `b5e17031`, merges
+`3481159b` (main at `89d27ffa`) and `fd2759f5` (main at `86590ba8`). Nothing is pushed and main is
+untouched.
+
+What the wiring does, by file:
+
+- `crates/server/src/main.rs:45` installs the Postgres-backed worker on the core pool
+  (`queue::install`, `crates/server/src/queue/mod.rs:25`), `:51` registers the durable email handler,
+  `:64` the durable webhook batch handlers, `:68` starts the poll/sweep loop, and `:105-106` drains it
+  on shutdown with `QUEUE_SHUTDOWN_DRAIN_TIMEOUT` (30 s, `crates/server/src/queue/worker.rs:30`).
+- Email: `enqueue_transactional_email_with_from` (`crates/server/src/email/service.rs:115`) tries the
+  redis queue first and falls through to `crate::email::worker::enqueue_durable` (`:141`). The durable
+  job is `EmailSenderJob` (`crates/server/src/email/worker.rs:31`) with `retry_limit = 2`
+  (`:32`, exponential 5 s / jitter 0.5) and its handler at `:109`. The previous
+  `queue_transactional_email*` direct-spawn fallback is gone: a send is now either queued or reported.
+- Webhook: the batch inputs became transportable (`#[derive(Serialize, Deserialize)]` with
+  `rename_all = "camelCase"` at `crates/server/src/webhook/dispatch.rs:22-34`);
+  `spawn_record_event_delivery` / `spawn_metadata_event_delivery`
+  (`crates/server/src/webhook/service.rs:610`, `:631`) gate on `is_installed()` (`:590`) and enqueue
+  through `enqueue_batch_job` (`:660`) as `webhook-record-event-batch` / `webhook-metadata-event-batch`
+  (`:48-49`) with `DURABLE_BATCH_RETRY_LIMIT = WEBHOOK_MAX_ATTEMPTS - 1` (`:50`); the handlers are
+  registered at `:673`.
+- Claim isolation: `store::claim` now filters on the job names the consumer registered
+  (`crates/server/src/queue/store.rs:139`, fed by `worker.rs:216` and `registered_job_names` at
+  `:135`), so a second consumer of the same queue row space cannot take work it has no handler for and
+  fail it with `No worker registered for the <name> job` (`worker.rs:276`).
+- Migration version: the queue table moved to
+  `rust/crates/server/migrations/core/20260101000600_core_queue_job.sql`. At the branch's original
+  version `20260101000400` it collided with main's `core_database_event` of the same version, and
+  sqlx keys `applied_migrations` by version (`sqlx-core-0.9.1/src/migrate/migrator.rs:240-295`), so one
+  of the two is silently skipped or the second boot fails with `VersionMismatch`. Applied set after the
+  move, read from `public._sqlx_migrations`: 000000 bootstrap, 000100 baseline, 000200 user
+  preferences, 000300 user preference columns, 000400 database event, 000500 database event actor
+  source, 000600 queue job.
+
+Measured legs (all on the merged tree, `CARGO_TARGET_DIR=/private/tmp/nudge-job-queue-target`,
+`-j 2`):
+
+- `cargo fmt --all --check` → exit 0.
+- `cargo clippy -j 2 -p nudge-server --bins --tests -- -D warnings` → exit 0, 0 warning/error lines,
+  `Finished dev profile … in 24.08s`. Before the second merge the same command reported 345 errors
+  (bin) / 45 errors (bin test) and every one of the 356 reported sites was under
+  `crates/server/src/workflow/` — that is main's pre-`b0c506d4` inventory, and merging main's
+  workflow-executor fixes cleared it; this leg changed no `workflow/` file.
+- `cargo test -j 2 -p nudge-server --bins -- --test-threads=1 queue` with
+  `NUDGE_REQUIRE_REDIS_TESTS=1`, `TEST_REDIS_URL=redis://127.0.0.1:6400/1`,
+  `TEST_METADATA_REDIS_URL=redis://127.0.0.1:6400/2` → `test result: ok. 85 passed; 0 failed; 0
+  ignored; 0 measured; 1680 filtered out; finished in 11.35s`. Nothing in that leg skipped its fixture:
+  `webhook::queue::tests::redis_metadata_jobs_are_enqueued_claimed_and_delivered` and the three
+  `workflow::dispatcher::db_tests::*` rows are the ones that need `TEST_REDIS_URL` /
+  `TEST_METADATA_REDIS_URL` to run at all, and each is listed `... ok`.
+- Four behavioural rows added in `crates/server/src/queue/tests.rs`:
+  `a_consumer_only_claims_the_job_names_it_registered` (`:1395`),
+  `a_restarted_worker_finishes_work_left_by_the_previous_process` (`:1507`),
+  `two_replicas_drain_a_shared_queue_without_repeating_a_job` (`:1656`),
+  `a_replica_sweep_leaves_a_live_lease_alone` (`:1796`). The restart row uses a second `PgPool` and a
+  fresh `QueueWorker` to prove a lease left `active` by an aborted loop is swept and finished by the
+  next process (`attempts` 1 → 2); the replica row keeps a `(workerId, jobId)` ledger over 8 rows and
+  asserts 8 entries, 8 distinct ids and `attempts = 1` per row, so no job ran twice; the lease row
+  asserts `recover_stale().total() = 0` inside the window and `requeued = 1, failed = 0` past it, then
+  that the old holder's `complete` returns `Completion::Ignored` against the fence.
+- Two-process census of the queue against a live `nudge-server` sharing the test database: recorded in
+  `parity/backend/durable-queue-consumer-isolation-2026-12-03.md`. A control binary built from this
+  tree with the name filter removed takes and fails a row named `ab-nameblind-foreign`
+  (`failed`, `No worker registered for the ab-nameblind-foreign job`); the branch binary leaves the same
+  row `waiting` with `worker=-`, while both still claim and complete `EmailSenderJob`, the name they
+  genuinely own.
+
+Open rows, measured rather than assumed:
+
+- Consumer topology is unchanged: `rust/crates/` still declares one server binary and no worker binary,
+  so every replica that boots installs these handlers (`main.rs:45-68`). The row census shows two live
+  consumers split a shared queue name (each row gets exactly one owner, no double run), which is the
+  queue behaving correctly, but a fixture that enqueues `EmailSenderJob`,
+  `webhook-record-event-batch` or `webhook-metadata-event-batch` into a database a live server shares
+  will have that work taken by the server. Upstream 2.61.0 runs these consumers in the worker app;
+  splitting the binary is a separate tracked design row, not this leg.
+- `enqueue_transactional_email_with_from` (`email/service.rs:115-141`) returns `false` when both the
+  redis queue and the durable enqueue fail. There is no longer a synchronous send fallback, so a
+  verification or invitation email in that state is dropped with an error log rather than attempted
+  inline. Acceptable only if the durable queue is guaranteed present; the guarantee is not enforced in
+  code.
+- Webhook batches are now retried twice: the redis queue's own `WEBHOOK_MAX_ATTEMPTS` policy plus
+  `DURABLE_BATCH_RETRY_LIMIT` (`webhook/service.rs:50`) on the durable leg. The ceiling on
+  "attempts" a recipient can see has not been measured against the reference over a full
+  endpoint-failure run.
+- The semaphore that bounds per-queue concurrency is replaced each time a handler registers
+  (`queue/worker.rs`, `register`), so registering a second job name on the same queue resets the
+  in-flight budget rather than sharing it.
+- `handle_job`'s no-handler branch (`queue/worker.rs:273-283`) is now unreachable through the poll loop
+  because claims are name-filtered; it stays for direct `handle_job` callers and for the manual
+  drain path.
+- The pre-existing `nudge_lane_job_queue` database still records version `20260101000400` as
+  `core queue job` in `public._sqlx_migrations`, so it cannot migrate forward against main's
+  `20260101000400_core_database_event`. This leg worked in a fresh `nudge_lane_job_queue_v2`; the old
+  database was left in place, not repaired.
+
 ## A. Data model and metadata engine
 
 | Feature | Status | Wave | Notes |
