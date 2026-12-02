@@ -1,34 +1,43 @@
 pub mod connection_provider;
+pub mod cors;
 pub mod discovery;
+pub mod frontend_assets;
 pub mod health;
+pub mod json_charset;
+pub mod json_etag;
+pub mod json_framing;
 pub mod oauth_server;
 pub mod provider_envelope;
 pub mod provider_webhooks;
 pub mod rest_clusters;
+pub mod server_signature;
 
-use std::path::Component;
-use std::path::Path;
-use std::path::PathBuf;
-
-use axum::body::Body;
 use axum::extract::OriginalUri;
-use axum::http::header::CACHE_CONTROL;
-use axum::http::header::CONTENT_LENGTH;
-use axum::http::header::CONTENT_TYPE;
-use axum::http::HeaderValue;
+use axum::extract::Request;
+use axum::http::HeaderMap;
+use axum::http::Uri;
 use axum::http::{Method, StatusCode};
 use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::json;
-use tower_http::compression::CompressionLayer;
+use tower::ServiceExt;
 
 use crate::auth;
 use crate::state::AppState;
 
+const API_PREFIXES: &[&str] = &["/app", "/auth", "/file", "/graphql", "/metadata", "/rest"];
+
 pub fn router(state: AppState) -> Router {
     let auth_routes = auth::routes::router();
+    let graphql_routes =
+        crate::query::entry::graphql::router().layer(middleware::from_fn_with_state(
+            state.clone(),
+            crate::api_rate_limit::middleware::graphql_rate_limit,
+        ));
+    let graphql_endpoint = graphql_routes.clone().with_state(state.clone());
+    let forwarded = graphql_endpoint.clone();
 
     Router::new()
         .route("/healthz", get(health::healthz))
@@ -39,10 +48,10 @@ pub fn router(state: AppState) -> Router {
         .nest("/metadata", crate::metadata::api::router())
         .nest(
             "/graphql",
-            crate::query::entry::graphql::router().layer(middleware::from_fn_with_state(
-                state.clone(),
-                crate::api_rate_limit::middleware::graphql_rate_limit,
-            )),
+            graphql_routes.fallback(move |request: Request| {
+                let inner = forwarded.clone();
+                async move { forward_to_graphql(inner, request).await }
+            }),
         )
         .merge(
             crate::rest_metadata::router().layer(middleware::from_fn_with_state(
@@ -62,16 +71,42 @@ pub fn router(state: AppState) -> Router {
             auth::csrf::cookie_session_csrf,
         ))
         .fallback(not_found_fallback)
-        .layer(CompressionLayer::new().br(true).gzip(true))
         .merge(discovery::routes())
         .merge(crate::file::router())
         .merge(rest_clusters::routes())
+        .layer(middleware::from_fn(json_charset::json_content_charset))
+        .layer(middleware::from_fn(json_etag::json_entity_tag))
+        .layer(middleware::from_fn(json_framing::json_body_framing))
+        .layer(middleware::from_fn(cors::cors_headers))
+        .layer(middleware::from_fn(server_signature::powered_by_header))
         .with_state(state)
 }
 
-async fn not_found_fallback(method: Method, OriginalUri(uri): OriginalUri) -> Response {
-    if matches!(method, Method::GET | Method::HEAD) {
-        if let Some(response) = frontend_response(uri.path(), method == Method::HEAD).await {
+async fn forward_to_graphql(inner: Router, request: Request) -> Response {
+    let (mut parts, body) = request.into_parts();
+    if parts.method != Method::GET {
+        parts.method = Method::POST;
+    }
+    let target = match parts.uri.query() {
+        Some(query) => format!("/?{query}"),
+        None => "/".to_string(),
+    };
+    if let Ok(uri) = target.parse::<Uri>() {
+        parts.uri = uri;
+    }
+    inner
+        .oneshot(Request::from_parts(parts, body))
+        .await
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
+async fn not_found_fallback(
+    method: Method,
+    headers: HeaderMap,
+    OriginalUri(uri): OriginalUri,
+) -> Response {
+    if !owns_api_path(uri.path()) && matches!(method, Method::GET | Method::HEAD) {
+        if let Some(response) = frontend_assets::serve(uri.path(), &method, &headers).await {
             return response;
         }
     }
@@ -86,94 +121,134 @@ async fn not_found_fallback(method: Method, OriginalUri(uri): OriginalUri) -> Re
         .into_response()
 }
 
-async fn frontend_response(path: &str, head: bool) -> Option<Response> {
-    let relative = safe_frontend_path(path)?;
-    let directory = std::env::var("NUDGE_FRONTEND_DIST")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("crates/front-app/dist"));
-    let file = directory.join(&relative);
-    let (file, cache_control) = if file.is_file() {
-        (file, "public, max-age=31536000, immutable")
-    } else if relative.extension().is_none() {
-        (directory.join("index.html"), "no-cache")
-    } else {
-        return None;
-    };
-    let content_type = frontend_content_type(&file);
-    let file = tokio::fs::File::open(&file).await.ok()?;
-    let size = file.metadata().await.ok()?.len();
-    let body = if head {
-        Body::empty()
-    } else {
-        Body::from_stream(tokio_util::io::ReaderStream::new(file))
-    };
-    Some(
-        (
-            StatusCode::OK,
-            [
-                (CONTENT_TYPE, HeaderValue::from_static(content_type)),
-                (CACHE_CONTROL, HeaderValue::from_static(cache_control)),
-                (CONTENT_LENGTH, HeaderValue::from(size)),
-            ],
-            body,
-        )
-            .into_response(),
-    )
-}
-
-fn safe_frontend_path(path: &str) -> Option<PathBuf> {
-    let relative = Path::new(path.trim_start_matches('/'));
-    if relative
-        .components()
-        .any(|component| matches!(component, Component::ParentDir | Component::RootDir))
-    {
-        return None;
-    }
-    Some(relative.to_path_buf())
-}
-
-fn frontend_content_type(path: &Path) -> &'static str {
-    match path.extension().and_then(|extension| extension.to_str()) {
-        Some("html") => "text/html; charset=utf-8",
-        Some("js") => "application/javascript; charset=utf-8",
-        Some("css") => "text/css; charset=utf-8",
-        Some("wasm") => "application/wasm",
-        Some("svg") => "image/svg+xml",
-        Some("png") => "image/png",
-        Some("ico") => "image/x-icon",
-        Some("json") => "application/json",
-        Some("woff2") => "font/woff2",
-        _ => "application/octet-stream",
-    }
+fn owns_api_path(path: &str) -> bool {
+    API_PREFIXES.iter().any(|prefix| {
+        path == *prefix
+            || path
+                .strip_prefix(prefix)
+                .is_some_and(|rest| rest.starts_with('/'))
+    })
 }
 
 #[cfg(test)]
 mod tests {
+    use axum::body::Body;
+    use axum::http::header::ALLOW;
+    use axum::routing::any;
+
     use super::*;
 
-    #[test]
-    fn frontend_paths_reject_parent_traversal() {
-        assert!(safe_frontend_path("/../Cargo.toml").is_none());
-        assert!(safe_frontend_path("/assets/../../Cargo.toml").is_none());
+    async fn echo_method(method: Method) -> String {
+        method.as_str().to_owned()
+    }
+
+    async fn echo_relayed_method(mut request: Request) -> String {
+        if !matches!(request.method(), &Method::GET | &Method::HEAD) {
+            *request.method_mut() = Method::POST;
+        }
+        echo_method(request.method().clone()).await
+    }
+
+    #[tokio::test]
+    async fn every_method_reaches_the_graphql_endpoint_without_a_method_declaration() {
+        let endpoint = Router::new()
+            .route("/", any(echo_relayed_method))
+            .with_state(());
+        let forwarded = endpoint.clone();
+        let app = Router::new().nest(
+            "/graphql",
+            endpoint.fallback(move |request: Request| {
+                let inner = forwarded.clone();
+                async move { forward_to_graphql(inner, request).await }
+            }),
+        );
+        let cases = [
+            ("/graphql", Method::GET, "GET"),
+            ("/graphql", Method::POST, "POST"),
+            ("/graphql", Method::PUT, "POST"),
+            ("/graphql", Method::DELETE, "POST"),
+            ("/graphql", Method::PATCH, "POST"),
+            ("/graphql/nope", Method::GET, "GET"),
+            ("/graphql/nope", Method::POST, "POST"),
+            ("/graphql/nope", Method::PUT, "POST"),
+        ];
+        for (path, method, expected) in cases {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method(method.clone())
+                        .uri(path)
+                        .body(Body::empty())
+                        .expect("request builds"),
+                )
+                .await
+                .expect("serving the request");
+            assert_eq!(
+                response.status(),
+                StatusCode::OK,
+                "{method} {path} reaches the endpoint instead of a method refusal"
+            );
+            assert!(
+                response.headers().get(ALLOW).is_none(),
+                "{method} {path} carries no method declaration, as the reference plane does not"
+            );
+            let body = axum::body::to_bytes(response.into_body(), 128)
+                .await
+                .expect("readable body");
+            assert_eq!(
+                String::from_utf8_lossy(&body),
+                expected,
+                "{method} {path} carried to the endpoint as {expected}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_write_method_outside_the_graphql_plane_is_still_refused() {
+        let app = Router::new()
+            .route("/healthz", get(echo_method))
+            .with_state(());
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/healthz")
+                    .body(Body::empty())
+                    .expect("request builds"),
+            )
+            .await
+            .expect("serving the request");
         assert_eq!(
-            safe_frontend_path("/assets/app.js"),
-            Some(PathBuf::from("assets/app.js"))
+            response.status(),
+            StatusCode::METHOD_NOT_ALLOWED,
+            "the graphql relay stays on its own plane"
         );
     }
 
     #[test]
-    fn frontend_content_types_cover_trunk_assets() {
-        assert_eq!(
-            frontend_content_type(Path::new("index.html")),
-            "text/html; charset=utf-8"
-        );
-        assert_eq!(
-            frontend_content_type(Path::new("app.js")),
-            "application/javascript; charset=utf-8"
-        );
-        assert_eq!(
-            frontend_content_type(Path::new("app.wasm")),
-            "application/wasm"
-        );
+    fn unmatched_api_paths_stay_outside_the_frontend_fallback() {
+        for path in [
+            "/graphql",
+            "/graphql/nope",
+            "/metadata",
+            "/metadata/people",
+            "/rest",
+            "/rest/people",
+            "/auth/nope",
+            "/app/billing",
+            "/file/x",
+        ] {
+            assert!(owns_api_path(path), "{path} is an api path");
+        }
+        for path in [
+            "/people",
+            "/api/nope",
+            "/nope-xyz",
+            "/assets/app.js",
+            "/regular",
+        ] {
+            assert!(!owns_api_path(path), "{path} is a frontend path");
+        }
     }
 }

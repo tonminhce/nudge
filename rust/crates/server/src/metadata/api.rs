@@ -28,16 +28,17 @@ use axum::extract::Query;
 use axum::extract::Request;
 use axum::extract::State;
 use axum::http::header::ACCEPT;
+use axum::http::header::ALLOW;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::HeaderMap;
-use axum::http::Method;
+use axum::http::HeaderValue;
 use axum::http::StatusCode;
 use axum::response::sse::Event;
 use axum::response::sse::KeepAlive;
 use axum::response::sse::Sse;
 use axum::response::IntoResponse;
 use axum::response::Response;
-use axum::routing::get;
+use axum::routing::any;
 use axum::Json;
 use axum::Router;
 use serde_json::json;
@@ -67,6 +68,7 @@ use crate::state::AppState;
 
 pub const GRAPHQL_RESPONSE_CONTENT_TYPE: &str = "application/graphql-response+json";
 pub const JSON_CONTENT_TYPE: &str = "application/json";
+pub const METADATA_ALLOW_METHODS: &str = "GET, POST";
 
 const MAX_BODY_BYTES: usize = 1024 * 1024;
 
@@ -105,18 +107,42 @@ impl GraphQlError {
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/", get(graphql_get_endpoint).post(graphql_endpoint))
-        .fallback(method_not_allowed)
+        .route(
+            "/",
+            any(unsupported_method)
+                .get(graphql_get_response)
+                .post(graphql_endpoint)
+                .head(unsupported_method),
+        )
+        .fallback(unrouted_path)
 }
 
-async fn method_not_allowed(method: Method) -> Response {
-    graphql_json_response(
+fn query_less_get_refusal(headers: &HeaderMap) -> Response {
+    declare_supported_methods(graphql_json_response(
+        StatusCode::OK,
+        headers,
+        json!({
+            "errors": [GraphQlError::new("Must provide query string.", "BAD_REQUEST").to_json()]
+        }),
+    ))
+}
+
+async fn unsupported_method() -> Response {
+    declare_supported_methods(graphql_json_response(
         StatusCode::METHOD_NOT_ALLOWED,
         &HeaderMap::new(),
-        error_payload(&[GraphQlError::method_not_allowed(format!(
-            "{method} not supported."
-        ))]),
-    )
+        json!({
+            "errors": [GraphQlError::new(
+                "GraphQL only supports GET and POST requests.",
+                "BAD_REQUEST",
+            )
+            .to_json()]
+        }),
+    ))
+}
+
+async fn unrouted_path() -> Response {
+    (StatusCode::NOT_FOUND, ()).into_response()
 }
 
 async fn graphql_endpoint(State(state): State<AppState>, request: Request) -> Response {
@@ -148,19 +174,13 @@ async fn graphql_endpoint(State(state): State<AppState>, request: Request) -> Re
     execute_metadata_request(state, parts, body).await
 }
 
-async fn graphql_get_endpoint(
+async fn graphql_get_response(
     State(state): State<AppState>,
     Query(parameters): Query<HashMap<String, String>>,
     headers: HeaderMap,
 ) -> Response {
     let Some(query) = parameters.get("query") else {
-        return graphql_json_response(
-            StatusCode::OK,
-            &headers,
-            json!({
-                "errors": [GraphQlError::new("Must provide query string.", "BAD_REQUEST").to_json()]
-            }),
-        );
+        return query_less_get_refusal(&headers);
     };
     let variables = match parameters.get("variables") {
         Some(raw) => match serde_json::from_str(raw) {
@@ -850,6 +870,13 @@ fn graphql_json_response(status: StatusCode, headers: &HeaderMap, payload: Value
         Json(payload),
     )
         .into_response()
+}
+
+fn declare_supported_methods(mut response: Response) -> Response {
+    response
+        .headers_mut()
+        .insert(ALLOW, HeaderValue::from_static(METADATA_ALLOW_METHODS));
+    response
 }
 
 fn negotiated_content_type(headers: &HeaderMap) -> &'static str {
@@ -1713,5 +1740,88 @@ mod tests {
             "a missing required argument is document validation, so the registry answers it"
         );
         assert!(coercion_only.iter().all(registry_reports_variable_coercion));
+    }
+
+    #[tokio::test]
+    async fn an_unmatched_metadata_path_answers_404_with_no_body() {
+        let response = unrouted_path().await;
+
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert!(response
+            .headers()
+            .get(axum::http::header::CONTENT_TYPE)
+            .is_none());
+        assert!(axum::body::to_bytes(response.into_body(), 16)
+            .await
+            .expect("body readable")
+            .is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_non_read_write_method_answers_the_apollo_refusal_with_the_allow_set() {
+        let response = unsupported_method().await;
+
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(
+            response.headers()[ALLOW],
+            METADATA_ALLOW_METHODS,
+            "the refusal carries the same allow set as the accepted legs"
+        );
+        assert_eq!(
+            response.headers()[CONTENT_TYPE],
+            JSON_CONTENT_TYPE,
+            "the charset is added by the response layer, not here"
+        );
+        let body = axum::body::to_bytes(response.into_body(), 4_096)
+            .await
+            .expect("readable body");
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).expect("json body"),
+            json!({
+                "errors": [{
+                    "message": "GraphQL only supports GET and POST requests.",
+                    "extensions": { "code": "BAD_REQUEST" }
+                }]
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn an_executed_request_declares_no_supported_methods() {
+        let response = graphql_json_response(
+            StatusCode::OK,
+            &HeaderMap::new(),
+            json!({"data": {"__typename": "Query"}}),
+        );
+
+        assert!(
+            response.headers().get(ALLOW).is_none(),
+            "the reference answers a metadata write with the payload alone"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_get_without_a_query_declares_the_supported_methods() {
+        let response = query_less_get_refusal(&HeaderMap::new());
+
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response.headers()[ALLOW],
+            METADATA_ALLOW_METHODS,
+            "the refusal carries the allow set while the executed leg stays bare of it"
+        );
+        let body = axum::body::to_bytes(response.into_body(), 4_096)
+            .await
+            .expect("readable body");
+
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).expect("json body"),
+            json!({
+                "errors": [{
+                    "message": "Must provide query string.",
+                    "extensions": { "code": "BAD_REQUEST" }
+                }]
+            })
+        );
     }
 }

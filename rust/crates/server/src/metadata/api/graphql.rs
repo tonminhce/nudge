@@ -155,7 +155,7 @@ fn parse_request_with(
     lenient_variables: bool,
 ) -> Result<ExecutionRequest, GraphQlError> {
     let mut variables = match body.variables {
-        Some(Value::Object(_)) | None => body.variables.unwrap_or(Value::Null),
+        Some(Value::Object(_)) | Some(Value::Null) | None => body.variables.unwrap_or(Value::Null),
         Some(_) => {
             return Err(GraphQlError::validation(
                 "Variables expected to be an Object.",
@@ -1785,6 +1785,16 @@ mod tests {
         let error = parse_request(body).expect_err("non-object variables");
 
         assert_eq!(error.code, "GRAPHQL_VALIDATION_FAILED");
+    }
+
+    #[test]
+    fn an_explicit_null_variable_map_is_read_as_absent() {
+        let parsed = request("{ __typename }", Value::Null);
+
+        assert!(
+            parsed.document.is_some(),
+            "the reference treats a null variable map like an omitted one"
+        );
     }
 
     fn request(query: &str, variables: Value) -> ExecutionRequest {

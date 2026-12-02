@@ -1,10 +1,16 @@
 use axum::extract::State;
+use axum::http::header::CACHE_CONTROL;
+use axum::http::HeaderMap;
+use axum::http::HeaderValue;
 use axum::http::StatusCode;
 use axum::Json;
 use serde::Serialize;
 use serde_json::json;
 
 use crate::state::AppState;
+
+const HEALTH_CACHE_CONTROL: HeaderValue =
+    HeaderValue::from_static("no-cache, no-store, must-revalidate");
 
 #[derive(Debug, Serialize)]
 pub struct HealthReport {
@@ -14,12 +20,16 @@ pub struct HealthReport {
     pub details: serde_json::Value,
 }
 
-pub async fn healthz(State(state): State<AppState>) -> (StatusCode, Json<HealthReport>) {
+pub async fn healthz(State(state): State<AppState>) -> (StatusCode, HeaderMap, Json<HealthReport>) {
     check_database(&state).await;
     check_redis(&state).await;
 
+    let mut headers = HeaderMap::new();
+    headers.insert(CACHE_CONTROL, HEALTH_CACHE_CONTROL.clone());
+
     (
         StatusCode::OK,
+        headers,
         Json(HealthReport {
             status: "ok",
             info: json!({}),

@@ -9,10 +9,11 @@ use axum::extract::Request;
 use axum::extract::State;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::HeaderMap;
+use axum::http::Method;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::response::Response;
-use axum::routing::post;
+use axum::routing::any;
 use axum::Json;
 use axum::Router;
 use serde_json::json;
@@ -88,9 +89,27 @@ use super::schema::RootClassification;
 use super::schema::WorkspaceSchema;
 
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;
+const SERIALISED_JSON: &str = "application/json; charset=utf-8";
+const TRANSPORT_JSON: &str = "application/json";
 
 pub fn router() -> Router<AppState> {
-    Router::new().route("/", post(graphql_endpoint).get(graphql_get_endpoint))
+    Router::new().route("/", any(graphql_any_endpoint))
+}
+
+async fn graphql_any_endpoint(state: State<AppState>, mut request: Request) -> Response {
+    if matches!(request.method(), &Method::GET | &Method::HEAD) {
+        return graphql_read_request(state, request).await;
+    }
+    *request.method_mut() = Method::POST;
+    graphql_endpoint(state, request).await
+}
+
+async fn graphql_read_request(state: State<AppState>, request: Request) -> Response {
+    let parameters = match Query::<GraphqlQueryParameters>::try_from_uri(request.uri()) {
+        Ok(parameters) => parameters,
+        Err(rejection) => return rejection.into_response(),
+    };
+    graphql_get_endpoint(state, parameters, request).await
 }
 
 #[derive(Debug, Clone, Default, serde::Deserialize)]
@@ -160,7 +179,7 @@ async fn execute_graphql(
     let (mut parts, body) = request.into_parts();
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
-        Err(error) => return error_response(&parts.headers, &[auth_error(&error)]),
+        Err(error) => return transport_refusal_response(&parts.headers, &[auth_error(&error)]),
     };
 
     if auth.agent_id.is_some() {
@@ -401,14 +420,27 @@ fn auth_error(error: &AuthError) -> GraphQlError {
     mapped
 }
 
-fn error_response(_headers: &HeaderMap, errors: &[GraphQlError]) -> Response {
-    error_response_for_key(_headers, None, errors)
+fn error_response(headers: &HeaderMap, errors: &[GraphQlError]) -> Response {
+    error_response_with(headers, None, errors, SERIALISED_JSON)
+}
+
+fn transport_refusal_response(headers: &HeaderMap, errors: &[GraphQlError]) -> Response {
+    error_response_with(headers, None, errors, TRANSPORT_JSON)
 }
 
 fn error_response_for_key(
+    headers: &HeaderMap,
+    root_key: Option<&str>,
+    errors: &[GraphQlError],
+) -> Response {
+    error_response_with(headers, root_key, errors, SERIALISED_JSON)
+}
+
+fn error_response_with(
     _headers: &HeaderMap,
     root_key: Option<&str>,
     errors: &[GraphQlError],
+    content_type: &'static str,
 ) -> Response {
     let errors = errors.iter().map(GraphQlError::to_json).collect::<Vec<_>>();
     let request_error = !errors.is_empty()
@@ -428,7 +460,7 @@ fn error_response_for_key(
     };
     (
         StatusCode::OK,
-        [(CONTENT_TYPE, "application/json")],
+        [(CONTENT_TYPE, content_type)],
         Json(payload),
     )
         .into_response()
@@ -437,7 +469,7 @@ fn error_response_for_key(
 fn subscription_not_configured_response(_headers: &HeaderMap) -> Response {
     (
         StatusCode::OK,
-        [(CONTENT_TYPE, "application/json")],
+        [(CONTENT_TYPE, SERIALISED_JSON)],
         Json(json!({
             "errors": [{
                 "message": "Schema is not configured to execute subscription operation.",
@@ -580,7 +612,7 @@ fn record_not_found_graphql_error() -> GraphQlError {
 fn data_response(_headers: &HeaderMap, key: &str, value: Value) -> Response {
     (
         StatusCode::OK,
-        [(CONTENT_TYPE, "application/json")],
+        [(CONTENT_TYPE, SERIALISED_JSON)],
         Json(json!({ "data": { key: value } })),
     )
         .into_response()

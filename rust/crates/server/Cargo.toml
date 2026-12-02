@@ -39,6 +39,7 @@ flate2 = { workspace = true }
 futures-util = "0.3"
 hex = { workspace = true }
 hmac = { workspace = true }
+http-body = "1"
 http-body-util = "0.1"
 icu_collator = { version = "2", default-features = false, features = ["compiled_data"] }
 icu_locale_core = "2"
@@ -60,7 +61,7 @@ sqlx = { workspace = true }
 tokio = { workspace = true }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 tokio-util = { version = "0.7", features = ["io"] }
-tower-http = { version = "0.6", features = ["compression-br", "compression-gzip"] }
+tower = { version = "0.5", features = ["util"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 url = "2.5.9"
@@ -69,4 +70,3 @@ uuid = { workspace = true }
 
 [dev-dependencies]
 rand_10 = { package = "rand", version = "0.10" }
-tower = { version = "0.5", features = ["util"] }
