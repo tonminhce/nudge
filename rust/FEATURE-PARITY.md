@@ -2647,9 +2647,20 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
     surviving enum row is `PageLayoutTabLayoutMode`: the reference declares `GRID, VERTICAL_LIST, CANVAS`
     with `CANVAS` deprecated ("Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.") and the port
     declares `GRID, VERTICAL_LIST` — a value-set row owned by tracker #140, not an order row.
+    Tracker #179 landed that entry in the reference's declared position (`ENUM_VALUES`,
+    `metadata/api/selection.rs:7807`, now `GRID, VERTICAL_LIST, CANVAS`) and folded the enum into the
+    pin table, which the differ measures as `coverage.enumValues.metadata` **110/110** with
+    `rowsEmitted: 0` (core stays **21/21**), dropping the last `enum-value-missing` row: rows **156 →
+    155**, groups **67 → 66**, `totals.byKind` carrying neither `arg-order`, `enum-value-order` nor
+    `enum-value-missing` — artifact `rust/parity/backend/api-surface-diff-2026-12-03-canvas.json`,
+    measured on a `:3024` instance built from the merged tree; the write side already accepted `CANVAS`
+    (`metadata/api/page_layouts.rs:65`). What remains open on tracker #140 is the deprecation half: the
+    registry carries no per-value `isDeprecated`/`deprecationReason`, so the reference's
+    "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior." is still not emitted.
     Emission sites: `/metadata` argument order is declared in `ARG_SPECS`
-    (`metadata/api/selection.rs:5167`) and enum value order in `ENUM_VALUES` (`:7796`); the five consumers
-    of that table (`:12160`, `:12455`, `:12677`, `:12688`, `:12951`) look names up by key, so list order
+    (`metadata/api/selection.rs:5167`) and enum value order in `ENUM_VALUES` (`:7796`); the consumers of
+    that table (`:11440`, `:11453`, `enum_has` at `:11487`, `enum_values_of` at `:11706`, the leaf test at
+    `:12475`) look names up by key, so list order
     carries no runtime behaviour and only the introspection contract depends on it. The core plane's order
     is served by `schema_type_specs` (`query/entry/graphql.rs:4619-4626` for `create{singular}`,
     `:4663-4672` for `create{plural}`) and mirrored in the SDL templates (`query/entry/schema.rs:537`,
