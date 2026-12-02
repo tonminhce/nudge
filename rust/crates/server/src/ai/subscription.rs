@@ -119,8 +119,8 @@ pub fn resolve_run_channel(
     })
 }
 
-pub async fn resolve_readable_channel<'a>(
-    reader: &Reader<'a>,
+pub async fn resolve_readable_channel(
+    reader: &Reader,
     source: &Source,
 ) -> Result<Channel, GraphQlError> {
     if source.run_id.is_some() {
@@ -134,7 +134,7 @@ pub async fn resolve_readable_channel<'a>(
 }
 
 async fn resolve_readable_thread_id(
-    reader: &Reader<'_>,
+    reader: &Reader,
     source: &Source,
 ) -> Result<Uuid, GraphQlError> {
     match classify_conversation(source, reader.application_id)? {
@@ -142,7 +142,7 @@ async fn resolve_readable_thread_id(
             if reader.member_id.is_none() {
                 return Err(errors::thread_not_found());
             }
-            access::assert_thread_readable(reader.state, reader.auth, thread_id).await?;
+            access::assert_thread_readable(&reader.state, &reader.auth, thread_id).await?;
 
             Ok(thread_id)
         }
@@ -202,7 +202,7 @@ pub fn must_re_read_hidden_cache(hidden: Option<bool>, chunk_type: &str) -> bool
 }
 
 pub async fn is_latest_turn_opened_by_other_member(
-    reader: &Reader<'_>,
+    reader: &Reader,
     thread_id: Uuid,
 ) -> Result<bool, GraphQlError> {
     let Some((turn_member_id, turn_application_id)) =
@@ -228,7 +228,7 @@ pub fn masked_event(event: &Value) -> Value {
 }
 
 pub async fn filter_visible_event(
-    reader: &Reader<'_>,
+    reader: &Reader,
     thread_id: Uuid,
     event: &Value,
     hidden: &mut Option<bool>,
@@ -271,26 +271,26 @@ pub fn payload_event(payload: &Value) -> Option<&Value> {
         .and_then(|envelope| envelope.get("event"))
 }
 
-pub struct Reader<'a> {
-    pub state: &'a AppState,
+pub struct Reader {
+    pub state: AppState,
     pub schema: String,
     pub workspace_id: Uuid,
     pub member_id: Option<Uuid>,
     pub application_id: Option<Uuid>,
-    pub auth: &'a AuthContext,
+    pub auth: AuthContext,
 }
 
-impl<'a> Reader<'a> {
-    pub fn pool(&self) -> &'a sqlx::PgPool {
+impl Reader {
+    pub fn pool(&self) -> &sqlx::PgPool {
         &self.state.core_pool
     }
 }
 
-fn reader<'a>(ctx: &'a OperationContext<'a>) -> Result<Reader<'a>, GraphQlError> {
+fn reader(ctx: &OperationContext<'_>) -> Result<Reader, GraphQlError> {
     let auth = ctx.auth.ok_or_else(errors::permission_flag_denied)?;
 
     Ok(Reader {
-        state: ctx.state,
+        state: ctx.state.clone(),
         schema: nudge_core::ids::workspace_schema_name(&ctx.workspace_id),
         workspace_id: ctx.workspace_id,
         member_id: auth.workspace_member_id,
@@ -298,7 +298,7 @@ fn reader<'a>(ctx: &'a OperationContext<'a>) -> Result<Reader<'a>, GraphQlError>
             .application
             .as_ref()
             .map(|application| application.application_id),
-        auth,
+        auth: auth.clone(),
     })
 }
 
@@ -343,8 +343,8 @@ pub fn parse_source(ctx: &OperationContext<'_>) -> Result<Source, GraphQlError> 
     })
 }
 
-pub struct ChatEventStream<'a> {
-    reader: Reader<'a>,
+pub struct ChatEventStream {
+    reader: Reader,
     source: Source,
     channel: Channel,
     messages: redis::aio::PubSubStream,
@@ -352,7 +352,7 @@ pub struct ChatEventStream<'a> {
     last_reap_check: Option<Instant>,
 }
 
-impl ChatEventStream<'_> {
+impl ChatEventStream {
     pub fn channel(&self) -> Channel {
         self.channel
     }
@@ -449,11 +449,11 @@ impl ChatEventStream<'_> {
     }
 }
 
-pub async fn open_chat_event_stream<'a>(
-    reader: Reader<'a>,
+pub async fn open_chat_event_stream(
+    reader: Reader,
     source: Source,
     channel: Channel,
-) -> Result<ChatEventStream<'a>, GraphQlError> {
+) -> Result<ChatEventStream, GraphQlError> {
     let mut pubsub = reader
         .state
         .redis
@@ -479,14 +479,17 @@ pub async fn open_chat_event_stream<'a>(
     })
 }
 
-pub async fn on_agent_chat_event(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+pub async fn open_stream(ctx: &OperationContext<'_>) -> Result<ChatEventStream, GraphQlError> {
     let reader = reader(ctx)?;
     let source = parse_source(ctx)?;
-    access::assert_caller_has_ai_flag(reader.state, reader.auth).await?;
+    access::assert_caller_has_ai_flag(&reader.state, &reader.auth).await?;
     let channel = resolve_readable_channel(&reader, &source).await?;
-    let subscription = open_chat_event_stream(reader, source, channel).await?;
 
-    Ok(subscription.initial_frame())
+    open_chat_event_stream(reader, source, channel).await
+}
+
+pub async fn on_agent_chat_event(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    Ok(open_stream(ctx).await?.initial_frame())
 }
 
 #[cfg(test)]
@@ -898,14 +901,9 @@ mod live_tests {
     use crate::query::runner::test_support::{drop_workspace, seeded_workspace, DB_TEST_LOCK};
     use crate::state::AppState;
 
-    fn reader<'a>(
-        state: &'a AppState,
-        schema: String,
-        workspace_id: Uuid,
-        auth: &'a AuthContext,
-    ) -> Reader<'a> {
+    fn reader(state: &AppState, schema: String, workspace_id: Uuid, auth: &AuthContext) -> Reader {
         Reader {
-            state,
+            state: state.clone(),
             schema,
             workspace_id,
             member_id: auth.workspace_member_id,
@@ -913,11 +911,11 @@ mod live_tests {
                 .application
                 .as_ref()
                 .map(|application| application.application_id),
-            auth,
+            auth: auth.clone(),
         }
     }
 
-    fn seeded_reader<'a>(seeded: &'a SeededWorkspace, auth: &'a AuthContext) -> Reader<'a> {
+    fn seeded_reader(seeded: &SeededWorkspace, auth: &AuthContext) -> Reader {
         reader(
             &seeded.state,
             seeded.schema_name.clone(),

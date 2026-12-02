@@ -294,6 +294,16 @@ async fn execute_metadata_request(
             )
             .await;
         }
+        if selected.field.name == "onAgentChatEvent" {
+            return agent_chat_event_response(
+                &state,
+                &auth,
+                workspace_id,
+                &selected.field,
+                &execution_request.variables,
+            )
+            .await;
+        }
         if selected.field.name != "onEventSubscription" {
             return graphql_json_response(
                 StatusCode::OK,
@@ -698,6 +708,77 @@ async fn event_subscription_response(
                     {
                         yield Ok::<Event, Infallible>(Event::default().event("next").data("{}"));
                     }
+                }
+            }
+        }
+    };
+    Sse::new(stream).into_response()
+}
+
+fn projected_subscription_payload(
+    root_key: &str,
+    selection: &[FieldSelection],
+    node: &Value,
+) -> Value {
+    json!({ "data": { root_key: service::project(node, selection) } })
+}
+
+fn agent_chat_error_response(error: GraphQlError) -> Response {
+    let payload = error_payload(&[error]).to_string();
+    let stream = async_stream::stream! {
+        yield Ok::<Event, Infallible>(Event::default().event("next").data(payload));
+    };
+    Sse::new(stream).into_response()
+}
+
+async fn agent_chat_event_response(
+    state: &AppState,
+    auth: &AuthContext,
+    workspace_id: uuid::Uuid,
+    field: &FieldSelection,
+    variables: &Value,
+) -> Response {
+    let ctx = OperationContext {
+        state,
+        workspace_id,
+        auth: Some(auth),
+        selection: field,
+        variables,
+        is_query: false,
+    };
+    let mut subscription = match crate::ai::subscription::open_stream(&ctx).await {
+        Ok(subscription) => subscription,
+        Err(error) => return agent_chat_error_response(error),
+    };
+    let root_key = field.response_key().to_string();
+    let selection = field.selection.clone();
+    let stream = async_stream::stream! {
+        let initial = subscription.initial_frame();
+        yield Ok::<Event, Infallible>(
+            Event::default()
+                .event("next")
+                .data(
+                    projected_subscription_payload(&root_key, &selection, &initial)
+                        .to_string(),
+                ),
+        );
+        loop {
+            match subscription.next_frame().await {
+                Ok(frame) => {
+                    yield Ok::<Event, Infallible>(
+                        Event::default().event("next").data(
+                            projected_subscription_payload(&root_key, &selection, &frame)
+                                .to_string(),
+                        ),
+                    );
+                }
+                Err(error) => {
+                    yield Ok::<Event, Infallible>(
+                        Event::default()
+                            .event("next")
+                            .data(error_payload(&[error]).to_string()),
+                    );
+                    break;
                 }
             }
         }
@@ -1439,5 +1520,60 @@ mod tests {
                 ),
             }
         }
+    }
+
+    #[test]
+    fn the_agent_chat_subscription_frames_the_projected_dto_as_a_next_payload() {
+        let document = "subscription { onAgentChatEvent(threadId: \"3fa85f64-5717-4562-b3fc-2c963f66afa6\") { event { type } threadId } }";
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(document.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parsing the document");
+        let selected = select_operation(&request).expect("selecting the subscription root");
+        let outcome = selection::validate(
+            &selected.field,
+            selected.kind,
+            document,
+            &request.variables,
+            &selected.arg_lits,
+        );
+        let frame = json!({
+            "event": { "type": "keepalive" },
+            "threadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        });
+        let payload = projected_subscription_payload(
+            selected.field.response_key(),
+            &selected.field.selection,
+            &frame,
+        );
+
+        assert!(
+            outcome.errors.is_empty(),
+            "{document} answers {:?}",
+            outcome
+                .errors
+                .iter()
+                .map(|error| error.message.clone())
+                .collect::<Vec<String>>()
+        );
+        assert_eq!(
+            payload["data"]["onAgentChatEvent"]["event"]["type"],
+            "keepalive"
+        );
+        assert_eq!(
+            payload["data"]["onAgentChatEvent"]["threadId"],
+            "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        );
+        assert_eq!(
+            payload["data"]["onAgentChatEvent"]
+                .as_object()
+                .expect("an object frame")
+                .len(),
+            2,
+            "the frame carries only the fields the client selected"
+        );
     }
 }

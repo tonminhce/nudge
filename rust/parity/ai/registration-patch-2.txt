@@ -1,0 +1,65 @@
+Apply with:  git apply rust/parity/ai/registration-patch-2.txt   (workspace root = the repository root; run `cargo fmt -p nudge-server` afterwards)
+Adds the handlers.rs dispatch arms for the nine AI runtime mutation roots; the ai module and the onAgentChatEvent SSE transport are already in the tree.
+
+State of the seam as of feature/ai-runtime 01dac41d:
+- rust/crates/server/src/ai/mod.rs already dispatches all ten runtime roots, so this
+  patch is the only forbidden-file edit the module needs to answer them.
+- "chatThread" is wired on main (metadata/api/handlers.rs:253, commit 7ca95f88) and is
+  reproduced below only as diff context, not as a change.
+- The schema half of the registration is already merged: root kinds and argument
+  tables come from metadata/api/operation_kind.rs:99, metadata/api/service.rs:11185
+  (sendChatMessage), :11160 (runAgent), :11120 (retryChatMessage), :11030
+  (openDirectMessage), :10625 (createChatThread), :11285 (stopAgentChatStream),
+  :11290 (stopGenerate), :10910 (generate) and the return-type/argument selection
+  tables at metadata/api/selection.rs:4285-4555, :4878-5163, :6208-7419. No further
+  registration is required for those roots.
+- onAgentChatEvent needs no handlers.rs arm: it is a Subscription root
+  (operation_kind.rs:99, service.rs:11615) and is served over graphql-sse by
+  metadata/api.rs (the agent_chat_event_response branch in the subscription arm of
+  execute_metadata_request), which is not a forbidden file. The reference uses the
+  same transport and the same endpoint: twenty-front sseClientState is created with
+  url `${REACT_APP_SERVER_BASE_URL}/metadata` (SSEClientEffect.tsx:61-71) and the AI
+  chat stream reads `value.data?.onAgentChatEvent?.event` through that client
+  (openAiChatThreadStream.ts:348-397).
+
+Diff:
+
+diff --git a/rust/crates/server/src/metadata/api/handlers.rs b/rust/crates/server/src/metadata/api/handlers.rs
+--- a/rust/crates/server/src/metadata/api/handlers.rs
++++ b/rust/crates/server/src/metadata/api/handlers.rs
+@@ -251,6 +251,19 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
+         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
+         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
+         "chatThread" if ctx.is_query => crate::ai::dispatch(ctx).await,
++        "createChatThread"
++        | "openDirectMessage"
++        | "sendChatMessage"
++        | "retryChatMessage"
++        | "stopAgentChatStream"
++        | "runAgent"
++        | "generate"
++        | "stopGenerate"
++        | "answerToolCall"
++            if !ctx.is_query =>
++        {
++            crate::ai::dispatch(ctx).await
++        }
+         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
+         _ => Err(GraphQlError::validation(format!(
+             "Cannot query field \"{operation_name}\" on type."
+
+Why the arm must precede the stub fall-through: `name if super::service::stub_root(name)
+.is_some()` (handlers.rs:254) answers every registered root with the empty DTO shape
+built from its return type, so without the arm above the ten roots accept the document,
+validate the arguments and then return `{"data": {"sendChatMessage": { … nulls }}}`
+instead of running the ported pipeline. The roots are therefore "reachable but inert"
+until this patch is applied.
+
+Verify after applying (port on :3000, seed token per rust/parity/README notes):
+
+  curl -s -X POST http://127.0.0.1:3000/metadata \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    -d '{"query":"mutation { createChatThread(data: {agentId: \"00000000-0000-0000-0000-000000000000\"}) { id } }"}'
+
+must answer the reference error envelope (extensions.code INTERNAL_SERVER_ERROR /
+subCode from ai/errors.rs), not a null AgentChatThread.
