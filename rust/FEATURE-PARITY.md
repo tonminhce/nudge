@@ -103,15 +103,19 @@ a deliberate architectural deviation, not as parity.
 - Open clusters ranked by rows, each a single systematic fix (two of the three were independently
   re-proven with a live request on both sides; capture: `parity/backend/surface-claims-spotcheck-2026-12-02.json`,
   tool `rust/tools/spotcheck-surface-claims.py`):
-  - 65 `op-placement` — CONFIRMED live on main: `mutation { getView { id } }` answers
+  - `op-placement` on `/metadata` — CONFIRMED live: `mutation { getView { id } }` answered
     `Cannot query field "getView" on type "Mutation".` on the reference and
     `Field "getView" argument "id" of type "String!" is required, but it was not provided.` on the
-    port, i.e. main validated the root as a Mutation field. The spotcheck capture predates the gate.
-    Lane `feature/meta-op-kind` records the root kind as registry data
-    (`crates/server/src/metadata/api/operation_kind.rs:3`) and gates the plane on it
+    port, i.e. the port validated the root as a Mutation field. Closed by lane `feature/meta-op-kind`,
+    merged in `401ffddb`: the root kind is registry data
+    (`crates/server/src/metadata/api/operation_kind.rs:3`) and the plane is gated on it
     (`crates/server/src/metadata/api.rs:240`); re-measured on that build the class holds 0 rows
     (`parity/backend/api-surface-diff-2026-12-02-opkind.json`, `rows=393 apiDivergences=319
-    dataDerived=74 gaps=0`).
+    dataDerived=74 gaps=0`). The row count moved with the argument work before that: 65 rows before
+    `metadata/api/selection.rs:5167 ARG_SPECS` declared the missing arguments, 109 after
+    (`parity/backend/api-surface-diff-2026-12-03-args.json`) because a tabled root now reaches the
+    dispatcher under both kinds, and `rust/tools/api-surface-diff.py:1566
+    probe_port_metadata_ops` counts any answer that is not `Cannot query field` as live.
   - 73 of the 133 `dto-field-missing` — the core DTOs do not DECLARE the scalar foreign-key sibling
     of each many-to-one relation (`{ __type(name: "Person") { fields { name } } }`: reference 28
     fields including `companyId`, port 27 without it) even though the port's resolver already
@@ -120,25 +124,64 @@ a deliberate architectural deviation, not as parity.
     contract-declaration gap (introspection-driven clients cannot see the field), not a data gap.
     Lane `feature/core-fk-scalar`. The remaining 60 are the `probe` fixture rows above. This cluster
     is re-measured in the "core scalar foreign-key siblings" checkpoint below.
-  - 69 metadata argument rows — 52 roots accept no argument the reference declares (mostly
-    `id: UUID!`, `filter`/`paging` with defaults), 15 declared defaults are missing, 2 required
-    flags differ. Lane `feature/meta-args`; an argument that is accepted but ignored does not close
-    a row. **Merged 2026-12-02 as `d5eca20d`:** `metadata/api/selection.rs` now carries the argument
-    specs the reference introspection captured for 58 roots (`parity/backend/metadata-args-2026-12-02.json`)
-    in `ARG_SPECS`, plus an `ARG_DEFAULTS` table of 10 roots / 17 declared defaults, `argument_default()`
-    feeding `handlers.rs::argument_value`, and the required/defaulted split in `validate_arguments`
-    (a defaulted argument stays omittable and still type-checks). The frontend `destroyView` document
+  - metadata argument shape — 52 `arg-missing` / 15 `arg-default` / 2 `arg-required` rows against the
+    reference contract; an argument that is accepted but ignored does not close a row. The registry
+    side landed in `d5eca20d`: `ARG_SPECS` carries the
+    argument specs introspection captured for 58 roots / 78 arguments
+    (`parity/backend/metadata-args-2026-12-02.json`), `metadata/api/selection.rs:7762 ARG_DEFAULTS`
+    carries 10 roots / 17 declared defaults, `argument_default()`
+    (`metadata/api/selection.rs:11565`) feeds `handlers.rs:3750 argument_value`, and
+    `validate_arguments` (`metadata/api/selection.rs:12152`) keeps a defaulted argument omittable
+    while it still type-checks. The row classes `arg-missing` / `arg-default` / `arg-required`
+    produce no rows: `/metadata` arguments 560/560 on a build of this branch measured on a second
+    instance (`http://127.0.0.1:3010`, its own token, `:3000` left untouched) in
+    `parity/backend/api-surface-diff-2026-12-03-final.json` — rows 421, API divergences 347,
+    199 groups, against the 461 / 387 / 179 baseline in
+    `parity/backend/api-surface-diff-2026-12-02.json`. The behaviour is measured live on the port
+    and the reference side by side (`parity/backend/metadata-args-parity-final-2026-12-03.json`,
+    `parity/backend/metadata-args-effects-final-2026-12-03.json`,
+    `parity/backend/metadata-args-port-final-2026-12-03.json`). The frontend `destroyView` document
     was re-pointed at the reference shape `destroyView(id: String!)` (no `input:` wrapper, no
-    subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. NOT YET CLOSED: the
-    reference leg is measured, the post-change port leg is not — the row closes when
-    `rust/tools/probe-metadata-args-port.py <origin> <token-file> <out>` is re-run against a build
-    containing `d5eca20d` and `api-surface-diff.py` shows the 52/15/2 rows gone. `objects`/`fields`
-    paging is the one behaviour change to watch: with the default `{"first": 10}` an unbounded
-    `objects{}` read now answers 10 rows like the reference instead of the port's previous limit.
+    subfield selection) in `front-app/src/dashboard.rs` and `records.rs`. An unbounded
+    `objects{}`/`fields{}` read now answers the declared default `{"first": 10}`, measured against
+    the reference's 10 on the same workspace. Still open around this cluster:
+    - argument and enum-value ORDER is not measured by the differ: it compares arguments as a set,
+      while the reference's live introspection order is the contract
+      (`parity/backend/metadata-args-2026-12-02.json`). Handed from lane `feature/meta-op-kind` and
+      measured by `rust/tools/measure-metadata-arg-order.py` into
+      `parity/backend/metadata-arg-order-final-2026-12-03.json`: of the 87 `/metadata` roots the
+      port declares with two or more arguments, 42 match the reference declaration order and 45 do
+      not; none of the 45 is among the 58 roots this lane tabled. The three that were
+      (`exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`) are aligned and
+      pinned by `newly_tabled_roots_keep_the_reference_argument_declaration_order`. The 45 belong to
+      roots tabled by earlier work and stay open, as does enum-value order.
+    - the denominator moves when the operation-kind gate lands: with `ROOT_KINDS` live the reference
+      leg enumerates 569 arguments, so 9 argument rows are expected to appear once
+      `feature/meta-op-kind` merges. Re-run `rust/tools/api-surface-diff.py` after that merge.
+    - 8 of the 10 `ARG_DEFAULTS` roots (`agentRuns`, `appKeyValue`, `deleteAppKeyValue`,
+      `exportApplication`, `checkoutSession`, `createSubscriptionPaymentIntent`,
+      `completeBookCallOnboardingStep`, `skipSyncEmailOnboardingStep`) resolve through the
+      349-entry `STUB_ROOTS` table (`crates/server/src/metadata/api/service.rs:9878`, dispatched by
+      `crates/server/src/metadata/api/handlers.rs:253` into `handlers.rs:274 stub_root`), so they
+      declare the reference's argument defaults but no resolver reads the value — their behaviour
+      against a real request is unproven.
+    - `rust/tools/validation-probe-rest.py` still carries `destroyView` `valid_input` and
+      `destroyViewField` / `destroyViewFilter` / `destroyViewSort` `valid_id` cases written against
+      the port's earlier shapes. The registry declares `destroyView(id: String!)`
+      (`metadata/api/selection.rs:7592`) and `input: DestroyView{Field,Filter,Sort}Input!` for the
+      other three (`metadata/api/selection.rs:7626`, `:7635`, `:7752`), so those PORT-only cases
+      need re-reading before that probe's output is used.
+  - the REST leg now comes from route declarations, not from GET-probing every path
+    (`rust/tools/api-surface-diff.py:1857 run_rest_surface`, landed with main): it diffs the port's
+    `.route()` set against the pinned upstream controllers, and only records the probed status —
+    marking `(the SPA shell)` (`api-surface-diff.py:1925 is_spa_shell`) when the body is HTML — so an
+    SPA fallback no longer counts as a route. Measured on `:3010` with `NUDGE_FRONTEND_DIST` served:
+    `route-missing` 71, `route-extra` 41, with `rest_group_note` (`api-surface-diff.py:1918`)
+    attributing rows to the billing, MCP, AI-generate-text, webhook, OpenAPI, OAuth and
+    metadata-alias todo clusters.
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
-  - 40 `route-extra` on REST (the normalized census of 2026-12-02; 6 of the 46 were `:param`/`{param}` spelling artifacts), 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
-    rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+  - 40 `route-extra` on REST (the normalized census of 2026-12-02; 6 of the 46 were `:param`/`{param}` spelling artifacts), 20 core operation rows (`probe` CRUD is 14 of them; the meta-args leg counted the same class before the operation-kind gate as 17 `op-missing` + 6 `op-extra`), ~31 error-battery rows (6 of them the meta-args leg recorded as answers that differ rather than rows absent), 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
   - 28 reference-only REST routes proven live by GET on the reference (2026-12-03 leg of
     `rust/tools/rest-route-census.py`): 10 with no port route at all — `/client-config`,
     `/open-api/{core,metadata}`, the 5 `/.well-known/*` discovery documents,

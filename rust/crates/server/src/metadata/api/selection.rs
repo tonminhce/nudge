@@ -5702,12 +5702,12 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "exportApplication",
         &[
+            ("universalIdentifier", "UUID!", true, ""),
             ("shouldIncludeDependencies", "Boolean", false, ""),
+            ("shouldIncludeSourceFiles", "Boolean", false, ""),
+            ("shouldIncludeSourceDependencies", "Boolean", false, ""),
             ("shouldIncludeLogicFunctionSources", "Boolean", false, ""),
             ("shouldIncludePublicAssets", "Boolean", false, ""),
-            ("shouldIncludeSourceDependencies", "Boolean", false, ""),
-            ("shouldIncludeSourceFiles", "Boolean", false, ""),
-            ("universalIdentifier", "UUID!", true, ""),
         ],
     ),
     (
@@ -6088,13 +6088,13 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "checkoutSession",
         &[
-            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             (
                 "recurringInterval",
                 "SubscriptionInterval!",
                 true,
                 "E:SubscriptionInterval",
             ),
+            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             ("requirePaymentMethod", "Boolean!", true, ""),
             ("successUrlPath", "String", false, ""),
         ],
@@ -6329,16 +6329,16 @@ const ARG_SPECS: &[ArgSet] = &[
     (
         "createSubscriptionPaymentIntent",
         &[
-            ("idempotencyKey", "String!", true, ""),
-            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             (
                 "recurringInterval",
                 "SubscriptionInterval!",
                 true,
                 "E:SubscriptionInterval",
             ),
+            ("plan", "BillingPlanKey!", true, "E:BillingPlanKey"),
             ("requirePaymentMethod", "Boolean!", true, ""),
             ("successUrlPath", "String", false, ""),
+            ("idempotencyKey", "String!", true, ""),
         ],
     ),
     (
@@ -12904,6 +12904,57 @@ mod tests {
                 "Field \"nope\" is not defined by type \"CreateRoleInput\".",
             ]
         );
+    }
+
+    #[test]
+    fn newly_tabled_roots_keep_the_reference_argument_declaration_order() {
+        let expected: &[(&str, &[&str])] = &[
+            ("objects", &["paging", "filter"]),
+            ("fields", &["paging", "filter"]),
+            (
+                "exportApplication",
+                &[
+                    "universalIdentifier",
+                    "shouldIncludeDependencies",
+                    "shouldIncludeSourceFiles",
+                    "shouldIncludeSourceDependencies",
+                    "shouldIncludeLogicFunctionSources",
+                    "shouldIncludePublicAssets",
+                ],
+            ),
+            (
+                "checkoutSession",
+                &[
+                    "recurringInterval",
+                    "plan",
+                    "requirePaymentMethod",
+                    "successUrlPath",
+                ],
+            ),
+            (
+                "createSubscriptionPaymentIntent",
+                &[
+                    "recurringInterval",
+                    "plan",
+                    "requirePaymentMethod",
+                    "successUrlPath",
+                    "idempotencyKey",
+                ],
+            ),
+            (
+                "updateWorkspaceMemberRole",
+                &["workspaceMemberId", "roleId"],
+            ),
+        ];
+
+        for (root, names) in expected {
+            let (_, specs) = ARG_SPECS
+                .iter()
+                .find(|(name, _)| name == root)
+                .unwrap_or_else(|| panic!("{root} has no argument specs"));
+            let declared: Vec<&str> = specs.iter().map(|(name, ..)| *name).collect();
+            assert_eq!(declared, names.to_vec(), "{root} argument order drifted");
+        }
     }
 
     #[test]
