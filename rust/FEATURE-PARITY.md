@@ -2044,6 +2044,13 @@ The two error rows that survive are the same message on both planes — `expired
 and `expired-token:core/message`, reference `Token invalid.` against port `Token has expired.` in the
 expired-token arm of `crates/server/src/metadata/api/errors.rs`.
 
+Superseded by batch G one capture later: on `986006b0` the ledger reads **155 rows / 66 groups**
+(`rust/parity/backend/api-surface-diff-2026-12-03-canvas.json`, port `:3024`), the enum leg is
+`metadata 110/110` and `core 21/21` with `rowsEmitted: 0`, and the REST families moved to 39 + 39 — but
+that REST movement is the `crates/server/src/routes/rest_clusters*` module being present in this base and
+absent from `da1faacb` (0 files there, 4 here), not route work. The gate stamp, the row identity diff and
+the rows it leaves open are in `rust/UI_PARITY.md`, "Batch G gate verdict".
+
 Open rows this measurement creates or re-points, none of them closed here:
 
 | row | what is measured | where |

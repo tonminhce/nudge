@@ -7979,3 +7979,52 @@ above stay open until each has its own capture.
 The re-measure lane's artifacts and four collectors landed alongside as `a1b68862`; that branch must not
 be merged wholesale because its `rust/UI_PARITY.md` is a 413-byte generated stub where this file is the
 hand-written ledger — see `rust/parity/backend/re-measure-2026-12-03.md`, "Owed after this capture".
+
+## Batch G gate verdict (2026-12-03, tree `986006b0`)
+
+Two commits over the pushed tip `bfb4a5e2`. `cd9545e1` merges `feature/arg-order`: `PageLayoutTabLayoutMode`
+gains `CANVAS` in the reference's declared position (`crates/server/src/metadata/api/selection.rs:7807-7810`),
+the pin `the_enum_value_registries_keep_the_reference_value_declaration_order` now compares the whole
+`ENUM_VALUES` registry against the reference introspection sequence, and the lane's reference-order capture
+(deprecated values included) plus its post-CANVAS measurement came with it. `986006b0` cherry-picks `d78ce011`:
+the two `skipNameField` hazards the probe id seed could have introduced, pinned as assertions in
+`crates/server/src/metadata/api/service.rs`. The whole delta over `bfb4a5e2` is five files — `FEATURE-PARITY.md`,
+`selection.rs`, `service.rs` and the two `api-surface-diff-2026-12-03-canvas` artifacts — no route file, no
+envelope file, no frontend file.
+
+Canonical gate on the merged tree, no `.rs` edits left in the working tree:
+
+| leg | result |
+|---|---|
+| `cargo fmt --all --check` | `fmt_rc=0` |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `clippy_rc=0` (`/tmp/batchg-clippy.log`) |
+| `bash rust/tools/test-workspace.sh` | `harness_rc=0` (`/tmp/batchg-harness.log`) |
+
+**2,674 passed / 0 failed** across 11 targets (8 unittest, 1 integration, 2 doc) on isolated database
+`nudge_workspace_test_36113`, isolated redis 6386, metadata redis `redis://127.0.0.1:6380/15`.
+`tests/live_reference.rs` stays `1 ignored` — it needs `PARITY_TOKEN` and the live reference, so the harness
+proves the pins and not the wire. The three new pins executed rather than merely compiled: harness log
+`:1376` (the enum-order registry pin), `:1395` and `:1396` (the two `skipNameField` / re-seed pins).
+
+Measured effect on the API surface — `rust/parity/backend/api-surface-diff-2026-12-03-canvas.json`, port on
+`:3024` against the read-only reference on `:3001`: **155 rows / 66 groups**, against 163 / 66 in the
+`da1faacb` re-measure. By kind: `dto-field-missing` 50, `route-missing` 39, `route-extra` 39,
+`dto-field-type` 15, `op-extra` 6, `error-message` 2, `union-unvalidated` 2, `union-absent` 1,
+`introspection` 1. The enum leg closes on both planes — `coverage.enumValues.metadata` is
+`{compared: 110, referenceDeclared: 110, valueOrderMatches: 110, valueOrderDiffers: 0, rowsEmitted: 0}` and
+core is `21/21` — so the surviving `enum-value-missing` row (1 → 0) is gone.
+
+Nine rows left the ledger and one arrived, and **none of them is this batch's code**: the REST families moved
+`route-missing` 47 → 39, `route-extra` 38 → 39, `rest.portDeclared` 86 → 95, `rest.probed` 63 → 58. That is the
+`crates/server/src/routes/rest_clusters*` module — 0 files at the re-measure base `da1faacb`, 4 at this HEAD,
+landed as `c68567f5` for #161 — which the older base did not carry. The −8 must not be read as route work
+closed in batch G; the row identity moved, the denominators (reference 93) did not.
+
+Carried open into the next wave, nothing closed by this stamp: #183 (the 50 `core/dto` aggregate rows over the
+five inverse morph connections), #149 (the 15 `enum-flattened-to-string` rows), #140 (only the deprecation half
+remains — the reference marks `CANVAS` deprecated with "Use VERTICAL_LIST with TAB_VIEWPORT widget height
+behavior." and the registry has no per-value `isDeprecated`), #182 (the differ's REST leg is still
+credential-less at `rust/tools/api-surface-diff.py:2210` and still drops any path containing `*` at
+`:2347-2348`, so 39+39 is a lower bound and not a census) and #145 (the capture above was built from the merged
+tree by the lane; a differ run on the pushed main tip is owed before these numbers are quoted as main's). The
+two `error-message` rows are the expired-token pair described in the envelope section above.
