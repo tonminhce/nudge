@@ -1,0 +1,109 @@
+{
+  "capture": "worker-topology-port-inventory",
+  "date": "2026-12-03",
+  "ledger_item": 128,
+  "base": {
+    "branch": "feature/worker-split",
+    "worktree": ".worktrees/worker-split",
+    "commit_base": "757df593",
+    "package": "rust/crates/server (crate nudge-server)"
+  },
+  "before_state": {
+    "binary_targets": ["nudge-server (src/main.rs)"],
+    "note": "Every consumer loop is started inside the single nudge-server binary during main(). There was no worker binary, so each replica both produced and consumed."
+  },
+  "consumers_currently_in_server_binary": [
+    {
+      "id": "durable_queue_poll_loop",
+      "kind": "consume",
+      "transport": "postgres core.\"queueJob\" (FOR UPDATE SKIP LOCKED, name-scoped claim)",
+      "start_site": "rust/crates/server/src/main.rs:68 (queue_worker.start())",
+      "loop": "rust/crates/server/src/queue/worker.rs:148 (QueueWorker::start)",
+      "claim": "rust/crates/server/src/queue/worker.rs:216 -> store::claim (rust/crates/server/src/queue/store.rs:124, AND name = ANY($5) at store.rs:139)",
+      "install_singleton": "rust/crates/server/src/queue/mod.rs:25 (install), SHARED_WORKER OnceLock at mod.rs:23"
+    },
+    {
+      "id": "durable_email_handler",
+      "kind": "consume-registration",
+      "queue": "email-queue",
+      "job": "EmailSenderJob (rust/crates/server/src/email/worker.rs:31)",
+      "start_site": "rust/crates/server/src/main.rs:51 (email::worker::register_durable)",
+      "register": "rust/crates/server/src/email/worker.rs:109"
+    },
+    {
+      "id": "durable_webhook_batch_handlers",
+      "kind": "consume-registration",
+      "queue": "webhook-queue",
+      "jobs": ["webhook-record-event-batch (rust/crates/server/src/webhook/service.rs:48)", "webhook-metadata-event-batch (rust/crates/server/src/webhook/service.rs:49)"],
+      "start_site": "rust/crates/server/src/main.rs:64 (webhook::service::register_durable)",
+      "register": "rust/crates/server/src/webhook/service.rs:697"
+    },
+    {
+      "id": "redis_email_delivery_loop",
+      "kind": "consume",
+      "transport": "redis email queue (RedisEmailQueue)",
+      "start_site": "rust/crates/server/src/main.rs:47 (email::worker::install)",
+      "spawn": "rust/crates/server/src/email/worker.rs:74 (tokio::spawn(worker.run)), loop at worker.rs:167",
+      "producer_accessor": "rust/crates/server/src/email/worker.rs:47 (queue()) used by email/service.rs:121 to enqueue"
+    },
+    {
+      "id": "redis_webhook_delivery_loops",
+      "kind": "consume",
+      "transport": "redis webhook delivery queue nudge:webhook:delivery:v1:*",
+      "start_site": "rust/crates/server/src/main.rs:55 (webhook::install_webhook_dispatcher)",
+      "spawn": "rust/crates/server/src/webhook/service.rs:578 (for _ in 0..WEBHOOK_DELIVERY_WORKER_COUNT -> run_worker), loop at service.rs:315",
+      "worker_count": "rust/crates/server/src/webhook/service.rs:46 (WEBHOOK_DELIVERY_WORKER_COUNT = 4)",
+      "producer_singleton": "rust/crates/server/src/webhook/service.rs:555 (WEBHOOK_DISPATCHER) used by spawn_record_event_delivery / enqueue_record_event_batch"
+    },
+    {
+      "id": "workflow_stale_run_reconciler",
+      "kind": "consume",
+      "transport": "workflow runs table",
+      "start_site": "rust/crates/server/src/main.rs:70 (workflow::install_workflow_trigger_dispatcher)",
+      "spawn": "rust/crates/server/src/workflow/dispatcher.rs:680 (tokio::spawn(run_stale_run_reconciler))",
+      "producer_singleton": "rust/crates/server/src/workflow/dispatcher.rs:667 (install), dispatcher() at :686"
+    },
+    {
+      "id": "session_cleanup_loop",
+      "kind": "periodic",
+      "start_site": "rust/crates/server/src/main.rs:83",
+      "loop": "rust/crates/server/src/auth/session.rs:1339 (cleanup_loop)"
+    },
+    {
+      "id": "file_upload_cleanup_loop",
+      "kind": "periodic",
+      "start_site": "rust/crates/server/src/main.rs:84",
+      "loop": "rust/crates/server/src/file/upload.rs:1815 (cleanup_loop)"
+    },
+    {
+      "id": "workspace_migration_deferred_worker",
+      "kind": "consume",
+      "start_site": "rust/crates/server/src/main.rs:85",
+      "spawn": "rust/crates/server/src/workspace_migrations/worker.rs:29 (spawn_deferred_worker), loop at :50"
+    },
+    {
+      "id": "standard_objects_index_view_backfill",
+      "kind": "startup-one-shot",
+      "start_site": "rust/crates/server/src/main.rs:76",
+      "loop": "rust/crates/server/src/standard_objects.rs:1248 (backfill_missing_index_views), gate backfill_is_enabled at :1242"
+    }
+  ],
+  "producers_must_stay_in_api": {
+    "note": "Record mutations, sign-up verification emails, and metadata changes happen in the API request path; each enqueues rather than delivering inline.",
+    "sites": [
+      "rust/crates/server/src/email/service.rs:121 (enqueue via email::worker::queue()) and :141 (enqueue_durable fallback)",
+      "rust/crates/server/src/webhook/service.rs:610 (spawn_record_event_delivery -> enqueue_record_event_batch at :676 / redis dispatch fallback)",
+      "rust/crates/server/src/workflow/dispatcher.rs:694 (spawn_record_event_batch -> durable enqueue)"
+    ],
+    "consequence": "queue::install (pool for enqueue), the webhook WEBHOOK_DISPATCHER singleton, the email RedisEmailQueue handle (queue()), and the workflow WORKFLOW_DISPATCHER singleton must remain registered in the API process; only their consumer loops move to the worker."
+  },
+  "split_plan": {
+    "shared_module": "rust/crates/server/src/consumers.rs (new) - single owner of the bootstrap; both binaries call it, no duplicated loop code",
+    "worker_binary": "nudge-worker (rust/crates/server/src/worker.rs, new [[bin]]) - registers + starts every consumer loop, no HTTP listener",
+    "api_binary": "nudge-server - registers producers only (consume=false), never starts a consumer loop",
+    "switch": "a boolean consume flag on email::worker::install, webhook::install_webhook_dispatcher and workflow::install; register_durable and QueueWorker::start stay worker-only",
+    "tests_touching_signature": [
+      "rust/crates/server/src/query/entry/graphql.rs:8311 (install_webhook_dispatcher) - updated to the consuming flag so its live delivery assertion is unchanged"
+    ]
+  }
+}

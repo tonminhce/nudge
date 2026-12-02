@@ -1,0 +1,56 @@
+{
+  "capture": "worker-topology-measured-proof",
+  "date": "2026-12-03",
+  "ledger_item": 128,
+  "environment": {
+    "parity_postgres": "postgres://postgres:***@127.0.0.1:5444/nudge_ui_parity",
+    "redis": "redis://127.0.0.1:6379/14",
+    "api_port": 3178,
+    "workspace_id_discovered": "225e7928-607e-438c-b6c2-950a7b675206",
+    "workspace_discovery_query": "join of core.\"user\" / core.\"userWorkspace\" / core.workspace where isPasswordAuthEnabled and not deleted (never hardcoded)",
+    "trigger_email": "probe@local.test",
+    "email_driver": "LOGGER",
+    "binary_dir": "/tmp/nudge-target-worker-split/debug",
+    "build": "CARGO_TARGET_DIR=/tmp/nudge-target-worker-split cargo build -j 2 --bins -> exit 0 (both nudge-server and nudge-worker)"
+  },
+  "produce_mutation": {
+    "endpoint": "POST /auth/email-password-reset-link",
+    "body": { "email": "probe@local.test", "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206" },
+    "response": { "success": true, "http": 200 },
+    "code_path": "auth/account_tokens.rs:859 email_password_reset_link -> email/service.rs:144 enqueue_transactional_email -> email/worker.rs:47 queue() -> RedisEmailQueue.enqueue (primary redis transport, matches upstream emailQueue)"
+  },
+  "side_1_api_only": {
+    "process": "nudge-server (run_api -> consumers::register_producers, consume=false on every install)",
+    "startup_log": [
+      "nudge_server::email::service: email driver configured driver=\"LOGGER\"",
+      "nudge_server: nudge server listening port=3178"
+    ],
+    "consumer_lines_present": false,
+    "mutation_log": "nudge_server::auth::account_tokens: password reset email queued to=probe@local.test subject=\"Action Needed to Reset Password\"",
+    "redis_after_enqueue": { "nudge:email:delivery:v1:jobs_hlen": 1, "nudge:email:delivery:v1:due_zcard": 1 },
+    "api_delivery_log_lines": 0,
+    "conclusion": "The API enqueues (produces) but does NOT consume: the entry stays in redis and no LoggerDriver send occurs."
+  },
+  "side_2_worker": {
+    "process": "nudge-worker (run_worker -> consumers::start, consume=true)",
+    "startup_log": [
+      "nudge_server::consumers: email delivery worker installed",
+      "nudge_server::consumers: the durable email handler is registered",
+      "nudge_server::consumers: webhook dispatcher installed",
+      "nudge_server::consumers: the durable webhook batch handlers are registered",
+      "nudge_server::consumers: workflow trigger dispatcher installed",
+      "nudge_server: nudge worker consuming queues=[\"email-queue\", \"webhook-queue\"]"
+    ],
+    "delivery_log": "LoggerDriver: Sent email to: probe@local.test / From: Felix from Twenty <noreply@yourdomain.com> / Subject: Action Needed to Reset Password",
+    "redis_after_worker": { "nudge:email:delivery:v1:jobs_hlen": 0, "nudge:email:delivery:v1:due_zcard": 0, "completed_receipt": "nudge:email:delivery:v1:completed:13a304db2eae6aa451e04c74d9d736aa09e40212a76f0440c58f78b15d54145f" },
+    "worker_delivery_log_lines": 1,
+    "drain_seconds": 2,
+    "conclusion": "Only the worker consumes: the same entry the API produced is claimed and delivered within 2 s, leaving a completed receipt."
+  },
+  "verdict": "The process split is measured, not asserted: with only nudge-server running the async email sits undelivered (0 send lines, entry waiting in redis); starting nudge-worker flips it to delivered (LoggerDriver send, entry drained, completed receipt). The API log never carries the consumer registration lines (email delivery worker installed / durable handlers registered / worker consuming) that the worker log always carries.",
+  "cleanup": "worker pid 66045 and api pid 65233 stopped, port 3178 free, redis db 14 email keyspace cleared, core.\"queueJob\" 0 rows.",
+  "residuals_open": [
+    "durable Postgres webhook leg not re-captured end to end here: a record mutation -> core.\"queueJob\" (webhook-record-event-batch) -> worker claim -> HTTP sink. The same produce/consume boundary is proven by this async-email leg and the worker registers the durable webhook handlers (queues include webhook-queue). Full sink capture tracked as an open task in rust/FEATURE-PARITY.md.",
+    "reference container runs only node dist/main (the queue-worker process is not started) with DISABLE_CRON_JOBS_REGISTRATION=true; the reference leg of the pair is the upstream source + package.json entrypoints, not a live worker process."
+  ]
+}

@@ -1485,7 +1485,7 @@ Open rows, measured rather than assumed:
   queue behaving correctly, but a fixture that enqueues `EmailSenderJob`,
   `webhook-record-event-batch` or `webhook-metadata-event-batch` into a database a live server shares
   will have that work taken by the server. Upstream 2.61.0 runs these consumers in the worker app;
-  splitting the binary is a separate tracked design row, not this leg.
+  that split is measured in the next section (the worker-topology lane), which closes this row.
 - `enqueue_transactional_email_with_from` (`email/service.rs:115-141`) returns `false` when both the
   redis queue and the durable enqueue fail. There is no longer a synchronous send fallback, so a
   verification or invitation email in that state is dropped with an error log rather than attempted
@@ -1505,6 +1505,57 @@ Open rows, measured rather than assumed:
   `core queue job` in `public._sqlx_migrations`, so it cannot migrate forward against main's
   `20260101000400_core_database_event`. This leg worked in a fresh `nudge_lane_job_queue_v2`; the old
   database was left in place, not repaired.
+
+### Measured checkpoints (2026-12-03, worker/process-topology split — the worker-split lane)
+
+Artifact trio `parity/backend/worker-topology-{reference,port-inventory,measured-proof}-2026-12-03.json`.
+The reference leg is read-only: `docker top twenty-ref` returns exactly one `node dist/main` process, so the
+consumer declaration comes from the pinned upstream tree rather than a live worker (`queue-worker.module.ts:15`
+is the ONLY `registerExplorer()` call in the whole `src/` tree — a two-file grep; the API `AppModule` and the
+command process register producers only). The upstream `MessageQueue` enum declares 29 queue names and 94
+`@Processor` classes across 24 of them, all of which resolve inside that one queue-worker process.
+
+Before this lane, `rust/crates/` declared a single binary and every replica both produced and consumed, so a
+fixture that enqueued onto a database a live server shared had that work taken by the server (the open row the
+previous section deferred). The crate is now `lib + two bins`: `nudge-server` keeps the HTTP listener and the
+producer singletons, `nudge-worker` (`crates/server/src/worker.rs:1`) boots the same `AppState`, runs the
+consumer loops, and never binds a port (`lib.rs:31` `run_api` → `consumers::register_producers`; `lib.rs:66`
+`run_worker` → `consumers::start`). The split is one boolean `consume` flag threaded through three installs
+(`consumers.rs:16` vs `:32`), not copied loop code — the loops stay single-owner in `consumers.rs`.
+
+| consumer | transport | reference process | port before | port after |
+| --- | --- | --- | --- | --- |
+| durable queue poll loop | postgres `core."queueJob"` SKIP LOCKED | queue-worker | nudge-server `main.rs:68` | nudge-worker `consumers.rs:57` |
+| durable email handler | `email-queue` / `EmailSenderJob` | queue-worker | nudge-server | nudge-worker `consumers.rs:39` |
+| durable webhook batch handlers | `webhook-queue` ×2 job names | queue-worker | nudge-server | nudge-worker `consumers.rs:53` |
+| redis email delivery loop | redis `nudge:email:delivery:v1:*` | queue-worker | nudge-server | nudge-worker `consumers.rs:35` |
+| redis webhook delivery loops | redis `nudge:webhook:delivery:v1:*` ×4 | queue-worker | nudge-server | nudge-worker `consumers.rs:43` |
+| workflow stale-run reconciler | workflow runs table | queue-worker | nudge-server | nudge-worker `consumers.rs:65` |
+| session + file cleanup, deferred workspace migrations, index backfill | periodic / one-shot | queue-worker+command | nudge-server | nudge-worker `consumers.rs:69-80` |
+| enqueue sites (record mutation, verification email, metadata change) | produce, never deliver | api-server | nudge-server | nudge-server (producers only) `consumers.rs:16-30` |
+
+**The split is measured, not asserted.** With only `nudge-server` live (`register_producers`, `consume=false`
+on every install) the `POST /auth/email-password-reset-link` mutation logged `password reset email queued`
+and left the entry in redis (`jobs_hlen=1`, `due_zcard=1`) with **zero** `LoggerDriver` delivery lines — the
+API log never carries the consumer registration lines. Starting `nudge-worker` on the same DB flipped that
+same entry to delivered: the worker log carries all six registration lines plus
+`nudge worker consuming queues=["email-queue","webhook-queue"]`, then `LoggerDriver: Sent email to:
+probe@local.test`, the entry drains, and a `...:completed:<digest>` receipt is written within 2 s. Build
+`CARGO_TARGET_DIR=/tmp/nudge-target-worker-split cargo build -j 2 --bins` exits 0 for both binaries.
+
+Residuals, as open tasks:
+
+- The durable Postgres webhook leg was not re-captured end to end (record mutation → `core."queueJob"`
+  `webhook-record-event-batch` → worker claim → HTTP sink). The same produce/consume boundary is proven by
+  the async-email leg and the worker registers the durable webhook handlers (`queues` includes
+  `webhook-queue`), but a sink-backed durable-webhook capture is still owed.
+- Cron/timer, chat and ai-search remain folded into `nudge-worker`. Upstream 2.61.0 separates them
+  (`command:prod`, chat gateway, ai-search), and this reference container disables cron scheduling outright
+  (`DISABLE_CRON_JOBS_REGISTRATION=true`), so their process boundaries are unmeasured here; the port's
+  scheduler is in-process (`queue/registry.rs:52`, `Queue::Cron`) and has no separate binary.
+- The `graphql.rs:8311` test now passes `consume=true` to `install_webhook_dispatcher` so its live-delivery
+  assertion is unchanged; the API-default (`consume=false`) branch of that install has no direct unit test,
+  only the two-sided log capture above.
 
 ### Measured checkpoints (2026-12-03, the enum leg live — and the differ pointed at the wrong port until now)
 
@@ -2046,10 +2097,12 @@ it a row rather than a guess.
    Postgres-claim queue landed as `b821d500` (`queue/{registry,store,worker,backoff,job,error}.rs`,
    `crates/server/migrations/core/20260101000600_core_queue_job.sql`, `+1904` lines of
    `queue/tests.rs`): claims are now restricted to the job names a consumer registered, with backoff
-   and the email/webhook producers rewired through it. What is still open is the *deployment* half —
-   the consumers run in the API process, so a second replica still competes until queue/webhook
-   consumption moves to its own worker binary (task #128), and the colliding redis keyspace is
-   unchanged. Related: `workflow-actions` still holds its uncommitted executor slice.
+   and the email/webhook producers rewired through it. The *deployment* half is now split: task #128
+   landed in the worker-topology section above — `nudge-worker` (`crates/server/src/worker.rs:1`) owns
+   every consumer loop and `nudge-server` keeps producers only, so an API replica no longer steals the
+   durable jobs. Still open: the two `nudge-worker` replicas would share one redis keyspace
+   (`nudge:email:delivery:v1:*`, `nudge:webhook:delivery:v1:*`) the same way, which is unchanged.
+   Related: `workflow-actions` still holds its uncommitted executor slice.
    One regression from that merge surfaced in this batch's gate and is fixed here: `queue::install` is
    called only from `main.rs`, so any process that builds `AppState` without it — the test harness, or
    any future embedded consumer — had `spawn_record_event_delivery` and `spawn_metadata_event_delivery`

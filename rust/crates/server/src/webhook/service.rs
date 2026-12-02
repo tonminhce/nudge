@@ -559,6 +559,7 @@ pub fn install(
     redis: Client,
     metadata_cache: Arc<WorkspaceFlatMapsCache>,
     permission_cache: Arc<PermissionCache>,
+    consume: bool,
 ) -> bool {
     if tokio::runtime::Handle::try_current().is_err() {
         return false;
@@ -575,9 +576,11 @@ pub fn install(
         return false;
     }
 
-    for _ in 0..WEBHOOK_DELIVERY_WORKER_COUNT {
-        let worker = Arc::clone(&dispatcher);
-        tokio::spawn(async move { worker.run_worker().await });
+    if consume {
+        for _ in 0..WEBHOOK_DELIVERY_WORKER_COUNT {
+            let worker = Arc::clone(&dispatcher);
+            tokio::spawn(async move { worker.run_worker().await });
+        }
     }
 
     true

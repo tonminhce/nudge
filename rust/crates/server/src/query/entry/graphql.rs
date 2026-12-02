@@ -8313,6 +8313,7 @@ mod tests {
             redis,
             state.metadata_cache.clone(),
             state.permission_cache.clone(),
+            true,
         ));
 
         let auth = event_test_auth();
