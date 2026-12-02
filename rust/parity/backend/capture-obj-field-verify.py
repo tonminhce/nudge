@@ -16,7 +16,10 @@ import urllib.error
 import urllib.request
 
 WORKTREE = "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/obj-field-naming"
-ARTIFACT = f"{WORKTREE}/rust/parity/backend/obj-field-naming-port-verify-2026-12-03.json"
+ARTIFACT = os.environ.get(
+    "OBJ_VERIFY_OUT",
+    f"{WORKTREE}/rust/parity/backend/obj-field-naming-port-verify-2026-12-03.json",
+)
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin/psql"
 DATABASE = os.environ.get("NUDGE_PARITY_DB", "nudge_ui_parity")
 
@@ -160,8 +163,9 @@ def main():
     evidence["probe_ddl"] = ddl_columns(probe_id)
 
     counts = {
-        "objectMetadata": psql("select count(*) from core.\"objectMetadata\";"),
-        "fieldMetadata": psql("select count(*) from core.\"fieldMetadata\";"),
+        "objectMetadata": psql('select count(*) from core."objectMetadata";'),
+        "fieldMetadata": psql('select count(*) from core."fieldMetadata";'),
+        "indexMetadata": psql('select count(*) from core."indexMetadata";'),
     }
     evidence["metadata_rows_before_scratch"] = counts
 
@@ -180,6 +184,12 @@ def main():
     scratch_ids = object_ids(origin)
     evidence["scratch_new_object"] = field_set(origin, scratch_ids.get("recordprobe"))
     evidence["scratch_ddl"] = ddl_columns(scratch_ids.get("recordprobe"))
+    base_columns = {}
+    for column in evidence["scratch_ddl"].get("columns") or []:
+        name = column.split(".")[-1].split("|")[0]
+        if name in ("id", "createdAt", "updatedAt", "deletedAt"):
+            base_columns[name] = base_columns.get(name, 0) + 1
+    evidence["scratch_base_column_counts"] = base_columns
 
     evidence["scratch_record_create_singular"] = post(
         origin,
@@ -198,12 +208,13 @@ def main():
 
     destroyed = post(
         origin,
-        'mutation { deleteOneObject(filter: {id: {eq: "%s"}}) { id } }' % scratch_id,
+        'mutation { deleteOneObject(input: {id: "%s"}) { id nameSingular } }' % scratch_id,
     )
     evidence["destroy_scratch"] = destroyed
     evidence["metadata_rows_after_scratch"] = {
-        "objectMetadata": psql("select count(*) from core.\"objectMetadata\";"),
-        "fieldMetadata": psql("select count(*) from core.\"fieldMetadata\";"),
+        "objectMetadata": psql('select count(*) from core."objectMetadata";'),
+        "fieldMetadata": psql('select count(*) from core."fieldMetadata";'),
+        "indexMetadata": psql('select count(*) from core."indexMetadata";'),
     }
     if not (destroyed.get("data") or {}).get("deleteOneObject"):
         evidence["destroy_fallback"] = post(
@@ -221,9 +232,12 @@ def main():
         [[field["name"], field["type"], field["isNullable"]] for field in evidence["scratch_new_object"]["fields"]]
     ))
     print("metadata rows:", counts, "->", evidence["metadata_rows_after_scratch"])
-    print("record create:", json.dumps(evidence["scratch_record_create"])[:260])
+    print("record create:", json.dumps(evidence["scratch_record_create_singular"])[:260])
+    print("record create one-prefixed:", json.dumps(evidence["scratch_record_create_one_prefixed"])[:200])
     print("record read:", json.dumps(evidence["scratch_record_read"])[:260])
     print("scratch ddl:", json.dumps(evidence["scratch_ddl"]["columns"])[:400])
+    print("scratch base columns:", json.dumps(evidence["scratch_base_column_counts"]))
+    print("probe field rows:", len(evidence["probe_after_reseed"]["fields"]))
     print("destroy:", json.dumps(destroyed)[:200])
     return 0
 
