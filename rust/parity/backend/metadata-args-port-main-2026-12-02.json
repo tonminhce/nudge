@@ -1,0 +1,800 @@
+{
+ "ids": {
+  "field": "01267e1f-3290-43e7-93f3-a7a6a354751c",
+  "group": "00000000-0000-0000-0000-000000000000",
+  "menu": "00000000-0000-0000-0000-000000000000",
+  "nav": "00000000-0000-0000-0000-000000000000",
+  "nil": "00000000-0000-0000-0000-000000000000",
+  "object": "02000841-640e-4945-b25f-04d2a9d6966d",
+  "role": "dbe8bc54-1304-4b2d-ae72-0c1ca09eb4a6",
+  "view": "01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4",
+  "webhook": "00000000-0000-0000-0000-000000000000"
+ },
+ "origin": "http://127.0.0.1:3000",
+ "results": [
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a valid UUID"
+   ],
+   "name": "query{ getRole{ id } }",
+   "request": {
+    "query": "query{ getRole{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a valid UUID"
+   ],
+   "name": "query{ getRole(nope:1){ id } }",
+   "request": {
+    "query": "query{ getRole(nope:1){ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a string"
+   ],
+   "name": "query{ webhook{ url } }",
+   "request": {
+    "query": "query{ webhook{ url } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a string"
+   ],
+   "name": "query{ webhook(nope:1){ url } }",
+   "request": {
+    "query": "query{ webhook(nope:1){ url } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a valid UUID"
+   ],
+   "name": "query{ commandMenuItem{ id } }",
+   "request": {
+    "query": "query{ commandMenuItem{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a valid UUID"
+   ],
+   "name": "query{ navigationMenuItem{ id } }",
+   "request": {
+    "query": "query{ navigationMenuItem{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"validationRules\" argument \"objectMetadataId\" of type \"UUID!\" is required, but it was not provided."
+   ],
+   "name": "query{ validationRules{ id } }",
+   "request": {
+    "query": "query{ validationRules{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"validationRulesReadingField\" argument \"fieldMetadataId\" of type \"UUID!\" is required, but it was not provided."
+   ],
+   "name": "query{ validationRulesReadingField{ id } }",
+   "request": {
+    "query": "query{ validationRulesReadingField{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "roleId must be a valid UUID"
+   ],
+   "name": "mutation{ deleteOneRole{ id } }",
+   "request": {
+    "query": "mutation{ deleteOneRole{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "label is required"
+   ],
+   "name": "mutation{ createOneRole{ id } }",
+   "request": {
+    "query": "mutation{ createOneRole{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "id must be a valid UUID"
+   ],
+   "name": "mutation{ updateOneRole{ id } }",
+   "request": {
+    "query": "mutation{ updateOneRole{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "roleId must be a valid UUID"
+   ],
+   "name": "mutation{ updateWorkspaceMemberRole(workspaceMemberId:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+   "request": {
+    "query": "mutation{ updateWorkspaceMemberRole(workspaceMemberId:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "updateManyObjects": 0
+   },
+   "http": 200,
+   "messages": [],
+   "name": "mutation{ updateManyObjects{ id } }",
+   "request": {
+    "query": "mutation{ updateManyObjects{ id } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "roleId must be a valid UUID"
+   ],
+   "name": "mutation{ upsertPermissionFlags{ id } }",
+   "request": {
+    "query": "mutation{ upsertPermissionFlags{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "viewId is required"
+   ],
+   "name": "mutation{ createViewGroup{ id } }",
+   "request": {
+    "query": "mutation{ createViewGroup{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "The id of the view is required"
+   ],
+   "name": "mutation{ deleteView{ id } }",
+   "request": {
+    "query": "mutation{ deleteView{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "The id of the view is required"
+   ],
+   "name": "mutation{ destroyView{ id } }",
+   "request": {
+    "query": "mutation{ destroyView{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "The id or universalIdentifier of the viewFilterGroup is required"
+   ],
+   "name": "mutation{ deleteViewFilterGroup{ id } }",
+   "request": {
+    "query": "mutation{ deleteViewFilterGroup{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "The id or universalIdentifier of the viewFilterGroup is required"
+   ],
+   "name": "mutation{ destroyViewFilterGroup{ id } }",
+   "request": {
+    "query": "mutation{ destroyViewFilterGroup{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "The id or universalIdentifier of the viewFilterGroup is required"
+   ],
+   "name": "mutation{ updateViewFilterGroup{ id } }",
+   "request": {
+    "query": "mutation{ updateViewFilterGroup{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "BAD_USER_INPUT"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "ids must be an array"
+   ],
+   "name": "mutation{ deleteManyNavigationMenuItems{ id } }",
+   "request": {
+    "query": "mutation{ deleteManyNavigationMenuItems{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED",
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+    "Field \"agentRuns\" argument \"limit\" of type \"Int!\" is required, but it was not provided."
+   ],
+   "name": "query{ agentRuns{ id } }",
+   "request": {
+    "query": "query{ agentRuns{ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null,
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"appKeyValue\" argument \"key\" of type \"String!\" is required, but it was not provided."
+   ],
+   "name": "query{ appKeyValue{ value } }",
+   "request": {
+    "query": "query{ appKeyValue{ value } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED",
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"exportApplication\" argument \"universalIdentifier\" of type \"UUID!\" is required, but it was not provided.",
+    "Cannot query field \"result\" on type \"ApplicationExport\"."
+   ],
+   "name": "query{ exportApplication{ result } }",
+   "request": {
+    "query": "query{ exportApplication{ result } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null,
+    null
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "objects": 10,
+    "objects.edges": 10
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ objects{ edges{ node{ id } } } }",
+   "request": {
+    "query": "query{ objects{ edges{ node{ id } } } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "fields": 10,
+    "fields.edges": 10
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ fields{ edges{ node{ id } } } }",
+   "request": {
+    "query": "query{ fields{ edges{ node{ id } } } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Unknown argument \"nonsense\" on field \"Query.objects\"."
+   ],
+   "name": "query{ objects(nonsense:1){ edges{ node{ id } } } }",
+   "request": {
+    "query": "query{ objects(nonsense:1){ edges{ node{ id } } } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "fields": 10,
+    "fields.edges": 10
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ fields(filter:null){ edges{ node{ id } } } }",
+   "request": {
+    "query": "query{ fields(filter:null){ edges{ node{ id } } } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Expected value of type \"CursorPaging!\", found 5."
+   ],
+   "name": "query{ objects(paging:5){ edges{ node{ id } } } }",
+   "request": {
+    "query": "query{ objects(paging:5){ edges{ node{ id } } } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"nope\" is not defined by type \"ObjectFilter\"."
+   ],
+   "name": "query{ objects(filter:{nope:1}){ edges{ node{ id } } } }",
+   "request": {
+    "query": "query{ objects(filter:{nope:1}){ edges{ node{ id } } } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "NOT_FOUND"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "View not found"
+   ],
+   "name": "mutation D($id: UUID!){ deleteView(id:$id) }",
+   "request": {
+    "query": "mutation D($id: UUID!){ deleteView(id:$id) }",
+    "variables": {
+     "id": "00000000-0000-0000-0000-000000000000"
+    }
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"id\" must be a UUID"
+   ],
+   "name": "mutation{ destroyView(id:\"not-a-view\") }",
+   "request": {
+    "query": "mutation{ destroyView(id:\"not-a-view\") }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "NOT_FOUND"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Role not found"
+   ],
+   "name": "mutation{ deleteOneRole(roleId:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+   "request": {
+    "query": "mutation{ deleteOneRole(roleId:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    "ROLE_NOT_FOUND"
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [],
+   "name": "query{ getRole(id:\"dbe8bc54-1304-4b2d-ae72-0c1ca09eb4a6\"){ id label } }",
+   "request": {
+    "query": "query{ getRole(id:\"dbe8bc54-1304-4b2d-ae72-0c1ca09eb4a6\"){ id label } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [
+    "NOT_FOUND"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Role not found"
+   ],
+   "name": "query{ getRole(id:\"00000000-0000-0000-0000-000000000000\"){ id label } }",
+   "request": {
+    "query": "query{ getRole(id:\"00000000-0000-0000-0000-000000000000\"){ id label } }",
+    "variables": {}
+   },
+   "subCodes": [
+    "ROLE_NOT_FOUND"
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [],
+   "name": "query{ webhook(id:\"00000000-0000-0000-0000-000000000000\"){ url } }",
+   "request": {
+    "query": "query{ webhook(id:\"00000000-0000-0000-0000-000000000000\"){ url } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [
+    "NOT_FOUND"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Command menu item not found"
+   ],
+   "name": "query{ commandMenuItem(id:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+   "request": {
+    "query": "query{ commandMenuItem(id:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    "COMMAND_MENU_ITEM_NOT_FOUND"
+   ]
+  },
+  {
+   "codes": [
+    "NOT_FOUND"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Navigation menu item not found"
+   ],
+   "name": "query{ navigationMenuItem(id:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+   "request": {
+    "query": "query{ navigationMenuItem(id:\"00000000-0000-0000-0000-000000000000\"){ id } }",
+    "variables": {}
+   },
+   "subCodes": [
+    "NAVIGATION_MENU_ITEM_NOT_FOUND"
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "validationRules": 0
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ validationRules(objectMetadataId:\"02000841-640e-4945-b25f-04d2a9d6966d\"){ id } }",
+   "request": {
+    "query": "query{ validationRules(objectMetadataId:\"02000841-640e-4945-b25f-04d2a9d6966d\"){ id } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "fields": 10,
+    "fields.edges": 10
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ fields(filter:{objectMetadataId:{eq:\"02000841-640e-4945-b25f-04d2a9d6966d\"}}){ edges{ node{ id } } totalCount } }",
+   "request": {
+    "query": "query{ fields(filter:{objectMetadataId:{eq:\"02000841-640e-4945-b25f-04d2a9d6966d\"}}){ edges{ node{ id } } totalCount } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "fields": 10,
+    "fields.edges": 10
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ fields{ edges{ node{ id } } totalCount } }",
+   "request": {
+    "query": "query{ fields{ edges{ node{ id } } totalCount } }",
+    "variables": {}
+   },
+   "subCodes": []
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED",
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Field \"eq\" is not defined by type \"BooleanFieldComparison\".",
+    "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+   ],
+   "name": "query{ objects(filter:{isActive:{eq:true}}){ edges{ node{ id } } totalCount } }",
+   "request": {
+    "query": "query{ objects(filter:{isActive:{eq:true}}){ edges{ node{ id } } totalCount } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null,
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+   ],
+   "name": "query{ objects{ edges{ node{ id } } totalCount } }",
+   "request": {
+    "query": "query{ objects{ edges{ node{ id } } totalCount } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "edgeCounts": {},
+   "http": 200,
+   "messages": [
+    "Cannot query field \"totalCount\" on type \"ObjectConnection\"."
+   ],
+   "name": "query{ objects(paging:{first:1}){ edges{ node{ id } } totalCount } }",
+   "request": {
+    "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } totalCount } }",
+    "variables": {}
+   },
+   "subCodes": [
+    null
+   ]
+  },
+  {
+   "codes": [],
+   "edgeCounts": {
+    "fields": 1,
+    "fields.edges": 1
+   },
+   "http": 200,
+   "messages": [],
+   "name": "query{ fields(paging:{first:1}){ edges{ node{ id } } totalCount } }",
+   "request": {
+    "query": "query{ fields(paging:{first:1}){ edges{ node{ id } } totalCount } }",
+    "variables": {}
+   },
+   "subCodes": []
+  }
+ ],
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+}

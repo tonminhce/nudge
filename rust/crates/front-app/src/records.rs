@@ -748,7 +748,7 @@ const CREATE_VIEW_SORT_MUTATION: &str = r#"mutation CreateViewSort($input: Creat
 const DESTROY_VIEW_SORT_MUTATION: &str =
     r#"mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"#;
 const DESTROY_VIEW_MUTATION: &str =
-    r#"mutation DestroyView($input: DestroyViewInput!) { destroyView(input: $input) { id } }"#;
+    r#"mutation DestroyView($id: String!) { destroyView(id: $id) }"#;
 
 pub const DEFAULT_VIEW_FIELD_SIZE: i32 = 100;
 
@@ -1383,7 +1383,7 @@ pub fn view_copy_steps(
 fn destroy_view_call(view_id: &str) -> ViewChildCall {
     ViewChildCall {
         document: DESTROY_VIEW_MUTATION,
-        variables: json!({ "input": { "id": view_id } }),
+        variables: json!({ "id": view_id }),
     }
 }
 
@@ -2154,7 +2154,7 @@ mod tests {
             destroy_view_call("copy-1"),
             ViewChildCall {
                 document: DESTROY_VIEW_MUTATION,
-                variables: json!({ "input": { "id": "copy-1" } })
+                variables: json!({ "id": "copy-1" })
             }
         );
     }
