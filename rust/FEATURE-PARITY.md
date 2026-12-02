@@ -1551,9 +1551,21 @@ Open tasks this measurement created:
   `enumValues(includeDeprecated: true)` (`:108`) but keeps only the names, so a deprecated-only value reads
   as a plain omission, and nothing in the port declares enum-value deprecation at all. Task #140 covers
   both the instrument gap (collect `isDeprecated`/`deprecationReason`) and the contract gap.
-- **re-measure after the two unmerged blocks land** — `feature/provider-routes` (22 REST route rows,
-  1 commit) and `feature/ai-runtime` (+1571 lines in `ai/access.rs`, `ai/errors.rs`, `ai/mod.rs`,
-  `ai/thread.rs`, 1 commit) are still outside main, so the current artifact does not describe them.
+- **the two blocks that were outside main are now inside, and the gate that covers them is green** —
+  `9235de85` merged `feature/provider-routes` (the 22 provider/webhook/oauth-server routes) and
+  `3f86a5e4` merged `feature/ai-runtime` (the AI error contract plus the measured thread-grant model).
+  The canonical gate on that tree ran from the repo root
+  (`cargo fmt --all --check` → `FMT_RC=0`, `cargo clippy -j 2 --workspace --all-targets -- -D warnings`
+  → `CLIPPY_RC=0`, `bash rust/tools/test-workspace.sh` → `HARNESS_RC=0`, 19:15:07Z→19:18:57Z):
+  2517 passed / 0 failed / 1 ignored across the 8 result lines — `nudge_server` 1817, `nudge_front_app`
+  381, `front_ui` 171, `front_core` 143, `nudge_core` 5, two binaries with no tests, and the env-gated
+  `live_reference` integration test ignored. That first leg had to be re-launched because invoking the
+  script from `<repo>/rust` instead of the repo root produced `HARNESS_RC=127` (the path is
+  repo-root-relative), not a red suite.
+- **re-measure the surface on the merged build is still owed** — the artifact above
+  (`api-surface-diff-2026-12-03-enum-leg.json`) was measured before those two merges, so it cannot
+  describe them: the 22 `route-missing` rows the provider routes now mount, and the AI error rows, have
+  no post-merge number yet. `rust/tools/differ-fidelity-run.sh` on the merged tip is the next measurement.
 - **the differ must be driven by its own script, not a hand-passed `PORT_ORIGIN`** — a run that points at
   whatever port happens to be listening produces a plausible artifact with the wrong denominators, which
   is exactly what the fidelity snapshot did.
