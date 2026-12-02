@@ -1,0 +1,7 @@
+[
+  {
+    "route": "ref-dash-list",
+    "path": "/objects/dashboards",
+    "json": "parity/dashboards/edit-reference-ref-dash-list-reftabs.json"
+  }
+]

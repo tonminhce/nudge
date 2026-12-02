@@ -1,0 +1,11 @@
+[
+  {
+    "name": "ref-dash-list",
+    "path": "/objects/dashboards",
+    "steps": [
+      { "do": "probe", "name": "00-hrefs", "expr": "[...document.querySelectorAll('a[href]')].map(a => location.origin + a.getAttribute('href')).filter(h => /dashboard/i.test(h)).slice(0, 12).join(' | ')" },
+      { "do": "probe", "name": "01-tabs", "expr": "[...document.querySelectorAll('[role=tab]')].map(t => (t.textContent||'').trim() + ':' + t.getAttribute('aria-selected')).join(' | ')" },
+      { "do": "probe", "name": "02-hash", "expr": "location.href" }
+    ]
+  }
+]
