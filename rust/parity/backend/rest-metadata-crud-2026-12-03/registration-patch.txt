@@ -1,0 +1,29 @@
+diff --git a/rust/crates/server/src/main.rs b/rust/crates/server/src/main.rs
+index 8bac9347..264a37fa 100644
+--- a/rust/crates/server/src/main.rs
++++ b/rust/crates/server/src/main.rs
+@@ -8,6 +8,7 @@ mod file;
+ mod metadata;
+ mod permissions;
+ pub mod query;
++mod rest_metadata;
+ mod routes;
+ mod secure_http;
+ mod standard_application;
+diff --git a/rust/crates/server/src/routes/mod.rs b/rust/crates/server/src/routes/mod.rs
+index 303690d4..dd15ef8e 100644
+--- a/rust/crates/server/src/routes/mod.rs
++++ b/rust/crates/server/src/routes/mod.rs
+@@ -35,6 +35,12 @@ pub fn router(state: AppState) -> Router {
+                 crate::api_rate_limit::middleware::graphql_rate_limit,
+             )),
+         )
++        .merge(
++            crate::rest_metadata::router().layer(middleware::from_fn_with_state(
++                state.clone(),
++                crate::api_rate_limit::middleware::rest_rate_limit,
++            )),
++        )
+         .nest(
+             "/rest",
+             crate::query::entry::rest::router().layer(middleware::from_fn_with_state(

@@ -1,0 +1,334 @@
+schemas count 67
+== per-op response schema refs ==
+GET     /apiKeys                           200  resp=obj{data,pageInfo,totalCount}
+GET     /apiKeys                           400  resp=-
+GET     /apiKeys                           401  resp=-
+POST    /apiKeys                           201  resp=obj{data} req=ApiKey
+POST    /apiKeys                           400  resp=- req=ApiKey
+POST    /apiKeys                           401  resp=- req=ApiKey
+DELETE  /apiKeys/{id}                      200  resp=obj{data}
+DELETE  /apiKeys/{id}                      400  resp=-
+DELETE  /apiKeys/{id}                      401  resp=-
+GET     /apiKeys/{id}                      200  resp=obj{data}
+GET     /apiKeys/{id}                      400  resp=-
+GET     /apiKeys/{id}                      401  resp=-
+PATCH   /apiKeys/{id}                      200  resp=obj{data}
+PATCH   /apiKeys/{id}                      400  resp=-
+PATCH   /apiKeys/{id}                      401  resp=-
+GET     /fields                            200  resp=obj{data,pageInfo,totalCount}
+GET     /fields                            400  resp=-
+GET     /fields                            401  resp=-
+POST    /fields                            201  resp=obj{data} req=Field
+POST    /fields                            400  resp=- req=Field
+POST    /fields                            401  resp=- req=Field
+DELETE  /fields/{id}                       200  resp=obj{data}
+DELETE  /fields/{id}                       400  resp=-
+DELETE  /fields/{id}                       401  resp=-
+GET     /fields/{id}                       200  resp=obj{data}
+GET     /fields/{id}                       400  resp=-
+GET     /fields/{id}                       401  resp=-
+PATCH   /fields/{id}                       200  resp=obj{data}
+PATCH   /fields/{id}                       400  resp=-
+PATCH   /fields/{id}                       401  resp=-
+GET     /objects                           200  resp=obj{data,pageInfo,totalCount}
+GET     /objects                           400  resp=-
+GET     /objects                           401  resp=-
+POST    /objects                           201  resp=obj{data} req=Object
+POST    /objects                           400  resp=- req=Object
+POST    /objects                           401  resp=- req=Object
+DELETE  /objects/{id}                      200  resp=obj{data}
+DELETE  /objects/{id}                      400  resp=-
+DELETE  /objects/{id}                      401  resp=-
+GET     /objects/{id}                      200  resp=obj{data}
+GET     /objects/{id}                      400  resp=-
+GET     /objects/{id}                      401  resp=-
+PATCH   /objects/{id}                      200  resp=obj{data}
+PATCH   /objects/{id}                      400  resp=-
+PATCH   /objects/{id}                      401  resp=-
+GET     /open-api/metadata                 200  resp=obj{openapi,info,servers,components,paths,tags}
+GET     /pageLayoutTabs                    200  resp=obj{data,pageInfo,totalCount}
+GET     /pageLayoutTabs                    400  resp=-
+GET     /pageLayoutTabs                    401  resp=-
+POST    /pageLayoutTabs                    201  resp=obj{data} req=PageLayoutTab
+POST    /pageLayoutTabs                    400  resp=- req=PageLayoutTab
+POST    /pageLayoutTabs                    401  resp=- req=PageLayoutTab
+DELETE  /pageLayoutTabs/{id}               200  resp=obj{data}
+DELETE  /pageLayoutTabs/{id}               400  resp=-
+DELETE  /pageLayoutTabs/{id}               401  resp=-
+GET     /pageLayoutTabs/{id}               200  resp=obj{data}
+GET     /pageLayoutTabs/{id}               400  resp=-
+GET     /pageLayoutTabs/{id}               401  resp=-
+PATCH   /pageLayoutTabs/{id}               200  resp=obj{data}
+PATCH   /pageLayoutTabs/{id}               400  resp=-
+PATCH   /pageLayoutTabs/{id}               401  resp=-
+GET     /pageLayoutWidgets                 200  resp=obj{data,pageInfo,totalCount}
+GET     /pageLayoutWidgets                 400  resp=-
+GET     /pageLayoutWidgets                 401  resp=-
+POST    /pageLayoutWidgets                 201  resp=obj{data} req=PageLayoutWidget
+POST    /pageLayoutWidgets                 400  resp=- req=PageLayoutWidget
+POST    /pageLayoutWidgets                 401  resp=- req=PageLayoutWidget
+DELETE  /pageLayoutWidgets/{id}            200  resp=obj{data}
+DELETE  /pageLayoutWidgets/{id}            400  resp=-
+DELETE  /pageLayoutWidgets/{id}            401  resp=-
+GET     /pageLayoutWidgets/{id}            200  resp=obj{data}
+GET     /pageLayoutWidgets/{id}            400  resp=-
+GET     /pageLayoutWidgets/{id}            401  resp=-
+PATCH   /pageLayoutWidgets/{id}            200  resp=obj{data}
+PATCH   /pageLayoutWidgets/{id}            400  resp=-
+PATCH   /pageLayoutWidgets/{id}            401  resp=-
+GET     /pageLayouts                       200  resp=obj{data,pageInfo,totalCount}
+GET     /pageLayouts                       400  resp=-
+GET     /pageLayouts                       401  resp=-
+POST    /pageLayouts                       201  resp=obj{data} req=PageLayout
+POST    /pageLayouts                       400  resp=- req=PageLayout
+POST    /pageLayouts                       401  resp=- req=PageLayout
+DELETE  /pageLayouts/{id}                  200  resp=obj{data}
+DELETE  /pageLayouts/{id}                  400  resp=-
+DELETE  /pageLayouts/{id}                  401  resp=-
+GET     /pageLayouts/{id}                  200  resp=obj{data}
+GET     /pageLayouts/{id}                  400  resp=-
+GET     /pageLayouts/{id}                  401  resp=-
+PATCH   /pageLayouts/{id}                  200  resp=obj{data}
+PATCH   /pageLayouts/{id}                  400  resp=-
+PATCH   /pageLayouts/{id}                  401  resp=-
+GET     /viewFields                        200  resp=obj{data,pageInfo,totalCount}
+GET     /viewFields                        400  resp=-
+GET     /viewFields                        401  resp=-
+POST    /viewFields                        201  resp=obj{data} req=ViewField
+POST    /viewFields                        400  resp=- req=ViewField
+POST    /viewFields                        401  resp=- req=ViewField
+DELETE  /viewFields/{id}                   200  resp=obj{data}
+DELETE  /viewFields/{id}                   400  resp=-
+DELETE  /viewFields/{id}                   401  resp=-
+GET     /viewFields/{id}                   200  resp=obj{data}
+GET     /viewFields/{id}                   400  resp=-
+GET     /viewFields/{id}                   401  resp=-
+PATCH   /viewFields/{id}                   200  resp=obj{data}
+PATCH   /viewFields/{id}                   400  resp=-
+PATCH   /viewFields/{id}                   401  resp=-
+GET     /viewFilterGroups                  200  resp=obj{data,pageInfo,totalCount}
+GET     /viewFilterGroups                  400  resp=-
+GET     /viewFilterGroups                  401  resp=-
+POST    /viewFilterGroups                  201  resp=obj{data} req=ViewFilterGroup
+POST    /viewFilterGroups                  400  resp=- req=ViewFilterGroup
+POST    /viewFilterGroups                  401  resp=- req=ViewFilterGroup
+DELETE  /viewFilterGroups/{id}             200  resp=obj{data}
+DELETE  /viewFilterGroups/{id}             400  resp=-
+DELETE  /viewFilterGroups/{id}             401  resp=-
+GET     /viewFilterGroups/{id}             200  resp=obj{data}
+GET     /viewFilterGroups/{id}             400  resp=-
+GET     /viewFilterGroups/{id}             401  resp=-
+PATCH   /viewFilterGroups/{id}             200  resp=obj{data}
+PATCH   /viewFilterGroups/{id}             400  resp=-
+PATCH   /viewFilterGroups/{id}             401  resp=-
+GET     /viewFilters                       200  resp=obj{data,pageInfo,totalCount}
+GET     /viewFilters                       400  resp=-
+GET     /viewFilters                       401  resp=-
+POST    /viewFilters                       201  resp=obj{data} req=ViewFilter
+POST    /viewFilters                       400  resp=- req=ViewFilter
+POST    /viewFilters                       401  resp=- req=ViewFilter
+DELETE  /viewFilters/{id}                  200  resp=obj{data}
+DELETE  /viewFilters/{id}                  400  resp=-
+DELETE  /viewFilters/{id}                  401  resp=-
+GET     /viewFilters/{id}                  200  resp=obj{data}
+GET     /viewFilters/{id}                  400  resp=-
+GET     /viewFilters/{id}                  401  resp=-
+PATCH   /viewFilters/{id}                  200  resp=obj{data}
+PATCH   /viewFilters/{id}                  400  resp=-
+PATCH   /viewFilters/{id}                  401  resp=-
+GET     /viewGroups                        200  resp=obj{data,pageInfo,totalCount}
+GET     /viewGroups                        400  resp=-
+GET     /viewGroups                        401  resp=-
+POST    /viewGroups                        201  resp=obj{data} req=ViewGroup
+POST    /viewGroups                        400  resp=- req=ViewGroup
+POST    /viewGroups                        401  resp=- req=ViewGroup
+DELETE  /viewGroups/{id}                   200  resp=obj{data}
+DELETE  /viewGroups/{id}                   400  resp=-
+DELETE  /viewGroups/{id}                   401  resp=-
+GET     /viewGroups/{id}                   200  resp=obj{data}
+GET     /viewGroups/{id}                   400  resp=-
+GET     /viewGroups/{id}                   401  resp=-
+PATCH   /viewGroups/{id}                   200  resp=obj{data}
+PATCH   /viewGroups/{id}                   400  resp=-
+PATCH   /viewGroups/{id}                   401  resp=-
+GET     /viewSorts                         200  resp=obj{data,pageInfo,totalCount}
+GET     /viewSorts                         400  resp=-
+GET     /viewSorts                         401  resp=-
+POST    /viewSorts                         201  resp=obj{data} req=ViewSort
+POST    /viewSorts                         400  resp=- req=ViewSort
+POST    /viewSorts                         401  resp=- req=ViewSort
+DELETE  /viewSorts/{id}                    200  resp=obj{data}
+DELETE  /viewSorts/{id}                    400  resp=-
+DELETE  /viewSorts/{id}                    401  resp=-
+GET     /viewSorts/{id}                    200  resp=obj{data}
+GET     /viewSorts/{id}                    400  resp=-
+GET     /viewSorts/{id}                    401  resp=-
+PATCH   /viewSorts/{id}                    200  resp=obj{data}
+PATCH   /viewSorts/{id}                    400  resp=-
+PATCH   /viewSorts/{id}                    401  resp=-
+GET     /views                             200  resp=obj{data,pageInfo,totalCount}
+GET     /views                             400  resp=-
+GET     /views                             401  resp=-
+POST    /views                             201  resp=obj{data} req=View
+POST    /views                             400  resp=- req=View
+POST    /views                             401  resp=- req=View
+DELETE  /views/{id}                        200  resp=obj{data}
+DELETE  /views/{id}                        400  resp=-
+DELETE  /views/{id}                        401  resp=-
+GET     /views/{id}                        200  resp=obj{data}
+GET     /views/{id}                        400  resp=-
+GET     /views/{id}                        401  resp=-
+PATCH   /views/{id}                        200  resp=obj{data}
+PATCH   /views/{id}                        400  resp=-
+PATCH   /views/{id}                        401  resp=-
+GET     /webhooks                          200  resp=obj{data,pageInfo,totalCount}
+GET     /webhooks                          400  resp=-
+GET     /webhooks                          401  resp=-
+POST    /webhooks                          201  resp=obj{data} req=Webhook
+POST    /webhooks                          400  resp=- req=Webhook
+POST    /webhooks                          401  resp=- req=Webhook
+DELETE  /webhooks/{id}                     200  resp=obj{data}
+DELETE  /webhooks/{id}                     400  resp=-
+DELETE  /webhooks/{id}                     401  resp=-
+GET     /webhooks/{id}                     200  resp=obj{data}
+GET     /webhooks/{id}                     400  resp=-
+GET     /webhooks/{id}                     401  resp=-
+PATCH   /webhooks/{id}                     200  resp=obj{data}
+PATCH   /webhooks/{id}                     400  resp=-
+PATCH   /webhooks/{id}                     401  resp=-
+
+== schema field lists ==
+## ApiKey object required=name,expiresAt,roleId
+    expiresAt,name,roleId
+## ApiKeyForResponse object required=
+    createdAt,expiresAt,id,name,revokedAt,roleId,updatedAt,workspaceId
+## ApiKeyForUpdate object required=
+    expiresAt,name,revokedAt
+## ApiKeys array required=
+    
+## ApiKeysForResponse array required=
+    
+## Field object required=type,name,label,objectMetadataId
+    defaultValue,description,icon,isNullable,label,name,objectMetadataId,options,settings,type
+## FieldForResponse object required=
+    createdAt,defaultValue,description,icon,id,isActive,isCustom,isNullable,isSystem,label,name,objectMetadataId,options,settings,type,updatedAt
+## FieldForUpdate object required=
+    defaultValue,description,icon,isNullable,label,name,options,settings
+## Fields array required=
+    
+## FieldsForResponse array required=
+    
+## GridPosition object required=row,column,rowSpan,columnSpan
+    column,columnSpan,row,rowSpan
+## Object object required=
+    description,icon,imageIdentifierFieldMetadataId,labelIdentifierFieldMetadataId,labelPlural,labelSingular,namePlural,nameSingular
+## ObjectForResponse object required=
+    createdAt,dataSourceId,description,fields,icon,id,imageIdentifierFieldMetadataId,isActive,isCustom,isSystem,labelIdentifierFieldMetadataId,labelPlural,labelSingular,namePlural,nameSingular,updatedAt
+## ObjectForUpdate object required=
+    isActive
+## Objects array required=
+    
+## ObjectsForResponse array required=
+    
+## PageLayout object required=name
+    name,objectMetadataId,type
+## PageLayoutForResponse object required=
+    createdAt,deletedAt,id,name,objectMetadataId,tabs,type,updatedAt,workspaceId
+## PageLayoutForUpdate object required=
+    name,objectMetadataId,type
+## PageLayoutTab object required=title,pageLayoutId
+    pageLayoutId,position,title
+## PageLayoutTabForResponse object required=
+    createdAt,deletedAt,id,pageLayoutId,position,title,updatedAt,workspaceId
+## PageLayoutTabForUpdate object required=
+    position,title
+## PageLayoutTabs array required=
+    
+## PageLayoutTabsForResponse array required=
+    
+## PageLayoutWidget object required=pageLayoutTabId,title
+    configuration,objectMetadataId,pageLayoutTabId,position,title,type
+## PageLayoutWidgetForResponse object required=
+    configuration,createdAt,deletedAt,gridPosition,id,objectMetadataId,pageLayoutTabId,position,title,type,updatedAt,workspaceId
+## PageLayoutWidgetForUpdate object required=
+    configuration,objectMetadataId,position,title,type
+## PageLayoutWidgetPosition None required=
+    
+## PageLayoutWidgets array required=
+    
+## PageLayoutWidgetsForResponse array required=
+    
+## PageLayouts array required=
+    
+## PageLayoutsForResponse array required=
+    
+## View object required=name,objectMetadataId,icon
+    anyFieldFilterValue,icon,isCompact,kanbanAggregateOperation,kanbanAggregateOperationFieldMetadataId,key,name,objectMetadataId,openRecordIn,position,type
+## ViewField object required=fieldMetadataId,viewId
+    aggregateOperation,fieldMetadataId,isVisible,position,size,viewId
+## ViewFieldForResponse object required=
+    aggregateOperation,createdAt,deletedAt,fieldMetadataId,id,isVisible,position,size,updatedAt,viewId,workspaceId
+## ViewFieldForUpdate object required=
+    aggregateOperation,isVisible,position,size
+## ViewFields array required=
+    
+## ViewFieldsForResponse array required=
+    
+## ViewFilter object required=fieldMetadataId,viewId,value
+    fieldMetadataId,operand,positionInViewFilterGroup,subFieldName,value,viewFilterGroupId,viewId
+## ViewFilterForResponse object required=
+    createdAt,deletedAt,fieldMetadataId,id,operand,positionInViewFilterGroup,subFieldName,updatedAt,value,viewFilterGroupId,viewId,workspaceId
+## ViewFilterForUpdate object required=
+    operand,positionInViewFilterGroup,subFieldName,value,viewFilterGroupId
+## ViewFilterGroup object required=viewId
+    logicalOperator,parentViewFilterGroupId,positionInViewFilterGroup,viewId
+## ViewFilterGroupForResponse object required=
+    createdAt,deletedAt,id,logicalOperator,parentViewFilterGroupId,positionInViewFilterGroup,updatedAt,viewId,workspaceId
+## ViewFilterGroupForUpdate object required=
+    logicalOperator,parentViewFilterGroupId,positionInViewFilterGroup
+## ViewFilterGroups array required=
+    
+## ViewFilterGroupsForResponse array required=
+    
+## ViewFilters array required=
+    
+## ViewFiltersForResponse array required=
+    
+## ViewForResponse object required=
+    anyFieldFilterValue,createdAt,deletedAt,icon,id,isCompact,kanbanAggregateOperation,kanbanAggregateOperationFieldMetadataId,key,name,objectMetadataId,openRecordIn,position,type,updatedAt,workspaceId
+## ViewForUpdate object required=
+    anyFieldFilterValue,icon,isCompact,kanbanAggregateOperation,kanbanAggregateOperationFieldMetadataId,key,name,openRecordIn,position,type
+## ViewGroup object required=fieldMetadataId,viewId,fieldValue
+    fieldMetadataId,fieldValue,isVisible,position,viewId
+## ViewGroupForResponse object required=
+    createdAt,deletedAt,fieldMetadataId,fieldValue,id,isVisible,position,updatedAt,viewId,workspaceId
+## ViewGroupForUpdate object required=
+    fieldValue,isVisible,position
+## ViewGroups array required=
+    
+## ViewGroupsForResponse array required=
+    
+## ViewSort object required=fieldMetadataId,viewId
+    direction,fieldMetadataId,viewId
+## ViewSortForResponse object required=
+    createdAt,deletedAt,direction,fieldMetadataId,id,updatedAt,viewId,workspaceId
+## ViewSortForUpdate object required=
+    direction
+## ViewSorts array required=
+    
+## ViewSortsForResponse array required=
+    
+## Views array required=
+    
+## ViewsForResponse array required=
+    
+## Webhook object required=targetUrl
+    description,operations,secret,targetUrl
+## WebhookForResponse object required=
+    createdAt,deletedAt,description,id,operations,secret,targetUrl,updatedAt,workspaceId
+## WebhookForUpdate object required=
+    description,operations,secret,targetUrl
+## Webhooks array required=
+    
+## WebhooksForResponse array required=
+    
