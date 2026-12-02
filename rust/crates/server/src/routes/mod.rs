@@ -4,6 +4,7 @@ pub mod health;
 pub mod oauth_server;
 pub mod provider_envelope;
 pub mod provider_webhooks;
+pub mod rest_clusters;
 
 use std::path::Component;
 use std::path::Path;
@@ -58,6 +59,7 @@ pub fn router(state: AppState) -> Router {
         .layer(CompressionLayer::new().br(true).gzip(true))
         .merge(discovery::routes())
         .merge(crate::file::router())
+        .merge(rest_clusters::routes())
         .with_state(state)
 }
 

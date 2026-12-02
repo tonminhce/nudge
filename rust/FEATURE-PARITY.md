@@ -1913,14 +1913,14 @@ it a row rather than a guess.
    | `/webhooks` | 9 | 404 ×8 | `billing-webhook.controller.ts`, `workflow/workflow-trigger.controller.ts` | merged `9235de85` |
    | `/auth` | 8 | 200 ×7, 400 ×1 | `connection-provider-{custom,oauth}.controller.ts`, `google-apis-auth.controller.ts`, `microsoft-apis-auth.controller.ts`, `oauth-propagator.controller.ts` | merged `9235de85` |
    | `/.well-known` | 5 | 200 ×5 | `well-known.controller.ts`, `application-oauth/controllers/oauth-discovery.controller.ts` | merged `474cffad` (`discovery/well_known.rs`) |
-   | `/emailing` | 5 | 400 ×1, 404 ×2 | no controller resolved by the differ — the paths are templated (`/emailing/c/:token`, `/emailing/o/:token`) | open |
+   | `/emailing` | 5 | 400 ×1, 404 ×2 | `modules/emailing/controllers/campaign-tracking.controller.ts:39-89`, `modules/emailing/controllers/unsubscribe.controller.ts:55-197` | measured two-sided 2026-12-03, ported on `feature/discovery-residuals` (`routes/rest_clusters/emailing.rs`) — see the three-cluster verdict below |
    | `/oauth` | 5 | 404 ×4 | `oauth-registration.controller.ts`, `oauth-token.controller.ts` | merged `9235de85` |
    | `/app` | 2 | 404 ×1, 403 ×1 | `billing/app-billing/app-billing.controller.ts` | merged `474cffad` (`discovery/billing.rs`), two-sided measurement recorded 2026-12-02 and re-recorded on the 2026-12-03 pair: all four `/app/billing/*` blocks identical |
-   | `/apps` | 2 | 404 ×2 | `connection-provider/connections/application-connections.controller.ts` | open |
+   | `/apps` | 2 | 404 ×2 | `engine/core-modules/application/connection-provider/connections/application-connections.controller.ts:32-61` | measured two-sided 2026-12-03, ported on `feature/discovery-residuals` (`routes/rest_clusters/application_connections.rs`) — see the three-cluster verdict below |
    | `/open-api` | 2 | 200 ×2 | `open-api/open-api.controller.ts` | merged `474cffad` (`discovery/open_api.rs`) |
    | `/application-registration-claim` | 1 | 200 | `application-registration-claim.controller.ts` | merged `474cffad` |
    | `/client-config` | 1 | 200 | `client-config/client-config.controller.ts` | merged `474cffad` (`discovery/client_config.rs`) |
-   | `/cloudflare` | 1 | 404 | `cloudflare/controllers/dns-cloudflare.controller.ts` | open |
+   | `/cloudflare` | 1 | 404 | `engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:16-29` (one handler, two paths: `@Post` array at `:24-27`, `CloudflareSecretMatchGuard` at `:28`) | measured two-sided 2026-12-03, ported on `feature/discovery-residuals` (`routes/rest_clusters/cloudflare.rs`) — see the three-cluster verdict below |
    | `/mcp` | 1 | 405 | not resolved from a controller decorator — upstream mounts the MCP handler outside the Nest router | merged `474cffad` (`discovery/mcp.rs`), belongs with the AI/MCP surface (item 4) |
 
    **Measured verdict for the discovery cluster (two-sided, `474cffad`)** —
@@ -2023,10 +2023,14 @@ it a row rather than a guess.
 
    `rust/crates/server/src/routes/mod.rs:24` is the union point for every one of these, so the mounts
    landed in order rather than in parallel: the discovery module (`474cffad`), then
-   `feature/provider-routes` (`9235de85`), with the `/rest` plane still in flight. The earlier note in
+   `feature/provider-routes` (`9235de85`), with the `/rest` plane still in flight. This branch added the
+   third unowned group as the smallest hunk the file allows — one `pub mod rest_clusters;` at
+   `routes/mod.rs:7` and one `.merge(rest_clusters::routes())` at `routes/mod.rs:62`, the last entry of
+   the merge chain, so a concurrent edit to the earlier mounts cannot conflict with it. The earlier note in
    this paragraph, which recorded `discovery/mod.rs` as declaring submodules that were never written,
    describes the pre-grant state and is now obsolete: all six files exist on main and the module
-   compiles and is mounted at `routes/mod.rs:59`. Granted to session
+   compiles and is mounted at `routes/mod.rs:59` (`:60` on this branch, pushed down one line by the
+   `pub mod rest_clusters;` added below). Granted to session
    `6d7f21db-b94f-5f88-a194-7636af3a4aae` on `feature/discovery-routes` with exclusive ownership of
    `routes/mod.rs` until its commit lands — the two other lanes that need that file
    (`rest-metadata-crud`, `provider-routes`) are expected to leave the mount alone while it is held. The upstream read that item 3 deferred is now
@@ -2049,6 +2053,74 @@ it a row rather than a guess.
    router, which is why a decorator scan finds only the `workflow-actions/mcp-tool/*` action types.
    Both of its measured shapes are reproduced on main (see the D-table above), so this row closes as
    measured rather than unproven.
+
+   **Measured verdict for the three remaining REST clusters (two-sided, 2026-12-03,
+   `feature/discovery-residuals` on top of `632a1a17`)** — `rest-clusters-reference-2026-12-03.json`
+   (26 345 B, base `http://127.0.0.1:3001`) against `rest-clusters-port-2026-12-03.json` (52 088 B,
+   base `http://127.0.0.1:3018`, the same second instance and `nudge_discovery_resid` database as the
+   discovery pair above). 24 legs over the 9 paths the ledger listed as unowned
+   (`/emailing/c/{token}`, `/emailing/o/{token}`, `/emailing/unsubscribe`,
+   `/emailing/unsubscribe/preferences`, `/emailing/unsubscribe/all`, `/apps/connections/list`,
+   `/apps/connections/get`, `/cloudflare/custom-hostname-webhooks`, `/webhooks/cloudflare`), compared
+   on method, status, raw body bytes and eight tracked headers. **23 of 24 legs are status- and
+   byte-identical**; every one of those 23 differs on the three CORS headers only, so
+   `identicalIncludingTrackedHeaders = 0`. Measured shapes: `400`/685 B (the "not valid" page),
+   `404`/632 B ("Link not found"), `500`/616 B (the filter's "Something went wrong"), `200`/42 B
+   (the GIF), `404`/88 and `/86` and `/95` and `/98` (Nest `Cannot {METHOD} {path}`), `403`/69 B
+   (`Forbidden resource`) and `403`/96 B (`This endpoint is not available to this caller`),
+   `500`/106 B (`CLOUDFLARE_WEBHOOK_SECRET is not configured`). Three of those branches were not
+   designed in — they came out of the measurement: the 616 B page when the short-link lookup throws,
+   the 632 B page for a real workspace with an unknown shortLinkId (obtained by signing up on **this**
+   instance, workspace `6a210031-3fb9-4104-919a-9e16d5feca38`, and minting a token), and the 96 B
+   policy denial for an authenticated but non-application caller — that leg is what shows the
+   `@UseGuards` chain at `application-connections.controller.ts:33` rejects before the handler body runs.
+   Reference-leg write guard: `campaignEngagement` / `messageSuppression` / `shortLink` counts across
+   every workspace schema were read with `SELECT count(*)` before and after the leg and are equal
+   (`writeGuard.unchanged: true`, all three still 0 when this paragraph was written), and
+   `core."applicationRegistration"` still holds 2 rows. No leg with a decodable token was replayed
+   against the reference, because a decodable `o/{token}` would call
+   `modules/emailing/services/campaign-engagement-capture.service.ts` and insert there (`campaign-tracking.controller.ts:97-103`).
+   Open rows this measurement leaves behind:
+   (1) **no CORS layer in the port at all.** The reference answers every one of the 24 legs with
+   `access-control-allow-origin: *`, `access-control-allow-credentials: true`,
+   `access-control-expose-headers: WWW-Authenticate`; the port answers none of the three. That is the
+   app-level middleware at `engine/core-modules/user-session/utils/apply-credentialed-cors.util.ts:85-115`
+   (`response.vary('Origin')` at `:86`, the per-request origin resolver at `:97-111`, `credentials:
+   true` and `exposedHeaders` at `:112-114`) — it belongs in the server root, not per route.
+   `tower-http` is compiled with the compression features only, so there is no `CorsLayer` anywhere in
+   `rust/crates/server/src`; the `vary: Origin` seen on the port's legs is written per handler
+   (`rest_clusters/mod.rs:112`) and is not the same mechanism. Not touched here because the mount point is
+   `crates/server/src/main.rs`, held by another in-flight lane.
+   (2) **`GET /emailing/sub` is the one behavioural divergence**: reference `404`/75 B JSON
+   (`content-type: application/json; charset=utf-8`, `vary: Origin`), port `200`/6 286 B
+   `text/html` (`vary: accept-encoding`, `cache-control: no-cache`). Cause is not the cluster — it is
+   `routes/mod.rs:66-95`, where `not_found_fallback` answers `index.html` for any extension-less GET,
+   so an unmatched API path becomes the SPA shell. Closing it needs the API prefixes excluded from that
+   fallback, which is the same contested file.
+   (3) **the engagement capture is not ported.** Upstream records a CLICK row before the redirect
+   (`campaign-tracking.controller.ts:77-81`) and an OPEN row before the GIF (`:97-103`); the port's
+   `rest_clusters/emailing.rs:152-164` reads `resolvedDestinationUrl` and redirects, and
+   `rest_clusters/emailing.rs:166-171` answers the pixel unconditionally, with no write to
+   `campaignEngagement` — that table has no port-side writer, so a two-sided capture of the row shape
+   would need the reference to be written. Out of scope for this lane; listed so the read-only
+   response-shape parity is not mistaken for the full feature.
+   (4) **the unsubscribe success branches are not ported**: a valid token is signed with the
+   instance's own `APP_SECRET`, which a read-only probe cannot produce, so all four unsubscribe legs
+   answer the measured `400`/685 page for every method they accept. The unported upstream branches are
+   in `modules/emailing/controllers/unsubscribe.controller.ts` — the GET preferences page
+   (`:115-149`, `getTopicOptOutState` at `:134`, `buildUnsubscribePreferencesPage` at `:140`) and the
+   two result pages (`:93-114` and `:151-195`, with `setTopicOptOuts` `:169`, `setTrackingOptOut` `:183`,
+   `unsubscribeFromEverything` `:109`/`:210` and `buildUnsubscribeResultPage` `:190`/`:215`), plus every
+   `MessageSuppressionService` write behind them (injected at `:61`).
+   (5) **licence provenance for the `/cloudflare` row**: both upstream sources are marked
+   `/* @license Enterprise */` at line 1 — `engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:1`
+   and `engine/core-modules/cloudflare/guards/cloudflare-secret.guard.ts:1`. `rust/crates` carries no
+   per-file licence marker today (0 matches), so the port has no convention to record it in; the flag
+   lives here instead.
+   Legs run for this task: `cargo fmt --all --check` rc 0, `cargo clippy -j 2 -p nudge-server
+   --all-targets -- -D warnings` rc 0, `cargo test -j 2 -p nudge-server --bins routes::rest_clusters`
+   25 passed / 0 failed (1.02 s) and `routes::discovery` 18 passed / 0 failed.
+
 4. **AI runtime**: landed. The agent roots and the grant-based `chatThread` predicate are on main, and
    the batch-B commit `af698550` moved the AI-flag denial to the front of
    `ai/access.rs:275` (`assert_caller_has_ai_flag`) so a caller without the flag gets the measured

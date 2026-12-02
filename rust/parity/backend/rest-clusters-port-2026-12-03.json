@@ -1,0 +1,1530 @@
+{
+ "date": "2026-12-03",
+ "instance": "http://127.0.0.1:3018 (feature/discovery-residuals build)",
+ "legs": {
+  "apps-get-post": {
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 69,
+   "headers": {
+    "connection": "close",
+    "content-length": "69",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/apps/connections/get",
+   "status": 403
+  },
+  "apps-get-post-user": {
+   "body": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 96,
+   "headers": {
+    "connection": "close",
+    "content-length": "96",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/apps/connections/get",
+   "status": 403
+  },
+  "apps-list-get": {
+   "body": "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 84,
+   "headers": {
+    "connection": "close",
+    "content-length": "84",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/apps/connections/list",
+   "status": 404
+  },
+  "apps-list-post": {
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 69,
+   "headers": {
+    "connection": "close",
+    "content-length": "69",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "status": 403
+  },
+  "apps-list-post-garbage-token": {
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 69,
+   "headers": {
+    "connection": "close",
+    "content-length": "69",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "status": 403
+  },
+  "apps-list-post-user": {
+   "body": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}",
+   "bodyLen": 96,
+   "headers": {
+    "connection": "close",
+    "content-length": "96",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/apps/connections/list",
+   "status": 403
+  },
+  "c-decodable": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>Something went wrong</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>Something went wrong</h1><p>Please try again later.</p></div></body></html>",
+   "bodyLen": 616,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "616",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/c/MDJhMmRlNDQtMDJiOS00N2RjLWE5MjEtNzg2ODY2NDE2NTYwLmRlY2YzYjUxLWJlNTAtNDk5Ni1hYzZiLTZiZGQyZGM5Njg3MC5hYmU5MWRhYy1jYWY1LTQ5ZTktYTk3Mi0xZTNhMmM1OTlmMzg",
+   "status": 500
+  },
+  "c-four-parts": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/c/MmRhZDc2YjQtZjM5Yy00Zjk4LTk0Y2EtMTgwZDA5Y2QxNzhmLmUwNzJkYWFkLWNlNTctNDBhZi05Nzk1LTg4NzBmMWE5MTVmOS5jYzE4NmVjNS1jZWYzLTRhMzUtYjMxZC00YzQ5MjU5OTI3ZTkuYmM4ZmRmODEtODA3MC00ODg1LTk0YzItZDdiNTRmNDM5MGRl",
+   "status": 400
+  },
+  "c-malformed": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/c/not-base64!!!",
+   "status": 400
+  },
+  "c-post": {
+   "body": "{\"message\":\"Cannot POST /emailing/c/not-base64!!!\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 88,
+   "headers": {
+    "connection": "close",
+    "content-length": "88",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/emailing/c/not-base64!!!",
+   "status": 404
+  },
+  "cf-get": {
+   "body": "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 98,
+   "headers": {
+    "connection": "close",
+    "content-length": "98",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "status": 404
+  },
+  "cf-post": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "status": 500
+  },
+  "cf-post-with-header": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/cloudflare/custom-hostname-webhooks",
+   "status": 500
+  },
+  "cf-webhooks-post": {
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+   "bodyLen": 106,
+   "headers": {
+    "connection": "close",
+    "content-length": "106",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/webhooks/cloudflare",
+   "status": 500
+  },
+  "o-malformed": {
+   "bodyHex": "47494638396101000100800000000000ffffff21f90401000000002c000000000100010000020144003b",
+   "bodyLen": 42,
+   "headers": {
+    "cache-control": "no-store, no-cache, must-revalidate, private",
+    "connection": "close",
+    "content-length": "42",
+    "content-type": "image/gif",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/o/not-base64!!!",
+   "status": 200
+  },
+  "o-post": {
+   "body": "{\"message\":\"Cannot POST /emailing/o/not-base64!!!\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 88,
+   "headers": {
+    "connection": "close",
+    "content-length": "88",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/emailing/o/not-base64!!!",
+   "status": 404
+  },
+  "real-ws-missing-short-link": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>Link not found</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>Link not found</h1><p>This link does not exist or is no longer available.</p></div></body></html>",
+   "bodyLen": 632,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "632",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "referrer-policy": "no-referrer",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/c/NmEyMTAwMzEtM2ZiOS00MTA0LTkxOWEtOWUxNmQ1ZmVjYTM4LjkwYjFjMzAxLWUyNWMtNGU2OS1iYzI4LWQ0ZjhjMWNlMDY0OC5iZTU0OWZjZi1hZTc5LTQyZDUtOTI1MC05MGFmOWY5OTEzM2I",
+   "status": 404
+  },
+  "sub-unknown": {
+   "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192.png\" />\n    <link rel=\"manifest\" href=\"/manifest.json\" crossorigin=\"use-credentials\" />\n\n    <meta name=\"theme-color\" content=\"#000000\" />\n    <meta name=\"description\" content=\"A modern open-source CRM\" />\n    <meta property=\"og:image\" content=\"/icons/nudge-mark-1024.png\" />\n    <meta property=\"og:description\" content=\"A modern open-source CRM\" />\n    <meta property=\"og:title\" content=\"Nudge\" />\n    <meta name=\"twitter:card\" content=\"summary_large_image\" />\n    <meta name=\"twitter:image\" content=\"/icons/nudge-mark-1024.png\" />\n    <meta name=\"twitter:description\" content=\"A modern open-source CRM\" />\n    <meta name=\"twitter:title\" content=\"Nudge\" />\n    <title>Nudge</title>\n\n    <meta\n      name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0, interactive-widget=resizes-content\"\n    />\n    <script type=\"module\">\n      const disableInputAutoZoom = () => {\n        const viewportMetadata = document.querySelector('meta[name=viewport]');\n\n        if (viewportMetadata !== null) {\n          viewportMetadata.setAttribute(\n            'content',\n            'width=device-width, initial-scale=1.0, maximum-scale=1.0, interactive-widget=resizes-content',\n          );\n        }\n      };\n\n      const isIOS = /iPad|iPhone/.test(navigator.userAgent);\n      if (isIOS) {\n        disableInputAutoZoom();\n      }\n    </script>\n    <style>\n      @layer rdg, twenty-ui;\n\n      :root {\n        --theme-dark-background-secondary: #1b1b1b;\n        --theme-light-background-secondary: #fcfcfc;\n      }\n\n      @media (prefers-color-scheme: dark) {\n        html,\n        body {\n          background-color: var(--theme-dark-background-secondary);\n        }\n      }\n\n      @media (prefers-color-scheme: light) {\n        html,\n        body {\n          background-color: var(--theme-light-background-secondary);\n        }\n      }\n    </style>\n\n    \n    \n    \n    \n    <link rel=\"stylesheet\" href=\"/tokens-light-0ab56bd2c4605c93.css\" integrity=\"sha384-hH7SlFJbopjMNg7ruU2nFK3NbecZyOFJM2E4uWUCYulzVnWBlEBhGkWWWOZ3dRqf\"/>\n    <link rel=\"stylesheet\" href=\"/tokens-dark-181bf8dd5d6dcb26.css\" integrity=\"sha384-JqGP6l9EyFIm1ESZPQmkqvzqUE5hk73sYTRq1ECVcpdyxEtdZjlxiZvagN4KWDPH\"/>\n    <link rel=\"stylesheet\" href=\"/style-bb163d81b29c2648.css\" integrity=\"sha384-1STQu+W/olJLbwQjC4jW3t7ThvpEr+oHiL9nz+SJ+bWP4zqS0CSJKgWRO4wzwXr+\"/>\n    <link rel=\"stylesheet\" href=\"/command-menu-669671262c227b59.css\" integrity=\"sha384-z5Ldi3of2QQDI6SVCg9Krlw6oPI2OrQKrBIpF9ftqXjzf2PeysJh6LFu21pqn4OF\"/>\n    <link rel=\"stylesheet\" href=\"/drawer-tabs-778990016dbc63ba.css\" integrity=\"sha384-61FqLVVCb5OXePnhH1dncIOQT4ohgdnUNOdno6nW1xjTiYJkUlBORsMjUEQaxvA+\"/>\n    <link rel=\"stylesheet\" href=\"/settings-leaf-6e6bbd5e952a2409.css\" integrity=\"sha384-GHNC9bkfKo9jMYcxpZ5YQ8+VI5tI259jlBlTq9pVldUa/7nzs0db69HDINbrkBtP\"/>\n    <link rel=\"stylesheet\" href=\"/parity-cells-a689ddc40fd196a3.css\" integrity=\"sha384-ScNcF9AWrMvdfIjbeGp7SY01R+k9lYrf4ErJ3tXpOAQI3xa0qL5/kuRIDI16CCFA\"/>\n    <link rel=\"stylesheet\" href=\"/record-table-9480d8b02446e72f.css\" integrity=\"sha384-/BS/dan1m41OLGt8n1lNrb+OWFP/vyP6bDMgM1FI3jMBYSSKGHfMQ03NqqY+ffpP\"/>\n    <link rel=\"stylesheet\" href=\"/empty-states-b25b6bf552e21db2.css\" integrity=\"sha384-ioyQfCCvTxnkwu119EMHfv0TzjPGwYP2tvQ9AT3GkW+ejT7vFzJTDr1RqaWwmy3S\"/>\n    <link rel=\"stylesheet\" href=\"/primitives-caf4fedd424dbdba.css\" integrity=\"sha384-ABzz0ABAZj8QD5MrPCd0gNpcCY8kCSnb7Phb0rnaYOLQOfb0ByFJBB7vdbkDv+A0\"/>\n    <link rel=\"stylesheet\" href=\"/animations-190b7fefa469e1cf.css\" integrity=\"sha384-yX7017uU/D4gq9MQqEvSZBTREULWA3buHNKWpPp/klHjoXrUG1WV1ZpfGFlV5v9d\"/>\n    <link rel=\"stylesheet\" href=\"/icon-states-f9382a6e97248521.css\" integrity=\"sha384-cVSbCXYM/lm2CjbiLTHprm5cXFllY/fe5LEpL06RIXwj/z5/botZkK85khaeiVUp\"/>\n    <link rel=\"stylesheet\" href=\"/show-page-c0b6d47a7a3e9620.css\" integrity=\"sha384-Braeg7PgFlXJlKrvcljAdF8K9mRcSAgieZIEisloevh29HoKV4EFKGbNkudDC3xS\"/>\n    <link rel=\"stylesheet\" href=\"/record-board-761767672c5fc418.css\" integrity=\"sha384-+LD00F+kZ/v3GmrBnLq4TW1Sn22QMfLHwlVTkhAiemQqZXLPqA+/2yj56MaKXA+e\"/>\n    <link rel=\"stylesheet\" href=\"/record-filters-0862cab7abe398a6.css\" integrity=\"sha384-pN4N7kOEWvdDuBqk75ZZvCU+BIq4brZdpGxUadD6Dwwog1q+N5YrfpqPGu1GD+wR\"/>\n    <link rel=\"stylesheet\" href=\"/create-form-55171437d09c603f.css\" integrity=\"sha384-G2Q3Cm/LpST3N/ItXNzCmRQEHyDWdP2nDu4bg/QKaRSPYiGEc2Blu6CZRTuJ0Jnd\"/>\n    <link rel=\"stylesheet\" href=\"/dashboard-28a264daf8e85e3d.css\" integrity=\"sha384-WLYi7fab2LeThbDVuZ8UbIEF37SVUz/EjaH8sIdnKaOhCwyW2yuSygaPknZt7/jV\"/>\n    <link rel=\"stylesheet\" href=\"/record-skeleton-b561b5252059060b.css\" integrity=\"sha384-eB6iSLIWQ/6ztTYNiEmWv4oDcwEXBgA9n/OCaQ1oj2nrYxI6Lm79VcPx4Z0QAbdY\"/>\n    <link rel=\"stylesheet\" href=\"/record-aggregate-b0650d7e642bb171.css\" integrity=\"sha384-mo7pAs5YeeY8kGbDeHZ/Uu6mXDngnkhyEe+HRtN55+Mm9BY5qUo7+3KXkFTU4VFz\"/>\n    <link rel=\"stylesheet\" href=\"/record-kanban-header-9b48c3b2ef163779.css\" integrity=\"sha384-UO/lJFnXkz8DLs+YjhK9Pkl4MqZlSW2ZMjWuAioaSOuc+W6k3pzM07FgRrbvhUbR\"/>\n    <link rel=\"preconnect\" href=\"http://127.0.0.1:3000\" />\n  <link rel=\"modulepreload\" href=\"/nudge-front-app-cbabbab6e7cc0782.js\" crossorigin=\"anonymous\" integrity=\"sha384-Zbale9uuEhe4JBFG/VoVU2nSSgZRJd+hocxgnfMEHrO4zy+3d9HMgKEC4lXqWH2m\"><link rel=\"preload\" href=\"/nudge-front-app-1beb55917551138f_bg.wasm\" crossorigin=\"anonymous\" integrity=\"sha384-MR74RO4eVCJeLxgFKsdyr3GwWbjCDzaUWi582elJZ+nBWjW6darxWLxwTIJ6fyks\" as=\"fetch\" type=\"application/wasm\"></head>\n  <body>\n    <noscript>You need to enable JavaScript to run this app.</noscript>\n    <div id=\"root\"></div>\n    <script>\n      window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start());\n    </script>\n  \n<script type=\"module\">\nimport init, * as bindings from '/nudge-front-app-cbabbab6e7cc0782.js';\n\nconst wasm = await init({ module_or_path: '/nudge-front-app-1beb55917551138f_bg.wasm' });\n\n\nwindow.wasmBindings = bindings;\n\n\ndispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));\n\n</script></body>\n</html>\n",
+   "bodyLen": 6286,
+   "headers": {
+    "cache-control": "no-cache",
+    "connection": "close",
+    "content-length": "6286",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "accept-encoding"
+   },
+   "method": "GET",
+   "path": "/emailing/sub",
+   "status": 200
+  },
+  "u-all-post": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/emailing/unsubscribe/all",
+   "status": 400
+  },
+  "u-delete": {
+   "body": "{\"message\":\"Cannot DELETE /emailing/unsubscribe\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 86,
+   "headers": {
+    "connection": "close",
+    "content-length": "86",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "DELETE",
+   "path": "/emailing/unsubscribe",
+   "status": 404
+  },
+  "u-get-malformed": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/unsubscribe?t=not-base64!!!",
+   "status": 400
+  },
+  "u-get-not": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/unsubscribe",
+   "status": 400
+  },
+  "u-post-not": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/emailing/unsubscribe",
+   "status": 400
+  },
+  "u-prefs-get": {
+   "body": "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "bodyLen": 95,
+   "headers": {
+    "connection": "close",
+    "content-length": "95",
+    "content-type": "application/json; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "GET",
+   "path": "/emailing/unsubscribe/preferences",
+   "status": 404
+  },
+  "u-prefs-post": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;text-align:center}.card{max-width:420px;margin:0 auto;background:#fff;border:1px solid #ededed;border-radius:16px;padding:48px 32px}h1{font-size:24px;font-weight:700;margin:0 0 8px}p{color:#888;margin:0}</style></head><body><div class=\"card\"><h1>This link is not valid</h1><p>The link may be incomplete or expired. Open it again from the latest email you received.</p></div></body></html>",
+   "bodyLen": 685,
+   "headers": {
+    "cache-control": "no-store",
+    "connection": "close",
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 20:22:57 GMT",
+    "vary": "Origin"
+   },
+   "method": "POST",
+   "path": "/emailing/unsubscribe/preferences",
+   "status": 400
+  }
+ },
+ "verdict": {
+  "divergentOnlyOnCorsHeaders": 23,
+  "identicalIncludingTrackedHeaders": 0,
+  "legsCompared": 24,
+  "rows": [
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/c/{token} malformed",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/c/{token} decodable unknown workspace",
+    "port": {
+     "bodyLen": 616,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 616,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/c/{token} four parts",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/c/{token} real workspace, unknown short link",
+    "port": {
+     "bodyLen": 632,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 632,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /emailing/c/{token}",
+    "port": {
+     "bodyLen": 88,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 88,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/o/{token}",
+    "port": {
+     "bodyLen": 42,
+     "status": 200,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store, no-cache, must-revalidate, private",
+      "content-type": "image/gif",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 42,
+     "status": 200,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store, no-cache, must-revalidate, private",
+      "content-type": "image/gif",
+      "location": null,
+      "referrer-policy": "no-referrer",
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /emailing/o/{token}",
+    "port": {
+     "bodyLen": 88,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 88,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/unsubscribe",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/unsubscribe?t=malformed",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /emailing/unsubscribe",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "DELETE /emailing/unsubscribe",
+    "port": {
+     "bodyLen": 86,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 86,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /emailing/unsubscribe/preferences",
+    "port": {
+     "bodyLen": 95,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 95,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /emailing/unsubscribe/preferences",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /emailing/unsubscribe/all",
+    "port": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 685,
+     "status": 400,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": "no-store",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /apps/connections/list credential-less",
+    "port": {
+     "bodyLen": 69,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 69,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /apps/connections/list user token",
+    "port": {
+     "bodyLen": 96,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 96,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /apps/connections/list garbage token",
+    "port": {
+     "bodyLen": 69,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 69,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /apps/connections/get credential-less",
+    "port": {
+     "bodyLen": 69,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 69,
+     "status": 403,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /apps/connections/list",
+    "port": {
+     "bodyLen": 84,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 84,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /cloudflare/custom-hostname-webhooks",
+    "port": {
+     "bodyLen": 106,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 106,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /cloudflare/custom-hostname-webhooks with cf-webhook-auth",
+    "port": {
+     "bodyLen": 106,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 106,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "POST /webhooks/cloudflare",
+    "port": {
+     "bodyLen": 106,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 106,
+     "status": 500,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": true,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ]
+    },
+    "leg": "GET /cloudflare/custom-hostname-webhooks",
+    "port": {
+     "bodyLen": 98,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "reference": {
+     "bodyLen": 98,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   },
+   {
+    "bodyEqual": false,
+    "headerDeltas": {
+     "access-control-allow-credentials": [
+      "true",
+      null
+     ],
+     "access-control-allow-origin": [
+      "*",
+      null
+     ],
+     "access-control-expose-headers": [
+      "WWW-Authenticate",
+      null
+     ],
+     "cache-control": [
+      null,
+      "no-cache"
+     ],
+     "content-type": [
+      "application/json; charset=utf-8",
+      "text/html; charset=utf-8"
+     ],
+     "vary": [
+      "Origin",
+      "accept-encoding"
+     ]
+    },
+    "leg": "GET /emailing/sub",
+    "port": {
+     "bodyLen": 6286,
+     "status": 200,
+     "tracked": {
+      "access-control-allow-credentials": null,
+      "access-control-allow-origin": null,
+      "access-control-expose-headers": null,
+      "cache-control": "no-cache",
+      "content-type": "text/html; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "accept-encoding"
+     }
+    },
+    "reference": {
+     "bodyLen": 75,
+     "status": 404,
+     "tracked": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "*",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "cache-control": null,
+      "content-type": "application/json; charset=utf-8",
+      "location": null,
+      "referrer-policy": null,
+      "vary": "Origin"
+     }
+    },
+    "same": false
+   }
+  ],
+  "statusAndRawBodyIdentical": 23,
+  "trackedHeaders": [
+   "content-type",
+   "cache-control",
+   "vary",
+   "referrer-policy",
+   "location",
+   "access-control-allow-origin",
+   "access-control-allow-credentials",
+   "access-control-expose-headers"
+  ]
+ }
+}
