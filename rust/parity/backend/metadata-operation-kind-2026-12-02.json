@@ -295,6 +295,69 @@
     ]
    }
   },
+  "misplaced-root-plus-unknown-argument": {
+   "request": "mutation { getView(id: \"00000000-0000-0000-0000-000000000000\") { id } }",
+   "note": "two validation problems in one document: does the reference report only the placement or the placement plus the argument?",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-missing-required-argument": {
+   "request": "query { createOneObject(input: {}) { id } }",
+   "note": "placement error alongside a required-argument error",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"createOneObject\" on type \"Query\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 9
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "misplaced-root-plus-unknown-field-in-selection": {
+   "request": "mutation { getView { definitlyNotAField } }",
+   "note": "placement error alongside an unknown sub-field error",
+   "httpStatus": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Cannot query field \"getView\" on type \"Mutation\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 12
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
   "unexpected-body-parameter": {
    "request": "body {\"query\":\"query { __typename }\",\"note\":\"...\"}",
    "note": "recorded incidentally: the reference validates the request body before the document",

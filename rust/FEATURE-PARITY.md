@@ -75,9 +75,10 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
   (90.4%), DTO fields and types 100%; core plane 520/534 operations (97.4%), 1262/1262 arguments
   (100%), 13903/14949 DTO fields (93.0%), 520/520 types (100%).
 - Open clusters ranked by rows, each a single systematic fix:
-  - 65 `op-placement` — `/metadata` must reject a root selected under the wrong operation type
-    (`mutation` roots inside `query{}` and the reverse); the kind lives with the root registration
-    in `crates/server/src/metadata/api.rs` and `metadata/api/selection.rs`.
+  - 65 `op-placement` — `/metadata` rejected a root selected under the wrong operation type only by
+    name; the kind table and the gate are in `crates/server/src/metadata/api/operation_kind.rs:3`
+    and `crates/server/src/metadata/api.rs:240`, and the re-measure in the checkpoint below reports
+    0 rows in that class on that build.
   - 73 of the 133 `dto-field-missing` — the core DTOs omit the scalar foreign-key sibling of every
     many-to-one relation that the reference declares (`Person.companyId`, `Opportunity.ownerId`,
     `TimelineActivity.targetCompanyId`, `NoteTarget.noteId`, `Attachment.targetAgentChatThreadId`,
@@ -88,7 +89,8 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
   - 77 `dto-field-extra` plus 15 `dto-field-type` on core (the connection-aggregate family and
     enum-flattened-to-string columns).
   - 43 `route-extra` on REST, 20 core operation rows (`probe` CRUD is 14 of them), ~31 error-battery
-    rows, 5 metadata `Subscription` roots, 3 union rows, 1 introspection row.
+    rows, 3 union rows, 1 introspection row. The 5 metadata `Subscription` roots counted here were
+    an artifact of the instrument probing two operation kinds; see the checkpoint below.
 - What moved since the morning run of the same instrument: metadata operations 26.8% → 99.0%
   (349 raw agent-domain roots registered), core arguments 90.5% → 100%, metadata arguments
   88.4% → 90.4%, core DTO field-shape diffs 330 → 15. The shape rule that produced the last two
@@ -107,6 +109,72 @@ started. The wave numbers are the ones in [MAP.md](MAP.md).
   persist a fresh EC P-256 pair under the current secret, after which
   `rust/tools/mint-reference-token.py` mints a working token. Consequence: previously encrypted
   column secrets are unreadable, which does not affect wire/DTO/UI measurement.
+
+### Measured checkpoints (2026-12-02 evening, /metadata operation-kind gate)
+
+- `rust/tools/api-surface-diff.py` re-ran against the branch build served on 127.0.0.1:3010
+  (`nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`): totals line
+  `rows=393 apiDivergences=319 dataDerived=74 gaps=0`, 114 groups, artifacts
+  `parity/backend/api-surface-diff-2026-12-02-opkind.json` and `-opkind-ledger.md`. Against the
+  461-row run above the movement is: 65 `op-placement` rows → 0 (40 `metadata/Mutation`, 23
+  `metadata/Query`, 2 `metadata/Subscription`) and the 3 `metadata/Subscription` `op-missing` rows
+  → 0. No other class moved: `rest` is still 44 rows (43 extra, 1 missing), `core` still 225 DTO /
+  20 error / 20 operation rows, the error battery still answers 8 of 40 cases differently.
+- Coverage from the same run: metadata plane 477/477 operations (100.0%, was 472/477), 515/569
+  arguments (90.5%, was 506/560), DTO fields 3777/3777 and types 356/356 (100.0%); core plane
+  unchanged at 520/534 operations, 1262/1262 arguments, 13903/14949 DTO fields, 520/520 types.
+- The reference contract, captured read-only into
+  `parity/backend/metadata-operation-kind-2026-12-02.json` (15 probes with the request text and the
+  verbatim response, plus the introspected kind table): HTTP 200, one error
+  `Cannot query field "<name>" on type "<Query|Mutation|Subscription>".`,
+  `extensions.code = GRAPHQL_VALIDATION_FAILED`, error keys in the order `message`, `locations`,
+  `extensions`, `locations[0]` on the root field offset, and no `userFriendlyMessage`/`subCode`.
+  The reference declares 477 root names — Query 163, Mutation 309, Subscription 5 — and
+  `namesDeclaredUnderSeveralKinds` is empty, so root → kind is a function, not a preference.
+- The placement error is the only error the reference reports when the same document is also wrong
+  another way: with an unknown argument, a missing required argument, or an unknown sub-field next to
+  the misplaced root it still answers one error, the placement one (probes
+  `misplaced-root-plus-unknown-argument`, `-missing-required-argument`,
+  `-unknown-field-in-selection`). That is why the gate sits before `selection::validate`
+  (`crates/server/src/metadata/api.rs:240` and `:248`).
+- The classification is registry data rather than a verb heuristic:
+  `crates/server/src/metadata/api/operation_kind.rs:3` holds `ROOT_KINDS` (127 port-implemented
+  roots — 48 Query, 79 Mutation) and the generated `service::STUB_ROOTS`
+  (`crates/server/src/metadata/api/service.rs:9878`) supplies the rest, 477 names in total;
+  `root_kind` and `serves_root` are `operation_kind.rs:144` and `:156`. The names a verb guess gets
+  wrong are in the table on purpose: `validationRules` Query vs `createValidationRule` Mutation,
+  `getViewField` Query vs `deleteViewField` Mutation, `checkUserExists` Query, `trackAnalytics`
+  Mutation, `exportRecords` Subscription.
+- Two-sided wording check: `parity/backend/metadata-operation-kind-port-2026-12-02.json` is the same
+  probe set run against the branch build (`parity/backend/opkind-port-capture.sh`). 11 of 18 probes
+  agree byte-for-byte, and every misplacement and baseline case is among them; the 7 that differ are
+  listed below and are not placement rows.
+- Open rows from this measurement:
+  - `onAgentChatEvent` answers `Cannot subscribe to field "onAgentChatEvent".` on the port
+    (`crates/server/src/metadata/api.rs:302`) where the reference answers
+    `Entity performing the request does not have permission` with
+    `extensions {code: FORBIDDEN, subCode: PERMISSION_DENIED, userFriendlyMessage: {id: Sl1ElS}}`
+    and a `path` member.
+  - Required-argument rejections carry no `locations` on the port (`keys=["extensions","message"]`
+    vs the reference's `["extensions","locations","message"]`) while the message is byte-identical —
+    6 probes in the port artifact, produced by `metadata/api/graphql.rs:134` together with the
+    argument checks in `metadata/api/selection.rs` (the feature/meta-args lane owns that file).
+  - An unexpected parameter in the request body: the reference answers HTTP 400
+    `Unexpected parameter "note" in the request body.` with `extensions.code = BAD_REQUEST`; the port
+    ignores unknown body keys and executes (`crates/server/src/metadata/api.rs:133`,
+    `metadata/api/graphql.rs:109`).
+  - `ROOT_KINDS` is generated from the capture by `parity/backend/gen-root-kinds.py` and pinned by
+    `metadata/api.rs:1018` and `metadata/api/operation_kind.rs:166`, `:199`. A root registered
+    without a kind entry serves under no operation; the 477-name/disjointness pin is what surfaces it
+    at test time, so the table has to be regenerated whenever a root is added or a stub kind moves.
+  - Instrument notes: the `/metadata` legs now probe three operation kinds
+    (`rust/tools/api-surface-diff.py:1478`, `:1021`), which is what makes the 5 reference Subscription
+    roots visible and moved 9 arguments into the argument denominator (506/560 → 515/569); the REST
+    leg depends on the probed instance serving `NUDGE_FRONTEND_DIST` — the same build measured
+    `rest=58` (29 `route-missing`) with no dist and `rest=44` with it, so
+    `parity/backend/opkind-recheck.sh` carries the dist; and the ledger's group examples rotate
+    between runs (unordered set accumulation at `rust/tools/api-surface-diff.py:730`), which churns
+    `UI_PARITY.md` rows unrelated to any change.
 
 ## A. Data model and metadata engine
 

@@ -18,9 +18,12 @@ set -a
 . /tmp/nudge-server.env
 set +a
 
+FRONTEND_DIST=${NUDGE_FRONTEND_DIST:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app/dist}
+
 NODE_PORT=$NUDGE_PORT \
 SERVER_URL="http://127.0.0.1:$NUDGE_PORT" \
 FRONTEND_URL="http://localhost:$NUDGE_PORT" \
+NUDGE_FRONTEND_DIST="$FRONTEND_DIST" \
 SKIP_MIGRATIONS=true \
 "$BIN" > /tmp/nudge-opkind-server.log 2>&1 &
 SERVER_PID=$!
@@ -42,6 +45,8 @@ fi
 cd "$WORKTREE"
 python3 rust/tools/mint-port-token.py "http://localhost:$NUDGE_PORT" "/tmp/nudge-token-opkind.json"
 
+# The 2026-12-02 baseline instance serves the built app shell, so the instance above carries
+# NUDGE_FRONTEND_DIST: without it every path the shell answers lands in route-missing.
 REPO_ROOT="$WORKTREE" \
 PORT_ORIGIN="http://127.0.0.1:$NUDGE_PORT" \
 PORT_TOKEN_FILE="/tmp/nudge-token-opkind.json" \

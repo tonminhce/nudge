@@ -7,10 +7,14 @@ cd "$WORKTREE"
 : "${OPKIND_PORT_ORIGIN:=http://127.0.0.1:$OPKIND_PORT}"
 : "${OPKIND_TOKEN_FILE:=/tmp/nudge-token-opkind.json}"
 : "${OPKIND_ARTIFACT:=rust/parity/backend/metadata-operation-kind-port-2026-12-02.json}"
+set -a
 . /tmp/nudge-server.env
+set +a
+: "${NODE_PORT:=$OPKIND_PORT}"
 export NODE_PORT="$OPKIND_PORT"
 export SERVER_URL="$OPKIND_PORT_ORIGIN"
 export FRONTEND_URL="http://localhost:$OPKIND_PORT"
+export NUDGE_FRONTEND_DIST="${NUDGE_FRONTEND_DIST:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app/dist}"
 export SKIP_MIGRATIONS=true
 "$CARGO_TARGET_DIR/debug/nudge-server" > /tmp/nudge-opkind-port.log 2>&1 &
 SERVER_PID=$!
