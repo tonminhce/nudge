@@ -6067,7 +6067,9 @@ Measured against the live reference; full artifact and derivation in
 - **Client documents.** `crates/front-app/src/auth.rs:461` and
   `crates/front-app/src/settings.rs:37` select the preference block from
   `currentUser { workspaceMember { … } }`; the settings screen reads it through `member_field`.
-  `calendar_wire_day` accepts `7` (the reference's stored value) as Sunday.
+  `calendar_wire_day` keeps the port's pinned int contract (a stored `7` is "unset" and falls back
+  to the system default) — the reference stores `7` on both sides, and a live capture of the
+  reference's Settings > Calendar row would settle whether it renders as Sunday.
 - **Proof.** `tools/user-field-probe.py` probes 40 names on both sides: 40 / 40 identical status
   and message. `tools/user-shape-probe.py` answers the preference document `ok` with **no null
   leaf** on both sides (`user-preference-shape-2026-12-02-main.json`).

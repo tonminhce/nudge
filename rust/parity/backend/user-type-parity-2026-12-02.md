@@ -64,6 +64,13 @@ at `2026-11-30 13:58:34`, the workspace at `2026-11-28 16:44:11`, and the first 
 
 ## Still open
 
+`calendarStartDay` is stored as `7` on both sides (the reference's own row and the port's). The
+port renders a stored `7` as "unset" and falls back to the system default, which the pinned
+contract `calendar_start_day_follows_the_reference_int_contract`
+(`crates/front-app/src/settings.rs`) asserts; a live capture of the reference's Settings > Calendar
+row would settle whether the reference renders the stored `7` as Sunday or as the system default.
+
+
 `reference-type-fields-2026-12-02.json` carries the reference's 738 field definitions for the
 port's 77 tabled types and the field-list divergence: **30 port-only fields**, of which the 13
 `User` names are closed here. The remaining 17 are port extras the reference does not expose:

@@ -1186,7 +1186,7 @@ fn calendar_day_name(first_day: u32) -> &'static str {
 fn calendar_wire_day(value: &Value) -> Option<&'static str> {
     match value {
         Value::Number(day) => match day.as_u64() {
-            Some(0) | Some(7) => Some("Sunday"),
+            Some(0) => Some("Sunday"),
             Some(1) => Some("Monday"),
             Some(6) => Some("Saturday"),
             _ => None,
