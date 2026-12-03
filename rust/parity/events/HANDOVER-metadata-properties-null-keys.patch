@@ -1,0 +1,43 @@
+From: feature/events-queue lane (metadata-properties null-key flip, leg A of 2)
+File:   rust/crates/server/src/metadata/api/events.rs
+Own by: core-workflows lane (sole owner of metadata/api/** for this batch)
+
+Why: the reference declares ObjectRecordEventProperties as four NULLABLE keys in
+this order (captured with an access token,
+rust/parity/events/reference-properties-type-2026-12-02.json):
+  updatedFields: [String!]   before: JSON   after: JSON   diff: JSON
+graphql@16.14.2 writes a response key for every selected field whose resolved value is
+not undefined (execute.js:661-662) and turns a null/undefined source value into `null`
+for a nullable field (:854-855), so an unset slot arrives as `null` rather than being
+omitted. The port omits them here.
+
+DEPENDENCY: apply only after this branch lands. events/gate.rs:100 used
+`properties.contains_key("diff")` to skip the computed diff, which a placeholder
+`diff: null` would satisfy; that guard now tests for a non-null diff
+(see parity/events/EVENTS-QUEUE-LANE.md, #152 leg B), so the enrichment still runs.
+
+Residual this does NOT close: for a gated entity, events/gate.rs:378-381 skips a null
+before/after instead of projecting it, so the four keys reach the wire complete only on
+ungated frames. Closing that is the selection-aware projection row
+(metadata/api.rs:854-856 vs the existing projected_subscription_payload seam at :872).
+
+--- a/rust/crates/server/src/metadata/api/events.rs
++++ b/rust/crates/server/src/metadata/api/events.rs
+@@ -148,13 +148,11 @@
+     after: Option<Value>,
+     parent_views: Option<&HashMap<String, Value>>,
+ ) {
+     let mut properties = Map::new();
+ 
+-    if let Some(before) = before {
+-        properties.insert(String::from("before"), before);
+-    }
+-    if let Some(after) = after {
+-        properties.insert(String::from("after"), after);
+-    }
++    properties.insert(String::from("updatedFields"), Value::Null);
++    properties.insert(String::from("diff"), Value::Null);
++    properties.insert(String::from("before"), before.unwrap_or(Value::Null));
++    properties.insert(String::from("after"), after.unwrap_or(Value::Null));
+ 
+     publish_metadata_events(

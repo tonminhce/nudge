@@ -1,0 +1,263 @@
+{
+ "capturedAt": "2026-12-03T09:12:54+0700",
+ "origin": "http://127.0.0.1:3041",
+ "workspaceId": "44f8d9ae-5f51-4100-9988-53523811a4bd",
+ "userWorkspaceId": "33310520-6eb7-42de-885c-7560ddd71bd9",
+ "streamOpen": [
+  [
+   200,
+   "text/event-stream"
+  ]
+ ],
+ "portTypes": {
+  "JobStatus": {
+   "queried": "JobStatus",
+   "exists": false,
+   "raw": {
+    "errors": [
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"inputFields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  "JobState": {
+   "queried": "JobState",
+   "exists": false,
+   "raw": {
+    "errors": [
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"inputFields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "queue": "webhook-queue",
+ "queueConsumerEnv": null,
+ "jobName": "webhook-metadata-event-batch",
+ "addressedJob": {
+  "id": "72159e8c-4599-44d0-a6e3-84d85e68f0a7",
+  "finalRow": {
+   "status": "completed",
+   "attempts": 1,
+   "failedReason": null
+  },
+  "frames": [
+   {
+    "jobId": "72159e8c-4599-44d0-a6e3-84d85e68f0a7",
+    "state": "ACTIVE",
+    "attemptsMade": 1,
+    "failedReason": null,
+    "progress": null,
+    "enqueuedAt": 1796263947102,
+    "startedAt": 1796263947126,
+    "finishedAt": null
+   },
+   {
+    "jobId": "72159e8c-4599-44d0-a6e3-84d85e68f0a7",
+    "state": "COMPLETED",
+    "attemptsMade": 1,
+    "failedReason": null,
+    "progress": null,
+    "enqueuedAt": 1796263947102,
+    "startedAt": 1796263947126,
+    "finishedAt": 1796263947132
+   }
+  ],
+  "states": [
+   "ACTIVE",
+   "COMPLETED"
+  ],
+  "keyOrder": [
+   [
+    "jobId",
+    "state",
+    "attemptsMade",
+    "failedReason",
+    "progress",
+    "enqueuedAt",
+    "startedAt",
+    "finishedAt"
+   ],
+   [
+    "jobId",
+    "state",
+    "attemptsMade",
+    "failedReason",
+    "progress",
+    "enqueuedAt",
+    "startedAt",
+    "finishedAt"
+   ]
+  ]
+ },
+ "unaddressedJob": {
+  "id": "4173bc65-00d3-4e8a-aaa7-ab25ccb789ac",
+  "finalRow": {
+   "status": "completed",
+   "attempts": 1,
+   "failedReason": null
+  },
+  "frames": []
+ },
+ "frames": [
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-queue-job-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[],\"queueJobEvents\":[]}}}",
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-queue-job-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[],\"queueJobEvents\":[{\"jobId\":\"72159e8c-4599-44d0-a6e3-84d85e68f0a7\",\"state\":\"ACTIVE\",\"attemptsMade\":1,\"failedReason\":null,\"progress\":null,\"enqueuedAt\":1796263947102,\"startedAt\":1796263947126,\"finishedAt\":null}]}}}",
+  "event: next",
+  "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"lane-queue-job-shape-port\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[],\"queueJobEvents\":[{\"jobId\":\"72159e8c-4599-44d0-a6e3-84d85e68f0a7\",\"state\":\"COMPLETED\",\"attemptsMade\":1,\"failedReason\":null,\"progress\":null,\"enqueuedAt\":1796263947102,\"startedAt\":1796263947126,\"finishedAt\":1796263947132}]}}}",
+  "event: next"
+ ]
+}

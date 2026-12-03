@@ -1,0 +1,157 @@
+diff --git a/rust/crates/server/src/metadata/api/roles.rs b/rust/crates/server/src/metadata/api/roles.rs
+index 61a625c5..06dba04c 100644
+--- a/rust/crates/server/src/metadata/api/roles.rs
++++ b/rust/crates/server/src/metadata/api/roles.rs
+@@ -6,9 +6,11 @@ use sqlx::PgPool;
+ use uuid::Uuid;
+ 
+ use super::errors::GraphQlError;
++use super::events::publish_metadata_event;
+ use super::service::assert_permission_flag;
+ use super::service::format_timestamp;
+ use super::service::OperationContext;
++use crate::events::gate::MetadataEventType;
+ use crate::permissions::current_user_workspace_permissions_for_auth;
+ 
+ pub async fn dispatch(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+@@ -598,14 +600,26 @@ async fn create_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
+         .permission_cache
+         .invalidate_workspace(ctx.workspace_id);
+     let (objects, fields, flags, rules, members) = load_children(pool, ctx.workspace_id).await?;
+-    Ok(role_node(
++    let node = role_node(
+         &row,
+         objects.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         fields.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         flags.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         rules.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         members.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+-    ))
++    );
++    let record_id = row.id.to_string();
++    publish_metadata_event(
++        ctx,
++        "role",
++        MetadataEventType::Created,
++        &record_id,
++        None,
++        Some(node.clone()),
++        None,
++    )
++    .await;
++    Ok(node)
+ }
+ 
+ async fn update_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+@@ -630,6 +644,8 @@ async fn update_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
+                 .with_extensions(json!({"subCode": "DEFAULT_ROLE_CANNOT_BE_UPDATED"})),
+         );
+     }
++    let (objects_before, fields_before, flags_before, rules_before, members_before) =
++        load_children(pool, ctx.workspace_id).await?;
+ 
+     let label = match update.get("label").and_then(Value::as_str) {
+         Some(value) if !value.trim().is_empty() => value.to_string(),
+@@ -723,14 +739,49 @@ async fn update_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
+         .permission_cache
+         .invalidate_workspace(ctx.workspace_id);
+     let (objects, fields, flags, rules, members) = load_children(pool, ctx.workspace_id).await?;
+-    Ok(role_node(
++    let before = role_node(
++        &existing,
++        objects_before
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        fields_before
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        flags_before
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        rules_before
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        members_before
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++    );
++    let after = role_node(
+         &row,
+         objects.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         fields.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         flags.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         rules.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+         members.get(&row.id).map(Vec::as_slice).unwrap_or_default(),
+-    ))
++    );
++    let record_id = row.id.to_string();
++    publish_metadata_event(
++        ctx,
++        "role",
++        MetadataEventType::Updated,
++        &record_id,
++        Some(before),
++        Some(after.clone()),
++        None,
++    )
++    .await;
++    Ok(after)
+ }
+ 
+ async fn delete_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+@@ -746,6 +797,30 @@ async fn delete_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
+                 .with_extensions(json!({"subCode": "DEFAULT_ROLE_CANNOT_BE_DELETED"})),
+         );
+     }
++    let (objects, fields, flags, rules, members) = load_children(pool, ctx.workspace_id).await?;
++    let before = role_node(
++        &existing,
++        objects
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        fields
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        flags
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        rules
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++        members
++            .get(&existing.id)
++            .map(Vec::as_slice)
++            .unwrap_or_default(),
++    );
+     for statement in [
+         "DELETE FROM core.\"rowLevelPermissionPredicate\" WHERE \"roleId\" = $1",
+         "DELETE FROM core.\"rowLevelPermissionPredicateGroup\" WHERE \"roleId\" = $1",
+@@ -765,7 +840,18 @@ async fn delete_one_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
+     ctx.state
+         .permission_cache
+         .invalidate_workspace(ctx.workspace_id);
+-    Ok(Value::String(existing.id.to_string()))
++    let record_id = existing.id.to_string();
++    publish_metadata_event(
++        ctx,
++        "role",
++        MetadataEventType::Deleted,
++        &record_id,
++        Some(before),
++        None,
++        None,
++    )
++    .await;
++    Ok(Value::String(record_id))
+ }
+ 
+ async fn update_workspace_member_role(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {

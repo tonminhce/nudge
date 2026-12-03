@@ -97,7 +97,9 @@ pub fn with_metadata_update_diff(event: &MetadataBroadcastEvent) -> MetadataBroa
     let Some(properties) = event.properties.as_object() else {
         return event.clone();
     };
-    if event.event_type != MetadataEventType::Updated || properties.contains_key("diff") {
+    let authored_diff = properties.get("diff").is_some_and(|diff| !diff.is_null());
+
+    if event.event_type != MetadataEventType::Updated || authored_diff {
         return event.clone();
     }
     let Some(before) = properties.get("before").filter(|record| !record.is_null()) else {
@@ -1221,5 +1223,35 @@ mod tests {
         assert_eq!(with_metadata_update_diff(&created), created);
         assert_eq!(with_metadata_update_diff(&deleted), deleted);
         assert_eq!(with_metadata_update_diff(&after_only), after_only);
+    }
+
+    #[test]
+    fn a_null_diff_placeholder_does_not_block_the_computed_diff() {
+        let event = MetadataBroadcastEvent::new(
+            MetadataEventType::Updated,
+            "view-1",
+            json!({
+                "updatedFields": null,
+                "diff": null,
+                "before": { "name": "first" },
+                "after": { "name": "second" },
+            }),
+        );
+
+        let enriched = with_metadata_update_diff(&event);
+        let serialized =
+            serde_json::to_string(&enriched.properties).expect("serializable properties");
+
+        assert_eq!(
+            enriched.properties,
+            json!({
+                "updatedFields": ["name"],
+                "diff": { "name": { "before": "first", "after": "second" } },
+                "before": { "name": "first" },
+                "after": { "name": "second" },
+            })
+        );
+        assert!(serialized.starts_with("{\"updatedFields\""));
+        assert!(!serialized.contains("\"updatedFields\":null"));
     }
 }

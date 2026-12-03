@@ -1,0 +1,66 @@
+diff --git a/rust/crates/server/src/email/queue.rs b/rust/crates/server/src/email/queue.rs
+index cf037170..6093b6a6 100644
+--- a/rust/crates/server/src/email/queue.rs
++++ b/rust/crates/server/src/email/queue.rs
+@@ -382,7 +382,10 @@ pub struct RedisEmailQueue {
+ 
+ impl RedisEmailQueue {
+     pub fn new(client: Client) -> Self {
+-        Self::with_prefix(client, EMAIL_QUEUE_PREFIX.to_string())
++        Self::with_prefix(
++            client,
++            crate::queue::consumer::namespaced(EMAIL_QUEUE_PREFIX),
++        )
+     }
+ 
+     pub fn with_prefix(client: Client, prefix: String) -> Self {
+diff --git a/rust/crates/server/src/workflow/queue.rs b/rust/crates/server/src/workflow/queue.rs
+index 3a6f0f2e..28fe7af9 100644
+--- a/rust/crates/server/src/workflow/queue.rs
++++ b/rust/crates/server/src/workflow/queue.rs
+@@ -194,31 +194,39 @@ pub fn workflow_run_should_retry(attempts: u32) -> bool {
+ #[derive(Clone)]
+ pub struct WorkflowRunQueue {
+     redis: Client,
++    prefix: String,
+ }
+ 
+ impl WorkflowRunQueue {
+     pub fn new(redis: Client) -> Self {
+-        Self { redis }
++        Self {
++            redis,
++            prefix: crate::queue::consumer::namespaced(WORKFLOW_RUN_QUEUE_PREFIX),
++        }
++    }
++
++    pub fn prefix(&self) -> &str {
++        &self.prefix
+     }
+ 
+     fn jobs_key(&self) -> String {
+-        format!("{WORKFLOW_RUN_QUEUE_PREFIX}:jobs")
++        format!("{}:jobs", self.prefix)
+     }
+ 
+     fn due_key(&self) -> String {
+-        format!("{WORKFLOW_RUN_QUEUE_PREFIX}:due")
++        format!("{}:due", self.prefix)
+     }
+ 
+     fn attempts_key(&self) -> String {
+-        format!("{WORKFLOW_RUN_QUEUE_PREFIX}:attempts")
++        format!("{}:attempts", self.prefix)
+     }
+ 
+     fn leases_key(&self) -> String {
+-        format!("{WORKFLOW_RUN_QUEUE_PREFIX}:leases")
++        format!("{}:leases", self.prefix)
+     }
+ 
+     fn receipt_key(&self, job_id: &str) -> String {
+-        format!("{WORKFLOW_RUN_QUEUE_PREFIX}:receipt:{job_id}")
++        format!("{}:receipt:{job_id}", self.prefix)
+     }
+ 
+     pub async fn enqueue(&self, job: &WorkflowRunJobData) -> Result<bool, WorkflowQueueError> {
