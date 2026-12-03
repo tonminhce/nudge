@@ -6,13 +6,17 @@ files plane, and `tools/api-surface-diff.py`), so nothing here is implemented on
 The point of this file is that each task description carries the number an instrument produced and the
 path of the artifact that produced it, so the owning lane does not have to re-derive the premise.
 
-Reproducible source: `rust/parity/backend/rest-routes/probes/segment-order.py` (reference leg, GET/POST/
-PUT/DELETE on paths that cannot resolve to a writable record target), output
-`rust/parity/backend/rest-routes/probes/segment-order-2026-12-03.json`. Provenance lines
+Reproducible source: `rust/parity/backend/rest-routes/probes/segment-order.py` (both legs; the port leg
+needs `PORT_BASE`, the reference leg needs `REF_TOKEN_FILE`), output
+`rust/parity/backend/rest-routes/probes/segment-order-2026-12-03.json`. The battery uses GET/POST/PUT/DELETE
+only on paths that cannot resolve to a writable record target, and prints people/companies totals before and
+after as a persistence guard. Provenance lines
 (`tool=`, `branch=`, `head=`, `ref=`, `port=`, `binary=`) are printed by the script and stored in the
-JSON's `_provenance`. Captured 2026-12-03T06:59Z against `127.0.0.1:3001` with
-`Host: ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` and a token minted by
-`rust/tools/mint-reference-token.py` into `/tmp/rest-routes-ref-token.json`.
+JSON's `_provenance`. The committed pair was captured 2026-12-03T07:40Z at `head=14096433`: the reference
+side against `127.0.0.1:3001` with `Host: ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, the port side against
+`http://127.0.0.1:3055` served by `pid 1850 /tmp/nudge-target-rest-routes/debug/nudge-server`. Both tokens
+were minted inside the same run by `rust/tools/mint-reference-token.py` and `rust/tools/mint-port-token.py`;
+the run's log lines, including `binary=`, are in `/tmp/rest-routes-verify.log`.
 
 ## #251 — the record dispatcher checks arity, then a *version-4* id, then the object name
 
@@ -40,9 +44,34 @@ the `Query path '<path>' invalid. Valid examples: …` 400, the `'<id>' is not a
 `object '<name>' not found. eg: companies` 400."* The row-count guard around the battery was
 people 1 → 1, companies 2 → 2, so the reference leg stayed read-only.
 
+### Port leg now measured on the branch build (2026-12-03T07:40Z, `pid 1850` on :3055)
+
+The earlier port numbers came from another lane's binary on `:3000`. Re-running the same battery against a
+build of `feature/rest-routes` gives the pair, and it sharpens the defect: **the port already has the
+version-4 check** — it is just sequenced after the object lookup.
+
+| probe | reference | port on this branch |
+| --- | --- | --- |
+| `GET /rest/people/nope` | 400 `'nope' is not a valid UUID` | 400 `'nope' is not a valid UUID` — matches |
+| `GET /rest/people/11111111-1111-1111-1111-111111111111` | 400 `'…' is not a valid UUID` | 400 `'…' is not a valid UUID` — matches, so the v4 rule exists port-side |
+| `GET /rest/people/<v4>` | 404 `Record not found` | 404 `Record not found` — matches |
+| `GET /rest/people/11111111-1111-4111-8111-111111111111` | 404 `Record not found` | 404 `Record not found` — matches |
+| `GET /rest/ai/generate-text` | 400 `'generate-text' is not a valid UUID` | 400 `object 'ai' not found. eg: companies` |
+| `GET /rest/open-api/nope` | 400 `'nope' is not a valid UUID` | 400 `object 'open-api' not found. eg: companies` |
+| `GET /rest/nope/11111111-1111-1111-1111-111111111111` | 400 `'…' is not a valid UUID` | 400 `object 'nope' not found. eg: companies` |
+| `GET /rest/nope/deep/path` | 400 `Query path '/rest/nope/deep/path' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies` | 400 `object 'nope' not found. eg: companies` — the arity body does not exist port-side at all |
+| `POST`/`PUT`/`DELETE` `/rest/open-api/core` | 400 `'core' is not a valid UUID` | 400 `object 'open-api' not found. eg: companies` |
+| `GET /rest/nope/<v4>` | 400 `object 'nope' not found. eg: companies` | 400 `object 'nope' not found. eg: companies` — matches |
+
+Every mismatch has the same shape: the trailing segment is not a valid UUIDv4 **and** the first segment is
+not a known object, and the port reports the object while the reference reports the id. Two bodies are
+therefore still missing from the port: the reordered rejection and the `Query path '…' invalid.` arity
+message. The guard held on both sides: people 1 → 1, companies 2 → 2.
+
 ## #252 — `/file/record-export/<id>`: two separable defects, and the second one is not what it looks like
 
-From `MEASUREMENTS.md` §1 (captured against the pre-change port, so re-verify on a branch build):
+From `MEASUREMENTS.md` §1, re-measured on the branch build in the post-change section (port legs now come
+from `pid 1850`, a build of this branch, not from the `:3000` binary):
 
 1. The port answers the **unauthenticated** leg with the *authenticated* body
    (`Invalid or expired export download link.`) while the reference answers

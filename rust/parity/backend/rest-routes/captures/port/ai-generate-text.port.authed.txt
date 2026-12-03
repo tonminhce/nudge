@@ -7,6 +7,6 @@ access-control-expose-headers: WWW-Authenticate
 vary: Origin
 x-powered-by: Express
 content-length: 100
-date: Thu, 03 Dec 2026 05:38:55 GMT
+date: Thu, 03 Dec 2026 07:40:24 GMT
 
 {"statusCode":400,"error":"BadRequestException","messages":["object 'ai' not found. eg: companies"]}

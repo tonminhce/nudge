@@ -16,8 +16,16 @@ file this lane may not edit.
 | --- | --- | --- | --- |
 | `/file` | RESIDUAL (intentional, permanent) | nothing — no handler added | never; the reference's own `@Controller('file')` base has no handler and both sides answer the identical 67-byte `Cannot GET /file` 404. Belongs to #253 (differ must not harvest handler-less base paths) |
 | `/rest/ai/generate-text` | HAND-OFF + RESIDUAL | nothing in `query/entry/**` | closes when #251 lands the reference's validation order (arity → trailing UUIDv4 → object name) in `rust/crates/server/src/query/entry/rest.rs`. The upstream surface is `POST`-only, so no `GET` handler belongs here |
-| `/rest/open-api/core` | IMPLEMENTED, PENDING RE-MEASURE | alias registered at `rust/crates/server/src/routes/rest_app/mod.rs:57`, handler `open_api.rs::core_route` | authed `GET /rest/open-api/core` on a build of this branch returns 200 `application/json; charset=utf-8` with top-level keys `openapi, info, servers, components, security, externalDocs, paths`; unauthed returns the 403 `statusCode, messages, error` refusal |
-| `/rest/open-api/metadata` | IMPLEMENTED, PENDING RE-MEASURE | alias registered at `rust/crates/server/src/routes/rest_app/mod.rs:58`, handler `open_api.rs::metadata_route` | same two legs on `/rest/open-api/metadata` |
+| `/rest/open-api/core` | CLOSED (routing) + RESIDUAL (document) | alias registered at `rust/crates/server/src/routes/rest_app/mod.rs:57`, handler `open_api.rs::core_route` | met on `14096433`: authed `GET` → 200 `application/json; charset=utf-8` with `openapi, info, servers, components, security, externalDocs, paths`; unauthed → the 403 `statusCode, messages, error` refusal, 92 B, byte-equal to the reference |
+| `/rest/open-api/metadata` | CLOSED (routing) + RESIDUAL (document) | alias registered at `rust/crates/server/src/routes/rest_app/mod.rs:58`, handler `open_api.rs::metadata_route` | met on `14096433`: same two legs, 5 058 B document, identical refusal |
+
+Verification legs for those two closures, all from `/tmp/parity/rest-routes-verify.sh` against the branch
+build served on `NODE_PORT=3055` (`pid 1850`, `REBUILD_RC=0`): `FMT_CHECK_RC=0`, `TEST_RC=0` with
+`running 25 tests`, `OPENAPI_PROBE_RC=0`, `CAPTURE_RC=0`, `KILLED=1850`. Non-vacuity of the registration
+came from `/tmp/parity/rest-routes-flip.sh`, which renames both alias paths in `mod.rs`: `FLIP_RED_RC=101`
+with `23 passed; 2 failed`, then `FLIP_GREEN_RC=0` with `25 passed` after restore, and
+`git status --porcelain` clean for `mod.rs`. Before that flip the two tests could not fail from a
+registration change, because the test app declared its own copy of the routes.
 
 ## What the alias work does *not* claim
 
