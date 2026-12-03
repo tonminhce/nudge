@@ -35,3 +35,14 @@ compare against. A two-sided behavioural capture is therefore impossible read-on
 require creating and running a workflow on the reference, which this lane is not authorized to
 do. The parity claim for #222 rests on the DDL comparison alone (see
 `reference-pending-wake-up-ddl-2026-12-03.txt`) and is recorded OPEN for behaviour.
+
+Port side of the same census, against the parity database
+(postgres on 127.0.0.1:5444, database `nudge_ui_parity`):
+
+  core."pendingWakeUp" columns ............ 10   (same as the reference)
+  core."pendingWakeUp" rows ............... 0
+  workspace schemas with a workflowRun table 20   of 23 workspaces
+  workflowRun rows ........................ not counted; no run reached a wait in this database either
+
+So neither side holds a real wake-up row to diff. The three `workflow::wake::db_tests` pins in
+`wake.rs` are what stand in for the missing observation.
