@@ -636,6 +636,28 @@ impl EventStreamRegistry {
             let payload = queue_job_payload(event_stream_id, event);
             let _ = stream.sender.send(payload);
         }
+        if let Some(fan_out) = self.fan_out() {
+            fan_out.publish_queue_job(workspace_id, user_workspace_id, event);
+        }
+    }
+
+    pub(crate) fn deliver_queue_job_from_bus(
+        &self,
+        workspace_id: Uuid,
+        event_stream_id: &str,
+        user_workspace_id: Option<Uuid>,
+        event: &QueueJobEvent,
+    ) -> bool {
+        let streams = self.locked();
+        let Some(stream) = streams.get(&(workspace_id, event_stream_id.to_string())) else {
+            return false;
+        };
+        if user_workspace_id.is_some() && stream.principal.user_workspace_id != user_workspace_id {
+            return false;
+        }
+        let payload = queue_job_payload(event_stream_id, event);
+        let _ = stream.sender.send(payload);
+        true
     }
 }
 

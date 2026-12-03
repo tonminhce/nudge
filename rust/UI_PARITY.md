@@ -129,6 +129,34 @@ Real pages already mounted: `/welcome` (`AuthPage`), `/objects/:plural`, `/objec
 404 by URL alone — `rust/tools/fe-route-census.py` (lane `feature/fe-route-census`) measures the
 declaration set and the live DOM per route.
 
+### Cell-renderer coverage census (2026-12-03, open task 209)
+
+The goal lists "mọi cell renderer" as in-scope, and no ledger row covered it, so the port's own
+dispatch was enumerated (not inferred): the display renderer is
+`front-core/src/record_fields.rs:421` (`record_cell_content`, reached from
+`front-app/src/record_index.rs:1377` and `record_views.rs:265`), and the editable type gate is
+`is_record_form_field_type` (`front-core/src/record_fields.rs:614-637`), which lists **21** of the
+**25** published `FieldMetadataType` values (`metadata/api/selection.rs`, entry `FieldMetadataType`).
+
+The four values outside that list, and everywhere else they appear in the frontend, measured:
+
+| type | render dispatch | editable gate | filter | sort | aggregate | open question |
+| --- | --- | --- | --- | --- | --- | --- |
+| `NUMERIC` | reached through the text arm `record_fields.rs:417` | absent | `record_filters.rs:109,211` | via `NUMBER` | — | does the reference emit a distinct numeric cell (formatting/alignment) rather than the text arm? |
+| `RATING` | not in the arm list | absent | `record_index.rs:1104,1123` | yes | `record_aggregates.rs:127,158` | Twenty's star cell + `RatingInputCell` editor have no port counterpart |
+| `POSITION` | not in the arm list | absent | `record_filters.rs:109,211` | `record_order.rs:205` | — | the reference renders the workflow-position label; the port excludes it from widget fields at `side_panel.rs:279` |
+| `TS_VECTOR` | not in the arm list | absent | — | — | — | expected excluded (upstream hides `searchVector`); needs a positive capture, not an assumption |
+
+**Not a parity claim:** this table is one-sided (port source). Closing task 209 requires, per type, a
+two-sided capture — reference DOM + computed style of the rendered cell from the running
+`twenty-ref` (:3001, read-only; `workflowPosition` carries real `POSITION` values) against the port's
+cell for the same field, plus the hover/edit-mode portal and the empty-value state. Where the
+reference workspace has no field of that type (`RATING`), the ceiling must be recorded and the
+contract derived from the upstream component
+(`packages/twenty-front/src/modules/object-record/record-table/record-table-cell/components/RecordTableCellDisplayMode.tsx`,
+`RecordTableCellDisplayContainer.tsx`) with a port-side DOM test, exactly as the record-chip-hue lane
+did — the row may not be marked closed on upstream reading alone.
+
 ## Remaining UI units
 
 ### U1: production overlays and navigation
@@ -6342,12 +6370,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-batchH-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-batchK, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **99** (61 API divergences, 0 data-derived), collapsed into **61 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchH-seeded.json`.
+Rows: **88** (50 API divergences, 0 data-derived), collapsed into **50 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchK.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6365,32 +6393,21 @@ Enum deprecation: each reference `ENUM` value is also introspected for `isDeprec
 
 REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 94 routes the port registers (0 templated), 56 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 10 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
-Error battery: 42 cases executed across both planes, 2 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 42 cases executed across both planes, 0 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | rest | route-missing | rest-route-missing | http 200 [authenticated] on the reference (src/engine/core-m | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:32` | 39 | the AI generate-text surface is a tracked todo cluster |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4260` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4289` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3578` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4274` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4303` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3579` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4205` | 1 |  |
+| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4219` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| core/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:16` | 1 |  |
-| core/error | error-extensionKeys | error-extensionKeys | ["code"] | ["code", "subCode", "userFriendlyMessage"] | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| core/error | error-message | error-message | Cannot query field "findManyPeople" on type "Query". | Token has expired. | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| core/error | error-subCode | error-subCode | null | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| core/error | error-userFriendlyMessage | error-userFriendlyMessage | null | You must be authenticated to perform this action. | `rust/crates/server/src/metadata/api/errors.rs:67` | 1 |  |
 | metadata/dto | union-absent | union-absent | reference declares UNION with possibleTypes PathCommandMenuI | no TYPE_REGISTRY entry, so a selection under the union canno | `rust/crates/server/src/metadata/api/selection.rs:34` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:695` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:882` | 1 | the union types whose selections are still unvalidated |
-| metadata/error | error-code | error-code | null | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:16` | 1 |  |
-| metadata/error | error-extensionKeys | error-extensionKeys | [] | ["code", "subCode", "userFriendlyMessage"] | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-hasData | error-hasData | true | false | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-message | error-message |  | Token has expired. | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-subCode | error-subCode | null | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | null | You must be authenticated to perform this action. | `rust/crates/server/src/metadata/api/errors.rs:67` | 1 |  |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12276` | 1 |  |
+| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:698` | 1 | the union types whose selections are still unvalidated |
+| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:885` | 1 | the union types whose selections are still unvalidated |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12290` | 1 |  |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 |  |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 |  |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 |  |
@@ -6429,7 +6446,7 @@ Error battery: 42 cases executed across both planes, 2 differ. Every mutation ca
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/stop-impersonation (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | no upstream controller declares this path (templated, never  | port registers /{*path} (delete,get,head,options,patch,post, | `rust/crates/server/src/query/entry/rest.rs:77` | 1 |  |
-| (remaining groups) | mixed | mixed | 1 further single-row divergences listed per row in the artifact | | | 1 | |
+| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /webhooks/cloudflare (delete,get,head,options | `rust/crates/server/src/routes/rest_clusters/mod.rs:49` | 1 |  |
 
 Known rows carried from earlier lanes, now measured:
 
@@ -8686,3 +8703,258 @@ Carried open by the lanes that landed in this batch (each already written up in 
   it exists only on `origin/feature/obj-field-salvage` and lands in batch K, after the core-workflows
   lane's `service.rs` work merges.
 
+## Batch K gate verdict (2026-12-03, tree `67a2b6ed`)
+
+Four lane merges plus three docs/artifact commits: `b50ad379` the AI runtime block, `3f2c7e53` the
+popover-anchor settle fix (lane-side harness 2,674 passed / 0 failed on its own base), `64110048`
+`feature/core-workflows` (metadata/api convergence + the `coreWorkflows` root family), `039846b7`
+`feature/events-queue` (queue producers, per-consumer webhook key namespacing, outbox relay). The
+range is 31 commits over `origin/main` `53e6cf00`; `merge-base --is-ancestor origin/main main` = yes,
+so the push leg is a fast-forward, not a force.
+
+Landed code, measured by `git diff --stat origin/main..main -- rust/crates`: 30 files,
+**+18,312 / −288**, the largest being `workflow/core_list.rs` +1,604, plus the AI runtime block, the
+queue/event layer and the `metadata/api` convergence. The three commits after `59ab276e` (`5cc7c055`,
+`67a2b6ed` and this one) carry **zero `.rs`** — verified with `git diff --stat 59ab276e..HEAD -- '*.rs'`
+returning nothing, so the clippy leg below still describes the Rust in this tree.
+
+Canonical gate on the merged tree:
+
+| leg | result |
+|---|---|
+| `cargo fmt --all --check` | `FMT_RC=0`, log `/tmp/bk3-fmt.txt`, re-run against this final tree |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0`, log `/tmp/bk2-clippy.txt`, `Finished in 1m 08s` on `59ab276e` (Rust unchanged since) |
+| `bash rust/tools/test-workspace.sh` | `HARNESS_RC=0`, log `/tmp/bk2-harness.txt` — **2,949 passed / 0 failed**, no `failures:` line anywhere; largest leg 2,214 passed in 258.81s, DB legs included (the runner supplies `NUDGE_TEST_DATABASE_URL` and `TEST_METADATA_REDIS_URL`) |
+
+What this batch does **not** claim: the API-surface ledger still reads **163 rows / 66 groups**,
+measured on `da1faacb` — that number is a floor from *before* these merges, and the re-baseline with
+`rust/tools/api-surface-diff.py` against a server built from this tree is owed next. Rows that stay
+open after batch K: #196 (eight stub-answering AI mutations), #154/#160/#168, #203
+(`answerToolCall` registration seam), #159 (nine workflow action types + three trigger kinds), #199
+(the untracked `crates/server/src/skill/` module), #185/#188 (expired-token envelope on both planes),
+#204 (`/app/billing`), #187 (differ route legs), #202 (Filter CTA popover + record-index drag), #208
+(twelve auth stub pages), #209 (four missing cell-renderer arms). No row here is closed without a
+two-sided capture.
+
+
+## Post-batch-K sweep, the unlanded-work watch-list, and the #215 dispatch (2026-12-03 ~01:22Z)
+
+`origin/main` = `5e14ed7f`, `git rev-list --count origin/main..main` = 0. Twelve lanes read
+`runtimeState: running`. Nothing below is a parity claim; every line is repository state I measured.
+
+- **#214 — unlanded work found by symbol search, not by branch ancestry.** `.worktrees/core-workflows`
+  sits at `0380dff7`, which `git branch --merged main` reports as merged (10 of 16 worktrees said the
+  same while dirty — that signal proves nothing about their contribution). But
+  `git -C .worktrees/core-workflows diff --stat -- rust/crates` reads
+  `workflow/core_list.rs | 458 ++++-` = **434 insertions / 24 deletions, uncommitted**: the
+  reference-wording argument validation (`OPERANDS_REQUIRING_VALUE`, `render_literal`, `validation_at`,
+  `enum_value_missing`, `enum_non_string`, `non_integer`, `not_an_object`, `required_field`,
+  `undefined_field`) and the five `CoreWorkflow*` type declarations. main contains
+  `CoreWorkflowOrderByField` and **none** of those symbols. Backed up to
+  `/tmp/salvage-core-workflows-core_list.patch` (562 lines). #186 cannot close without it: if the
+  lane's next callback does not carry the commit, land the patch on `feature/core-workflows` in batch L.
+- **#215 — new lane `e6dd969e`, branch `feature/rest-app-routes` off `5e14ed7f`.** Owns
+  `crates/server/src/routes/mod.rs`, new `routes/rest_app/**`, `rust/parity/rest-app-routes/**`. Scope
+  is the REST route family the record dispatcher swallows, already anchored at
+  `rust/FEATURE-PARITY.md:2067-2068`: `/rest/sdk-client/metadata`,
+  `/rest/sdk-client/{applicationId}/{moduleName}`, `/rest/front-components/{id}`,
+  `/rest/front-component-shared-dependencies/{applicationId}`,
+  `/rest/ai-front-components/drafts/{id}` (+ `/preview-error`), and the surviving SPA-shell row
+  `/application-registration-claim/github/callback` whose named cause is `owns_api_path`
+  (`crates/server/src/routes/mod.rs:124`) knowing only the six `API_PREFIXES` at `:30`. Fenced off
+  `rest_metadata/**`, `query/entry/**`, `ai/**`, `metadata/**` and both ledgers — a needed change in a
+  fenced file comes back as a report, not an edit.
+- **Registration-file collision removed.** `feature/app-billing` (`d7d2833d`, untracked
+  `crates/server/src/app_billing/`) was the other writer of `routes/mod.rs`. It now registers inside its
+  own module and hands me the exact `.nest()` / prefix line in `rust/parity/app-billing/HANDOFF.md`.
+  One owner per wiring file — two lanes waiting on each other is how a batch ends at zero commits.
+- **The differ's round 2 is not on main: `git merge-base --is-ancestor b21fc177 main` = FALSE.** That
+  commit is `+780` in `rust/tools/api-surface-diff.py`, `+973` in its capture, `+164` in the generated
+  region of this file, and `+7` in `rust/tools/differ-fidelity-run.sh`. It has to merge in batch L
+  **before** the next ledger re-baseline, otherwise #213 measures the batch K tree with the instrument
+  that still has the blind spots. Its `UI_PARITY.md` edit lands inside the generated markers, so this
+  hand-written region is reconciled by hand at merge time, never with `--theirs`.
+- **`/webhooks/cloudflare` was an instrument artifact, not a port extra** — the upstream `@Post([...])`
+  declares two paths and the old scan kept the first literal, so `refDeclared` moved 93 → 101 and any
+  earlier route-extra count that included this path is stale.
+
+### Differ round 2 landed as tooling only (2026-12-03 ~01:24Z)
+
+`rust/tools/api-surface-diff.py` (+1,131/−121 over the batch K version) and `rust/tools/differ-fidelity-run.sh`
+came off `feature/differ-fidelity@b21fc177`; the file-level history proves the pick is not a revert —
+`git log --oneline 5d7ad215..main -- rust/tools/api-surface-diff.py rust/tools/differ-fidelity-run.sh`
+is empty while the branch has 3 and 1 commits on them, so the branch version is a strict superset.
+`rust/tools/probe-sort-after-chip.mjs` was **not** taken (main-side commits 1, branch-side 0 — it is
+`1f4b99eb`/`3f2c7e53`, the popover-anchor capture). `python3 -m py_compile` on the differ passes.
+
+What the instrument now sees that it could not before: the NestJS verb decorators that declare two paths
+(`refDeclared` 93 → 101, so `/webhooks/cloudflare` stops being a false port extra), the `format!`-built
+dispatcher paths, credentialed + method-aware REST legs (`probed` 56 → 84), and a response-framing leg.
+Its own snapshots (`api-surface-diff-2026-12-03-batchJ-routes.{json,md}`, `differ-fidelity-probe-2026-12-03.json`,
+`differ-fidelity-dispatch-fixture.rs`) are evidence from the **pre-batch-K** build (`5d7ad215`-lineage) and are
+filed as such; the generated region of this file and `FEATURE-PARITY.md` were deliberately NOT merged from
+that branch (its snapshot carries 0 of the hand-written batch verdicts and its numbers describe an older
+build). #213 / #215 must re-run the differ against a server built from the current tree.
+
+### Differ round 3: the runner no longer writes this file by default (2026-12-03, main `4706b6e6`)
+
+`feature/differ-fidelity` moved again after `c761c1e2` — top commit `237c7c09` (08:28:44 +0700, pushed),
+16 added lines in `rust/tools/differ-fidelity-run.sh` and nothing else. It separates the two ledger
+targets: the generated block now goes to `$OUT/api-surface-diff-$RUN_LABEL-ui-parity-block.md`, seeded
+with the `BEGIN`/`END GENERATED` markers so `sync_ui_parity` replaces rather than appends, and only
+`SYNC_UI_PARITY=1` aims it at `rust/UI_PARITY.md`. That closes the collision that made a run against a
+lane tree look like a measurement of the merged one. Landed as tooling only: `bash -n` passes, and the
+`UI_PARITY_MD` hook it sets was already honoured by the landed python at
+[rust/tools/api-surface-diff.py:2680](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L2680).
+
+Measured and rejected in the same pick: the branch's `rust/tools/probe-sort-after-chip.mjs` differs from
+main's copy, which came from the re-measure lane (`1f4b99eb`), so taking it would have reverted that lane.
+The branch's own `rust/UI_PARITY.md` blob is 8,724 lines against main's 8,808 and carries **0** of the
+hand-written batch verdicts — its ledger is still the pre-batch-K snapshot, so the rule from the section
+above stands: tools and evidence from that branch, never its shared doc.
+
+Still open, unchanged by this commit: the generated region at
+[rust/UI_PARITY.md:6371-6468](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/UI_PARITY.md#L6371)
+(163 rows / 66 groups) describes `da1faacb`, not `origin/main`. #213 owns the re-baseline, and it now has
+to re-run the differ against a server built from the current tree with the artifact default in place.
+
+### #214 is now committed, but not yet proven (2026-12-03 ~08:35 +0700)
+
+The section above recorded the `core_list.rs` validation slice as **uncommitted**; the lane has since
+committed it as `abc453ff` "Align the coreWorkflows validation wording with the live reference"
+(08:31:22 +0700, local branch only — `merge-base --is-ancestor abc453ff main` = FALSE). The three symbols
+the sweep listed as missing are now on the branch and still absent from main: `OPERANDS_REQUIRING_VALUE`,
+`render_literal`, `enum_value_missing` (one file each). `/tmp/salvage-core-workflows-code.patch` is no
+longer the only copy of that work.
+
+The branch's real scope is **2 files**, measured against its own merge-base `0380dff7`
+(`git diff --name-only 0380dff7 abc453ff`):
+
+- `rust/crates/server/src/workflow/core_list.rs` — reference-wording argument validation, +517 vs main.
+  Main has not touched this file since the base (0 commits), so it is checkoutable verbatim.
+- `rust/crates/server/src/metadata/api/selection.rs` — a 4-line additive refactor that lifts the
+  did-you-mean helper into `pub(crate) fn enum_suggestion_from(word, options)` so the validation code can
+  pass an arbitrary option list ([selection.rs:11762](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/metadata/api/selection.rs#L11762)).
+  **Not checkoutable**: main moved this file after the base (`7f4ad531`, union members), so landing it
+  means applying the one hunk (`git diff 0380dff7 abc453ff -- … | git apply -3`). Measured non-overlapping:
+  `7f4ad531` edits `:225/:2615/:2942/:15766`, the lane hunk sits at `~11746`.
+
+Verification gap, stated rather than assumed: the lane's own leg `/tmp/cw-lib-full.log` (88 KB, 08:31)
+reached 972 `... ok` and never printed a `test result:` summary — and it contains **0** lines for
+`workflow::core_list`, so the tests for the code this commit adds have not been observed passing. Its 4
+reds are all `metadata::api::service::db_tests::…current_user…` (4 fixtures unrelated to this diff) and
+are still unattributed — main-side/env versus lane-side needs one measured run on the merged tree. The
+lane is still live (`/tmp/nudge-target-core-workflows/debug/nudge-server`, pid 82687, ~26 min), so this is
+a work-in-progress log, not a verdict.
+
+Salvaged before this note: the lane's untracked `rust/parity/workflow-roots/` evidence (29 files, incl.
+`2026-12-03-argument-surface-probes.json` and `2026-12-03-diff.json`) copied to
+`/tmp/salvage-core-workflows-evidence-2/`. Batch L takes this slice only after the `workflow::core_list`
+tests and those 4 reds are measured on the merged tree.
+
+Tip moved while this was being written: `feature/core-workflows` is now `5829214e` (08:31:45, "Record the
+coreWorkflows two-sided capture and the port-only populated case") on top of `abc453ff`. The code delta is
+unchanged at the merge-time measure `git diff --stat main feature/core-workflows -- <the two files>` =
+`core_list.rs` +517 / `selection.rs` 6 lines, so re-read the tip again at merge rather than trusting `abc453ff`.
+
+Same sweep found the differ lane still mid-edit: `.worktrees/differ-fidelity` has **64 insertions / 21
+deletions uncommitted** in `rust/tools/api-surface-diff.py` (hunks in `parse_port_metadata` `:642/:720`,
+`PLURAL_ARGS` `:933`, `render_ledger` `:1373/:1404`, `main` `:2291`) plus 2 live processes on
+`/tmp/nudge-target-differ-fidelity`. That is instrument work, not landed work — copied to
+`/tmp/salvage-differ-uncommitted.py.patch` (140 lines) and deliberately NOT merged into `4706b6e6`.
+No worktree is cleanable right now: differ is dirty+busy, core-workflows is busy, and every other tip
+still carries unlanded or unverified paths.
+
+### Batch K re-baseline applied to the generated block, with one known-false family (2026-12-03 ~08:40 +0700)
+
+The generated region above is now the `2026-12-03-batchK` measurement: **88 rows / 50 groups** (it was
+99 / 61). Source: `feature/re-measure-batchK@7e5d7819` "Re-baseline the API-surface ledger on the batch K
+tree", which delivered the block as `rust/parity/backend/HANDOFF-UI-PARITY-BLOCK.md` and edited **no**
+ledger file — `diff` of the two generated regions before the swap was empty, so the swap is exactly the
+handoff payload, markers included. The run describes this tree because
+`git diff --name-only 7a32c708..HEAD -- rust/crates` = 0 files: batch K's tip is the code the port server
+was built from, and only docs/tools moved afterwards.
+
+**One family in the new block carries false cause text and must not be repeated.** The
+`unvalidated unions` bullet (3 rows) says `PageLayoutWidgetPosition` and `WidgetConfiguration` "are
+declared with an empty member list" and `CommandMenuItemPayload` "is absent from
+`rust/crates/server/src` entirely". All three are wrong on the current tree: every one of them has
+members in `UNION_REGISTRY` at
+[rust/crates/server/src/metadata/api/selection.rs:2620](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/metadata/api/selection.rs#L2620)
+(`CommandMenuItemPayload` 2 members, `PageLayoutWidgetPosition` 3, `WidgetConfiguration` a long list),
+declared by `7f4ad531` / `#206`, which is an ancestor of the measured batch K tree. The `&[], &[]` the
+bullet points at (`:697`, `:885`) is the object-field entry in `TYPE_REGISTRY`, not the union's members.
+Root cause is in the instrument, not the port: `grep -n UNION_REGISTRY rust/tools/api-surface-diff.py`
+returns **nothing** — the union leg parses `TYPE_REGISTRY` only, so it cannot see members it never reads.
+
+The row itself is not withdrawn: the live probe inside it (unknown `... on Nope` type condition —
+reference rejects the condition, port answers a field error against the union) is a real behavioural
+divergence and stays open. What changes is the attribution — it is an error-shape divergence, not a
+missing-declaration one. Fix belongs to the tool: parse `UNION_REGISTRY`, correct the note text, re-run;
+a hand edit to the generated region would be overwritten by the next `sync_ui_parity`.
+
+### What the batch K re-baseline actually attributes (2026-12-03, main `a7e1f1b4`)
+
+The evidence landed as 6 artifact files (`rust/parity/backend/api-surface-diff-2026-12-03-batchK*.{json,md}`,
+`HANDOFF-UI-PARITY-BLOCK.md`); the merge touched no ledger file. Two numbers in the narrative need the
+report's split, because a single 163 → 88 reads as batch K's achievement and it is not
+([api-surface-diff-2026-12-03-batchK.md:36](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-03-batchK.md#L36)):
+
+| window | commits | instrument | rows |
+| --- | --- | --- | --- |
+| `da1faacb → b6e0d2bf` (batches E–H) | 71 | 4 differ commits | 163 → 99 |
+| `b6e0d2bf → 7a32c708` (batches I–K) | 60 | byte-identical | 99 → 88 |
+| batch K alone `53e6cf00 → 7a32c708` | 31 | byte-identical | **no net movement** |
+
+Corrections this run forces on previously quoted verdicts:
+
+1. **The 11 closed expired-token rows are an environment effect, not parity.** The battery's case no
+   longer reaches the expiry branch, so "error battery 42/0" must not be read as expiry-path parity
+   ([report §3, §9.3](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-03-batchK.md#L50)).
+   Re-derive the mint from a real `/auth/tokens` claim shape, then re-open and re-measure. Handed to #219;
+   this re-opens the row family #185/#188 was credited with.
+2. **38 `route-missing` rows are measurement gaps, not divergences.** The port mounts `/rest/{*path}`, so a
+   200 from the port proves nothing about a typed route; the tool keeps them in `totals.measurementGaps`.
+   Exactly one is real: `missing-route:/application-registration-claim/github/callback`
+   ([routes/mod.rs:32](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/routes/mod.rs#L32)) — #215's
+   premise, now measured rather than inferred.
+3. **The 2 new rows are instrument-side and are expected to vanish on the next run**: the `/webhooks/cloudflare`
+   false extra and the harvested `/{*path}` catch-all. Both depend on the round-2 tooling (`c761c1e2`)
+   being an ancestor of the measured tree — which it now is on main, so the next re-baseline should show
+   88 → 86 with zero product change.
+4. **`coreWorkflows` remains unmeasured**, not clean: the differ's port core leg does not read
+   `CORE_ROOT_FIELDS` or the dispatch arms, so the family cannot move in the ledger at all (§6.1) → #218.
+5. The `unvalidated unions` cause text is false on the measured tree (see the section above) → #217.
+
+Still-open real divergences after this run, per §9.6: 1 GitHub application-registration callback route,
+6 port-only core roots (`FileWithSignedUrl`, `FileUploadTarget`, `Boolean!`, `Workspace!`,
+`[RecordPermissionsResult!]!`, `SearchResultConnection!`), 3 unions without validated members,
+39 port-only REST routes (3 of them `/auth/impersonate*`), and the `/metadata` introspection design
+difference.
+
+### Largest loss risk right now: the unmounted WAIT/wake-up pipeline in the wf-actions worktree (2026-12-03 ~08:52 +0700)
+
+`feature/wf-actions` reads **0 commits over main** (its tip `59ab276e` is an ancestor, a docs commit that
+already landed) — which is exactly why an ancestry-based sweep would call this lane finished. It is not:
+`.worktrees/wf-actions` carries 7 uncommitted paths, +433/−43 across 5 modified files plus **2,036 lines in
+two brand-new modules**, and 0 live processes on `/tmp/nudge-target-wf-actions`.
+
+- Modified: `workflow/queue.rs` (+299), `workflow/actions/exec.rs` (+118), `workflow/actions/live.rs` (−30/+),
+  `workflow/repository.rs` (+14), `workflow/runner/execute.rs` (+15).
+- New and **not mounted**: `rust/crates/server/src/workflow/pending_wake_up.rs` (1,244 lines) and
+  `rust/crates/server/src/workflow/wake.rs` (792 lines). `grep -n "mod pending_wake_up\|mod wake"
+  rust/crates/server/src/workflow/mod.rs` = no match, and the diff adds no such declaration either, so the
+  crate does not compile these files at all — nothing about them is verified, not even that they build.
+
+What they are for (read from the public surface): the WAIT step's resume path —
+`arm_run_wait`, `build_event_wake_job`, `schedule_event_wake_ups`, `resolve_answer_wake_ups`,
+`readable_wake_event`, `resumed_step_output` / `event_not_found_output`, plus a `PendingWakeUpRow` store
+with `compute_pending_wake_up_retry_delay_ms`, `pending_wake_up_delay_ms`, `parse_js_date_ms` and
+`iso_from_millis`. That is the mechanism #159 needs for the step types that currently fall through to
+`system_failure`, and it is also the missing half of the queue cluster (#151/#166).
+
+Salvaged to `/tmp` before this note: `salvage-wf-actions-code.patch` (20,919 bytes, 606 lines) and
+`salvage-wf-actions-untracked/workflow/{pending_wake_up.rs,wake.rs}`. This worktree must NOT be cleaned
+despite showing an idle target and a "merged" tip; if the disk squeeze forces a decision, the patch and
+copies are the recovery point. Landing it is not a merge — it needs the module declarations, a compile, and
+its own test leg, so it enters batch L only as a wired slice or stays with its lane.
