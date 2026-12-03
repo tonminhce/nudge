@@ -1,0 +1,251 @@
+{
+ "creds": "/tmp/mc196-pre-token.json",
+ "mode": "full",
+ "origin": "http://127.0.0.1:3000",
+ "planes": {
+  "/metadata": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "roots": {
+    "chatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "query { chatThread(id: \"e0000000-0000-4000-8000-000000000000\") { __typename id } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "createChatThread": {
+     "dataNode": {
+      "__typename": "AgentChatThread",
+      "id": null
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { createChatThread(channelId: \"713aa92d-0be3-46e5-8b44-5a5460a18614\") { __typename id } }",
+     "raw": {
+      "data": {
+       "createChatThread": {
+        "__typename": "AgentChatThread",
+        "id": null
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "generate": {
+     "dataNode": {
+      "__typename": "GenerateResult"
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { generate(input: { input: [{ role: user, content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "data": {
+       "generate": {
+        "__typename": "GenerateResult"
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "openDirectMessage": {
+     "dataNode": "",
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { openDirectMessage(workspaceMemberId: \"e0000000-0000-4000-8000-000000000000\") }",
+     "raw": {
+      "data": {
+       "openDirectMessage": ""
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": ""
+    },
+    "retryChatMessage": {
+     "dataNode": {
+      "__typename": "SendChatMessageResult"
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { retryChatMessage(threadId: \"32390bf7-595d-4cfb-a63f-2eae2728e6ba\") { __typename } }",
+     "raw": {
+      "data": {
+       "retryChatMessage": {
+        "__typename": "SendChatMessageResult"
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": {
+      "__typename": "RunAgentResult"
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"b0cd2879-924a-4ae8-8616-5712ca6eaa0f\", messages: [{ role: user, content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "data": {
+       "runAgent": {
+        "__typename": "RunAgentResult"
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    },
+    "sendChatMessage": {
+     "dataNode": {
+      "__typename": "SendChatMessageResult"
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { sendChatMessage(threadId: \"b88f96dc-ed78-46e0-bb84-0692027710f6\", messageId: \"9636cccf-b926-4e8b-ab7c-fed2f2a2448b\", text: \"probe\") { __typename } }",
+     "raw": {
+      "data": {
+       "sendChatMessage": {
+        "__typename": "SendChatMessageResult"
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "stopAgentChatStream": {
+     "dataNode": false,
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopAgentChatStream(threadId: \"10e57119-e572-436a-b304-e1e105e4d79b\") }",
+     "raw": {
+      "data": {
+       "stopAgentChatStream": false
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": false
+    },
+    "stopGenerate": {
+     "dataNode": false,
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopGenerate(input: { runId: \"f0bf7d7e-821e-4fcf-8f5d-c0071075485b\" }) }",
+     "raw": {
+      "data": {
+       "stopGenerate": false
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": false
+    }
+   },
+   "wroteRows": false
+  }
+ },
+ "roots": [
+  "chatThread",
+  "createChatThread",
+  "openDirectMessage",
+  "sendChatMessage",
+  "retryChatMessage",
+  "stopAgentChatStream",
+  "runAgent",
+  "generate",
+  "stopGenerate"
+ ],
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+}

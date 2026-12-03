@@ -680,10 +680,7 @@ async fn deliver_metadata(state: &crate::state::AppState, event: &PendingEvent) 
         let input = crate::webhook::dispatch::MetadataEventBatchInput {
             name: crate::events::gate::compute_metadata_event_name(metadata_name, event_type),
             workspace_id: event.workspace_id.to_string(),
-            user_id: event
-                .actor
-                .as_ref()
-                .and_then(|actor| actor.user_id.clone()),
+            user_id: event.actor.as_ref().and_then(|actor| actor.user_id.clone()),
             api_key_id: None,
             events: webhook_events,
         };
@@ -1670,9 +1667,7 @@ mod tests {
             .ok()
             .filter(|url| !url.trim().is_empty())
         else {
-            eprintln!(
-                "skipping the relay metadata queue test: NUDGE_TEST_DATABASE_URL is unset"
-            );
+            eprintln!("skipping the relay metadata queue test: NUDGE_TEST_DATABASE_URL is unset");
             return;
         };
         let Some(redis_url) = crate::test_support::test_redis_url() else {
@@ -1733,12 +1728,19 @@ mod tests {
         let delivered = tick(&state)
             .await
             .expect("the relay tick claims the aged metadata batch");
-        assert!(delivered >= 1, "the relay claims the batch, got {delivered}");
+        assert!(
+            delivered >= 1,
+            "the relay claims the batch, got {delivered}"
+        );
         let frame = next_frame(&mut receiver, 5).await;
         let events = frame["metadataEvents"]
             .as_array()
             .expect("the relayed frame carries metadata events");
-        assert_eq!(events.len(), 1, "the recovered batch reaches the stream once");
+        assert_eq!(
+            events.len(),
+            1,
+            "the recovered batch reaches the stream once"
+        );
         assert_eq!(events[0]["recordId"].as_str(), Some(record_id.as_str()));
         let job = sqlx::query_as::<_, (String, Value, String)>(
             "SELECT status, payload, queue FROM core.\"queueJob\" \
@@ -1808,11 +1810,13 @@ mod tests {
             .execute(&state.core_pool)
             .await
             .expect("cleaning the relayed metadata rows");
-        sqlx::query("DELETE FROM core.\"queueJob\" WHERE name = $1 AND payload->>'workspaceId' = $2")
-            .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
-            .bind(workspace_id.to_string())
-            .execute(&queue_pool)
-            .await
-            .expect("cleaning the relayed queue rows");
+        sqlx::query(
+            "DELETE FROM core.\"queueJob\" WHERE name = $1 AND payload->>'workspaceId' = $2",
+        )
+        .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
+        .bind(workspace_id.to_string())
+        .execute(&queue_pool)
+        .await
+        .expect("cleaning the relayed queue rows");
     }
 }

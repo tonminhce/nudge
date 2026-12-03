@@ -206,7 +206,10 @@ fn metadata_outbox_batches(
         .collect()
 }
 
-async fn record_metadata_outbox(state: &crate::state::AppState, batch: &OutboxBatch) -> Option<Uuid> {
+async fn record_metadata_outbox(
+    state: &crate::state::AppState,
+    batch: &OutboxBatch,
+) -> Option<Uuid> {
     let Ok(mut connection) = state.core_pool.acquire().await else {
         tracing::warn!(
             workspace_id = %batch.workspace_id,
@@ -336,7 +339,8 @@ pub async fn publish_metadata_events(
 
     if relay_rows {
         if let Some(batch_id) = persisted {
-            if let Err(error) = outbox::mark_batch_dispatched(&ctx.state.core_pool, batch_id).await {
+            if let Err(error) = outbox::mark_batch_dispatched(&ctx.state.core_pool, batch_id).await
+            {
                 tracing::warn!(
                     workspace_id = %ctx.workspace_id,
                     metadata_name,
@@ -372,7 +376,10 @@ mod tests {
     use super::*;
     use crate::events::payload::metadata_event_json;
     use crate::events::role_access::channel_grants_rewrite_is_needed;
+
     use crate::metadata::api::graphql::FieldSelection;
+
+    type OutboxRow = (Option<String>, Option<String>, String, Option<String>);
 
     fn lane_auth(workspace_id: Uuid) -> crate::auth::middleware::AuthContext {
         crate::auth::middleware::AuthContext {
@@ -435,10 +442,7 @@ mod tests {
         Some((state, Uuid::new_v4()))
     }
 
-    async fn outbox_rows(
-        pool: &sqlx::PgPool,
-        workspace_id: Uuid,
-    ) -> Vec<(Option<String>, Option<String>, String, Option<String>)> {
+    async fn outbox_rows(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<OutboxRow> {
         sqlx::query_as(
             "SELECT \"eventName\", \"metadataName\", status, \
              payload->'events'->0->>'recordId' FROM core.\"databaseEvent\" \
@@ -450,13 +454,8 @@ mod tests {
         .expect("reading the metadata outbox rows")
     }
 
-    fn rows_with_status<'a>(
-        rows: &'a [(Option<String>, Option<String>, String, Option<String>)],
-        status: &str,
-    ) -> Vec<&'a (Option<String>, Option<String>, String, Option<String>)> {
-        rows.iter()
-            .filter(|row| row.2 == status)
-            .collect()
+    fn rows_with_status<'a>(rows: &'a [OutboxRow], status: &str) -> Vec<&'a OutboxRow> {
+        rows.iter().filter(|row| row.2 == status).collect()
     }
 
     async fn queued_metadata_batch(
@@ -484,7 +483,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_published_metadata_event_is_written_before_it_is_broadcast() {
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
         let Some((state, workspace_id)) = lane_state().await else {
             eprintln!(
                 "skipping the metadata write-order test: NUDGE_TEST_DATABASE_URL or TEST_REDIS_URL is unset"
@@ -595,7 +596,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_published_metadata_event_reaches_the_durable_webhook_queue_not_a_detached_task() {
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
         let Some((state, workspace_id)) = lane_state().await else {
             eprintln!(
                 "skipping the metadata queue test: NUDGE_TEST_DATABASE_URL or TEST_REDIS_URL is unset"
@@ -622,9 +625,10 @@ mod tests {
             "workspaceId": workspace_id.to_string(),
             "events": [ { "recordId": record_id } ],
         });
-        let (status, payload, max_attempts, is_system_job) = queued_metadata_batch(&queue_pool, &input)
-            .await
-            .expect("the metadata webhook batch is a core.queueJob row so it outlives the request");
+        let (status, payload, max_attempts, is_system_job) =
+            queued_metadata_batch(&queue_pool, &input).await.expect(
+                "the metadata webhook batch is a core.queueJob row so it outlives the request",
+            );
         assert_eq!(status, "waiting");
         assert_eq!(
             payload["name"].as_str(),
@@ -650,8 +654,11 @@ mod tests {
             "the queue row is written with the default system scope the record batch uses"
         );
         assert_eq!(
-            rows_with_status(&outbox_rows(&state.core_pool, workspace_id).await, "DISPATCHED")
-                .len(),
+            rows_with_status(
+                &outbox_rows(&state.core_pool, workspace_id).await,
+                "DISPATCHED"
+            )
+            .len(),
             1,
             "the outbox row only stops being recoverable after the durable enqueue"
         );

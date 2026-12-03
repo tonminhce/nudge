@@ -1,0 +1,1463 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "probes": {
+  "agentChatChannelRoles": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatChannelSummaries": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatChannelThreadIds": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentChatChannelThreadIds\" argument \"channelId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatChannels": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatOpenThreadsSummary": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentRunInsights": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRunInsights\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRunInsights\" argument \"timeZone\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentRunSummaries": {
+   "body": {
+    "data": {
+     "agentRunSummaries": []
+    }
+   },
+   "http": 200
+  },
+  "agentRuns": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "aiChatUsage": {
+   "body": {
+    "data": {
+     "aiChatUsage": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "aiChatUserCreditsUsage": {
+   "body": {
+    "data": {
+     "aiChatUserCreditsUsage": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "chatMessages": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "chatStreamCatchupChunks": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findWorkspaceAiStats": {
+   "body": {
+    "data": {
+     "findWorkspaceAiStats": {
+      "__typename": "WorkspaceAiStats"
+     }
+    }
+   },
+   "http": 200
+  },
+  "getAiSystemPromptPreview": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getToolIndex": {
+   "body": {
+    "data": {
+     "getToolIndex": [
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      }
+     ]
+    }
+   },
+   "http": 200
+  },
+  "getToolInputSchema": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 28,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getToolInputSchema\" must not have a selection since type \"JSON\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getToolInputSchema\" argument \"toolName\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  }
+ },
+ "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+}

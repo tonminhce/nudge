@@ -1,0 +1,389 @@
+{
+ "creds": "/tmp/mc196-post-token.json",
+ "mode": "full",
+ "origin": "http://127.0.0.1:3110",
+ "planes": {
+  "/metadata": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "roots": {
+    "chatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "query { chatThread(id: \"e0000000-0000-4000-8000-000000000000\") { __typename id } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "createChatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { createChatThread(channelId: \"c8ba00ee-27df-43e7-9aec-2a140309118b\") { __typename id } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "generate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "INTERNAL_SERVER_ERROR",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "No AI models are available. Configure at least one AI provider.",
+       "subCode": "API_KEY_NOT_CONFIGURED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { generate(input: { input: [{ role: user, content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "subCode": "API_KEY_NOT_CONFIGURED",
+         "userFriendlyMessage": "API key is not configured."
+        },
+        "message": "No AI models are available. Configure at least one AI provider."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "openDirectMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { openDirectMessage(workspaceMemberId: \"e0000000-0000-4000-8000-000000000000\") }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": ""
+    },
+    "retryChatMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { retryChatMessage(threadId: \"6100932e-6e13-4b63-a348-83ea8077c792\") { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Agent 7018717c-4575-49e7-958a-877b0bcaea26 not found",
+       "subCode": "AGENT_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"7018717c-4575-49e7-958a-877b0bcaea26\", messages: [{ role: user, content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "AGENT_NOT_FOUND",
+         "userFriendlyMessage": "Agent not found."
+        },
+        "message": "Agent 7018717c-4575-49e7-958a-877b0bcaea26 not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    },
+    "sendChatMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { sendChatMessage(threadId: \"1ff0b8f6-4df6-4134-92d1-f43dcd88bb46\", messageId: \"d8620123-fae2-4c78-9ebf-f854a6f5b2b1\", text: \"probe\") { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "stopAgentChatStream": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopAgentChatStream(threadId: \"6fef2e41-e2a0-4069-871b-d3f0f3a1c1c2\") }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": false
+    },
+    "stopGenerate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "BAD_USER_INPUT",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "runId needs a workspace member session or an application access token",
+       "subCode": "INVALID_AGENT_INPUT"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopGenerate(input: { runId: \"742ddf2d-00b5-4f8c-add1-8d3bad86d9c1\" }) }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "BAD_USER_INPUT",
+         "subCode": "INVALID_AGENT_INPUT",
+         "userFriendlyMessage": "Invalid agent input."
+        },
+        "message": "runId needs a workspace member session or an application access token"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": false
+    }
+   },
+   "wroteRows": false
+  }
+ },
+ "roots": [
+  "chatThread",
+  "createChatThread",
+  "openDirectMessage",
+  "sendChatMessage",
+  "retryChatMessage",
+  "stopAgentChatStream",
+  "runAgent",
+  "generate",
+  "stopGenerate"
+ ],
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+}

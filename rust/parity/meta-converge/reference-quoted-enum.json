@@ -1,0 +1,175 @@
+{
+ "creds": "/tmp/ref-token-creds.json",
+ "mode": "quoted",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "planes": {
+  "/metadata": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentChatThreads\" on type \"Query\". Did you mean \"agentChatChannels\" or \"chatThread\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 41,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentMessages\" on type \"Query\". Did you mean \"chatMessages\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 70,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentTurns\" on type \"Query\". Did you mean \"agentRuns\"?"
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentChatThreads\" on type \"Query\". Did you mean \"agentChatChannels\" or \"chatThread\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 41,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentMessages\" on type \"Query\". Did you mean \"chatMessages\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 70,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentTurns\" on type \"Query\". Did you mean \"agentRuns\"?"
+     }
+    ]
+   },
+   "roots": {
+    "generate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\". Did you mean the enum value \"user\"?",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { generate(input: { input: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 46,
+          "line": 1
+         }
+        ],
+        "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\". Did you mean the enum value \"user\"?"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\". Did you mean the enum value \"user\"?",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"u-nope\", messages: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 85,
+          "line": 1
+         }
+        ],
+        "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\". Did you mean the enum value \"user\"?"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    }
+   },
+   "wroteRows": false
+  }
+ },
+ "roots": [
+  "runAgent",
+  "generate"
+ ],
+ "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+}

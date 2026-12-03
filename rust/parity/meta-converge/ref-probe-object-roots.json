@@ -1,0 +1,188 @@
+{
+ "findWorkspaceAiStats": {
+  "argless_answer": {
+   "findWorkspaceAiStats": {
+    "__typename": "WorkspaceAiStats"
+   }
+  },
+  "field_shapes": [
+   [
+    "conversationsCount",
+    null,
+    "Int"
+   ],
+   [
+    "skillsCount",
+    null,
+    "Int"
+   ],
+   [
+    "toolsCount",
+    null,
+    "Int"
+   ]
+  ],
+  "scalars_selected": [],
+  "type": "WorkspaceAiStats"
+ },
+ "getPublicWorkspaceDataByDomain": {
+  "argless_answer": {
+   "getPublicWorkspaceDataByDomain": {
+    "__typename": "PublicWorkspaceData",
+    "displayName": "Default Workspace",
+    "logo": ""
+   }
+  },
+  "field_shapes": [
+   [
+    "id",
+    null,
+    "UUID"
+   ],
+   [
+    "authProviders",
+    null,
+    "AuthProviders"
+   ],
+   [
+    "authBypassProviders",
+    "OBJECT",
+    "AuthBypassProviders"
+   ],
+   [
+    "logo",
+    "SCALAR",
+    "String"
+   ],
+   [
+    "displayName",
+    "SCALAR",
+    "String"
+   ],
+   [
+    "workspaceUrls",
+    null,
+    "WorkspaceUrls"
+   ]
+  ],
+  "scalars_selected": [
+   "logo",
+   "displayName"
+  ],
+  "type": "PublicWorkspaceData"
+ },
+ "getUsageAnalytics": {
+  "argless_answer": {
+   "getUsageAnalytics": {
+    "__typename": "UsageAnalytics"
+   }
+  },
+  "field_shapes": [
+   [
+    "usageByUser",
+    null,
+    null
+   ],
+   [
+    "usageByOperationType",
+    null,
+    null
+   ],
+   [
+    "usageByApplication",
+    null,
+    null
+   ],
+   [
+    "usageByModel",
+    null,
+    null
+   ],
+   [
+    "timeSeries",
+    null,
+    null
+   ],
+   [
+    "periodStart",
+    null,
+    "DateTime"
+   ],
+   [
+    "periodEnd",
+    null,
+    "DateTime"
+   ],
+   [
+    "userDailyUsage",
+    "OBJECT",
+    "UsageUserDaily"
+   ]
+  ],
+  "scalars_selected": [],
+  "type": "UsageAnalytics"
+ },
+ "getWorkspaceCreationDefaults": {
+  "argless_answer": {
+   "getWorkspaceCreationDefaults": {
+    "__typename": "WorkspaceCreationDefaultsDTO"
+   }
+  },
+  "field_shapes": [
+   [
+    "displayName",
+    null,
+    "String"
+   ],
+   [
+    "subdomain",
+    null,
+    "String"
+   ]
+  ],
+  "scalars_selected": [],
+  "type": "WorkspaceCreationDefaultsDTO"
+ },
+ "twoFactorAuthenticationBackupCodeStatus": {
+  "argless_answer": {
+   "twoFactorAuthenticationBackupCodeStatus": {
+    "__typename": "TwoFactorAuthenticationBackupCodeStatus"
+   }
+  },
+  "field_shapes": [
+   [
+    "remainingBackupCodeCount",
+    null,
+    "Int"
+   ]
+  ],
+  "scalars_selected": [],
+  "type": "TwoFactorAuthenticationBackupCodeStatus"
+ },
+ "usageQuotaDefinitions": {
+  "argless_answer": {
+   "usageQuotaDefinitions": {
+    "__typename": "UsageQuotaDefinitions"
+   }
+  },
+  "field_shapes": [
+   [
+    "definitions",
+    null,
+    null
+   ],
+   [
+    "isIntraWorkspaceLimitEntitled",
+    null,
+    "Boolean"
+   ],
+   [
+    "hasAllowancePeriod",
+    null,
+    "Boolean"
+   ]
+  ],
+  "scalars_selected": [],
+  "type": "UsageQuotaDefinitions"
+ }
+}

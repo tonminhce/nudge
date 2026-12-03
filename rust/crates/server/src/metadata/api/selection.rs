@@ -3030,6 +3030,7 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "applicationGrantedIframeMediaPermissions",
         "[IframeMediaPermission!]",
     ),
+    ("PageLayoutWidget", "configuration", "WidgetConfiguration!"),
     ("PieChartData", "data", "[PieChartDataItem!]!"),
     (
         "PublicImapSmtpCaldavConnectionParameters",
@@ -3580,7 +3581,6 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "String",
     ),
     ("PageLayoutWidget", "conditionalDisplay", "JSON"),
-    ("PageLayoutWidget", "configuration", "WidgetConfiguration!"),
     ("PageLayoutWidget", "createdAt", "DateTime!"),
     ("PageLayoutWidget", "deletedAt", "DateTime"),
     ("PageLayoutWidget", "id", "UUID!"),

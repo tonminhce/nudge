@@ -1,0 +1,630 @@
+{
+ "creds": "/tmp/mc196-pre-token.json",
+ "mode": "full",
+ "origin": "http://127.0.0.1:3000",
+ "planes": {
+  "/graphql": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "roots": {
+    "chatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"chatThread\" on type \"Query\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "query { chatThread(id: \"e0000000-0000-4000-8000-000000000000\") { __typename id } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 9,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"chatThread\" on type \"Query\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "createChatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"createChatThread\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { createChatThread(channelId: \"e60adeed-6d3a-4a18-b5d3-375da5a1a96a\") { __typename id } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"createChatThread\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "generate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"generate\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { generate(input: { input: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"generate\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "openDirectMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"openDirectMessage\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { openDirectMessage(workspaceMemberId: \"e0000000-0000-4000-8000-000000000000\") }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"openDirectMessage\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": ""
+    },
+    "retryChatMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"retryChatMessage\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { retryChatMessage(threadId: \"b5a11647-e327-4053-8b85-ac956b620a25\") { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"retryChatMessage\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"runAgent\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"u-nope\", messages: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"runAgent\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    },
+    "sendChatMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"sendChatMessage\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { sendChatMessage(threadId: \"a33765e7-278c-43af-a8a7-d32291c33420\", messageId: \"61e308da-0c97-40a6-a3b0-e17c49ea7aa6\", text: \"probe\") { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"sendChatMessage\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "stopAgentChatStream": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"stopAgentChatStream\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { stopAgentChatStream(threadId: \"d1530642-cca9-41ab-bf2f-07449b196560\") }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"stopAgentChatStream\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": false
+    },
+    "stopGenerate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Cannot query field \"stopGenerate\" on type \"Mutation\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": false,
+     "query": "mutation { stopGenerate(input: { runId: \"bb94c3f6-c6c6-4438-bec2-d531e94c52b5\" }) }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "locations": [
+         {
+          "column": 12,
+          "line": 1
+         }
+        ],
+        "message": "Cannot query field \"stopGenerate\" on type \"Mutation\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": false
+    }
+   },
+   "wroteRows": false
+  },
+  "/metadata": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "roots": {
+    "chatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "NOT_FOUND",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Thread not found",
+       "subCode": "THREAD_NOT_FOUND"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "query { chatThread(id: \"e0000000-0000-4000-8000-000000000000\") { __typename id } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "NOT_FOUND",
+         "subCode": "THREAD_NOT_FOUND",
+         "userFriendlyMessage": "Chat thread not found."
+        },
+        "message": "Thread not found"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "createChatThread": {
+     "dataNode": {
+      "__typename": "AgentChatThread",
+      "id": null
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { createChatThread(channelId: \"e60adeed-6d3a-4a18-b5d3-375da5a1a96a\") { __typename id } }",
+     "raw": {
+      "data": {
+       "createChatThread": {
+        "__typename": "AgentChatThread",
+        "id": null
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "generate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { generate(input: { input: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "openDirectMessage": {
+     "dataNode": "",
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { openDirectMessage(workspaceMemberId: \"e0000000-0000-4000-8000-000000000000\") }",
+     "raw": {
+      "data": {
+       "openDirectMessage": ""
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": ""
+    },
+    "retryChatMessage": {
+     "dataNode": {
+      "__typename": "SendChatMessageResult"
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { retryChatMessage(threadId: \"b5a11647-e327-4053-8b85-ac956b620a25\") { __typename } }",
+     "raw": {
+      "data": {
+       "retryChatMessage": {
+        "__typename": "SendChatMessageResult"
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"u-nope\", messages: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    },
+    "sendChatMessage": {
+     "dataNode": {
+      "__typename": "SendChatMessageResult"
+     },
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { sendChatMessage(threadId: \"a33765e7-278c-43af-a8a7-d32291c33420\", messageId: \"61e308da-0c97-40a6-a3b0-e17c49ea7aa6\", text: \"probe\") { __typename } }",
+     "raw": {
+      "data": {
+       "sendChatMessage": {
+        "__typename": "SendChatMessageResult"
+       }
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "stopAgentChatStream": {
+     "dataNode": false,
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopAgentChatStream(threadId: \"d1530642-cca9-41ab-bf2f-07449b196560\") }",
+     "raw": {
+      "data": {
+       "stopAgentChatStream": false
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": false
+    },
+    "stopGenerate": {
+     "dataNode": false,
+     "errors": [],
+     "http": 200,
+     "keys": [
+      "data"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopGenerate(input: { runId: \"bb94c3f6-c6c6-4438-bec2-d531e94c52b5\" }) }",
+     "raw": {
+      "data": {
+       "stopGenerate": false
+      }
+     },
+     "stubAnswer": true,
+     "stubDefault": false
+    }
+   },
+   "wroteRows": false
+  }
+ },
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+}
