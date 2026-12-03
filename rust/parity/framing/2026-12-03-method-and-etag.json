@@ -1,0 +1,125 @@
+{
+ "case": "rest-framing-cause-triage",
+ "instrumentNote": "run_rest_framing samples DIFF_FRAMING_CAP paths (default 12) x GET/POST/OPTIONS: restFraming.comparisons=51, cleanComparisons=39, so the 12 rows are the whole sample but the sample is not the route census",
+ "ledgerAnchor": "rust/crates/server/src/routes/mod.rs:41 (12 rest-framing/framing rows in api-surface-diff-2026-12-03-batchU-seeded.json)",
+ "measuredAt": "2026-12-03T12:08Z",
+ "method": "uncredentialed read-only legs, no bodies sent, nothing written on either side",
+ "port": {
+  "GET /.well-known/api-catalog": {
+   "body": "{\n  \"linkset\": [\n    {\n      \"anchor\": \"http://127.0.0.1:3024/rest\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://127.0.0.1:3024/rest/open-api/co",
+   "headers": {
+    "content-length": "1513",
+    "content-type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8",
+    "vary": "Origin"
+   },
+   "status": 200
+  },
+  "GET /emailing/unsubscribe": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><s",
+   "headers": {
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "vary": "Origin"
+   },
+   "status": 400
+  },
+  "GET /oauth/introspect": {
+   "body": "",
+   "headers": {
+    "allow": "POST",
+    "content-length": "0",
+    "vary": "Origin"
+   },
+   "status": 405
+  },
+  "OPTIONS /healthz": {
+   "body": "",
+   "headers": {
+    "allow": "GET,HEAD",
+    "content-length": "0",
+    "vary": "Origin, Access-Control-Request-Headers"
+   },
+   "status": 204
+  },
+  "POST /auth/apps/authorize": {
+   "body": "",
+   "headers": {
+    "allow": "GET,HEAD",
+    "content-length": "0",
+    "vary": "Origin"
+   },
+   "status": 405
+  },
+  "POST /healthz": {
+   "body": "",
+   "headers": {
+    "allow": "GET,HEAD",
+    "content-length": "0",
+    "vary": "Origin"
+   },
+   "status": 405
+  },
+  "build": "rust/target/debug/nudge-server mtime 12-03 17:54, tree origin/main@8945db42, :3024"
+ },
+ "reference": {
+  "GET /.well-known/api-catalog": {
+   "body": "{\n  \"linkset\": [\n    {\n      \"anchor\": \"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/rest\",\n      \"service-desc\": [\n        {\n          \"href\": \"http://ws",
+   "headers": {
+    "content-length": "1745",
+    "content-type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8",
+    "etag": "W/\"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI\"",
+    "vary": "Origin"
+   },
+   "status": 200
+  },
+  "GET /emailing/unsubscribe": {
+   "body": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><s",
+   "headers": {
+    "content-length": "685",
+    "content-type": "text/html; charset=utf-8",
+    "etag": "W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\"",
+    "vary": "Origin"
+   },
+   "status": 400
+  },
+  "GET /oauth/introspect": {
+   "body": "{\"message\":\"Cannot GET /oauth/introspect\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "headers": {
+    "content-length": "79",
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8\"",
+    "vary": "Origin"
+   },
+   "status": 404
+  },
+  "OPTIONS /healthz": {
+   "body": "",
+   "headers": {
+    "content-length": "0",
+    "vary": "Origin, Access-Control-Request-Headers"
+   },
+   "status": 204
+  },
+  "POST /auth/apps/authorize": {
+   "body": "{\"message\":\"Cannot POST /auth/apps/authorize\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "headers": {
+    "content-length": "83",
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"53-y7Zqy9KZUw9MhlxIy9onsnJvoPY\"",
+    "vary": "Origin"
+   },
+   "status": 404
+  },
+  "POST /healthz": {
+   "body": "{\"message\":\"Cannot POST /healthz\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "headers": {
+    "content-length": "71",
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs\"",
+    "vary": "Origin"
+   },
+   "status": 404
+  },
+  "build": "twenty 2.61.0 container :3001, Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+ }
+}
