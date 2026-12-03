@@ -28,7 +28,7 @@ A non-null root field that errors nullifies the whole selection set (see `tab-be
 sibling `getPageLayouts` data disappears too); a nullable root is resolved to `null` and its
 siblings survive (`layout-beside-good`).
 
-On the port the deciding code is the writer, not the resolver: `metadata/api/handlers.rs:283`
+On the port the deciding code is the writer, not the resolver: `metadata/api/handlers.rs:284`
 turned every error into `ResponsePayload::errors(…)`, and `ResponsePayload::errors`
 (`handlers.rs:97`) forces `data: None`. The nullability information already existed in
 `selection.rs:4577` `ROOT_TYPE_TEXTS` and agrees with the upstream decorators
@@ -130,10 +130,15 @@ through `/metadata` here at all. Filed as its own OPEN row in `LEDGER-ROWS.md`.
 
 `bash rust/parity/meta-converge/flip-h2-h5.sh` removes one production arm at a time, runs the test
 that is supposed to notice, restores it, and runs again. Five flips: the nullable-root partial-data
-arm (`handlers.rs:283`), the subCode removal (`errors.rs:178`), the friendly-message literal, the
-echoed-id message (`page_layouts.rs:218-221`), and the `PageLayoutWidget.position` triple
+arm (`handlers.rs:284`), the subCode removal (`errors.rs:178`), the friendly-message literal, the
+echoed-id message (`page_layouts.rs:218-223`), and the `PageLayoutWidget.position` triple
 (`selection.rs:3034`). Markers `FLIP_RED_RC[…]` / `FLIP_GREEN_RC[…]` and the failing assertion are in
-`/tmp/mc-flip-h2.log`.
+`/tmp/mc-flip-h2.log`; the set re-ran clean on 2026-12-03 09:14:23Z (a fresh DB, five red 101s, five
+green 0s) after one fix to the script itself: f4's original removal pattern broke the `format!` call
+(`argument never used`, so the red was a compile error, not a failing test) and now replaces the
+whole `format!` expression with `"Page layout not found".to_string()`, red naming
+`page_layouts.rs:1487` (`left: "Page layout not found"` vs the echoed-id literal). The other four
+reds name `service.rs:5529`, `page_layouts.rs:1478`, `page_layouts.rs:1477` and `selection.rs:15955`.
 
 ## Source map for the messages this lane did NOT capture
 

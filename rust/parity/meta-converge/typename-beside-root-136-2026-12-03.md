@@ -54,3 +54,25 @@ allowance on both sides.
 The comparison is over the response `data` keys, the error `code`, and the first error message truncated
 to 70 characters. Extensions beyond `code`, `locations`, and message ordering were not diffed here; those
 belong to the error-transport rows.
+
+## Addendum (same day, tree `83f93e21`): the validator-level half
+
+The coordinator later asked whether the selection validator's leaf rule would reject the front-app's
+exact document once `commandMenuItems` becomes a validated root — with instructions to STOP rather
+than loosen the leaf rule if it does. Measured on the current tree (`cmd-menu-233/` artefacts):
+
+- The document `front-app/src/records.rs:64` emits on main — `query FindManyCommandMenuItems {
+  commandMenuItems { ...CommandMenuItemFields __typename } }`, an argless root with a `__typename`
+  sibling beside the fragment spread — **passes** `selection::validate` with an empty error list
+  (`metadata/api/selection.rs:12768`,
+  `the_live_command_menu_document_passes_the_selection_validator`).
+- The mechanism is `validate_selection` (`selection.rs:11915`) skipping `TYPENAME` siblings; the leaf
+  rule never sees the meta field. The `__typename` branch inside `introspection_errors`
+  (`selection.rs:12494`, gated on `OperationKind::Subscription` at `:12497`) is not involved.
+- The three table entries that make the root validated are each flip-proven load-bearing
+  (`cmd-menu-233/COMMAND-MENU-VALIDATION.md`, flips f-a/f-b/f-c red 101 / green 0).
+
+So the STOP condition was not reached and the leaf rule stands unchanged. #136 is closed at both
+levels on this tree: response level by the 8/8 capture above, validator level by the passing fixture
+plus the flips — and the legacy connection-shaped caller (`records.rs:62` on this branch) fails
+exactly the way the reference fails it (`cmd-menu-233/port-command-menu-after.txt`).

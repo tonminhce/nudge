@@ -129,3 +129,60 @@ main's `configuration`-has-no-injected-`__typename` assertion red (`collections.
   already past that). No token value is stored in any committed artefact —
   `grep` for the first 24 characters of each token over `rust/parity/meta-converge/` returns
   `PORT_LEAKS=0 REF_LEAKS=0`.
+
+## Follow-up, 09:20Z — the coordinator's four corrections, measured
+
+All four coordinator points were re-verified against the live tree before acting; the ones that were
+stale are marked so, with the command that decided it.
+
+**1. Commit state.** The coordinator read `feature/meta-converge-2` at `b4f8a23e` with no origin ref;
+that was measured before the prior segment's push. At the start of this segment:
+`git ls-remote --heads origin 'feature/meta-converge*'` showed `feature/meta-converge-2` at
+`def539ff` (the #227 + command-menu source slice), and `git rev-parse HEAD` matched it. What WAS
+uncommitted was this segment's work — the empty-`inviteHash` fix, the 34-case capture, the evidence
+directories `auth-roots-227/` and `cmd-menu-233/`, and both flip scripts — committed as
+`83f93e21 Join the empty invite-hash messages, land the #227 and cmd-menu evidence on disk`
+(38 files, +8,425/−3) and pushed; `origin/feature/meta-converge-2` = `83f93e21`. The coordinator's
+out-of-band copies (`/tmp/mc-227-backup.patch`, `/tmp/mc-227-evidence.tar`) are superseded by the
+pushed commit and were never used.
+
+**2. f1 disposition.** The `PATTERN_NOT_FOUND` reading is the stale first-run log. The current
+`/tmp/mc-flip-227.log` (run completed 09:03:36Z) shows f1–f6 all `FLIP_RED_RC=101` / `FLIP_GREEN_RC=0`
+with `RESTORED_DIFF_LINES=0` and `FINAL_GREEN_RC=0`; f1's red names `handlers.rs:6536`
+(short-hash message) and the new f6 names `handlers.rs:6568` (joined-message literal). The ledger's
+inviteHash row is `CLOSED, two-sided + flip-proven`, not weaker. The 34-case re-capture on the
+rebuilt binary (`public-roots-postfix.json`, built 09:04Z) moved the probe score 17/32 → 21/34 and
+the remaining 13 DIFF rows are exactly the resolver-logic groups in
+`auth-roots-227/PUBLIC-ROOTS-VERDICT.md` ("Still open").
+
+One flip DID fail honestly in the H2/H5 set and is being fixed, not excused: `f4-layout-message`'s
+removal pattern broke the `format!` call (`argument never used`, compile error) so the red was a
+compile failure, not a failing test. The pattern now replaces the whole `format!` expression with
+`"Page layout not found".to_string()`, and the re-run (log `/tmp/mc-flip-h2.log`, done 09:14:23Z)
+shows five red 101s / five green 0s with f4's red now naming the echoed-id assertion at
+`page_layouts.rs:1487`; the other reds name `service.rs:5529`, `page_layouts.rs:1478`,
+`page_layouts.rs:1477`, `selection.rs:15955`, and `git status` on `metadata/api/` is clean.
+
+**3. Stale anchors, re-measured on main `9d3e430f` and on this branch.** `metadata/api.rs:308`
+(validated-root gate) and `:681` (allowlist) hold on both; `selection.rs:12742/:12753` is the
+`only_reference_exposed_roots_are_validated` pin ON MAIN (assert `!is_validated_root("commandMenuItems")`),
+flipped to positive at `:12753/:12764` on this branch; the flat front-app document is
+`front-app/src/records.rs:62-64` on main (not `:43`); `metadata/api/test_support.rs:160 run()`
+still bypasses `selection::validate`; the `__typename` branch inside `introspection_errors`
+(`selection.rs:12494`, Subscription-gated at `:12497`) is confirmed not the #136 mechanism.
+`git merge-tree --write-tree main HEAD` → rc 0, clean. The batchP freeze is noted as lifted.
+
+**4. #136 measured, not assumed.** Response level: 8/8 two-sided identical
+(`typename-beside-root-136-2026-12-03.md`, capture `reference-captures-2026-12-03/mc-136-typename-two-sided.json`).
+Validator level, on tree `83f93e21`: the front-app's exact document passes `selection::validate`
+(`metadata/api/selection.rs:12768`), so the STOP condition was not reached and the leaf rule was not
+loosened. Verdict recorded in the addendum of that doc and ledger row
+"`__typename` beside a root field | CLOSED on this tree, both levels". #233 stays WITHDRAWN (upstream
+has no core-plane `commandMenuItems`; the metadata-plane root is now validated on this branch with
+flip-proven table entries, `cmd-menu-233/COMMAND-MENU-VALIDATION.md`).
+
+**Environment now:** `:3051` is RUNNING (pid 40746, binary 09:04Z, health 200 — restarted this
+segment for the postfix capture); both tokens re-minted 09:07Z; `LEAK_HITS=0` re-verified with the
+full token values (the earlier 24-char-prefix scan was meaningless — every HS256 JWT shares its
+header prefix); `git merge-base main HEAD` = `4d11cd2c` (the headline above said `2b0d5f47`; the
+branch has moved since).

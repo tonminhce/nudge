@@ -112,9 +112,12 @@ python3 - "$api/page_layouts.rs" <<'PY' >> "$log" 2>&1
 import sys
 path = sys.argv[1]
 text = open(path).read()
-old = 'Page layout with ID \\"{}\\" not found'
+old = ('        format!(\n'
+       '            "Page layout with ID \\"{}\\" not found",\n'
+       '            text_of(requested).trim()\n'
+       '        ),')
 assert text.count(old) == 1, "PATTERN_NOT_UNIQUE"
-open(path, "w").write(text.replace(old, 'Page layout not found', 1))
+open(path, "w").write(text.replace(old, '        "Page layout not found".to_string(),', 1))
 PY
 if [ $? -eq 0 ]; then
   check "FLIP_RED_RC[$name]" metadata::api::page_layouts::tests::read_root_not_found_errors
