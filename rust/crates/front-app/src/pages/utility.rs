@@ -17,6 +17,7 @@ pub const HOME_TARGET: &str = "/";
 pub const NOT_FOUND_TARGET: &str = "/not-found";
 pub const CHAT_TARGET: &str = "/chat";
 
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 const ONBOARDING_STATUS_DOCUMENT: &str =
     "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }";
 const PAGE_LAYOUT_DOCUMENT: &str =
@@ -120,6 +121,7 @@ pub fn InboxRedirect() -> impl IntoView {
     view! { <div class="route-gate" data-route-gate="inbox" /> }
 }
 
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 #[component]
 pub fn OnboardingStepGate(step: GatedStep) -> impl IntoView {
     let status = RwSignal::new(None::<String>);
