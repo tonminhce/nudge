@@ -277,6 +277,36 @@ def args_from_introspection(field):
     return out
 
 
+def core_root_field_view(src, path):
+    head = src.index("const CORE_ROOT_FIELDS:")
+    line = src[:head].count("\n") + 1
+    body = src[head:src.index("];", head) + 1]
+    published = set(re.findall(r'field_entry\(\s*\n?\s*"([A-Za-z][A-Za-z0-9_]*)"', src))
+    found = OrderedDict()
+    for name in re.findall(r'"([A-Za-z][A-Za-z0-9_]*)"', body):
+        if name.startswith("__"):
+            continue
+        found[name] = {"line": (path, line), "published": name in published}
+    return found
+
+
+def parse_core_root_fields():
+    """Read the core roots the server dispatches by hand, and which of them publish schema.
+
+    `CORE_ROOT_FIELDS` at query/entry/graphql.rs lists the names the core plane answers outside the
+    generated schema, and `schema_type_specs` publishes a root only when it builds a `field_entry`
+    for it. A name in the first without the second is served but invisible to introspection, so the
+    port looks merely absent instead of published-without-a-schema and the row never appears.
+    """
+    path = os.path.join(SERVER_SRC, "query/entry/graphql.rs")
+    if not os.path.exists(path):
+        return OrderedDict()
+    src = load_source(path)
+    if "const CORE_ROOT_FIELDS:" not in src:
+        return OrderedDict()
+    return core_root_field_view(src, path)
+
+
 def fetch_live_surface(label, url, token, host):
     status, body = post(url, token, host, BULK_TYPES)
     types = ((body.get("data") or {}).get("__schema") or {}).get("types")
@@ -1995,6 +2025,23 @@ def fidelity_selftest():
             failures.append("%s's TYPE_REGISTRY tuple is no longer the empty placeholder, so the pin no "
                             "longer distinguishes the pre-fix leg (a row) from the fixed one (none)"
                             % name)
+    # ---- the core leg must tell a hand-dispatched root apart from an unpublished one ----
+    synthetic = ('const CORE_ROOT_FIELDS: [&str; 3] = [\n    "alphaRoot",\n    "betaRoot",\n'
+                 '    "__typename",\n];\n\nfn schema_type_specs() {\n'
+                 '    field_entry(\n        "alphaRoot",\n        non_null(named_type("A")),\n    );\n}\n')
+    view = core_root_field_view(synthetic, "graphql.rs")
+    if sorted(view) != ["alphaRoot", "betaRoot"]:
+        failures.append("the core root const parsed to %r, so the reader either stopped on the "
+                        "[&str; N] bracket or forgot the __typename exclusion" % sorted(view))
+    if not view.get("alphaRoot", {}).get("published"):
+        failures.append("a root whose field_entry is split across lines must read published")
+    if view.get("betaRoot", {}).get("published"):
+        failures.append("a root with no field_entry must read unpublished, otherwise the op-unpublished "
+                        "row can never fire")
+    live_view = parse_core_root_fields()
+    if len(live_view) < 5:
+        failures.append("CORE_ROOT_FIELDS parses to %r against this tree, so the core leg has nothing "
+                        "to attribute a missing root to" % sorted(live_view))
     for line in failures:
         log("FAIL fidelity: %s" % line)
     if failures:
@@ -2006,8 +2053,10 @@ def fidelity_selftest():
         "cannot-route; live-union metadata membership surfaces a root the source table omits and drops "
         "a root it over-declares; the reference scan recovers %d alias path(s) and %d wildcard mount(s) "
         "it used to drop; the framing leg sees etag, 405-vs-404, CORS-policy, length and refusal-text "
-        "divergences and stays silent when both sides only reflect their own origin" % (
-            len(meta_routes), meta_anchor, len(trust["referenceAliasPathsRecovered"]), len(wild)))
+        "divergences and stays silent when both sides only reflect their own origin; the core leg reads "
+        "%d hand-dispatched core root(s) from the const and flags %d of them as served without schema" % (
+            len(meta_routes), meta_anchor, len(trust["referenceAliasPathsRecovered"]), len(wild),
+            len(live_view), sum(1 for v in live_view.values() if not v["published"])))
     return 0
 
 
@@ -2196,6 +2245,12 @@ def main():
     port_core = fetch_live_surface("port/core", port_core_url, port_token["token"], None)
     log("  types=%d roots=%s" % (len(port_core["types"]),
                                  {k: len(v) for k, v in port_core["roots"].items()}))
+
+    log("parsing port core hand-dispatched roots ...")
+    core_hand = parse_core_root_fields()
+    log("  handDispatched=%d unpublished=%s" % (
+        len(core_hand),
+        [n for n, v in core_hand.items() if not v["published"]]))
 
     log("parsing port /metadata registries ...")
     port_meta = parse_port_metadata()
@@ -2521,6 +2576,16 @@ def main():
                     line_for(None, op, "op-missing", "core"),
                     "op-missing",
                     note="data-derived: the record roots are generated from the workspace's own object metadata")
+                continue
+            if op in core_hand:
+                hand = core_hand[op]
+                add("core/%s" % kind, "unpublished-root:%s" % op,
+                    "reference declares %s" % meta["returnType"],
+                    "port dispatches the root but publishes no schema for it",
+                    hand["line"], "op-unpublished",
+                    note="measured from CORE_ROOT_FIELDS and the absence of a field_entry for the name "
+                         "in schema_type_specs, so introspection cannot report it either way",
+                    known="the core roots the server dispatches by hand without publishing schema")
                 continue
             add("core/%s" % kind, "missing-op:%s" % op,
                 "reference declares %s" % meta["returnType"], "not served",
