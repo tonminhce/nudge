@@ -9193,3 +9193,23 @@ compare against, which per the standing rule certifies nothing. The lane that re
 the reference legs for those five surfaces, produced by the same `capture.mjs` against
 `127.0.0.1:3001`, not new tooling. The branch is mergeable without a Rust leg because it
 touches no crate, which is why it sits first in the batch M queue for evidence rather than code.
+
+### Workflow action types, counted off the dispatcher on main
+
+The workflow-steps lane reported its two new arms from its own worktree and never merged.
+Checked against the tree instead of the report: `daac885d` is an ancestor of `main` and
+`git diff main daac885d -- rust/crates/server/src/workflow/actions/` is empty, so that slice
+is already here and there is nothing to merge from it.
+
+Counting `pub enum WorkflowActionType` (`workflow/actions/action_type.rs:8`) against the arms
+of `run_step` (`workflow/actions/live.rs:785`, fall-through at `:811`) gives the real number:
+**23 variants, 16 dispatched, 7 fall through to `system_failure`** — `Code`,
+`LogicFunction`, `McpTool`, `SendChatMessage`, `CreateCalendarEvent`, `AiAgent`, `Classify`.
+
+`WaitForEvent` runs through `run_wait_for_event` at `live.rs:531` and `PickRecord` through
+`run_pick_record` at `live.rs:620`, both reached from the dispatcher at `:809` and `:810`,
+with the plan builders at `exec.rs:1624` and `:1733`. Of the seven left, two (`Code`,
+`LogicFunction`) cannot be ported without the sandbox decision the user owes (#159 (a)), two
+depend on surfaces other lanes own (`AiAgent` on the `answerToolCall` seam #203, `McpTool` on
+the MCP client), and three (`SendChatMessage`, `CreateCalendarEvent`, `Classify`) need their
+own record writes and are the portable part of the block.
