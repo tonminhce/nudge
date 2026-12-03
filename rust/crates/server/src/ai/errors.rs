@@ -326,7 +326,7 @@ pub fn user_credits_exhausted() -> GraphQlError {
 
 pub fn merge_extensions(mut error: GraphQlError, extra: Value) -> GraphQlError {
     if !error.extensions.is_object() {
-        error.extensions = json!({});
+        error.extensions = Box::new(json!({}));
     }
 
     if let (Some(target), Some(source)) = (error.extensions.as_object_mut(), extra.as_object()) {

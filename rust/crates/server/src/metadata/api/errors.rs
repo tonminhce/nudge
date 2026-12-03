@@ -22,7 +22,7 @@ pub const APPLICATION_INSTALLATION_FAILED: &str = "APPLICATION_INSTALLATION_FAIL
 pub struct GraphQlError {
     pub message: String,
     pub code: &'static str,
-    pub extensions: Value,
+    pub extensions: Box<Value>,
     pub locations: Option<Box<Value>>,
     pub sub_code_for_rest_only: bool,
 }
@@ -32,7 +32,7 @@ impl GraphQlError {
         Self {
             message: message.into(),
             code,
-            extensions: json!({}),
+            extensions: Box::new(json!({})),
             locations: None,
             sub_code_for_rest_only: false,
         }
@@ -53,13 +53,13 @@ impl GraphQlError {
     }
 
     pub fn with_extensions(mut self, extensions: Value) -> Self {
-        self.extensions = extensions;
+        self.extensions = Box::new(extensions);
         self
     }
 
     pub fn with_sub_code(mut self, sub_code: &str) -> Self {
         if !self.extensions.is_object() {
-            self.extensions = json!({});
+            self.extensions = Box::new(json!({}));
         }
 
         if let Some(object) = self.extensions.as_object_mut() {
@@ -78,7 +78,7 @@ impl GraphQlError {
 
     pub fn with_user_friendly_message(mut self, message: &str) -> Self {
         if !self.extensions.is_object() {
-            self.extensions = json!({});
+            self.extensions = Box::new(json!({}));
         }
 
         if let Some(object) = self.extensions.as_object_mut() {
@@ -149,7 +149,7 @@ impl GraphQlError {
         Self {
             message: message.into(),
             code: METADATA_VALIDATION_FAILED,
-            extensions,
+            extensions: Box::new(extensions),
             locations: None,
             sub_code_for_rest_only: false,
         }
@@ -168,7 +168,7 @@ impl GraphQlError {
     }
 
     pub fn to_json(&self) -> Value {
-        let mut extensions = match self.extensions.clone() {
+        let mut extensions = match Value::clone(&self.extensions) {
             Value::Object(object) => object,
             _ => serde_json::Map::new(),
         };

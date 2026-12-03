@@ -10470,3 +10470,20 @@ from the committed capture, which mixes an old measurement with the current temp
 `rust/UI_PARITY.md` change was undone by re-creating the conflict with `git checkout -m` and
 re-resolving; the ledger markdown was reverted with `git checkout --`. A re-measure owns those
 blocks, not a re-render.
+
+### GraphQlError reached exactly 128 bytes (batch R main-side repair)
+
+The batch R clippy leg reported 586 `result_large_err` errors (`/tmp/batchR-clippy.log`), all on `Result<_, GraphQlError>`.
+Measured cause, with a rustc array-length probe rather than arithmetic: `size_of::<GraphQlError>()` is 128 on the merged tree and
+120 at `9d3e430f`, and `size_of::<serde_json::Value>()` is 72 because `serde_json` is resolved with `preserve_order`
+(`rust/Cargo.toml:45`). The merged `sub_code_for_rest_only: bool` therefore cost a full alignment unit and crossed the
+lint threshold for the whole crate at once. Repair: `pub extensions: Box<Value>` (`rust/crates/server/src/metadata/api/errors.rs:25`,
+the same idiom the `locations: Option<Box<Value>>` field already carries) plus `Box::new` at the four sites that assign the
+field directly — `ai/errors.rs:329`, `query/entry/graphql.rs:516`, `:532`, `:553`. Representation only: no envelope key, message,
+or status changes, and the edit is line-neutral so the differ's `errors.rs:<line of fn to_json>` anchor stays at 170.
+Re-measured on this tree: `cargo clippy -j 2 --workspace --all-targets -- -D warnings` rc 0 with one
+`Checking nudge-server` line and zero `result_large_err` hits (`/tmp/bR-fix.log`).
+
+Process finding recorded alongside it: the batch Q clippy leg printed 0 `Checking` lines and finished in 1.22 s, so that
+leg replayed the warm cache and its green never measured the tree. The gate chain now touches the crate root and refuses
+to stamp `CLIPPY_RC=0` unless the log contains a `Checking nudge-server` line (task #263).

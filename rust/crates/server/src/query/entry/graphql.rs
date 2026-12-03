@@ -513,7 +513,7 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
         } else {
             GraphQlError::user_input(message)
         };
-        graphql_error.extensions = extensions;
+        graphql_error.extensions = Box::new(extensions);
         return graphql_error;
     }
 
@@ -529,9 +529,9 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
 
     if code == "RECORD_DOES_NOT_SATISFY_RLS" {
         let mut error = GraphQlError::user_input(message);
-        error.extensions = json!({
+        error.extensions = Box::new(json!({
             "userFriendlyMessage": "Record does not satisfy security constraints."
-        });
+        }));
         return error;
     }
 
@@ -550,7 +550,7 @@ fn runner_graphql_error(error: crate::query::runner::RunnerError) -> GraphQlErro
         let mut error = GraphQlError::user_input(message);
 
         if let Some(user_friendly) = user_friendly {
-            error.extensions = json!({ "userFriendlyMessage": user_friendly });
+            error.extensions = Box::new(json!({ "userFriendlyMessage": user_friendly }));
         }
 
         return error;
