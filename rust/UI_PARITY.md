@@ -9095,3 +9095,47 @@ What the number is *not*: it is not a batch L measurement. Round 3 probed the ba
 main has since taken five lane merges touching 30 files under `rust/crates`. The 73 stands as the previous
 baseline; the batch L re-measure has to run against a server built from this tree before any row count here
 describes the code that is on `main` today.
+
+### Fleet state at the batch L gate, and what was cleanable
+
+The standing instruction is to remove a lane's worktree once its work lands, so each of
+the eight worktrees was measured rather than assumed. None is removable this turn: every
+one carries paths that exist nowhere else.
+
+| worktree | branch tip vs main | uncommitted paths |
+| --- | --- | --- |
+| app-billing | 1 ahead | 4 (`app_billing/{charge,credits,mod,throttle}.rs`) |
+| auth-flow-pages | 2 ahead | 20 |
+| core-workflows | 5 ahead | 0 |
+| differ-fidelity | 6 ahead | 1 (`rust/tools/api-surface-diff.py`) |
+| error-code-transport | 4 ahead | 10 |
+| events-queue | 6 ahead | 1 (`events/gate.rs`) |
+| meta-converge | 3 ahead | 0 (its two handoff docs are now committed as `65ca0f45`, pushed) |
+| rest-app-routes | tip merged, 0 ahead | 4, including the untracked `routes/rest_app/` tree |
+
+`feature/rest-app-routes` is the trap in that table: `git merge-base --is-ancestor` says
+merged, yet the route family the task needs is sitting untracked in its worktree. An
+ancestry check alone would have justified deleting both branch and worktree and lost the
+slice, so the row is closed only when `rest_app/` is committed and landed.
+
+`feature/differ-fidelity` was checked the same way and read the opposite: `git diff main
+feature/differ-fidelity -- rust/tools/api-surface-diff.py` is 2 insertions / 67 deletions,
+and both insertions are the older form of the selftest summary string. Its tooling is
+already in main, so the `op-unpublished` leg added here at `ef2dcd36` cannot collide with it.
+
+Two claims close on that measurement. Task #187 (behaviour-based differ route/root legs,
+then re-baseline) is done: the legs landed at `56da1ffe` (+162/-30 in the differ) and the
+re-baseline is the installed pair `rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3-{ledger.md,json}`.
+Task #218 is half done and stays open: the instrument now reads
+`const CORE_ROOT_FIELDS` at `rust/crates/server/src/query/entry/graphql.rs:3573` against
+the `field_entry` set and pins it in `fidelity_selftest()` (6 roots read, 1 unpublished =
+`coreWorkflows`), but no artifact on this tree contains that row until the differ is
+re-run against a server built from batch L.
+
+Capacity, because it bears on how to read the gate: seven lane sessions were running
+`cargo` concurrently against the canonical gate, so any red in this batch's harness leg has
+to be attributed to contention before it is attributed to a commit. Disk went the same way
+- 38 Gi free with six builds in flight is an ENOSPC event waiting to happen, so the idle
+`debug/incremental` trees of `auth-flow`, `core-workflows` and `error-code-transport` were
+pruned after confirming each held zero `.cargo-*` lock handles. That is a regenerable cache
+only: no `deps/`, no binary, no worktree, and free space back to 46 Gi.
