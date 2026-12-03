@@ -1,0 +1,712 @@
+{
+ "capturedAt": "2026-12-03T01:21:09Z",
+ "plane": "port-baseline",
+ "origin": "http://127.0.0.1:3000 with Host localhost:3010",
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206",
+ "readOnly": false,
+ "credentials": "access token read from a /tmp state file; values not stored here",
+ "redis": "6380",
+ "liveness": {
+  "path": "/metadata",
+  "query": "query { __typename }",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8",
+  "body": {
+   "data": {
+    "__typename": "Query"
+   }
+  }
+ },
+ "introspection": [
+  {
+   "label": "event-subscription",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __type(name: \"EventSubscription\") { name kind description possibleTypes {",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"possibleTypes\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "metadata-event",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __type(name: \"MetadataEvent\") { name kind description possibleTypes { nam",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"possibleTypes\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "subscription-root",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __schema { subscriptionType { name fields { name args { name type { ...T ",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Too many nested fragment spreads.",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "role",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __type(name: \"Role\") { name kind description possibleTypes { name } enumV",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"possibleTypes\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "introspectionErrors": {
+  "event-subscription": [
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"possibleTypes\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ],
+  "metadata-event": [
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"possibleTypes\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ],
+  "subscription-root": [
+   {
+    "message": "Too many nested fragment spreads.",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ],
+  "role": [
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"possibleTypes\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"fields\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"ofType\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"kind\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ },
+ "shape": {},
+ "sseFirstLines": {
+  "error": "timeout('timed out')",
+  "headers": {
+   "content-type": "text/event-stream",
+   "cache-control": "no-cache",
+   "access-control-allow-origin": "*",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate",
+   "vary": "Origin",
+   "x-powered-by": "Express",
+   "connection": "close",
+   "transfer-encoding": "chunked",
+   "date": "Thu, 03 Dec 2026 01:20:39 GMT"
+  },
+  "lines": [
+   "event: next",
+   "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"meta-events-lane-read-only-2026-12-03\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[],\"queueJobEvents\":[]}}}",
+   ""
+  ]
+ },
+ "redisShape": {
+  "flatMaps": {
+   "flatRoleMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatRoleMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "none",
+    "value": ""
+   },
+   "flatRoleTargetMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatRoleTargetMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "none",
+    "value": ""
+   },
+   "flatPermissionFlagMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatPermissionFlagMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "none",
+    "value": ""
+   },
+   "flatRolePermissionFlagMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatRolePermissionFlagMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "none",
+    "value": ""
+   },
+   "flatViewMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatViewMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "string",
+    "value": "e671170a-0954-4639-9354-f65125307ccb"
+   },
+   "flatObjectMetadataMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatObjectMetadataMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "string",
+    "value": "aac0d2f2-0032-429d-8237-d688e93b2ddc"
+   },
+   "flatFieldMetadataMaps:225e7928-607e-438c-b6c2-950a7b675206:data": {
+    "type": "none",
+    "length": "0"
+   },
+   "flatFieldMetadataMaps:225e7928-607e-438c-b6c2-950a7b675206:hash": {
+    "type": "string",
+    "value": "90be2a23-5719-4ba1-8e4f-45c6adf280fb"
+   }
+  },
+  "subscriptionKeys": [],
+  "eventStreamChannels": [],
+  "note": "token values, key counts and entry field-name sets only; no record data from the workspace is copied into this artifact"
+ }
+}

@@ -1,0 +1,979 @@
+{
+ "capturedAt": "2026-12-03T01:20:00Z",
+ "plane": "reference",
+ "origin": "http://127.0.0.1:3001 with Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+ "readOnly": true,
+ "credentials": "access token read from a /tmp state file; values not stored here",
+ "redis": "6379",
+ "liveness": {
+  "path": "/metadata",
+  "query": "query { __typename }",
+  "status": 200,
+  "contentType": "application/json; charset=utf-8",
+  "body": {
+   "data": {
+    "__typename": "Query"
+   }
+  }
+ },
+ "introspection": [
+  {
+   "label": "event-subscription",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __type(name: \"EventSubscription\") { name kind description possibleTypes {",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": {
+      "name": "EventSubscription",
+      "kind": "OBJECT",
+      "description": null,
+      "possibleTypes": null,
+      "enumValues": null,
+      "fields": [
+       {
+        "name": "eventStreamId",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "objectRecordEventsWithQueryIds",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "ObjectRecordEventWithQueryIds",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "metadataEvents",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "MetadataEvent",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "queueJobEvents",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "JobStatus",
+            "ofType": null
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "metadata-event-union",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __type(name: \"MetadataEvent\") { name kind description possibleTypes { nam",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "errors": [
+     {
+      "message": "Fragment \"T\" is never used.",
+      "locations": [
+       {
+        "line": 1,
+        "column": 1
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "subscription-root",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __schema { subscriptionType { name fields { name args { name type { ...T ",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__schema": {
+      "subscriptionType": {
+       "name": "Subscription",
+       "fields": [
+        {
+         "name": "onEventSubscription",
+         "args": [
+          {
+           "name": "eventStreamId",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "SCALAR",
+             "name": "String",
+             "ofType": null
+            }
+           },
+           "defaultValue": null
+          }
+         ],
+         "type": {
+          "kind": "OBJECT",
+          "name": "EventSubscription",
+          "ofType": null
+         }
+        },
+        {
+         "name": "logicFunctionLogs",
+         "args": [
+          {
+           "name": "input",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "INPUT_OBJECT",
+             "name": "LogicFunctionLogsInput",
+             "ofType": null
+            }
+           },
+           "defaultValue": null
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "LogicFunctionLogs",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "onAgentChatEvent",
+         "args": [
+          {
+           "name": "threadId",
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           },
+           "defaultValue": null
+          },
+          {
+           "name": "agentUniversalIdentifier",
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           },
+           "defaultValue": null
+          },
+          {
+           "name": "threadKey",
+           "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+           },
+           "defaultValue": null
+          },
+          {
+           "name": "runId",
+           "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+           },
+           "defaultValue": null
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "AgentChatEvent",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "eventLogsLive",
+         "args": [
+          {
+           "name": "table",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "ENUM",
+             "name": "EventLogTable",
+             "ofType": null
+            }
+           },
+           "defaultValue": null
+          },
+          {
+           "name": "fieldFilters",
+           "type": {
+            "kind": "LIST",
+            "name": null,
+            "ofType": {
+             "kind": "NON_NULL",
+             "name": null,
+             "ofType": {
+              "kind": "INPUT_OBJECT",
+              "name": "EventLogFieldFilterInput",
+              "ofType": null
+             }
+            }
+           },
+           "defaultValue": null
+          }
+         ],
+         "type": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "EventLogRecord",
+            "ofType": null
+           }
+          }
+         }
+        },
+        {
+         "name": "exportRecords",
+         "args": [
+          {
+           "name": "input",
+           "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+             "kind": "INPUT_OBJECT",
+             "name": "CreateRecordExportInput",
+             "ofType": null
+            }
+           },
+           "defaultValue": null
+          }
+         ],
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RecordExport",
+           "ofType": null
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "role",
+   "path": "/metadata",
+   "query": "fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } query { __type(name: \"Role\") { name kind description possibleTypes { name } enumV",
+   "status": 200,
+   "contentType": "application/json; charset=utf-8",
+   "body": {
+    "data": {
+     "__type": {
+      "name": "Role",
+      "kind": "OBJECT",
+      "description": null,
+      "possibleTypes": null,
+      "enumValues": null,
+      "fields": [
+       {
+        "name": "id",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "universalIdentifier",
+        "type": {
+         "kind": "SCALAR",
+         "name": "UUID",
+         "ofType": null
+        }
+       },
+       {
+        "name": "applicationId",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "UUID",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "label",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "description",
+        "type": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       },
+       {
+        "name": "icon",
+        "type": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       },
+       {
+        "name": "isEditable",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canBeAssignedToUsers",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canBeAssignedToAgents",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canBeAssignedToApiKeys",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "workspaceMembers",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "WorkspaceMember",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "agents",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "Agent",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "apiKeys",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "OBJECT",
+            "name": "ApiKeyForRole",
+            "ofType": null
+           }
+          }
+         }
+        }
+       },
+       {
+        "name": "canUpdateAllSettings",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canAccessAllTools",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canAccessAllAgentChatChannels",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canReadAllObjectRecords",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canUpdateAllObjectRecords",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canSoftDeleteAllObjectRecords",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "canDestroyAllObjectRecords",
+        "type": {
+         "kind": "NON_NULL",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       },
+       {
+        "name": "permissionFlags",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RolePermissionFlag",
+           "ofType": null
+          }
+         }
+        }
+       },
+       {
+        "name": "objectPermissions",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "ObjectPermission",
+           "ofType": null
+          }
+         }
+        }
+       },
+       {
+        "name": "fieldPermissions",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "FieldPermission",
+           "ofType": null
+          }
+         }
+        }
+       },
+       {
+        "name": "rowLevelPermissionFieldPermissions",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "FieldPermission",
+           "ofType": null
+          }
+         }
+        }
+       },
+       {
+        "name": "rowLevelPermissionPredicates",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RowLevelPermissionPredicate",
+           "ofType": null
+          }
+         }
+        }
+       },
+       {
+        "name": "rowLevelPermissionPredicateGroups",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RowLevelPermissionPredicateGroup",
+           "ofType": null
+          }
+         }
+        }
+       },
+       {
+        "name": "rowLevelPermissionRules",
+        "type": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "RowLevelPermissionRule",
+           "ofType": null
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "introspectionErrors": {
+  "metadata-event-union": [
+   {
+    "message": "Fragment \"T\" is never used.",
+    "locations": [
+     {
+      "line": 1,
+      "column": 1
+     }
+    ],
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ },
+ "shape": {
+  "event-subscription": {
+   "name": "EventSubscription",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "eventStreamId: String!",
+    "objectRecordEventsWithQueryIds: [ObjectRecordEventWithQueryIds!]!",
+    "metadataEvents: [MetadataEvent!]!",
+    "queueJobEvents: [JobStatus!]!"
+   ]
+  },
+  "subscriptionRootFields": [
+   "onEventSubscription(eventStreamId: String!): EventSubscription",
+   "logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!",
+   "onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!",
+   "eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]",
+   "exportRecords(input: CreateRecordExportInput!): RecordExport!"
+  ],
+  "role": {
+   "name": "Role",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "id: UUID!",
+    "universalIdentifier: UUID",
+    "applicationId: UUID!",
+    "label: String!",
+    "description: String",
+    "icon: String",
+    "isEditable: Boolean!",
+    "canBeAssignedToUsers: Boolean!",
+    "canBeAssignedToAgents: Boolean!",
+    "canBeAssignedToApiKeys: Boolean!",
+    "workspaceMembers: [WorkspaceMember!]!",
+    "agents: [Agent!]!",
+    "apiKeys: [ApiKeyForRole!]!",
+    "canUpdateAllSettings: Boolean!",
+    "canAccessAllTools: Boolean!",
+    "canAccessAllAgentChatChannels: Boolean!",
+    "canReadAllObjectRecords: Boolean!",
+    "canUpdateAllObjectRecords: Boolean!",
+    "canSoftDeleteAllObjectRecords: Boolean!",
+    "canDestroyAllObjectRecords: Boolean!",
+    "permissionFlags: [RolePermissionFlag!]",
+    "objectPermissions: [ObjectPermission!]",
+    "fieldPermissions: [FieldPermission!]",
+    "rowLevelPermissionFieldPermissions: [FieldPermission!]",
+    "rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]",
+    "rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]",
+    "rowLevelPermissionRules: [RowLevelPermissionRule!]"
+   ]
+  },
+  "type:ObjectRecordEventWithQueryIds": {
+   "name": "ObjectRecordEventWithQueryIds",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "queryIds: [String!]!",
+    "objectRecordEvent: ObjectRecordEvent!"
+   ]
+  },
+  "type:MetadataEvent": {
+   "name": "MetadataEvent",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "type: MetadataEventAction!",
+    "metadataName: String!",
+    "recordId: String!",
+    "properties: ObjectRecordEventProperties!",
+    "updatedCollectionHash: String"
+   ]
+  },
+  "type:JobStatus": {
+   "name": "JobStatus",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "jobId: String!",
+    "state: JobState!",
+    "attemptsMade: Int!",
+    "failedReason: String",
+    "progress: Int",
+    "enqueuedAt: Float!",
+    "startedAt: Float",
+    "finishedAt: Float"
+   ]
+  },
+  "type:RolePermissionFlag": {
+   "name": "RolePermissionFlag",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "id: UUID!",
+    "roleId: UUID!",
+    "flag: String!"
+   ]
+  },
+  "type:ObjectRecordEvent": {
+   "name": "ObjectRecordEvent",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "action: DatabaseEventAction!",
+    "objectNameSingular: String!",
+    "recordId: String!",
+    "userId: String",
+    "workspaceMemberId: String",
+    "properties: ObjectRecordEventProperties!"
+   ]
+  },
+  "type:MetadataEventAction": {
+   "name": "MetadataEventAction",
+   "kind": "ENUM",
+   "description": "Metadata Event Action",
+   "possibleTypes": [],
+   "enumValues": [
+    "CREATED",
+    "UPDATED",
+    "DELETED"
+   ],
+   "fields": []
+  },
+  "type:ObjectRecordEventProperties": {
+   "name": "ObjectRecordEventProperties",
+   "kind": "OBJECT",
+   "description": null,
+   "possibleTypes": [],
+   "enumValues": [],
+   "fields": [
+    "updatedFields: [String!]",
+    "before: JSON",
+    "after: JSON",
+    "diff: JSON"
+   ]
+  }
+ },
+ "sseFirstLines": {
+  "headers": {
+   "x-powered-by": "Express",
+   "vary": "Origin",
+   "access-control-allow-origin": "*",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate",
+   "content-type": "text/event-stream",
+   "connection": "keep-alive",
+   "cache-control": "no-cache",
+   "content-encoding": "none",
+   "date": "Thu, 03 Dec 2026 01:19:30 GMT",
+   "transfer-encoding": "chunked"
+  },
+  "lines": [
+   ":",
+   "",
+   "event: next",
+   "data: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"meta-events-lane-read-only-2026-12-03\",\"metadataEvents\":[]}}}",
+   "",
+   ":",
+   "",
+   ":",
+   "",
+   "event: next"
+  ]
+ },
+ "redisShape": {
+  "flatMaps": {
+   "engine:workspace:flatRoleMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatRoleMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"e7fa612c-3a17-4b14-a913-ae1658e870ee\""
+   },
+   "engine:workspace:flatRoleTargetMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatRoleTargetMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"bd7c66bb-112b-412f-8ad5-f72341af87bf\""
+   },
+   "engine:workspace:flatPermissionFlagMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatPermissionFlagMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"9b1e260f-30df-4265-9436-93dd934e9b44\""
+   },
+   "engine:workspace:flatRolePermissionFlagMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatRolePermissionFlagMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"ec0da5f8-da20-4136-9267-2f6318aae29a\""
+   },
+   "engine:workspace:flatViewMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatViewMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"2f7e2210-aad9-4f03-bdcf-63d181df764b\""
+   },
+   "engine:workspace:flatObjectMetadataMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatObjectMetadataMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"5c0f3839-bd52-44f5-9db4-da2b77730280\""
+   },
+   "engine:workspace:flatFieldMetadataMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:data": {
+    "type": "string",
+    "length": "WRONGTYPE Operation against a key holding the wrong kind of value",
+    "sample_entry_unparsed_length": 65
+   },
+   "engine:workspace:flatFieldMetadataMaps:146e25fe-b7ca-4e0d-8e59-2c51e63d27e2:hash": {
+    "type": "string",
+    "value": "\"8db1ecc7-dc21-4437-891a-f37651ba249c\""
+   }
+  },
+  "subscriptionKeys": [],
+  "eventStreamChannels": [],
+  "note": "token values, key counts and entry field-name sets only; no record data from the workspace is copied into this artifact"
+ }
+}
