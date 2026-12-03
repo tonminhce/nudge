@@ -1822,10 +1822,17 @@ fn invite_hash_argument(
         })?;
 
     if invite_hash.chars().count() < MIN_INVITE_HASH_LENGTH {
-        return Err(GraphQlError::user_input(format!(
+        let length_message = format!(
             "inviteHash must be longer than or equal to {MIN_INVITE_HASH_LENGTH} characters"
-        ))
-        .with_user_friendly_message("An error occurred."));
+        );
+        let message = if invite_hash.is_empty() {
+            format!("{length_message}, inviteHash should not be empty")
+        } else {
+            length_message
+        };
+        return Err(
+            GraphQlError::user_input(message).with_user_friendly_message("An error occurred.")
+        );
     }
 
     Ok(invite_hash)
@@ -6552,6 +6559,24 @@ mod tests {
             error.extensions.get("subCode").is_none(),
             "the class-validator rejection carries no subCode on the reference: {:?}",
             error.extensions
+        );
+
+        let empty =
+            selected_root(r#"query empty { findWorkspaceFromInviteHash(inviteHash: "") { id } }"#);
+        let payload = dispatch_public(&state, &empty.field, &json!({})).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an empty invite hash is rejected before the lookup");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(
+            error.message,
+            "inviteHash must be longer than or equal to 10 characters, inviteHash should not be empty",
+            "an empty value breaks @MinLength and @IsNotEmpty together, and the reference joins both"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred.")
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;

@@ -1,0 +1,336 @@
+# Anonymous /metadata answers for the 19 upstream PublicEndpointGuard auth roots,
+# captured 2026-12-03. Reference :3001 (Host ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001) vs port http://127.0.0.1:3051.
+# repro: python3 rust/parity/meta-converge/auth-roots-227/probe-public-roots.py \
+#   rust/parity/meta-converge/auth-roots-227/public-roots-two-sided.json \
+#   <ref host:3001> http://127.0.0.1:<port>
+# Every document carries a dead identifier so the reference stops at its first guard.
+# FIELD cases select the payload fields the frontend reads, so a stub node is
+# distinguishable from a resolver answer. CONTROL cases are the roots upstream puts
+# behind AccessPolicyGuard rather than PublicEndpointGuard.
+
+== REFERENCE /metadata (no Authorization header)
+  checkUserExists
+    query: query{checkUserExists(email:"probe+deadbeef@example.invalid"){exists}}
+    http=200 -> DATA {"exists": false}
+  checkWorkspaceInviteHashIsValid
+    query: query{checkWorkspaceInviteHashIsValid(inviteHash:"0123456789abcdef"){isValid}}
+    http=200 -> DATA {"isValid": false}
+  emailPasswordResetLink
+    query: mutation{emailPasswordResetLink(email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> DATA {"__typename": "EmailPasswordResetLink"}
+  findWorkspaceFromInviteHash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}
+    http=200 -> ERR code=BAD_USER_INPUT subCode=INVALID_INPUT ext=code,subCode,userFriendlyMessage msg="Workspace does not exist" friendly=Workspace does not exist. data=null
+  findWorkspaceFromInviteHash short hash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}
+    http=200 -> ERR code=BAD_USER_INPUT subCode=None ext=code,userFriendlyMessage msg="inviteHash must be longer than or equal to 10 characters" friendly=An error occurred. data=null
+  getAuthTokensFromLoginToken
+    query: mutation{getAuthTokensFromLoginToken(loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Token invalid." friendly=You must be authenticated to perform this action. data=null
+  getAuthTokensFromOTP
+    query: mutation{getAuthTokensFromOTP(otp:"000000",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Token invalid." friendly=You must be authenticated to perform this action. data=null
+  getAuthTokensFromSSOExchangeToken
+    query: mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:"deadbeef"){__typename}}
+    http=200 -> ERR code=BAD_USER_INPUT subCode=INVALID_INPUT ext=code,subCode,userFriendlyMessage msg="Invalid SSO exchange token" friendly=Authentication failed, please sign in again. data=null
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+    query: mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:"AAAA-BBBB-CCCC-DDDD",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Token invalid." friendly=You must be authenticated to perform this action. data=null
+  getAuthorizationUrlForSSO
+    query: mutation{getAuthorizationUrlForSSO(input:{identityProviderId:"00000000-0000-4000-8000-000000000000"}){__typename}}
+    http=200 -> ERR code=NOT_FOUND subCode=IDENTITY_PROVIDER_NOT_FOUND ext=code,subCode,userFriendlyMessage msg="Identity Provider not found" friendly=Identity provider not found. data=null
+  getLoginTokenFromCredentials
+    query: mutation{getLoginTokenFromCredentials(email:"probe+deadbeef@example.invalid",password:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=USER_NOT_FOUND ext=code,subCode,userFriendlyMessage msg="User not found" friendly=User not found. data=null
+  renewToken
+    query: mutation{renewToken(appToken:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Token invalid." friendly=You must be authenticated to perform this action. data=null
+  signIn
+    query: mutation{signIn(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=USER_NOT_FOUND ext=code,subCode,userFriendlyMessage msg="User not found" friendly=User not found. data=null
+  signOut
+    query: mutation{signOut}
+    http=200 -> DATA {"signOut": true}
+  signUp
+    query: mutation{signUp(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR code=FORBIDDEN subCode=SIGNUP_DISABLED ext=code,subCode,userFriendlyMessage msg="New workspace setup is disabled" friendly=New workspace setup is disabled data=null
+  signUpInWorkspace
+    query: mutation{signUpInWorkspace(email:"probe+deadbeef@example.invalid",password:"deadbeef",workspaceId:"00000000-0000-4000-8000-000000000000"){__typename}}
+    http=200 -> ERR code=FORBIDDEN subCode=SIGNUP_DISABLED ext=code,subCode,userFriendlyMessage msg="New workspace setup is disabled" friendly=New workspace setup is disabled data=null
+  updatePasswordViaResetToken
+    query: mutation{updatePasswordViaResetToken(passwordResetToken:"deadbeef",newPassword:"deadbeef"){__typename}}
+    http=200 -> ERR code=FORBIDDEN subCode=FORBIDDEN_EXCEPTION ext=code,subCode,userFriendlyMessage msg="Token is invalid" friendly=You do not have permission to perform this action. data=null
+  validatePasswordResetToken
+    query: query{validatePasswordResetToken(passwordResetToken:"deadbeef"){email hasPassword id}}
+    http=200 -> ERR code=FORBIDDEN subCode=FORBIDDEN_EXCEPTION ext=code,subCode,userFriendlyMessage msg="Token is invalid" friendly=You do not have permission to perform this action. data=null
+  verifyEmailAndGetLoginToken
+    query: mutation{verifyEmailAndGetLoginToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=FORBIDDEN subCode=INVALID_TOKEN ext=code,subCode,userFriendlyMessage msg="Invalid email verification token" friendly=There is an issue with your token. Please try again. data=null
+  verifyEmailAndGetWorkspaceAgnosticToken
+    query: mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> ERR code=FORBIDDEN subCode=INVALID_TOKEN ext=code,subCode,userFriendlyMessage msg="Invalid email verification token" friendly=There is an issue with your token. Please try again. data=null
+  CONTROL checkWorkspaceSubdomainAvailability
+    query: query{checkWorkspaceSubdomainAvailability(subdomain:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Missing authentication token" friendly=You must be authenticated to perform this action. data=null
+  CONTROL getWorkspaceCreationDefaults
+    query: query{getWorkspaceCreationDefaults{__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Missing authentication token" friendly=You must be authenticated to perform this action. data=null
+  FIELD checkWorkspaceInviteHashIsValid
+    query: query{checkWorkspaceInviteHashIsValid(inviteHash:"0123456789abcdef"){isValid __typename}}
+    http=200 -> DATA {"__typename": "WorkspaceInviteHashValid", "isValid": false}
+  FIELD findWorkspaceFromInviteHash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id name}}
+    http=200 -> ERR code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Cannot query field \"name\" on type \"WorkspaceFromInviteHash\"." friendly=None data=null
+  FIELD validatePasswordResetToken
+    query: query{validatePasswordResetToken(passwordResetToken:"deadbeef"){email hasPassword id}}
+    http=200 -> ERR code=FORBIDDEN subCode=FORBIDDEN_EXCEPTION ext=code,subCode,userFriendlyMessage msg="Token is invalid" friendly=You do not have permission to perform this action. data=null
+  ALIAS signIn
+    query: mutation{login:signIn(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=USER_NOT_FOUND ext=code,subCode,userFriendlyMessage msg="User not found" friendly=User not found. data=null
+
+== PORT /metadata (no Authorization header)
+  checkUserExists
+    query: query{checkUserExists(email:"probe+deadbeef@example.invalid"){exists}}
+    http=200 -> DATA {"exists": false}
+  checkWorkspaceInviteHashIsValid
+    query: query{checkWorkspaceInviteHashIsValid(inviteHash:"0123456789abcdef"){isValid}}
+    http=200 -> DATA {"isValid": null}
+  emailPasswordResetLink
+    query: mutation{emailPasswordResetLink(email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> DATA {"__typename": "EmailPasswordResetLink"}
+  findWorkspaceFromInviteHash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}
+    http=200 -> DATA {"id": null}
+  findWorkspaceFromInviteHash short hash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}
+    http=200 -> DATA {"id": null}
+  getAuthTokensFromLoginToken
+    query: mutation{getAuthTokensFromLoginToken(loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Token invalid." friendly={'id': 'z+7x/s', 'message': 'You must be authenticated to perform this action.'} data=null
+  getAuthTokensFromOTP
+    query: mutation{getAuthTokensFromOTP(otp:"000000",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> DATA {"__typename": "AuthTokens"}
+  getAuthTokensFromSSOExchangeToken
+    query: mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:"deadbeef"){__typename}}
+    http=200 -> DATA {"__typename": "AuthTokens"}
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+    query: mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:"AAAA-BBBB-CCCC-DDDD",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> DATA {"__typename": "TwoFactorAuthenticationRecoveryCodeRedemption"}
+  getAuthorizationUrlForSSO
+    query: mutation{getAuthorizationUrlForSSO(input:{identityProviderId:"00000000-0000-4000-8000-000000000000"}){__typename}}
+    http=200 -> DATA {"__typename": "GetAuthorizationUrlForSSO"}
+  getLoginTokenFromCredentials
+    query: mutation{getLoginTokenFromCredentials(email:"probe+deadbeef@example.invalid",password:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=WORKSPACE_NOT_FOUND ext=code,subCode msg="Workspace not found" friendly=None data=null
+  renewToken
+    query: mutation{renewToken(appToken:"deadbeef"){__typename}}
+    http=200 -> DATA {"__typename": "AuthTokens"}
+  signIn
+    query: mutation{signIn(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=USER_NOT_FOUND ext=code,subCode msg="User not found" friendly=None data=null
+  signOut
+    query: mutation{signOut}
+    http=200 -> DATA {"signOut": false}
+  signUp
+    query: mutation{signUp(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> DATA {"__typename": "AvailableWorkspacesAndAccessTokens"}
+  signUpInWorkspace
+    query: mutation{signUpInWorkspace(email:"probe+deadbeef@example.invalid",password:"deadbeef",workspaceId:"00000000-0000-4000-8000-000000000000"){__typename}}
+    http=200 -> DATA {"__typename": "SignUp"}
+  updatePasswordViaResetToken
+    query: mutation{updatePasswordViaResetToken(passwordResetToken:"deadbeef",newPassword:"deadbeef"){__typename}}
+    http=200 -> DATA {"__typename": "InvalidatePassword"}
+  validatePasswordResetToken
+    query: query{validatePasswordResetToken(passwordResetToken:"deadbeef"){email hasPassword id}}
+    http=200 -> DATA {"email": null, "hasPassword": null, "id": null}
+  verifyEmailAndGetLoginToken
+    query: mutation{verifyEmailAndGetLoginToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid",origin:"http://localhost:3000"){__typename}}
+    http=200 -> DATA {"__typename": "VerifyEmailAndGetLoginToken"}
+  verifyEmailAndGetWorkspaceAgnosticToken
+    query: mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> DATA {"__typename": "AvailableWorkspacesAndAccessTokens"}
+  CONTROL checkWorkspaceSubdomainAvailability
+    query: query{checkWorkspaceSubdomainAvailability(subdomain:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Missing authentication token" friendly=You must be authenticated to perform this action. data=null
+  CONTROL getWorkspaceCreationDefaults
+    query: query{getWorkspaceCreationDefaults{__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=UNAUTHENTICATED ext=code,subCode,userFriendlyMessage msg="Missing authentication token" friendly=You must be authenticated to perform this action. data=null
+  FIELD checkWorkspaceInviteHashIsValid
+    query: query{checkWorkspaceInviteHashIsValid(inviteHash:"0123456789abcdef"){isValid __typename}}
+    http=200 -> DATA {"__typename": "WorkspaceInviteHashValid", "isValid": null}
+  FIELD findWorkspaceFromInviteHash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id name}}
+    http=200 -> ERR code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Cannot query field \"name\" on type \"WorkspaceFromInviteHash\"." friendly=None data=null
+  FIELD validatePasswordResetToken
+    query: query{validatePasswordResetToken(passwordResetToken:"deadbeef"){email hasPassword id}}
+    http=200 -> DATA {"email": null, "hasPassword": null, "id": null}
+  ALIAS signIn
+    query: mutation{login:signIn(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR code=UNAUTHENTICATED subCode=USER_NOT_FOUND ext=code,subCode msg="User not found" friendly=None data=null
+
+== VERDICT (reference vs port)
+  MATCH  checkUserExists
+  DIFF  checkWorkspaceInviteHashIsValid
+      node: ref={'isValid': False} port={'isValid': None}
+  MATCH  emailPasswordResetLink
+  DIFF  findWorkspaceFromInviteHash
+      kind: ref='ERR' port='DATA'
+      code: ref='BAD_USER_INPUT' port=None
+      subCode: ref='INVALID_INPUT' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Workspace does not exist' port=None
+      userFriendlyMessage: ref='Workspace does not exist.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['findWorkspaceFromInviteHash']
+      node: ref=None port={'id': None}
+  DIFF  findWorkspaceFromInviteHash short hash
+      kind: ref='ERR' port='DATA'
+      code: ref='BAD_USER_INPUT' port=None
+      extensionKeys: ref='code,userFriendlyMessage' port=None
+      message: ref='inviteHash must be longer than or equal to 10 characters' port=None
+      userFriendlyMessage: ref='An error occurred.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['findWorkspaceFromInviteHash']
+      node: ref=None port={'id': None}
+  DIFF  getAuthTokensFromLoginToken
+      userFriendlyMessage: ref='You must be authenticated to perform this action.' port={'id': 'z+7x/s', 'message': 'You must be authenticated to perform this action.'}
+  DIFF  getAuthTokensFromOTP
+      kind: ref='ERR' port='DATA'
+      code: ref='UNAUTHENTICATED' port=None
+      subCode: ref='UNAUTHENTICATED' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Token invalid.' port=None
+      userFriendlyMessage: ref='You must be authenticated to perform this action.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['getAuthTokensFromOTP']
+      node: ref=None port={'__typename': 'AuthTokens'}
+  DIFF  getAuthTokensFromSSOExchangeToken
+      kind: ref='ERR' port='DATA'
+      code: ref='BAD_USER_INPUT' port=None
+      subCode: ref='INVALID_INPUT' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Invalid SSO exchange token' port=None
+      userFriendlyMessage: ref='Authentication failed, please sign in again.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['getAuthTokensFromSSOExchangeToken']
+      node: ref=None port={'__typename': 'AuthTokens'}
+  DIFF  getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+      kind: ref='ERR' port='DATA'
+      code: ref='UNAUTHENTICATED' port=None
+      subCode: ref='UNAUTHENTICATED' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Token invalid.' port=None
+      userFriendlyMessage: ref='You must be authenticated to perform this action.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['getAuthTokensFromTwoFactorAuthenticationRecoveryCode']
+      node: ref=None port={'__typename': 'TwoFactorAuthenticationRecoveryCodeRedemption'}
+  DIFF  getAuthorizationUrlForSSO
+      kind: ref='ERR' port='DATA'
+      code: ref='NOT_FOUND' port=None
+      subCode: ref='IDENTITY_PROVIDER_NOT_FOUND' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Identity Provider not found' port=None
+      userFriendlyMessage: ref='Identity provider not found.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['getAuthorizationUrlForSSO']
+      node: ref=None port={'__typename': 'GetAuthorizationUrlForSSO'}
+  DIFF  getLoginTokenFromCredentials
+      subCode: ref='USER_NOT_FOUND' port='WORKSPACE_NOT_FOUND'
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port='code,subCode'
+      message: ref='User not found' port='Workspace not found'
+      userFriendlyMessage: ref='User not found.' port=None
+  DIFF  renewToken
+      kind: ref='ERR' port='DATA'
+      code: ref='UNAUTHENTICATED' port=None
+      subCode: ref='UNAUTHENTICATED' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Token invalid.' port=None
+      userFriendlyMessage: ref='You must be authenticated to perform this action.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['renewToken']
+      node: ref=None port={'__typename': 'AuthTokens'}
+  DIFF  signIn
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port='code,subCode'
+      userFriendlyMessage: ref='User not found.' port=None
+  DIFF  signOut
+      node: ref={'signOut': True} port={'signOut': False}
+  DIFF  signUp
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='SIGNUP_DISABLED' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='New workspace setup is disabled' port=None
+      userFriendlyMessage: ref='New workspace setup is disabled' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['signUp']
+      node: ref=None port={'__typename': 'AvailableWorkspacesAndAccessTokens'}
+  DIFF  signUpInWorkspace
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='SIGNUP_DISABLED' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='New workspace setup is disabled' port=None
+      userFriendlyMessage: ref='New workspace setup is disabled' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['signUpInWorkspace']
+      node: ref=None port={'__typename': 'SignUp'}
+  DIFF  updatePasswordViaResetToken
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='FORBIDDEN_EXCEPTION' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Token is invalid' port=None
+      userFriendlyMessage: ref='You do not have permission to perform this action.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['updatePasswordViaResetToken']
+      node: ref=None port={'__typename': 'InvalidatePassword'}
+  DIFF  validatePasswordResetToken
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='FORBIDDEN_EXCEPTION' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Token is invalid' port=None
+      userFriendlyMessage: ref='You do not have permission to perform this action.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['validatePasswordResetToken']
+      node: ref=None port={'email': None, 'hasPassword': None, 'id': None}
+  DIFF  verifyEmailAndGetLoginToken
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='INVALID_TOKEN' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Invalid email verification token' port=None
+      userFriendlyMessage: ref='There is an issue with your token. Please try again.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['verifyEmailAndGetLoginToken']
+      node: ref=None port={'__typename': 'VerifyEmailAndGetLoginToken'}
+  DIFF  verifyEmailAndGetWorkspaceAgnosticToken
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='INVALID_TOKEN' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Invalid email verification token' port=None
+      userFriendlyMessage: ref='There is an issue with your token. Please try again.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['verifyEmailAndGetWorkspaceAgnosticToken']
+      node: ref=None port={'__typename': 'AvailableWorkspacesAndAccessTokens'}
+  MATCH  CONTROL checkWorkspaceSubdomainAvailability
+  MATCH  CONTROL getWorkspaceCreationDefaults
+  DIFF  FIELD checkWorkspaceInviteHashIsValid
+      node: ref={'isValid': False, '__typename': 'WorkspaceInviteHashValid'} port={'isValid': None, '__typename': 'WorkspaceInviteHashValid'}
+  MATCH  FIELD findWorkspaceFromInviteHash
+  DIFF  FIELD validatePasswordResetToken
+      kind: ref='ERR' port='DATA'
+      code: ref='FORBIDDEN' port=None
+      subCode: ref='FORBIDDEN_EXCEPTION' port=None
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port=None
+      message: ref='Token is invalid' port=None
+      userFriendlyMessage: ref='You do not have permission to perform this action.' port=None
+      dataIsNull: ref=True port=False
+      dataKeys: ref=None port=['validatePasswordResetToken']
+      node: ref=None port={'email': None, 'hasPassword': None, 'id': None}
+  DIFF  ALIAS signIn
+      extensionKeys: ref='code,subCode,userFriendlyMessage' port='code,subCode'
+      userFriendlyMessage: ref='User not found.' port=None
+
+cases=26 matched=5

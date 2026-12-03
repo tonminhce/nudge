@@ -235,3 +235,47 @@ That branch (`6d7ba4e7`, `17c93cc7`) carries its own `page_layouts.rs` / `select
 
 Take this branch's copies, then re-run §8 — the parked branch's fixture would need the same edit for
 different reasons.
+
+## 10. Task #227 — the three things this lane could not do inside `metadata/api/**`
+
+1. `metadata/api.rs:351` calls `handlers::dispatch_public(&state, &field, &variables)` with no
+   request parts. `signOut` (and any future cookie-consuming public root) therefore revokes nothing
+   even though the node now answers `true` like the reference. Owner: whoever holds `metadata/api.rs`.
+2. `metadata/api.rs:76-105` (`GraphQlError::from_auth_error`) publishes `userFriendlyMessage` as the
+   lingui object for the `UNAUTHENTICATED` arm (`:93-96`) while the reference's `/metadata` renders a
+   string, and its arm list has no `SIGNUP_DISABLED` case so a sign-up rejection would serialise as
+   `INTERNAL_SERVER_ERROR` instead of upstream's 403 → `FORBIDDEN`
+   (`auth.exception.ts:104-125`). This lane worked around the first half at its own call site
+   (`handlers.rs:1605 auth_graphql_error`, `handlers.rs:1568 auth_friendly_message`); the shared fix
+   belongs in `api.rs` so the authed metadata path gets it too.
+3. `auth/account_tokens.rs` already implements the password-reset flow for the REST plane —
+   `find_live_password_reset_token` `:929`, `invalid_password_reset_token_error` `:945`
+   (= `AuthError::forbidden("Token is invalid")`, the reference's exact envelope),
+   `validate_password_reset_token` `:949`, `update_password_via_reset_token` `:982`,
+   `email_password_reset_link` `:859`. Three `/metadata` roots
+   (`validatePasswordResetToken`, `updatePasswordViaResetToken`, `emailPasswordResetLink`) should
+   reuse them rather than the stub, but `hash_token` `:101` and those functions are private. Making
+   them `pub(crate)` is a change in `auth/**`, outside this lane's set.
+
+## 11. Two holes the command-menu slice (`def539ff`) found but did not close
+
+1. **The shared `/metadata` test helper never runs the validator.**
+   `metadata/api/test_support.rs:160 run()` goes `parse_request` → `select_operation` →
+   `is_public_metadata_root_field ? dispatch_public : dispatch`. `selection::validate` is called
+   only from production (`metadata/api.rs:308`), so every test that drives a document through
+   `run()` — including all the page-layout and collection legs — passes whether or not the root is
+   a validated one. That is why the command-menu caller could stay invisible across the whole
+   batch history: `front-app/src/records.rs:43` sends `FindManyCommandMenuItems`, the root was
+   never in `ROOT_FIELDS`/`ARG_SPECS`, and no harness leg reached the code path that would have
+   rejected it. Converting `run()` to call `validate` for `is_validated_root` fields is the fix,
+   but it changes the contract of every existing `run()` assertion in `metadata/api/**`, so it is
+   a deliberate lane of its own rather than a by-product. Owner: whoever holds `metadata/api/**`
+   next (this lane can do it if the coordinator wants it in the same batch).
+2. **The `wants_connection` branch has no two-sided evidence.** `handlers.rs:3373` keeps answering
+   the legacy connection shape (`edges`/`totalCount`) for a caller that selects it, because the
+   reference cannot be probed with that document without first making the root *accept* the
+   arguments — and the reference's own contract rejects them (`Unknown argument "paging" …`,
+   captured in `cmd-menu-233/ref-command-menu.json`). So the branch is defended only by "no
+   reference counterpart exists", not by a measurement. If the frontend is ever found to still send
+   the connection document, the honest answer is to delete the branch and let the argument
+   validation reject it, matching the reference. Affects `metadata/api/**` only.

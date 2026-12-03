@@ -1,0 +1,787 @@
+{
+ "PORT": {
+  "ALIAS signIn": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode",
+   "http": 200,
+   "kind": "ERR",
+   "message": "User not found",
+   "node": null,
+   "query": "mutation{login:signIn(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}",
+   "subCode": "USER_NOT_FOUND",
+   "userFriendlyMessage": null
+  },
+  "CONTROL checkWorkspaceSubdomainAvailability": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Missing authentication token",
+   "node": null,
+   "query": "query{checkWorkspaceSubdomainAvailability(subdomain:\"deadbeef\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "CONTROL getWorkspaceCreationDefaults": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Missing authentication token",
+   "node": null,
+   "query": "query{getWorkspaceCreationDefaults{__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "FIELD checkWorkspaceInviteHashIsValid": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "checkWorkspaceInviteHashIsValid"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "WorkspaceInviteHashValid",
+    "isValid": null
+   },
+   "query": "query{checkWorkspaceInviteHashIsValid(inviteHash:\"0123456789abcdef\"){isValid __typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FIELD findWorkspaceFromInviteHash": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Cannot query field \"name\" on type \"WorkspaceFromInviteHash\".",
+   "node": null,
+   "query": "query{findWorkspaceFromInviteHash(inviteHash:\"0123456789abcdef\"){id name}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FIELD validatePasswordResetToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "validatePasswordResetToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "email": null,
+    "hasPassword": null,
+    "id": null
+   },
+   "query": "query{validatePasswordResetToken(passwordResetToken:\"deadbeef\"){email hasPassword id}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "checkUserExists": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "checkUserExists"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "exists": false
+   },
+   "query": "query{checkUserExists(email:\"probe+deadbeef@example.invalid\"){exists}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "checkWorkspaceInviteHashIsValid": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "checkWorkspaceInviteHashIsValid"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "isValid": null
+   },
+   "query": "query{checkWorkspaceInviteHashIsValid(inviteHash:\"0123456789abcdef\"){isValid}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "emailPasswordResetLink": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "emailPasswordResetLink"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "EmailPasswordResetLink"
+   },
+   "query": "mutation{emailPasswordResetLink(email:\"probe+deadbeef@example.invalid\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "findWorkspaceFromInviteHash": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "findWorkspaceFromInviteHash"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "id": null
+   },
+   "query": "query{findWorkspaceFromInviteHash(inviteHash:\"0123456789abcdef\"){id}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "findWorkspaceFromInviteHash short hash": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "findWorkspaceFromInviteHash"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "id": null
+   },
+   "query": "query{findWorkspaceFromInviteHash(inviteHash:\"deadbeef\"){id}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "getAuthTokensFromLoginToken": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token invalid.",
+   "node": null,
+   "query": "mutation{getAuthTokensFromLoginToken(loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": {
+    "id": "z+7x/s",
+    "message": "You must be authenticated to perform this action."
+   }
+  },
+  "getAuthTokensFromOTP": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "getAuthTokensFromOTP"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "AuthTokens"
+   },
+   "query": "mutation{getAuthTokensFromOTP(otp:\"000000\",loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "getAuthTokensFromSSOExchangeToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "getAuthTokensFromSSOExchangeToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "AuthTokens"
+   },
+   "query": "mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:\"deadbeef\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "TwoFactorAuthenticationRecoveryCodeRedemption"
+   },
+   "query": "mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:\"AAAA-BBBB-CCCC-DDDD\",loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "getAuthorizationUrlForSSO": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "getAuthorizationUrlForSSO"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "GetAuthorizationUrlForSSO"
+   },
+   "query": "mutation{getAuthorizationUrlForSSO(input:{identityProviderId:\"00000000-0000-4000-8000-000000000000\"}){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "getLoginTokenFromCredentials": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Workspace not found",
+   "node": null,
+   "query": "mutation{getLoginTokenFromCredentials(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "WORKSPACE_NOT_FOUND",
+   "userFriendlyMessage": null
+  },
+  "renewToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "renewToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "AuthTokens"
+   },
+   "query": "mutation{renewToken(appToken:\"deadbeef\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "signIn": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode",
+   "http": 200,
+   "kind": "ERR",
+   "message": "User not found",
+   "node": null,
+   "query": "mutation{signIn(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}",
+   "subCode": "USER_NOT_FOUND",
+   "userFriendlyMessage": null
+  },
+  "signOut": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "signOut"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "signOut": false
+   },
+   "query": "mutation{signOut}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "signUp": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "signUp"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "AvailableWorkspacesAndAccessTokens"
+   },
+   "query": "mutation{signUp(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "signUpInWorkspace": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "signUpInWorkspace"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "SignUp"
+   },
+   "query": "mutation{signUpInWorkspace(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\",workspaceId:\"00000000-0000-4000-8000-000000000000\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "updatePasswordViaResetToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "updatePasswordViaResetToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "InvalidatePassword"
+   },
+   "query": "mutation{updatePasswordViaResetToken(passwordResetToken:\"deadbeef\",newPassword:\"deadbeef\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "validatePasswordResetToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "validatePasswordResetToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "email": null,
+    "hasPassword": null,
+    "id": null
+   },
+   "query": "query{validatePasswordResetToken(passwordResetToken:\"deadbeef\"){email hasPassword id}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "verifyEmailAndGetLoginToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "verifyEmailAndGetLoginToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "VerifyEmailAndGetLoginToken"
+   },
+   "query": "mutation{verifyEmailAndGetLoginToken(emailVerificationToken:\"deadbeef\",email:\"probe+deadbeef@example.invalid\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "verifyEmailAndGetWorkspaceAgnosticToken": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "verifyEmailAndGetWorkspaceAgnosticToken"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "AvailableWorkspacesAndAccessTokens"
+   },
+   "query": "mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:\"deadbeef\",email:\"probe+deadbeef@example.invalid\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  }
+ },
+ "REFERENCE": {
+  "ALIAS signIn": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "User not found",
+   "node": null,
+   "query": "mutation{login:signIn(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}",
+   "subCode": "USER_NOT_FOUND",
+   "userFriendlyMessage": "User not found."
+  },
+  "CONTROL checkWorkspaceSubdomainAvailability": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Missing authentication token",
+   "node": null,
+   "query": "query{checkWorkspaceSubdomainAvailability(subdomain:\"deadbeef\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "CONTROL getWorkspaceCreationDefaults": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Missing authentication token",
+   "node": null,
+   "query": "query{getWorkspaceCreationDefaults{__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "FIELD checkWorkspaceInviteHashIsValid": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "checkWorkspaceInviteHashIsValid"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "WorkspaceInviteHashValid",
+    "isValid": false
+   },
+   "query": "query{checkWorkspaceInviteHashIsValid(inviteHash:\"0123456789abcdef\"){isValid __typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FIELD findWorkspaceFromInviteHash": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Cannot query field \"name\" on type \"WorkspaceFromInviteHash\".",
+   "node": null,
+   "query": "query{findWorkspaceFromInviteHash(inviteHash:\"0123456789abcdef\"){id name}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FIELD validatePasswordResetToken": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token is invalid",
+   "node": null,
+   "query": "query{validatePasswordResetToken(passwordResetToken:\"deadbeef\"){email hasPassword id}}",
+   "subCode": "FORBIDDEN_EXCEPTION",
+   "userFriendlyMessage": "You do not have permission to perform this action."
+  },
+  "checkUserExists": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "checkUserExists"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "exists": false
+   },
+   "query": "query{checkUserExists(email:\"probe+deadbeef@example.invalid\"){exists}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "checkWorkspaceInviteHashIsValid": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "checkWorkspaceInviteHashIsValid"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "isValid": false
+   },
+   "query": "query{checkWorkspaceInviteHashIsValid(inviteHash:\"0123456789abcdef\"){isValid}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "emailPasswordResetLink": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "emailPasswordResetLink"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "__typename": "EmailPasswordResetLink"
+   },
+   "query": "mutation{emailPasswordResetLink(email:\"probe+deadbeef@example.invalid\"){__typename}}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "findWorkspaceFromInviteHash": {
+   "code": "BAD_USER_INPUT",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Workspace does not exist",
+   "node": null,
+   "query": "query{findWorkspaceFromInviteHash(inviteHash:\"0123456789abcdef\"){id}}",
+   "subCode": "INVALID_INPUT",
+   "userFriendlyMessage": "Workspace does not exist."
+  },
+  "findWorkspaceFromInviteHash short hash": {
+   "code": "BAD_USER_INPUT",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "inviteHash must be longer than or equal to 10 characters",
+   "node": null,
+   "query": "query{findWorkspaceFromInviteHash(inviteHash:\"deadbeef\"){id}}",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "getAuthTokensFromLoginToken": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token invalid.",
+   "node": null,
+   "query": "mutation{getAuthTokensFromLoginToken(loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "getAuthTokensFromOTP": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token invalid.",
+   "node": null,
+   "query": "mutation{getAuthTokensFromOTP(otp:\"000000\",loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "getAuthTokensFromSSOExchangeToken": {
+   "code": "BAD_USER_INPUT",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Invalid SSO exchange token",
+   "node": null,
+   "query": "mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:\"deadbeef\"){__typename}}",
+   "subCode": "INVALID_INPUT",
+   "userFriendlyMessage": "Authentication failed, please sign in again."
+  },
+  "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token invalid.",
+   "node": null,
+   "query": "mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:\"AAAA-BBBB-CCCC-DDDD\",loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "getAuthorizationUrlForSSO": {
+   "code": "NOT_FOUND",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Identity Provider not found",
+   "node": null,
+   "query": "mutation{getAuthorizationUrlForSSO(input:{identityProviderId:\"00000000-0000-4000-8000-000000000000\"}){__typename}}",
+   "subCode": "IDENTITY_PROVIDER_NOT_FOUND",
+   "userFriendlyMessage": "Identity provider not found."
+  },
+  "getLoginTokenFromCredentials": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "User not found",
+   "node": null,
+   "query": "mutation{getLoginTokenFromCredentials(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "USER_NOT_FOUND",
+   "userFriendlyMessage": "User not found."
+  },
+  "renewToken": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token invalid.",
+   "node": null,
+   "query": "mutation{renewToken(appToken:\"deadbeef\"){__typename}}",
+   "subCode": "UNAUTHENTICATED",
+   "userFriendlyMessage": "You must be authenticated to perform this action."
+  },
+  "signIn": {
+   "code": "UNAUTHENTICATED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "User not found",
+   "node": null,
+   "query": "mutation{signIn(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}",
+   "subCode": "USER_NOT_FOUND",
+   "userFriendlyMessage": "User not found."
+  },
+  "signOut": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "signOut"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "node": {
+    "signOut": true
+   },
+   "query": "mutation{signOut}",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "signUp": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "New workspace setup is disabled",
+   "node": null,
+   "query": "mutation{signUp(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}",
+   "subCode": "SIGNUP_DISABLED",
+   "userFriendlyMessage": "New workspace setup is disabled"
+  },
+  "signUpInWorkspace": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "New workspace setup is disabled",
+   "node": null,
+   "query": "mutation{signUpInWorkspace(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\",workspaceId:\"00000000-0000-4000-8000-000000000000\"){__typename}}",
+   "subCode": "SIGNUP_DISABLED",
+   "userFriendlyMessage": "New workspace setup is disabled"
+  },
+  "updatePasswordViaResetToken": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token is invalid",
+   "node": null,
+   "query": "mutation{updatePasswordViaResetToken(passwordResetToken:\"deadbeef\",newPassword:\"deadbeef\"){__typename}}",
+   "subCode": "FORBIDDEN_EXCEPTION",
+   "userFriendlyMessage": "You do not have permission to perform this action."
+  },
+  "validatePasswordResetToken": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Token is invalid",
+   "node": null,
+   "query": "query{validatePasswordResetToken(passwordResetToken:\"deadbeef\"){email hasPassword id}}",
+   "subCode": "FORBIDDEN_EXCEPTION",
+   "userFriendlyMessage": "You do not have permission to perform this action."
+  },
+  "verifyEmailAndGetLoginToken": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Invalid email verification token",
+   "node": null,
+   "query": "mutation{verifyEmailAndGetLoginToken(emailVerificationToken:\"deadbeef\",email:\"probe+deadbeef@example.invalid\",origin:\"http://localhost:3000\"){__typename}}",
+   "subCode": "INVALID_TOKEN",
+   "userFriendlyMessage": "There is an issue with your token. Please try again."
+  },
+  "verifyEmailAndGetWorkspaceAgnosticToken": {
+   "code": "FORBIDDEN",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code,subCode,userFriendlyMessage",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Invalid email verification token",
+   "node": null,
+   "query": "mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:\"deadbeef\",email:\"probe+deadbeef@example.invalid\"){__typename}}",
+   "subCode": "INVALID_TOKEN",
+   "userFriendlyMessage": "There is an issue with your token. Please try again."
+  }
+ }
+}

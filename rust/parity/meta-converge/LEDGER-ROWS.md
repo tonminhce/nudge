@@ -179,3 +179,45 @@ logged `UI_PARITY.md not found; skipping ledger sync` and `rust/UI_PARITY.md` is
   `metadata/api/graphql.rs` root-count validation.
 * Carried from the earlier drafts, unchanged: #154 name-keyed argument rules, #160 residuals 1–3,
   #168 `workspaceId: null` inside `rest_metadata/**`, #168-d, #227's behavioural test.
+
+## Task #227 — the 19 public auth roots on `/metadata` (meta-converge, 2026-12-03)
+
+Artefacts: `rust/parity/meta-converge/auth-roots-227/` (`PUBLIC-ROOTS-VERDICT.md`,
+`probe-public-roots.py`, `render-capture.py`, `public-roots-two-sided.*` = before,
+`public-roots-after.*` / `public-roots-final.*` = after, `md-error-lane/` = the parked lane's
+reference-side capture). Flips: `rust/parity/meta-converge/flip-227-auth-roots.sh`.
+
+| row | status | evidence |
+| --- | --- | --- |
+| the salvaged slice compiles | CLOSED | `stub_root` `service.rs:13646` and `stub_root_value` `service.rs:13650` are `pub`; `cargo clippy -p nudge-server --all-targets` rc 0 and `--bin nudge-server` build rc 0 on this branch |
+| #227 and #154 share one stub mechanism | CLOSED (no second path added) | `handlers.rs:1420 anonymous_stub_answer` → `STUB_ROOTS` `service.rs:11898`; the name/argument blindness is recorded once, in #154 |
+| `checkWorkspaceInviteHashIsValid` answers the lookup, not a stub | CLOSED, two-sided | `handlers.rs:1841`; `POSITIVE checkWorkspaceInviteHashIsValid` matches in `public-roots-after.txt` with the live hash read from each side's own workspace and masked |
+| `findWorkspaceFromInviteHash` answers the node + the miss envelope | CLOSED, two-sided | `handlers.rs:1862`; `FIELD`/`ALIAS`/`POSITIVE` and the `Workspace does not exist.` miss rows match |
+| `signOut` answers `true` | CLOSED for the node, OPEN for the session | `handlers.rs:1906`; `signOut` row matches. `metadata/api.rs:351` passes no request parts, so no cookie/header reaches the handler and nothing is revoked |
+| inviteHash argument gate | PARTIAL — the short-hash rows match, the empty-hash rows do not | `handlers.rs:1814`, `MIN_INVITE_HASH_LENGTH` `handlers.rs:1391`. Measured on `public-roots-final.txt`: `... short hash` matches both roots, but the reference answers the EMPTY string with BOTH class-validator messages joined — `inviteHash must be longer than or equal to 10 characters, inviteHash should not be empty` — while the port answers only the length message, because the length branch wins before the missing/empty branch. Recorded open; the fix is in this lane's file || the metadata plane renders `userFriendlyMessage` as a string | CLOSED for the public path | `auth_graphql_error` `handlers.rs:1605` flattens the object from `metadata/api.rs:93-96`; `auth_friendly_message` `handlers.rs:1568` mirrors upstream `auth.exception.ts:44-100`; 9 public sites switched off `GraphQlError::from_auth_error` |
+| 16 roots still behind the return-type-only stub | OPEN — needs resolver logic, not framing | see the "Still open" table in `PUBLIC-ROOTS-VERDICT.md`: token-verification group, the already-ported `/auth/*` password-reset group (`account_tokens.rs:929/:945/:949/:982`, helpers private), the config-gated sign-up group, the SSO/email group |
+| `getLoginTokenFromCredentials` answers `WORKSPACE_NOT_FOUND` where the reference answers `USER_NOT_FOUND` | OPEN, needs a decision | upstream calls `workspaceDomainsService.getWorkspaceByOriginOrDefaultWorkspace(origin)` (`twenty-v2.61.0 .../auth/auth.resolver.ts:292-294`) so an unknown `*.localhost` origin still resolves to the default workspace and reaches the credential check; the port fails at the workspace step. Same finding, independently measured, at `auth-roots-227/md-error-lane/PUBLIC-ROOTS.md:48` |
+| `emailPasswordResetLink` stub matches the probe but skips the reset email | OPEN | the probe selects `__typename` only, so a match here is not parity |
+| `from_auth_error` has no `SIGNUP_DISABLED` arm | OPEN, not this lane's file | `metadata/api.rs:81-88` vs upstream `auth.exception.ts:104-125` (403 → `FORBIDDEN`) — handoff row |
+
+## `/metadata` commandMenuItems as a validated root (meta-converge, 2026-12-03)
+
+Artefacts: `rust/parity/meta-converge/cmd-menu-233/` (`COMMAND-MENU-VALIDATION.md`,
+`probe-command-menu.py`, `compare-sides.py`, `ref-command-menu.*`, `port-command-menu-before.*`,
+`port-command-menu-after.*`, `compare.txt`). Flip: `rust/parity/meta-converge/flip-cmd-menu.sh`
+(log `/tmp/mc-cmd-flip.log`, module legs `/tmp/mc-cmd-leg.log`, before-state leg
+`/tmp/mc-233-leg-a.log`).
+
+| row | status | evidence |
+| --- | --- | --- |
+| the reference contract for the root | CLOSED, two-sided, live | `[CommandMenuItem!]!` with **no** accepted arguments: `NO_SELECTION` publishes the full type text, `PAGING_ARG`/`FILTER_ARG`/`UNKNOWN_ARG` publish `Unknown argument "x" on field "Query.commandMenuItems".` (`ref-command-menu.txt`) |
+| the front-app document passes `selection::validate` | CLOSED | `selection.rs:12768` asserts an empty error list and `!coerce` for the document at `front-app/src/records.rs:63-72` on main |
+| the root is validated at the wire | CLOSED | `selection.rs:4013` `ROOT_FIELDS`, `:4649` `ROOT_TYPE_TEXTS`, `:5228` `ARG_SPECS` (the `navigationMenuItems` idiom at `:4012/:4647/:5227`); pin flipped at `:12764`; 16 documents `matched_before=6 matched_after=16` (`compare.txt`), port-side rows captured live on `:3051` |
+| each table entry independently load-bearing | CLOSED | `f-a-root-fields` red 101 at `selection.rs:12788` `left: []`; `f-b-root-type-texts` red 101 at `:14772` `left: []`; `f-c-arg-specs` red 101 at `:12796` with only the two `Cannot query field` messages; restored green `5 passed`, `RESTORED_DIFF_LINES=0` |
+| the legacy connection caller now fails the way the reference fails it | CLOSED at the contract level, OPEN as a caller | before: `DATA {edges,totalCount}` and, for `paging:{first:100000}`, a port-only `BAD_USER_INPUT "Requested page size of 100000 exceeds the maximum size of 500"`; after: the reference's four messages in order. The stale caller `front-app/src/records.rs:62` on this branch is not this lane's file — main already emits the flat document, which is the one pinned above |
+| `handlers.rs:3373 wants_connection` for this root | OPEN | unreachable from `/metadata` once the connection document is rejected before dispatch; whether the REST facade still needs it (`menus.rs:645` uses the same helper) is unmeasured — the reference answers 400 `{error,messages,statusCode}` for `/rest/metadata/commandMenuItems` |
+| the DATA rows carry the reference's values | OPEN — fixture, not validator | the reference returns one `CommandMenuItem`, this workspace returns `list[0]`, so no projected field value is pinned either side |
+| harness coverage of a caller regression on a validated root | OPEN — `metadata/api/test_support.rs:160 run()` goes parse → select → dispatch and never calls `selection::validate`, so the suite only sees this class of divergence through `selection.rs`'s own `probe()`/`messages()` helpers | converting `run()` needs a full `metadata::api` leg afterwards; not attempted in this slice |
+| task #233 (a `commandMenuItems` root on the CORE plane) | WITHDRAWN, not implemented | `commandMenuItems` is absent from the vendored core-plane documents (`twenty-v2.61.0/packages/twenty-front/src/generated/schema.ts`, `generated/graphql.ts`) and present only in `generated-metadata/*`; upstream's query `findManyCommandMenuItems.ts:7` is argless and metadata-plane. Landing it would have published a root the reference does not have |
+| task #136 (`__typename` beside a root field) | stays OPEN | not the mechanism here: `validate_selection` (`selection.rs:11915`) already skips `TYPENAME` siblings, and the `__typename` branch inside `introspection_errors` (`selection.rs:12494`) is gated on `kind == OperationKind::Subscription` at `:12497` |
+| a document that OMITS the non-null `inviteHash` | OPEN — `locations` only | measured two-sided in `auth-roots-227/missing-arg-two-sided.txt`: same message and `GRAPHQL_VALIDATION_FAILED` on both sides, but the reference publishes a top-level `locations` array and the port does not. Both roots are validated roots (`selection.rs:4105`/`:5702`, `:4164`/`:5827`), so validation precedes dispatch — the `ok_or_else("inviteHash should not be empty")` branch at `handlers.rs:1819-1822` is unreachable through `/metadata` and stays defensive-only. The error-contract lane added `locations` to the core plane only |

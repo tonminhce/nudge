@@ -1,0 +1,275 @@
+{
+ "CONTROL checkWorkspaceSubdomainAvailability": {
+  "http": 200,
+  "payload": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "UNAUTHENTICATED",
+      "subCode": "UNAUTHENTICATED",
+      "userFriendlyMessage": "You must be authenticated to perform this action."
+     },
+     "message": "Missing authentication token"
+    }
+   ]
+  },
+  "query": "query{checkWorkspaceSubdomainAvailability(subdomain:\"deadbeef\"){__typename}}"
+ },
+ "CONTROL getWorkspaceCreationDefaults": {
+  "http": 200,
+  "payload": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "UNAUTHENTICATED",
+      "subCode": "UNAUTHENTICATED",
+      "userFriendlyMessage": "You must be authenticated to perform this action."
+     },
+     "message": "Missing authentication token"
+    }
+   ]
+  },
+  "query": "query{getWorkspaceCreationDefaults{__typename}}"
+ },
+ "checkUserExists": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "checkUserExists": {
+     "exists": false
+    }
+   }
+  },
+  "query": "query{checkUserExists(email:\"probe+deadbeef@example.invalid\"){exists}}"
+ },
+ "checkWorkspaceInviteHashIsValid": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "checkWorkspaceInviteHashIsValid": {
+     "isValid": null
+    }
+   }
+  },
+  "query": "query{checkWorkspaceInviteHashIsValid(inviteHash:\"0123456789abcdef\"){isValid}}"
+ },
+ "emailPasswordResetLink": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "emailPasswordResetLink": {
+     "__typename": "EmailPasswordResetLink"
+    }
+   }
+  },
+  "query": "mutation{emailPasswordResetLink(email:\"probe+deadbeef@example.invalid\"){__typename}}"
+ },
+ "findWorkspaceFromInviteHash": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "findWorkspaceFromInviteHash": {
+     "id": null
+    }
+   }
+  },
+  "query": "query{findWorkspaceFromInviteHash(inviteHash:\"0123456789abcdef\"){id}}"
+ },
+ "findWorkspaceFromInviteHash short hash": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "findWorkspaceFromInviteHash": {
+     "id": null
+    }
+   }
+  },
+  "query": "query{findWorkspaceFromInviteHash(inviteHash:\"deadbeef\"){id}}"
+ },
+ "getAuthTokensFromLoginToken": {
+  "http": 200,
+  "payload": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "UNAUTHENTICATED",
+      "subCode": "UNAUTHENTICATED",
+      "userFriendlyMessage": {
+       "id": "z+7x/s",
+       "message": "You must be authenticated to perform this action."
+      }
+     },
+     "message": "Token invalid."
+    }
+   ]
+  },
+  "query": "mutation{getAuthTokensFromLoginToken(loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}"
+ },
+ "getAuthTokensFromOTP": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "getAuthTokensFromOTP": {
+     "__typename": "AuthTokens"
+    }
+   }
+  },
+  "query": "mutation{getAuthTokensFromOTP(otp:\"000000\",loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}"
+ },
+ "getAuthTokensFromSSOExchangeToken": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "getAuthTokensFromSSOExchangeToken": {
+     "__typename": "AuthTokens"
+    }
+   }
+  },
+  "query": "mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:\"deadbeef\"){__typename}}"
+ },
+ "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+     "__typename": "TwoFactorAuthenticationRecoveryCodeRedemption"
+    }
+   }
+  },
+  "query": "mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:\"AAAA-BBBB-CCCC-DDDD\",loginToken:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}"
+ },
+ "getAuthorizationUrlForSSO": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "getAuthorizationUrlForSSO": {
+     "__typename": "GetAuthorizationUrlForSSO"
+    }
+   }
+  },
+  "query": "mutation{getAuthorizationUrlForSSO(input:{identityProviderId:\"00000000-0000-4000-8000-000000000000\"}){__typename}}"
+ },
+ "getLoginTokenFromCredentials": {
+  "http": 200,
+  "payload": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "UNAUTHENTICATED",
+      "subCode": "WORKSPACE_NOT_FOUND"
+     },
+     "message": "Workspace not found"
+    }
+   ]
+  },
+  "query": "mutation{getLoginTokenFromCredentials(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\",origin:\"http://localhost:3000\"){__typename}}"
+ },
+ "renewToken": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "renewToken": {
+     "__typename": "AuthTokens"
+    }
+   }
+  },
+  "query": "mutation{renewToken(appToken:\"deadbeef\"){__typename}}"
+ },
+ "signIn": {
+  "http": 200,
+  "payload": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "UNAUTHENTICATED",
+      "subCode": "USER_NOT_FOUND"
+     },
+     "message": "User not found"
+    }
+   ]
+  },
+  "query": "mutation{signIn(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}"
+ },
+ "signOut": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "signOut": false
+   }
+  },
+  "query": "mutation{signOut}"
+ },
+ "signUp": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "signUp": {
+     "__typename": "AvailableWorkspacesAndAccessTokens"
+    }
+   }
+  },
+  "query": "mutation{signUp(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\"){__typename}}"
+ },
+ "signUpInWorkspace": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "signUpInWorkspace": {
+     "__typename": "SignUp"
+    }
+   }
+  },
+  "query": "mutation{signUpInWorkspace(email:\"probe+deadbeef@example.invalid\",password:\"deadbeef\",workspaceId:\"00000000-0000-4000-8000-000000000000\"){__typename}}"
+ },
+ "updatePasswordViaResetToken": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "updatePasswordViaResetToken": {
+     "__typename": "InvalidatePassword"
+    }
+   }
+  },
+  "query": "mutation{updatePasswordViaResetToken(passwordResetToken:\"deadbeef\",newPassword:\"deadbeef\"){__typename}}"
+ },
+ "validatePasswordResetToken": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "validatePasswordResetToken": {
+     "email": null,
+     "hasPassword": null,
+     "id": null
+    }
+   }
+  },
+  "query": "query{validatePasswordResetToken(passwordResetToken:\"deadbeef\"){email hasPassword id}}"
+ },
+ "verifyEmailAndGetLoginToken": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "verifyEmailAndGetLoginToken": {
+     "__typename": "VerifyEmailAndGetLoginToken"
+    }
+   }
+  },
+  "query": "mutation{verifyEmailAndGetLoginToken(emailVerificationToken:\"deadbeef\",email:\"probe+deadbeef@example.invalid\",origin:\"http://localhost:3000\"){__typename}}"
+ },
+ "verifyEmailAndGetWorkspaceAgnosticToken": {
+  "http": 200,
+  "payload": {
+   "data": {
+    "verifyEmailAndGetWorkspaceAgnosticToken": {
+     "__typename": "AvailableWorkspacesAndAccessTokens"
+    }
+   }
+  },
+  "query": "mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:\"deadbeef\",email:\"probe+deadbeef@example.invalid\"){__typename}}"
+ }
+}

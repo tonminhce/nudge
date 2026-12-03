@@ -1,0 +1,145 @@
+# Anonymous /metadata answers for the 19 upstream PublicEndpointGuard auth roots,
+# captured 2026-12-03. Reference :3001 (Host ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001) vs port :3000.
+# repro: python3 rust/parity/auth-transport/probe-roots.py both
+# The reference is READ-ONLY: every probe carries a dead identifier (nonexistent
+# email, all-zero uuid, 8-char token, 16-char invite hash) so it stops at the first
+# guard and no resolver row can be written.
+# The two CONTROL probes are the auth roots upstream puts behind
+# AccessPolicyGuard(WORKSPACE_CREATION_ACCESS_POLICY) instead of PublicEndpointGuard
+# (auth.resolver.ts:724 and :732), so the reference is expected to gate them.
+
+== REFERENCE /metadata (no Authorization header)
+  checkUserExists
+    query: query{checkUserExists(email:"probe+deadbeef@example.invalid"){exists}}
+    http=200 -> DATA {"checkUserExists": {"exists": false}}
+  checkWorkspaceInviteHashIsValid
+    query: query{checkWorkspaceInviteHashIsValid(inviteHash:"0123456789abcdef"){isValid}}
+    http=200 -> DATA {"checkWorkspaceInviteHashIsValid": {"isValid": false}}
+  emailPasswordResetLink
+    query: mutation{emailPasswordResetLink(email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> DATA {"emailPasswordResetLink": {"__typename": "EmailPasswordResetLink"}}
+  findWorkspaceFromInviteHash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}
+    http=200 -> ERR "Workspace does not exist" | ext=code,subCode,userFriendlyMessage | code=BAD_USER_INPUT | subCode=INVALID_INPUT
+  findWorkspaceFromInviteHash short hash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}
+    http=200 -> ERR "inviteHash must be longer than or equal to 10 characters" | ext=code,userFriendlyMessage | code=BAD_USER_INPUT | subCode=None
+  getAuthTokensFromLoginToken
+    query: mutation{getAuthTokensFromLoginToken(loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Token invalid." | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthTokensFromOTP
+    query: mutation{getAuthTokensFromOTP(otp:"000000",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Token invalid." | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthTokensFromSSOExchangeToken
+    query: mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:"deadbeef"){__typename}}
+    http=200 -> ERR "Invalid SSO exchange token" | ext=code,subCode,userFriendlyMessage | code=BAD_USER_INPUT | subCode=INVALID_INPUT
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+    query: mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:"AAAA-BBBB-CCCC-DDDD",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Token invalid." | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthorizationUrlForSSO
+    query: mutation{getAuthorizationUrlForSSO(input:{identityProviderId:"00000000-0000-4000-8000-000000000000"}){__typename}}
+    http=200 -> ERR "Identity Provider not found" | ext=code,subCode,userFriendlyMessage | code=NOT_FOUND | subCode=IDENTITY_PROVIDER_NOT_FOUND
+  getLoginTokenFromCredentials
+    query: mutation{getLoginTokenFromCredentials(email:"probe+deadbeef@example.invalid",password:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "User not found" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=USER_NOT_FOUND
+  renewToken
+    query: mutation{renewToken(appToken:"deadbeef"){__typename}}
+    http=200 -> ERR "Token invalid." | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  signIn
+    query: mutation{signIn(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR "User not found" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=USER_NOT_FOUND
+  signOut
+    query: mutation{signOut}
+    http=200 -> DATA {"signOut": true}
+  signUp
+    query: mutation{signUp(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR "New workspace setup is disabled" | ext=code,subCode,userFriendlyMessage | code=FORBIDDEN | subCode=SIGNUP_DISABLED
+  signUpInWorkspace
+    query: mutation{signUpInWorkspace(email:"probe+deadbeef@example.invalid",password:"deadbeef",workspaceId:"00000000-0000-4000-8000-000000000000"){__typename}}
+    http=200 -> ERR "New workspace setup is disabled" | ext=code,subCode,userFriendlyMessage | code=FORBIDDEN | subCode=SIGNUP_DISABLED
+  updatePasswordViaResetToken
+    query: mutation{updatePasswordViaResetToken(passwordResetToken:"deadbeef",newPassword:"deadbeef"){__typename}}
+    http=200 -> ERR "Token is invalid" | ext=code,subCode,userFriendlyMessage | code=FORBIDDEN | subCode=FORBIDDEN_EXCEPTION
+  validatePasswordResetToken
+    query: query{validatePasswordResetToken(passwordResetToken:"deadbeef"){email hasPassword id}}
+    http=200 -> ERR "Token is invalid" | ext=code,subCode,userFriendlyMessage | code=FORBIDDEN | subCode=FORBIDDEN_EXCEPTION
+  verifyEmailAndGetLoginToken
+    query: mutation{verifyEmailAndGetLoginToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Invalid email verification token" | ext=code,subCode,userFriendlyMessage | code=FORBIDDEN | subCode=INVALID_TOKEN
+  verifyEmailAndGetWorkspaceAgnosticToken
+    query: mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> ERR "Invalid email verification token" | ext=code,subCode,userFriendlyMessage | code=FORBIDDEN | subCode=INVALID_TOKEN
+  CONTROL checkWorkspaceSubdomainAvailability
+    query: query{checkWorkspaceSubdomainAvailability(subdomain:"deadbeef"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  CONTROL getWorkspaceCreationDefaults
+    query: query{getWorkspaceCreationDefaults{__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+
+== PORT /metadata (no Authorization header)
+  checkUserExists
+    query: query{checkUserExists(email:"probe+deadbeef@example.invalid"){exists}}
+    http=200 -> DATA {"checkUserExists": {"exists": false}}
+  checkWorkspaceInviteHashIsValid
+    query: query{checkWorkspaceInviteHashIsValid(inviteHash:"0123456789abcdef"){isValid}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  emailPasswordResetLink
+    query: mutation{emailPasswordResetLink(email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  findWorkspaceFromInviteHash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  findWorkspaceFromInviteHash short hash
+    query: query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthTokensFromLoginToken
+    query: mutation{getAuthTokensFromLoginToken(loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Token invalid." | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthTokensFromOTP
+    query: mutation{getAuthTokensFromOTP(otp:"000000",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthTokensFromSSOExchangeToken
+    query: mutation{getAuthTokensFromSSOExchangeToken(ssoExchangeToken:"deadbeef"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+    query: mutation{getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode:"AAAA-BBBB-CCCC-DDDD",loginToken:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getAuthorizationUrlForSSO
+    query: mutation{getAuthorizationUrlForSSO(input:{identityProviderId:"00000000-0000-4000-8000-000000000000"}){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  getLoginTokenFromCredentials
+    query: mutation{getLoginTokenFromCredentials(email:"probe+deadbeef@example.invalid",password:"deadbeef",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Workspace not found" | ext=code,subCode | code=UNAUTHENTICATED | subCode=WORKSPACE_NOT_FOUND
+  renewToken
+    query: mutation{renewToken(appToken:"deadbeef"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  signIn
+    query: mutation{signIn(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR "User not found" | ext=code,subCode | code=UNAUTHENTICATED | subCode=USER_NOT_FOUND
+  signOut
+    query: mutation{signOut}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  signUp
+    query: mutation{signUp(email:"probe+deadbeef@example.invalid",password:"deadbeef"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  signUpInWorkspace
+    query: mutation{signUpInWorkspace(email:"probe+deadbeef@example.invalid",password:"deadbeef",workspaceId:"00000000-0000-4000-8000-000000000000"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  updatePasswordViaResetToken
+    query: mutation{updatePasswordViaResetToken(passwordResetToken:"deadbeef",newPassword:"deadbeef"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  validatePasswordResetToken
+    query: query{validatePasswordResetToken(passwordResetToken:"deadbeef"){email hasPassword id}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  verifyEmailAndGetLoginToken
+    query: mutation{verifyEmailAndGetLoginToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid",origin:"http://localhost:3000"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  verifyEmailAndGetWorkspaceAgnosticToken
+    query: mutation{verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken:"deadbeef",email:"probe+deadbeef@example.invalid"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  CONTROL checkWorkspaceSubdomainAvailability
+    query: query{checkWorkspaceSubdomainAvailability(subdomain:"deadbeef"){__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED
+  CONTROL getWorkspaceCreationDefaults
+    query: query{getWorkspaceCreationDefaults{__typename}}
+    http=200 -> ERR "Missing authentication token" | ext=code,subCode,userFriendlyMessage | code=UNAUTHENTICATED | subCode=UNAUTHENTICATED

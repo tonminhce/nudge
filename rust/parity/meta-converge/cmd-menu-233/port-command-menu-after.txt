@@ -1,0 +1,69 @@
+# commandMenuItems /metadata contract, side PORT at http://127.0.0.1:3051
+# captured 2026-12-03. token sent: True
+# repro: python3 rust/parity/meta-converge/cmd-menu-233/probe-command-menu.py \
+#   <prefix> PORT http://127.0.0.1:3051 - <token.json|->
+
+== FRONT_APP_DOC
+  query: query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== FLAT_SCALARS
+  query: query{commandMenuItems{id label}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== TYPEONLY
+  query: query{commandMenuItems{__typename}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== NO_SELECTION
+  query: query{commandMenuItems}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Field \"commandMenuItems\" of type \"[CommandMenuItem!]!\" must have a selection of subfields. Did you mean \"commandMenuItems { ... }\"?" friendly=null data=null
+
+== BOGUS_FIELD
+  query: query{commandMenuItems{bogusZzz}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Cannot query field \"bogusZzz\" on type \"CommandMenuItem\"." friendly=null data=null
+
+== CONNECTION_LEGACY
+  query: query{commandMenuItems(paging: {first: 500}, filter: {}) { edges { node { id label } } totalCount } }
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Unknown argument \"paging\" on field \"Query.commandMenuItems\"." all=["Unknown argument \"paging\" on field \"Query.commandMenuItems\".", "Unknown argument \"filter\" on field \"Query.commandMenuItems\".", "Cannot query field \"edges\" on type \"CommandMenuItem\".", "Cannot query field \"totalCount\" on type \"CommandMenuItem\"."] friendly=null data=null
+
+== PAGING_ARG
+  query: query{commandMenuItems(paging: {first: 1}){id}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Unknown argument \"paging\" on field \"Query.commandMenuItems\"." friendly=null data=null
+
+== PAGING_LIMIT
+  query: query{commandMenuItems(paging: {first: 100000}){id}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Unknown argument \"paging\" on field \"Query.commandMenuItems\"." friendly=null data=null
+
+== FILTER_ARG
+  query: query{commandMenuItems(filter: {isActive: {eq: true}}){id}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Unknown argument \"filter\" on field \"Query.commandMenuItems\"." friendly=null data=null
+
+== UNKNOWN_ARG
+  query: query{commandMenuItems(bogus: 1){id}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Unknown argument \"bogus\" on field \"Query.commandMenuItems\"." friendly=null data=null
+
+== UNION_INLINE
+  query: query{commandMenuItems{payload{... on PathCommandMenuItemPayload{path __typename} __typename}}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== UNION_BOGUS_INLINE
+  query: query{commandMenuItems{payload{... on NopePayload{x} __typename}}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Unknown type \"NopePayload\"." friendly=null data=null
+
+== TYPENAME_BESIDE_FRAGMENT
+  query: query{commandMenuItems{...CommandMenuItemFields __typename}} fragment CommandMenuItemFields on CommandMenuItem { id }
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== ALIAS
+  query: query{menu:commandMenuItems{id}}
+  DATA http=200 {"menu": "list[0]"}
+
+== BOGUS_ON_ALIAS
+  query: query{menu:commandMenuItems{bogusZzz}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Cannot query field \"bogusZzz\" on type \"CommandMenuItem\"." friendly=null data=null
+
+== SCALAR_LEAF
+  query: query{commandMenuItems{hotKeys{__typename}}}
+  ERR http=200 code=GRAPHQL_VALIDATION_FAILED subCode=None ext=code msg="Field \"hotKeys\" must not have a selection since type \"[String!]\" has no subfields." friendly=null data=null
+

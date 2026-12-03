@@ -1,0 +1,22 @@
+# Anonymous /metadata answers for a document that OMITS the non-null inviteHash argument.
+# Captured 2026-12-03. Reference :3001 (Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001) vs port http://127.0.0.1:3051.
+# Both roots are in selection.rs ARG_SPECS, so argument validation runs before dispatch_public
+# on each side; the handlers.rs 'should not be empty' branch is therefore not reachable this way.
+# repro: the loop below, or add the two cases to probe-public-roots.py and re-run the battery.
+
+REFERENCE checkWorkspaceInviteHashIsValid
+  query{checkWorkspaceInviteHashIsValid{isValid}}
+  {"errors":[{"message":"Field \"checkWorkspaceInviteHashIsValid\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":7}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+REFERENCE findWorkspaceFromInviteHash
+  query{findWorkspaceFromInviteHash{id}}
+  {"errors":[{"message":"Field \"findWorkspaceFromInviteHash\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":7}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+PORT      checkWorkspaceInviteHashIsValid
+  query{checkWorkspaceInviteHashIsValid{isValid}}
+  {"errors":[{"message":"Field \"checkWorkspaceInviteHashIsValid\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
+PORT      findWorkspaceFromInviteHash
+  query{findWorkspaceFromInviteHash{id}}
+  {"errors":[{"message":"Field \"findWorkspaceFromInviteHash\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+
