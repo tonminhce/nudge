@@ -3725,3 +3725,47 @@ popup - `rust/parity/popover/popover-anchor-filter-reference.json` records a nod
 (`front-app/src/record_index.rs:4087`) and the same step on the port yields `"popups": []`
 (`rust/parity/popover/popover-anchor-filters-port-after.json:11`). That is a component-architecture
 difference, not a positioning race, and it is tracked as task #202.
+
+## coreWorkflows root family on the core plane (lane `feature/core-workflows`, measured 2026-12-03)
+
+The reference frontend's `GetCoreWorkflows` document now resolves on the port:
+`crates/server/src/workflow/core_list.rs:764` (`core_workflows`), declared in `CORE_ROOT_FIELDS` at
+`crates/server/src/query/entry/graphql.rs:3576` and dispatched at `:3614`, module at
+`crates/server/src/workflow/mod.rs:4`. Nothing in the response is a stub: runs are read from the workspace
+schema's own `"<schema>"."workflowRun"` table, `statuses` follows the reference's aggregate rule (ACTIVE
+outranks DRAFT, DEACTIVATED only when nothing is active), `runCountLast14Days` counts rows inside the 14-day
+window with `isRunCountLowerBound` when the window is truncated, `recentRuns` is capped at 10 per workflow,
+pagination is keyset on base64 `{sortValue,id}` cursors with `LIMIT first + 1`, and the visibility gate
+reuses the `events/gate.rs` idiom over `core."workflow".visibility`, the reader's user workspace and the
+installed application.
+
+**The differ cannot see this family, so a re-measure moves no rows.** The reference hides it from
+introspection on both planes — 0 occurrences of `coreWorkflows` in
+`rust/parity/workflow/reference-workflow-schema-2026-12-03.json` (664 types on `/graphql`, 730 on
+`/metadata`) — and the core leg of the instrument reads a live schema snapshot. Parity therefore rests on
+wire captures plus unit/DB tests, recorded in `rust/parity/workflow-roots/` with its `README.md`.
+
+Two-sided, against the reference at `:3001` (its workspace holds zero workflows and it is read-only): the
+empty envelope matches on top-level key order (`edges, pageInfo, totalCount, runSummaries`), `pageInfo` key
+order (`endCursor, hasNextPage`), `__typename`s (`CoreWorkflowConnection`, `CoreWorkflowPageInfo`), field
+types and HTTP 200 — `rust/parity/workflow-roots/2026-12-03-diff.json`. On `/metadata` both sides reject the
+family, and the port's message is the reference's own at the same location (`Cannot query field
+"coreWorkflows" on type "Query".`, line 4 column 3).
+
+Port-only, because a populated reference is unreachable: four marked workflows and twelve runs prove the
+populated branch, `after` continuation with a stable `totalCount`, the `IS_SYSTEM`/`NAME`/`STATUSES` filters,
+ASC and DESC ordering, the 14-day window (9 of 12 runs counted), and that a `PRIVATE` workflow created by
+another user workspace is hidden (`2026-12-03-port-graphql-*-port-only.json`). The seed was torn down
+afterwards — the parity database is back to 0 workflows and 0 seeded runs.
+
+What the measurement corrected: the resolver's first error wording was transcribed from upstream *source*,
+and the live reference speaks graphql-js validation instead — `Value "NOPE" does not exist in
+"CoreWorkflowFilterFieldKey" enum. Did you mean the enum value "NAME"?`,
+`Operand IS on field NAME requires a value`, `Int cannot represent non-integer value: 1.5`,
+`Expected type "CoreWorkflowFilterInput" to be an object.`. The suggestion suffix now goes through the
+shared helper (`crates/server/src/metadata/api/selection.rs:11766` `enum_suggestion_from`, delegated to by
+`enum_suggestion` at `:11762`) rather than a second implementation. Residuals the evidence does not close —
+no `CoreWorkflowVersion`/version roots, core-plane 200-vs-400 coercion status and one-error-per-response,
+literal-vs-variable wording (provenance is gone by the time a resolver sees `FieldSelection`), no
+`Unknown type` diagnostics — are listed in `rust/parity/workflow-roots/README.md` and in open task 1 of the
+stub-page cluster in `rust/UI_PARITY.md`.
