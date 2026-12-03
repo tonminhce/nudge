@@ -10,10 +10,17 @@ import { openSession } from '../../../tools/ui-parity-cdp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [f, ...r] = a.replace(/^--/, '').split('=');
-    return [f, r.join('=')];
-  }),
+  process.argv.slice(2).reduce((pairs, token, index, list) => {
+    if (token.startsWith('--')) {
+      const eq = token.indexOf('=');
+      if (eq >= 0) pairs.push([token.slice(2, eq), token.slice(eq + 1)]);
+      else {
+        const next = list[index + 1];
+        pairs.push([token.slice(2), next && !next.startsWith('--') ? next : 'true']);
+      }
+    }
+    return pairs;
+  }, []),
 );
 
 const SIDE = args.side; // ref | port
@@ -132,6 +139,8 @@ const clickPt = async (raw) => {
   return label;
 };
 const click = async (desc) => clickPt(await ev(desc));
+const pointOf = (elExpr) => `(() => { const el = ${elExpr}; if (!el) return null; const r = el.getBoundingClientRect(); return JSON.stringify({ label: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40), x: r.x + r.width / 2, y: r.y + r.height / 2 }); })()`;
+const clickRaw = async (elExpr) => clickPt(await ev(pointOf(elExpr)));
 const key = async ({ key: k, code, vk, modifiers = 0, text }) => {
   for (const type of ['keyDown', 'keyUp']) {
     await session.cdp('Input.dispatchKeyEvent', { type, key: k, code, text: type === 'keyDown' ? text : undefined, unmodifiedText: type === 'keyDown' ? text : undefined, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers });
@@ -139,6 +148,11 @@ const key = async ({ key: k, code, vk, modifiers = 0, text }) => {
 };
 const cmdK = async () => { await key({ key: 'k', code: 'KeyK', vk: 75, modifiers: 4, text: 'k' }); };
 const esc = async () => { await key({ key: 'Escape', code: 'Escape', vk: 27 }); };
+// Click the record-name cell ("Bob Diaz") wherever it renders (leaf element, any tag).
+const clickRecordName = async () => {
+  const pt = await ev(`(() => { const el=[...document.querySelectorAll('td,th,div,span,a,button,[role="gridcell"],[role="row"] *')].find((e)=>/Bob Diaz/.test(e.innerText||'')&&e.querySelectorAll('*').length<=1); if(!el) return null; el.scrollIntoView({block:'center'}); const r=el.getBoundingClientRect(); return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2}); })()`);
+  return clickPt(pt);
+};
 
 async function sampleOpen(sel, maxMs = 1600) {
   const timeline = [];
@@ -172,12 +186,23 @@ async function sampleClose(sel, maxMs = 1600) {
   return { removedMs: null, gone: false, timeline, capped: true };
 }
 
+async function waitForRows(maxMs = 30000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    const ok = await ev(`(() => { const rows=[...document.querySelectorAll('tr,[role="row"],[class*="record-table-row"]')]; const hasText=rows.some((r)=>/Bob Diaz|Diaz/i.test(r.innerText||'')); const anyLeaf=[...document.querySelectorAll('*')].some((e)=>/Bob Diaz/.test(e.textContent||'')&&!e.children.length); return (hasText||anyLeaf); })()`);
+    if (ok) return true;
+    await delay(300);
+  }
+  return false;
+}
+
 async function reset(page) {
   await esc(); await delay(180); await esc(); await delay(180);
   await session.goto(`${ORIGIN}${page}`);
-  await ev('true'); // noop flush
   await session.wait('Boolean(document.querySelector("table,[class*=record],input"))', 45000).catch(() => {});
-  await delay(1200);
+  await waitForRows();
+  await delay(900);
+  await ev(HELPERS); // a full navigation wipes window.__P
 }
 
 async function probe(name, cfg, page = '/objects/people') {
@@ -197,7 +222,8 @@ async function probe(name, cfg, page = '/objects/people') {
     // CLOSE + exit timing
     let close = null;
     if (cfg.close && cfg.sel) { await cfg.close(); close = await sampleClose(cfg.sel); }
-    reps.push({ open, facet, close, toast: facet ? JSON.parse(await ev('__P.toastScan()')) : null });
+    const toast = facet ? await ev('__P.toastScan()') : null;
+    reps.push({ open, facet, close, toast });
     await esc(); await delay(250);
   }
   const facets = reps.map((r) => r.facet).filter(Boolean);
@@ -216,11 +242,11 @@ const CMD_SEL = '.command-menu-panel,[data-testid="command-menu"],aside[role="di
 const PANEL_SEL = '.record-side-panel,[data-side-panel],aside[role="dialog"]';
 const BEHAVIORS = {
   'command-menu': { sel: CMD_SEL, trigger: async () => { await cmdK(); await delay(120); }, close: async () => { await esc(); } },
-  'side-panel': { sel: PANEL_SEL, trigger: async () => { const pt = await ev(findTrigger('Bob Diaz')); await clickPt(pt); }, close: async () => { await esc(); } },
+  'side-panel': { sel: PANEL_SEL, trigger: async () => { await clickRecordName(); await delay(250); }, close: async () => { await esc(); } },
   'add-column-dialog': { sel: '[role="dialog"],.t-dialog-popup,.command-menu-filter-popup', trigger: async () => { const pt = await ev(findTrigger('Add column', null)); await clickPt(pt); }, close: async () => { await esc(); } },
   'toast-inapp': {
     sel: null,
-    trigger: async () => { const pt = await ev(findTrigger('Bob Diaz')); await clickPt(pt); await delay(700); const dot = await ev(findTrigger('more options|Options|dots', '.side-panel-options-menu button,.side-panel-icon-button,[aria-label="More options"],button[aria-haspopup]')); await clickPt(dot); await delay(500); const cp = await ev(findTrigger('copy.{0,8}link|copy record|share')); await clickPt(cp); },
+    trigger: async () => { await clickRecordName(); await delay(700); const dot = await ev(findTrigger('more options|Options|dots', '.side-panel-options-menu button,.side-panel-icon-button,[aria-label="More options"],button[aria-haspopup]')); await clickPt(dot); await delay(500); const cp = await ev(findTrigger('copy.{0,8}link|copy record|share')); await clickPt(cp); },
     afterOpen: async () => { await delay(700); },
     close: null,
   },
@@ -257,20 +283,21 @@ async function auth() {
     await session.storage({ 'nudge.token': seeded.token, 'nudge.workspaceId': seeded.workspaceId, 'nudge.serverUrl': seeded.origin ?? ORIGIN, 'nudge.theme': THEME });
     await session.goto(`${ORIGIN}/objects/people`);
     await session.wait('Boolean(document.querySelector("table,[class*=record],input,.global-search"))', 90000);
-    await delay(3500);
+    await waitForRows();
+    await delay(2000);
   } else {
     const creds = JSON.parse(readFileSync(CREDS, 'utf8'));
     const gate = '([...document.querySelectorAll("button,a,div,span,p")].filter((e)=>/^continue$/i.test((e.textContent||"").trim())).sort((a,b)=>a.children.length-b.children.length)[0])';
-    if (await ev(`Boolean(${gate})`)) await click(findTrigger('^continue$', gate));
+    if (await ev(`Boolean(${gate})`)) await clickRaw(gate);
     await delay(1800);
     await session.wait('Boolean(document.querySelector("input"))', 40000);
-    await click('([...document.querySelectorAll("input")].find((i)=>/email/i.test(i.placeholder||""))||document.querySelector("input"))');
+    await clickRaw('([...document.querySelectorAll("input")].find((i)=>/email/i.test(i.placeholder||""))||document.querySelector("input"))');
     await session.insertText(creds.email); await delay(700);
-    await click('([...document.querySelectorAll("button")].find((b)=>/sign in|continue|next/i.test(b.textContent||"")))'); await delay(1500);
+    await clickRaw('([...document.querySelectorAll("button")].find((b)=>/sign in|continue|next/i.test(b.textContent||"")))'); await delay(1500);
     await session.wait('Boolean(document.querySelector("input[type=password]"))', 40000);
-    await click('document.querySelector("input[type=password]")');
+    await clickRaw('document.querySelector("input[type=password]")');
     await session.insertText(creds.password); await delay(700);
-    await click('([...document.querySelectorAll("button")].find((b)=>/sign in|continue|next/i.test(b.textContent||"")))');
+    await clickRaw('([...document.querySelectorAll("button")].find((b)=>/sign in|continue|next/i.test(b.textContent||"")))');
     await session.wait('!location.pathname.startsWith("/welcome")', 90000);
     await delay(3000);
     await session.goto(`${ORIGIN}/objects/people`);
@@ -283,7 +310,9 @@ const meta = { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h
 try {
   session = await openSession({ width: WIDTH, height: HEIGHT, port: CDP_PORT });
   await session.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: THEME }] });
+  process.stdout.write('[step] auth...\n');
   await auth();
+  process.stdout.write('[step] authed ' + (await ev('location.pathname')) + '\n');
   await ev(HELPERS);
   meta.scheme = await ev('document.documentElement.className + "|" + getComputedStyle(document.body).backgroundColor');
   meta.authedUrl = await ev('location.href');
@@ -306,7 +335,7 @@ try {
   writeFileSync(join(OUT, `${LABEL}.json`), JSON.stringify(out, null, 2));
   process.stdout.write(`\nwrote ${join(OUT, `${LABEL}.json`)}\nscheme=${meta.scheme} authed=${meta.authedUrl} hasRecord=${meta.hasRecord}\n`);
 } catch (e) {
-  process.stderr.write('CAPTURE_FAILED ' + (e.message || e) + '\n');
+  process.stderr.write('CAPTURE_FAILED ' + (e.stack || e.message || e) + '\n');
   process.exitCode = 1;
 } finally {
   try { await session?.close(); } catch {}
