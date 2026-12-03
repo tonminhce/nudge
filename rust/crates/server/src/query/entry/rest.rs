@@ -373,14 +373,10 @@ pub(super) async fn dispatch_rest(
     body: Value,
     actor: ActorContext,
 ) -> Result<Response, RestError> {
-    let reserved = path.get(1).copied().unwrap_or_default();
+    let core_path = core_segments(path);
 
-    if reserved == "batch" {
-        if *method != Method::POST {
-            return Err(RestError::method_not_allowed());
-        }
-
-        let object_model = rest_object(schema, path[0])?;
+    if batch_prefix(path) && *method == Method::POST {
+        let object_model = rest_object(schema, core_path.first().copied().unwrap_or_default())?;
         let object = object_model.name_singular.clone();
         let records = body
             .get("data")
@@ -444,7 +440,7 @@ pub(super) async fn dispatch_rest(
         resolve_rest_fields(schema, runner_schema, object, fields.as_deref(), depth)?;
     let nested = nested_from_names(runner_schema, object, &relations);
 
-    if let Some(id_or_action) = path.get(1).copied() {
+    if let Some(id_or_action) = core_path.get(1).copied() {
         match id_or_action {
             "groupBy" if *method == Method::GET => {
                 let request = rest_group_by_request(schema, runner_schema, object, parameters)?;
@@ -602,7 +598,7 @@ pub(super) async fn dispatch_rest(
                 .await;
             }
             id => {
-                if path.get(2).copied() == Some("restore") {
+                if core_path.get(2).copied() == Some("restore") {
                     return restore_records(
                         state,
                         runner_schema,
@@ -1130,6 +1126,10 @@ fn validate_core_path(method: &Method, path: &[&str]) -> Result<(), RestError> {
         )));
     }
 
+    if batch_prefix(path) {
+        return Ok(());
+    }
+
     let Some(candidate) = path.get(1).copied() else {
         return Ok(());
     };
@@ -1652,16 +1652,29 @@ fn format_mutation_array(key: &str, records: Vec<Value>) -> Value {
     json!({ "data": { key: records } })
 }
 
+fn batch_prefix(path: &[&str]) -> bool {
+    path.first().copied() == Some("batch") && path.len() > 1
+}
+
+fn core_segments<'a>(path: &'a [&'a str]) -> &'a [&'a str] {
+    if batch_prefix(path) {
+        &path[1..]
+    } else {
+        path
+    }
+}
+
 fn rest_target<'a>(
     schema: &'a WorkspaceSchema,
     method: &Method,
     path: &[&str],
 ) -> Result<&'a crate::metadata::flat::FlatObjectMetadata, RestError> {
-    if path.first().copied() != Some("batch") {
-        validate_core_path(method, path)?;
-    }
+    validate_core_path(method, path)?;
 
-    rest_object(schema, path.first().copied().unwrap_or_default())
+    rest_object(
+        schema,
+        core_segments(path).first().copied().unwrap_or_default(),
+    )
 }
 
 fn rest_object<'a>(
@@ -2405,6 +2418,143 @@ mod tests {
             .expect_err("an over-long path never reaches the object lookup");
 
         assert_eq!(error.messages, vec![arity_message("nope/deep/path")]);
+    }
+
+    fn dispatch_state() -> AppState {
+        crate::app_billing::test_support::redis_only_state("redis://127.0.0.1:6399")
+    }
+
+    async fn dispatch_error(
+        state: &AppState,
+        method: Method,
+        path: &str,
+        body: Value,
+    ) -> RestError {
+        let schema = fixture_workspace_schema();
+        let maps = FlatWorkspaceMaps::default();
+        let runner_schema = Arc::new(relation_fixture_schema());
+
+        match dispatch_rest(
+            state,
+            &maps,
+            &schema,
+            &runner_schema,
+            &method,
+            &segments(path),
+            &HashMap::new(),
+            body,
+            ActorContext::manual(None, None),
+        )
+        .await
+        {
+            Ok(_) => panic!("{method} {path} reached a record route"),
+            Err(error) => error,
+        }
+    }
+
+    #[test]
+    fn the_batch_prefix_is_consumed_before_the_object_name() {
+        let schema = fixture_workspace_schema();
+
+        for method in [
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::PATCH,
+            Method::DELETE,
+        ] {
+            let target = rest_target(&schema, &method, &segments("batch/companies"))
+                .expect("a leading batch is stripped for every method, as the reference parses it");
+
+            assert_eq!(target.name_singular, "company", "{method}");
+        }
+
+        assert_eq!(
+            rest_target(&schema, &Method::GET, &segments("batch/people"))
+                .expect("the strip is not object specific")
+                .name_singular,
+            "person"
+        );
+    }
+
+    #[test]
+    fn a_batch_prefixed_path_still_answers_the_arity_message() {
+        let schema = fixture_workspace_schema();
+        let path = "batch/companies/20202020-ef5a-4822-9e08-cf6e4a4dcd6b";
+        let error = rest_target(&schema, &Method::GET, &segments(path)).expect_err(
+            "the batch segment counts toward the path arity the way upstream counts it",
+        );
+
+        assert_eq!(error.messages, vec![arity_message(path)]);
+    }
+
+    #[tokio::test]
+    async fn the_second_segment_batch_spelling_answers_the_identifier_rule() {
+        let state = dispatch_state();
+        let error = dispatch_error(
+            &state,
+            Method::GET,
+            "companies/batch",
+            Value::Object(Map::new()),
+        )
+        .await;
+        let body = serde_json::to_string(&response_json(error).await).expect("compact error json");
+
+        assert_eq!(
+            body,
+            r#"{"statusCode":400,"error":"BadRequestException","messages":["'batch' is not a valid UUID"]}"#
+        );
+        assert_eq!(body.len(), 91);
+    }
+
+    #[tokio::test]
+    async fn a_batch_prefixed_post_keeps_the_create_many_body_contract() {
+        let state = dispatch_state();
+        let error = dispatch_error(
+            &state,
+            Method::POST,
+            "batch/companies",
+            Value::Object(Map::new()),
+        )
+        .await;
+
+        assert_eq!(error.status, StatusCode::BAD_REQUEST);
+        assert_eq!(error.messages, vec!["createMany requires data".to_string()]);
+    }
+
+    #[tokio::test]
+    async fn the_reserved_batch_word_matches_only_the_exact_lowercase_literal() {
+        let state = dispatch_state();
+        let error = dispatch_error(
+            &state,
+            Method::GET,
+            "Batch/companies",
+            Value::Object(Map::new()),
+        )
+        .await;
+
+        assert_eq!(
+            error.messages,
+            vec!["'companies' is not a valid UUID".to_string()]
+        );
+    }
+
+    #[test]
+    fn the_plain_object_route_is_read_from_the_first_core_segment() {
+        let schema = fixture_workspace_schema();
+
+        assert_eq!(
+            rest_target(&schema, &Method::GET, &segments("companies"))
+                .expect("a plain object path keeps its object")
+                .name_singular,
+            "company"
+        );
+        assert_eq!(
+            rest_target(&schema, &Method::PATCH, &segments(SPEC_V4_RECORD))
+                .expect("a record path keeps its object")
+                .name_singular,
+            "company"
+        );
     }
 
     #[tokio::test]
