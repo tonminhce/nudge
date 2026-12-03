@@ -73,19 +73,35 @@ impl QueueJobEvent {
         event.insert(String::from("jobId"), json!(self.job_id));
         event.insert(String::from("state"), json!(self.state.as_str()));
         event.insert(String::from("attemptsMade"), json!(self.attempts_made));
-        if let Some(failed_reason) = &self.failed_reason {
-            event.insert(String::from("failedReason"), json!(failed_reason));
-        }
-        if let Some(progress) = self.progress {
-            event.insert(String::from("progress"), json!(progress));
-        }
+        event.insert(
+            String::from("failedReason"),
+            match &self.failed_reason {
+                Some(reason) => json!(reason),
+                None => Value::Null,
+            },
+        );
+        event.insert(
+            String::from("progress"),
+            match self.progress {
+                Some(progress) => json!(progress),
+                None => Value::Null,
+            },
+        );
         event.insert(String::from("enqueuedAt"), json!(self.enqueued_at));
-        if let Some(started_at) = self.started_at {
-            event.insert(String::from("startedAt"), json!(started_at));
-        }
-        if let Some(finished_at) = self.finished_at {
-            event.insert(String::from("finishedAt"), json!(finished_at));
-        }
+        event.insert(
+            String::from("startedAt"),
+            match self.started_at {
+                Some(started_at) => json!(started_at),
+                None => Value::Null,
+            },
+        );
+        event.insert(
+            String::from("finishedAt"),
+            match self.finished_at {
+                Some(finished_at) => json!(finished_at),
+                None => Value::Null,
+            },
+        );
         Value::Object(event)
     }
 

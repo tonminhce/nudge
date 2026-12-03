@@ -273,7 +273,7 @@ mod tests {
         );
         assert_eq!(QueueJobEvent::from_json(&frame).unwrap(), event);
 
-        let minimal = QueueJobEvent {
+        let minimal_event = QueueJobEvent {
             job_id: Uuid::new_v4().to_string(),
             state: QueueJobState::Active,
             attempts_made: 0,
@@ -282,8 +282,8 @@ mod tests {
             enqueued_at: 1,
             started_at: None,
             finished_at: None,
-        }
-        .to_json();
+        };
+        let minimal = minimal_event.to_json();
         let minimal_keys = minimal
             .as_object()
             .unwrap()
@@ -292,10 +292,11 @@ mod tests {
             .collect::<Vec<_>>();
 
         assert_eq!(keys.len(), 8);
-        assert_eq!(
-            minimal_keys,
-            ["jobId", "state", "attemptsMade", "enqueuedAt"]
-        );
-        assert!(QueueJobEvent::from_json(&minimal).is_some());
+        assert_eq!(minimal_keys, keys);
+        assert!(minimal["failedReason"].is_null());
+        assert!(minimal["progress"].is_null());
+        assert!(minimal["startedAt"].is_null());
+        assert!(minimal["finishedAt"].is_null());
+        assert_eq!(QueueJobEvent::from_json(&minimal).unwrap(), minimal_event);
     }
 }
