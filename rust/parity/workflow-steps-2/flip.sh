@@ -16,7 +16,9 @@ case "$variant" in
   CREATE_CALENDAR_EVENT) arm=CreateCalendarEvent ;;
   CLASSIFY) arm=Classify ;;
   AI_AGENT) arm=AiAgent ;;
-  *) echo "usage: flip.sh <CREATE_CALENDAR_EVENT|CLASSIFY|AI_AGENT> <test-name>" ; exit 2 ;;
+  CODE) arm=Code ;;
+  LOGIC_FUNCTION) arm=LogicFunction ;;
+  *) echo "usage: flip.sh <CREATE_CALENDAR_EVENT|CLASSIFY|AI_AGENT|CODE|LOGIC_FUNCTION> <test-name>" ; exit 2 ;;
 esac
 
 if [ -z "$pin" ]; then
@@ -25,7 +27,24 @@ if [ -z "$pin" ]; then
 fi
 
 cp "$LIVE" "$LIVE.flipbak"
-trap 'cp "$LIVE.flipbak" "$LIVE"; rm -f "$LIVE.flipbak"' EXIT
+LIVE_MD5_BEFORE=$(md5 -q "$LIVE")
+
+report_restored() {
+  restored=$(git diff --numstat HEAD -- "$LIVE" | awk '{s+=$1+$2} END{print s+0}')
+  if [ "$(md5 -q "$LIVE")" = "$LIVE_MD5_BEFORE" ]; then identical=yes; else identical=no; fi
+  echo "RESTORED_DIFF_LINES[$variant]=$restored identical_to_pre_flip=$identical" | tee -a "$LOG"
+}
+
+restore_live() {
+  if [ -f "$LIVE.flipbak" ]; then
+    cp "$LIVE.flipbak" "$LIVE"
+    rm -f "$LIVE.flipbak"
+    report_restored
+  fi
+}
+
+trap 'restore_live' EXIT
+trap 'restore_live; exit 143' INT TERM HUP
 
 python3 - "$LIVE" "$arm" <<'PY'
 import sys
@@ -73,10 +92,11 @@ leg() {
   return $rc
 }
 
-echo "FLIP_START variant=$variant pin=$pin" >> "$LOG"
+echo "FLIP_START[$variant] pin=$pin" >> "$LOG"
 
 leg /tmp/flip-red-$variant.log
 red_rc=$?
+echo "FLIP_RED_RC[$variant]=$red_rc" | tee -a "$LOG"
 echo "FLIP_RED_RC=$red_rc" | tee -a "$LOG"
 grep -E "test result:|^test .*$pin \.\.\. (ok|FAILED)$" /tmp/flip-red-$variant.log | tee -a "$LOG"
 
@@ -84,6 +104,7 @@ cp "$LIVE.flipbak" "$LIVE"
 
 leg /tmp/flip-green-$variant.log
 green_rc=$?
+echo "FLIP_GREEN_RC[$variant]=$green_rc" | tee -a "$LOG"
 echo "FLIP_GREEN_RC=$green_rc" | tee -a "$LOG"
 grep -E "test result:|^test .*$pin \.\.\. (ok|FAILED)$" /tmp/flip-green-$variant.log | tee -a "$LOG"
 
@@ -100,9 +121,11 @@ else
 fi
 
 if [ "$red_ok" -eq 1 ] && [ "$green_ok" -eq 1 ]; then
+  echo "FLIP_VERDICT[$variant]=NON_VACUOUS" | tee -a "$LOG"
   echo "FLIP_VERDICT=$variant NON_VACUOUS" | tee -a "$LOG"
   exit 0
 fi
 
+echo "FLIP_VERDICT[$variant]=SUSPECT red_ok=$red_ok green_ok=$green_ok" | tee -a "$LOG"
 echo "FLIP_VERDICT=$variant SUSPECT red_ok=$red_ok green_ok=$green_ok" | tee -a "$LOG"
 exit 1

@@ -4775,6 +4775,269 @@ compile error.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
 
+## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
+
+Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
+`sh rust/tools/measure-batch-ledger.sh`, run log `/tmp/measure-ledger-125958.log`, artifacts
+`rust/parity/backend/api-surface-diff-2026-12-03-1b2daa0c-seeded.{json,md}`.
+
+- Closed by the port: both `rest-batch-segment-order` rows (`batch-route:GET /rest/batch/companies`
+  and `batch-route:GET /rest/companies/batch`), i.e. #280. The differ's batch leg anchors at
+  `rust/crates/server/src/query/entry/rest.rs:1656` (was `:378`) and now carries a neutral control leg
+  on `/rest/companies` (`restBatchRoute.control.axis = null`), so a fixture difference voids the
+  verdict instead of manufacturing a close.
+- Re-opened as #287 — the third dropped row is not parity. `missing-route:/rest/ai/generate-text`
+  moved out of `rest.catchAllCoveredMissing` (old entry
+  `{"mount":"/rest","portHttp":400,"probed":true}`) into `rest.dispatchCoveredMissing` (new entry
+  `{"handler":"handler http 400","evidence":"{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}","staticDispatcher":false}`),
+  and the generated line "route-missing resolved by the port's own behaviour" went 31 → 32. The port
+  answers only because the record dispatcher reads `ai` as an object plural and `generate-text` as a
+  record identifier; the reference has a real AI REST route there. Two defects, one per side:
+  1. Instrument: the REST leg clears a reference-declared path as soon as any port handler answers,
+     without comparing that answer to the reference's status and envelope for the same method. The
+     same-status-refusal rule commit `100d9de3` added for the batch leg was never applied to the
+     dispatcher-clearing bucket (`rust/tools/api-surface-diff.py`, `dispatch_covered` → the summary
+     written at `:4648`, read back at `:1659`). Until this leg lands, read 138 as one row optimistic.
+  2. Port: the `/rest/ai/*` route family does not exist, so the catch-all record mount shadows it.
+     Rides #215 rather than being a new row family.
+- Why the first re-measure failed, recorded so the next batch does not repeat it: the runner sourced
+  `/tmp/nudge-server.env`, which pins `NODE_PORT=3000`, launched the seed instance with that value,
+  and only checked that :3027 was free. The seed died on `Error: binding 0.0.0.0:3000 / Address
+  already in use`, and the run reported `SEED_READY=0` with no reason. The runner now sets
+  `NODE_PORT`/`SERVER_URL`/`FRONTEND_URL`/`NUDGE_FRONTEND_DIST`/`SKIP_MIGRATIONS` for the seed leg the
+  way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
+  env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
+  answers, so a port collision is self-evident instead of looking like a stale build.
+
+## #270 — the CODE / LOGIC_FUNCTION steps refuse at a disabled driver, and the code never reaches the step envelope (measured 2026-12-03, lane `feature/wf-steps-2` at `20a683a6`, ledger text read at main `29de65da`)
+
+This closes the two step types #269 left in the live fall-through arm. Before this section the port
+answered a `CODE` or `LOGIC_FUNCTION` step with its own build-gap blob (`"<TYPE> <WORKFLOW_ACTION_UNAVAILABLE>"`);
+it now answers with the driver refusal the reference produces on an instance with no logic-function
+builder, and `MCP_TOOL` stays in the fall-through arm as a measured ceiling.
+
+**The refusal is a deployment property, not a code gap.** `LOGIC_FUNCTION_TYPE` defaults to `DISABLED`
+unless `NODE_ENV` is development — `packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts:811-814`
+— and the driver factory builds a `DisabledDriver` for that value at
+`engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory.ts:55-60`.
+The instance answers `NODE_ENV=production` with `LOGIC_FUNCTION_TYPE` unset
+(`rust/parity/workflow-steps-2/reference-config-270.json`, `driverEnv`), so on this reference every
+logic-function call lands on the disabled driver.
+
+**Two messages, because two driver methods are reached.** `CODE` with a source builds before it runs:
+`modules/workflow/workflow-executor/workflow-actions/code/code.workflow-action.ts:108-116` sends a defined
+`code` to `CodeStepRunnerService.run`, whose `getOrBuild` calls `logicFunctionExecutorService.transpile`
+(`.../code/services/code-step-runner.service.ts:117-124`) and the executor forwards it to
+`driver.transpile` (`logic-function-executor.service.ts:382-387`), which throws
+`Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`logic-function-drivers/drivers/disabled.driver.ts:34-39`). A `CODE` step without a source, and every
+`LOGIC_FUNCTION` step, reaches `driver.execute` instead (`logic-function-executor.service.ts:348`) and
+throws `Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`disabled.driver.ts:27-32`). The port models exactly that pair as `DisabledDriverCall::{Transpile, Execute}`
+with `disabled_driver_message` selecting the text — `crates/server/src/workflow/actions/exec.rs:3099-3115`.
+
+**What to grep on the port side is the pair of sentence constants, not the code name.** The literal
+`LOGIC_FUNCTION_DISABLED` appears nowhere under `rust/crates/server/src/workflow/` — on main and on this branch — because
+the reference keeps that string inside its exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`)
+and hands the runner only the message. The observable the port emits is `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE`
+(`crates/server/src/workflow/actions/exec.rs:3064`) and `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE` (`:3065`);
+`DisabledDriverCall::{Transpile, Execute}` (`:3099-3108`) decides which one, and `disabled_driver_message` (`:3110-3115`)
+is the single reader. `tests.rs:4039-4061` (`the_disabled_driver_refusal_text_matches_the_reference`) pins both sentences and
+the three guard texts against the literals byte for byte, so a rename on either side goes red. Anyone following the ledger title
+should search for `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE` / `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE`, or for the driver
+sentence text, rather than for `LOGIC_FUNCTION_DISABLED`.
+
+**`LOGIC_FUNCTION_DISABLED` is not part of the step output.** That string is a
+member of the exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`) with its
+own shortened friendly message (`:61-62`), and the exception is what the driver throws. The executor's
+`executeAdmitted` catch logs it and **rethrows** (`logic-function-executor.service.ts:357-368`), so it stays an
+exception until `executeStep` catches it and flattens it to `{ error: error.message ?? '…', isUserError }`
+(`modules/workflow/workflow-executor/workspace-services/workflow-executor.workspace-service.ts:635-653`).
+`WorkflowActionOutput` has no `code` field at all (`.../workflow-executor/types/workflow-action-output.type.ts:3-14`),
+and what is persisted for the failed step is `{ status: FAILED, error: <message string> }`
+(`workflow-executor.workspace-service.ts:512-517`; `:495-516` is the whole `stepInfo` assembly and no branch
+of it adds a code). So the observable contract is the message text plus one
+boolean, and the code string is an internal classification. This is a premise correction against the ledger row
+as written: #270 asked where the code sits in the envelope, and the measured answer is that it sits nowhere in it.
+
+**Where the code does ride is a different plane, and the port has no handler there.** The GraphQL API surface wraps
+the same exception as `ForbiddenError`, whose base constructor writes
+`extensions = { subCode: exception.code, userFriendlyMessage, code }` (`engine/core-modules/graphql/utils/graphql-errors.util.ts:70`,
+with `ErrorCode.FORBIDDEN` at `engine/core-modules/graphql/utils/graphql-errors.util.ts:164-173`); the logic-function handler routes `LOGIC_FUNCTION_DISABLED` to that class
+(`engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils.ts:41-44`), and the status map
+turns it into HTTP 403 (`engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-exception-http-status.util.ts:31-33`).
+So the string belongs to a **root** response, never to a step record. The port already uses that `subCode` convention
+(`crates/server/src/file/upload.rs:157`, `crates/server/src/api_rate_limit/error.rs:48`), but there is nothing to attach it to:
+`executeOneLogicFunction` is only a declared stub root (`crates/server/src/metadata/api/service.rs:12924-12928`,
+`kind: StubRootKind::Mutation`) with no handler anywhere in `query/entry/graphql.rs`. Putting the code on `ActionOutput` would add
+a field the reference does not have and change what the runner persists, so it was not done; the API half is recorded as a
+ceiling rather than ported.
+
+**The boolean is where the code does its work.** `isUserFacingWorkflowExecutorError` treats a
+`LogicFunctionException` as user-facing only for `LOGIC_FUNCTION_FORBIDDEN` and
+`LOGIC_FUNCTION_WORKSPACE_SUSPENDED`
+(`modules/workflow/workflow-executor/utils/is-user-facing-workflow-executor-error.util.ts:47-53`), so
+`LOGIC_FUNCTION_DISABLED` yields `isUserError: false`, and a defined error with `!isUserError` schedules a step
+retry rather than ending the run (`workflow-executor.workspace-service.ts:188-206`). The port reproduces this by
+mapping the driver call onto `ActionOutput::system_failure` — `crates/server/src/workflow/actions/live.rs:912-925`
+with the dispatch arms at `:1050-1051` — which is the same shape the CLASSIFY and AI_AGENT legs already use.
+
+**Author mistakes stay author mistakes.** Three refusals on these two types are `INVALID_STEP_TYPE` or
+`INVALID_STEP_INPUT`, both user-facing (`is-user-facing-workflow-executor-error.util.ts:15-20`), so they arrive
+as `isUserError: true` and the run is not retried: the type guard `Step is not a code action`
+(`code.workflow-action.ts:52-57`) and `Step is not a logic function action`
+(`.../logic-function/logic-function.workflow-action.ts:41-46`), `Code step has neither code nor a logic function`
+(`code.workflow-action.ts:141-146`), and `Logic function with id ${id} not found`
+(`logic-function.workflow-action.ts:63-73`). The last one is a template string, so the rendering of the
+missing id is part of the contract: `undefined` for an absent key, `null`, the empty string, `42`, `true`,
+`[object Object]` and the `Array.prototype.join` form `1,,a` for the shapes a workflow author can save. The port
+renders them through the same JS coercion helpers it already used for the AI_AGENT step-name message —
+`exec.rs:3090-3096` with the pinned table in `crates/server/src/workflow/actions/tests.rs:3960-3996`.
+
+Two resolution rules also come from the source rather than from what the port already does: `CODE` resolves **only**
+`logicFunctionInput`, because the inline source must reach the builder verbatim
+(`code.workflow-action.ts:59-63`, and `:71-72` reads `code` and `logicFunctionId` straight off
+`step.settings.input`), while `LOGIC_FUNCTION` resolves the **whole** `settings.input`
+(`logic-function.workflow-action.ts:48-51`). `exec.rs:3124-3171` and `:3173-3200` carry that split, and
+`tests.rs:3858-3880` pins it — a `{{trigger.object.id}}` inside `logicFunctionInput` becomes its value while the
+same token in `code` does not.
+
+**What is measured live versus what is anchored in source.** The read-only reference gives the type half and the
+deployment premise: `rust/parity/workflow-steps-2/reference-probe-270.json` (730 `/metadata` types, captured with
+`mutation: false`) shows that no step-input DTO exists on the wire at all — there is no `WorkflowCodeStep`,
+`WorkflowLogicFunctionStep` or `McpToolStepInput` type to introspect, because step settings are stored as
+arbitrary JSON; the types the step could be built from are `LogicFunction`, `ExecuteOneLogicFunctionInput`
+(`id`, `payload`) and `LogicFunctionExecutionResult` (`data`, `logs`, `duration`, `status`, `error`), and the MCP
+half is `McpServer` / `McpServerTool` plus their CRUD inputs. `reference-config-270.json` adds `NODE_ENV`,
+the absent `LOGIC_FUNCTION_TYPE`, and the two `publicFeatureFlags` this instance serves on `appVersion v2.61.0`.
+**The behavioural half is NOT measured**: producing a wire answer for a disabled `CODE` step requires creating
+and running a workflow on the reference, which the read-only rule forbids. Every claim about what the reference
+*answers* above is therefore anchored to the file:line of the code that produces it, and nothing in this section
+should be read as a live capture of the disabled response.
+
+**Deviation recorded: the existing fall-through pin moved type.**
+`a_live_step_of_a_type_held_for_a_user_decision_reports_the_build_gap` (`live.rs:1576`) was written against a
+`CODE` step because `CODE` was the type that demonstrated the build-gap arm. Porting `CODE` makes that
+fixture a contract this section voids, so the pin now runs a `MCP_TOOL` step and asserts
+`"MCP_TOOL {WORKFLOW_ACTION_UNAVAILABLE}"` with the same strictness — full literal, `result == None`,
+`wait.is_none()`, `!is_user_error`. Nothing was relaxed; the assertion moved to the type that still falls through.
+Its input fixture uses the measured field names `mcpServerId` / `toolName` / `toolInput`
+(`live.rs:1591-1596`), which are the three keys the reference declares for the step and the same three
+the port's own validator checks at `crates/server/src/workflow/actions/settings.rs:1861-1869`. The
+placeholder the old fixture carried (`serverId`) is gone.
+
+**MCP_TOOL stays open, with the reason measured.** The step is not missing a dispatch arm only — the port has no
+outbound MCP client to dispatch onto. Upstream needs four things this repo does not ship: the server lookup and
+call (`.../mcp-tool/services/mcp-tool-call.service.ts:21` `findServerTool`, `:67-90` `callTool`), which delegates
+to `engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service.ts:40,65`, which in turn needs
+`mcp-server-client.service.ts` — the JSON-RPC client. `grep -rn "tools/call\|McpClient\|call_tool" rust/crates/server/src`
+returns nothing; the only MCP file in the port is `crates/server/src/routes/discovery/mcp.rs`, an **inbound**
+well-known-endpoint responder, and the `McpServer` surface elsewhere is metadata CRUD roots. Per the instruction
+to record a ceiling instead of inventing a responder, no `McpToolCall` path was fabricated and `MCP_TOOL` keeps
+the build-gap arm.
+
+One adjacent refusal is knowable but was deliberately not ported here: `MCP_TOOL` is one of only two feature-flag
+gated step types (`twenty-shared/src/workflow/constants/WorkflowActionFeatureFlags.ts:4-10`, gated on
+`IS_MCP_SERVERS_ENABLED`), and `assertActionTypeEnabled` raises `WorkflowActionType 'MCP_TOOL' is not enabled`
+as `INVALID_STEP_TYPE` — a user error, so a run on this instance would stop rather than retry
+(`workflow-executor.workspace-service.ts:391-411`, and the capture shows `IS_MCP_SERVERS_ENABLED` absent from the
+flags this instance serves). The port already carries the mapping —
+`crates/server/src/workflow/actions/action_type.rs:118-124` returns `IS_MCP_SERVERS_ENABLED` for `McpTool` and
+`IS_AI_CHAT_INBOX_ENABLED` for `SendChatMessage`, exactly the two entries the reference declares, and
+`tests.rs:233-248` pins that table — but nothing consults it: `feature_flag_key` appears in the crate only at its
+definition and inside that test, so no dispatch site asks whether the workspace has the flag. Wiring the refusal
+would mean inventing the gate's consumer (which feature-flag source it reads, per workspace or per run) rather than
+porting one, so it stays in this row.
+
+Ledger: #159's residue is now down to one type (`MCP_TOOL`) with a measured reason; #270 is closed as a
+source-anchored contract with the envelope question corrected above. Measured on the dispatch block itself
+(`live.rs:1024-1056` against the 23 names declared in `action_type.rs`): **22 of the 23 step types dispatch**, and
+`MCP_TOOL` is the only one left in the build-gap arm. The two types #269 held for a user decision were
+`CODE` and `LOGIC_FUNCTION`, and both are now ported, so #269's carve-out and #159's residual collapse into the
+single `MCP_TOOL` row above.
+
+## #271 — the label path now reproduces the reference band table; the census scores the shipped Rust, not a mirror (measured 2026-12-03, lane `feature/relative-tz-2`, base `17e5b1cc`)
+
+Main's row above counts 15 divergent offsets of 37 and asks for a band rewrite. This section
+records that rewrite landing, and retires two claims in that row: that the lane branch is not
+mergeable, and that the census's port columns are a python transcription.
+
+**Instrument first.** `rust/parity/relative-tz/label-band-census.py` no longer models the port in
+python. It runs the ignored test `dumps_the_port_band_table_for_the_census`
+(`rust/crates/front-core/src/date_format.rs:814`) and scores the rows that test prints
+(`rust/parity/relative-tz/port-band-table.json`), so the port side is the product code. Guards:
+`PORT_DUMP_NO_CARGO`, `PORT_DUMP_RC`, `PORT_DUMP_INCOMPLETE`, `CENSUS_COVERAGE_REDUCED`,
+`CENSUS_BASELINE_MISMATCH`, `CENSUS_VACUOUS_PORT_DUMP`, and a printed `CENSUS_RED` while any row
+diverges. The `preRewrite*` columns are a transcription of the reverted state main@`e682bb29`
+(`relative_distance :249`, `relative_distance_in_zone :253`, `relative_distance_days :272`,
+`format_distance :281`) and reproduce that revision's own number exactly: **15 of the 37 legacy
+offsets**, which is how the new instrument was validated against main's run before it was trusted.
+
+**Denominator.** Three reference captures, all taken inside `twenty-ref` against its own date-fns
+4.4.0: `reference-band-table.json` (37 offsets, moving anchor), `reference-band-table-extended.json`
+(74 offsets, fixed base `2026-12-03T11:18:17.975Z`, four zones, and the reference's own
+`formatDateISOStringToRelativeDate` re-implemented with temporal-polyfill 0.3.0), and the new
+`reference-band-table-edge-bases.json` (148 offsets over bases `2027-01-31T09:00:00.000Z` and
+`2027-02-28T23:59:59.000Z`, chosen so every band crosses the late-January and February month-end
+edges that drive the `differenceInMonths` term; label column only, single zone).
+
+| column | rows scored | pre-rewrite (`e682bb29`) | shipped on this branch |
+| --- | --- | --- | --- |
+| label, all three tables | 259 | 110 divergent | **0 divergent** |
+| label, legacy 37 only | 37 | 15 divergent (main's count) | 0 |
+| field display × 4 zones | 74 rows / 296 cells | 19 rows divergent | **0 rows, 0 cells** |
+| distinct strings the port actually produced | 42 labels / 38 field cells | — | proves the dump is not constant |
+
+**Rust that changed** (`rust/crates/front-core/src/date_format.rs`, zero added comments):
+`relative_distance` `:252` now formats the elapsed span only, with the `includeSeconds` tiers, and
+never consults a calendar date, so it stays zone-free as main's pin requires;
+`relative_distance_in_zone` `:267` keeps the viewer zone and the tiers off, and gates its
+pre-bucket on a local date difference **and** `|elapsed| >= MILLISECONDS_PER_DAY`;
+`relative_distance_days` `:295` carries the two dates into the band function; the new
+`whole_months_between` `:309` is the calendar-month term behind the 2-month and year bands;
+`format_distance` `:323` takes `include_seconds` and reproduces date-fns 4.4.0's band selection,
+with `MINUTES_IN_DAY 1440` / `MINUTES_IN_ALMOST_TWO_DAYS 2520` / `MINUTES_IN_MONTH 43_200` at
+`:16-18`. Main's four groups (seconds tiers, the label pre-bucket, the `hours→days` carry, the
+`about` prefix) are each represented in the pinned rows and all four now score 0 divergent, which
+is what closes the row.
+
+**Pins.** Three tests were written first and measured RED against main's code:
+`the_relative_label_matches_every_moving_anchor_reference_band` `:715`,
+`the_relative_label_matches_every_fixed_base_reference_band` `:737`,
+`the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers` `:761` (74 rows × 4 zones
+plus an explicit assertion that the same sub-60 s span still renders `less than a minute ago` on
+the field path). Markers: `RED_RC=101` `/tmp/reltz-red-1.log` (17 passed / 3 failed, first failure
+left `"less than a minute ago"` right `"less than 10 seconds ago"` at `5s`); after the rewrite
+`/tmp/reltz-green-3.log` 20 passed / 0 failed, `CORE_RC=0` (163 passed / 0 failed / 1 ignored) and
+`CLIPPY_RC=0` / `WASM_RC=0` in `/tmp/reltz-legs.log`, `APPSRC_RC=0` (469 passed / 0 failed) and
+`APPCLIPPY_RC=0` in `/tmp/reltz-app-legs.log`, `CENSUS_RC=0` `/tmp/reltz-census-5.log`.
+`the_relative_label_takes_no_viewer_timezone` was not moved or relaxed; it is at `:620` here and
+passes. `the_viewer_timezone_moves_the_relative_day_boundary` `:586`,
+`a_date_cell_never_moves_with_the_viewer_timezone` `:600`, the five `formats_a_relative_date_time_*`
+pins, `record_fields.rs:1272` and `record_aggregates.rs:851`/`:855` all stay green. The census
+instrument also caught its own bug first: `CENSUS_RC=1` `PORT_DUMP_RC=101`
+`/tmp/reltz-census-2.log` when the dump read `baseIso` from the legacy table, before that was fixed.
+
+**Out of scope, and not claimed.** No DOM pair exists for the label path: `core_index.rs:1438` and
+`:1634` render `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:id`, and
+`grid-row-identity.json` holds `coreWorkflows totalCount 0` on both sides with reference
+`findManyAgents` answering `PERMISSION_DENIED`. The field-display gate change is node-side only for
+the same reason as before: the affected spans (5 h, 12 h, 20 h, 22 h, 23 h, 23 h 59 m) need a row
+created inside 24 h and the reference holds none. Nothing was written to the reference for this
+work; the band tables come from `date-fns`/`temporal-polyfill` running inside its container
+(`/tmp/reltz-bands-extended.mjs`, `docker cp`'d to `twenty-ref:/tmp/reltz-bands-extended.mjs`), and
+`rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex).
+
+**Still open after this lands.** #271b is a measurement ceiling rather than an unimplemented
+branch: `set_user_timezone` (`date_format.rs:187`) has no production caller, and the reference's
+persisted member zone cannot be read back over GraphQL (`User` rejects `timeZone` and
+`userPreferences`, `__type(name:"User")` returns an empty fieldList) without writing to a read-only
+system — `reference-write-audit.json` is the SELECT-only evidence. Separately, `format_date`
+(`:228`) still buckets `DATE` cells on the UTC `now_millis` date while
+`formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
+function it shares is now reference-exact, the bucket date is not. That is a new row for the
+coordinator to number.
+
 ## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
 
 **The row as written does not reproduce, and the correction changes what had to be fixed.** The
