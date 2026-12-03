@@ -4472,3 +4472,50 @@ with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family,
 `:3000` at 09:51Z, so they carry the same staleness risk #262 was raised for. The first three causes are confirmed
 in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
 the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
+
+## Stage-1 signed `__type` on /metadata is answered with the credential-LESS refusal intact (#268 stage 1, measured 2026-12-03, base `517e48a5`)
+
+The port's `/metadata` plane now resolves `__type(name: ...)` for token holders the way the reference's signed
+introspection does: `kind`/`name` per selection, `enumValues` answered as ENUM-shaped objects filtered by
+`includeDeprecated` against the measured ENUM_VALUES set (the one `@deprecated` entry,
+PageLayoutTabLayoutMode/CANVAS, stays hidden until asked), scalars answered `SCALAR`, unknown names `null` in
+`data.__type` rather than an error. The credential-LESS refusal is byte-identical to before: an unsigned
+`__type { kind name }` still produces the two `disabled()` errors (root + meta-typed subfield) the reference
+emits at the 497-byte shape, and the six credential-boundary pins keep their original assertions. The answer
+layer is `rust/crates/server/src/metadata/api.rs` (`IntrospectionOutcome::Answer` for signed Query roots whose
+name is `__type`, gate `has_bearer_token`) + `rust/crates/server/src/metadata/api/selection.rs`
+(`type_introspection_root`, `introspection_type_answer`, `enum_values_answer`, `resolve_introspected_type`,
+`enum_value_answer`, plus `collect_meta_errors` threading the refuse flag so the unsigned path is unchanged).
+Non-vacuity: `FLIP_RED_RC[f1-signed-type-answer-branch]=101` names
+`a_signed_introspection_outcome_answers_the_type_root`; `FLIP_RED_RC[f2-enum-values-answer-arm]=101` names the
+two enumValues-arm consumers; both GREEN at 0 with `RESTORED_DIFF_LINES=0`, re-proven on the merged tree
+(`/tmp/mc-flip-267.log`, post-merge aggregate `RED_PAIRS=13 RED_101=13 GREEN_0=13 RESTORED_NONZERO=0
+PATCH_FAIL_COUNT=0` in `/tmp/mc-post-merge-flips.log`). Open for stage 2: the full `__schema` document (the
+reference's complete GraphiQL document measures 1,649 B with 23 enumValues, captured by
+`rust/parity/meta-converge/capture-introspection-268.py` once the port binary is rebuilt from this tree), and
+the two wake-contract legs re-run by `rust/parity/meta-converge/capture-wait-contract-rerun.py`.
+
+## #273 upload-guard asymmetry closes as a premise correction: upstream's create root is NOT flag-free (measured 2026-12-03, upstream checkout `twenty-v2.61.0`)
+
+The ruling premise was that upstream declares `createFileUpload` with `requiredPermissionFlags: []` while
+`completeFileUpload` requires `[PermissionFlagType.UPLOAD_FILE]`, so the port's create guard is a wrong
+contract. Measured against the actual v2.61.0 layout
+(`packages/twenty-server/src/engine/core-modules/file/file-upload/` — not the older `modules/core/` path): the
+create root carries TWO guards — `AccessPolicyGuard({..., requiredPermissionFlags: []})` at
+`file-upload.resolver.ts:33-47` **plus** `CreateFileUploadPermissionGuard` at `:48` — and the dedicated guard
+(`guards/create-file-upload-permission.guard.ts:30-63`) imposes the real requirement: AppTarball with a scoped
+calling application is denied, PENDING_CREATION/ONGOING_CREATION workspaces are allowed without flags, and
+otherwise `fileFolder === CorePicture` accepts ANY of
+`[UPLOAD_FILE, WORKSPACE, WORKSPACE_MEMBERS, PROFILE_INFORMATION]`
+(`constants/core-picture-upload-permission-flags.constant.ts`) while every other folder requires UPLOAD_FILE.
+The port's `require_file_upload_permission` (`rust/crates/server/src/query/entry/graphql.rs:3715-3772`)
+implements all four behaviours with the same OR-of-flags semantics, and the dispatch calls it on
+`createFileUpload` at `:3652` (folder + activation bypass), `completeFileUpload` at `:3663` and
+`abortFileUpload` at `:3667` (UPLOAD_FILE only). The battery's create refusal assertion (`:5811`) therefore
+matches the measured upstream contract, and it already asserts shape rather than absence of an error:
+`:5841-5844` checks `code == FORBIDDEN` and `extensions["subCode"] == "PERMISSION_DENIED"` on all three
+errors and `:5845-5852` pins the no-row-written invariant — nothing to re-point, nothing to soften, no
+product-code change proposed. Additionally `abortFileUpload` has no upstream anchor to re-point at: a search
+of the v2.61.0 checkout for `abortFileUpload` returns zero hits in both `packages/twenty-server` and
+`packages/twenty-front` (rg rc=1), so the root is port-only and its guard half stays as-is; the #272
+abort-vs-cancel closure is untouched.
