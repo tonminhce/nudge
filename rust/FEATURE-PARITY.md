@@ -4519,3 +4519,29 @@ product-code change proposed. Additionally `abortFileUpload` has no upstream anc
 of the v2.61.0 checkout for `abortFileUpload` returns zero hits in both `packages/twenty-server` and
 `packages/twenty-front` (rg rc=1), so the root is port-only and its guard half stays as-is; the #272
 abort-vs-cancel closure is untouched.
+
+## #268 deliverables (a)+(d) measured two-sided: the complete document and the wake-contract legs (2026-12-03, port sha `b2cd9792`)
+
+Stage-1 legs answer identically on the wire (`rust/parity/backend/introspection-2026-12-03-stage1.json`):
+`WorkflowActionType` full enum reads 1,649 B with 23 enumValues on BOTH sides; PageLayoutTabLayoutMode reads
+124 B/2 values with `includeDeprecated` omitted and 336 B/3 values with it set (the CANVAS entry stays hidden
+until asked); unknown `__type` names answer `null` on both. Stage-2 scope is now measured, not estimated: the
+reference's complete GraphiQL-style introspection document answers 1,067,276 B with 730 types and 5
+directives, while the port refuses it with `Too many nested fragment spreads.` (110 B) — a document-depth
+limit in the metadata parser blocks the reference's document shape before introspection is even evaluated —
+and a signed `__schema { queryType { name } }` still returns the two `disabled()` errors (339 B), the stage-2
+placeholder. The wake-contract rerun (`rust/parity/meta-converge/wait-contract-rerun-2026-12-03.json`, port
+sha `b2cd9792` stamped by the capture script): `workflow-run-read` 38/38 B, `workflow-run-status-enum`
+221/221 B with 7 enumValues, `workflow-action-type-enum` 591/591 B with 23 enumValues — the two legs that
+#268 unblocked are CLOSED. `wake-up-surface` (on /metadata) still carries the two-error refusal and stays
+blocked until the full `__schema` executor lands. `core-wake-up-surface` measures 38,599 B reference vs
+36,532 B port with 629 types — the #276 type-list rows stand.
+
+## #277 re-measured on the merged tree: `WorkflowRun.status` is already `NON_NULL → WorkflowRunStatusEnum` on both sides (2026-12-03, port sha `b2cd9792`)
+
+The two-sided `__type(name: "WorkflowRun")` capture has identical field-type objects for all 18 fields,
+including `status` = `{"kind": "NON_NULL", "ofType": {"kind": "ENUM", "name": "WorkflowRunStatusEnum"}}` on
+both the reference and the port (the earlier SCALAR-String row was measured against a pre-batch-T port). The
+only remaining `workflow-run-shape` divergence is field DECLARATION ORDER (reference leads `updatedBy`,
+`state`, `status`; port leads `id`, `createdBy`, `createdAt`), which belongs to the declared-order family.
+No `query/entry/**` edit is proposed for the status type; the 629-vs-664 type-list gap stays with #278.
