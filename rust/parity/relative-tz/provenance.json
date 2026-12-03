@@ -13,7 +13,10 @@
     "threadingRevertedIn": "e682bb29",
     "replacementPin": "main rust/crates/front-core/src/date_format.rs:533 the_relative_label_takes_no_viewer_timezone",
     "branchAddsNoRust": true,
-    "branchStillUnlanded": ["a152e6ff (DOM-leg evidence)", "631c7e8c (write audit + ledger section)"],
+    "branchStillUnlanded": [
+      "a152e6ff (DOM-leg evidence)",
+      "631c7e8c (write audit + ledger section)"
+    ],
     "mergeTreeVsMain": "conflict in rust/FEATURE-PARITY.md only (both sides append at EOF); keep main's #276/#280/#281 sections and this lane's #271 section",
     "branchLineMap": "on main: relative_distance :249 (2 args), relative_distance_in_zone :253, its call in format_date_time_at :213, format_distance :281, format_date :225, set_user_timezone :184, core_index.rs :1438 and :1634; record_fields.rs :316 and :349 identical on both"
   },
@@ -66,10 +69,26 @@
     },
     "rowIdentity": "grid-row-identity.json: reference bc41a498-9c3b-44b7-a7b4-29d3b31af2ed and port 8136c07b-d9fe-4972-ba5e-a44ae47ae287, both createdAt 2026-11-28T16:44:12.635Z, totalCount 1 on each side",
     "result": {
-      "UTC": { "port": "5 days ago", "reference": "5 days ago", "agree": true },
-      "Asia/Tokyo": { "port": "4 days ago", "reference": "4 days ago", "agree": true },
-      "Asia/Ho_Chi_Minh": { "port": "5 days ago", "reference": "5 days ago", "agree": true },
-      "America/Los_Angeles": { "port": "5 days ago", "reference": "5 days ago", "agree": true }
+      "UTC": {
+        "port": "5 days ago",
+        "reference": "5 days ago",
+        "agree": true
+      },
+      "Asia/Tokyo": {
+        "port": "4 days ago",
+        "reference": "4 days ago",
+        "agree": true
+      },
+      "Asia/Ho_Chi_Minh": {
+        "port": "5 days ago",
+        "reference": "5 days ago",
+        "agree": true
+      },
+      "America/Los_Angeles": {
+        "port": "5 days ago",
+        "reference": "5 days ago",
+        "agree": true
+      }
     },
     "elapsedAtCapture": "4d19h25m (port) / 4d19h26-27m (reference)",
     "surfaceCovered": "People record-index grid Creation date cell: record_fields.rs:349 display_date_time -> date_format.rs:212-213 format_date_time_at -> relative_distance_in_zone:259-276",
@@ -175,6 +194,45 @@
       "no DOM pair exists for the label path: core_index.rs:1438/:1634 sit behind /workflow/:id and /agent/:id, which hold zero rows on both sides",
       "the field-display gate change is node-side only - the six affected spans (5h, 12h, 20h, 22h, 23h, 23h59m) need a row created inside 24h and the reference holds none",
       "no claim about the persisted workspace-member viewer zone: it is not readable over GraphQL and writing it is out of bounds"
-    ]
+    ],
+    "mergeOntoBatchV": {
+      "mainMovedTo": "21d21b5a (batch V re-measure: FEATURE-PARITY +34, UI_PARITY 7/7, the 1b2daa0c seeded artifacts, measure-batch-ledger.sh)",
+      "mergeCommit": "8935035e993463729b92188e2d19131eebca51d3",
+      "batchVTouchedNoRust": "git diff --numstat 1b2daa0c 21d21b5a -- rust/crates is empty",
+      "conflict": "rust/FEATURE-PARITY.md only (both sides appended at EOF); resolved keeping main s #287 section and this lane s #271 section",
+      "featureParityDiffAfterMerge": "git diff --cached --numstat origin/main -- rust/FEATURE-PARITY.md = 82 added / 0 deleted, 0 conflict markers left",
+      "mainFilesUntouched": "git diff origin/main HEAD -- rust/UI_PARITY.md rust/tools rust/parity/backend rust/crates/server = empty",
+      "branchDeltaVsMain": "9 files: date_format.rs (+324/-30), FEATURE-PARITY.md (+82/-0), README.md, label-band-census.py, label-band-census-main.json, port-band-table.json, provenance.json, reference-band-table-extended.json, reference-band-table-edge-bases.json",
+      "legsOnMergedTip": "CORE_RC=0 (163 passed/0 failed/1 ignored) CLIPPY_RC=0 WASM_RC=0 CENSUS_RC=0 APPSRC_RC=0 (469/0/1) APPCLIPPY_RC=0 - /tmp/reltz-final-legs.log, markers /tmp/reltz-final-legs.log.markers",
+      "censusOnMergedTip": "labelDivergent 0 over 259 rows, fieldDivergent 0 over 296 cells, preRewriteLabelDivergent 110, preRewriteLegacyLabelDivergent 15, preRewriteFieldDivergent 19, portDistinctLabels 42, portDistinctFieldCells 38, portWorktreeDirty false"
+    },
+    "oldBranchHygiene": {
+      "remoteTip": "dfef4654",
+      "localUnpushedTip": "8648e5d3",
+      "threadingAlreadyReverted": "origin/main and feature/relative-tz have identical blobs for date_format.rs (c71023d5) and core_index.rs (d4176464); the old branch call sites read relative_distance(created, now) at :1438 and :1634",
+      "domLegAlreadyInMain": "dom-leg.md, grid-zone-comparison.json, grid-row-identity.json and the four port-grid-*/reference-grid-* json+png pairs are all in origin/main and byte-identical to the branch copies",
+      "staleDocAlreadyGone": "browser-capture-blocked.md is absent from origin/main and from the branch",
+      "onlyUnlandedContent": "reference-band-table-extended.json, whose blob 38e6ee0b is identical on feature/relative-tz-2",
+      "verdict": "no revert commit was added - it would be an empty commit; the old branch is 9 commits behind main and merging it would revert the 1b2daa0c seeded artifacts and measure-batch-ledger.sh"
+    },
+    "flipInstrument": {
+      "measuredAt": "2026-12-03T13:38:00.000Z",
+      "script": "/tmp/reltz-flip-bands.py",
+      "log": "/tmp/reltz-flip-bands.log",
+      "markers": "/tmp/reltz-flip-bands.log.markers",
+      "method": "one arm textually removed from date_format.rs in the worktree (python replace, occurrence count asserted to 1), then cargo test -j 2 -p nudge-front-core --lib -- the_, then the baseline file copied back; RESTORE_DIFF_RC=0 proves the tree matches HEAD again",
+      "markerConvention": "both FLIP_RED_<leg>_RC= and the coordinator grep convention FLIP_RED_RC[<leg>]= are stamped in the markers file",
+      "legs": {
+        "seconds_tiers": "FLIP_RED_RC[seconds_tiers]=101 - relative_distance passes include_seconds false at date_format.rs:258; failed the_relative_label_matches_every_moving_anchor_reference_band + the_relative_label_matches_every_fixed_base_reference_band; the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers and the_relative_label_takes_no_viewer_timezone stayed green",
+        "utc_calendar_prebucket": "FLIP_RED_RC[utc_calendar_prebucket]=101 - the calendar-date pre-bucket re-added to relative_distance; both label pins failed, field pin and zone pin green",
+        "hours_to_days_hold": "FLIP_RED_RC[hours_to_days_hold]=101 - MINUTES_IN_ALMOST_TWO_DAYS 2_520 to 1_440; both label pins, the field pin AND main s the_relative_label_takes_no_viewer_timezone failed",
+        "month_prefix": "FLIP_RED_RC[month_prefix]=101 - the about prefix dropped from the 2-60 day band; fixed-base pin and field pin failed, the moving-anchor pin green because its offsets never reach that band",
+        "field_24h_gate": "FLIP_RED_RC[field_24h_gate]=101 - the MILLISECONDS_PER_DAY term dropped from the field pre-bucket gate at date_format.rs:275; only the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers failed, both label pins green"
+      },
+      "greenRestored": "FLIP_GREEN_RC=0 - all 16 the_* pins pass with the baseline restored",
+      "rustfmtApplied": "b4f947fe collapses the band_documents helper; legs re-run on that tip: CORE_RC=0 (163 passed/0 failed/1 ignored), CLIPPY_RC=0, WASM_RC=0, FMT_RC=0, CENSUS_RC=0 with labelDivergent 0 and fieldDivergent 0 - /tmp/reltz-fmt-legs.log and /tmp/reltz-fmt-legs.log.markers",
+      "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch-gate mutex)"
+    },
+    "finalTip": "b4f947fee48da306c07ccad091bf8741712228dd"
   }
 }
