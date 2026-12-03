@@ -81,7 +81,7 @@ fn is_taggable(path: &str, headers: &HeaderMap) -> bool {
         })
 }
 
-fn entity_tag(bytes: &[u8]) -> String {
+pub(crate) fn entity_tag(bytes: &[u8]) -> String {
     let digest = base64::engine::general_purpose::STANDARD
         .encode(Sha1::digest(bytes))
         .trim_end_matches('=')

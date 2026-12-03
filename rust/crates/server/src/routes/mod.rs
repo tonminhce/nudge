@@ -9,6 +9,7 @@ pub mod json_framing;
 pub mod oauth_server;
 pub mod provider_envelope;
 pub mod provider_webhooks;
+pub mod rest_app;
 pub mod rest_clusters;
 pub mod server_signature;
 
@@ -27,7 +28,15 @@ use tower::ServiceExt;
 use crate::auth;
 use crate::state::AppState;
 
-const API_PREFIXES: &[&str] = &["/app", "/auth", "/file", "/graphql", "/metadata", "/rest"];
+const API_PREFIXES: &[&str] = &[
+    "/app",
+    "/application-registration-claim",
+    "/auth",
+    "/file",
+    "/graphql",
+    "/metadata",
+    "/rest",
+];
 
 pub fn router(state: AppState) -> Router {
     let auth_routes = auth::routes::router();
@@ -74,6 +83,7 @@ pub fn router(state: AppState) -> Router {
         .merge(discovery::routes())
         .merge(crate::file::router())
         .merge(rest_clusters::routes())
+        .merge(rest_app::routes())
         .layer(middleware::from_fn(json_charset::json_content_charset))
         .layer(middleware::from_fn(json_etag::json_entity_tag))
         .layer(middleware::from_fn(json_framing::json_body_framing))
@@ -238,6 +248,8 @@ mod tests {
             "/auth/nope",
             "/app/billing",
             "/file/x",
+            "/application-registration-claim",
+            "/application-registration-claim/github/callback",
         ] {
             assert!(owns_api_path(path), "{path} is an api path");
         }
@@ -247,6 +259,7 @@ mod tests {
             "/nope-xyz",
             "/assets/app.js",
             "/regular",
+            "/application-registration-claimx",
         ] {
             assert!(!owns_api_path(path), "{path} is a frontend path");
         }

@@ -1,0 +1,1230 @@
+{
+ "base": "http://127.0.0.1:3040",
+ "label": "port-before",
+ "origin": "http://localhost:3040",
+ "rows": {
+  "DELETE /rest/ai-front-components/drafts/{id}": {
+   "authed": {
+    "bodyBytes": 117,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai-front-components' not found. eg: companies\"]}",
+    "bodySha256": "f13d8f990f79e79ef083fc58a2de9e947e54fd8748d83d9e3142af4f9f6cbff0",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'ai-front-components' not found. eg: companies"
+    ],
+    "method": "DELETE",
+    "path": "/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"75-Slglog0mHSvT7NYFIiJiPAmpsqQ\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "DELETE",
+    "path": "/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /application-registration-claim": {
+   "authed": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   },
+   "credentialLess": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   }
+  },
+  "GET /application-registration-claim/github": {
+   "authed": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/github",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   },
+   "credentialLess": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/github",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   }
+  },
+  "GET /application-registration-claim/github/callback?state=empty": {
+   "authed": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/github/callback?state=&code=x",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   },
+   "credentialLess": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/github/callback?state=&code=x",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   }
+  },
+  "GET /application-registration-claim/github/callback?state={accessToken}": {
+   "authed": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/github/callback?state=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjljNDU5NjIzLWZjZTktNDdhOS1hNjkzLWNmOGM4NTdkMDFkYSJ9.eyJzdWIiOiJlMGI4NmQ4Mi1hYmRmLTQxY2ItODFiNS1lMDlmMmNiMzBlZDYiLCJ1c2VySWQiOiJlMGI4NmQ4Mi1hYmRmLTQxY2ItODFiNS1lMDlmMmNiMzBlZDYiLCJ3b3Jrc3BhY2VJZCI6IjIyNWU3OTI4LTYwN2UtNDM4Yy1iNmMyLTk1MGE3YjY3NTIwNiIsInVzZXJXb3Jrc3BhY2VJZCI6ImU4ZDdmMTllLTNmY2EtNGU3MS04NWU5LTE3Zjg5YTczYTNlZiIsImF1dGhQcm92aWRlciI6InBhc3N3b3JkIiwiaXNJbXBlcnNvbmF0aW5nIjpmYWxzZSwidHlwZSI6IkFDQ0VTUyIsImlhdCI6MTc5NjI2MjI3MSwiZXhwIjoxNzk2MjY0MDcxfQ.-RL_G_R7sNtrsDdfyDGlqdh0KjOAClAFlyoiK3oIAiX2scSgRs4H8s1knzcaQWALU2ui14_2ND38RlGa-mFdeg&code=x",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   },
+   "credentialLess": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/github/callback?state=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjljNDU5NjIzLWZjZTktNDdhOS1hNjkzLWNmOGM4NTdkMDFkYSJ9.eyJzdWIiOiJlMGI4NmQ4Mi1hYmRmLTQxY2ItODFiNS1lMDlmMmNiMzBlZDYiLCJ1c2VySWQiOiJlMGI4NmQ4Mi1hYmRmLTQxY2ItODFiNS1lMDlmMmNiMzBlZDYiLCJ3b3Jrc3BhY2VJZCI6IjIyNWU3OTI4LTYwN2UtNDM4Yy1iNmMyLTk1MGE3YjY3NTIwNiIsInVzZXJXb3Jrc3BhY2VJZCI6ImU4ZDdmMTllLTNmY2EtNGU3MS04NWU5LTE3Zjg5YTczYTNlZiIsImF1dGhQcm92aWRlciI6InBhc3N3b3JkIiwiaXNJbXBlcnNvbmF0aW5nIjpmYWxzZSwidHlwZSI6IkFDQ0VTUyIsImlhdCI6MTc5NjI2MjI3MSwiZXhwIjoxNzk2MjY0MDcxfQ.-RL_G_R7sNtrsDdfyDGlqdh0KjOAClAFlyoiK3oIAiX2scSgRs4H8s1knzcaQWALU2ui14_2ND38RlGa-mFdeg&code=x",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   }
+  },
+  "GET /application-registration-claim/nope": {
+   "authed": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/nope",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   },
+   "credentialLess": {
+    "bodyBytes": 6286,
+    "bodyHead": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192",
+    "bodySha256": "fc1ad85d40b84ae0908ca175558ff6802386013e05f1ae735c307d265ac05f8f",
+    "cacheControl": "no-store",
+    "contentType": "text/html; charset=utf-8",
+    "jsonShape": null,
+    "location": null,
+    "method": "GET",
+    "path": "/application-registration-claim/nope",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "cache-control": "no-store",
+     "cdn-cache-control": "no-store",
+     "cloudflare-cdn-cache-control": "no-store",
+     "connection": "close",
+     "content-length": "6286",
+     "content-security-policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'",
+     "content-type": "text/html; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "permissions-policy": "microphone=(self), camera=(self)",
+     "vary": "Origin",
+     "x-content-type-options": "nosniff",
+     "x-frame-options": "SAMEORIGIN",
+     "x-powered-by": "Express"
+    },
+    "status": 200,
+    "xContentTypeOptions": "nosniff"
+   }
+  },
+  "GET /rest/ai-front-components/drafts/{id}/preview-error": {
+   "authed": {
+    "bodyBytes": 117,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai-front-components' not found. eg: companies\"]}",
+    "bodySha256": "f13d8f990f79e79ef083fc58a2de9e947e54fd8748d83d9e3142af4f9f6cbff0",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'ai-front-components' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000/preview-error",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "117",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"75-Slglog0mHSvT7NYFIiJiPAmpsqQ\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000/preview-error",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{nonUuid}": {
+   "authed": {
+    "bodyBytes": 133,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-component-shared-dependencies' not found. eg: companies\"]}",
+    "bodySha256": "421451556c283ff703284d793698a5c8904031e8cec99659df0e72c8b8d0a8cc",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'front-component-shared-dependencies' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/front-component-shared-dependencies/not-a-uuid",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "133",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"85-VH37MS3BqQDjHwLmZ7u0/mk6lug\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/front-component-shared-dependencies/not-a-uuid",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/front-components": {
+   "authed": {
+    "bodyBytes": 114,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not found. eg: companies\"]}",
+    "bodySha256": "88278a9c5043b59228ad3dc6b733516ce2897bf54aec494111036ce0b50da610",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'front-components' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/front-components",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "114",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"72-WUbmfAKcdTttXqP5I0+pBe988DU\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/front-components",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/front-components/{nonUuid}": {
+   "authed": {
+    "bodyBytes": 114,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not found. eg: companies\"]}",
+    "bodySha256": "88278a9c5043b59228ad3dc6b733516ce2897bf54aec494111036ce0b50da610",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'front-components' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/front-components/not-a-uuid",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "114",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"72-WUbmfAKcdTttXqP5I0+pBe988DU\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/front-components/not-a-uuid",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/sdk-client": {
+   "authed": {
+    "bodyBytes": 108,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+    "bodySha256": "e82bded7f107ef3ef6fcb8933c7296277ec8d79351abccbbf2990c3a3d420fc1",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'sdk-client' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "108",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "etag": "W/\"6c-ksDsh0a92bG8rsn76zfKxKabK5I\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:13 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/sdk-client/metadata/metadata": {
+   "authed": {
+    "bodyBytes": 108,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+    "bodySha256": "e82bded7f107ef3ef6fcb8933c7296277ec8d79351abccbbf2990c3a3d420fc1",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'sdk-client' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/metadata/metadata",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "108",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"6c-ksDsh0a92bG8rsn76zfKxKabK5I\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/metadata/metadata",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/sdk-client/{nonUuid}/core": {
+   "authed": {
+    "bodyBytes": 108,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+    "bodySha256": "e82bded7f107ef3ef6fcb8933c7296277ec8d79351abccbbf2990c3a3d420fc1",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'sdk-client' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/not-a-uuid/core",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "108",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"6c-ksDsh0a92bG8rsn76zfKxKabK5I\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/not-a-uuid/core",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/sdk-client/{realApp}/core": {
+   "authed": {
+    "bodyBytes": 108,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+    "bodySha256": "e82bded7f107ef3ef6fcb8933c7296277ec8d79351abccbbf2990c3a3d420fc1",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'sdk-client' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/9a778791-3e2e-4f27-9213-1279ed60486a/core",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "108",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"6c-ksDsh0a92bG8rsn76zfKxKabK5I\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/9a778791-3e2e-4f27-9213-1279ed60486a/core",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "GET /rest/sdk-client/{realApp}/metadata": {
+   "authed": {
+    "bodyBytes": 108,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+    "bodySha256": "e82bded7f107ef3ef6fcb8933c7296277ec8d79351abccbbf2990c3a3d420fc1",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'sdk-client' not found. eg: companies"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/9a778791-3e2e-4f27-9213-1279ed60486a/metadata",
+    "requestHeaders": [
+     "Authorization",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "108",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"6c-ksDsh0a92bG8rsn76zfKxKabK5I\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "GET",
+    "path": "/rest/sdk-client/9a778791-3e2e-4f27-9213-1279ed60486a/metadata",
+    "requestHeaders": [
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "POST /rest/sdk-client/metadata": {
+   "authed": {
+    "bodyBytes": 108,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+    "bodySha256": "e82bded7f107ef3ef6fcb8933c7296277ec8d79351abccbbf2990c3a3d420fc1",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'sdk-client' not found. eg: companies"
+    ],
+    "method": "POST",
+    "path": "/rest/sdk-client/metadata",
+    "requestHeaders": [
+     "Authorization",
+     "Content-Type",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "108",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"6c-ksDsh0a92bG8rsn76zfKxKabK5I\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "POST",
+    "path": "/rest/sdk-client/metadata",
+    "requestHeaders": [
+     "Content-Type",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  },
+  "PUT /rest/front-components/{id}": {
+   "authed": {
+    "bodyBytes": 114,
+    "bodyHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not found. eg: companies\"]}",
+    "bodySha256": "88278a9c5043b59228ad3dc6b733516ce2897bf54aec494111036ce0b50da610",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json; charset=utf-8",
+    "error": "BadRequestException",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "object 'front-components' not found. eg: companies"
+    ],
+    "method": "PUT",
+    "path": "/rest/front-components/00000000-0000-0000-0000-000000000000",
+    "requestHeaders": [
+     "Authorization",
+     "Content-Type",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-length": "114",
+     "content-type": "application/json; charset=utf-8",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "etag": "W/\"72-WUbmfAKcdTttXqP5I0+pBe988DU\"",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 400,
+    "statusCode": 400,
+    "xContentTypeOptions": null
+   },
+   "credentialLess": {
+    "bodyBytes": 92,
+    "bodyHead": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "bodySha256": "c7d104c0a77c9bb8710f9e4309e7faf7f29395d253e29349cb7fd49542cc6a54",
+    "cacheControl": null,
+    "code": null,
+    "contentType": "application/json",
+    "error": "FORBIDDEN_EXCEPTION",
+    "jsonShape": "error,messages,statusCode",
+    "location": null,
+    "message": null,
+    "messages": [
+     "Missing authentication token"
+    ],
+    "method": "PUT",
+    "path": "/rest/front-components/00000000-0000-0000-0000-000000000000",
+    "requestHeaders": [
+     "Content-Type",
+     "Origin"
+    ],
+    "responseHeaders": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-origin": "*",
+     "access-control-expose-headers": "WWW-Authenticate",
+     "connection": "close",
+     "content-type": "application/json",
+     "date": "Thu, 03 Dec 2026 01:50:12 GMT",
+     "transfer-encoding": "chunked",
+     "vary": "Origin",
+     "x-powered-by": "Express"
+    },
+    "status": 403,
+    "statusCode": 403,
+    "xContentTypeOptions": null
+   }
+  }
+ }
+}
