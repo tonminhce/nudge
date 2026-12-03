@@ -45,7 +45,6 @@ onMessage(async (message) => {
         url: req.url,
         postData: req.postData ?? '',
         at: message.params.timestamp,
-        route: req.postData?.includes('"') ? undefined : undefined,
       });
     }
   }

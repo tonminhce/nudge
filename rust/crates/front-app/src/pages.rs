@@ -43,6 +43,9 @@ use crate::records::WorkspaceMetadata;
 use crate::side_panel::RecordSidePanel;
 use front_ui::tokens::Scheme;
 
+#[path = "pages/chat.rs"]
+pub mod chat;
+
 #[path = "pages/core_index.rs"]
 pub mod core_index;
 
@@ -730,16 +733,6 @@ fn merge_record_update(
         }
     }
     Value::Object(merged)
-}
-
-#[component]
-pub fn StubPage(title: &'static str) -> impl IntoView {
-    view! {
-        <div class="stub-page">
-            <h1>{title}</h1>
-            <p>"This route is reserved by the Nudge-compatible application router."</p>
-        </div>
-    }
 }
 
 #[component]

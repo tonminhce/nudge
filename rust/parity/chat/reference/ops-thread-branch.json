@@ -1,0 +1,24 @@
+{
+ "side": "reference",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "captures": [
+  {
+   "name": "RecordReadAgentChatThread",
+   "query": "query RecordReadAgentChatThread($id: UUID!) {\n  agentChatThread(id: $id) {\n    id\n    title\n    __typename\n  }\n}",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"agentChatThread\\\" on type \\\"Query\\\". Did you mean \\\"chatThread\\\" or \\\"agentChatChannels\\\"?\",\"locations\":[{\"line\":2,\"column\":3}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  {
+   "name": "RecordReadAgentChatThreadNoVar",
+   "query": "query RecordReadAgentChatThreadNoVar {\n  agentChatThread(id: \"00000000-0000-4000-8000-000000000000\") {\n    id\n    title\n    __typename\n  }\n}",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"agentChatThread\\\" on type \\\"Query\\\". Did you mean \\\"chatThread\\\" or \\\"agentChatChannels\\\"?\",\"locations\":[{\"line\":2,\"column\":3}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  {
+   "name": "RecordReadChatThread",
+   "query": "query RecordReadChatThread($id: UUID!) {\n  chatThread(id: $id) {\n    id\n    __typename\n  }\n}",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Entity performing the request does not have permission\",\"extensions\":{\"userFriendlyMessage\":\"User does not have permission.\",\"subCode\":\"PERMISSION_DENIED\",\"code\":\"FORBIDDEN\"}}],\"data\":null}"
+  }
+ ]
+}

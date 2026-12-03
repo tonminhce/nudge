@@ -40,7 +40,10 @@ def main():
     documents = json.load(open(sys.argv[5]))
     result = {"side": side, "origin": origin, "captures": []}
     for item in documents:
-        status, text = call(origin, host, token, {"query": item["query"], "operationName": item["name"]})
+        body = {"query": item["query"], "operationName": item["name"]}
+        if item.get("variables") is not None:
+            body["variables"] = item["variables"]
+        status, text = call(origin, host, token, body)
         result["captures"].append(
             {"name": item["name"], "query": item["query"], "status": status, "body": text}
         )
