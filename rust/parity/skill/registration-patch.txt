@@ -1,0 +1,172 @@
+diff --git a/rust/crates/server/src/metadata/api/handlers.rs b/rust/crates/server/src/metadata/api/handlers.rs
+index 839e8d0..098ceaf 100644
+--- a/rust/crates/server/src/metadata/api/handlers.rs
++++ b/rust/crates/server/src/metadata/api/handlers.rs
+@@ -114,6 +114,8 @@ impl ResponsePayload {
+     }
+ }
+ 
++const NULL_PRESERVING_ROOTS: &[&str] = &["skill"];
++
+ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
+     let operation_name = ctx.selection.name.as_str();
+ 
+@@ -251,6 +253,13 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
+         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
+         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
+         "chatThread" if ctx.is_query => crate::ai::dispatch(ctx).await,
++        "skills"
++        | "skill"
++        | "createSkill"
++        | "updateSkill"
++        | "deleteSkill"
++        | "activateSkill"
++        | "deactivateSkill" => crate::skill::dispatch(ctx).await,
+         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
+         _ => Err(GraphQlError::validation(format!(
+             "Cannot query field \"{operation_name}\" on type."
+@@ -259,7 +268,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
+ 
+     match result {
+         Ok(node) => {
+-            let projected = if node.is_null() && super::service::stub_root(operation_name).is_some()
++            let projected = if node.is_null()
++                && (super::service::stub_root(operation_name).is_some()
++                    || NULL_PRESERVING_ROOTS.contains(&operation_name))
+             {
+                 Value::Null
+             } else {
+diff --git a/rust/crates/server/src/metadata/api/operation_kind.rs b/rust/crates/server/src/metadata/api/operation_kind.rs
+index 05046c9..dc997eb 100644
+--- a/rust/crates/server/src/metadata/api/operation_kind.rs
++++ b/rust/crates/server/src/metadata/api/operation_kind.rs
+@@ -2,6 +2,7 @@ use super::graphql::OperationKind;
+ 
+ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
+     ("accessGroupPropagationProgress", OperationKind::Query),
++    ("activateSkill", OperationKind::Mutation),
+     ("addQueryToEventStream", OperationKind::Mutation),
+     ("barChartData", OperationKind::Query),
+     ("checkUserExists", OperationKind::Query),
+@@ -20,6 +21,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
+     ("createPageLayout", OperationKind::Mutation),
+     ("createPageLayoutTab", OperationKind::Mutation),
+     ("createPageLayoutWidget", OperationKind::Mutation),
++    ("createSkill", OperationKind::Mutation),
+     ("createValidationRule", OperationKind::Mutation),
+     ("createView", OperationKind::Mutation),
+     ("createViewField", OperationKind::Mutation),
+@@ -32,6 +34,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
+     ("currentUser", OperationKind::Query),
+     ("currentUserSessions", OperationKind::Query),
+     ("currentWorkspace", OperationKind::Query),
++    ("deactivateSkill", OperationKind::Mutation),
+     ("deleteCommandMenuItem", OperationKind::Mutation),
+     ("deleteManyNavigationMenuItems", OperationKind::Mutation),
+     ("deleteNavigationMenuItem", OperationKind::Mutation),
+@@ -39,6 +42,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
+     ("deleteOneIndex", OperationKind::Mutation),
+     ("deleteOneObject", OperationKind::Mutation),
+     ("deleteOneRole", OperationKind::Mutation),
++    ("deleteSkill", OperationKind::Mutation),
+     ("deleteValidationRule", OperationKind::Mutation),
+     ("deleteView", OperationKind::Mutation),
+     ("deleteViewField", OperationKind::Mutation),
+@@ -102,6 +106,8 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
+     ("removeQueryFromEventStream", OperationKind::Mutation),
+     ("resetCommandMenuItem", OperationKind::Mutation),
+     ("signIn", OperationKind::Mutation),
++    ("skill", OperationKind::Query),
++    ("skills", OperationKind::Query),
+     ("trackAnalytics", OperationKind::Mutation),
+     ("updateCommandMenuItem", OperationKind::Mutation),
+     ("updateManyNavigationMenuItems", OperationKind::Mutation),
+@@ -118,6 +124,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
+         "updatePageLayoutWithTabsAndWidgets",
+         OperationKind::Mutation,
+     ),
++    ("updateSkill", OperationKind::Mutation),
+     ("updateValidationRule", OperationKind::Mutation),
+     ("updateView", OperationKind::Mutation),
+     ("updateViewField", OperationKind::Mutation),
+diff --git a/rust/crates/server/src/metadata/api/service.rs b/rust/crates/server/src/metadata/api/service.rs
+index 4eaa76a..4683a7d 100644
+--- a/rust/crates/server/src/metadata/api/service.rs
++++ b/rust/crates/server/src/metadata/api/service.rs
+@@ -11263,16 +11263,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
+         kind: StubRootKind::Query,
+         return_type: "[RelatedRecordPath!]!",
+     },
+-    StubRoot {
+-        name: "skill",
+-        kind: StubRootKind::Query,
+-        return_type: "Skill",
+-    },
+-    StubRoot {
+-        name: "skills",
+-        kind: StubRootKind::Query,
+-        return_type: "[Skill!]!",
+-    },
+     StubRoot {
+         name: "timelineActivityTypes",
+         kind: StubRootKind::Query,
+@@ -11328,11 +11318,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
+         kind: StubRootKind::Query,
+         return_type: "[ApplicationConnectedMemberCount!]!",
+     },
+-    StubRoot {
+-        name: "activateSkill",
+-        kind: StubRootKind::Mutation,
+-        return_type: "Skill!",
+-    },
+     StubRoot {
+         name: "activateWorkspace",
+         kind: StubRootKind::Mutation,
+@@ -11578,11 +11563,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
+         kind: StubRootKind::Mutation,
+         return_type: "SetupSso!",
+     },
+-    StubRoot {
+-        name: "createSkill",
+-        kind: StubRootKind::Mutation,
+-        return_type: "Skill!",
+-    },
+     StubRoot {
+         name: "createSubscriptionPaymentIntent",
+         kind: StubRootKind::Mutation,
+@@ -11598,11 +11578,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
+         kind: StubRootKind::Mutation,
+         return_type: "UsageLimit!",
+     },
+-    StubRoot {
+-        name: "deactivateSkill",
+-        kind: StubRootKind::Mutation,
+-        return_type: "Skill!",
+-    },
+     StubRoot {
+         name: "deleteAgentChatChannel",
+         kind: StubRootKind::Mutation,
+@@ -11693,11 +11668,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
+         kind: StubRootKind::Mutation,
+         return_type: "DeleteSso!",
+     },
+-    StubRoot {
+-        name: "deleteSkill",
+-        kind: StubRootKind::Mutation,
+-        return_type: "Skill!",
+-    },
+     StubRoot {
+         name: "deleteTwoFactorAuthenticationMethod",
+         kind: StubRootKind::Mutation,
+@@ -12358,11 +12328,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
+         kind: StubRootKind::Mutation,
+         return_type: "InvalidatePassword!",
+     },
+-    StubRoot {
+-        name: "updateSkill",
+-        kind: StubRootKind::Mutation,
+-        return_type: "Skill!",
+-    },
+     StubRoot {
+         name: "updateTimelineActivityType",
+         kind: StubRootKind::Mutation,

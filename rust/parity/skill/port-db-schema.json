@@ -1,0 +1,128 @@
+{
+ "columns": [
+  {
+   "column": "universalIdentifier",
+   "dataType": "uuid",
+   "default": "",
+   "nullable": "NO",
+   "ordinal": 1
+  },
+  {
+   "column": "applicationId",
+   "dataType": "uuid",
+   "default": "",
+   "nullable": "NO",
+   "ordinal": 2
+  },
+  {
+   "column": "workspaceId",
+   "dataType": "uuid",
+   "default": "",
+   "nullable": "NO",
+   "ordinal": 3
+  },
+  {
+   "column": "id",
+   "dataType": "uuid",
+   "default": "uuid_generate_v4()",
+   "nullable": "NO",
+   "ordinal": 4
+  },
+  {
+   "column": "name",
+   "dataType": "character varying",
+   "default": "",
+   "nullable": "NO",
+   "ordinal": 5
+  },
+  {
+   "column": "label",
+   "dataType": "character varying",
+   "default": "",
+   "nullable": "NO",
+   "ordinal": 6
+  },
+  {
+   "column": "icon",
+   "dataType": "character varying",
+   "default": "",
+   "nullable": "YES",
+   "ordinal": 7
+  },
+  {
+   "column": "description",
+   "dataType": "text",
+   "default": "",
+   "nullable": "YES",
+   "ordinal": 8
+  },
+  {
+   "column": "content",
+   "dataType": "text",
+   "default": "",
+   "nullable": "NO",
+   "ordinal": 9
+  },
+  {
+   "column": "isActive",
+   "dataType": "boolean",
+   "default": "true",
+   "nullable": "NO",
+   "ordinal": 10
+  },
+  {
+   "column": "createdAt",
+   "dataType": "timestamp with time zone",
+   "default": "now()",
+   "nullable": "NO",
+   "ordinal": 11
+  },
+  {
+   "column": "updatedAt",
+   "dataType": "timestamp with time zone",
+   "default": "now()",
+   "nullable": "NO",
+   "ordinal": 12
+  },
+  {
+   "column": "isSystem",
+   "dataType": "boolean",
+   "default": "false",
+   "nullable": "NO",
+   "ordinal": 13
+  },
+  {
+   "column": "overrides",
+   "dataType": "jsonb",
+   "default": "",
+   "nullable": "YES",
+   "ordinal": 14
+  }
+ ],
+ "indexes": [
+  {
+   "definition": "CREATE INDEX \"IDX_SKILL_APPLICATION_ID\" ON core.skill USING btree (\"applicationId\")",
+   "index": "IDX_SKILL_APPLICATION_ID"
+  },
+  {
+   "definition": "CREATE INDEX \"IDX_SKILL_ID_IS_ACTIVE\" ON core.skill USING btree (id, \"isActive\")",
+   "index": "IDX_SKILL_ID_IS_ACTIVE"
+  },
+  {
+   "definition": "CREATE UNIQUE INDEX \"IDX_SKILL_NAME_WORKSPACE_ID_UNIQUE\" ON core.skill USING btree (name, \"workspaceId\") WHERE (\"isActive\" = true)",
+   "index": "IDX_SKILL_NAME_WORKSPACE_ID_UNIQUE"
+  },
+  {
+   "definition": "CREATE UNIQUE INDEX \"IDX_e6398c21e6bb31b525272fac84\" ON core.skill USING btree (\"workspaceId\", \"universalIdentifier\")",
+   "index": "IDX_e6398c21e6bb31b525272fac84"
+  },
+  {
+   "definition": "CREATE UNIQUE INDEX \"PK_a5167c44f4d4e61423f7f5e43bf\" ON core.skill USING btree (id)",
+   "index": "PK_a5167c44f4d4e61423f7f5e43bf"
+  }
+ ],
+ "note": "captured with SELECT-only statements; the port server binary is not restarted by this script",
+ "readOnly": true,
+ "rowCount": 0,
+ "source": "port parity database on 127.0.0.1:5444, schema core, table skill"
+}
