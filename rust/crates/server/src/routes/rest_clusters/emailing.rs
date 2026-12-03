@@ -658,7 +658,7 @@ struct UnsubscribeForm {
 }
 
 #[derive(Deserialize)]
-struct UnsubscribeQuery {
+pub(crate) struct UnsubscribeQuery {
     t: Option<String>,
 }
 
@@ -783,11 +783,10 @@ fn verify_unsubscribe_token(
     }
 
     let payload = payload?;
+    let is_expired =
+        is_unsubscribe_token_expired(payload.issued_at, now, UNSUBSCRIBE_TOKEN_MAX_AGE_MS);
 
-    Some((
-        payload,
-        is_unsubscribe_token_expired(payload.issued_at, now, UNSUBSCRIBE_TOKEN_MAX_AGE_MS),
-    ))
+    Some((payload, is_expired))
 }
 
 async fn public_topics(
@@ -913,22 +912,29 @@ async fn find_suppression(
     topic_id: Option<Uuid>,
 ) -> Result<Option<(Uuid, String)>, sqlx::Error> {
     let schema = nudge_core::ids::workspace_schema_name(&workspace_id);
-    let sql = if reason == REASON_TRACKING {
-        format!(
-            "SELECT id, reason FROM \"{schema}\".\"messageSuppression\" \
-             WHERE \"emailAddress\" = $1 AND reason = $2 AND \"deletedAt\" IS NULL LIMIT 1"
-        )
-    } else {
-        format!(
-            "SELECT id, reason FROM \"{schema}\".\"messageSuppression\" \
-             WHERE \"emailAddress\" = $1 AND \"unsubscribeTopicId\" IS NOT DISTINCT FROM $2 \
-             AND reason <> '{REASON_TRACKING}' AND \"deletedAt\" IS NULL LIMIT 1"
-        )
-    };
 
-    sqlx::query_as(sqlx::AssertSqlSafe(sql))
+    if reason == REASON_TRACKING {
+        let sql = format!(
+            "SELECT id, reason FROM \"{schema}\".\"messageSuppression\" \
+             WHERE \"emailAddress\" = $1 AND reason = '{REASON_TRACKING}' \
+             AND \"deletedAt\" IS NULL LIMIT 1"
+        );
+
+        return sqlx::query_as::<_, (Uuid, String)>(sqlx::AssertSqlSafe(sql))
+            .bind(email)
+            .fetch_optional(pool)
+            .await;
+    }
+
+    let sql = format!(
+        "SELECT id, reason FROM \"{schema}\".\"messageSuppression\" \
+         WHERE \"emailAddress\" = $1 AND \"unsubscribeTopicId\" IS NOT DISTINCT FROM $2 \
+         AND reason <> '{REASON_TRACKING}' AND \"deletedAt\" IS NULL LIMIT 1"
+    );
+
+    sqlx::query_as::<_, (Uuid, String)>(sqlx::AssertSqlSafe(sql))
         .bind(email)
-        .bind(reason)
+        .bind(topic_id)
         .fetch_optional(pool)
         .await
 }
@@ -2199,7 +2205,7 @@ mod tests {
         raw_encryption_keys(&state_without_services())
     }
 
-    fn sealed(issued_at: i64, extra: &str) -> String {
+    fn sealed(issued_at: i64, extra: &str) -> (Uuid, String) {
         let workspace_id = Uuid::new_v4();
 
         (
@@ -2703,6 +2709,26 @@ mod db_tests {
         (campaign_id, delivery_id)
     }
 
+    async fn insert_short_link(state: &AppState, workspace_id: Uuid, destination: &str) -> Uuid {
+        let short_link_id = Uuid::new_v4();
+        let schema = nudge_core::ids::workspace_schema_name(&workspace_id);
+        let sql = format!(
+            "INSERT INTO \"{schema}\".\"shortLink\" \
+             (id, \"authoredTemplateUrl\", \"resolvedDestinationUrl\", \"templateAndResolvedUrlHash\") \
+             VALUES ($1, $2, $2, $3)"
+        );
+
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .bind(short_link_id)
+            .bind(destination)
+            .bind(Uuid::new_v4().to_string())
+            .execute(&state.core_pool)
+            .await
+            .expect("insert a short link");
+
+        short_link_id
+    }
+
     async fn insert_topic(
         state: &AppState,
         workspace_id: Uuid,
@@ -2916,6 +2942,95 @@ mod db_tests {
             click_rows(&state, campaign_id).await.len(),
             2,
             "shortLinkId is part of the dedup key, so another link is another row"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn the_click_route_records_before_it_redirects() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let Some((seeded, state)) = seeded_emailing().await else {
+            return;
+        };
+        let (campaign_id, delivery_id) =
+            insert_delivery(&state, seeded.workspace_id, "bob@example.com", None).await;
+        let destination = "https://example.com/pricing";
+        let short_link_id = insert_short_link(&state, seeded.workspace_id, destination).await;
+        let token = URL_SAFE_NO_PAD.encode(format!(
+            "{}.{}.{}",
+            seeded.workspace_id, delivery_id, short_link_id
+        ));
+        let mut headers = HeaderMap::new();
+        headers.insert(USER_AGENT, HeaderValue::from_static(BROWSER));
+
+        let response = tracked_link_route(
+            State(state.clone()),
+            ConnectInfo(SocketAddr::from(([203, 0, 113, 9], 49_312))),
+            headers,
+            Method::GET,
+            Path(token),
+            OriginalUri(Uri::from_static("/emailing/c/placeholder")),
+        )
+        .await;
+
+        assert_eq!(response.status(), StatusCode::FOUND);
+        assert_eq!(response.headers()[LOCATION], destination);
+
+        let rows = click_rows(&state, campaign_id).await;
+
+        assert_eq!(
+            rows.len(),
+            1,
+            "the click route recorded once for a request it answered with a redirect"
+        );
+        assert_eq!(
+            rows[0].1, short_link_id,
+            "the row is keyed to the shortLink the route resolved"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn the_pixel_route_answers_the_gif_after_writing_the_row() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let Some((seeded, state)) = seeded_emailing().await else {
+            return;
+        };
+        let (campaign_id, delivery_id) =
+            insert_delivery(&state, seeded.workspace_id, "bob@example.com", None).await;
+        let token = URL_SAFE_NO_PAD.encode(format!("{}.{}", seeded.workspace_id, delivery_id));
+        let mut headers = HeaderMap::new();
+        headers.insert(USER_AGENT, HeaderValue::from_static(BROWSER));
+
+        let response = open_pixel_route(
+            State(state.clone()),
+            ConnectInfo(SocketAddr::from(([203, 0, 113, 10], 49_313))),
+            headers,
+            Method::GET,
+            Path(token),
+            OriginalUri(Uri::from_static("/emailing/o/placeholder")),
+        )
+        .await;
+
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()[CONTENT_TYPE], "image/gif");
+        assert_eq!(response.headers()[CONTENT_LENGTH], "42");
+
+        let body = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("read the pixel");
+
+        assert_eq!(
+            body.len(),
+            42,
+            "the open leg answers the same gif byte-for-byte whether or not it recorded"
+        );
+        assert_eq!(
+            classes_of(&open_rows(&state, campaign_id).await),
+            vec![ACTIVITY_UNCLASSIFIED],
+            "the pixel route records the open it answers"
         );
 
         drop_workspace(&seeded).await;
