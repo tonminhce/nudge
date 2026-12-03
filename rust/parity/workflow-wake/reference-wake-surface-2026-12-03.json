@@ -1,0 +1,4759 @@
+{
+  "host": "ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001",
+  "planes": {
+    "core": {
+      "error": null,
+      "mutationType": [
+        "createWorkflowRun",
+        "createWorkflowRuns",
+        "deleteWorkflowRun",
+        "deleteWorkflowRuns",
+        "destroyWorkflowRun",
+        "destroyWorkflowRuns",
+        "mergeWorkflowRuns",
+        "restoreWorkflowRun",
+        "restoreWorkflowRuns",
+        "updateWorkflowRun",
+        "updateWorkflowRuns"
+      ],
+      "queryType": [
+        "workflowRun",
+        "workflowRuns",
+        "workflowRunsGroupBy"
+      ],
+      "reachable": true,
+      "totalTypes": 651,
+      "typeDetail": {
+        "WorkflowRun": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "OBJECT",
+                      "name": "Actor"
+                    }
+                  }
+                },
+                {
+                  "name": "state",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "JSON"
+                    }
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum"
+                    }
+                  }
+                },
+                {
+                  "name": "stepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "JSON",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "DateTime"
+                    }
+                  }
+                },
+                {
+                  "name": "coreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "deletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "OBJECT",
+                      "name": "Actor"
+                    }
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "Position"
+                    }
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "UUID"
+                    }
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "DateTime"
+                    }
+                  }
+                },
+                {
+                  "name": "searchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "TSVector",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "timelineActivities",
+                  "type": {
+                    "kind": "OBJECT",
+                    "name": "TimelineActivityConnection",
+                    "ofType": null
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowRun",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunConnectInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "where",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "WorkflowRunWhereUniqueInput",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunConnectInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunConnection": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "totalCount",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesSearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "edges",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "LIST",
+                      "name": null
+                    }
+                  }
+                },
+                {
+                  "name": "pageInfo",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "OBJECT",
+                      "name": "PageInfo"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowRunConnection",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunCreateInput": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorCreateInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "state",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "JSON"
+                    }
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "stepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "JSON",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "deletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorCreateInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Position",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "searchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "TSVector",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunCreateInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunEdge": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "node",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "OBJECT",
+                      "name": "WorkflowRun"
+                    }
+                  }
+                },
+                {
+                  "name": "cursor",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "Cursor"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowRunEdge",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunFilterInput": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorFilterInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "state",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "RawJsonFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "WorkflowRunStatusEnumFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "stepLogs",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "RawJsonFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "DateTimeFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "StringFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "DateTimeFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "DateTimeFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "DateTimeFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowVersionId",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "UUIDFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "deletedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "DateTimeFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorFilterInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "FloatFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "UUIDFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "UUIDFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "DateTimeFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "searchVector",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "TSVectorFilter",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "and",
+                  "type": {
+                    "kind": "LIST",
+                    "name": null,
+                    "ofType": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "WorkflowRunFilterInput"
+                    }
+                  }
+                },
+                {
+                  "name": "or",
+                  "type": {
+                    "kind": "LIST",
+                    "name": null,
+                    "ofType": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "WorkflowRunFilterInput"
+                    }
+                  }
+                },
+                {
+                  "name": "not",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "WorkflowRunFilterInput",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunFilterInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunGroupByConnection": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "totalCount",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyUpdatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyState",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStatus",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxStartedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyName",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxEndedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxEnqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxUpdatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxDeletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCreatedBy",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyPosition",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxCreatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesSearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Int",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptySearchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "edges",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "LIST",
+                      "name": null
+                    }
+                  }
+                },
+                {
+                  "name": "pageInfo",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "OBJECT",
+                      "name": "PageInfo"
+                    }
+                  }
+                },
+                {
+                  "name": "groupByDimensionValues",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "JSON"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowRunGroupByConnection",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunGroupByInput": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorGroupByInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "GroupByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "GroupByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "GroupByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "GroupByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorGroupByInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "GroupByDateGranularityInput",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunGroupByInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunOrderByInput": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorOrderByInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "state",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "stepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "deletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorOrderByInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "searchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunOrderByInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunOrderByWithGroupByAggregateInput": {
+          "data": {
+            "__type": {
+              "description": "Aggregate-based ordering",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "totalCount",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesUpdatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyUpdatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyUpdatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyUpdatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyUpdatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesState",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyState",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyState",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyState",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyState",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxStartedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesName",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyName",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyName",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyName",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyName",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxEndedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxEnqueuedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxUpdatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCoreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxDeletedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCreatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCreatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCreatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCreatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCreatedBy",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesPosition",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyPosition",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyPosition",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyPosition",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyPosition",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCoreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCoreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptyCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptyCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptyCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptyCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "minCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "maxCreatedAt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countUniqueValuesSearchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countEmptySearchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "countNotEmptySearchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageEmptySearchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "percentageNotEmptySearchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunOrderByWithGroupByAggregateInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunOrderByWithGroupByInput": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "aggregate",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "WorkflowRunOrderByWithGroupByAggregateInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorOrderByInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "state",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "stepLogs",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "OrderByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "OrderByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "OrderByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "OrderByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowVersionId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "deletedAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "OrderByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorOrderByInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "OrderByDateGranularityInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "searchVector",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OrderByDirection",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunOrderByWithGroupByInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunRelationInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "connect",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "WorkflowRunConnectInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "create",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "WorkflowRunCreateInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "disconnect",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunRelationInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunStatusEnum": {
+          "data": {
+            "__type": {
+              "description": "Workflow run status",
+              "enumValues": [
+                {
+                  "name": "NOT_STARTED"
+                },
+                {
+                  "name": "RUNNING"
+                },
+                {
+                  "name": "COMPLETED"
+                },
+                {
+                  "name": "FAILED"
+                },
+                {
+                  "name": "ENQUEUED"
+                },
+                {
+                  "name": "STOPPING"
+                },
+                {
+                  "name": "STOPPED"
+                }
+              ],
+              "fields": null,
+              "inputFields": null,
+              "kind": "ENUM",
+              "name": "WorkflowRunStatusEnum",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunStatusEnumFilter": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "eq",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "neq",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "in",
+                  "type": {
+                    "kind": "LIST",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum"
+                    }
+                  }
+                },
+                {
+                  "name": "containsAny",
+                  "type": {
+                    "kind": "LIST",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum"
+                    }
+                  }
+                },
+                {
+                  "name": "is",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "FilterIs",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "isEmptyArray",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "gt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "gte",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "lt",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "lte",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunStatusEnumFilter",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunUpdateInput": {
+          "data": {
+            "__type": {
+              "description": "A workflow run",
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "updatedBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorUpdateInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "state",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "JSON",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "status",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "WorkflowRunStatusEnum",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "stepLogs",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "JSON",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "startedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "endedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "enqueuedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowVersionId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "deletedAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdBy",
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "ActorUpdateInput",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "Position",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "coreWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "searchVector",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "TSVector",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunUpdateInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunWhereUniqueInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "id",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "WorkflowRunWhereUniqueInput",
+              "possibleTypes": null
+            }
+          }
+        }
+      },
+      "wakeRelatedTypes": [
+        "WorkflowRun",
+        "WorkflowRunConnectInput",
+        "WorkflowRunConnection",
+        "WorkflowRunCreateInput",
+        "WorkflowRunEdge",
+        "WorkflowRunFilterInput",
+        "WorkflowRunGroupByConnection",
+        "WorkflowRunGroupByInput",
+        "WorkflowRunOrderByInput",
+        "WorkflowRunOrderByWithGroupByAggregateInput",
+        "WorkflowRunOrderByWithGroupByInput",
+        "WorkflowRunRelationInput",
+        "WorkflowRunStatusEnum",
+        "WorkflowRunStatusEnumFilter",
+        "WorkflowRunUpdateInput",
+        "WorkflowRunWhereUniqueInput"
+      ]
+    },
+    "metadata": {
+      "error": null,
+      "mutationType": [
+        "completeBookCallOnboardingStep",
+        "goBackToPreviousOnboardingStep",
+        "prepareGettingStartedWorkflow",
+        "skipSyncEmailOnboardingStep",
+        "triggerAddPeopleToMessageListJob",
+        "triggerInstallApplication",
+        "triggerInstallApplicationJob",
+        "triggerUninstallApplication",
+        "triggerUninstallApplicationJob",
+        "triggerUpgradeApplication"
+      ],
+      "queryType": [
+        "gettingStartedWorkflowPreviews"
+      ],
+      "reachable": true,
+      "totalTypes": 718,
+      "typeDetail": {
+        "GettingStartedStepActionKey": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": [
+                {
+                  "name": "CONNECT_MAILBOX"
+                },
+                {
+                  "name": "IMPORT_DATA"
+                },
+                {
+                  "name": "CUSTOMIZE_DATA_MODEL"
+                },
+                {
+                  "name": "INSTALL_APP"
+                },
+                {
+                  "name": "INVITE_TEAM"
+                },
+                {
+                  "name": "BOOK_CALL"
+                },
+                {
+                  "name": "HANDOVER_DEALS"
+                },
+                {
+                  "name": "FOLLOW_UP_DEALS"
+                }
+              ],
+              "fields": null,
+              "inputFields": null,
+              "kind": "ENUM",
+              "name": "GettingStartedStepActionKey",
+              "possibleTypes": null
+            }
+          }
+        },
+        "GettingStartedStepDefinition": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "actionKey",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "GettingStartedStepActionKey"
+                    }
+                  }
+                },
+                {
+                  "name": "kind",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "GettingStartedStepKind"
+                    }
+                  }
+                },
+                {
+                  "name": "title",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "doneTitle",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "description",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "doneDescription",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "icon",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "iconColor",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "promptLabel",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "prompt",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "doneChatThreadId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "doneWorkflowId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "GettingStartedStepDefinition",
+              "possibleTypes": null
+            }
+          }
+        },
+        "GettingStartedStepKind": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": [
+                {
+                  "name": "CUSTOM"
+                },
+                {
+                  "name": "PROMPT"
+                },
+                {
+                  "name": "WORKFLOW"
+                }
+              ],
+              "fields": null,
+              "inputFields": null,
+              "kind": "ENUM",
+              "name": "GettingStartedStepKind",
+              "possibleTypes": null
+            }
+          }
+        },
+        "GettingStartedWorkflow": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "workflowId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "versionId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "GettingStartedWorkflow",
+              "possibleTypes": null
+            }
+          }
+        },
+        "GettingStartedWorkflowPreview": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "stepActionKey",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "GettingStartedStepActionKey"
+                    }
+                  }
+                },
+                {
+                  "name": "trigger",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "OBJECT",
+                      "name": "GettingStartedWorkflowPreviewTrigger"
+                    }
+                  }
+                },
+                {
+                  "name": "actions",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "LIST",
+                      "name": null
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "GettingStartedWorkflowPreview",
+              "possibleTypes": null
+            }
+          }
+        },
+        "GettingStartedWorkflowPreviewAction": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "type",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WorkflowActionType"
+                    }
+                  }
+                },
+                {
+                  "name": "title",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "GettingStartedWorkflowPreviewAction",
+              "possibleTypes": null
+            }
+          }
+        },
+        "GettingStartedWorkflowPreviewTrigger": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "type",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "databaseEventAction",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "title",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "GettingStartedWorkflowPreviewTrigger",
+              "possibleTypes": null
+            }
+          }
+        },
+        "OnboardingStepNavigation": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "onboardingStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OnboardingStatus",
+                    "ofType": null
+                  }
+                },
+                {
+                  "name": "previousOnboardingStatus",
+                  "type": {
+                    "kind": "ENUM",
+                    "name": "OnboardingStatus",
+                    "ofType": null
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "OnboardingStepNavigation",
+              "possibleTypes": null
+            }
+          }
+        },
+        "OnboardingStepSuccess": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "success",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "Boolean"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "OnboardingStepSuccess",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerAddPeopleToMessageListJobInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "messageListId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "UUID"
+                    }
+                  }
+                },
+                {
+                  "name": "personFilter",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "JSON"
+                    }
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "TriggerAddPeopleToMessageListJobInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerAddPeopleToMessageListJobResult": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "jobId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "TriggerAddPeopleToMessageListJobResult",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerInstallApplicationInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "universalIdentifier",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "TriggerInstallApplicationInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerInstallApplicationJobInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "universalIdentifier",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "TriggerInstallApplicationJobInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerInstallApplicationJobResult": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "jobId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "TriggerInstallApplicationJobResult",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerInstallApplicationResult": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "jobId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "TriggerInstallApplicationResult",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerUninstallApplicationInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "universalIdentifier",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "TriggerUninstallApplicationInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerUninstallApplicationJobInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "universalIdentifier",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "TriggerUninstallApplicationJobInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerUninstallApplicationJobResult": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "jobId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "TriggerUninstallApplicationJobResult",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerUninstallApplicationResult": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "jobId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "TriggerUninstallApplicationResult",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerUpgradeApplicationInput": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": null,
+              "inputFields": [
+                {
+                  "name": "universalIdentifier",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                },
+                {
+                  "name": "targetVersion",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "kind": "INPUT_OBJECT",
+              "name": "TriggerUpgradeApplicationInput",
+              "possibleTypes": null
+            }
+          }
+        },
+        "TriggerUpgradeApplicationResult": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "jobId",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "TriggerUpgradeApplicationResult",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowActionType": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": [
+                {
+                  "name": "CODE"
+                },
+                {
+                  "name": "LOGIC_FUNCTION"
+                },
+                {
+                  "name": "MCP_TOOL"
+                },
+                {
+                  "name": "SEND_EMAIL"
+                },
+                {
+                  "name": "SEND_CHAT_MESSAGE"
+                },
+                {
+                  "name": "DRAFT_EMAIL"
+                },
+                {
+                  "name": "CREATE_CALENDAR_EVENT"
+                },
+                {
+                  "name": "CREATE_RECORD"
+                },
+                {
+                  "name": "UPDATE_RECORD"
+                },
+                {
+                  "name": "DELETE_RECORD"
+                },
+                {
+                  "name": "UPSERT_RECORD"
+                },
+                {
+                  "name": "FIND_RECORDS"
+                },
+                {
+                  "name": "PICK_RECORD"
+                },
+                {
+                  "name": "FORM"
+                },
+                {
+                  "name": "FILTER"
+                },
+                {
+                  "name": "IF_ELSE"
+                },
+                {
+                  "name": "HTTP_REQUEST"
+                },
+                {
+                  "name": "AI_AGENT"
+                },
+                {
+                  "name": "CLASSIFY"
+                },
+                {
+                  "name": "ITERATOR"
+                },
+                {
+                  "name": "EMPTY"
+                },
+                {
+                  "name": "DELAY"
+                },
+                {
+                  "name": "WAIT_FOR_EVENT"
+                }
+              ],
+              "fields": null,
+              "inputFields": null,
+              "kind": "ENUM",
+              "name": "WorkflowActionType",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowConfiguration": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "configurationType",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WidgetConfigurationType"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowConfiguration",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowRunConfiguration": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "configurationType",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WidgetConfigurationType"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowRunConfiguration",
+              "possibleTypes": null
+            }
+          }
+        },
+        "WorkflowVersionConfiguration": {
+          "data": {
+            "__type": {
+              "description": null,
+              "enumValues": null,
+              "fields": [
+                {
+                  "name": "configurationType",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "ENUM",
+                      "name": "WidgetConfigurationType"
+                    }
+                  }
+                }
+              ],
+              "inputFields": null,
+              "kind": "OBJECT",
+              "name": "WorkflowVersionConfiguration",
+              "possibleTypes": null
+            }
+          }
+        }
+      },
+      "wakeRelatedTypes": [
+        "GettingStartedStepActionKey",
+        "GettingStartedStepDefinition",
+        "GettingStartedStepKind",
+        "GettingStartedWorkflow",
+        "GettingStartedWorkflowPreview",
+        "GettingStartedWorkflowPreviewAction",
+        "GettingStartedWorkflowPreviewTrigger",
+        "OnboardingStepNavigation",
+        "OnboardingStepSuccess",
+        "TriggerAddPeopleToMessageListJobInput",
+        "TriggerAddPeopleToMessageListJobResult",
+        "TriggerInstallApplicationInput",
+        "TriggerInstallApplicationJobInput",
+        "TriggerInstallApplicationJobResult",
+        "TriggerInstallApplicationResult",
+        "TriggerUninstallApplicationInput",
+        "TriggerUninstallApplicationJobInput",
+        "TriggerUninstallApplicationJobResult",
+        "TriggerUninstallApplicationResult",
+        "TriggerUpgradeApplicationInput",
+        "TriggerUpgradeApplicationResult",
+        "WorkflowActionType",
+        "WorkflowConfiguration",
+        "WorkflowRunConfiguration",
+        "WorkflowVersionConfiguration"
+      ]
+    }
+  }
+}
