@@ -380,12 +380,10 @@ Harness: scratch database `nudge_probe_qr` on `127.0.0.1:5444` (created for this
 | `-- --test-threads=1 query::entry::graphql::tests::bulk_graphql`, final tree | `ok. 1 passed; … 2304 filtered out; finished in 2.74s`, `RC=0` | `/tmp/qr-final-bulk-alone.txt` |
 | `-- --test-threads=1 queue webhook:: events::outbox` | `ok. 175 passed; 0 failed; … 2130 filtered out; finished in 26.69s`, `RC=0` | `/tmp/qr-final-legs.txt` |
 | `-- --nocapture --test-threads=1 metadata::api::events` | `ok. 8 passed; 0 failed; … 2297 filtered out; finished in 0.05s`, `RC=0` | `/tmp/qr-final-meta-leg.txt` |
-| whole lib target, `-- --test-threads=1` (2305 tests) | `ok. 2305 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 184.81s`, `RC=0` | `/tmp/qr-full-lib.txt` |
+| whole lib target, `-- --test-threads=1`, tree before the reflow | `ok. 2305 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 184.81s`, `RC=0` | `/tmp/qr-full-lib.txt` |
+| whole lib target, `-- --test-threads=1`, committed tree `3b39b328` after `truncate core."queueJob", core."databaseEvent"` | `ok. 2305 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 218.19s`, `RC=0` — the two lane tests appear by name at `/tmp/qr-final-full-lib.txt:542,1118` | `/tmp/qr-final-full-lib.txt` |
 | `cargo fmt --all --check` | `FMT_RC=0`, no diff | `/tmp/qr-fmt.txt` |
-| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | see below | `/tmp/qr-clippy.txt` |
-
-The whole-lib-target run was compiled one formatting reflow of `lane_state`'s return type earlier;
-the reflow is whitespace only and the pair plus both filtered legs above ran on the committed tree.
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0`, `Finished` in 48.76 s, no `warning:`/`error:` line | `/tmp/qr-clippy.txt` |
 
 `events::outbox::tests::the_relay_hands_…` half (b) is visible in the database after the run: the
 last eight `core."queueJob"` rows read
