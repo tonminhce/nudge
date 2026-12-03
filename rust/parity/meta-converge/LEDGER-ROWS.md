@@ -16,10 +16,26 @@ touch those files (the batch chain stages a separate ledger patch, and a hand ed
   were probed argument-less; 24 are `FORBIDDEN` on the reference's fixture workspace and cannot be
   compared read-only; 9 are rejected there; 6 are resolver-internal failures; 4 return real rows;
   2 have an argument *rule* the port does not implement.
-- Remains open: `findOneApplication` and `findClaimableApplicationRegistration` answer by **argument
-  name**, not return type, and the port's table has no name-keyed shape. Not implemented in this
-  batch — needs a payload path that carries `data` **and** `errors`, which `ResponsePayload::errors`
-  cannot (it forces `data: null`).
+- Landed 2026-12-03 (this branch): the two argument-rule roots now answer by **argument name**.
+  `stub_argument_rule` + `stub_root_outcome` (`service.rs`, after `stub_root_value`) hold the
+  reference's measured rule table for `findOneApplication` (arg-less → `BAD_USER_INPUT`/`INVALID_INPUT`
+  "applicationId or applicationUniversalIdentifier is required unless the caller is an application";
+  `id`/`universalIdentifier` supplied → `NOT_FOUND`/`APPLICATION_NOT_FOUND` with the id/undefined
+  message template) and `findClaimableApplicationRegistration` (none → exclusivity `BAD_USER_INPUT`;
+  `sourcePackage` only → null without error; `universalIdentifier` not a UUID → "universalIdentifier
+  must be a UUID" with no subCode, evaluated **before** the exclusivity rule — measured on the
+  both-supplied leg). `handlers.rs` `stub_root` delegates kind gating + rule + generic default to
+  `stub_root_outcome`; the data/nulling shape derives from declared nullability through the existing
+  dispatch match (`Application!` → `data: null` whole, nullable root → field-keyed null + errors).
+  The earlier "needs a payload path that carries data and errors" premise is **stale**: the H2
+  nullable-Err arm in `handlers.rs` dispatch already carries both. Pin:
+  `service.rs db_tests::the_application_roots_answer_by_argument_name_not_by_return_type`
+  (6 legs, wire-shaped through real `dispatch`); flips `flip-154-argument-rules.sh` f1-f4 all
+  RED 101 → GREEN 0, log `/tmp/mc-flip-154.log`.
+- Stays open: 24 `FORBIDDEN` roots (need per-family permission checks, not a stub table), the 4
+  row-bearing roots (need resolvers), the 6 resolver-internal errors (deployment bugs — do not copy),
+  the UUID-coercion error-code mapping (reference `BAD_USER_INPUT` vs port `GRAPHQL_VALIDATION_FAILED`
+  — error-contract owner), `locations` on error rows (#249).
 
 **#136 — `__typename` beside a root field on `/metadata`.** Closed with no source change and now closed at
 the response level too. main already implements it (`graphql.rs:275` `select_metadata_root` excludes
@@ -89,7 +105,8 @@ dispatch by design, pinned at `service.rs:8881-8897`.
   that is a fixture difference, not a DTO divergence. This confirms the GraphQL-plane edit in this lane
   does not move the REST passthrough shape; the `workspaceId: null` residual still sits in
   `rest_metadata/**`.
-- #154 name-keyed argument rules for the two application roots.
+- #154 name-keyed argument rules for the two application roots — **LANDED 2026-12-03**, see the
+  #154 row above (`stub_argument_rule`/`stub_root_outcome` in `service.rs`, flips f1-f4 red/green).
 - #160's four search-vector residuals — **re-measured**, verdicts in
   `search-vector-residuals-160-2026-12-03.md`. Residual 4 is closed as "no divergence" (the standard
   seed's 10 searchVector GIN identifiers are exactly the reference's, `STANDARD_GIN_SETS_IDENTICAL=1`);
@@ -177,7 +194,7 @@ logged `UI_PARITY.md not found; skipping ledger sync` and `rust/UI_PARITY.md` is
   applies null propagation across them. This blocks measuring the sibling-data half of H2(a) on the
   port side, and it is the same seam `#136` was measured next to. Owner: whoever takes
   `metadata/api/graphql.rs` root-count validation.
-* Carried from the earlier drafts, unchanged: #154 name-keyed argument rules, #160 residuals 1–3,
+* Carried from the earlier drafts, unchanged: #160 residuals 1–3,
   #168 `workspaceId: null` inside `rest_metadata/**`, #168-d, #227's behavioural test.
 
 ## Task #227 — the 19 public auth roots on `/metadata` (meta-converge, 2026-12-03)
