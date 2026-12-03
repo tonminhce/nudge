@@ -4711,6 +4711,22 @@ compile error.
 1. `__schema.directives` answers `[]` on the port against the reference's
    `include, skip, deprecated, specifiedBy, oneOf` (`graphql.rs:5376`). Out of scope for these legs;
    no pin asserts a contents beyond `is_array`.
+2. #282 — a list supplied to a scalar-typed variable. Measured pair: the port answers code
+   `BAD_USER_INPUT` over HTTP 400, the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200.
+   On main the mapper is `error_response_with` (`graphql.rs:450`), which returns `StatusCode::OK` and
+   drops the `data` key only when every error carries `GRAPHQL_VALIDATION_FAILED` or
+   `GRAPHQL_PARSE_FAILED` (`:457-464`), while the arm that currently wins for this input is
+   `:546-557` (`BAD_USER_INPUT` / `INVALID_INPUT` / `DUPLICATE_ENTRY_DETECTED`). The fix belongs at the
+   variable-coercion raise site, not in that match arm — folding it into the mapper would relabel
+   genuine user-input rejections. `GRAPHQL_VALIDATION_FAILED` lives in `metadata/api/errors`, owned by
+   the meta-converge lane: read it, do not edit it. Assigned to the sole owner of `query/entry/graphql.rs`.
+3. #283 — 43 reference-only type names remain after leg 4 (`57` in the table above minus the 14
+   `Probe*` names, which are workspace rows in the reference DB rather than contract). The buckets are
+   the filter/relation input families (`Filter`, `OrderBy`, `WhereInput`, `ConnectInput`,
+   `RelationInput`, `WhereUniqueInput` per object) and the two cursor types (`Cursor`,
+   `ConnectionCursor`). Nothing to measure here until the differ can enumerate the reference's
+   per-object input names; the port's own `types` list is already name-clean at
+   `port_duplicate_names=0` across all four legs.
 2. `Date` and `RawJson` are port-only scalars and this lane did not touch them. Evidence:
    `graphql.rs:4386` publishes `Date, DateTime, JSON, RawJson, UUID` as SCALAR specs; `:5324` maps
    `FieldMetadataType::Date` to `Date`; `:5326` maps `FieldMetadataType::RawJson` to `JSON`, so no
