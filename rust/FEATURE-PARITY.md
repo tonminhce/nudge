@@ -2809,14 +2809,20 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
    `routes/mod.rs:66-95`, where `not_found_fallback` answers `index.html` for any extension-less GET,
    so an unmatched API path becomes the SPA shell. Closing it needs the API prefixes excluded from that
    fallback, which is the same contested file.
-   (3) **the engagement capture is not ported.** Upstream records a CLICK row before the redirect
-   (`campaign-tracking.controller.ts:77-81`) and an OPEN row before the GIF (`:97-103`); the port's
-   `rest_clusters/emailing.rs:152-164` reads `resolvedDestinationUrl` and redirects, and
-   `rest_clusters/emailing.rs:166-171` answers the pixel unconditionally, with no write to
-   `campaignEngagement` — that table has no port-side writer, so a two-sided capture of the row shape
-   would need the reference to be written. Out of scope for this lane; listed so the read-only
-   response-shape parity is not mistaken for the full feature.
-   (4) **the unsubscribe success branches are not ported**: a valid token is signed with the
+   (3) **PREMISE CORRECTED (2026-12-03, `feature/emailing-capture`, on main via `bd128537` + `79a733b9`):
+   the engagement capture IS ported, and there is no `campaignEngagement` table to write to.** The table
+   named in the original row does not exist in either engine of the reference — `campaignEngagement` is a
+   read-side TypeScript type (`modules/emailing/types/campaign-engagement.type.ts`); the upstream writer is
+   the event service (`campaign-engagement-event.service.ts`) landing CLICK rows in ClickHouse
+   `shortLinkClick` (migration `010-create-short-link-click-table.sql`) and OPEN rows in ClickHouse
+   `messageView` (`011-create-message-view-table.sql`). The port mirrors both into its `core` schema with the
+   same dedup keys (migration `20260101000700_core_campaign_engagement.sql`) and writes before it redirects /
+   before it answers the GIF: `rest_clusters/emailing.rs:487` inserts `core."messageView"`, `:513` inserts
+   `core."shortLinkClick"`, reached from `record_observation:530` and `capture_within_budget:610`. Pinned by
+   `an_open_writes_one_message_view_row_and_the_dedup_key_absorbs_the_replay`, `a_click_writes_its_short_link_row`,
+   `the_click_route_records_before_it_redirects`, `the_pixel_route_answers_the_gif_after_writing_the_row`.
+   What the ten rows below keep open is the *store substitution* and its consequences, not the capture.
+   (4) **the unsubscribe success branches have no reference-side observation** (the port does implement them, pinned below): a valid token is signed with the
    instance's own `APP_SECRET`, which a read-only probe cannot produce, so all four unsubscribe legs
    answer the measured `400`/685 page for every method they accept. The unported upstream branches are
    in `modules/emailing/controllers/unsubscribe.controller.ts` — the GET preferences page
@@ -2824,6 +2830,35 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
    two result pages (`:93-114` and `:151-195`, with `setTopicOptOuts` `:169`, `setTrackingOptOut` `:183`,
    `unsubscribeFromEverything` `:109`/`:210` and `buildUnsubscribeResultPage` `:190`/`:215`), plus every
    `MessageSuppressionService` write behind them (injected at `:61`).
+   (4a) **Ten open rows for the emailing cluster, each with a main line anchor.** All of these are
+   **source-derived**, i.e. measured against the vendored upstream TypeScript, not against a live
+   reference response: the tracking token is plain `base64url(workspaceId.deliveryId.shortLinkId)` so a
+   forged token *could* be sent, but using one writes engagement rows into the reference's ClickHouse, and
+   the unsubscribe token is an AES-256-GCM envelope derived from the instance `APP_SECRET`
+   (`unsubscribe-token.service.ts:28`, `enc:v2:{keyId}:{base64(nonce||ct||tag)}`), which the harness does not
+   hold. So #164 is an **evidence ceiling, not a closed row** — do not describe any of it as fixed, closed or
+   verified.
+
+   | # | open deviation | port anchor | reference source |
+   | --- | --- | --- | --- |
+   | 1 | capture runs inline inside a 100 ms budget instead of being enqueued; the queue name `campaignEngagement` is absent from the port's registry | `emailing.rs:610` `capture_within_budget` | `campaign-engagement-capture.service.ts` → `RecordCampaignEngagementJob` |
+   | 2 | Postgres mirror instead of ClickHouse: `occurredAt` is microsecond precision against upstream `DateTime64(3)`, so two same-millisecond events sharing an `eventId` dedup upstream and survive here | `emailing.rs:478` `insert_open`, `:503` `insert_click`; migration `20260101000700_core_campaign_engagement.sql` | ClickHouse migrations `010`, `011` |
+   | 3 | no differ visibility: `core."messageView"` / `core."shortLinkClick"` are not metadata objects, so the `/metadata` leg can never see this cluster — the only observations are the lane's own `db_tests` (`:2663`) | — | — |
+   | 4 | no campaign statistics refresh after a recorded event; upstream's ClickHouse-backed engagement counters on the campaign are not ported | `emailing.rs:530` `record_observation` writes and returns | `messageCampaignService` counters |
+   | 5 | the engagement store reports available unconditionally, so upstream's "store down ⇒ skip capture" branch has no counterpart | `isAvailable()` in the store | `campaign-engagement-capture.service.ts` |
+   | 6 | check order: token format (`:680` `is_well_formed_token`) runs before the requester throttle (`:393`), so a dead Redis answers 400 here where upstream answers 500 | `emailing.rs:680`, `:393` | `unsubscribe.controller.ts:70-90` ordering |
+   | 7 | requester identity comes from `ConnectInfo<SocketAddr>` (`:1505`, `:1547`), not express `request.ip` with `trust proxy`, so behind a proxy every requester shares one bucket | `emailing.rs:1505`, `:1547` | `get-campaign-engagement-throttle-limits.util.ts` |
+   | 8 | stricter uuid form: the port requires canonical lowercase; `isValidUuid.ts:3` is case-insensitive, so the reference accepts an uppercase uuid the port rejects | `emailing.rs:117`, pinned by `decode_rejects_non_canonical_and_non_uuid_payloads` | `packages/twenty-shared/src/utils/validation/isValidUuid.ts:3` |
+   | 9 | the 302 carries no body; `res.redirect` emits an HTML redirect document. Never compared live | `emailing.rs:224` `redirect_response` | express `res.redirect` |
+   | 10 | the unsubscribe HTML is source-transcribed: the preferences page (`:1233`), one-click (`:1398`), throttle page (`:1380`) and the sealed-token path (`:759`) rest on the vendored TypeScript only | `emailing.rs:1233`, `:1398`, `:1380`, `:759` | `unsubscribe.controller.ts:115-149,151-195,196-220` |
+
+   Two code defects the lane found in its own writer, and the assertions that caught them — worth keeping
+   because neither shows up in a status code: (a) the last INSERT column was written `activityClass`
+   unquoted, Postgres folded it to `activityclass`, every engagement INSERT failed with `42703`, and because
+   `capture_within_budget` swallows errors the way upstream swallows an enqueue failure, both routes kept
+   answering 302 and the 42-byte GIF while writing nothing; (b) the first `find_suppression` took a
+   `topic_id` parameter but never bound it — a `unused variable` clippy hit on a function argument is a
+   missing WHERE clause, not a style problem. Both fixed in the writer.
    (5) **licence provenance for the `/cloudflare` row**: both upstream sources are marked
    `/* @license Enterprise */` at line 1 — `engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:1`
    and `engine/core-modules/cloudflare/guards/cloudflare-secret.guard.ts:1`. `rust/crates` carries no
