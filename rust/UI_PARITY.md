@@ -10794,3 +10794,18 @@ main's `42/27/15` differing properties per theme (port origin `:3081`, `sha=8e3c
 `29a57cf9`'s `42/34/8` (port origin `:3041`, `sha=None`). The branch set reports no build, so its apparent
 improvement cannot be attributed to a port change and it is **held, not merged**; see
 `rust/parity/provenance/PROVENANCE-262.md` for the re-capture acceptance conditions. #216(c)/(d) stay open.
+
+## #267's blocking cause is a port-side contract gap, measured (2026-12-03, main `728ecd09`)
+
+The two wake-contract legs recorded as "blocked by the port's own introspection refusal" are now attributed to
+a specific deviation rather than an evidence ceiling: the reference answers introspection over `/metadata`
+(`{ __schema { queryType { name } } }` -> HTTP 200, 52 B with `data`; `__type(name:"WorkflowActionType")` ->
+1,649 B with **23** `enumValues`), and the port refuses both (`339 B` / `494 B` / `497 B`, `errors` only,
+`GRAPHQL_VALIDATION_FAILED`). Refusal built at `metadata/api/selection.rs:12421`, pushed from `:12475` and
+`:12526`; pinned by `disabled(...)` assertions at `:15399`, `:15455`, `:15474`, `:15511`, `:15524`, `:15531`.
+The two blocked legs' port bodies contain that message verbatim
+(`rust/parity/workflow-wake/wait-contract-2026-12-03.json`: `wake-up-surface` 534 B vs 40,251 B,
+`workflow-action-type-enum` 537 B vs 668 B), so #267 can only reach 7/7 after this is ported. Probe method, the
+reference's core-plane answers, and the failed port-core mint are in
+`rust/parity/backend/metadata-introspection-2026-12-03.md`. OPEN, assigned to the `metadata/api/**` owner
+(meta-converge lane) because the fix edits `selection.rs`.
