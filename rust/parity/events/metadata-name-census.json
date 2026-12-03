@@ -1,0 +1,361 @@
+{
+ "capturedAt": "2026-12-03T08:26:48+0700",
+ "instrument": "parity/events/metadata-name-census.py",
+ "reference": {
+  "path": "/app/node_modules/twenty-shared/dist/metadata/constants/all-metadata-name.constant.mjs",
+  "container": "twenty-ref",
+  "names": [
+   "fieldMetadata",
+   "fieldMetadataOption",
+   "objectMetadata",
+   "view",
+   "viewField",
+   "viewFieldGroup",
+   "viewGroup",
+   "viewSort",
+   "rowLevelPermissionPredicate",
+   "rowLevelPermissionPredicateGroup",
+   "rowLevelPermissionRule",
+   "viewFilterGroup",
+   "index",
+   "logicFunction",
+   "viewFilter",
+   "role",
+   "roleTarget",
+   "agent",
+   "skill",
+   "pageLayout",
+   "pageLayoutWidget",
+   "pageLayoutTab",
+   "commandMenuItem",
+   "navigationMenuItem",
+   "rolePermissionFlag",
+   "permissionFlag",
+   "objectPermission",
+   "fieldPermission",
+   "frontComponent",
+   "webhook",
+   "applicationVariable",
+   "connectionProvider",
+   "messagingProvider",
+   "mcpServer",
+   "searchFieldMetadata",
+   "timelineActivityType",
+   "settingsMenuItem",
+   "relatedRecordPath",
+   "validationRule",
+   "workflow",
+   "workflowVersion",
+   "agentChatChannel",
+   "agentChatChannelRole"
+  ]
+ },
+ "referenceSourceFiles": {
+  "emitter": {
+   "path": "engine/subscriptions/metadata-event/metadata-event-emitter.js",
+   "present": true
+  },
+  "publisher": {
+   "path": "engine/subscriptions/metadata-event/metadata-event-publisher.js",
+   "present": true
+  },
+  "permission_gate": {
+   "path": "engine/subscriptions/constants/required-permission-flag-by-broadcast-entity-name.constant.js",
+   "present": true
+  },
+  "property_gate": {
+   "path": "engine/subscriptions/constants/broadcast-property-keys-by-gated-entity-name.constant.js",
+   "present": true
+  },
+  "event_name": {
+   "path": "engine/subscriptions/metadata-event/utils/compute-metadata-event-name.util.js",
+   "present": true
+  }
+ },
+ "referenceBroadcastRules": {
+  "eventName": "metadata.<metadataName>.<created|updated|deleted>",
+  "eventNameSource": "compute-metadata-event-name.util.ts:3-7",
+  "publisherAllowsNames": false,
+  "publisherSource": "metadata-event-publisher.ts:159-232",
+  "permissionGated": [
+   "workflow",
+   "workflowVersion"
+  ],
+  "propertyRedacted": {
+   "workflow": [
+    "id"
+   ],
+   "workflowVersion": [
+    "id",
+    "coreWorkflowId"
+   ]
+  },
+  "recipientScoped": [
+   "view",
+   "navigationMenuItem",
+   "workflow",
+   "agent",
+   "workflowVersion"
+  ],
+  "lostAccessSynthesisesDeletedFrame": true,
+  "workspaceIsAMetadataName": false,
+  "metadataNameFieldIsAString": true,
+  "metadataNameFieldSource": "reference-metadata-subscription-shape-2026-12-02.json shape.metadata-event-union"
+ },
+ "port": {
+  "srcRoot": "crates/server/src",
+  "publishedNames": [
+   "commandMenuItem",
+   "fieldMetadata",
+   "index",
+   "navigationMenuItem",
+   "objectMetadata",
+   "pageLayout",
+   "pageLayoutTab",
+   "pageLayoutWidget",
+   "validationRule",
+   "view"
+  ],
+  "sitesByName": {
+   "objectMetadata": [
+    "metadata/api/handlers.rs:490",
+    "metadata/api/handlers.rs:513",
+    "metadata/api/handlers.rs:546",
+    "metadata/api/handlers.rs:738"
+   ],
+   "fieldMetadata": [
+    "metadata/api/handlers.rs:825",
+    "metadata/api/handlers.rs:963",
+    "metadata/api/handlers.rs:1046"
+   ],
+   "index": [
+    "metadata/api/handlers.rs:1297",
+    "metadata/api/handlers.rs:1348"
+   ],
+   "validationRule": [
+    "metadata/api/validation_rules.rs:457",
+    "metadata/api/validation_rules.rs:555",
+    "metadata/api/validation_rules.rs:581"
+   ],
+   "view": [
+    "metadata/api/views.rs:956",
+    "metadata/api/views.rs:1227",
+    "metadata/api/views.rs:1297"
+   ],
+   "commandMenuItem": [
+    "metadata/api/menus.rs:446",
+    "metadata/api/menus.rs:562",
+    "metadata/api/menus.rs:591",
+    "metadata/api/menus.rs:622"
+   ],
+   "navigationMenuItem": [
+    "metadata/api/menus.rs:783",
+    "metadata/api/menus.rs:895",
+    "metadata/api/menus.rs:955"
+   ],
+   "pageLayout": [
+    "metadata/api/page_layouts.rs:563",
+    "metadata/api/page_layouts.rs:729",
+    "metadata/api/page_layouts.rs:834",
+    "metadata/api/page_layouts.rs:1331"
+   ],
+   "pageLayoutTab": [
+    "metadata/api/page_layouts.rs:624",
+    "metadata/api/page_layouts.rs:755",
+    "metadata/api/page_layouts.rs:893"
+   ],
+   "pageLayoutWidget": [
+    "metadata/api/page_layouts.rs:703",
+    "metadata/api/page_layouts.rs:781",
+    "metadata/api/page_layouts.rs:994"
+   ]
+  },
+  "publishCallCount": 35,
+  "dynamicNameSites": [
+   "metadata/api/events.rs:160",
+   "metadata/api/views.rs:766",
+   "metadata/api/views.rs:801"
+  ]
+ },
+ "delta": {
+  "referenceNamesPublishedByPort": [
+   "fieldMetadata",
+   "objectMetadata",
+   "view",
+   "index",
+   "pageLayout",
+   "pageLayoutWidget",
+   "pageLayoutTab",
+   "commandMenuItem",
+   "navigationMenuItem",
+   "validationRule"
+  ],
+  "referenceNamesNeverPublishedByPort": [
+   "fieldMetadataOption",
+   "viewField",
+   "viewFieldGroup",
+   "viewGroup",
+   "viewSort",
+   "rowLevelPermissionPredicate",
+   "rowLevelPermissionPredicateGroup",
+   "rowLevelPermissionRule",
+   "viewFilterGroup",
+   "logicFunction",
+   "viewFilter",
+   "role",
+   "roleTarget",
+   "agent",
+   "skill",
+   "rolePermissionFlag",
+   "permissionFlag",
+   "objectPermission",
+   "fieldPermission",
+   "frontComponent",
+   "webhook",
+   "applicationVariable",
+   "connectionProvider",
+   "messagingProvider",
+   "mcpServer",
+   "searchFieldMetadata",
+   "timelineActivityType",
+   "settingsMenuItem",
+   "relatedRecordPath",
+   "workflow",
+   "workflowVersion",
+   "agentChatChannel",
+   "agentChatChannelRole"
+  ],
+  "portNamesOutsideReferenceMetadataNames": [],
+  "unpushedNamesWithStandardCrud": [
+   "agent",
+   "logicFunction",
+   "role"
+  ],
+  "unpushedNamesWithBespokeMutation": [
+   "agentChatChannel",
+   "frontComponent",
+   "mcpServer",
+   "relatedRecordPath",
+   "skill",
+   "timelineActivityType",
+   "viewField",
+   "viewFieldGroup",
+   "viewFilter",
+   "viewFilterGroup",
+   "viewGroup",
+   "viewSort",
+   "webhook"
+  ],
+  "unpushedNamesWithNoMutationLiteral": [
+   "agentChatChannelRole",
+   "applicationVariable",
+   "connectionProvider",
+   "fieldMetadataOption",
+   "fieldPermission",
+   "messagingProvider",
+   "objectPermission",
+   "permissionFlag",
+   "rolePermissionFlag",
+   "roleTarget",
+   "rowLevelPermissionPredicate",
+   "rowLevelPermissionPredicateGroup",
+   "rowLevelPermissionRule",
+   "searchFieldMetadata",
+   "settingsMenuItem",
+   "workflow",
+   "workflowVersion"
+  ],
+  "unpushedCrudEvidence": {
+   "fieldMetadataOption": {},
+   "viewField": {
+    "create": "rest_metadata/entities.rs:467",
+    "update": "rest_metadata/entities.rs:468",
+    "destroy": "metadata/api.rs:657"
+   },
+   "viewFieldGroup": {
+    "create": "metadata/api.rs:676",
+    "update": "metadata/api.rs:678",
+    "destroy": "metadata/api.rs:680"
+   },
+   "viewGroup": {
+    "create": "rest_metadata/entities.rs:542",
+    "update": "rest_metadata/entities.rs:543",
+    "destroy": "metadata/api.rs:675"
+   },
+   "viewSort": {
+    "create": "rest_metadata/entities.rs:566",
+    "update": "rest_metadata/entities.rs:567",
+    "destroy": "metadata/api.rs:669"
+   },
+   "rowLevelPermissionPredicate": {},
+   "rowLevelPermissionPredicateGroup": {},
+   "rowLevelPermissionRule": {},
+   "viewFilterGroup": {
+    "create": "rest_metadata/entities.rs:515",
+    "update": "rest_metadata/entities.rs:516",
+    "destroy": "metadata/api.rs:665"
+   },
+   "logicFunction": {
+    "createOne": "metadata/api/service.rs:11562",
+    "updateOne": "metadata/api/service.rs:12352",
+    "deleteOne": "metadata/api/service.rs:11672"
+   },
+   "viewFilter": {
+    "create": "rest_metadata/entities.rs:491",
+    "update": "rest_metadata/entities.rs:492",
+    "destroy": "metadata/api.rs:661"
+   },
+   "role": {
+    "createOne": "metadata/api.rs:715",
+    "updateOne": "metadata/api.rs:716",
+    "deleteOne": "metadata/api.rs:717"
+   },
+   "roleTarget": {},
+   "agent": {
+    "createOne": "metadata/api/service.rs:11557",
+    "updateOne": "metadata/api/service.rs:12342",
+    "deleteOne": "metadata/api/service.rs:11667"
+   },
+   "skill": {
+    "create": "metadata/api/service.rs:11582",
+    "update": "metadata/api/service.rs:12362"
+   },
+   "rolePermissionFlag": {},
+   "permissionFlag": {},
+   "objectPermission": {},
+   "fieldPermission": {},
+   "frontComponent": {
+    "create": "metadata/api/service.rs:11527",
+    "update": "metadata/api/service.rs:12297"
+   },
+   "webhook": {
+    "create": "rest_metadata/entities.rs:674",
+    "update": "rest_metadata/entities.rs:675"
+   },
+   "applicationVariable": {
+    "updateOne": "metadata/api/service.rs:12347"
+   },
+   "connectionProvider": {},
+   "messagingProvider": {},
+   "mcpServer": {
+    "create": "metadata/api/service.rs:11532",
+    "update": "metadata/api/service.rs:12317"
+   },
+   "searchFieldMetadata": {},
+   "timelineActivityType": {
+    "update": "metadata/api/service.rs:12367"
+   },
+   "settingsMenuItem": {},
+   "relatedRecordPath": {
+    "create": "metadata/api/service.rs:11572"
+   },
+   "workflow": {},
+   "workflowVersion": {},
+   "agentChatChannel": {
+    "create": "metadata/api/service.rs:11462",
+    "update": "metadata/api/service.rs:12247"
+   },
+   "agentChatChannelRole": {}
+  }
+ }
+}

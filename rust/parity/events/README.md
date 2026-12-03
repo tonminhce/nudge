@@ -33,14 +33,14 @@ Measured on 2026-12-03: 4 frames reached the stream, `view.created` carries `pro
 carries `before` only. The rename frame lists `updatedFields: ["icon","name"]` even though the UPDATE
 bumped `updatedAt` between the two DTOs. Transcribed in `rust/research/metadata-events.md` §12.
 
-## Still open
+## Artifacts added by the events-queue lane
 
-- A reference frame whose `properties.diff` is non-empty needs a mutation on the read-only
-  instance, so the emitted key order of the reference payload is unmeasured. The port order
-  (`updatedFields`, `diff`, `before`, `after`) is confirmed live on the port side and comes from the
-  upstream source for the reference.
-- The port's `role` mutations publish no metadata event at all (`metadata/api/roles.rs` has no
-  `publish_metadata_event` call), so a live `metadata.role.updated` frame cannot be produced here.
-- The reference projects the subscription payload to the selected fields. The port yields the batch
-  payload verbatim (`metadata/api.rs:708`); only its initial frame is the fixed four-key object
-  (`metadata/api.rs:687-696`).
+| artifact | content |
+| --- | --- |
+| `metadata-name-census.py` / `metadata-name-census.json` | both-sides census of the metadata broadcast surface, plus per-name crud evidence |
+| `capture-port-queue-job-frames.py` / `run-port-queue-job-capture.sh` / `port-queue-job-frames.json` | live two-process capture: `nudge-server` + `nudge-worker`, one addressed durable job and one unaddressed control |
+| `HANDOVER-metadata-roles-publish.patch` / `HANDOVER-queue-consumer-namespace.patch` | changes that land in files outside this lane's ownership |
+
+The narrative, the measured tables, the corrections owed to `rust/research/metadata-events.md` and the
+open rows are in `EVENTS-QUEUE-LANE.md`.
+
