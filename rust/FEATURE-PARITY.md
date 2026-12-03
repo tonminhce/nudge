@@ -4192,3 +4192,72 @@ Open rows this replaces, with the corrected targets:
    53 of them are `/metadata`-side and therefore sit behind #229's ability to read the port's metadata SDL;
    2 core-side rows are already closed and 1 (`RichText.blocknote` object field) plus 1
    (`RichTextFilterInput.blocknote`) remain. 7 declarations are excluded as dead.
+
+## 2026-12-03 batch R-1 — the 41-row REST cluster mapped to declared upstream surface (2 of its 4 missing rows were stale)
+
+`feature/wf-boot` landed as merge `9e654f0a`. Tip `20cd1bb3`, merge-base `865a1cef` — the lane's own
+earlier commits (`78b9428a`…`865a1cef`, the `#242` mount slice) were already in main from batch Q, so the
+delta here is 2 commits / 7 files / **0 paths under `rust/crates` or `rust/tools`**. Evidence only.
+
+Recounted from `rust/parity/wf-boot/rest-surface-census-2026-12-03.json`, not taken from the report:
+`controllers` 45, `method_decorated_routes` 141, `concrete_route_instances_method_x_base` 151,
+`enterprise_licensed_files` 4. Its `differ_route_row_kinds` reproduces the batchM set exactly
+(37 `route-extra` + 4 `route-missing` + 12 `framing` + 6 `op-extra` + 14 `error-*` + 2 `union-*` +
+1 `introspection` = 78), which is what makes the mapping below auditable.
+
+- **The 37 `/auth/*` rows are class (a) and stay closed.** `REST-AUTH-CENSUS.md` probed all 37 live
+  (404 cannot-route on every method the port registers) and the census adds the structural half: upstream
+  `/auth` is exactly 17 redirect/callback routes across 7 controllers, none of them the port's 37.
+- **`/rest/open-api/core` + `/rest/open-api/metadata` are NOT port gaps — the batchM rows are a
+  pre-change measurement.** The census body still carries the verdict "a real declared gap; the fix is a
+  port controller", which is wrong against the current tree: the alias is registered at
+  `rust/crates/server/src/routes/rest_app/mod.rs:57-58` (landed `c72b113a`, 13:12:42 +0700) and pinned by
+  two tests — `rust/crates/server/src/routes/rest_app/open_api.rs:135` (authed → 200, `openapi` equals
+  `3.1.1`, `paths` and `servers[0].url` equal to `discovery::open_api::base_schema`) and `:162` (anonymous
+  → 403 `FORBIDDEN_EXCEPTION` / "Missing authentication token"). Both rows in the batchM JSON read
+  "port answers http 400 via record-catch-all: object 'open-api' not found" because that set is stamped
+  `measuredAt: 2026-12-03-batchM`, i.e. before `c72b113a`. Residual, once re-measured: the document, not
+  the route — reference captures on main are 895,271 B (core) and 77,296 B (metadata), the port answers a
+  base schema. Tracked by #250 (re-capture) and #257 (re-measure); the rows cannot be re-pointed by hand.
+- **Not recorded: the `503 openapi_unavailable` label.** It arrived in a lane report, but the string
+  appears nowhere in `rust/crates`, `rust/tools` or `rust/parity` on main, and the port's discovery module
+  has no `SERVICE_UNAVAILABLE` path at all — `routes/discovery/open_api.rs` returns `StatusCode::OK` at
+  both `:231` and `:238`. The only port-side labels with evidence on disk are the pre-alias 400
+  record-catch-all and the post-alias 200/403 pair. An unreproducible label is not ledger material.
+- **`/file` is a phantom row, not a capability gap.** The batchM row itself shows both sides at 404
+  ("reference … http 404 on the reference", "port answers http 404 via cannot-route"), and
+  `file.controller.js` declares only subpath routes. Differ fix: #253.
+- **`/rest/ai/generate-text` stays CEILING.** Declared (`POST`, `JwtAuthGuard` + `AccessPolicyGuard`), but
+  the AI surface is entitlement-gated on the reference, so only the status-equivalent 400s are provable
+  read-only. Do not read 400-vs-400 as behavioural parity.
+- **#225 declared half closes here, capture half does not.** `app-billing.controller.js` declares
+  `GET credits` + `POST charge`; the reference holds 0 billing tables in any schema, `core."apiKey"` has no
+  token-hash or `applicationId` column and `applicationAuthorization` has 0 rows, so an
+  `APPLICATION_ACCESS` token is unmintable read-only and the five guarded legs stay labelled CEILING.
+
+The `#242`/`#247` flip evidence in `rust/parity/wf-boot/out/flips-2026-12-03.log` is genuine, and that is
+what a flip has to look like: `BASELINE_RC=0` on 4 tests, then `FLIP1_RED_RC=101` / `FLIP2_RED_RC=101` /
+`FLIP3_RED_RC=101` each naming exactly one red test —
+`consumers::tests::the_api_process_mounts_the_dispatcher_without_consuming` (`consumers.rs:160`),
+`…the_consumer_mount_spawns_the_run_and_wake_loops` (`:186`), `…a_shipped_process_launches_the_worker_binary`
+(`:203`) — then `RESTORED_DIFF_LINES=0` and `FLIP_GREEN_RC=0`. Mount anchors re-checked on main:
+`lib.rs:85` `consumers::start`, the four `tokio::spawn`s at `workflow/dispatcher.rs:703-706`,
+`rust/infra/Dockerfile:16` and `rust/infra/docker-compose.prod.yml:45` `entrypoint: ["nudge-worker"]`.
+
+Two environment facts worth keeping next to the harness:
+`rust/crates/server/src/test_support.rs:1` `test_redis_url()` reads **`TEST_REDIS_URL` only**, while eight
+other modules read `TEST_METADATA_REDIS_URL`; the canonical harness exports both
+(`rust/tools/test-workspace.sh:180-181`), so the `workflow::` leg is inside gate coverage — but a hand leg
+that exports only the metadata var makes `seeded_workflow_workspace` return `None` and produces 44
+`expect("workflow workspace")` panics that read exactly like a product regression. The lane's
+`workflow::` leg on its own fixture DB measured 269 passed / 0 failed in 272.59s (`WORKFLOW_LEG2_RC=0`).
+
+Gate for this batch: `FMT_RC=0` and `CLIPPY_RC=0`, but clippy finished in 0.59s with 0 `Checking` lines —
+legitimate only because the merge applied 0 code files, so it is a no-op confirmation rather than a fresh
+compile proof. The canonical harness was not re-run: the code tree is unchanged from the batch Q tip that
+measured 3239 passed / 0 failed.
+
+Also fixed while merging: the batchM 78-row set that seven tracked documents cite as their evidence
+(`rust/UI_PARITY.md`, `REST-AUTH-CENSUS.md`, `rest-routes/LEDGER-ROWS.md`, `rest-routes/MEASUREMENTS.md`,
+the wf-boot ledger and census, and the census JSON) was **untracked** — 121,322 B of working-tree-only
+proof. Committed as `d2e8a650`.
