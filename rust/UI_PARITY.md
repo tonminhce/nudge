@@ -8788,3 +8788,21 @@ two-sided capture.
 - **`/webhooks/cloudflare` was an instrument artifact, not a port extra** — the upstream `@Post([...])`
   declares two paths and the old scan kept the first literal, so `refDeclared` moved 93 → 101 and any
   earlier route-extra count that included this path is stale.
+
+### Differ round 2 landed as tooling only (2026-12-03 ~01:24Z)
+
+`rust/tools/api-surface-diff.py` (+1,131/−121 over the batch K version) and `rust/tools/differ-fidelity-run.sh`
+came off `feature/differ-fidelity@b21fc177`; the file-level history proves the pick is not a revert —
+`git log --oneline 5d7ad215..main -- rust/tools/api-surface-diff.py rust/tools/differ-fidelity-run.sh`
+is empty while the branch has 3 and 1 commits on them, so the branch version is a strict superset.
+`rust/tools/probe-sort-after-chip.mjs` was **not** taken (main-side commits 1, branch-side 0 — it is
+`1f4b99eb`/`3f2c7e53`, the popover-anchor capture). `python3 -m py_compile` on the differ passes.
+
+What the instrument now sees that it could not before: the NestJS verb decorators that declare two paths
+(`refDeclared` 93 → 101, so `/webhooks/cloudflare` stops being a false port extra), the `format!`-built
+dispatcher paths, credentialed + method-aware REST legs (`probed` 56 → 84), and a response-framing leg.
+Its own snapshots (`api-surface-diff-2026-12-03-batchJ-routes.{json,md}`, `differ-fidelity-probe-2026-12-03.json`,
+`differ-fidelity-dispatch-fixture.rs`) are evidence from the **pre-batch-K** build (`5d7ad215`-lineage) and are
+filed as such; the generated region of this file and `FEATURE-PARITY.md` were deliberately NOT merged from
+that branch (its snapshot carries 0 of the hand-written batch verdicts and its numbers describe an older
+build). #213 / #215 must re-run the differ against a server built from the current tree.
