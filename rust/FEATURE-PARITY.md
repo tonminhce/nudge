@@ -5772,3 +5772,60 @@ C6 summary not archived RC=1, C7 anchor literal moved RC=1, C8 renderer silenced
 currently stands behind it. The count change for the published ledger cannot be stamped until a
 seeded run reaches both cores; the expectation for that run is `summary.graphqlCoercion.source=live`
 and `payloadMismatch=[]`.
+
+## What #281 actually moves in the published ledger (measured against `api-surface-diff-2026-12-03-dcaf4d79-seeded.json`, 138 rows)
+
+The attribution below reads the artifact's own `restFraming.divergentDetails` rather than the row
+notes, because the notes collapse four different causes into one `framing` kind. The 12 `framing` rows
+split 3/3/4/2:
+
+- **`method-dispatch` — 3 rows close.** `POST /auth/apps/authorize`, `POST /healthz`,
+  `GET /oauth/introspect`, each carrying all three axes at once: `status ref=404 port=405`,
+  `content-type ref='application/json; charset=utf-8' port=None`, and `port-only=['allow']`. Those are
+  the three assertions of `routes::tests::a_method_mismatch_on_a_live_route_answers_the_not_found_envelope`
+  (`rust/crates/server/src/routes/mod.rs:265`), which is red under flip A and green on the tip.
+- **`caching-header` — 3 rows close.** `GET /.well-known/api-catalog`, `GET /emailing/unsubscribe`,
+  `POST /emailing/unsubscribe`, each diverging only by `header names ref-only=['etag']`. The two
+  `routes::json_etag::tests::*_with_a_charset_parameter_carries_the_weak_tag` legs that name the html
+  and linkset media types are in `RED_A_FAILED_NAMES`, so the +108-line `json_etag.rs` delta is what
+  those rows are waiting on.
+- **`header-set` — 3 of 4 close.** `OPTIONS /auth/apps/authorize`, `OPTIONS /healthz`,
+  `OPTIONS /oauth/introspect` diverge solely by `port-only=['allow']`, which the guard removes. The
+  fourth, `GET /graphql`, is the reverse: `ref-only=['allow']` — the reference declares a method set
+  the port does not emit on a 200. Nothing in this branch adds it, so that row stays open and needs a
+  route-level decision (it is a `routes/**` change, so this lane can take it, but it is not part of
+  #281's scope as filed).
+- **`empty-body-acceptance` — 2 rows stay open.** `POST /graphql` and `POST /metadata` read
+  `status ref=400 port=200`: the reference rejects an empty JSON body at parse time. That is
+  entry-layer behaviour in `query/entry/graphql.rs` and `metadata/api/**`, both outside this lane.
+- **`missing-route:/file` — 1 row closes on measure.** The collector fix is already landed
+  (`090a451b`, `81285126`); the artifact predates a re-measure, and `referenceScanMisses` already reads
+  empty in it.
+
+So the framing family contributes **9, not 12**, and this lane's ledger delta is **−10 rows**
+(9 framing + 1 route-missing), not −13. Two further counts a fold cannot see from this artifact:
+
+- `54bd584d` (a dispatch path clears only when the reference answers the same way) is **not an ancestor
+  of the artifact's build sha `dcaf4d79`** — `git merge-base --is-ancestor` reads false. In the published
+  run `/rest/ai/generate-text` sits in `dispatchCoveredMissing` and produces no row; once the rule
+  executes against a live reference it becomes a `route-missing` row if the reference diverges, so the
+  expectation is **+1**, not a closure.
+- `rust/crates/server/src/routes/json_charset.rs` differs from `origin/main` by one visibility line
+  (`git diff --stat` → 1 file, 2 lines), so #297's three `metadata/error` `error-contentType` rows
+  (`ref=application/json` vs `port=application/json; charset=utf-8`, all anchored at
+  `metadata/api.rs:949`) stay open on this branch.
+
+## Fold gate on `acb0f8d6` (log: `rust/parity/rest-dispatch/gate-2026-12-03/gate-rd-fold.log`)
+
+`START=2026-12-03T14:40:29Z TIP=acb0f8d6`, env replicated (`CREATEDB_RC=0 DB=nudge_gate_rd_98875`,
+`DB_REACHABLE=1`, `REDIS_MAIN=PONG`, `REDIS_META=PONG`), port 3040 never bound:
+`FMT_RC=0` (0 output lines), `CLIPPY_RC=0` with `CLIPPY_CHECKING_SERVER=1` over 98 Checking lines and
+`CLIPPY_ERROR_TAGS=0`/`CLIPPY_WARNING_LINES=0`, `TEST_RC=0` over `-- routes:: query::entry::rest::`
+("test result: ok. 215 passed; 0 failed; 2341 filtered out", `TEST_ELAPSED_S=108`,
+`TEST_SLOW_WARN=0`), and the three wasm32 legs each proving they compiled the crate they name —
+`WASM_CLIPPY_RC[nudge-front-core --lib]=0` (`WASM_CHECKING=1`, 30 Checking lines),
+`WASM_CLIPPY_RC[nudge-front-ui --lib]=0` (`1`, 82), `WASM_CLIPPY_RC[nudge-front-app --bins]=0`
+(`1`, 23), all with 0 error and 0 warning lines. Teardown: `DROPDB_RC=0`, `FINAL_DIRTY_LINES=0`,
+`GATE_DONE=2026-12-03T14:44:58Z`. Fold cleanliness re-measured against the live remote afterwards:
+`origin/main 8cfadf7a` × `acb0f8d6` → `git merge-tree --write-tree` rc=0, one line of output (the tree
+oid), zero conflict entries; 316 files changed, +19,481/−72.
