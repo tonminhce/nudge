@@ -165,3 +165,36 @@ scrolling out of `main.workspace-main` into the new box. The virtualized rows
 (`record_index.rs:1928`, `:1985`, `virtual_range` at `:338`), the sticky head band and the frozen
 column `left` ladder are all measured against the current scroller, so the change needs its own batch
 with a scroll-position re-capture rather than riding in on a width row.
+
+## 6. The `recordCount` leg was blind, not clean
+
+Section 3 listed `recordCount` as one-sided by construction. It was worse than unproven: the reference
+leg was hardcoded to null, so the key could never report anything but `reference-missing`, and the
+adornments span carried five measured deltas that nobody saw. Round 8 resolves the span through the
+view chip's parent on both sides (`capture-record-index.mjs:315-320`) and dumps it
+(`dump.recordCount`), which shows the cause in the reference's own HTML:
+
+```html
+<span class="s1oavrdv">· 1 <svg class="tabler-icon tabler-icon-chevron-down" width="14" height="14"></svg></span>
+```
+
+Upstream `ViewPickerDropdown.tsx:100-103` renders `· {count}` and `IconChevronDown` as siblings inside
+one `StyledDropdownLabelAdornments` span (`:29-35`: `align-items:center`, `display:flex`,
+`flex-shrink:0`, `gap:spacing[1]`, `margin-left:spacing[1]`). The port had the chevron as a sibling of
+the count span, so its span measured `display:block`, `align-items:normal`, `gap:normal` and 12.81px
+instead of 30.83px. Both moved in `record_index.rs:4221-4225` plus the rule at
+`parity-cells.css:374`; round 9 measures `w=30.83` reference against `w=30.81` port with the same kid
+list and no row on the key.
+
+One field the pair cannot report: the round-8 style maps differ on `textAlign`
+(reference `start`, port `center`). The port value comes from the user-agent `button` rule because
+`.view-picker-trigger` is a real `<button>` while upstream uses a div
+(`ViewPickerDropdown.tsx:88`). `STYLE_KEYS` in `rust/tools/diff-record-index.mjs:15-22` does not list
+`textAlign`, so the row never appears; whoever adds it to the compared set should expect this and the
+other button-derived properties to surface at the same time.
+
+Determinism for these rounds, from the retained diffs: `diff-2026-12-03-r7.json` and
+`diff-2026-12-03-r7b.json` carry the same 5 rows field by field, and
+`diff-2026-12-03-r8.json` and `diff-2026-12-03-r8b.json` the same 9. In round 9 the keys answering
+`found:false` are `["footerDrag","emptyState"]` on both sides, so no surviving row rests on a node
+only one side can see.

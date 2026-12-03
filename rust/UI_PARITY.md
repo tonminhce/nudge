@@ -9804,3 +9804,134 @@ the artifact is 2026-12-02, tree `da1faacb`-era), so the first step is a re-run 
   historical. Until then the people-index section may not be quoted as parity evidence.
 - Land the grid-shell layout delta (`display`/`flexDirection`/`minWidth`) and the `role="table"`
   aria delta as one lane task against the record-table shell; both are node-pair measured here.
+
+## People-index DOM pair re-capture (2026-12-03, branch `feature/people-index-recapture2`)
+
+### What the 390-row artifact was
+
+Re-measured from the retained files: `rust/parity/people-index/diff-after.json` holds 390 rows over 51
+keys, byKind `{style:309, aria:36, structure:34, geometry:8, text:2, reference-missing:1}`, and the
+three families named in the audit count out at `gridShell` 5, `role`/aria 36, `headPosition` 1,
+`headCell*` 91. `diff-before.json` in the same directory measures 427 rows over 54 keys. Both carry a
+2026-12-02 `capturedAt` against the `da1faacb`-era tree, so they are valid artifacts of an older build
+rather than of the tree the audit assumed.
+
+### Re-measured progression, each number read back from the named artifact
+
+| capture | rows | keys | byKind | artifact |
+| --- | --- | --- | --- | --- |
+| stale pair the audit quoted | 390 | 51 | style 309 / aria 36 / structure 34 / geometry 8 / text 2 / reference-missing 1 | `diff-after.json` |
+| round 2 | 121 | 36 | style 107 / geometry 9 / structure 2 / aria 1 / text 1 / reference-missing 1 | `diff-2026-12-03-round2.json` |
+| round 3 | 46 | 24 | style 28 / geometry 14 / structure 2 / text 1 / reference-missing 1 | `diff-2026-12-03-round3.json` |
+| round 4 | 36 | 20 | style 18 / geometry 14 / structure 2 / text 1 / reference-missing 1 | `diff-2026-12-03-r4.json` |
+| round 5 | 36 | 20 | same row set as round 4 | `diff-2026-12-03-r5.json` |
+| round 6 | 10 | 8 | style 6 / geometry 1 / structure 1 / text 1 / reference-missing 1 | `diff-2026-12-03-r6.json` |
+| round 7 | 5 | 5 | style 2 / structure 1 / text 1 / reference-missing 1 | `diff-2026-12-03-r7.json` |
+| round 7 repeat | 5 | 5 | row set identical to round 7, compared field by field | `diff-2026-12-03-r7b.json` |
+| round 8 | 9 | 5 | style 6 / structure 1 / text 1 / geometry 1 | `diff-2026-12-03-r8.json` |
+| round 9 | 4 | 4 | style 2 / structure 1 / text 1 | `diff-2026-12-03-r9.json` |
+
+Round 8 raises the count while the port moves closer, because the instrument got stricter: the
+`recordCount` leg on the reference side was hardcoded to null, so five real rows on the view chip
+adornments were filed as one `reference-missing`.
+
+### Capture validity, measured on both sides
+
+- landed URL equals the requested route: `route=/objects/people` in every retained pair.
+- the computed-style leg is non-empty: 39 style keys on `gridShell`, and 55/58 (reference) versus
+  56/58 (port) nodes carrying a non-empty `style` object in `reference-people-2026-12-03-r7.json` /
+  `nudge-people-2026-12-03-r7.json`.
+- the two sides resolve the same node set: in round 9 the keys that answer `found:false` are
+  `["footerDrag","emptyState"]` on **both** sides, so no row in `diff-2026-12-03-r9.json` rests on a
+  node only one side can see. Before round 8 that was not true:
+  `rust/tools/capture-record-index.mjs:315` read
+  `put('recordCount', isNudge ? q(RULES.recordCount) : null)`, which filed five real view-chip
+  adornment rows as a single `reference-missing`. The resolver now walks the view chip's parent on
+  both sides, and `dumpNode('recordCount', …)` retains the HTML plus the matched rule, so the pair is
+  auditable rather than asserted.
+- `emptyState` (`capture-record-index.mjs:320`) is still one-sided in the instrument and stays
+  UNPROVEN; the seeded route renders no empty state on either side, so it contributes no row either
+  way.
+
+### The three families the audit named
+
+- `gridShell` (5 rows stale): the current pair measures `display:flex`, `flexDirection:column`,
+  `width:1340px`, `position:relative` and `role:null` equal on both sides. One row survives,
+  `style.minWidth ref="auto" port="1340px"`, and its cause is a container the port does not have:
+  the reference reaches 1340 through a content div inside a scroller, while the port pins
+  `min-width: var(--record-min-width)` on the shell itself (`assets/style.css:335`). The ancestor
+  chains, the reference's matched-rule list and the shape of the fix are in
+  `rust/parity/people-index/HANDOFF.md` §5. OPEN.
+- the `role` family (36 aria rows stale): no aria row measures in rounds 6 through 9. `role` is `null`
+  on `gridShell` and on the head row on both sides. The rows went with the port-only grid roles
+  (`e97d53c2`).
+- `headPosition` plus the `headCell*` rows (92 stale): the current pair answers
+  `headSticky = {position:"sticky", top:"0px", zIndex:"10"}` on both sides, and no `headCell*` key
+  measures a row in rounds 7 through 9. The head cells are `div.header-cell…` on both sides.
+
+### One ledger correction
+
+`:9797` states that the sticky band "is claimed CLOSED at `rust/UI_PARITY.md:3719` (item 5) and
+`:3313`, which contradicts this capture; that row RE-OPENS". Both anchors are the kanban board header,
+not the record-table band: `:3719` is "**Item 5 — one sticky header row above the columns**", citing
+`RecordBoardHeader.tsx` and `record_views.rs`, and `:3313` is open-list item 10 with the same
+`RecordBoard*` citations. The people-index capture never contradicted them, so nothing re-opens there;
+the 2026-12-02 `headPosition` row was the stale build. `:9804`'s blanket "may not be quoted as parity
+evidence" applies to the stale pair only; from this section on, the people route is quoted from the
+dated r6-r9 artifacts listed above.
+
+### Rows landed on this branch, with what pins each
+
+- shell and title rules: `assets/style.css:335`, `:327`, `:328`.
+- toolbar action wrappers around the Filter and Options buttons: `record_index.rs:4298`, `:4319`, with
+  `.record-index-toolbar-action` at `assets/parity-cells.css:26` and `align-items` removed from
+  `.record-index-toolbar-actions` (`:20`) — the buttons were being blockified as flex items, which is
+  what made their `display` rows read `flex` against the reference's `inline-flex`.
+- row add-column and last-empty cells: `record_index.rs:1975`, `:1976`, sized by the shared class rule
+  at `assets/record-table.css:866` (upstream declares one 32px width for head, body and footer).
+- aggregate footer placeholder: `record_aggregates.rs:529` with `assets/record-table.css:884`.
+- view chip spacing: `assets/parity-cells.css:362`, `:368` — `gap: 0` on the host and
+  `margin-left: var(--t-spacing-1)` on the children, the reference's model
+  (`ViewPickerDropdown.tsx:29-39`).
+- view chip adornments: the chevron now lives inside the count span
+  (`record_index.rs:4221-4225`, rule `assets/parity-cells.css:374`) because upstream nests
+  `· {count}` and `IconChevronDown` in one `StyledDropdownLabelAdornments` span, which is where the
+  reference's extra 18px of width comes from. Round 9 measures the span at `w=30.83` on the reference
+  and `w=30.81` on the port with the same child list (`svg.tabler-icon-chevron-down @340,61 14x14` on
+  both), and the key carries no row.
+- all of the above are pinned by `the_frozen_column_rules_are_live_and_carry_the_measured_ladder`
+  (`record_index.rs:5391`), which reads the declarations out of the shipped CSS so a re-word fails the
+  test instead of silently changing the contract.
+
+### Open rows
+
+1. `gridShell | style | minWidth` — `HANDOFF.md` §5, including why it does not ride in on this batch:
+   `overflow-x: auto` on a new box makes `overflow-y` compute to `auto` too, which moves vertical
+   scrolling out of `main.workspace-main`; the sticky band and the virtualized rows
+   (`record_index.rs:1928`, `:1985`, `virtual_range` at `:338`) are measured against the current
+   scroller.
+2. `row0 | style | position ref="relative" port="absolute"` — the port virtualizes with inline
+   `top: index * ROW_HEIGHT`; the redesign is handed over in `HANDOFF.md` §2.
+3. `nameChip | structure | tag ref="a._chip_i928o_1" port="div.t-chip"` — `chip.rs` belongs to another
+   lane; the additive hunk is `HANDOFF.md` §1. `rust/tools/diff-record-index.mjs:81` prints
+   `structure.tag` as `tag.class`, so the hashed class makes the row read worse than the pushed
+   condition, which is `a.tag !== b.tag`.
+4. `titleHeading | text | ownText ref="People" port=""` — the port renders the label inside an `<h1>`
+   (`record_index.rs:1492`, pinned at `:5808`) while `RecordIndexPageHeaderTitle.tsx:35` returns a bare
+   fragment, so there is no element to pair. Recorded as a deviation, not a row to chase.
+5. `emptyState` — one-sided in the instrument (`capture-record-index.mjs:320`), UNPROVEN.
+6. A field the contract does not compare: the r8 style maps show
+   `recordCount | textAlign ref="start" port="center"`. The port value comes from the user-agent
+   `button` rule because the chip host is a real `<button>` while upstream renders a div
+   (`ViewPickerDropdown.tsx:88` `StyledDropdownButtonContainer`). `STYLE_KEYS`
+   (`rust/tools/diff-record-index.mjs:15-22`) omits `textAlign`, so this cannot surface as a row;
+   adding it would also surface the other button-derived properties.
+
+### Gate hygiene on this branch
+
+`cargo fmt --check -p nudge-front-app` measures clean, and
+`cargo test -j 2 --bins -- record_index` in the crate measures 49 passed / 0 failed / 1 ignored against
+`CARGO_TARGET_DIR=/tmp/nudge-target-people-index2-host`. The canonical harness was not run: the batch
+gate owns it, and this branch is excluded from `rust/tools/test-workspace.sh` by its brief. Local
+`main` advanced past this branch's base while the lane ran, so the branch-vs-main diff and this
+lane's r9 pair are measurements of the same tree, not of `main`.
