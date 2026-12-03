@@ -260,7 +260,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope() {
-        let response = live_leg(Method::PUT, "/healthz").await;
+        let app = live_app();
+        let response = live_leg(&app, Method::PUT, "/healthz").await;
         assert_eq!(
             response.status(),
             StatusCode::NOT_FOUND,
@@ -288,8 +289,8 @@ mod tests {
         ))
     }
 
-    async fn live_leg(method: Method, path: &str) -> Response {
-        live_app()
+    async fn live_leg(app: &Router, method: Method, path: &str) -> Response {
+        app.clone()
             .oneshot(
                 Request::builder()
                     .method(method)
@@ -303,6 +304,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_method_mismatch_on_a_live_route_answers_the_not_found_envelope() {
+        let app = live_app();
         for (method, path, body, value) in [
             (
                 Method::POST,
@@ -335,7 +337,7 @@ mod tests {
                 "W/\"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8\"",
             ),
         ] {
-            let response = live_leg(method.clone(), path).await;
+            let response = live_leg(&app, method.clone(), path).await;
             assert_eq!(
                 response.status(),
                 StatusCode::NOT_FOUND,
@@ -370,7 +372,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_live_preflight_leg_carries_no_method_declaration() {
-        let response = live_leg(Method::OPTIONS, "/healthz").await;
+        let app = live_app();
+        let response = live_leg(&app, Method::OPTIONS, "/healthz").await;
         assert_eq!(
             response.status(),
             StatusCode::NO_CONTENT,
@@ -391,7 +394,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_handler_answered_refusal_keeps_its_own_status_and_declaration() {
-        let response = live_leg(Method::GET, "/mcp").await;
+        let app = live_app();
+        let response = live_leg(&app, Method::GET, "/mcp").await;
         assert_eq!(
             response.status(),
             StatusCode::METHOD_NOT_ALLOWED,
@@ -411,8 +415,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body() {
-        let get = live_leg(Method::GET, "/healthz").await;
-        let head = live_leg(Method::HEAD, "/healthz").await;
+        let app = live_app();
+        let get = live_leg(&app, Method::GET, "/healthz").await;
+        let head = live_leg(&app, Method::HEAD, "/healthz").await;
         assert_eq!(
             head.status(),
             StatusCode::OK,
