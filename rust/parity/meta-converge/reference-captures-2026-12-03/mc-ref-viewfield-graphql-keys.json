@@ -1,0 +1,31 @@
+{
+ "accepted": [
+  "id",
+  "workspaceId",
+  "applicationId",
+  "universalIdentifier",
+  "isSystemSideEffect",
+  "isCanonical",
+  "isVisible",
+  "size",
+  "position",
+  "aggregateOperation",
+  "viewFieldGroupId",
+  "relationTargetFieldMetadataId",
+  "fieldMetadataId",
+  "viewId",
+  "isActive",
+  "isOverridden",
+  "createdAt",
+  "updatedAt",
+  "deletedAt"
+ ],
+ "rejected": [
+  "applicationUniversalIdentifier",
+  "fieldMetadataUniversalIdentifier",
+  "viewUniversalIdentifier",
+  "viewFieldGroupUniversalIdentifier",
+  "relationTargetFieldMetadataUniversalIdentifier",
+  "universalOverrides"
+ ]
+}

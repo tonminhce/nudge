@@ -1,0 +1,128 @@
+{
+ "viewFilter": {
+  "accepts": [
+   "id",
+   "workspaceId",
+   "createdAt",
+   "updatedAt",
+   "deletedAt"
+  ],
+  "rejects": [
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "overrides",
+   "universalOverrides",
+   "isOverridden"
+  ],
+  "firstError": null
+ },
+ "viewSort": {
+  "accepts": [
+   "id",
+   "workspaceId",
+   "createdAt",
+   "updatedAt",
+   "deletedAt"
+  ],
+  "rejects": [
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "overrides",
+   "universalOverrides",
+   "isOverridden"
+  ],
+  "firstError": null
+ },
+ "viewGroup": {
+  "accepts": [
+   "id",
+   "workspaceId",
+   "createdAt",
+   "updatedAt",
+   "deletedAt"
+  ],
+  "rejects": [
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "overrides",
+   "universalOverrides",
+   "isOverridden"
+  ],
+  "firstError": null
+ },
+ "viewFieldGroup": {
+  "accepts": [
+   "id",
+   "workspaceId",
+   "createdAt",
+   "updatedAt",
+   "deletedAt",
+   "isOverridden"
+  ],
+  "rejects": [
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "overrides",
+   "universalOverrides"
+  ],
+  "firstError": "Field \"getViewFieldGroups\" argument \"viewId\" of type \"String!\" is requ"
+ },
+ "pageLayout": {
+  "accepts": [
+   "id",
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "createdAt",
+   "updatedAt",
+   "deletedAt"
+  ],
+  "rejects": [
+   "workspaceId",
+   "overrides",
+   "universalOverrides",
+   "isOverridden"
+  ],
+  "firstError": null
+ },
+ "pageLayoutTab": {
+  "accepts": [
+   "id",
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "createdAt",
+   "updatedAt",
+   "deletedAt",
+   "isOverridden"
+  ],
+  "rejects": [
+   "workspaceId",
+   "overrides",
+   "universalOverrides"
+  ],
+  "firstError": "Field \"getPageLayoutTabs\" argument \"pageLayoutId\" of type \"String!\" is"
+ },
+ "pageLayoutWidget": {
+  "accepts": [
+   "id",
+   "applicationId",
+   "universalIdentifier",
+   "isSystemSideEffect",
+   "createdAt",
+   "updatedAt",
+   "deletedAt",
+   "isOverridden"
+  ],
+  "rejects": [
+   "workspaceId",
+   "overrides",
+   "universalOverrides"
+  ],
+  "firstError": "Field \"getPageLayoutWidgets\" argument \"pageLayoutTabId\" of type \"Strin"
+ }
+}

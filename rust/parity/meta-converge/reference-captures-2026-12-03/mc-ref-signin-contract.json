@@ -1,0 +1,23 @@
+{
+ "origin": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "note": "read-only probes; only the login-token mutation was sent, and its result was not exchanged. No credentials recorded.",
+ "loginToken_missing_args": [
+  "Field \"getLoginTokenFromCredentials\" argument \"email\" of type \"String!\" is required, but it was not provided.",
+  "Field \"getLoginTokenFromCredentials\" argument \"password\" of type \"String!\" is required, but it was not provided.",
+  "Field \"getLoginTokenFromCredentials\" argument \"origin\" of type \"String!\" is required, but it was not provided."
+ ],
+ "loginToken_ok": true,
+ "AuthTokenPair_rejections": [
+  "Cannot query field \"accessToken\" on type \"AuthTokenPair\".",
+  "Field \"refreshToken\" of type \"AuthToken!\" must have a selection of subfields."
+ ],
+ "no_did_you_mean": [
+  "Cannot query field \"accessTknn\" on type \"AuthTokenPair\"."
+ ],
+ "metadata_answerToolCall": [
+  "Cannot query field \"answerToolCall\" on type \"Mutation\"."
+ ],
+ "core_answerToolCall_unauth": [
+  "Authentication required"
+ ]
+}

@@ -1,0 +1,2308 @@
+{
+ "agentChatChannelRoles": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[AgentChatChannelRole!]!"
+ },
+ "agentChatChannelSummaries": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[AgentChatChannelSummary!]!"
+ },
+ "agentChatChannels": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[AgentChatChannel!]!"
+ },
+ "agentChatOpenThreadsSummary": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "AgentChatOpenThreadsSummary!"
+ },
+ "agentRunSummaries": {
+  "body": {
+   "data": {
+    "agentRunSummaries": []
+   }
+  },
+  "http": 200,
+  "type": "[AgentRunSummary!]!"
+ },
+ "aiChatUsage": {
+  "body": {
+   "data": {
+    "aiChatUsage": null
+   },
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "AiChatUsage"
+ },
+ "aiChatUserCreditsUsage": {
+  "body": {
+   "data": {
+    "aiChatUserCreditsUsage": null
+   },
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "AiChatUserCreditsUsage"
+ },
+ "apiKeys": {
+  "body": {
+   "data": {
+    "apiKeys": []
+   }
+  },
+  "http": 200,
+  "type": "[ApiKey!]!"
+ },
+ "appConnections": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "You do not have permission to perform this action."
+     },
+     "message": "This endpoint is not available to this caller"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[AppConnection!]!"
+ },
+ "appMessageChannels": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "You do not have permission to perform this action."
+     },
+     "message": "This endpoint is not available to this caller"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[MessageChannel!]!"
+ },
+ "appMessageFolders": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "You do not have permission to perform this action."
+     },
+     "message": "This endpoint is not available to this caller"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[MessageFolder!]!"
+ },
+ "billingPartnerCode": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "No metadata for \"BillingCustomerEntity\" was found."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "BillingPartnerCode!"
+ },
+ "billingPlans": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "No metadata for \"BillingProductEntity\" was found."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[BillingPlan!]!"
+ },
+ "billingPortalSession": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "No metadata for \"BillingSubscriptionEntity\" was found."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "BillingSession!"
+ },
+ "calendarChannels": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "You do not have permission to perform this action."
+     },
+     "message": "This endpoint is not available to this caller"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[PublicCalendarChannel!]!"
+ },
+ "chatMessages": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[AgentMessage!]!"
+ },
+ "chatStreamCatchupChunks": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "ChatStreamCatchupChunks!"
+ },
+ "currentUserApplicationAuthorizations": {
+  "body": {
+   "data": {
+    "currentUserApplicationAuthorizations": []
+   }
+  },
+  "http": 200,
+  "type": "[ApplicationAuthorization!]!"
+ },
+ "enterpriseCheckoutSession": {
+  "body": {
+   "data": {
+    "enterpriseCheckoutSession": null
+   },
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Forbidden resource"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "String"
+ },
+ "enterprisePortalSession": {
+  "body": {
+   "data": {
+    "enterprisePortalSession": null
+   },
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Forbidden resource"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "String"
+ },
+ "enterpriseSubscriptionStatus": {
+  "body": {
+   "data": {
+    "enterpriseSubscriptionStatus": null
+   },
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Forbidden resource"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "EnterpriseSubscriptionStatusDTO"
+ },
+ "findClaimableApplicationRegistration": {
+  "body": {
+   "data": {
+    "findClaimableApplicationRegistration": null
+   },
+   "errors": [
+    {
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Invalid input for application registration."
+     },
+     "message": "Provide exactly one of sourcePackage or universalIdentifier"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "ClaimableApplicationRegistration"
+ },
+ "findManyAgents": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[Agent!]!"
+ },
+ "findManyApplicationRegistrations": {
+  "body": {
+   "data": {
+    "findManyApplicationRegistrations": []
+   }
+  },
+  "http": 200,
+  "type": "[ApplicationRegistration!]!"
+ },
+ "findManyMarketplaceApps": {
+  "body": {
+   "data": {
+    "findManyMarketplaceApps": [
+     {
+      "__typename": "MarketplaceApp"
+     },
+     {
+      "__typename": "MarketplaceApp"
+     },
+     {
+      "__typename": "MarketplaceApp"
+     }
+    ]
+   }
+  },
+  "http": 200,
+  "type": "[MarketplaceApp!]!"
+ },
+ "findManyPublicDomains": {
+  "body": {
+   "data": {
+    "findManyPublicDomains": []
+   }
+  },
+  "http": 200,
+  "type": "[PublicDomain!]!"
+ },
+ "findOneApplication": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Invalid input provided."
+     },
+     "message": "applicationId or applicationUniversalIdentifier is required unless the caller is an application"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "Application!"
+ },
+ "findOneLogicFunction": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"findOneLogicFunction\" argument \"input\" of type \"LogicFunctionIdInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "LogicFunction!"
+ },
+ "findWorkspaceAiStats": {
+  "body": {
+   "data": {
+    "findWorkspaceAiStats": {
+     "__typename": "WorkspaceAiStats"
+    }
+   }
+  },
+  "http": 200,
+  "type": "WorkspaceAiStats!"
+ },
+ "findWorkspaceInvitations": {
+  "body": {
+   "data": {
+    "findWorkspaceInvitations": []
+   }
+  },
+  "http": 200,
+  "type": "[WorkspaceInvitation!]!"
+ },
+ "getAiSystemPromptPreview": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "AiSystemPromptPreview!"
+ },
+ "getApiKeyRoles": {
+  "body": {
+   "data": {
+    "getApiKeyRoles": [
+     {
+      "__typename": "Role"
+     },
+     {
+      "__typename": "Role"
+     }
+    ]
+   }
+  },
+  "http": 200,
+  "type": "[Role!]!"
+ },
+ "getApprovedAccessDomains": {
+  "body": {
+   "data": {
+    "getApprovedAccessDomains": []
+   }
+  },
+  "http": 200,
+  "type": "[ApprovedAccessDomain!]!"
+ },
+ "getAvailablePackages": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"getAvailablePackages\" argument \"input\" of type \"LogicFunctionIdInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "JSON!"
+ },
+ "getEmailingDomains": {
+  "body": {
+   "data": {
+    "getEmailingDomains": []
+   }
+  },
+  "http": 200,
+  "type": "[EmailingDomain!]!"
+ },
+ "getInviteSuggestions": {
+  "body": {
+   "data": {
+    "getInviteSuggestions": []
+   }
+  },
+  "http": 200,
+  "type": "[InviteSuggestion!]!"
+ },
+ "getLogicFunctionSourceCode": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"getLogicFunctionSourceCode\" argument \"input\" of type \"LogicFunctionIdInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "String"
+ },
+ "getPublicWorkspaceDataByDomain": {
+  "body": {
+   "data": {
+    "getPublicWorkspaceDataByDomain": {
+     "__typename": "PublicWorkspaceData"
+    }
+   }
+  },
+  "http": 200,
+  "type": "PublicWorkspaceData!"
+ },
+ "getResourceCreditUsage": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "No metadata for \"BillingSubscriptionEntity\" was found."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[BillingResourceCreditUsage!]!"
+ },
+ "getSSOIdentityProviders": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Cannot read properties of undefined (reading 'headers')"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[FindAvailableSSOIDP!]!"
+ },
+ "getToolIndex": {
+  "body": {
+   "data": {
+    "getToolIndex": [
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     },
+     {
+      "__typename": "ToolIndexEntry"
+     }
+    ]
+   }
+  },
+  "http": 200,
+  "type": "[ToolIndexEntry!]!"
+ },
+ "getUsageAnalytics": {
+  "body": {
+   "data": {
+    "getUsageAnalytics": {
+     "__typename": "UsageAnalytics"
+    }
+   }
+  },
+  "http": 200,
+  "type": "UsageAnalytics!"
+ },
+ "getWorkspaceCreationDefaults": {
+  "body": {
+   "data": {
+    "getWorkspaceCreationDefaults": {
+     "__typename": "WorkspaceCreationDefaultsDTO"
+    }
+   }
+  },
+  "http": 200,
+  "type": "WorkspaceCreationDefaultsDTO!"
+ },
+ "gettingStartedProgress": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Feature flag \"IS_GETTING_STARTED_ENABLED\" is not enabled for this workspace"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "GettingStartedProgress!"
+ },
+ "gettingStartedWorkflowPreviews": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Feature flag \"IS_GETTING_STARTED_ENABLED\" is not enabled for this workspace"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[GettingStartedWorkflowPreview!]!"
+ },
+ "listPlans": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "No metadata for \"BillingProductEntity\" was found."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[BillingPlan!]!"
+ },
+ "mcpServers": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[McpServer!]!"
+ },
+ "messageSuppressions": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"messageSuppressions\" argument \"input\" of type \"FindMessageSuppressionsInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "MessageSuppressionList!"
+ },
+ "metadataTranslations": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"metadataTranslations\" argument \"input\" of type \"MetadataTranslationsInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[MetadataTranslation!]!"
+ },
+ "myApplicationPreferences": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[ApplicationPreferences!]!"
+ },
+ "myCalendarChannels": {
+  "body": {
+   "data": {
+    "myCalendarChannels": []
+   }
+  },
+  "http": 200,
+  "type": "[CalendarChannel!]!"
+ },
+ "myMessageChannels": {
+  "body": {
+   "data": {
+    "myMessageChannels": []
+   }
+  },
+  "http": 200,
+  "type": "[MessageChannel!]!"
+ },
+ "myMessageFolders": {
+  "body": {
+   "data": {
+    "myMessageFolders": []
+   }
+  },
+  "http": 200,
+  "type": "[MessageFolder!]!"
+ },
+ "myUserApplicationVariables": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "This endpoint requires an APPLICATION_ACCESS token."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[WorkspaceMemberApplicationVariables!]!"
+ },
+ "objectRecordCounts": {
+  "body": {
+   "data": {
+    "objectRecordCounts": [
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     },
+     {
+      "__typename": "ObjectRecordCount"
+     }
+    ]
+   }
+  },
+  "http": 200,
+  "type": "[ObjectRecordCount!]!"
+ },
+ "previewMessageCampaignAudience": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"previewMessageCampaignAudience\" argument \"input\" of type \"PreviewMessageCampaignAudienceInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "CampaignAudiencePreviewDTO!"
+ },
+ "previewMessageCampaignSend": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"previewMessageCampaignSend\" argument \"input\" of type \"PreviewMessageCampaignSendInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "PreviewMessageCampaignSendOutputDTO!"
+ },
+ "publicMarketplaceApps": {
+  "body": {
+   "data": {
+    "publicMarketplaceApps": []
+   }
+  },
+  "http": 200,
+  "type": "[MarketplaceApp!]!"
+ },
+ "recordPermissions": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[RecordPermissionsResult!]!"
+ },
+ "relatedRecordPaths": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Feature flag \"IS_RELATED_RECORD_PATHS_ENABLED\" is not enabled for this workspace"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[RelatedRecordPath!]!"
+ },
+ "skills": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "FORBIDDEN",
+      "subCode": "PERMISSION_DENIED",
+      "userFriendlyMessage": "User does not have permission."
+     },
+     "message": "Entity performing the request does not have permission"
+    }
+   ]
+  },
+  "http": 200,
+  "type": "[Skill!]!"
+ },
+ "timelineActivityTypes": {
+  "body": {
+   "data": {
+    "timelineActivityTypes": []
+   }
+  },
+  "http": 200,
+  "type": "[TimelineActivityType!]!"
+ },
+ "twoFactorAuthenticationBackupCodeStatus": {
+  "body": {
+   "data": {
+    "twoFactorAuthenticationBackupCodeStatus": {
+     "__typename": "TwoFactorAuthenticationBackupCodeStatus"
+    }
+   }
+  },
+  "http": 200,
+  "type": "TwoFactorAuthenticationBackupCodeStatus!"
+ },
+ "unsubscribeTopics": {
+  "body": {
+   "data": {
+    "unsubscribeTopics": []
+   }
+  },
+  "http": 200,
+  "type": "[UnsubscribeTopic!]!"
+ },
+ "usageLimits": {
+  "body": {
+   "data": {
+    "usageLimits": []
+   }
+  },
+  "http": 200,
+  "type": "[UsageLimit!]!"
+ },
+ "usageQuotaDefinitions": {
+  "body": {
+   "data": {
+    "usageQuotaDefinitions": {
+     "__typename": "UsageQuotaDefinitions"
+    }
+   }
+  },
+  "http": 200,
+  "type": "UsageQuotaDefinitions!"
+ },
+ "usageQuotaScopeConsumption": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Field \"usageQuotaScopeConsumption\" argument \"input\" of type \"UsageQuotaScopeInput!\" is required, but it was not provided."
+    }
+   ]
+  },
+  "http": 200,
+  "type": "UsageQuotaScopeConsumption"
+ },
+ "usageQuotasWithConsumption": {
+  "body": {
+   "data": {
+    "usageQuotasWithConsumption": []
+   }
+  },
+  "http": 200,
+  "type": "[UsageQuotaWithConsumption!]!"
+ },
+ "workspaceApplicationAuthorizations": {
+  "body": {
+   "data": {
+    "workspaceApplicationAuthorizations": []
+   }
+  },
+  "http": 200,
+  "type": "[ApplicationAuthorization!]!"
+ },
+ "workspaceApplicationConnectedMemberCounts": {
+  "body": {
+   "data": {
+    "workspaceApplicationConnectedMemberCounts": []
+   }
+  },
+  "http": 200,
+  "type": "[ApplicationConnectedMemberCount!]!"
+ }
+}

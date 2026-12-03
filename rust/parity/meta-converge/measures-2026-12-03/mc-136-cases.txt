@@ -1,0 +1,27 @@
+1669-                key=lambda r: r["case"],
+1670-            )
+1671-            if not plane_rows:
+1672-                continue
+1673-            named = [r["case"].split("/")[0] for r in plane_rows]
+1674-            lines.append(
+1675-                "- **%sargument declaration order** (%d rows): %s%s declare the reference's argument set "
+1676-                "in a different order, so the set comparison used to pass them. Each row names the index "
+1677-                "where the two lists first diverge, and the divergence is open work in the port's own "
+1678-                "declaration, not a measurement artifact."
+1679-                % (label, len(plane_rows), ", ".join("`%s`" % name for name in named[:10]),
+1680-                   " (+%d more)" % (len(named) - 10) if len(named) > 10 else ""))
+1681:    typename_rows = [r for r in rows if r["case"].startswith("typename-alongside-root-field")]
+--
+3618-        mk("null-in-non-null-variable", plane,
+3619-           "query($n:Int!){ objects(paging:{first:$n}){ edges{ node{ id } } } }"
+3620-           if plane == "metadata" else "query($n:Int!){ findManyPeople(limit:$n){ id } }",
+3621-           variables={"n": None})
+3622-        mk("literal-in-variable-position", plane,
+3623-           "query($n:Int!){ objects(paging:{first:1}){ edges{ node{ id } } } }"
+3624-           if plane == "metadata" else "query($n:Int!){ findManyPeople(limit:1){ id } }")
+3625-        mk("selection-under-scalar", plane,
+3626-           "{ objects(paging:{first:1}){ edges{ node{ id { bogus } } } } }" if plane == "metadata" else
+3627-           "query{ findManyPeople(limit:1){ id { bogus } } }")
+3628-        mk("anonymous-subscription-introspection", plane,
+3629-           "subscription { __schema { queryType { name } } }")
+3630:        mk("typename-alongside-root-field", plane,
