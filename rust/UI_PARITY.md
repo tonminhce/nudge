@@ -129,6 +129,34 @@ Real pages already mounted: `/welcome` (`AuthPage`), `/objects/:plural`, `/objec
 404 by URL alone — `rust/tools/fe-route-census.py` (lane `feature/fe-route-census`) measures the
 declaration set and the live DOM per route.
 
+### Cell-renderer coverage census (2026-12-03, open task 209)
+
+The goal lists "mọi cell renderer" as in-scope, and no ledger row covered it, so the port's own
+dispatch was enumerated (not inferred): the display renderer is
+`front-core/src/record_fields.rs:421` (`record_cell_content`, reached from
+`front-app/src/record_index.rs:1377` and `record_views.rs:265`), and the editable type gate is
+`is_record_form_field_type` (`front-core/src/record_fields.rs:614-637`), which lists **21** of the
+**25** published `FieldMetadataType` values (`metadata/api/selection.rs`, entry `FieldMetadataType`).
+
+The four values outside that list, and everywhere else they appear in the frontend, measured:
+
+| type | render dispatch | editable gate | filter | sort | aggregate | open question |
+| --- | --- | --- | --- | --- | --- | --- |
+| `NUMERIC` | reached through the text arm `record_fields.rs:417` | absent | `record_filters.rs:109,211` | via `NUMBER` | — | does the reference emit a distinct numeric cell (formatting/alignment) rather than the text arm? |
+| `RATING` | not in the arm list | absent | `record_index.rs:1104,1123` | yes | `record_aggregates.rs:127,158` | Twenty's star cell + `RatingInputCell` editor have no port counterpart |
+| `POSITION` | not in the arm list | absent | `record_filters.rs:109,211` | `record_order.rs:205` | — | the reference renders the workflow-position label; the port excludes it from widget fields at `side_panel.rs:279` |
+| `TS_VECTOR` | not in the arm list | absent | — | — | — | expected excluded (upstream hides `searchVector`); needs a positive capture, not an assumption |
+
+**Not a parity claim:** this table is one-sided (port source). Closing task 209 requires, per type, a
+two-sided capture — reference DOM + computed style of the rendered cell from the running
+`twenty-ref` (:3001, read-only; `workflowPosition` carries real `POSITION` values) against the port's
+cell for the same field, plus the hover/edit-mode portal and the empty-value state. Where the
+reference workspace has no field of that type (`RATING`), the ceiling must be recorded and the
+contract derived from the upstream component
+(`packages/twenty-front/src/modules/object-record/record-table/record-table-cell/components/RecordTableCellDisplayMode.tsx`,
+`RecordTableCellDisplayContainer.tsx`) with a port-side DOM test, exactly as the record-chip-hue lane
+did — the row may not be marked closed on upstream reading alone.
+
 ## Remaining UI units
 
 ### U1: production overlays and navigation
