@@ -8049,6 +8049,218 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn the_five_chat_roots_answer_the_ai_gate_not_a_stub_shape() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ai-route-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the AI root routing");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        for name in [
+            "createChatThread",
+            "openDirectMessage",
+            "sendChatMessage",
+            "retryChatMessage",
+            "stopAgentChatStream",
+        ] {
+            let payload =
+                run_field_with_auth(&state, workspace_id, name, Vec::new(), false, Some(&auth))
+                    .await;
+
+            assert_eq!(
+                payload.errors.len(),
+                1,
+                "{name} must reach crate::ai::dispatch, whose AI-flag gate answers one error, \
+                 while the stub responder answers {name}'s declared default with no errors: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].code,
+                "NOT_FOUND",
+                "{name} must surface the ai::errors::thread_not_found code that \
+                 ai/chat.rs::assert_ai_flag maps to: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].message,
+                "Thread not found",
+                "{name} must surface the ai::errors::thread_not_found message: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["subCode"],
+                "THREAD_NOT_FOUND",
+                "{name} must surface the ai::errors::thread_not_found subCode: {}",
+                payload.to_json()
+            );
+            assert!(
+                payload.data.is_none(),
+                "{name} must not answer a stub data node: {}",
+                payload.to_json()
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn the_three_agent_roots_answer_the_ai_gate_not_a_stub_shape() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ai-agent-route-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the agent root routing");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        for name in ["runAgent", "generate", "stopGenerate"] {
+            let payload =
+                run_field_with_auth(&state, workspace_id, name, Vec::new(), false, Some(&auth))
+                    .await;
+
+            assert_eq!(
+                payload.errors.len(),
+                1,
+                "{name} must reach crate::ai::dispatch, whose AI-flag gate answers one error, \
+                 while the stub responder answers {name}'s declared default with no errors: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].code,
+                "FORBIDDEN",
+                "{name} must surface the ai::errors::permission_flag_denied code that \
+                 agent_run::caller plus assert_caller_has_ai_flag produce: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].message,
+                "Entity performing the request does not have permission",
+                "{name} must surface the ai::errors::permission_flag_denied message: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["subCode"],
+                "PERMISSION_DENIED",
+                "{name} must surface the ai::errors::permission_flag_denied subCode: {}",
+                payload.to_json()
+            );
+            assert!(
+                payload.data.is_none(),
+                "{name} must not answer a stub data node: {}",
+                payload.to_json()
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn the_chat_thread_query_still_reaches_the_ai_module_argument_gate() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ai-thread-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the chatThread routing");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        let payload = run_field_with_auth(
+            &state,
+            workspace_id,
+            "chatThread",
+            Vec::new(),
+            true,
+            Some(&auth),
+        )
+        .await;
+
+        assert_eq!(
+            payload.errors.len(),
+            1,
+            "chatThread must keep reaching ai::thread::chat_thread, which requires the id \
+             argument before any lookup: {}",
+            payload.to_json()
+        );
+        assert_eq!(payload.errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+        assert_eq!(payload.errors[0].message, "id argument must be a string");
+        assert!(payload.data.is_none());
+    }
+
+    #[tokio::test]
+    async fn the_stub_roots_without_an_implementation_keep_answering_their_declared_defaults() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+
+        let runs =
+            run_field_with_auth(&state, workspace_id, "agentRuns", Vec::new(), true, None).await;
+        assert!(
+            runs.errors.is_empty(),
+            "agentRuns has no ai::dispatch arm, so the stub responder must still answer its \
+             [AgentRun!]! default: {}",
+            runs.to_json()
+        );
+        assert_eq!(runs.to_json()["data"]["agentRuns"], json!([]));
+
+        let usage =
+            run_field_with_auth(&state, workspace_id, "aiChatUsage", Vec::new(), true, None).await;
+        assert!(
+            usage.errors.is_empty(),
+            "aiChatUsage has no ai::dispatch arm, so the stub responder must still answer its \
+             nullable AiChatUsage default: {}",
+            usage.to_json()
+        );
+        assert!(usage.to_json()["data"]["aiChatUsage"].is_null());
+        assert_eq!(
+            usage.to_json()["data"].as_object().map(|d| d.len()),
+            Some(1)
+        );
+
+        let event = run_field_with_auth(
+            &state,
+            workspace_id,
+            "onAgentChatEvent",
+            Vec::new(),
+            false,
+            None,
+        )
+        .await;
+        assert_eq!(
+            event.errors[0].message,
+            "Cannot query field \"onAgentChatEvent\" on type.",
+            "the subscription root must stay out of dispatch, which answers the kind mismatch the \
+             same way as before: {}",
+            event.to_json()
+        );
+        assert_eq!(event.errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+    }
+
+    #[tokio::test]
     async fn the_current_user_lists_the_available_workspaces() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;

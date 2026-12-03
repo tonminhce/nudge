@@ -2282,14 +2282,14 @@ lines captured by `rust/tools/ai-agent-parity.py` into
 | root | plane | port | reference | verdict |
 |---|---|---|---|---|
 | `chatThread` | Query `/metadata` | `ai/thread.rs:172` | `ai-chat/resolvers/agent-chat.resolver.ts:86` | **CLOSED** |
-| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502` | `agent-chat.resolver.ts:114` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517` | `agent-chat.resolver.ts:100` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122` | `agent-chat.resolver.ts:128` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528` | `agent-chat.resolver.ts:205` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567` | `agent-chat.resolver.ts:244` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969` | `agent-run.resolver.ts:86` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
-| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080` | `agent-run.resolver.ts:108` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502`, routed by `metadata/api/handlers.rs:254` | `agent-chat.resolver.ts:114` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (port answers `NOT_FOUND`/`Thread not found`; the reference's entitlement gate answers `FORBIDDEN`, so no two-sided pair) |
+| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517`, routed by `metadata/api/handlers.rs:255` | `agent-chat.resolver.ts:100` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
+| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122`, routed by `metadata/api/handlers.rs:256` | `agent-chat.resolver.ts:128` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
+| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528`, routed by `metadata/api/handlers.rs:257` | `agent-chat.resolver.ts:205` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
+| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567`, routed by `metadata/api/handlers.rs:258` | `agent-chat.resolver.ts:244` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
+| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851`, routed by `metadata/api/handlers.rs:259` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **OPEN — input-object leg two-sided** (`GRAPHQL_VALIDATION_FAILED` byte-identical for `input: {}`; the handler leg `BAD_USER_INPUT` is port-only, the reference is not written to) |
+| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969`, routed by `metadata/api/handlers.rs:260` | `agent-run.resolver.ts:86` | **OPEN — input-object leg two-sided** (same shape as `runAgent`) |
+| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080`, routed by `metadata/api/handlers.rs:261` | `agent-run.resolver.ts:108` | **OPEN — input-object leg two-sided** (same shape; the handler leg answers `GRAPHQL_VALIDATION_FAILED`/`runId must be a valid UUID` port-only) |
 | `onAgentChatEvent` | Subscription `/metadata` SSE | `ai/subscription.rs:488`, transport `metadata/api.rs:297` | `ai-chat/resolvers/agent-chat-subscription.resolver.ts:67` | **CLOSED** |
 | `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — body ported and live-tested, root not reachable**: `@CoreResolver`, so it must be registered in `query/entry/graphql.rs` + `query/entry/schema.rs`, both forbidden to this lane. Handover: `rust/parity/ai/registration-patch-2.txt`, "Core-plane seam" section. |
 
@@ -2306,6 +2306,19 @@ with a real leg: the query arm above, and `metadata/api.rs:379` →
 (`registration-patch-2.txt`, plus the core-plane seam for `answerToolCall`) are
 tracked as one task: #196, owned by the lane that holds `handlers.rs` and
 `service.rs` in this batch.
+
+**#196 changed the routing, not the resolvers.** A single arm
+(`metadata/api/handlers.rs:254-262`, guarded `if !ctx.is_query`) now forwards the five chat
+mutations and the three agent mutations to `crate::ai::dispatch`, above the `stub_root` match at
+`:266`. No `STUB_ROOTS` row was removed — `stub_root` is also what `metadata/api.rs:272` and
+`operation_kind::root_kind` use to decide the root exists on this plane, so deleting a row would
+drop the root rather than re-route it. The eight before/after bodies, the eight control rows that
+must not move, and the reproduction commands are in
+`rust/parity/ai/routing-2026-12-03.md` (capture `rust/parity/ai/routing-2026-12-03.json`,
+instrument `rust/parity/ai/probe-routing-2026-12-03.py`). In-process pins are the four db_tests at
+`metadata/api/service.rs:8052`, `:8115`, `:8172`, `:8212`; the first two go red with the arm
+removed. The remaining open half of these rows is behaviour, which needs a reference workspace
+whose role carries the AI flag.
 
 **Evidence ceiling on the AI plane (two open rows).** First, `rust/parity/ai/`
 contains no DOM capture at all (a `find` for png/html in that directory answers

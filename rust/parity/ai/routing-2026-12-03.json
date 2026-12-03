@@ -1,0 +1,861 @@
+{
+  "comparison": {
+    "agentRuns": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "aiChatUsage": {
+      "afterAnswersErrors": false,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "chatThread": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "createChatThread": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "generate": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "generate-input": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "onAgentChatEvent": {
+      "afterAnswersErrors": false,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "openDirectMessage": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "retryChatMessage": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "runAgent": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "runAgent-input": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "sendChatMessage": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "stopAgentChatStream": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    },
+    "stopGenerate": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": false,
+      "expectedToMove": false,
+      "moved": false
+    },
+    "stopGenerate-input": {
+      "afterAnswersErrors": true,
+      "beforeWasStubOnly": true,
+      "expectedToMove": true,
+      "moved": true
+    }
+  },
+  "sides": [
+    {
+      "cases": {
+        "agentRuns": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "query { agentRuns { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "aiChatUsage": {
+          "body": {
+            "data": {
+              "aiChatUsage": null
+            }
+          },
+          "dataIsNull": false,
+          "document": "query { aiChatUsage { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "chatThread": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "id must be a valid UUID"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "query { chatThread(id: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "createChatThread": {
+          "body": {
+            "data": {
+              "createChatThread": {
+                "__typename": "AgentChatThread"
+              }
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { createChatThread(channelId: \"11111111-1111-1111-1111-111111111111\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": false
+        },
+        "generate": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"GenerateInput.input\" of required type \"[RunAgentMessageInput!]!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { generate(input: {}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "generate-input": {
+          "body": {
+            "data": {
+              "generate": {
+                "__typename": "GenerateResult"
+              }
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { generate(input: {input: []}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": true
+        },
+        "onAgentChatEvent": {
+          "body": {
+            "_contentType": "text/event-stream",
+            "_note": "non-JSON framing, body not read"
+          },
+          "dataIsNull": null,
+          "document": "subscription { onAgentChatEvent { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "openDirectMessage": {
+          "body": {
+            "data": {
+              "openDirectMessage": ""
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { openDirectMessage(workspaceMemberId: \"not-a-uuid\") }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": false
+        },
+        "retryChatMessage": {
+          "body": {
+            "data": {
+              "retryChatMessage": {
+                "__typename": "SendChatMessageResult"
+              }
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { retryChatMessage(threadId: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": false
+        },
+        "runAgent": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { runAgent(input: {}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "runAgent-input": {
+          "body": {
+            "data": {
+              "runAgent": {
+                "__typename": "RunAgentResult"
+              }
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { runAgent(input: {agentUniversalIdentifier: \"11111111-1111-1111-1111-111111111111\", input: []}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": true
+        },
+        "sendChatMessage": {
+          "body": {
+            "data": {
+              "sendChatMessage": {
+                "__typename": "SendChatMessageResult"
+              }
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { sendChatMessage(threadId: \"not-a-uuid\", text: \"probe\", messageId: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": false
+        },
+        "stopAgentChatStream": {
+          "body": {
+            "data": {
+              "stopAgentChatStream": false
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { stopAgentChatStream(threadId: \"not-a-uuid\") }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": false
+        },
+        "stopGenerate": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"StopGenerateInput.runId\" of required type \"UUID!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { stopGenerate(input: {}) }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "stopGenerate-input": {
+          "body": {
+            "data": {
+              "stopGenerate": false
+            }
+          },
+          "dataIsNull": false,
+          "document": "mutation { stopGenerate(input: {runId: \"not-a-uuid\"}) }",
+          "http": 200,
+          "isStubTypenameOnly": true,
+          "portOnly": true
+        }
+      },
+      "label": "port-before",
+      "origin": "http://localhost:3052"
+    },
+    {
+      "cases": {
+        "agentRuns": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "query { agentRuns { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "aiChatUsage": {
+          "body": {
+            "data": {
+              "aiChatUsage": null
+            }
+          },
+          "dataIsNull": false,
+          "document": "query { aiChatUsage { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "chatThread": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "id must be a valid UUID"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "query { chatThread(id: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "createChatThread": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "NOT_FOUND",
+                  "subCode": "THREAD_NOT_FOUND",
+                  "userFriendlyMessage": "Chat thread not found."
+                },
+                "message": "Thread not found"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { createChatThread(channelId: \"11111111-1111-1111-1111-111111111111\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "generate": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"GenerateInput.input\" of required type \"[RunAgentMessageInput!]!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { generate(input: {}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "generate-input": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "BAD_USER_INPUT",
+                  "subCode": "INVALID_AGENT_INPUT",
+                  "userFriendlyMessage": "Invalid agent input."
+                },
+                "message": "input must hold messages with content or attachments"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { generate(input: {input: []}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": true
+        },
+        "onAgentChatEvent": {
+          "body": {
+            "_contentType": "text/event-stream",
+            "_note": "non-JSON framing, body not read"
+          },
+          "dataIsNull": null,
+          "document": "subscription { onAgentChatEvent { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "openDirectMessage": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "NOT_FOUND",
+                  "subCode": "THREAD_NOT_FOUND",
+                  "userFriendlyMessage": "Chat thread not found."
+                },
+                "message": "Thread not found"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { openDirectMessage(workspaceMemberId: \"not-a-uuid\") }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "retryChatMessage": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "NOT_FOUND",
+                  "subCode": "THREAD_NOT_FOUND",
+                  "userFriendlyMessage": "Chat thread not found."
+                },
+                "message": "Thread not found"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { retryChatMessage(threadId: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "runAgent": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { runAgent(input: {}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "runAgent-input": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "BAD_USER_INPUT",
+                  "subCode": "INVALID_AGENT_INPUT",
+                  "userFriendlyMessage": "Invalid agent input."
+                },
+                "message": "input must hold messages with content or attachments"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { runAgent(input: {agentUniversalIdentifier: \"11111111-1111-1111-1111-111111111111\", input: []}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": true
+        },
+        "sendChatMessage": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "NOT_FOUND",
+                  "subCode": "THREAD_NOT_FOUND",
+                  "userFriendlyMessage": "Chat thread not found."
+                },
+                "message": "Thread not found"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { sendChatMessage(threadId: \"not-a-uuid\", text: \"probe\", messageId: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "stopAgentChatStream": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "NOT_FOUND",
+                  "subCode": "THREAD_NOT_FOUND",
+                  "userFriendlyMessage": "Chat thread not found."
+                },
+                "message": "Thread not found"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { stopAgentChatStream(threadId: \"not-a-uuid\") }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "stopGenerate": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "Field \"StopGenerateInput.runId\" of required type \"UUID!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { stopGenerate(input: {}) }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "stopGenerate-input": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "message": "runId must be a valid UUID"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { stopGenerate(input: {runId: \"not-a-uuid\"}) }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": true
+        }
+      },
+      "label": "port-after",
+      "origin": "http://localhost:3053"
+    },
+    {
+      "cases": {
+        "agentRuns": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "locations": [
+                  {
+                    "column": 9,
+                    "line": 1
+                  }
+                ],
+                "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "query { agentRuns { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "aiChatUsage": {
+          "body": {
+            "data": {
+              "aiChatUsage": null
+            },
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": false,
+          "document": "query { aiChatUsage { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "chatThread": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "query { chatThread(id: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "createChatThread": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { createChatThread(channelId: \"11111111-1111-1111-1111-111111111111\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "generate": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "locations": [
+                  {
+                    "column": 28,
+                    "line": 1
+                  }
+                ],
+                "message": "Field \"GenerateInput.input\" of required type \"[RunAgentMessageInput!]!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { generate(input: {}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "onAgentChatEvent": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": {
+                    "id": "Sl1ElS",
+                    "message": "User does not have permission."
+                  }
+                },
+                "locations": [
+                  {
+                    "column": 16,
+                    "line": 1
+                  }
+                ],
+                "message": "Entity performing the request does not have permission",
+                "path": [
+                  "onAgentChatEvent"
+                ]
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "subscription { onAgentChatEvent { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "openDirectMessage": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { openDirectMessage(workspaceMemberId: \"not-a-uuid\") }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "retryChatMessage": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { retryChatMessage(threadId: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "runAgent": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "locations": [
+                  {
+                    "column": 28,
+                    "line": 1
+                  }
+                ],
+                "message": "Field \"RunAgentInput.agentUniversalIdentifier\" of required type \"String!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { runAgent(input: {}) { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "sendChatMessage": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { sendChatMessage(threadId: \"not-a-uuid\", text: \"probe\", messageId: \"not-a-uuid\") { __typename } }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "stopAgentChatStream": {
+          "body": {
+            "data": null,
+            "errors": [
+              {
+                "extensions": {
+                  "code": "FORBIDDEN",
+                  "subCode": "PERMISSION_DENIED",
+                  "userFriendlyMessage": "User does not have permission."
+                },
+                "message": "Entity performing the request does not have permission"
+              }
+            ]
+          },
+          "dataIsNull": true,
+          "document": "mutation { stopAgentChatStream(threadId: \"not-a-uuid\") }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        },
+        "stopGenerate": {
+          "body": {
+            "errors": [
+              {
+                "extensions": {
+                  "code": "GRAPHQL_VALIDATION_FAILED"
+                },
+                "locations": [
+                  {
+                    "column": 32,
+                    "line": 1
+                  }
+                ],
+                "message": "Field \"StopGenerateInput.runId\" of required type \"UUID!\" was not provided."
+              }
+            ]
+          },
+          "dataIsNull": null,
+          "document": "mutation { stopGenerate(input: {}) }",
+          "http": 200,
+          "isStubTypenameOnly": false,
+          "portOnly": false
+        }
+      },
+      "label": "reference",
+      "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+    }
+  ]
+}
