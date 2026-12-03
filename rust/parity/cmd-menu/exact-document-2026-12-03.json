@@ -1,0 +1,66 @@
+{
+  "operationName": "FindManyCommandMenuItems",
+  "sides": {
+    "reference": {
+      "status": 200,
+      "shape": "list",
+      "rowCount": 1,
+      "labels": [
+        "Go to Probes"
+      ],
+      "payloadKeys": [],
+      "rowKeys": [
+        "availabilityCoreObjectName",
+        "availabilityObjectMetadataId",
+        "availabilityType",
+        "conditionalAvailabilityExpression",
+        "coreWorkflowVersionId",
+        "engineComponentKey",
+        "frontComponentId",
+        "hotKeys",
+        "icon",
+        "id",
+        "isActive",
+        "isPinned",
+        "label",
+        "navigationTargetObjectMetadataId",
+        "pageLayoutId",
+        "payload",
+        "position",
+        "shortLabel",
+        "workflowVersionId"
+      ],
+      "errors": []
+    },
+    "port": {
+      "status": 200,
+      "shape": "list",
+      "rowCount": 0,
+      "labels": [],
+      "payloadKeys": [],
+      "rowKeys": [],
+      "errors": []
+    }
+  },
+  "document": "query FindManyCommandMenuItems { commandMenuItems { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression payload { ... on PathCommandMenuItemPayload { path __typename } __typename } } }",
+  "selectedFieldsPresent": {
+    "id": true,
+    "label": true,
+    "shortLabel": true,
+    "icon": true,
+    "isPinned": true,
+    "availabilityType": true,
+    "availabilityObjectMetadataId": true,
+    "availabilityCoreObjectName": true,
+    "engineComponentKey": true,
+    "hotKeys": true,
+    "position": true,
+    "isActive": true,
+    "frontComponentId": true,
+    "workflowVersionId": true,
+    "coreWorkflowVersionId": true,
+    "navigationTargetObjectMetadataId": true,
+    "pageLayoutId": true,
+    "conditionalAvailabilityExpression": true
+  }
+}

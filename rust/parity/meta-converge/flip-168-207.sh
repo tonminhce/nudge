@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-WT="$(cd "$(dirname "$0")/../.." && pwd)"
+WT="$(cd "$(dirname "$0")/../../.." && pwd)"
 SRC="rust/crates/server/src/metadata/api"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/nudge-target-meta-converge}"
 export NUDGE_TEST_DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5444/nudge_mc_lane_test"
@@ -9,14 +9,19 @@ export TEST_REDIS_URL="redis://127.0.0.1:6379/9"
 export TEST_METADATA_REDIS_URL="redis://127.0.0.1:6380/15"
 export NUDGE_REQUIRE_REDIS_TESTS=1
 cd "$WT" || exit 1
+if [ -n "$(git status --porcelain "$SRC")" ]; then
+  echo "ABORT_DIRTY_START=1"
+  exit 1
+fi
 
-FILTERS="project_skips_member_fragments the_view_and_view_field_nodes_answer the_view_field_keys_the_reference widget_configuration_typename configuration_typename page_layout_create_operations_return"
+FILTERS="project_skips_member_fragments the_view_and_view_field_nodes_answer the_view_field_keys_the_reference widget_configuration_typename configuration_typename page_layout_create_operations_return page_layout_nodes_returns_typed"
 
 leg() {
-  cargo test -j 2 -p nudge-server --lib -- ${FILTERS} > /tmp/mc-flip-leg.log 2>&1
+  echo "EDIT_DIRTY=$(git status --porcelain "$SRC" | wc -l | tr -d ' ')"
+  cargo test -j 2 --manifest-path "$WT/rust/Cargo.toml" -p nudge-server --lib -- ${FILTERS} > /tmp/mc-flip-leg.log 2>&1
   echo "TEST_RC=$?"
   grep -E "^running [0-9]+ tests|^test result:|^test .* FAILED" /tmp/mc-flip-leg.log
-  grep -A6 "panicked at" /tmp/mc-flip-leg.log | head -24
+  grep -B2 -A8 "panicked at" /tmp/mc-flip-leg.log | head -40
 }
 
 restore() {

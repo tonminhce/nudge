@@ -1,0 +1,61 @@
+## objects
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=38 port=38
+  row keys: identical ["id", "universalIdentifier", "applicationId", "nameSingular", "namePlural", "labelSingular", "labelPlural", "description", "icon", "isRemote", "isActive", "isSystem", "isAuditLogged", "isUIEditable", "isUICreatable", "isUIReadOnly", "isSearchable", "openRecordIn", "disabledObjectPermissionActions", "isLabelSyncedWithName", "workspaceId", "labelIdentifierFieldMetadataId", "createdAt", "updatedAt", "fields"]
+  item keys: identical ["data"]
+## fields
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=60 port=60
+  row keys: identical ["id", "universalIdentifier", "applicationId", "type", "name", "label", "description", "icon", "isActive", "isSystem", "isUIEditable", "isUIReadOnly", "isSystemSideEffect", "disabledFieldPermissionActions", "isNullable", "isUnique", "isSearchable", "isAuditLogged", "workspaceId", "objectMetadataId", "isLabelSyncedWithName", "createdAt", "updatedAt"]
+  item keys: identical ["data"]
+## views
+  envelope: identical "pageInfo,totalCount,data"
+  rows: ref=28 port=25
+  row keys: identical ["id", "workspaceId", "applicationId", "universalIdentifier", "isSystemSideEffect", "key", "createdByUserWorkspaceId", "name", "type", "icon", "position", "isCompact", "openRecordIn", "kanbanAggregateOperation", "kanbanAggregateOperationFieldMetadataId", "anyFieldFilterValue", "calendarLayout", "calendarFieldMetadataId", "calendarEndFieldMetadataId", "visibility", "mainGroupByFieldMetadataId", "shouldHideEmptyGroups", "shouldDisplayGroupsAsTabs", "kanbanColumnWidth", "groupLoadLimit", "isActive", "overrides", "objectMetadataId", "applicationUniversalIdentifier", "objectMetadataUniversalIdentifier", "calendarFieldMetadataUniversalIdentifier", "calendarEndFieldMetadataUniversalIdentifier", "kanbanAggregateOperationFieldMetadataUniversalIdentifier", "mainGroupByFieldMetadataUniversalIdentifier", "universalOverrides", "viewFieldIds", "viewFieldGroupIds", "viewFilterIds", "viewGroupIds", "viewFilterGroupIds", "viewFieldUniversalIdentifiers", "viewFieldGroupUniversalIdentifiers", "viewFilterUniversalIdentifiers", "viewGroupUniversalIdentifiers", "viewFilterGroupUniversalIdentifiers", "viewSortIds", "viewSortUniversalIdentifiers", "navigationMenuItemIds", "navigationMenuItemUniversalIdentifiers", "createdAt", "updatedAt", "deletedAt", "viewFields", "viewFieldGroups", "viewFilters", "viewFilterGroups", "viewSorts", "viewGroups"]
+  item keys: identical ["id", "workspaceId", "applicationId", "universalIdentifier", "isSystemSideEffect", "key", "createdByUserWorkspaceId", "name", "type", "icon", "position", "isCompact", "openRecordIn", "kanbanAggregateOperation", "kanbanAggregateOperationFieldMetadataId", "anyFieldFilterValue", "calendarLayout", "calendarFieldMetadataId", "calendarEndFieldMetadataId", "visibility", "mainGroupByFieldMetadataId", "shouldHideEmptyGroups", "shouldDisplayGroupsAsTabs", "kanbanColumnWidth", "groupLoadLimit", "isActive", "overrides", "objectMetadataId", "applicationUniversalIdentifier", "objectMetadataUniversalIdentifier", "calendarFieldMetadataUniversalIdentifier", "calendarEndFieldMetadataUniversalIdentifier", "kanbanAggregateOperationFieldMetadataUniversalIdentifier", "mainGroupByFieldMetadataUniversalIdentifier", "universalOverrides", "viewFieldIds", "viewFieldGroupIds", "viewFilterIds", "viewGroupIds", "viewFilterGroupIds", "viewFieldUniversalIdentifiers", "viewFieldGroupUniversalIdentifiers", "viewFilterUniversalIdentifiers", "viewGroupUniversalIdentifiers", "viewFilterGroupUniversalIdentifiers", "viewSortIds", "viewSortUniversalIdentifiers", "navigationMenuItemIds", "navigationMenuItemUniversalIdentifiers", "createdAt", "updatedAt", "deletedAt", "viewFields", "viewFieldGroups", "viewFilters", "viewFilterGroups", "viewSorts", "viewGroups"]
+## viewFields
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=60 port=60
+  row keys: identical ["id", "workspaceId", "applicationId", "universalIdentifier", "isSystemSideEffect", "isCanonical", "isVisible", "size", "position", "aggregateOperation", "viewFieldGroupId", "relationTargetFieldMetadataId", "fieldMetadataId", "viewId", "isActive", "applicationUniversalIdentifier", "fieldMetadataUniversalIdentifier", "viewUniversalIdentifier", "viewFieldGroupUniversalIdentifier", "relationTargetFieldMetadataUniversalIdentifier", "universalOverrides", "isOverridden", "createdAt", "updatedAt", "deletedAt"]
+  item keys: identical ["id", "workspaceId", "applicationId", "universalIdentifier", "isSystemSideEffect", "isCanonical", "isVisible", "size", "position", "aggregateOperation", "viewFieldGroupId", "relationTargetFieldMetadataId", "fieldMetadataId", "viewId", "isActive", "applicationUniversalIdentifier", "fieldMetadataUniversalIdentifier", "viewUniversalIdentifier", "viewFieldGroupUniversalIdentifier", "relationTargetFieldMetadataUniversalIdentifier", "universalOverrides", "isOverridden", "createdAt", "updatedAt", "deletedAt"]
+## viewFilters
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=0 port=0
+  item: one side not captured
+## viewFilterGroups
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=0 port=0
+  item: one side not captured
+## viewGroups
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=0 port=0
+  item: one side not captured
+## viewSorts
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=0 port=0
+  item: one side not captured
+## pageLayouts
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=2 port=1
+  row keys: identical ["id", "name", "type", "objectMetadataId", "isSystemSideEffect", "isFirstTabPinned", "workspaceId", "universalIdentifier", "applicationId", "applicationUniversalIdentifier", "objectMetadataUniversalIdentifier", "tabUniversalIdentifiers", "navigationMenuItemIds", "navigationMenuItemUniversalIdentifiers", "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier", "createdAt", "updatedAt", "deletedAt", "tabs"]
+  item keys: identical ["id", "name", "type", "objectMetadataId", "isSystemSideEffect", "isFirstTabPinned", "workspaceId", "universalIdentifier", "applicationId", "applicationUniversalIdentifier", "objectMetadataUniversalIdentifier", "tabUniversalIdentifiers", "navigationMenuItemIds", "navigationMenuItemUniversalIdentifiers", "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier", "createdAt", "updatedAt", "deletedAt", "tabs"]
+## pageLayoutTabs
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=5 port=1
+  row keys: identical ["id", "title", "position", "isActive", "isSystemSideEffect", "pageLayoutId", "workspaceId", "universalIdentifier", "applicationId", "icon", "layoutMode", "applicationUniversalIdentifier", "pageLayoutUniversalIdentifier", "widgetUniversalIdentifiers", "overrides", "isOverridden", "createdAt", "updatedAt", "deletedAt", "widgets"]
+  item keys: identical ["id", "title", "position", "isActive", "isSystemSideEffect", "pageLayoutId", "workspaceId", "universalIdentifier", "applicationId", "icon", "layoutMode", "applicationUniversalIdentifier", "pageLayoutUniversalIdentifier", "widgetUniversalIdentifiers", "overrides", "isOverridden", "createdAt", "updatedAt", "deletedAt", "widgets"]
+## pageLayoutWidgets
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=1 port=9
+  row keys: identical ["id", "workspaceId", "applicationId", "universalIdentifier", "isSystemSideEffect", "title", "type", "gridPosition", "position", "configuration", "pageLayoutTabId", "conditionalDisplay", "conditionalAvailabilityExpression", "isActive", "overrides", "applicationUniversalIdentifier", "pageLayoutTabUniversalIdentifier", "objectMetadataUniversalIdentifier", "universalConfiguration", "universalOverrides", "isOverridden", "objectMetadataId", "createdAt", "updatedAt"]
+  item keys: identical ["id", "workspaceId", "applicationId", "universalIdentifier", "isSystemSideEffect", "title", "type", "gridPosition", "position", "configuration", "pageLayoutTabId", "conditionalDisplay", "conditionalAvailabilityExpression", "isActive", "overrides", "applicationUniversalIdentifier", "pageLayoutTabUniversalIdentifier", "objectMetadataUniversalIdentifier", "universalConfiguration", "universalOverrides", "isOverridden", "objectMetadataId", "createdAt", "updatedAt"]
+## webhooks
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=0 port=0
+  item: one side not captured
+## apiKeys
+  envelope: identical "data,pageInfo,totalCount"
+  rows: ref=0 port=0
+  item: one side not captured
+
+surfaces compared: 20, key-order deltas: 0

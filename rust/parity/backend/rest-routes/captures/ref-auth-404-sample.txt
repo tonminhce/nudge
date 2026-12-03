@@ -1,0 +1,19 @@
+=== authed GET /auth/me -> 404
+content-type: None
+{"message":"Cannot GET /auth/me","error":"Not Found","statusCode":404}
+
+=== authed GET /auth/sign-up -> 404
+content-type: None
+{"message":"Cannot GET /auth/sign-up","error":"Not Found","statusCode":404}
+
+=== authed GET /auth/roles -> 404
+content-type: None
+{"message":"Cannot GET /auth/roles","error":"Not Found","statusCode":404}
+
+=== authed GET /auth/workspace -> 404
+content-type: None
+{"message":"Cannot GET /auth/workspace","error":"Not Found","statusCode":404}
+
+=== authed GET /auth/otp/provision -> 404
+content-type: None
+{"message":"Cannot GET /auth/otp/provision","error":"Not Found","statusCode":404}

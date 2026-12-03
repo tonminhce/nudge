@@ -757,14 +757,19 @@ mod db_tests {
             .expect("reading the fresh runs"),
             Vec::<Uuid>::new()
         );
-        let all_workspaces = provisioned_workspace_ids(workspace.pool(), None, 1_000)
+        let all_workspaces = provisioned_workspace_ids(workspace.pool(), None, i64::MAX)
             .await
             .expect("listing the provisioned workspaces");
+        let universe = all_workspaces.len();
+        let database = sqlx::query_scalar::<_, String>("SELECT current_database()")
+            .fetch_one(workspace.pool())
+            .await
+            .expect("reading the harness database name");
         let mut cursor = None;
         let mut walked = Vec::new();
         let mut pages = 0;
 
-        while pages < 1_000 {
+        while pages <= universe {
             let page = provisioned_workspace_ids(workspace.pool(), cursor, 1)
                 .await
                 .expect("walking one workspace page");
@@ -778,13 +783,16 @@ mod db_tests {
             walked.extend(page);
         }
 
-        assert!(
-            pages < 1_000,
-            "the workspace walk terminates on its own cursor"
+        assert_eq!(
+            pages, universe,
+            "the workspace walk must terminate on its own cursor: {pages} single-row pages for \
+             {universe} rows matching \"databaseSchema\" IS NOT NULL AND \"activationStatus\" \
+             IN ('CREATED', 'ACTIVE') in core.workspace of database {database}"
         );
         assert_eq!(
             walked, all_workspaces,
-            "the keyset cursor visits every provisioned workspace once, in id order"
+            "the keyset cursor visits every provisioned workspace once, in id order, over \
+             {universe} rows of database {database}"
         );
         assert!(
             walked.contains(&workspace.workspace_id()),

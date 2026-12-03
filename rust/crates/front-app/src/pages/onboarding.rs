@@ -306,6 +306,53 @@ async fn post_auth_json(path: &str, body: Value) -> Result<Value, String> {
         .map_err(auth_error_message)
 }
 
+const EMAIL_VERIFICATION_FRIENDLY_MESSAGES: &[(&str, &str)] = &[
+    (
+        "EMAIL_VERIFICATION_NOT_REQUIRED",
+        "Email verification is not required.",
+    ),
+    (
+        "INVALID_TOKEN",
+        "There is an issue with your token. Please try again.",
+    ),
+    (
+        "INVALID_APP_TOKEN_TYPE",
+        "There is an issue with your token. Please try again.",
+    ),
+    (
+        "TOKEN_EXPIRED",
+        "There is an issue with your token. Please try again.",
+    ),
+    ("EMAIL_MISSING", "Email is required."),
+    ("EMAIL_ALREADY_VERIFIED", "Email is already verified."),
+    ("INVALID_EMAIL", "Invalid email address."),
+    (
+        "RATE_LIMIT_EXCEEDED",
+        "Too many requests. Please try again later.",
+    ),
+];
+
+fn email_verification_friendly_message(error: &ClientError) -> Option<String> {
+    let ClientError::Response { code, .. } = error else {
+        return None;
+    };
+    code.as_deref().and_then(|code| {
+        EMAIL_VERIFICATION_FRIENDLY_MESSAGES
+            .iter()
+            .find(|(name, _)| *name == code)
+            .map(|(_, message)| (*message).to_string())
+    })
+}
+
+async fn post_email_verification_json(path: &str, body: Value) -> Result<Value, String> {
+    BrowserGraphQLClient::new()
+        .post_json(&server_url(), path, body)
+        .await
+        .map_err(|error| {
+            email_verification_friendly_message(&error).unwrap_or_else(|| auth_error_message(error))
+        })
+}
+
 async fn execute_metadata(operation: &str, query: &str, variables: Value) -> Result<Value, String> {
     let mut options = RequestOptions::new(Endpoint::Metadata)
         .operation_name(operation)
@@ -456,8 +503,11 @@ fn EmailVerificationFailed(
         resending.set(true);
         let email = resend_email.clone();
         spawn_scoped(async move {
-            let result =
-                post_auth_json(RESEND_VERIFICATION_REST_PATH, json!({ "email": email })).await;
+            let result = post_email_verification_json(
+                RESEND_VERIFICATION_REST_PATH,
+                json!({ "email": email }),
+            )
+            .await;
             resending.set(false);
             let (message, tone) = match result {
                 Ok(data) if success_flag(&data) => (String::from(RESENT_TOAST), ToastTone::Success),
@@ -545,7 +595,7 @@ pub fn VerifyEmailPage() -> impl IntoView {
         let auth = auth.clone();
         let navigate = navigate.clone();
         spawn_scoped(async move {
-            let result = post_auth_json(
+            let result = post_email_verification_json(
                 VERIFY_EMAIL_REST_PATH,
                 json!({ "email": email_value, "emailVerificationToken": token_value }),
             )
@@ -880,6 +930,36 @@ mod tests {
             .find('}')
             .unwrap_or_else(|| panic!("unterminated rule {selector}"));
         ONBOARDING_CSS[start..start + end].to_string()
+    }
+
+    #[test]
+    fn the_email_verification_codes_render_the_reference_user_friendly_copy() {
+        let response = |code: &str| ClientError::Response {
+            status: 403,
+            message: String::from("Invalid email verification token"),
+            code: Some(code.to_string()),
+        };
+        assert_eq!(
+            email_verification_friendly_message(&response("INVALID_TOKEN")).as_deref(),
+            Some("There is an issue with your token. Please try again.")
+        );
+        assert_eq!(
+            email_verification_friendly_message(&response("TOKEN_EXPIRED")).as_deref(),
+            Some("There is an issue with your token. Please try again.")
+        );
+        assert_eq!(
+            email_verification_friendly_message(&response("RATE_LIMIT_EXCEEDED")).as_deref(),
+            Some("Too many requests. Please try again later.")
+        );
+        assert_eq!(
+            email_verification_friendly_message(&response("PASSWORD_TOO_SHORT")).as_deref(),
+            None,
+            "a code outside the upstream email-verification table must fall through to the server message"
+        );
+        assert_eq!(
+            auth_error_message(response("INVALID_TOKEN")),
+            "Invalid email verification token"
+        );
     }
 
     #[test]

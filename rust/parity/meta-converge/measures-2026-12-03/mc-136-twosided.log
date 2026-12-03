@@ -1,0 +1,8 @@
+metadata differ-case                reference: data keys=['__typename', 'objects'] | port: data keys=['__typename', 'objects']
+metadata typename-last              reference: data keys=['__typename', 'objects'] | port: data keys=['__typename', 'objects']
+metadata typename-aliased           reference: data keys=['objects', 't'] | port: data keys=['objects', 't']
+metadata typename-alone             reference: data keys=['__typename'] | port: data keys=['__typename']
+metadata typename-beside-currentUser reference: data keys=['__typename', 'currentUser'] | port: data keys=['__typename', 'currentUser']
+metadata typename-with-argument     reference: error:GRAPHQL_VALIDATION_FAILED Unknown argument "x" on field "Query.__typename". | port: error:GRAPHQL_VALIDATION_FAILED Unknown argument "x" on field "Query.__typename".
+metadata typename-with-selection    reference: error:GRAPHQL_VALIDATION_FAILED Field "__typename" must not have a selection since type "String!" has  | port: error:GRAPHQL_VALIDATION_FAILED Field "__typename" must not have a selection since type "String!" has 
+core     core-differ-case           reference: error:BAD_USER_INPUT This query cannot be executed as a single request. Please split it int | port: error:BAD_USER_INPUT This query cannot be executed as a single request. Please split it int

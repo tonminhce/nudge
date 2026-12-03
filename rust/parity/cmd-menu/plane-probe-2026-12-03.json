@@ -1,0 +1,260 @@
+{
+  "reference": {
+    "core-applications-nested": {
+      "status": 200,
+      "errors": [
+        {
+          "message": "Cannot query field \"findManyApplications\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 34
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "shape": "absent",
+      "dataKeys": []
+    },
+    "metadata-applications-nested": {
+      "status": 200,
+      "errors": null,
+      "root": "findManyApplications",
+      "shape": "list",
+      "rowCount": 2,
+      "rows": [
+        {
+          "id": "8f0ee64d-19bd-4909-b673-653649978652",
+          "name": "Standard",
+          "commandMenuItems": []
+        },
+        {
+          "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+          "name": "Custom",
+          "commandMenuItems": [
+            "Go to Probes"
+          ]
+        }
+      ],
+      "rowKeys": [
+        "commandMenuItems",
+        "id",
+        "name"
+      ]
+    },
+    "metadata-application-single": {
+      "status": 200,
+      "errors": [
+        {
+          "message": "Cannot query field \"application\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 9
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "shape": "absent",
+      "dataKeys": []
+    },
+    "metadata-shell-document": {
+      "status": 200,
+      "errors": null,
+      "root": "commandMenuItems",
+      "shape": "list",
+      "rowCount": 1,
+      "rows": [
+        {
+          "id": "2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d",
+          "universalIdentifier": null,
+          "applicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+          "coreWorkflowVersionId": null,
+          "workflowVersionId": null,
+          "frontComponentId": null,
+          "frontComponent": null,
+          "engineComponentKey": "NAVIGATION",
+          "label": "Go to Probes",
+          "icon": "",
+          "shortLabel": "Probes",
+          "position": 0,
+          "isPinned": false,
+          "payload": null,
+          "hotKeys": null,
+          "conditionalAvailabilityExpression": "targetObjectReadPermissions.probe",
+          "conditionalPinnedExpression": null,
+          "availabilityType": "GLOBAL",
+          "availabilityObjectMetadataId": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": "bbf1f80d-8042-4328-a986-8454ac75f6ee",
+          "pageLayoutId": null,
+          "isActive": true,
+          "__typename": "CommandMenuItem"
+        }
+      ],
+      "rowKeys": [
+        "__typename",
+        "applicationId",
+        "availabilityCoreObjectName",
+        "availabilityObjectMetadataId",
+        "availabilityType",
+        "conditionalAvailabilityExpression",
+        "conditionalPinnedExpression",
+        "coreWorkflowVersionId",
+        "engineComponentKey",
+        "frontComponent",
+        "frontComponentId",
+        "hotKeys",
+        "icon",
+        "id",
+        "isActive",
+        "isPinned",
+        "label",
+        "navigationTargetObjectMetadataId",
+        "pageLayoutId",
+        "payload",
+        "position",
+        "shortLabel",
+        "universalIdentifier",
+        "workflowVersionId"
+      ]
+    },
+    "metadata-root-argless-ours": {
+      "status": 200,
+      "errors": null,
+      "root": "commandMenuItems",
+      "shape": "list",
+      "rowCount": 1,
+      "rows": [
+        {
+          "id": "2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d",
+          "label": "Go to Probes",
+          "shortLabel": "Probes",
+          "icon": "",
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "availabilityObjectMetadataId": null,
+          "availabilityCoreObjectName": null,
+          "engineComponentKey": "NAVIGATION",
+          "hotKeys": null,
+          "position": 0,
+          "isActive": true,
+          "frontComponentId": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "navigationTargetObjectMetadataId": "bbf1f80d-8042-4328-a986-8454ac75f6ee",
+          "pageLayoutId": null,
+          "conditionalAvailabilityExpression": "targetObjectReadPermissions.probe"
+        }
+      ],
+      "rowKeys": [
+        "availabilityCoreObjectName",
+        "availabilityObjectMetadataId",
+        "availabilityType",
+        "conditionalAvailabilityExpression",
+        "coreWorkflowVersionId",
+        "engineComponentKey",
+        "frontComponentId",
+        "hotKeys",
+        "icon",
+        "id",
+        "isActive",
+        "isPinned",
+        "label",
+        "navigationTargetObjectMetadataId",
+        "pageLayoutId",
+        "position",
+        "shortLabel",
+        "workflowVersionId"
+      ]
+    }
+  },
+  "port": {
+    "core-applications-nested": {
+      "status": 200,
+      "errors": [
+        {
+          "message": "Cannot query field \"findManyApplications\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 34
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "shape": "absent",
+      "dataKeys": []
+    },
+    "metadata-applications-nested": {
+      "status": 200,
+      "errors": null,
+      "root": "findManyApplications",
+      "shape": "list",
+      "rowCount": 2,
+      "rows": [
+        {
+          "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+          "name": "Custom",
+          "commandMenuItems": null
+        },
+        {
+          "id": "9a778791-3e2e-4f27-9213-1279ed60486a",
+          "name": "Standard",
+          "commandMenuItems": null
+        }
+      ],
+      "rowKeys": [
+        "commandMenuItems",
+        "id",
+        "name"
+      ]
+    },
+    "metadata-application-single": {
+      "status": 200,
+      "errors": [
+        {
+          "message": "Cannot query field \"application\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 9
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ],
+      "shape": "absent",
+      "dataKeys": []
+    },
+    "metadata-shell-document": {
+      "status": 200,
+      "errors": null,
+      "root": "commandMenuItems",
+      "shape": "list",
+      "rowCount": 0,
+      "rows": [],
+      "rowKeys": []
+    },
+    "metadata-root-argless-ours": {
+      "status": 200,
+      "errors": null,
+      "root": "commandMenuItems",
+      "shape": "list",
+      "rowCount": 0,
+      "rows": [],
+      "rowKeys": []
+    }
+  }
+}

@@ -1,0 +1,18 @@
+## view-flat
+reference  http=200 answered=11 missing=- extra=- errors=0
+port       http=200 answered=11 missing=- extra=- errors=0
+delta ref-only=- port-only=-
+## viewfield-nested
+reference  http=200 answered=19 missing=- extra=- errors=0
+port       http=200 answered=19 missing=- extra=- errors=0
+delta ref-only=- port-only=-
+## view-port-only
+reference  http=200 answered=0 missing=['isModified', 'defaultViewType', 'overrideLayout', 'viewType', 'totalItems'] extra=- errors=5
+             error: Cannot query field "isModified" on type "View".
+             error: Cannot query field "defaultViewType" on type "View".
+             error: Cannot query field "overrideLayout" on type "View".
+port       http=200 answered=0 missing=['isModified', 'defaultViewType', 'overrideLayout', 'viewType', 'totalItems'] extra=- errors=5
+             error: Cannot query field "isModified" on type "View".
+             error: Cannot query field "defaultViewType" on type "View".
+             error: Cannot query field "overrideLayout" on type "View".
+delta ref-only=- port-only=-

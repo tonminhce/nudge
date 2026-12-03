@@ -1,0 +1,129 @@
+{
+  "reference": {
+    "url": "http://127.0.0.1:3001/metadata",
+    "queries": {
+      "port-current": {
+        "status": 200,
+        "shape": "absent",
+        "rowCount": 0,
+        "errors": [
+          {
+            "message": "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          },
+          {
+            "message": "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          },
+          {
+            "message": "Cannot query field \"edges\" on type \"CommandMenuItem\".",
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        ],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "reference-live-doc": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 1,
+        "errors": [],
+        "sampleLabels": [
+          "Go to Probes"
+        ],
+        "samplePayload": [
+          null
+        ]
+      },
+      "port-new-doc": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 1,
+        "errors": [],
+        "sampleLabels": [
+          "Go to Probes"
+        ],
+        "samplePayload": [
+          null
+        ]
+      },
+      "application-nested": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "application-nested-flat": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "application-content-nested": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      }
+    }
+  },
+  "port": {
+    "url": "http://127.0.0.1:3000/metadata",
+    "queries": {
+      "port-current": {
+        "status": 200,
+        "shape": "connection",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "reference-live-doc": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "port-new-doc": {
+        "status": 200,
+        "shape": "list",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "application-nested": {
+        "status": 200,
+        "shape": "application-without-items",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "application-nested-flat": {
+        "status": 200,
+        "shape": "application-without-items",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      },
+      "application-content-nested": {
+        "status": 200,
+        "shape": "application-without-items",
+        "rowCount": 0,
+        "errors": [],
+        "sampleLabels": [],
+        "samplePayload": []
+      }
+    }
+  }
+}

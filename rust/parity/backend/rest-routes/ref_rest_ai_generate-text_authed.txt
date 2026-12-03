@@ -1,0 +1,14 @@
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 99
+ETag: W/"63-nOzNK8wRpA1SFmB9j0JdGqfZBS0"
+Date: Thu, 03 Dec 2026 05:19:25 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"statusCode":400,"error":"BadRequestException","messages":["'generate-text' is not a valid UUID"]}

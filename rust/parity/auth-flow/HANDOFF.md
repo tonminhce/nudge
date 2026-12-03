@@ -344,3 +344,19 @@ step stack with its prev/next ticks (`components/GettingStartedStepStack.tsx`,
   their rendered content has no two-sided capture and stays OPEN regardless of what the
   port draws. Reference evidence:
   `rust/parity/auth-flow/<route>/reference.json` (`dom.finalUrl`).
+
+## Capture round 2 (2026-12-03, this branch)
+
+The batch N audit (`1fcbfcce`) invalidated 22 of the 24 DOM pairs above. `capture-auth-routes.mjs` and
+`diff-auth-routes.mjs` were rebuilt to assert the landed URL, wait on a content predicate, classify a
+mismatched pair as `unproven`, compare computed style and animations per role, and stamp the port
+captures with the sha256 of the served wasm plus three batch N strings. Diagnosis, provenance and the
+open rows are in `AUTH-FINDINGS-2.md`; the machine numbers are `AUTH-CAPTURE-2.md` / `diff.json`.
+
+Measured guest matrix, 24 rows: 20 `routing-match` (every guest redirect to `/welcome` now proven on
+both sides), 2 `delta` (`/verify-email`, the two content differences of item 4 above), 2 `unproven`
+(`/invite-hash`, see item 6 — the port has no `INVITATION` row). Items 1, 2b, 2c, 3, 5 and the server
+root table above are unaffected by this round; the authed legs still need a real reference session,
+which is a credential-entry step for the user:
+`node rust/parity/auth-flow/capture-auth-routes.mjs --side=reference --state=session --headed --login
+--profile=<persistent dir> --cdp=9471`.

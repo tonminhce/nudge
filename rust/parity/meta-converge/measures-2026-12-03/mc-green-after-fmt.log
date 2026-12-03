@@ -1,0 +1,15 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 19s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 7 tests
+test metadata::api::selection::tests::widget_configuration_typename_tracks_the_reference_discriminator ... ok
+test metadata::api::page_layout_position::tests::configuration_typename_names_the_member_without_touching_the_node ... ok
+test metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match ... ok
+test metadata::api::selection::tests::the_view_field_keys_the_reference_answers_report_their_measured_types ... ok
+test metadata::api::service::db_tests::the_view_and_view_field_nodes_answer_the_reference_workspace_keys ... ok
+test metadata::api::handlers::tests::page_layout_nodes_returns_typed_layouts_with_nested_tabs_and_widgets ... ok
+test metadata::api::collections::reference_root_tests::page_layout_create_operations_return_the_reference_nodes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2363 filtered out; finished in 2.00s
+
