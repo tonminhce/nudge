@@ -8810,6 +8810,11 @@ same tool, same tree, same reference, one variable. On the lane leg the 89 rows 
 `core/dto` 65 (50 `connection-aggregate-family` missing + 15 `enum-flattened-to-string` type) and nothing
 else — no `dto-field-*` row survives on the lane build.
 
+Both legs ran before batch L landed. `origin/main` is `92f7ee24`, whose round-4 block reads 92 rows /
+54 groups / 0 gaps against a `main@91d772b1` build, and the tool copy on this branch is still identical
+to main's after that fetch — so the merge owner re-runs the differ on the merged tree rather than
+adopting either of these two numbers.
+
 
 ## Post-batch-K sweep, the unlanded-work watch-list, and the #215 dispatch (2026-12-03 ~01:22Z)
 
