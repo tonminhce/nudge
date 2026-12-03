@@ -10540,3 +10540,236 @@ Canonical legs on this tree, each rc echoed into `/tmp/batchR-gate.log` by the l
 rc=0, `bash rust/tools/test-workspace.sh` rc=0 with passed=3254 failed=0. Starting tip was `fdf7d9de`
 (origin/main was `9d3e430f`). Differ re-measure deferred to the #257 hand leg because the tool writes
 the ledger block from the artifact in `OUT_DIR`.
+
+## Batch S (2026-12-03): three legs merged, one gate
+
+Composition, each merge measured with `git merge-tree --write-tree main <branch>` BEFORE merging, and the
+landed content confirmed by diffing the produced tree against main rather than trusting the branch's own
+report. All three answered rc=0 (clean), and the `.rs` delta of the whole batch against the pre-batch tip
+`05e0fbce` is exactly four files:
+
+| leg | branch / tip | what the merge actually landed |
+|---|---|---|
+| `4c4fe268` | `feature/app-behavior-recapture` `b9c81a56` | 0 `.rs`; 361 paths under `rust/parity/` (78 new) plus `+213`/`+41` lines on the two capture tools |
+| `59a034b6` | `feature/workflow-wake` `dad6b8bf` | 0 `.rs`; 16 new paths under `rust/parity/workflow-wake/` |
+| `4ae049a9` | `feature/chat-surface` `5330a131` | `pages/chat.rs` +753 (new), `layout.rs` +21/-x, `pages.rs` +13, `app.rs` +4 |
+
+`feature/workflow-wake` landing 0 `.rs` is the confirmation of its own last two commits: the wake block
+reached main through batch N (`450375f3`), so the branch carries byte-identical `workflow/**` content and
+only its evidence was missing. Diffing `05e0fbce` against the branch on that path returns nothing for
+`wake.rs` and `pending_wake_up.rs`, which is the proof, not the commit message.
+
+`feature/md-error-envelope` (`d8af725c`) is NOT in this batch: `git merge-tree --write-tree main
+feature/md-error-envelope` answers rc=1, its unique surface is +616 lines inside `metadata/api/**`, and
+that path has one owner (the meta-converge lane). It stays held for its command-menu rows only, and the
+question handed to the owner is which of those rows are genuinely absent from main after batch R, with
+`file:line` on main's side.
+
+## Batch S leg 1 — six app-behavior scenarios, two-sided AND route-proved (#244, closes the #216 guard row)
+
+Full rows in `rust/parity/app-behavior/LEDGER-ROWS.md`; artifacts under `rust/parity/app-behavior-2/`
+(`_INDEX.txt`, per-scenario `*-compare.json` + `*-summary.txt`, `_raw/` per-side captures). One serialized
+pass at `tool=8e3c7de9`, four legs (`port light`/`ref light`/`port dark`/`ref dark`), six scenarios,
+`reps=5`, `rc=0` each, `end 08:55:33` in `/tmp/recap-master.log`; every leg header carries `tool=<sha>`.
+
+| scenario | ref / port found | off-set rejects | landed shapes | verdict |
+|---|---|---|---|---|
+| command-menu | 5/5 both themes both sides | 0 | `{"/objects/people":5}` | two-sided + route-proved for existence/route/close; node-level style leg OPEN |
+| modal | 5/5 | 0 | `{"/objects/people":5}` | two-sided + route-proved + timed both themes; label-box style row OPEN |
+| side-panel | 5/5 | 0 | ref `{"/objects/people":5}`, port `{"/objects/people/:id":5}` | behavior CLOSED as equivalent; URL encoding OPEN, focus-on-open OPEN |
+| drag | 5/5 | 0 | `{"/objects/people":5}` | two-sided + route-proved for the gesture; reference drop/settle leg unmeasured |
+| toast | 5/5 | 0 | `{"/welcome":5}` | two-sided + route-proved + timed; the paired node agrees on 41 of 42 props (`z-index` 10002 vs 2147483647, OPEN) |
+| focus | 5/5 | 0 | `{"/objects/people"}`, 15 hops both sides | order + ring widths two-sided; no timing path exists in this tool |
+
+Total off-set landings 0 of 120 reps, no leg discarded, the `ROUTE_MISMATCH` guard never fired. This is what
+`UI_PARITY.md:10019`'s five-scenario round could not claim, and the row at `:10070` ("two-sided but not
+route-proved") is superseded by this pass.
+
+Re-measured from `_compare.json` (12 pairs = 6 scenarios x 2 themes, read whole at 10:20Z), so the style leg
+has a number instead of a prose claim: 5 scenarios carry a style leg (focus does not), 10 pairs x 42 compared
+properties = **420 comparisons, 92 differing, 328 same**. Per pair the differing counts are command-menu 15,
+modal 11, side-panel 8, drag 11, toast 1 (identical in both themes). Paired node counts ref/port: command-menu
+578/358, modal 176/157, side-panel 60/124, drag 13/42, toast 19/19. Rect: side-panel and toast agree exactly
+(`[1040,0,400x900]`, `[1132,834,296x54]`), modal differs only in y (120 vs 127, +7 px), drag only in x
+(471 vs 483, +12 px), and command-menu's reference target resolves to the full-viewport container
+`[0,0,1440x900]` while the port target is the panel `[1040,0,400x900]` — a target-selection residual, not a
+measured style gap. Enter timings (ms, ref vs port): modal 181.6/164.3 light and 188.8/151.9 dark, side-panel
+277.2/314.2 and 276.8/315.0, toast 517.9/523.5 and 491.8/514.7; the reference has no `enterMs` for
+command-menu and no `exitMs` for drag, so those two timings stay one-sided. Focus: 15 hops on both sides,
+7 tag-match, 0 exact-match.
+
+The four claims that are NOT closures, with the port anchors:
+
+- The command-menu pair resolves the reference palette only through the structural fallback
+  (`cap=fallback:portal-root-of-focused-input`) onto the portal container `[0,0 1440x900]` with `all / 0s`:
+  measured 0 of 578 nodes in that subtree carry `position: fixed|absolute` on either theme. The reference's
+  panel box is one level deeper than the pinned selector, so its geometry/open latency stays source-derived
+  (`command_menu.rs:1078`, `assets/style.css:616-617`). Instrument row, not a port finding.
+- Modal label box: the port's option label is `flex: 1` with no cap (143 px constant) against the
+  reference's content-width `max-width: 100%` — `record_index.rs:1518`, `assets/record-table.css:554-559`.
+  2-3 of 42 props differ on 17 text-paired nodes and they are the same three. One-line CSS fix, OPEN.
+- Side-panel URL encoding: the port writes `/objects/people/<uuid>` (`record_index.rs:1913` →
+  `side_panel.rs:185`, mounted at `layout.rs:1121` — the anchor corrected in `b9c81a56`; `:564` is the
+  `openRecordIn` storage-key writer, not the mount), the reference keeps `/objects/people` and encodes the
+  panel in `?panel=…`. Both shapes are legal so neither side is rejected; this is a real divergence for
+  shareable URLs and back-history. Focus-on-open also differs: reference leaves `body` focused, port lands
+  on `button.side-panel-icon-button` (`side_panel.rs:481`), and the port's panel title is `cursor: auto`
+  where the reference is `pointer` (`side_panel.rs:461`).
+- The `/inbox` redirect mechanics: upstream uses React `<Navigate … replace />`
+  (`InboxPage.tsx:229-231`, flag off) while the port pushes
+  (`utility.rs:40-48`, `:90-98`), so back-history differs. Not observable in these captures; OPEN.
+
+Ceilings stated on the evidence: reference class names are emotion hashes so pairing is by visible text;
+millisecond columns include the harness poll interval (`firstDetectedMs` is the honest lower bound); the
+focus leg has no open/exit timing path at all; the reference's `recordMode` reads
+`SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE` as the union across that leg's requests, so the comparable
+fact is that `SIDE_PANEL` is present on both, not that the strings are equal. `non-read ops seen: ref=[]
+port=[]` on every scenario summary — no write reached the reference.
+
+## Batch S leg 2 — the wake block is on main; the behaviour half stays a ceiling (#220 CLOSED, #222 schema-only)
+
+Correcting the two stale lines this pass inherits — `UI_PARITY.md:9697` ("`#220` second half (the wake queue
+has no consumer)") and `:9754` ("the `#220`/`#222` wake wiring … remain OPEN") — both were true on the tree
+they were written on and are no longer true on main:
+
+- #220 CLOSED. `dispatcher.rs:685 install()` spawns `run_workflow_job_consumer`,
+  `run_workflow_wake_job_consumer` and `run_overdue_wake_up_sweeper` (`:703-706`); a TIME/ANSWER arm becomes
+  a `core."pendingWakeUp"` row through `executor.rs:191-232` → `pending_wake_up.rs:arm_wake_up`
+  (`ON CONFLICT ("ownerType","ownerId","ownerKey")`); the consumer path is
+  `wake.rs:455 drain_workflow_wake_queue` → `:250 resolve_wake_job` → run job `{run_id}:wake:{wake_up_id}`;
+  the resumed run selects entry mode `"awaited"` at `executor.rs:272-309`; the driver feeds the output back
+  at `runner/execute.rs:337-343`; waits are cancelled at `executor.rs:144`; overdue wake-ups are swept at
+  `wake.rs:557` (300 s period, 5 min grace, batch 1000). Event wake-ups are produced:
+  `schedule_event_wake_ups` is imported at `dispatcher.rs:44` and called at `dispatcher.rs:278`.
+  `consumers.rs` was not touched, so the events-queue owner has nothing to apply.
+- #222 CLOSED for the schema, CEILING for behaviour. The reference DDL
+  (`rust/parity/workflow-wake/reference-pending-wake-up-ddl-2026-12-03.txt`) matches the port baseline
+  `migrations/core/20260101000100_core_baseline.sql:1515` column-for-column including
+  `UQ_PENDING_WAKE_UP_OWNER` (`:2824`) and both supporting indexes (`:3302`, `:3306`). Wake-ups are not a
+  GraphQL surface on either plane: 0 type names containing `wake` among the reference's 651 core and 718
+  metadata type names (`reference-wake-surface-2026-12-03.json`, re-measured 10:20Z — the scan lists 16 core
+  and 25 metadata `*WorkflowRun*`-family names, none of them a wake-up type; an earlier draft of this row
+  quoted 664/730, which is not what the artifact holds), `PendingWakeUp` resolves to null on both, and
+  `workflowRuns` answers 0 rows on both. The census counted 63 workspace schemas carrying a `workflowRun` table with
+  **0 run rows**, 0 rows with `state.stepInfos[*].wait` set, 0 `core."pendingWakeUp"` rows and 0 WAIT-family
+  steps among its 2 stored workflow versions — the live reference has never executed a workflow, so a
+  two-sided behavioural capture is unobtainable under the read-only rule. Do not read #222 as behaviourally
+  verified.
+- `resolve_answer_wake_up` no longer exists: the adopted `wake.rs` (967 lines, was 614) dropped the
+  ANSWER-resolution path, which leaves ANSWER a dead condition — no action builder emits it, and
+  `condition = 'ANSWER'` rows carry `resumeAt IS NULL` so the sweep's `WHERE "resumeAt" <= now()` never
+  selects them.
+- 7 of the reference's 23 `WorkflowActionType` values still fall through to `ActionOutput::system_failure`
+  at `actions/live.rs:767-789`: `CODE`, `LOGIC_FUNCTION`, `MCP_TOOL`, `SEND_CHAT_MESSAGE`,
+  `CREATE_CALENDAR_EVENT`, `AI_AGENT`, `CLASSIFY`. Feeds #159 (a); `AI_AGENT` waits on the #203 seam,
+  `MCP_TOOL` on the MCP client.
+- Port `/metadata` answers introspection queries with introspection disabled where the reference does not.
+  Outside this block, recorded as an open row.
+
+## Batch S leg 3 — `/chat` is a real surface, the last `StubPage` arm is gone (#235 partially closes, #201 two-sided on the UI plane)
+
+Full rows in `rust/parity/chat/LEDGER-ROWS.md`; artifacts under `rust/parity/chat/` (`reference/` = 24 files:
+7 `-dom.json` + 7 screenshots + 10 json of ops/summary/style-probe/wire, and the non-uuid splat leg is
+light-only so it is not a two-sided pair; `port/light` + `port/dark` + `port/cmp` against bundle
+`chat-bc5be130a53e0938.css`, `port/markers.txt` with the gate and flip rcs, `port/roots-table.md` built by
+`roots-table.py`).
+
+- Route: `<Route path=path!("/chat/*rest") view=ChatPage />` at `app.rs:326`, `/inbox/*rest` →
+  `InboxRedirect` at `:327`. `grep -rn StubPage crates/front-app/src/` on the merged tree returns ONE
+  match and it is the pin (`pages/chat.rs:751`, `assert!(!app.contains("<StubPage title=\"Chat\" />"))`),
+  so production has zero stub arms. The 4-arm list at `UI_PARITY.md:9744-9746` is a batch-M-era measurement
+  of `app.rs:301/:302/:316/:321` and is superseded.
+- DOM inside `div[data-page-surface="main"]`: reference 134 nodes = port 134 on `/chat`, 6 deltas per theme
+  and all six are drawer-shell wrappers (`width 1220px vs 1219px`, rect `[220,0,1220,900]` vs
+  `[221,0,1219,900]` on the three outermost divs). Thread pairs 32 = 32 with those 6 plus the parked
+  `chat-actions-portal` x `[1428,-9999]` vs `[1440,-9999]`.
+- Pixel pairs (DPR 2, max-channel tolerance 2 after p3→sRGB): `/chat` light 15,234 px (0.002939) /
+  dark 21,872 (0.004219); thread light 15,090 (0.002911) / dark 21,739 (0.004193).
+- Non-uuid splat `/chat/not-a-uuid` renders the new-thread surface on BOTH sides; the `is_thread_id`
+  classes (`chat.rs:33`) split the way the reference does.
+- Applied and pinned: the progress-ring geometry (`rotate(-90deg)`, the `color-mix` track stroke, from the
+  reference `ProgressRing.module.scss:14`/`:22-31`), the send-disc `corner-shape: round` opt-out scoped to
+  `.chat-icon-button--send` (injection probe 648→0 px; the same injection on prompt buttons 8→2,369 and
+  header buttons 0→1,824 is why it must stay scoped), and the avatar `-webkit-mask-size` data-URI masks
+  (pins newline-anchored at `chat.rs:722-724` after round-1 leg G proved a blind `contains`).
+  `send-disc`/`header`/`greeting` crops = 0 on both themes.
+- 14 chat tests + 11 layout tests (`GATE_ALL_RC=0`); 11 product flips each red at rc 101 with `running 14
+  tests` actually matched, leg L restored green (`port/markers.txt` round 2).
+- `/metadata` AI roots over this surface remain a CEILING plus two PORT-ONLY wording rows: the reference
+  answers `PERMISSION_DENIED` on `GetAiChatUsage`, `GetAgentChatOpenThreadsSummary`, `ChatThreadProbe`,
+  `ChatMessagesProbe`, `AgentChatChannelsFlat` while the port either rejects the 2-root document
+  (`metadata/api/graphql.rs:256` and `:304`, message built at `:379-384`) or answers with stub data
+  (`service.rs:11915` `agentChatChannels`, `:11920` `agentChatOpenThreadsSummary`, `:12035` `chatMessages`,
+  all `StubRootKind::Query`) or checks thread existence before the entitlement gate (`ai/thread.rs` via
+  `handlers.rs:254`). The anchors in the lane's draft (`service.rs:11666`/`:11671`/`:11786`,
+  `handlers.rs:253`) predate batch R and do not resolve on this tree. `AgentChatChannelsProbe`
+  is byte-identical. The two wording rows are the missing did-you-mean hint (`#169` family):
+  `ai/mod.rs:34` emits `Cannot query field "{name}" on type.` with neither the `Query` type name nor
+  suggestions. The entitlement strings themselves already exist at `ai/errors.rs:77-78`.
+- Open residuals, with what each needs: 7a the avatar idle-blink (reference capture is mid-animation
+  `_defaultIdle_15z29_1` 5.19 s; the port renders a static face — needs the keyframe text from the reference
+  bundle CSS, not a DOM re-capture), 7a' tier pill 38/38 px (bar width `3.1875px` vs `3.2px`), 7a'' composer
+  glyph rasterization 13/12 and 8/22 px (text advance), 7b shell band 788,468 px light / 45,547 px dark
+  (drawer 1220 vs 1219 and `#F9F9F9` vs `#FCFCFC` — pre-existing shell residual, not this lane's), 7c the
+  parked portal 12 px, 7d favorites hrefs (fixture divergence), 7e per-load `base-ui-*`/`radix-*` ids
+  excluded from pairing, 7f total document node count 239/217 vs 288 (counted, not compared). 7d' records
+  that `compare-chat-dom.py` whitelists `class`/`href` and does not store `stroke`/`transform`/`mask*`/
+  `animation*`, so a future mask or animation regression is invisible to the differ — those properties came
+  from `style-probe-light.json` and the live injection probes instead.
+
+## Batch S canonical gate verdict + coordinator re-measure (2026-12-03, tip `4ae049a9`)
+
+Gate chain `/tmp/gate-S-chain.log`, judged only from the rc markers it echoes: `FMT_RC=0`, `CLIPPY_RC=0` with
+exactly one `Checking nudge-server` line (the anti-cache assertion from batch R), harness precheck
+`free_kib=32937424`, `HARNESS_RC=0` `passed=3266 failed=0` at 09:56:02Z, marker `/tmp/gate-S-legs-green`.
+
+Added leg, because the canonical gate has no wasm target (`tools/test-workspace.sh` builds and tests the
+workspace only): `sh rust/tools/build-frontend.sh` → `/tmp/gate-S-wasm.log` carries `WASM_RC=0` at 09:57:58Z
+with `WASM_RC=99` pre-seeded, and the build log shows 19 `Compiling` lines,
+`Finished release profile [optimized] target(s) in 3m 26s`, and `crates/front-app/dist/` rewritten
+(`index.html`, `nudge_front_app-0e6a636417c01757_bg.wasm`, 8,719,237 bytes). The Leptos code this batch merged
+therefore compiles for `wasm32`, which the harness alone would not have proved.
+
+Re-measured the three legs' evidence by reading the artifacts whole rather than trusting the lane reports:
+
+- app-behavior: `_compare.json` holds 12 pairs, 420 style comparisons / 92 differing / 328 same, and
+  `refOffRoute` + `portOffRoute` are empty in all 12.
+- chat: 6 cmp artifacts, `reference_nodes == port_nodes` in every one (134/134 on `/chat`, `/inbox` and the
+  bad-splat pair, 32/32 on the thread pairs), `delta_count` 6/6/6/7/7/6 split into `geometry` + `style` only;
+  `port/markers.txt` shows `FMT_RC=0`, `CLIPPY_RC=0`, `CHAT_RC=0` (14/14), `LAYOUT_RC=0` (11/11),
+  `GATE_ALL_RC=0`, flips A-K all `rc=101`, and `GREEN_RC=0` with `running 14 tests — 14 passed`.
+- workflow-wake: census 63 reference schemas carrying `workflowRun` with 0 rows, 0 `core."pendingWakeUp"` rows,
+  2 stored versions with 0 WAIT-family steps; port side 20 of 23 workspace schemas carry the table. Mount chain
+  re-verified on THIS tree: `lib.rs:85` → `consumers.rs:29` (`consume=false`) and `consumers.rs:73`
+  (`consume=true`) → `dispatcher.rs:685` `pub fn install(state: AppState, consume: bool) -> bool`, `:699`
+  `if consume {`, `:704-706` the three consumer spawns. The behaviour pins are `wake.rs:721`, `:799`, `:871`
+  inside `mod db_tests` (declared at `:608`).
+
+## Batch S open rows created by that re-measure
+
+- #266 toast stacking order: the paired toast node agrees on 41 of 42 properties and differs on `z-index`,
+  reference `10002` vs port `2147483647`, in both themes. Within the same pass the port uses `21` for
+  command-menu and side-panel and `2147483647` for modal and drag, so there is no single stacking scale to
+  copy — the reference's own container scale has to be read before a value is chosen.
+- #267 the wake contract IS two-sided, and two of its seven legs are blocked by the port's own introspection
+  refusal. `wait-contract-2026-12-03.json` carries a `port` side and a `reference` side with 7 legs each (the
+  lane row claiming it "records the port's own contract only" is wrong). `wake-up-type-on-core`,
+  `workflow-run-read` and `workflow-run-status-enum` MATCH byte-for-byte. Of the four DIFFs, two are not shape
+  gaps: the port answers `GRAPHQL_VALIDATION_FAILED — GraphQL introspection has been disabled` where the
+  reference returns data (`wake-up-surface` 534 B port vs 40,251 B reference; `workflow-action-type-enum`
+  537 B vs 668 B). `core-wake-up-surface` differs at 39,075 B vs 41,286 B, and `workflow-run-shape` differs
+  with both sides answering, starting from different first fields (`id` on the port, `updatedBy` on the
+  reference). The existing open row about `/metadata` disabling introspection now has a measured cost: 2 of 7
+  wake-contract legs cannot close until it does.
+- #268 anchor correction, documentation only: the `4c4fe268` merge subject says the side panel mounts at
+  `layout.rs:1121` and that `:564` writes the `openRecordIn` storage key. On this tree
+  `<RoutedRecordSidePanel />` is at `layout.rs:1128` (`:1121` closes an `A` element inside the workspace menu),
+  and `layout.rs` contains no `openRecordIn` at all — that key lives at `auth.rs:486`, `settings.rs:37` and
+  `settings.rs:1781`. No code change; the ledger text is what was wrong.
+- Provenance correction for this batch's own audit trail: before writing the sections above the coordinator
+  cited `rust/parity/app-behavior/captures/2026-12-03-b/`, a `pair-deltas.json`, and "the batch S ledger
+  sections were never written". All three are false — no such directory or file exists (the app-behavior tree
+  is `app-behavior/` with 31 tracked files plus `app-behavior-2/` with 468 tracked files and 0 untracked, of
+  which this batch's merge contributed 361 paths), and the batch S sections were already at
+  `:10544` and below. Six anchors inside them were stale and are patched above. This is the failure mode #262
+  (stamp `measuredAt` + port sha into the artifacts) is meant to make self-evident.

@@ -82,3 +82,26 @@ DDL match, not on behaviour.
   #203 seam, `MCP_TOOL` on the MCP client.
 - Port `/metadata` answers introspection queries with introspection disabled where the
   reference does not — outside this block.
+
+## Correction, applied by the coordinator on the merged tree (2026-12-03, main `4ae049a9`)
+
+Two statements above are not what the artifacts hold; they are left in place as history and corrected here.
+
+1. "zero types matching `*wake*` among 730 metadata and 664 core type names" — the substance is right (no
+   type name contains `wake` on either plane) but the totals in `reference-wake-surface-2026-12-03.json` are
+   `totalTypes` = 651 core and 718 metadata, and its `wakeRelatedTypes` lists are 16 and 25 names long
+   (all `*WorkflowRun*` / `*GettingStarted*`-family, none a wake-up type).
+2. "`wait-contract-2026-12-03.json` records the port's own contract only" — false. It has a `port` side and a
+   `reference` side, 7 legs each. `wake-up-type-on-core`, `workflow-run-read` and `workflow-run-status-enum`
+   are byte-identical; `core-wake-up-surface` (39,075 B vs 41,286 B), `wake-up-surface` (534 B vs 40,251 B),
+   `workflow-action-type-enum` (537 B vs 668 B) and `workflow-run-shape` (1,871 B vs 1,914 B) DIFFER. Two of
+   those four differ only because the port refuses `__schema`/`__type` with
+   `GRAPHQL_VALIDATION_FAILED — GraphQL introspection has been disabled`, so statement 5 above now has a
+   measured cost and is not merely "outside this block": it blocks 2 of the 7 legs. Recorded as ledger row
+   #267.
+
+Verified as written: the census (63 reference schemas with a `workflowRun` table, 0 rows, 0 `pendingWakeUp`
+rows, 2 versions, 0 WAIT-family steps; port 20 of 23 schemas), and the 7 fall-through action types — counted
+independently by enumerating the 23 `WorkflowActionType` variants and subtracting the 16 the `live.rs` match
+names, which returns exactly `Code`, `LogicFunction`, `McpTool`, `SendChatMessage`, `CreateCalendarEvent`,
+`AiAgent`, `Classify`.
