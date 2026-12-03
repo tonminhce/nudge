@@ -28,13 +28,15 @@ use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::email_document_to_plain_text;
 use super::email_document::get_full_html_email_if_whole_body;
 use super::exec::{
-    build_email_step_log, build_http_request_step_log, delay_action_output, email_action_output,
-    email_plan, empty_action_output, find_records_output, form_action_output, http_action_output,
-    http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
-    least_loaded_index, order_records_by_id, parse_comma_separated_emails, pick_record_plan,
-    recipients_error, record_id_text, record_mutation_output, record_request, round_robin_index,
-    run_context, unsupported_action, wait_for_event_action_output, EmailPlan, EmailToolOutput,
-    HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest, LOAD_BALANCED_STRATEGY,
+    build_email_step_log, build_http_request_step_log, chat_message_output, chat_message_records,
+    chat_thread_id, delay_action_output, email_action_output, email_plan, empty_action_output,
+    find_records_output, form_action_output, http_action_output, http_failure_error,
+    http_request_plan, if_else_action_output, iterator_action_output, least_loaded_index,
+    order_records_by_id, parse_comma_separated_emails, pick_record_plan, recipients_error,
+    record_id_text, record_mutation_output, record_request, round_robin_index, run_context,
+    send_chat_message_plan, unsupported_action, wait_for_event_action_output, EmailPlan,
+    EmailToolOutput, HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest,
+    CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE, LOAD_BALANCED_STRATEGY,
     NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE,
     PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
     ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS, ROUND_ROBIN_STRATEGY,
@@ -665,6 +667,69 @@ impl LiveStepRunner {
 
         ActionOutput::success(ordered[index].clone())
     }
+
+    async fn run_send_chat_message(
+        &self,
+        step: &Value,
+        context: &Value,
+        machine: &RunMachine,
+    ) -> ActionOutput {
+        let request = match send_chat_message_plan(
+            step,
+            context,
+            &machine.steps(),
+            &self.run_id.hyphenated().to_string(),
+        ) {
+            Ok(request) => request,
+            Err(error) => return ActionOutput::user_failure(error.message),
+        };
+
+        if request.tool_call.is_some() {
+            return ActionOutput::system_failure(CHAT_AWAITED_TOOL_CALL_MESSAGE);
+        }
+
+        let Ok(cached) = self.cached().await else {
+            return ActionOutput::system_failure(CHAT_METADATA_MESSAGE);
+        };
+        let schema = Self::schema_of(&cached, self.workspace_member_id);
+        let (thread, message) = chat_message_records(&request);
+        let pool = &self.state.core_pool;
+        let thread_id = chat_thread_id(&request.thread_key);
+        let args = FindManyArgs {
+            filter: Some(json!({ "id": { "eq": thread_id.hyphenated().to_string() } })),
+            order_by: None,
+            first: Some(1),
+            last: None,
+            after: None,
+            before: None,
+            offset: None,
+            with_deleted: false,
+            selected_field_names: Vec::new(),
+            skip_channel_visibility: true,
+            should_bypass_query_max_records: false,
+        };
+        let holds_thread = match find_many(pool, &schema, "messageThread", &args, true, &[]).await {
+            Ok(page) => !page.records.is_empty(),
+            Err(error) => {
+                return ActionOutput::system_failure(error.message().to_string());
+            }
+        };
+
+        if !holds_thread {
+            if let Err(error) =
+                create_one_with_snapshot(pool, &schema, "messageThread", thread, false, false, None)
+                    .await
+            {
+                return ActionOutput::system_failure(error.message().to_string());
+            }
+        }
+
+        match create_one_with_snapshot(pool, &schema, "message", message, false, false, None).await
+        {
+            Ok(_) => chat_message_output(thread_id),
+            Err(error) => ActionOutput::system_failure(error.message().to_string()),
+        }
+    }
 }
 
 fn object_name_of(step: &Value, context: &Value) -> Option<String> {
@@ -782,6 +847,9 @@ impl StepActionRunner for LiveStepRunner {
                 WorkflowActionType::Empty => empty_action_output(),
                 WorkflowActionType::WaitForEvent => Self::run_wait_for_event(step, &context),
                 WorkflowActionType::PickRecord => self.run_pick_record(step, &context).await,
+                WorkflowActionType::SendChatMessage => {
+                    self.run_send_chat_message(step, &context, machine).await
+                }
                 other => ActionOutput::system_failure(format!(
                     "{} {WORKFLOW_ACTION_UNAVAILABLE}",
                     unsupported_action(other)
@@ -798,7 +866,7 @@ mod live_step_db_tests {
 
     use crate::query::runner::test_support::DB_TEST_LOCK;
     use crate::workflow::actions::exec::{
-        PICK_INVALID_INPUT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+        chat_thread_id, PICK_INVALID_INPUT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
         PICK_RECORDS_NOT_FOUND_MESSAGE,
     };
     use crate::workflow::runner::execute::StepActionRunner;
@@ -817,6 +885,8 @@ mod live_step_db_tests {
     const THIRD: &str = "03333333-3333-4333-8333-333333333333";
     const ABSENT: &str = "04444444-4444-4444-8444-444444444444";
     const STEP: &str = "pick-1";
+    const RECIPIENT: &str = "05555555-5555-4555-8555-555555555555";
+    const RUN: &str = "06666666-6666-4666-8666-666666666666";
 
     fn uuid_of(value: &str) -> Uuid {
         Uuid::parse_str(value).expect("a uuid fixture")
@@ -827,6 +897,16 @@ mod live_step_db_tests {
             "id": STEP,
             "name": "Pick a record",
             "type": "PICK_RECORD",
+            "valid": true,
+            "settings": { "input": input }
+        })
+    }
+
+    fn chat_step(input: Value) -> Value {
+        json!({
+            "id": STEP,
+            "name": "Send a chat message",
+            "type": "SEND_CHAT_MESSAGE",
             "valid": true,
             "settings": { "input": input }
         })
@@ -1282,7 +1362,7 @@ mod live_step_db_tests {
     }
 
     #[tokio::test]
-    async fn a_live_step_of_an_unported_type_reports_the_build_gap() {
+    async fn a_live_step_of_a_type_held_for_a_user_decision_reports_the_build_gap() {
         let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
             return;
         };
@@ -1295,10 +1375,10 @@ mod live_step_db_tests {
             .run_step(
                 &json!({
                     "id": STEP,
-                    "name": "Send a chat message",
-                    "type": "SEND_CHAT_MESSAGE",
+                    "name": "Run some code",
+                    "type": "CODE",
                     "valid": true,
-                    "settings": { "input": { "recipientId": "member-1" } }
+                    "settings": { "input": { "sourceCode": "export const main = async () => 1;" } }
                 }),
                 &machine,
             )
@@ -1306,12 +1386,150 @@ mod live_step_db_tests {
 
         assert_eq!(
             output.error.as_deref(),
-            Some(format!("SEND_CHAT_MESSAGE {WORKFLOW_ACTION_UNAVAILABLE}").as_str())
+            Some(format!("CODE {WORKFLOW_ACTION_UNAVAILABLE}").as_str())
         );
+        assert_eq!(output.result, None);
         assert!(output.wait.is_none());
         assert!(
             !output.is_user_error,
             "the reference retries an unavailable action rather than failing the run"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_send_chat_step_writes_the_thread_once_and_returns_its_id() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let runner = LiveStepRunner::new(
+            workspace.state.clone(),
+            workspace.workspace_id(),
+            uuid_of(RUN),
+            None,
+            None,
+        );
+        let machine = RunMachine::new(RUN, "RUNNING", json!({}));
+        let step = chat_step(json!({
+            "workspaceMemberId": RECIPIENT,
+            "title": "A run needs you",
+            "text": "Person 42 is hot again."
+        }));
+        let first = runner.run_step(&step, &machine).await;
+
+        assert_eq!(first.error, None, "the message reaches the inbox");
+        assert!(!first.is_user_error);
+        let thread_id = first
+            .result
+            .as_ref()
+            .and_then(|result| result.get("threadId"))
+            .and_then(Value::as_str)
+            .expect("the success body carries a thread id");
+        assert_eq!(
+            first
+                .result
+                .as_ref()
+                .expect("a delivered message is a success body")
+                .as_object()
+                .expect("the success body is an object")
+                .keys()
+                .cloned()
+                .collect::<Vec<String>>(),
+            vec![String::from("threadId")],
+            "threadId is the only key the reference hands back"
+        );
+        assert_eq!(
+            thread_id,
+            chat_thread_id(&uuid_of(RUN).hyphenated().to_string())
+                .hyphenated()
+                .to_string(),
+            "the default conversation scope is the run, so the thread key is the run id"
+        );
+        let schema = workspace.schema_name();
+        let threads: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{schema}\".\"messageThread\" WHERE id = $1"
+        )))
+        .bind(chat_thread_id(&uuid_of(RUN).hyphenated().to_string()))
+        .fetch_one(workspace.pool())
+        .await
+        .expect("counting the thread rows");
+        let messages: Vec<(String, Option<String>)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT \"text\", \"subject\" FROM \"{schema}\".\"message\" WHERE \"messageThreadId\" = $1"
+        )))
+        .bind(chat_thread_id(&uuid_of(RUN).hyphenated().to_string()))
+        .fetch_all(workspace.pool())
+        .await
+        .expect("reading the delivered messages");
+
+        assert_eq!(threads, 1, "the step keys one thread per run");
+        assert_eq!(
+            messages
+                .iter()
+                .map(|(_, subject)| subject.clone().unwrap_or_default())
+                .collect::<Vec<String>>(),
+            vec![String::from("A run needs you")],
+            "the delivery writes one message carrying the step title as its subject"
+        );
+        assert_eq!(
+            messages
+                .iter()
+                .map(|(text, _)| text.clone())
+                .collect::<Vec<String>>(),
+            vec![String::from("Person 42 is hot again.")],
+            "the message carries the resolved text"
+        );
+
+        let other_step = json!({
+            "id": "chat-2",
+            "name": "Send a chat message",
+            "type": "SEND_CHAT_MESSAGE",
+            "valid": true,
+            "settings": {
+                "input": {
+                    "workspaceMemberId": RECIPIENT,
+                    "title": "Still the same run",
+                    "text": "Second call for the same run."
+                }
+            }
+        });
+        let third = runner.run_step(&other_step, &machine).await;
+
+        assert_eq!(third.error, None, "the second step also delivers");
+        assert_eq!(
+            third
+                .result
+                .as_ref()
+                .and_then(|result| result.get("threadId")),
+            first
+                .result
+                .as_ref()
+                .and_then(|result| result.get("threadId")),
+            "both steps of the run share the run-scoped thread"
+        );
+
+        let joined: Vec<(String,)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT text FROM \"{schema}\".\"message\" WHERE \"messageThreadId\" = $1 ORDER BY text"
+        )))
+        .bind(chat_thread_id(&uuid_of(RUN).hyphenated().to_string()))
+        .fetch_all(workspace.pool())
+        .await
+        .expect("reading the thread messages");
+
+        assert_eq!(
+            joined
+                .iter()
+                .map(|(text,)| text.clone())
+                .collect::<Vec<String>>(),
+            vec![
+                String::from("Person 42 is hot again."),
+                String::from("Second call for the same run.")
+            ],
+            "every step execution adds its own message to the run thread"
         );
 
         drop_workflow_workspace(&workspace).await;
