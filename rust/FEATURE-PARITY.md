@@ -5909,7 +5909,7 @@ Non-vacuity: with only the production guard reverted and the pins kept
 `model.rs:1252` with a real assertion diff — `composite_scalar_operand`, left
 `"Filter for field \"fullName\" must have exactly one operator"`, right
 `"Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName."`.
-`rustfmt --edition 2021 --check` on both edited files: `RUSTFMT_RC=0`.
+`rustfmt --edition 2021 --check` on both edited files: `RUSTFMT_RC=0`, and `cargo clippy -j 2 -p nudge-server --lib` after both commits: `CLIPPY_RC=0` at `14:30:00Z` with zero warnings in `/tmp/ci290-clippy.log`.
 
 **#288's assertion now encodes the rule.** The unit table listed `(name, value, rendered)` triples and
 compared the error against the copied literal, so it proved five coincidences instead of one invariant. The
