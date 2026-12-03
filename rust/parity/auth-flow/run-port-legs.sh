@@ -51,10 +51,24 @@ check_markers() {
   done
   [ "$ready" = "1" ] || { echo "PORT_LEGS_RC=1 reason=server-never-ready log=/tmp/auth-port-server.log"; exit 1; }
 
+  PORT_INVITE=${PORT_INVITE_FILE:-/tmp/nudge-auth-invite-port.txt}
+  ENV_FILE=${NUDGE_ENV_FILE:-/tmp/nudge-server.env}
+  PSQL=${PSQL:-/opt/homebrew/bin/psql}
+  DBURL=$(/usr/bin/awk -F= '/^PG_DATABASE_URL=/{print substr($0,index($0,"=")+1)}' "$ENV_FILE" 2>/dev/null)
+  if [ -n "$DBURL" ] && [ -x "$PSQL" ]; then
+    ( umask 077; "$PSQL" "$DBURL" -tA \
+      -c "select w.\"inviteHash\" from core.workspace w join core.\"userWorkspace\" uw on uw.\"workspaceId\" = w.id where w.\"inviteHash\" is not null and w.\"inviteHash\" <> '' group by w.id, w.\"inviteHash\" order by count(*) desc" \
+      | /usr/bin/head -1 > "$PORT_INVITE" ) || true
+    echo "PORT_INVITE_BYTES=$(/usr/bin/stat -f '%z' "$PORT_INVITE" 2>/dev/null || echo 0)"
+  else
+    echo "PORT_INVITE_SKIPPED reason=no-psql-or-no-db-url"
+  fi
+
   for th in light dark; do
     echo "=== PORT GUEST $th"
     if node "$PARITY/capture-auth-routes.mjs" --side=port --state=guest --theme="$th" \
-      --dist="$DST_DIST" --origin="http://127.0.0.1:$PORT" --cdp=9472 2>&1; then
+      --dist="$DST_DIST" --origin="http://127.0.0.1:$PORT" --cdp=9472 \
+      --invite-hash-file="$PORT_INVITE" 2>&1; then
       echo "PORT_${th}_RC=0"
     else
       echo "PORT_${th}_RC=$?"
