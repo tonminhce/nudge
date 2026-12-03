@@ -4656,3 +4656,32 @@ a re-measure with a larger cap is the only way to say how many paths carry Cause
 Ownership: `rust/crates/server/src/routes/**` is currently claimed by no live lane, and Causes 1 and 2
 are both inside it (`routes/mod.rs`, `routes/json_etag.rs`), so this cluster is the first block that can
 go to a fresh lane the moment a slot frees.
+
+## Variable-mismatch validation errors carry the reference's definition+use locations, and a list variable at a scalar position is refused (#249, measured 2026-12-03, base `b6f6fe6b`)
+
+The port's variable-validation arm in `rust/crates/server/src/metadata/api/selection.rs` now reproduces the
+reference's two-location contract: a variable whose declared type does not fit the argument position produces
+`GRAPHQL_VALIDATION_FAILED` with locations `[(definition line, column), (use line, column)]` — the `$` of the
+variable DEFINITION and the `$` of its USE, 1-based. `query($id: UUID!){getPageLayout(id:$id){id}}` measures
+`[(1,7),(1,36)]` byte-identical on the reference (`:3001`) and the port (`:3051` built from `23c887c6`), and the
+same holds for the null, absent, Int-at-String and list cases in the rerun artifact
+`rust/parity/meta-converge/uuid-var-264/probe-264-rerun-2026-12-03.json` — 7/7 matched, the four location rows
+byte-identical. The mechanics: `variable_argument`/`declared_type` return the byte offset of each `$`,
+`source_position` converts offset to (line, column), and the mismatch error attaches both.
+
+The second half closes #264's transport residual: a LIST-declared variable at a scalar position
+(`query($id: [String!]!){getPageLayout(id:$id){id}}`) now answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200 like
+the reference, where the port previously answered `BAD_USER_INPUT`/400. Root cause measured in source: the old
+`type_compatible` resolved both sides through `element_type`, which erases list-ness, so the list variable
+collapsed to a scalar-vs-scalar check, passed, and the array value then failed scalar coercion into a transport
+error. The new check rejects a list-declared variable at any non-list position before coercion is consulted.
+
+Non-vacuity: `rust/parity/meta-converge/flip-249.sh` — `FLIP_RED_RC[f1-locations-attachment]=101` names
+`variable_type_mismatches_carry_the_definition_and_use_locations`, `FLIP_RED_RC[f2-list-declared-rejection]=101`
+names `a_list_variable_at_a_scalar_position_carries_the_type_mismatch_refusal`, both GREEN 0 after restore with
+`RESTORED_DIFF_LINES=0`, `ALL_NEW_TESTS_RC=0` (`/tmp/mc-flip-249.log`, stamps 2026-12-03T12:11:59Z).
+
+Open residual for #249: locations on the OTHER validation error kinds — unknown-argument, missing-required and
+the scalar-coercion refusals still answer location-less while the reference attaches a root-field location; the
+command-menu family rows recorded near the top of this file (`root-field position locations`) need a fresh
+two-sided capture before that half can close.
