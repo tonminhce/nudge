@@ -1,0 +1,385 @@
+{
+  "popup": {
+    "rect": {
+      "x": 1204,
+      "y": 36,
+      "w": 200,
+      "h": 289
+    },
+    "style": {
+      "position": "static",
+      "width": "200px",
+      "maxHeight": "659.5px",
+      "padding": "0px",
+      "borderRadius": "16px",
+      "boxShadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+      "backgroundColor": "color(display-p3 1 1 1 / 0.5)",
+      "border": "1px solid color(display-p3 0.922 0.922 0.922)",
+      "zIndex": "auto"
+    },
+    "html": "<div data-open=\"\" data-side=\"bottom\" data-align=\"end\" id=\"_r_d8_\" role=\"dialog\" tabindex=\"-1\" data-base-ui-focusable=\"\" aria-labelledby=\"base-ui-_r_d9_\" data-click-outside-id=\"side-panel\" data-dropdown-content=\"\" data-type=\"picker\" class=\"_popup_zlrze_5 _content_wvat8_1\" style=\"width: 200px;\"><div class=\"sep1vdj\">Object</div><div class=\"_searchContainer_wvat8_100\"><input id=\"base-ui-_r_e8_\" autocomplete=\"off\" placeholder=\"Search\" aria-label=\"Search\" data-dropdown-search=\"\" data-variant=\"plain\" data-focus-ring=\"false\" class=\"_input_9s89k_1 _md_9s89k_68 _search_wvat8_100\" type=\"search\" value=\"\"></div><div data-orientation=\"horizontal\" role=\"separator\" aria-orientation=\"horizontal\" data-dropdown-separator=\"\" class=\"_separator_wvat8_43\"></div><div role=\"group\" data-scrollable=\"true\" class=\"_group_wvat8_28 _section_wvat8_50\"><button type=\"button\" data-selected=\"\" data-color=\"neutral\" data-indicator=\"check\" tabindex=\"0\" id=\"_r_e9_\" aria-pressed=\"true\" data-dropdown-item=\"\" data-dropdown-option-item=\"\" data-actions-visibility=\"hover\" data-actions-placement=\"auto\" data-description-placement=\"inline\" data-selection-appearance=\"default\" class=\"_root_fylp5_2\"><span class=\"_startIcon_fylp5_59\"><div class=\"_root_9ntdy_1\" style=\"background-color: var(--t-color-gray4); color: var(--t-color-gray10);\"><span aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBo",
+    "text": "Object All objects Campaigns Companies Dashboards Lists Notes Opportunities People Probes Tasks Workspace Members Show hidden objects"
+  },
+  "rows": [
+    {
+      "tag": "div",
+      "text": "Object",
+      "rect": {
+        "x": 1205,
+        "y": 37,
+        "w": 198,
+        "h": 33
+      },
+      "style": {
+        "height": "33px",
+        "padding": "8px",
+        "gap": "normal",
+        "alignItems": "normal",
+        "borderRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      },
+      "hasSvg": false,
+      "svg": null
+    },
+    {
+      "tag": "button",
+      "text": "All objects",
+      "rect": {
+        "x": 1209,
+        "y": 111,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.514 0.514 0.514)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Campaigns",
+      "rect": {
+        "x": 1209,
+        "y": 145,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.514 0.514 0.514)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Companies",
+      "rect": {
+        "x": 1209,
+        "y": 179,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.234 0.343 0.801)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Dashboards",
+      "rect": {
+        "x": 1209,
+        "y": 213,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.514 0.514 0.514)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Lists",
+      "rect": {
+        "x": 1209,
+        "y": 247,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.514 0.514 0.514)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Notes",
+      "rect": {
+        "x": 1209,
+        "y": 281,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.275 0.599 0.542)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Opportunities",
+      "rect": {
+        "x": 1209,
+        "y": 315,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.798 0.294 0.285)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "People",
+      "rect": {
+        "x": 1209,
+        "y": 349,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.234 0.343 0.801)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Probes",
+      "rect": {
+        "x": 1209,
+        "y": 383,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.344 0.598 0.342)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Tasks",
+      "rect": {
+        "x": 1209,
+        "y": 417,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.275 0.599 0.542)"
+      }
+    },
+    {
+      "tag": "button",
+      "text": "Workspace Members",
+      "rect": {
+        "x": 1209,
+        "y": 451,
+        "w": 175,
+        "h": 32
+      },
+      "style": {
+        "height": "32px",
+        "padding": "0px 4px",
+        "gap": "8px",
+        "alignItems": "center",
+        "borderRadius": "12px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "16",
+        "stroke": "color(display-p3 0.514 0.514 0.514)"
+      }
+    },
+    {
+      "tag": "div",
+      "text": "Show hidden objects",
+      "rect": {
+        "x": 1205,
+        "y": 284,
+        "w": 198,
+        "h": 40
+      },
+      "style": {
+        "height": "40px",
+        "padding": "4px",
+        "gap": "2px",
+        "alignItems": "normal",
+        "borderRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "fontSize": "13px",
+        "color": "color(display-p3 0.2 0.2 0.2)"
+      },
+      "hasSvg": true,
+      "svg": {
+        "w": "24",
+        "stroke": "color(display-p3 0.4 0.4 0.4)"
+      }
+    }
+  ],
+  "headerText": [
+    {
+      "t": "Object",
+      "fs": "13px",
+      "fw": "500",
+      "color": "color(display-p3 0.2 0.2 0"
+    },
+    {
+      "t": "All objects",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Campaigns",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Companies",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Dashboards",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    },
+    {
+      "t": "Lists",
+      "fs": "13px",
+      "fw": "400",
+      "color": "color(display-p3 0.4 0.4 0"
+    }
+  ]
+}

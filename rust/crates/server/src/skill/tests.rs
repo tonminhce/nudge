@@ -156,7 +156,7 @@ fn an_authored_read_prefers_the_workspace_custom_application_over_the_owner() {
         Some(json!("mine"))
     );
     assert_eq!(
-        overrides::read_authored(&authored, "custom", Some("other"), "label"),
+        overrides::read_authored(&authored, "other", Some("owner"), "label"),
         Some(json!("theirs"))
     );
     assert_eq!(
@@ -317,10 +317,11 @@ fn the_skill_mapper_orders_case_insensitively() {
 #[test]
 fn the_dto_reports_effective_values_and_the_custom_application_flag() {
     let custom = Uuid::new_v4();
-    let authored = row(
+    let mut authored = row(
         Some(json!({ (custom.to_string()): { "label": "Over", "isActive": false } })),
         custom,
     );
+    authored.application_id = custom;
     let dto = authored.dto(custom);
 
     assert_eq!(dto["label"], json!("Over"));

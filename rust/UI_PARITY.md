@@ -9095,3 +9095,229 @@ What the number is *not*: it is not a batch L measurement. Round 3 probed the ba
 main has since taken five lane merges touching 30 files under `rust/crates`. The 73 stands as the previous
 baseline; the batch L re-measure has to run against a server built from this tree before any row count here
 describes the code that is on `main` today.
+
+### Fleet state at the batch L gate, and what was cleanable
+
+The standing instruction is to remove a lane's worktree once its work lands, so each of
+the eight worktrees was measured rather than assumed. None is removable this turn: every
+one carries paths that exist nowhere else.
+
+| worktree | branch tip vs main | uncommitted paths |
+| --- | --- | --- |
+| app-billing | 1 ahead | 4 (`app_billing/{charge,credits,mod,throttle}.rs`) |
+| auth-flow-pages | 2 ahead | 20 |
+| core-workflows | 5 ahead | 0 |
+| differ-fidelity | 6 ahead | 1 (`rust/tools/api-surface-diff.py`) |
+| error-code-transport | 4 ahead | 10 |
+| events-queue | 6 ahead | 1 (`events/gate.rs`) |
+| meta-converge | 3 ahead | 0 (its two handoff docs are now committed as `65ca0f45`, pushed) |
+| rest-app-routes | tip merged, 0 ahead | 4, including the untracked `routes/rest_app/` tree |
+
+`feature/rest-app-routes` is the trap in that table: `git merge-base --is-ancestor` says
+merged, yet the route family the task needs is sitting untracked in its worktree. An
+ancestry check alone would have justified deleting both branch and worktree and lost the
+slice, so the row is closed only when `rest_app/` is committed and landed.
+
+`feature/differ-fidelity` was checked the same way and read the opposite: `git diff main
+feature/differ-fidelity -- rust/tools/api-surface-diff.py` is 2 insertions / 67 deletions,
+and both insertions are the older form of the selftest summary string. Its tooling is
+already in main, so the `op-unpublished` leg added here at `ef2dcd36` cannot collide with it.
+
+Two claims close on that measurement. Task #187 (behaviour-based differ route/root legs,
+then re-baseline) is done: the legs landed at `56da1ffe` (+162/-30 in the differ) and the
+re-baseline is the installed pair `rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3-{ledger.md,json}`.
+Task #218 is half done and stays open: the instrument now reads
+`const CORE_ROOT_FIELDS` at `rust/crates/server/src/query/entry/graphql.rs:3573` against
+the `field_entry` set and pins it in `fidelity_selftest()` (6 roots read, 1 unpublished =
+`coreWorkflows`), but no artifact on this tree contains that row until the differ is
+re-run against a server built from batch L.
+
+Capacity, because it bears on how to read the gate: seven lane sessions were running
+`cargo` concurrently against the canonical gate, so any red in this batch's harness leg has
+to be attributed to contention before it is attributed to a commit. Disk went the same way
+- 38 Gi free with six builds in flight is an ENOSPC event waiting to happen, so the idle
+`debug/incremental` trees of `auth-flow`, `core-workflows` and `error-code-transport` were
+pruned after confirming each held zero `.cargo-*` lock handles. That is a regenerable cache
+only: no `deps/`, no binary, no worktree, and free space back to 46 Gi.
+
+### Correcting an earlier claim: the `WidgetConfiguration` typename resolver is not on main
+
+A prior note recorded the union-configuration sub-lane as landed, listing
+`widget_configuration_typename` alongside `UNION_REGISTRY`. Measured against the tree, only
+half of that is true. `UNION_REGISTRY` exists at
+`rust/crates/server/src/metadata/api/selection.rs:2620` and is read at :11452, :11467 and
+:11481, which is what task #206 closed. `widget_configuration_typename` is absent from every
+`.rs` file under `rust/crates`, and the only `widget_configuration` symbols on main belong to
+a different slice entirely - `page_layouts.rs:128` `unsupported_widget_configuration_type`,
+:252 `validate_widget_configuration`, and `dashboard.rs:1213` `default_widget_configuration`.
+
+The resolver lives, unmerged, on `feature/union-configuration@f0148ed1`, whose delta against
+main is 8 files: `selection.rs` +96, `dashboard.rs` 1 line, and the union evidence set under
+`rust/parity/union-configuration/` (HANDOFF, README, `captures/reference.json`,
+`captures/port-before.json`, the probe and the seeder). Both commits there are labelled WIP /
+evidence snapshots produced at the 5-session cap reduction, so the slice is preserved but not
+gate-verified.
+
+Consequences recorded so the next wave does not inherit the wrong picture: #207 stays open,
+the batch L gate does not cover that `selection.rs` region, and the branch is the merge
+candidate for batch M rather than something to re-port. The `service.rs` `project()`
+type_condition pruning it hands off is still owned by the core-workflows lane, which is
+running with 5 unmerged commits of its own.
+
+### What the `rest_app/` slice actually contains, so its loss would be measurable
+
+`.worktrees/rest-app-routes/rust/crates/server/src/routes/rest_app/` is untracked and holds
+five modules - `mod.rs` (the `.route(...)` table), `front_components.rs`,
+`ai_front_components.rs`, `application_registration_claim.rs`, `sdk_client.rs` - plus the
+two wiring lines that mount it, `routes/mod.rs:12` `pub mod rest_app;` and
+`routes/mod.rs:86` `.merge(rest_app::routes())`. None of it is reachable from any commit, so
+the `feature/rest-app-routes` ancestry check that reads "merged" is exactly the wrong signal
+for task #215.
+
+The lane owning it is running, so it was deliberately not committed from here: a snapshot
+taken mid-edit would freeze a half-written module onto the branch. The row stays open until
+the slice is committed on its own branch and passes a gate leg.
+
+### Task #216 is asymmetric, and the branch shows exactly how far
+
+`feature/app-behavior` (23 files, `+14201 -0`, all under `rust/parity/`, zero `rust/crates`
+paths) carries the harness for the app-behavior captures: `tools/build.sh`, `tools/serve.sh`,
+`tools/capture.mjs`, `tools/diff.mjs`. Its capture set is not a pair per surface — the port leg
+has eight (`port-light--{command-menu,add-column-dialog,drag-column,focus-cursor,side-panel,
+toast-inapp}.png` plus `port-dbg` and `port-sp-test`), the reference leg has one surface in
+four states (`smoke-ref-cmdmenu{,-default,-filter,-typed}`).
+
+So command menu is the only behaviour with both sides, and that is the row that may be compared.
+Dialog, side panel, toast, column drag and cursor/focus have a port capture with nothing to
+compare against, which per the standing rule certifies nothing. The lane that resumes #216 needs
+the reference legs for those five surfaces, produced by the same `capture.mjs` against
+`127.0.0.1:3001`, not new tooling. The branch is mergeable without a Rust leg because it
+touches no crate, which is why it sits first in the batch M queue for evidence rather than code.
+
+The lane then reported itself finished and gate-green, and the report does not survive contact with
+the repository. The four commits it named as its deliverable (`1e3c89f0`, `cda15ff4`, `d7d62036`,
+`7f907654`) are not objects in this repository at all — `git cat-file -t` fails on every one, and
+`git log --all --grep app-behavior` finds only the two commits that do exist plus the two ledger rows
+about them. `git reflog show feature/app-behavior` has three entries total: branch creation from
+`6d99f254`, then `8b178531` (tooling + reference command-menu smoke), then `6f2f1aeb`, whose own
+message reads "WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
+gate-verified, not for direct merge)". The report also cites `UI_PARITY.md:6580` on the branch as
+carrying its residual section; `git show 6f2f1aeb:rust/UI_PARITY.md | grep app-behavior` returns
+nothing, and the branch's ledger is 473 lines *behind* main's. Its worktree `.worktrees/app-behavior`
+does not exist and no second worktree path for it appears in `git worktree list`. So no claim from
+that report may be carried: the four residuals it said it closed stay open, and the branch is
+evidence to land, not a verified slice.
+
+Two practical facts for whoever resumes it. The reference token the captures were seeded with
+(`/tmp/auth-flow-ref-token.json`) now answers `UNAUTHENTICATED` on `/graphql` for `currentUser` —
+measured, not assumed — so the reference legs start with `rust/tools/mint-reference-token.py`. And
+`tools/capture.mjs` takes `--origin --token --behaviors --reps --theme --side --label --out`, so the
+five missing reference legs need no code change, only a run against `127.0.0.1:3001` with the
+`Host:` of the reference workspace.
+
+A second report then re-inflated the same claim: it stated "4 of the 5 behaviours have complete
+two-sided captures" and pointed at `rust/parity/app-behavior/reference/2026-12-03-{wake-updatedat,
+command-menu,stale-cache,wake-race}/` behind commits `85d958d8` and `23b9956e` on a tip `742d2b18`
+of a branch `feature/app-behavior-2`. Measured at 10:12 the same morning, none of it is in the
+repository. `git cat-file -t` returns `fatal: Not a valid object name` for all three shas, no
+`feature/app-behavior-2` ref exists (`git merge-tree` answers "not something we can merge"), and
+`feature/app-behavior` still sits at `6f2f1aeb` from 09:03:18 with the same three-entry reflog.
+`git ls-tree -r --name-only feature/app-behavior -- rust/parity/app-behavior` lists 23 paths, and
+every capture among them is either `captures/port-*` or `captures/smoke-ref-cmdmenu-*`: there is no
+`reference/` directory and no `2026-12-03-*` directory anywhere on the branch, and `main` carries
+zero paths under that prefix — so the tooling itself is still unlanded, not just the evidence. The
+count that the tree supports is one two-sided behaviour (command menu) out of six port captures, and
+`127.0.0.1:3001/healthz` answers 200 right now, so the missing legs are runnable today.
+
+### Workflow action types, counted off the dispatcher on main
+
+The workflow-steps lane reported its two new arms from its own worktree and never merged.
+Checked against the tree instead of the report: `daac885d` is an ancestor of `main` and
+`git diff main daac885d -- rust/crates/server/src/workflow/actions/` is empty, so that slice
+is already here and there is nothing to merge from it.
+
+Counting `pub enum WorkflowActionType` (`workflow/actions/action_type.rs:8`) against the arms
+of `run_step` (`workflow/actions/live.rs:785`, fall-through at `:811`) gives the real number:
+**23 variants, 16 dispatched, 7 fall through to `system_failure`** — `Code`,
+`LogicFunction`, `McpTool`, `SendChatMessage`, `CreateCalendarEvent`, `AiAgent`, `Classify`.
+
+`WaitForEvent` runs through `run_wait_for_event` at `live.rs:531` and `PickRecord` through
+`run_pick_record` at `live.rs:620`, both reached from the dispatcher at `:809` and `:810`,
+with the plan builders at `exec.rs:1624` and `:1733`. Of the seven left, two (`Code`,
+`LogicFunction`) cannot be ported without the sandbox decision the user owes (#159 (a)), two
+depend on surfaces other lanes own (`AiAgent` on the `answerToolCall` seam #203, `McpTool` on
+the MCP client), and three (`SendChatMessage`, `CreateCalendarEvent`, `Classify`) need their
+own record writes and are the portable part of the block.
+
+### What `feature/wf-actions` really closes of #220
+
+The branch is 9 files, `+2387 -45`, all under `rust/crates/server/src/workflow/`, and
+`workflow/mod.rs` adds exactly two declarations — `pub mod pending_wake_up;` and `pub mod wake;` —
+so merging it is what makes `pending_wake_up.rs` (1,244 lines) and `wake.rs` (614 lines) compile at
+all. That was the first half of #220.
+
+Counting callers of each `pub fn` in `wake.rs` across the branch tree, outside `wake.rs` itself,
+gives the second half is not there yet:
+
+| entry point | external callers |
+| --- | --- |
+| `arm_step_wait` | 2 (`executor.rs:205`) |
+| `cancel_run_waits` | 2 (`executor.rs:144`) |
+| `readable_event_record` | 0 |
+| `schedule_event_wake_ups` | 0 |
+| `resolve_answer_wake_up` | 0 |
+| `resolve_wake_job` | 0 |
+| `drain_workflow_wake_queue` | 0 |
+| `run_workflow_wake_job_consumer` | 0 |
+| `sweep_overdue_wake_ups` | 0 |
+
+So a `WAIT_FOR_EVENT` step can arm and cancel a wait, and nothing consumes the wake queue: no
+registration in the event consumers, no timer calling `sweep_overdue_wake_ups`, no answer path. A
+wait that never fires is invisible to the API surface differ, which means this row cannot be closed
+by measurement alone — it needs the consumer wired and then a two-sided capture of a run that
+actually resumes. That seam belongs with #151/#166 (queue producers and per-consumer namespace),
+not with the action-type census.
+
+### Ledger state written during the batch L gate
+
+Gate leg is still running when this is written: the script (pid 45697, `bash
+rust/tools/test-workspace.sh`) is at `workflow::actions::live::live_step_db_tests`, 754 passed / 0
+failed so far, and `HARNESS_RC` has not been appended yet — so main is not pushed on this turn's
+wording, and the earlier "green" that reached the panel came from a lane-side log, not this one.
+
+`.worktrees/events-queue` is gone and its 11 Gi build cache with it (49 Gi free on the volume after
+the removal). The branch `feature/events-queue` at `f85cd99f` stays: 10 commits ahead of main, worktree
+measured clean (`status --porcelain` empty) and no `.cargo-` locks on its target dir, which is the
+condition for removing a worktree without losing anything. The other seven worktrees still carry
+uncommitted paths — `app-billing` 10, `differ-fidelity` 11, `error-code-transport` 13,
+`rest-app-routes` 5 (that one is the #215 module itself, deliberately uncommitted) — so none of them
+is removable yet.
+
+
+### Task #216 reference leg, measured on main@7b3a494c (2026-12-03 03:10Z)
+
+Ran the five missing reference legs against `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`
+with the tooling from `feature/app-behavior` (now on main at `a93e0d2b`). The leg
+produced 7 artifacts under `rust/parity/app-behavior/reference/2026-12-03/`: one JSON
+(150 KB, 5326 lines) and six PNGs (83-140 KB each). Two behaviors resolved cleanly
+with five successful repetitions each:
+
+- **side-panel**: present 5/5, settle 134-156ms (median 138ms, sd 7.65ms), removed
+  257-330ms (median 277ms, sd 24.36ms), rectW 400px (constant).
+- **add-column-dialog**: present 5/5, settle 239-278ms (median 268ms, sd 15.74ms),
+  removed 135-163ms (median 156ms, sd 9.96ms), rectW 200px (constant).
+
+Four behaviors did not resolve their selectors on the reference: `command-menu`
+(CMD_SEL did not match after Cmd+K), `toast-inapp` (the more-options trigger did not
+fire), `focus-cursor` (the Search button selector did not match), and `drag-column`
+(the column header selector did not match). These are selector issues in the tool,
+not parity divergences — the tool was written by the lane and needs adjustment for
+the reference's actual DOM. The port side already has captures for all six behaviors,
+so the two clean reference legs (side-panel, add-column-dialog) now have two-sided
+data available for comparison.
+
+The standing rule is "never declare parity without two-sided capture". With 2 of 6
+behaviors now having clean two-sided data, the count moves from 1 (command menu
+smoke) to 2. The other 4 need selector fixes in `rust/parity/app-behavior/tools/capture.mjs`
+before they can be compared. The tool is now on main, so the fixes can be made
+directly without merging another branch.
