@@ -1,10 +1,10 @@
 {
  "side": "port",
  "route": "authorize",
- "requestedUrl": "http://127.0.0.1:3024/authorize",
+ "requestedUrl": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
  "mounted": true,
  "capture": {
-  "requested": "http://127.0.0.1:3024/authorize",
+  "requested": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
   "viewport": {
    "width": 1440,
    "height": 900
@@ -1437,7 +1437,7 @@
     "found": true,
     "matchCount": 1,
     "tag": "BODY",
-    "text": "You need to enable JavaScript to run this app. AWelcome, Aggregate Parity.ContinuePrivacy Policy•Terms of Service window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-5aadfad1bc5499.js'; const wasm = await init({ module_or_path: '/nudge-front-app-63bfb3038460c540_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
+    "text": "You need to enable JavaScript to run this app. AWelcome, Aggregate Parity.ContinuePrivacy Policy•Terms of Service window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-4f034760d7c73cb6.js'; const wasm = await init({ module_or_path: '/nudge-front-app-76ec283d7b3b37c3_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
     "attributes": {},
     "rect": {
      "x": 0,
@@ -1542,7 +1542,7 @@
      },
      {
       "tag": "SCRIPT",
-      "text": "import init, * as bindings from '/nudge-front-app-5aadfad1bc5499.js'; const wasm = await init({ module_or_path: '/nudge-front-app-63bfb3038460c540_bg.wasm' }); ",
+      "text": "import init, * as bindings from '/nudge-front-app-4f034760d7c73cb6.js'; const wasm = await init({ module_or_path: '/nudge-front-app-76ec283d7b3b37c3_bg.wasm' })",
       "rect": {
        "x": 0,
        "y": 0,

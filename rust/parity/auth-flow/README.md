@@ -48,15 +48,16 @@ Read with `diff-detail.md`, which lists the landed URL per side and the node key
 do not line up. Every row is `DELTA`, none is `MATCH`. Two things drive that, and they are
 different in kind:
 
-- **The sides do not land on the same page.** In ten of the twelve authed pairs and in most
-  guest pairs the reference sits inside its app shell (`/objects/probes`, ~1,600 nodes) or
-  its own sign-in page (`/welcome`, ~1,240 nodes) while the port sits on the captured route
-  (51–203 nodes). The style column is 0 only because the two dumps share no comparable node
-  — it is not evidence of style parity.
+- **The sides do not land on the same page.** In ten of the twelve authed pairs the reference
+  sits inside its app shell (`/objects/probes`, ~1,600 nodes) while the port sits on the
+  captured route (51–203 nodes). In the guest rows both sides usually leave the route for
+  `/welcome`, but the reference draws its full sign-in page (~1,240 nodes) and the port draws
+  its compact card (75–76 nodes). The style column is 0 wherever the two dumps share no
+  comparable node — it is not evidence of style parity.
 - **The port cannot read a signed-in status at all.** `currentUser` over `/metadata` answered
   500 for every selection on every port server whose binary predates `e9de35a6`, so the
-  `COMPLETED` branch of `rust/crates/front-app/src/auth_pages/steps.rs:149-152` and
-  `:185-188` never fired here. A signed-in capture therefore shows step content where the
+  `COMPLETED` branch of `rust/crates/front-app/src/auth_pages/steps.rs:179-190` never
+  fired here. A signed-in capture therefore shows step content where the
   reference shows its landing route. The rule is ported and unit-pinned; it is not
   live-verifiable on this branch yet, because the merged main does not compile its server
   (`HANDOFF.md`, "main's `nudge-server` does not compile"), so no post-fix binary exists.
@@ -83,7 +84,7 @@ The pairs that do overlap:
   `/auth/workspace-from-invite-hash` fails (`pages/onboarding.rs:806`, `HANDOFF.md` item 6).
 - The ten `/welcome`-vs-`/welcome` guest rows — with no stored token `AuthPage` shows the
   sign-in card and a late effect navigates to `/welcome`
-  (`rust/crates/front-app/src/auth_pages.rs`, `no_session_pending`), which is where the
+  (`auth_pages.rs:359`, `steps.rs:185`, target `SIGN_IN_TARGET` = `/welcome` at `auth_pages.rs:36`), which is where the
   reference's own status rules send a guest
   (`packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:100-108`).
   The ~1,240 vs ~75 node gap there is the mass of the reference's sign-in page, a surface
@@ -108,8 +109,8 @@ reference's — leave the route for the landing page — and this row becomes a 
 rather than a content diff.
 
 `/getting-started` and `/authorize` are two-sided against a ceiling of a different kind: the
-port answers both operations from `STUB_ROOTS` (`rust/crates/server/src/metadata/api/service.rs:10946`,
-`:11152`) so `gettingStartedProgress` yields an empty step list and
+port answers both operations from `STUB_ROOTS` (`rust/crates/server/src/metadata/api/service.rs:11385`,
+`:11590`) so `gettingStartedProgress` yields an empty step list and
 `findApplicationRegistrationByClientId` yields a null registration. The port's
 `/getting-started` therefore draws the static stack shell (203 nodes) with no step rows; the
 reference's dump for the same route is its landing page because that user is completed, so
@@ -121,7 +122,7 @@ shared `/welcome` sign-in surface.
 
 `/authorize` has one extra ceiling on the port side: the consent card needs
 `findApplicationRegistrationByClientId`, which is a schema-only stub in the port
-(`rust/crates/server/src/metadata/api/service.rs:10946-10950`) with 0 rows behind it, so
+(`rust/crates/server/src/metadata/api/service.rs:11385`) with 0 rows behind it, so
 the port can only show its not-found branch. See `HANDOFF.md`.
 
 ## Layout provenance

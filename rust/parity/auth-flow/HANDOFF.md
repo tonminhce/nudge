@@ -24,7 +24,7 @@ in). Reference paths are Twenty 2.61.0 at
    other node in the card matches.
 
 2. **`findApplicationRegistrationByClientId` is a schema-only stub.**
-   `rust/crates/server/src/metadata/api/service.rs:10946-10950` lists it in `STUB_ROOTS`
+   `rust/crates/server/src/metadata/api/service.rs:11385` lists it in `STUB_ROOTS`
    with return type `PublicApplicationRegistration`, so the query answers with the right
    shape and a null payload, and `core."applicationRegistration"` holds 0 rows in the
    parity workspace. Consequence: the `/authorize` consent card cannot render on the
@@ -38,8 +38,8 @@ in). Reference paths are Twenty 2.61.0 at
 
 ## Server defect found while re-checking the authed captures (fixed on main, not yet in the lane's binary)
 
-Measured 2026-12-03 against four running port servers (`:3000`, `:3022`, `:3024` — this
-branch changes no server file) with a freshly minted parity token:
+Measured 2026-12-03 against the three then-running port servers (`:3000`, `:3022`, `:3024` —
+this branch changes no server file) with a freshly minted parity token; `:3040` refused:
 
 ```
 POST /metadata {"query":"{ currentUser { id } }"}  →
@@ -72,7 +72,8 @@ where the reference drew its landing page. Rebuild the lane server from a post-`
 tree and re-run `capture-auth-routes.mjs --side=port` before treating the step rows as
 port-side gaps — with the fix the expected port behaviour is the reference's (leave the
 route for the landing page), because `onboarding_status`
-(`rust/crates/server/src/auth/onboarding.rs:153-109`) derives `COMPLETED` for this fixture
+(`rust/crates/server/src/auth/onboarding.rs:153`, deciding through
+`resolve_onboarding_status` at `:86-109`) derives `COMPLETED` for this fixture
 from `core."workspace"."activationStatus" = 'CREATED'` with no pending step variable.
 
 ## main's `nudge-server` does not compile, so the re-capture above is blocked
@@ -94,6 +95,14 @@ Until those land, no lane can build a post-`e9de35a6` server, so the `currentUse
 stays unavailable to every capture on this branch and the step rows keep the port-side
 "renders content" evidence described above.
 
+Attribution: the broken lines come from two commits that say they were not gated —
+`f24b860d WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
+gate-verified, not for direct merge)` (dispatcher initializers, also the source of the 47
+`cargo fmt --all --check` diffs in `crates/server/**` that every lane now inherits) and
+`78d15d23 WIP snapshot 2026-12-03: preserve uncommitted lane work before worktree reclaim
+(not gate-verified, not for direct merge)` (the `exec.rs` conversion). Both are ancestors of
+`main` at `e54e3d83`.
+
 ## Frontend files this lane may not touch
 
 2a. **`pages/utility.rs` still carries the onboarding gate this lane replaced.** This lane
@@ -109,7 +118,7 @@ bin-only crate an unused `pub` item is dead code for the non-test targets, so
 three (the `step_gate_releases_only_users_past_the_step` test at `:257-283` keeps the rule
 alive for the TEST target only). **This lane's clippy leg is therefore red until someone
 lands the deletion below**, because this lane cannot edit the file. `GatedStep` (`:26-42`) must stay:
-`rust/crates/front-app/src/auth_pages/steps.rs:11` imports it and `:149-152` reads its
+`rust/crates/front-app/src/auth_pages/steps.rs:11` imports it and `:145-153` reads its
 `status_token` table, which is where the step pages get their status tokens.
 `onboarding_status_of` (`:67-72`) and `HOME_TARGET` (`:16`) also stay — `auth_pages` imports
 both. Needed: delete `OnboardingStepGate`, `step_gate_target`, `ONBOARDING_STATUS_DOCUMENT`
@@ -129,7 +138,7 @@ mid-onboarding, which the read-only reference cannot give.
    more than geometry: the port's parity user never gets a status read at all — `currentUser`
    over `/metadata` answers 500 for every selection, see the blocker section below, so
    `steps.rs` sees no status and renders the step. Neither upstream nor
-   `rust/crates/front-app/src/auth_pages/steps.rs:185-188` bounces a user whose status is
+   `rust/crates/front-app/src/auth_pages/steps.rs:179-190` bounces a user whose status is
    missing — only `COMPLETED` bounces. So the port renders the step and the reference renders
    the landing page, and the rule is nevertheless ported. Do not "fix" this by writing
    `COMPLETED` into the fixture: `postgres://…@127.0.0.1:5444/nudge_ui_parity` is shared by
@@ -152,7 +161,7 @@ in the settings model plus the DPA page body.
 (`usePageChangeEffectNavigateLocation.ts:144-176`) run before the `/dpa` rule and use the
 already-loaded current user, so an in-progress user who opens `/dpa` goes to their step,
 not to the legal page. The port's `fetch_current_user` query
-(`rust/crates/front-app/src/auth.rs:461`) does not select `onboardingStatus`, so
+(`rust/crates/front-app/src/auth.rs:459`) does not select `onboardingStatus`, so
 `rust/crates/front-app/src/auth_pages.rs` issues one extra
 `query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }` to reproduce the
 same ordering. Adding `onboardingStatus` to the `fetch_current_user` selection would drop
@@ -211,20 +220,20 @@ that round-trip; the behaviour is equivalent as written.
 ## Server roots behind the step pages (all in the forbidden `crates/server/**`)
 
 Every op the step pages call resolves on the port, but most are shape-only. The table below
-is the `STUB_ROOTS` list (`rust/crates/server/src/metadata/api/service.rs:10755`) with the
-dispatch that answers them (`rust/crates/server/src/metadata/api/handlers.rs:254`
+is the `STUB_ROOTS` list (`rust/crates/server/src/metadata/api/service.rs:11193`) with the
+dispatch that answers them (`rust/crates/server/src/metadata/api/handlers.rs:266`
 `name if stub_root(name).is_some() => stub_root(ctx)`), so each call returns the reference's
 envelope with a null or empty payload and no row is written:
 
 | root | stub entry | reference document |
 | --- | --- | --- |
-| `gettingStartedProgress` | `service.rs:11152` | `getting-started/graphql/queries/gettingStartedProgress.ts` |
-| `updateGettingStarted` | `service.rs:12302` | `getting-started/graphql/mutations/updateGettingStarted.ts` |
-| `listPlans` | `service.rs:11172` | `settings/billing/graphql/queries/listPlans.ts` |
-| `activateWorkspace` | `service.rs:11337` | `workspace/graphql/mutations/activateWorkspace.ts` (`data: $input`) |
-| `completeBookCallOnboardingStep` | `service.rs:11432` | `onboarding/graphql/mutations/completeBookCallOnboardingStep.ts` |
-| `sendInvitations` | `service.rs:12077` | `workspace-invitation/graphql/mutations/sendInvitations.ts` (`emails`, `roleId`, not an input object) |
-| `skipSyncEmailOnboardingStep` | `service.rs:12142` | `onboarding/graphql/mutations/skipSyncEmailOnboardingStep.ts` |
+| `gettingStartedProgress` | `service.rs:11590` | `getting-started/graphql/queries/gettingStartedProgress.ts` |
+| `updateGettingStarted` | `service.rs:12740` | `getting-started/graphql/mutations/updateGettingStarted.ts` |
+| `listPlans` | `service.rs:11610` | `settings/billing/graphql/queries/listPlans.ts` |
+| `activateWorkspace` | `service.rs:11775` | `workspace/graphql/mutations/activateWorkspace.ts` (`data: $input`) |
+| `completeBookCallOnboardingStep` | `service.rs:11870` | `onboarding/graphql/mutations/completeBookCallOnboardingStep.ts` |
+| `sendInvitations` | `service.rs:12515` | `workspace-invitation/graphql/mutations/sendInvitations.ts` (`emails`, `roleId`, not an input object) |
+| `skipSyncEmailOnboardingStep` | `service.rs:12580` | `onboarding/graphql/mutations/skipSyncEmailOnboardingStep.ts` |
 
 `gettingStartedProgress` returning an empty step list is what makes `/getting-started` render
 an empty stack: the reference fills it from the AI-workspace-onboarding service

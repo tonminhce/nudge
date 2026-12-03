@@ -1687,7 +1687,7 @@
     "found": true,
     "matchCount": 1,
     "tag": "BODY",
-    "text": "You need to enable JavaScript to run this app. Upgrade your free trialInsert your billing details to get a free trial and more AI creditsUpgraded· FREENo charge will be made. You'll receive an email reminder 7 days before it ends.ContinueLog outBook a Call window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-38e867afeb783a6b.js'; const wasm = await init({ module_or_path: '/nudge-front-app-93f0098855e0243b_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
+    "text": "You need to enable JavaScript to run this app. Upgrade your free trialInsert your billing details to get a free trial and more AI creditsUpgraded· FREENo charge will be made. You'll receive an email reminder 7 days before it ends.ContinueLog outBook a Call window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-4f034760d7c73cb6.js'; const wasm = await init({ module_or_path: '/nudge-front-app-76ec283d7b3b37c3_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
     "attributes": {},
     "rect": {
      "x": 0,
@@ -1792,7 +1792,7 @@
      },
      {
       "tag": "SCRIPT",
-      "text": "import init, * as bindings from '/nudge-front-app-38e867afeb783a6b.js'; const wasm = await init({ module_or_path: '/nudge-front-app-93f0098855e0243b_bg.wasm' })",
+      "text": "import init, * as bindings from '/nudge-front-app-4f034760d7c73cb6.js'; const wasm = await init({ module_or_path: '/nudge-front-app-76ec283d7b3b37c3_bg.wasm' })",
       "rect": {
        "x": 0,
        "y": 0,

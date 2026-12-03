@@ -1,8 +1,8 @@
 [
  {
   "route": "authorize",
-  "nodes": 51,
-  "finalUrl": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+  "nodes": 76,
+  "finalUrl": "http://127.0.0.1:3024/welcome",
   "heading": []
  }
 ]
