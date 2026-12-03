@@ -225,7 +225,10 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
             "updatedAt",
             "workflowVersionId",
         ],
-        &[("frontComponent", "FrontComponent")],
+        &[
+            ("frontComponent", "FrontComponent"),
+            ("payload", "CommandMenuItemPayload"),
+        ],
     ),
     (
         "ConnectedAccountPublicDTO",
@@ -2616,6 +2619,16 @@ type UnionEntry = (&'static str, &'static [UnionMember]);
 
 const UNION_REGISTRY: &[UnionEntry] = &[
     (
+        "CommandMenuItemPayload",
+        &[
+            (
+                "ObjectMetadataCommandMenuItemPayload",
+                &["objectMetadataItemId"],
+            ),
+            ("PathCommandMenuItemPayload", &["path"]),
+        ],
+    ),
+    (
         "PageLayoutWidgetPosition",
         &[
             ("PageLayoutWidgetCanvasPosition", &["layoutMode"]),
@@ -2942,6 +2955,7 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ),
     ("BarChartData", "series", "[BarChartSeries!]!"),
     ("CommandMenuItem", "frontComponent", "FrontComponent"),
+    ("CommandMenuItem", "payload", "CommandMenuItemPayload"),
     (
         "ConnectedAccountPublicDTO",
         "connectionParameters",
@@ -15764,6 +15778,66 @@ mod tests {
                 json!({})
             ),
             vec!["Unknown type \"Nope\". Did you mean \"Role\"?"]
+        );
+    }
+
+    #[test]
+    fn command_menu_item_payload_selections_are_validated_against_the_union_members() {
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload } } }",
+                json!({})
+            ),
+            vec!["Field \"payload\" of type \"CommandMenuItemPayload\" must have a selection of subfields. Did you mean \"payload { ... }\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ path } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"path\" on type \"CommandMenuItemPayload\". Did you mean to use an inline fragment on \"PathCommandMenuItemPayload\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ ... on PathCommandMenuItemPayload{ path } } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ ... on ObjectMetadataCommandMenuItemPayload{ objectMetadataItemId } } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ __typename } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ ... on PathCommandMenuItemPayload{ nope } } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"nope\" on type \"PathCommandMenuItemPayload\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ ... on Nope{ x } } } } }",
+                json!({})
+            ),
+            vec!["Unknown type \"Nope\". Did you mean \"Role\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ findManyApplications{ commandMenuItems{ payload{ ... on CommandMenuItem{ id } } } } }",
+                json!({})
+            ),
+            vec!["Fragment cannot be spread here as objects of type \"CommandMenuItemPayload\" can never be of type \"CommandMenuItem\"."]
         );
     }
 }

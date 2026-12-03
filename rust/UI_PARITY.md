@@ -3898,8 +3898,41 @@ regenerated with `rust/tools/auth-credential-probe.py` and `rust/tools/probe-ref
    `auth::middleware::parse_bearer_scheme`, so the subscription surface still disagrees with the
    extractor on scheme case.
 10. Three reference types are UNIONs (`PageLayoutWidgetPosition`, `WidgetConfiguration`,
-    `CommandMenuItemPayload`) and cannot be tabled in an object-typed `RegistryEntry`; a selection
-    under them stays unvalidated.
+    `CommandMenuItemPayload`). They cannot be tabled in an object-typed `RegistryEntry`, so the
+    differ's static union leg (`tools/api-surface-diff.py:1757-1785`, which reads only
+    `TYPE_REGISTRY` and its `registryLines` index) reports all three as unvalidated even though
+    `UNION_REGISTRY` (`metadata/api/selection.rs:2617`) is the table the validator actually reads.
+    Measured 2026-12-03 against the live reference (`parity/backend/union-command-menu-payload-2026-12-03.json`,
+    `parity/backend/reference-union-members-2026-12-03.json`): the two page-layout unions already
+    answer the reference's messages, pinned by the tests at `metadata/api/selection.rs:15707` and
+    `:15732`, so those two rows are instrument attribution and belong to the differ, not the port.
+    `CommandMenuItemPayload` was a real gap — the name appeared nowhere in the port, so every
+    selection under `commandMenuItems { payload … }` validated silently (6 of the 8 probe cases
+    diverged). Now declared: the union and both members with their field lists in `UNION_REGISTRY`,
+    the child tuple `("payload", "CommandMenuItemPayload")` on `CommandMenuItem`, and the
+    `OBJECT_FIELD_TYPES` entry that carries the leaf rule's type text; pinned by
+    `command_menu_item_payload_selections_are_validated_against_the_union_members`, which runs the
+    8 cases through `findManyApplications { commandMenuItems { payload … } }` — the reference answers
+    the same 8 messages on both paths (`parity/backend/union-command-menu-payload-2026-12-03.json`,
+    `referenceNestedApplicationPath`).
+    The top-level `commandMenuItems` root stays outside `ROOT_FIELDS`
+    (`metadata/api/selection.rs:4001`, pinned `!is_validated_root` at `:12722`) because the port
+    serves that root as a Relay connection (`metadata/api/handlers.rs:195`,
+    `metadata/api/collections.rs:981`, tests `metadata/api/service.rs:5169-5633`) while the reference
+    publishes an argument-less plain list — the `commandMenuItems` wire-contract cluster below.
+    Table it only together with that cluster, otherwise the app's own query
+    (`front-app/src/records.rs:62`, sent to `Endpoint::Metadata` at `:251-258`) starts failing
+    validation on `edges`.
+10b. `WidgetConfiguration` is declared in `UNION_REGISTRY` but the leaf rule does not reach it:
+    `OBJECT_FIELD_TYPES` has no `("PageLayoutWidget", "configuration", "WidgetConfiguration!")` row,
+    so a bare `configuration` answers `ok` where the reference answers
+    `Field "configuration" of type "WidgetConfiguration!" must have a selection of subfields. Did you
+    mean "configuration { ... }"?` (`metadata/api/selection.rs:11905`, the leaf rule; the port's own
+    dashboard query sends the bare form at `front-app/src/dashboard.rs:53`, so it is rejected by the
+    reference). Three pieces must land together: the `OBJECT_FIELD_TYPES` row, the client query in
+    the reference's inline-fragment form, and the member-shaped answer at
+    `metadata/api/service.rs:1692` (`page_layout_widget_dto`) plus the union-aware `project`
+    (`service.rs:2168`), which today returns every selected member's fields.
 11. The port's `/auth/impersonate*` routes have no reference counterpart, so their error wording has
     nothing to be measured against.
 12. `metadata/api.rs:541` `unknown_root_rejection` never appends `Did you mean …?`, while the

@@ -1,0 +1,154 @@
+{
+ "note": "ROOT_FIELDS (selection.rs:4001) does not list commandMenuItems, so the top-level root is unvalidated; the union rules fire on the validated findManyApplications->commandMenuItems->payload path. Reference messages are identical on both paths.",
+ "port": {
+  "bare-leaf": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "known-other-type": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "member-bad-field": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "obj-member": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "plain-subfield": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "real-member-ok": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "typename-only": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  },
+  "unknown-type": {
+   "data": {
+    "commandMenuItems": []
+   },
+   "messages": []
+  }
+ },
+ "reference": {
+  "bare-leaf": {
+   "data": null,
+   "messages": [
+    "Field \"payload\" of type \"CommandMenuItemPayload\" must have a selection of subfields. Did you mean \"payload { ... }\"?"
+   ]
+  },
+  "known-other-type": {
+   "data": null,
+   "messages": [
+    "Fragment cannot be spread here as objects of type \"CommandMenuItemPayload\" can never be of type \"CommandMenuItem\"."
+   ]
+  },
+  "member-bad-field": {
+   "data": null,
+   "messages": [
+    "Cannot query field \"nope\" on type \"PathCommandMenuItemPayload\"."
+   ]
+  },
+  "obj-member": {
+   "data": {
+    "commandMenuItems": [
+     {
+      "id": "2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d",
+      "payload": null
+     }
+    ]
+   },
+   "messages": []
+  },
+  "plain-subfield": {
+   "data": null,
+   "messages": [
+    "Cannot query field \"path\" on type \"CommandMenuItemPayload\". Did you mean to use an inline fragment on \"PathCommandMenuItemPayload\"?"
+   ]
+  },
+  "real-member-ok": {
+   "data": {
+    "commandMenuItems": [
+     {
+      "id": "2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d",
+      "payload": null
+     }
+    ]
+   },
+   "messages": []
+  },
+  "typename-only": {
+   "data": {
+    "commandMenuItems": [
+     {
+      "id": "2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d",
+      "payload": null
+     }
+    ]
+   },
+   "messages": []
+  },
+  "unknown-type": {
+   "data": null,
+   "messages": [
+    "Unknown type \"Nope\". Did you mean \"Role\"?"
+   ]
+  }
+ },
+ "reference_nested_application_path": {
+  "nested-bare-leaf": {
+   "messages": [
+    "Field \"payload\" of type \"CommandMenuItemPayload\" must have a selection of subfields. Did you mean \"payload { ... }\"?"
+   ]
+  },
+  "nested-known-other-type": {
+   "messages": [
+    "Fragment cannot be spread here as objects of type \"CommandMenuItemPayload\" can never be of type \"CommandMenuItem\"."
+   ]
+  },
+  "nested-member-bad-field": {
+   "messages": [
+    "Cannot query field \"nope\" on type \"PathCommandMenuItemPayload\"."
+   ]
+  },
+  "nested-member-ok": {
+   "messages": []
+  },
+  "nested-obj-member": {
+   "messages": []
+  },
+  "nested-plain-subfield": {
+   "messages": [
+    "Cannot query field \"path\" on type \"CommandMenuItemPayload\". Did you mean to use an inline fragment on \"PathCommandMenuItemPayload\"?"
+   ]
+  },
+  "nested-typename-only": {
+   "messages": []
+  },
+  "nested-unknown-type": {
+   "messages": [
+    "Unknown type \"Nope\". Did you mean \"Role\"?"
+   ]
+  }
+ }
+}
