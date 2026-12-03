@@ -33,7 +33,7 @@ impl ToastTone {
             Self::Info => "info-circle",
             Self::Success => "square-rounded-check",
             Self::Warning => "alert-triangle",
-            Self::Error => "circle-x",
+            Self::Error => "alert-triangle",
         }
     }
 
@@ -368,6 +368,23 @@ mod tests {
         assert!(out.contains("data-tone=\"warning\""), "{out}");
         assert!(out.contains("role=\"status\""), "{out}");
         assert!(out.contains(TOAST_DISMISS_CLASS), "{out}");
+    }
+
+    #[test]
+    fn error_tone_renders_the_upstream_alert_triangle_glyph() {
+        let props = ToastProps::builder()
+            .title("There is an issue with your token. Please try again.")
+            .tone(ToastTone::Error)
+            .on_dismiss(|| {})
+            .build();
+        let out = Toast(props).into_view().to_html();
+        assert!(out.contains("data-tone=\"error\""), "{out}");
+        assert!(out.contains("role=\"alert\""), "{out}");
+        assert!(out.contains("tabler-icon-alert-triangle"), "{out}");
+        assert!(
+            !out.contains("tabler-icon-circle-x"),
+            "the error tone regressed to the circle-x glyph: {out}"
+        );
     }
 
     #[test]

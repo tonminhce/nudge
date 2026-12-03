@@ -1,0 +1,101 @@
+{
+ "generatedAt": "2026-12-03T06:08:48.696Z",
+ "side": "reference",
+ "state": "guest",
+ "theme": "light",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "landingPath": "/welcome",
+ "session": {
+  "mode": "guest",
+  "confirmed": true,
+  "cookie": false,
+  "storageKeys": 0,
+  "storageNames": []
+ },
+ "rows": [
+  {
+   "route": "verify-email",
+   "verdict": "page",
+   "landed": "/verify-email",
+   "nodes": 1198,
+   "reason": null
+  },
+  {
+   "route": "reset-password-token",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1271,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "invite-hash",
+   "verdict": "page",
+   "landed": "/invite/<redacted>",
+   "nodes": 1237,
+   "reason": null
+  },
+  {
+   "route": "workspace-activation",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1237,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "create/profile",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1239,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "sync/emails",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1239,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "invite-team",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1239,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "book-call",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1239,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "plan-required",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1239,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "authorize",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1243,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "getting-started",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1270,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "dpa",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 1250,
+   "reason": "landed on /welcome"
+  }
+ ]
+}
