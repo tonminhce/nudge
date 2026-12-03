@@ -8806,3 +8806,25 @@ Its own snapshots (`api-surface-diff-2026-12-03-batchJ-routes.{json,md}`, `diffe
 filed as such; the generated region of this file and `FEATURE-PARITY.md` were deliberately NOT merged from
 that branch (its snapshot carries 0 of the hand-written batch verdicts and its numbers describe an older
 build). #213 / #215 must re-run the differ against a server built from the current tree.
+
+### Differ round 3: the runner no longer writes this file by default (2026-12-03, main `4706b6e6`)
+
+`feature/differ-fidelity` moved again after `c761c1e2` — top commit `237c7c09` (08:28:44 +0700, pushed),
+16 added lines in `rust/tools/differ-fidelity-run.sh` and nothing else. It separates the two ledger
+targets: the generated block now goes to `$OUT/api-surface-diff-$RUN_LABEL-ui-parity-block.md`, seeded
+with the `BEGIN`/`END GENERATED` markers so `sync_ui_parity` replaces rather than appends, and only
+`SYNC_UI_PARITY=1` aims it at `rust/UI_PARITY.md`. That closes the collision that made a run against a
+lane tree look like a measurement of the merged one. Landed as tooling only: `bash -n` passes, and the
+`UI_PARITY_MD` hook it sets was already honoured by the landed python at
+[rust/tools/api-surface-diff.py:2680](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L2680).
+
+Measured and rejected in the same pick: the branch's `rust/tools/probe-sort-after-chip.mjs` differs from
+main's copy, which came from the re-measure lane (`1f4b99eb`), so taking it would have reverted that lane.
+The branch's own `rust/UI_PARITY.md` blob is 8,724 lines against main's 8,808 and carries **0** of the
+hand-written batch verdicts — its ledger is still the pre-batch-K snapshot, so the rule from the section
+above stands: tools and evidence from that branch, never its shared doc.
+
+Still open, unchanged by this commit: the generated region at
+[rust/UI_PARITY.md:6371-6468](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/UI_PARITY.md#L6371)
+(163 rows / 66 groups) describes `da1faacb`, not `origin/main`. #213 owns the re-baseline, and it now has
+to re-run the differ against a server built from the current tree with the artifact default in place.
