@@ -9215,6 +9215,20 @@ measured, not assumed — so the reference legs start with `rust/tools/mint-refe
 five missing reference legs need no code change, only a run against `127.0.0.1:3001` with the
 `Host:` of the reference workspace.
 
+A second report then re-inflated the same claim: it stated "4 of the 5 behaviours have complete
+two-sided captures" and pointed at `rust/parity/app-behavior/reference/2026-12-03-{wake-updatedat,
+command-menu,stale-cache,wake-race}/` behind commits `85d958d8` and `23b9956e` on a tip `742d2b18`
+of a branch `feature/app-behavior-2`. Measured at 10:12 the same morning, none of it is in the
+repository. `git cat-file -t` returns `fatal: Not a valid object name` for all three shas, no
+`feature/app-behavior-2` ref exists (`git merge-tree` answers "not something we can merge"), and
+`feature/app-behavior` still sits at `6f2f1aeb` from 09:03:18 with the same three-entry reflog.
+`git ls-tree -r --name-only feature/app-behavior -- rust/parity/app-behavior` lists 23 paths, and
+every capture among them is either `captures/port-*` or `captures/smoke-ref-cmdmenu-*`: there is no
+`reference/` directory and no `2026-12-03-*` directory anywhere on the branch, and `main` carries
+zero paths under that prefix — so the tooling itself is still unlanded, not just the evidence. The
+count that the tree supports is one two-sided behaviour (command menu) out of six port captures, and
+`127.0.0.1:3001/healthz` answers 200 right now, so the missing legs are runnable today.
+
 ### Workflow action types, counted off the dispatcher on main
 
 The workflow-steps lane reported its two new arms from its own worktree and never merged.
