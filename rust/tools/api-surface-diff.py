@@ -2136,6 +2136,48 @@ def route_selftest():
     if framing_lines:
         failures.append("a framing-test file still contributes a declared route: %r" % framing_lines)
 
+    # The reference interpolates more than ApiPath into a decorator, and a bare reference is a whole
+    # base only when the argument IS that reference (#253).
+    enums = upstream_api_paths()
+    if not enums:
+        failures.append("no reference enum members loaded, so the #253 template rules cannot be checked")
+    check("enum-qualified-api-path", enums.get("ApiPath.File"), "file")
+    check("enum-qualified-second-file", enums.get("FileFolder.RecordExport"), "record-export")
+    check("enum-api-path-keeps-bare-spelling", enums.get("AdminPanel"), enums.get("ApiPath.AdminPanel"))
+    check("enum-ambiguous-bare-withdrawn", enums.get("ACTIVE"), None)
+    check("enum-ambiguous-qualified-kept", enums.get("CalendarChannelSyncStatus.ACTIVE"), "ACTIVE")
+    check("two-enum-template-not-truncated",
+          decorator_paths("`" + "${ApiPath.File}/${FileFolder.RecordExport}/:id`" + "`", enums),
+          ["file/record-export/:id"])
+    check("lone-reference-still-resolves", decorator_paths("`" + "${ApiPath.File}" + "`", enums), ["file"])
+    REF_SCAN_UNRESOLVED.clear()
+    check("unresolvable-template-contributes-nothing",
+          decorator_paths("`" + "${ApiPath.File}/${Nope.NotAThing}/:id`" + "`", enums, where="probe.ts"), [])
+    check("unresolvable-verb-path-recorded",
+          [(e["file"], e["kind"]) for e in REF_SCAN_UNRESOLVED], [("probe.ts", "verb-path")])
+    REF_SCAN_UNRESOLVED.clear()
+    check("unresolvable-base-contributes-nothing",
+          decorator_bases("`" + "${ApiPath.File}/${Nope.NotAThing}" + "`", enums, where="probe.ts"), [])
+    check("unresolvable-controller-base-recorded",
+          [(e["file"], e["kind"]) for e in REF_SCAN_UNRESOLVED], [("probe.ts", "controller-base")])
+    for source_name in sorted({e["file"] for e in REF_SCAN_UNRESOLVED} - {"probe.ts"}):
+        failures.append("a real decorator stopped resolving after #253: %s" % source_name)
+
+    ref_routes = collect_reference_routes()
+    if not ref_routes:
+        failures.append("no reference routes harvested (UPSTREAM_SRC missing?), so the #253 "
+                        "phantom-base regression cannot be seen")
+    else:
+        check("phantom-base-absent", "/file" in ref_routes, False)
+        record = ref_routes.get("/file/record-export/{}")
+        check("record-export-harvested", bool(record), True)
+        if record:
+            check("record-export-file", record["file"],
+                  "src/engine/core-modules/file/controllers/file.controller.ts")
+            check("record-export-methods", sorted(record["methods"]), ["get"])
+            check("record-export-declared", record["declared"], "/file/record-export/:id")
+        check("reference-decorators-all-resolved", REF_SCAN_UNRESOLVED, [])
+
     for line in failures:
         log("FAIL %s" % line)
     if failures:
@@ -4899,6 +4941,8 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             known=rest_group_note(path))
     summary = rest_summary(port_routes, ref_routes, probed, reference_reached,
                            paired_templated)
+    summary["referenceUnresolvedDecoratorPaths"] = sorted(
+        REF_SCAN_UNRESOLVED, key=lambda e: (e["file"], e["kind"], e["argument"]))
     summary["referenceWildcardMounts"] = sorted(
         ({"path": e["path"], "declared": e["declared"], "method": e["method"], "file": e["file"]}
          for e in REF_WILDCARD_MOUNTS), key=lambda e: (e["path"], e["method"]))
@@ -5617,27 +5661,60 @@ _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
 _API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
+_LONE_API_PATH_REF_RE = re.compile(r"[`'\"]?(?:\$\{)?ApiPath\.\w+(?:\})?[`'\"]?")
 REF_WILDCARD_MOUNTS = []
 REF_ALIAS_MOUNTS = []
+REF_SCAN_UNRESOLVED = []
 _PATH_OPTION_RE = re.compile(r"\bpath\s*:\s*")
 _OPTION_KEY_AFTER_RE = re.compile(r",\s*\w+\s*:")
 
 
 def upstream_api_paths():
+    """Every string enum member a reference route decorator can interpolate.
+
+    `@Get(`${ApiPath.File}/${FileFolder.RecordExport}/:id`)` (engine/core-modules/file/controllers/
+    file.controller.ts:195) names two enums. Reading only ApiPath.ts resolved the first half, so the
+    caller's lone-reference fallback returned `file` and the collector filed `/file` as a route no
+    handler declares - the phantom behind #253 - while dropping the real `/file/record-export/:id`.
+    Keys are stored qualified (`FileFolder.RecordExport`) and bare (`RecordExport`); a bare name claimed
+    by two files is withdrawn rather than guessed, except that ApiPath keeps the bare spelling every
+    existing lookup uses."""
     packages = os.path.dirname(os.path.dirname(UPSTREAM_SRC))
-    enum_file = os.path.join(packages, "twenty-shared/src/types/ApiPath.ts")
+    enum_dir = os.path.join(packages, "twenty-shared/src/types")
+    api_path_file = os.path.join(enum_dir, "ApiPath.ts")
+    files = ([api_path_file] if os.path.exists(api_path_file) else [])
+    files.extend(sorted(path for path in glob.glob(os.path.join(enum_dir, "*.ts"))
+                        if path != api_path_file))
     values = {}
-    if os.path.exists(enum_file):
-        for name, value in re.findall(r"^\s*(\w+)\s*=\s*'([^']*)'",
-                                      load_source(enum_file), re.M):
-            values[name] = value
+    bare_owner = {}
+    for source_path in files:
+        enum_name = os.path.splitext(os.path.basename(source_path))[0]
+        try:
+            source = load_source(source_path)
+        except OSError:
+            continue
+        for name, value in re.findall(r"""^\s*(\w+)\s*=\s*['"]([^'"]*)['"]""", source, re.M):
+            values["%s.%s" % (enum_name, name)] = value
+            if enum_name == "ApiPath":
+                values[name] = value
+                bare_owner[name] = "ApiPath"
+            elif bare_owner.get(name) is None:
+                values[name] = value
+                bare_owner[name] = enum_name
+            elif bare_owner[name] != "ApiPath":
+                values.pop(name, None)
+                bare_owner[name] = "ambiguous"
     return values
 
 
 def resolve_template(text, api_paths):
+    """Substitute each `${X.Y}` interpolation, preferring the qualified spelling.
+
+    A dotted reference is looked up whole first so `FileFolder.RecordExport` cannot silently take another
+    enum's bare `RecordExport`."""
     def substitute(match):
-        key = match.group(1).split(".")[-1]
-        return api_paths.get(key, "\x00unresolved\x00")
+        ref = match.group(1).strip()
+        return (api_paths.get(ref) or api_paths.get(ref.split(".")[-1], "\x00unresolved\x00"))
     return re.sub(r"\$\{([^}]+)\}", substitute, text)
 
 
@@ -5660,7 +5737,10 @@ def decorator_path_argument(args):
     return _OPTION_KEY_AFTER_RE.split(rest, 1)[0]
 
 
-def decorator_bases(args, api_paths):
+def decorator_bases(args, api_paths, where=None):
+    """The base paths a `@Controller(...)` declares. `@Controller(ApiPath.File)` and
+    ``@Controller(`${ApiPath.File}`)`` are both used upstream, so a bare reference is a whole base; a
+    multi-segment argument is not, and truncating it there is what invented paths for #253."""
     text = decorator_path_argument(args)
     if not text:
         return [""]
@@ -5672,19 +5752,29 @@ def decorator_bases(args, api_paths):
             bases.append(value.strip("/"))
     if bases:
         return bases
-    for name in _API_PATH_REF_RE.findall(text):
-        value = api_paths.get(name)
-        if value:
-            bases.append(value.strip("/"))
+    if _LONE_API_PATH_REF_RE.fullmatch(text):
+        for name in _API_PATH_REF_RE.findall(text):
+            value = api_paths.get(name)
+            if value:
+                bases.append(value.strip("/"))
+        return bases
+    if "ApiPath." in text and "\x00" in resolve_template(text, api_paths):
+        REF_SCAN_UNRESOLVED.append({"file": where or "", "kind": "controller-base",
+                                    "argument": text[:120]})
     return bases
 
 
-def decorator_paths(args, api_paths):
+def decorator_paths(args, api_paths, where=None):
     """Every path a verb decorator registers. NestJS accepts `@Post([a, b])`, and upstream uses it for
     alias endpoints (engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:24-27
     registers `${ApiPath.Cloudflare}/custom-hostname-webhooks` AND `${ApiPath.Webhooks}/cloudflare`),
     so reading only the first literal made the reference look like it lacked an endpoint it actually
-    serves and turned a reference-side scan miss into a port `route-extra` row."""
+    serves and turned a reference-side scan miss into a port `route-extra` row.
+
+    The bare-reference fallback runs only for an argument that IS a lone `${ApiPath.X}`: applying it to a
+    multi-segment template handed back the first constant alone, which is how `/file` was invented for
+    #253. A template that still cannot be resolved is recorded in REF_SCAN_UNRESOLVED and contributes no
+    path, so an unresolvable decorator reads as a stated scan miss rather than a shorter route."""
     args = decorator_path_argument(args)
     text = (args or "").strip()
     if not text:
@@ -5696,10 +5786,15 @@ def decorator_paths(args, api_paths):
             paths.append(value.strip("/"))
     if paths:
         return paths
-    for name in _API_PATH_REF_RE.findall(text):
-        value = api_paths.get(name)
-        if value:
-            paths.append(value.strip("/"))
+    if _LONE_API_PATH_REF_RE.fullmatch(text):
+        for name in _API_PATH_REF_RE.findall(text):
+            value = api_paths.get(name)
+            if value:
+                paths.append(value.strip("/"))
+        return paths
+    if "ApiPath." in text and "\x00" in resolve_template(text, api_paths):
+        REF_SCAN_UNRESOLVED.append({"file": where or "", "kind": "verb-path",
+                                    "argument": text[:120]})
     return paths
 
 
@@ -5720,6 +5815,7 @@ def collect_reference_routes():
     out = {}
     REF_WILDCARD_MOUNTS.clear()
     REF_ALIAS_MOUNTS.clear()
+    REF_SCAN_UNRESOLVED.clear()
     if not os.path.isdir(UPSTREAM_SRC):
         return out
     api_paths = upstream_api_paths()
@@ -5740,12 +5836,12 @@ def collect_reference_routes():
         controller = _CONTROLLER_DEC_RE.search(source)
         if not controller:
             continue
-        bases = decorator_bases(controller.group(1), api_paths)
+        short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
+        bases = decorator_bases(controller.group(1), api_paths, where=short)
         if not bases:
             continue
-        short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
         for verb, args in _HTTP_VERB_DEC_RE.findall(source):
-            subs = decorator_paths(args, api_paths)
+            subs = decorator_paths(args, api_paths, where=short)
             if not subs:
                 continue
             for sub in subs:
