@@ -11,14 +11,14 @@ prose claim.
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
-| `cargo fmt --all --check` | 0 on `main`@`59ab276e` (2026-12-03, run from `<repo>/rust`) | `FMT_RC=0` |
-| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | 0 on `main`@`59ab276e` | `/tmp/bk2-clippy.txt` — log shows `Checking` nudge-server, nudge-front-ui, nudge-front-app then `Finished in 1m 08s`, `CLIPPY_RC=0` |
-| canonical harness `rust/tools/test-workspace.sh` | **IN FLIGHT** on the batch K tree; no verdict claimed here | `/tmp/bk2-harness.txt`, judged only from the `HARNESS_RC=` marker |
-| push to main | **NOT DONE** — `origin/main` = `53e6cf00`, local `main` is 29 commits ahead (`git merge-base --is-ancestor origin/main main` = true, so the push is a fast-forward) | held until the harness leg returns, per the batch discipline |
+| `cargo fmt --all --check` | 0 on the final batch K tree `67a2b6ed`/`7a32c708` (2026-12-03, run from `<repo>/rust`) | `/tmp/bk3-fmt.txt`, `FMT_RC=0` |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | 0 on the batch K Rust (`59ab276e`) | `/tmp/bk2-clippy.txt` — log shows `Checking` nudge-server, nudge-front-ui, nudge-front-app then `Finished in 1m 08s`, `CLIPPY_RC=0`. Reuse is legitimate because `git diff --stat 59ab276e..HEAD -- '*.rs'` is empty — the three commits after it carry no Rust |
+| canonical harness `rust/tools/test-workspace.sh` | 0 — **2,949 passed / 0 failed**, no `failures:` line anywhere, biggest leg 2,214 passed in 258.81s, DB legs included | `/tmp/bk2-harness.txt`, judged from the `HARNESS_RC=0` marker written into the log by the runner, not from the wrapper's exit code |
+| push to main | **DONE** as a fast-forward: `origin/main` `53e6cf00` → `7a32c708` → `c0c7ea42` (31 commits; `git merge-base --is-ancestor origin/main main` was true before the push; `git rev-list --count origin/main..main` = 0 after) | the stamp is `rust/UI_PARITY.md:8717` ("Batch K gate verdict") |
 
 Earlier gate rows in this file predate batches J–K and their `origin/main` sha (`9691718`) is stale; the
-batch-by-batch verdicts are in `rust/UI_PARITY.md` ("Batch G/H/I gate verdict" sections at `:8062`,
-`:8128`, `:8647`) and the live lane/gate state is `rust/parity/RESUME-2026-12-03.md`.
+batch-by-batch verdicts are in `rust/UI_PARITY.md` ("Batch G/H/I/K gate verdict" sections at `:8062`,
+`:8128`, `:8647`, `:8717`) and the live lane/gate state is `rust/parity/RESUME-2026-12-03.md`.
 
 ## Requirement-by-requirement
 
@@ -31,7 +31,7 @@ batch-by-batch verdicts are in `rust/UI_PARITY.md` ("Batch G/H/I gate verdict" s
 | 5 | Every detail: placeholder copy, empty states, tooltips, counts, formatting, page titles, favicons, scroll/cursor behaviour, token values | PARTIAL | `parity/ui/welcome-plane-alignment-2026-12-01.md`, `parity/dm-mono-font/EVIDENCE.md` (AI code-token box 14→16 px, vendored bytes with sha256), settings copy + 404 copy matched to the reference, page title/favicon work merged earlier. Open: the remaining avatar-tile node pair and the dashboard placeholder slug. |
 | 6 | App behaviours: modals, toasts, side panels, command menu, drag interactions, keyboard shortcuts, cursor/focus flow | PARTIAL | `parity/overlays/browser-evidence.json` (focus trap/return, Escape/backdrop/outside dismissal, enter/exit opacity, inert cleanup, typeahead, Modal-over-Popover stacking, Tabs indicator), `parity/ui/command-menu-evidence.json` (Cmd-K, `/`, ARIA active descendant, stacking, focus return, overflow restoration), routed side panel with deep links + Escape restoration. Open: drag interactions in the record index. |
 | 7 | Method: every item measured against the live reference, artifacts under `rust/parity/`, divergences recorded with file:line, no parity claim without a capture | CLOSED | 533+ artifacts under `rust/parity/` (ui 266, settings 99, dashboards 39, icons 25, reference 21, kanban 17, backend 17, performance 15, drawer 11, overlays 9, dm-mono-font 4, tools 2, auth 2, record-show 1, people-index 1); `rust/UI_PARITY.md` is the open-task ledger with file:line for every divergence; the reference container was never written to. |
-| 8 | Batch discipline: one fmt/clippy/harness gate per batch, commit + push verified progress | CLOSED | every batch in this run: merge → fmt → clippy → harness → push only when all three exits are 0 (`rust/tools/test-workspace.sh`, DB 5433 + redis 6380); `origin/main` = `9691718`. |
+| 8 | Batch discipline: one fmt/clippy/harness gate per batch, commit + push verified progress | CLOSED | every batch in this run: merge → fmt → clippy → harness → push only when all three exits are 0 (`rust/tools/test-workspace.sh`, DB 5433 + redis 6380); `origin/main` = `c0c7ea42` after the batch K push. |
 | 9 | Frontend/backend performance and multithreading, measured not guessed | PARTIAL | `parity/performance/` (15 artifacts) + `rust/UI_PARITY.md` "Record-query performance (2026-12-01)". Measured on a 2001-person / 200-company / 19-bucket dataset: aggregate query p50 **9.28 → 4.49 ms**, p95 **14.21 → 5.65 ms**, 8-request throughput **198 → 323 rps**, 8-way concurrent p95 **52.12 → 37.37 ms** after the cached per-workspace runner blueprint (`cache-before-after-2026-12-01.json`); grid initial load at 1× CPU throttle 14 requests / first data row 520 ms, at 6× throttle 700 ms with the skeleton reappearing once before the fix and not after (`grid-people-port-t{1,6}-{before,after}.json`); query cold first wave and worker-thread spread recorded in `query-port-cold-first-wave.json` and `worker-thread-spread-2026-12-01.json`. Open: the release-frame-time measurement of the overlay animations. |
 
 ## Open rows (the objective is not achieved until each one is closed with a capture)
