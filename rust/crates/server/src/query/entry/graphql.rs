@@ -4145,6 +4145,197 @@ fn input_object_spec(name: String, fields: Vec<(String, String)>) -> Value {
     })
 }
 
+fn meta_type_ref(rendered: &str) -> Value {
+    if let Some(inner) = rendered.strip_suffix('!') {
+        return non_null(meta_type_ref(inner));
+    }
+    if let Some(inner) = rendered
+        .strip_prefix('[')
+        .and_then(|value| value.strip_suffix(']'))
+    {
+        return list(meta_type_ref(inner));
+    }
+    match rendered {
+        "__TypeKind" | "__DirectiveLocation" => schema_type("ENUM", rendered),
+        _ => input_type_ref(rendered),
+    }
+}
+
+fn meta_field(name: &str, rendered: &str, args: &[(&str, &str)]) -> Value {
+    json!({
+        "name": name,
+        "type": meta_type_ref(rendered),
+        "args": args
+            .iter()
+            .map(|(arg_name, arg_type)| {
+                json!({
+                    "name": arg_name,
+                    "description": Value::Null,
+                    "type": meta_type_ref(arg_type),
+                    "defaultValue": "false",
+                    "isDeprecated": false,
+                    "deprecationReason": Value::Null,
+                })
+            })
+            .collect::<Vec<_>>(),
+    })
+}
+
+fn meta_enum_values(names: &[&str]) -> Vec<Value> {
+    names
+        .iter()
+        .map(|name| {
+            json!({
+                "name": name,
+                "description": Value::Null,
+                "isDeprecated": false,
+                "deprecationReason": Value::Null,
+            })
+        })
+        .collect()
+}
+
+fn introspection_meta_specs() -> Vec<Value> {
+    vec![
+        json!({
+            "kind": "OBJECT",
+            "name": "__Schema",
+            "fields": [
+                meta_field("description", "String", &[]),
+                meta_field("types", "[__Type!]!", &[]),
+                meta_field("queryType", "__Type!", &[]),
+                meta_field("mutationType", "__Type", &[]),
+                meta_field("subscriptionType", "__Type", &[]),
+                meta_field(
+                    "directives",
+                    "[__Directive!]!",
+                    &[("includeDeprecated", "Boolean!")],
+                ),
+            ],
+        }),
+        json!({
+            "kind": "OBJECT",
+            "name": "__Type",
+            "fields": [
+                meta_field("kind", "__TypeKind!", &[]),
+                meta_field("name", "String", &[]),
+                meta_field("description", "String", &[]),
+                meta_field("specifiedByURL", "String", &[]),
+                meta_field("fields", "[__Field!]", &[("includeDeprecated", "Boolean")]),
+                meta_field("interfaces", "[__Type!]", &[]),
+                meta_field("possibleTypes", "[__Type!]", &[]),
+                meta_field(
+                    "enumValues",
+                    "[__EnumValue!]",
+                    &[("includeDeprecated", "Boolean")],
+                ),
+                meta_field(
+                    "inputFields",
+                    "[__InputValue!]",
+                    &[("includeDeprecated", "Boolean")],
+                ),
+                meta_field("ofType", "__Type", &[]),
+                meta_field("isOneOf", "Boolean", &[]),
+            ],
+        }),
+        json!({
+            "kind": "ENUM",
+            "name": "__TypeKind",
+            "enumValues": meta_enum_values(&[
+                "SCALAR",
+                "OBJECT",
+                "INTERFACE",
+                "UNION",
+                "ENUM",
+                "INPUT_OBJECT",
+                "LIST",
+                "NON_NULL",
+            ]),
+        }),
+        json!({
+            "kind": "OBJECT",
+            "name": "__Field",
+            "fields": [
+                meta_field("name", "String!", &[]),
+                meta_field("description", "String", &[]),
+                meta_field(
+                    "args",
+                    "[__InputValue!]!",
+                    &[("includeDeprecated", "Boolean")],
+                ),
+                meta_field("type", "__Type!", &[]),
+                meta_field("isDeprecated", "Boolean!", &[]),
+                meta_field("deprecationReason", "String", &[]),
+            ],
+        }),
+        json!({
+            "kind": "OBJECT",
+            "name": "__InputValue",
+            "fields": [
+                meta_field("name", "String!", &[]),
+                meta_field("description", "String", &[]),
+                meta_field("type", "__Type!", &[]),
+                meta_field("defaultValue", "String", &[]),
+                meta_field("isDeprecated", "Boolean!", &[]),
+                meta_field("deprecationReason", "String", &[]),
+            ],
+        }),
+        json!({
+            "kind": "OBJECT",
+            "name": "__EnumValue",
+            "fields": [
+                meta_field("name", "String!", &[]),
+                meta_field("description", "String", &[]),
+                meta_field("isDeprecated", "Boolean!", &[]),
+                meta_field("deprecationReason", "String", &[]),
+            ],
+        }),
+        json!({
+            "kind": "OBJECT",
+            "name": "__Directive",
+            "fields": [
+                meta_field("name", "String!", &[]),
+                meta_field("description", "String", &[]),
+                meta_field("isRepeatable", "Boolean!", &[]),
+                meta_field("locations", "[__DirectiveLocation!]!", &[]),
+                meta_field(
+                    "args",
+                    "[__InputValue!]!",
+                    &[("includeDeprecated", "Boolean")],
+                ),
+                meta_field("isDeprecated", "Boolean!", &[]),
+                meta_field("deprecationReason", "String", &[]),
+            ],
+        }),
+        json!({
+            "kind": "ENUM",
+            "name": "__DirectiveLocation",
+            "enumValues": meta_enum_values(&[
+                "QUERY",
+                "MUTATION",
+                "SUBSCRIPTION",
+                "FIELD",
+                "FRAGMENT_DEFINITION",
+                "FRAGMENT_SPREAD",
+                "INLINE_FRAGMENT",
+                "VARIABLE_DEFINITION",
+                "SCHEMA",
+                "SCALAR",
+                "OBJECT",
+                "FIELD_DEFINITION",
+                "ARGUMENT_DEFINITION",
+                "INTERFACE",
+                "UNION",
+                "ENUM",
+                "ENUM_VALUE",
+                "INPUT_OBJECT",
+                "INPUT_FIELD_DEFINITION",
+                "DIRECTIVE_DEFINITION",
+            ]),
+        }),
+    ]
+}
+
 fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
     let mut specs = Vec::new();
 
@@ -5097,6 +5288,8 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             ));
         }
     }
+
+    specs.extend(introspection_meta_specs());
 
     specs
 }
@@ -7472,7 +7665,11 @@ mod tests {
             .collect::<Vec<_>>()
     }
 
-    fn meta_field_type_chain(schema: &WorkspaceSchema, type_name: &str, field_name: &str) -> String {
+    fn meta_field_type_chain(
+        schema: &WorkspaceSchema,
+        type_name: &str,
+        field_name: &str,
+    ) -> String {
         let answer = core_introspect(
             schema,
             &format!(
@@ -7758,8 +7955,8 @@ mod tests {
             ("__Type", "fields", true),
             ("__Type", "enumValues", true),
             ("__Type", "inputFields", true),
-            ("__Field", "args", false),
-            ("__Directive", "args", false),
+            ("__Field", "args", true),
+            ("__Directive", "args", true),
         ] {
             let arg = meta_field_arg(&schema, type_name, field_name);
             assert_eq!(
@@ -7773,10 +7970,19 @@ mod tests {
                 "{type_name}.{field_name} includeDeprecated default drifted: {arg}"
             );
             if nullable {
-                assert_eq!(arg["type"]["kind"], "SCALAR", "{type_name}.{field_name}: {arg}");
-                assert_eq!(arg["type"]["name"], "Boolean", "{type_name}.{field_name}: {arg}");
+                assert_eq!(
+                    arg["type"]["kind"], "SCALAR",
+                    "{type_name}.{field_name}: {arg}"
+                );
+                assert_eq!(
+                    arg["type"]["name"], "Boolean",
+                    "{type_name}.{field_name}: {arg}"
+                );
             } else {
-                assert_eq!(arg["type"]["kind"], "NON_NULL", "{type_name}.{field_name}: {arg}");
+                assert_eq!(
+                    arg["type"]["kind"], "NON_NULL",
+                    "{type_name}.{field_name}: {arg}"
+                );
                 assert_eq!(arg["type"]["ofType"]["kind"], "SCALAR");
                 assert_eq!(arg["type"]["ofType"]["name"], "Boolean");
             }
@@ -7803,9 +8009,16 @@ mod tests {
                      true) {{ name }} inputFields {{ name }} enumValues {{ name }} }} }}"
                 ),
             );
-            assert_eq!(answer["kind"], "SCALAR", "{name} must answer as SCALAR: {answer}");
+            assert_eq!(
+                answer["kind"], "SCALAR",
+                "{name} must answer as SCALAR: {answer}"
+            );
             assert_eq!(answer["name"], name);
-            assert_eq!(answer["fields"], Value::Null, "{name} scalar publishes fields");
+            assert_eq!(
+                answer["fields"],
+                Value::Null,
+                "{name} scalar publishes fields"
+            );
             assert_eq!(answer["inputFields"], Value::Null);
             assert_eq!(answer["enumValues"], Value::Null);
         }
