@@ -5569,7 +5569,7 @@ and both still open with `{"data":{"companies":[`. An earlier cut of the rule ve
 which would have voided the control and turned all 32 cleared paths into rows on a fixture artefact. So a
 2xx pair may clear on its visible keys with `refPartial`/`portPartial` recorded, and an error pair may not:
 error bodies are small enough that a refusal truncated before its root closes is not evidence of the same
-refusal (`:4744-4747`).
+refusal (`:4748-4751`).
 
 `python3 rust/tools/api-surface-diff.py --dispatch-clear-selftest` is server-free and green
 (`DISPATCH_CLEAR_SELFTEST_RC=0`, `PYCOMPILE_RC=0`, `/tmp/rd/dispatch-clear-selftest.log`): 7 unmatched
