@@ -4297,9 +4297,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                 </For>
                 </div>
                 <div class="record-index-toolbar-actions">
-                    <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || show_filters.get().then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
-                        <span class="record-index-toolbar-button-label">"Filter"</span>
-                    </button>
+                    <div class="record-index-toolbar-action">
+                        <button class="record-index-toolbar-button" type="button" aria-expanded=move || if show_filters.get() { "true" } else { "false" } data-active=move || show_filters.get().then_some("") on:click=move |_| show_filters.set(!show_filters.get())>
+                            <span class="record-index-toolbar-button-label">"Filter"</span>
+                        </button>
+                    </div>
                     <Popover
                         class="record-sort-popover"
                         kind=PopoverKind::Picker
@@ -4316,9 +4318,11 @@ pub fn RecordIndexPage() -> impl IntoView {
                         trigger=record_sort_trigger()
                         content=ChildrenFn::to_children(move || record_sort_picker(sort_picker))
                     />
-                    <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
-                        <span class="record-index-toolbar-button-label">"Options"</span>
-                    </button>
+                    <div class="record-index-toolbar-action">
+                        <button node_ref=columns_trigger_ref class="record-index-toolbar-button" type="button" aria-expanded=move || if show_columns.get() { "true" } else { "false" } disabled=move || saving_columns.get() on:click=move |_| show_columns.set(!show_columns.get())>
+                            <span class="record-index-toolbar-button-label">"Options"</span>
+                        </button>
+                    </div>
                     <For
                         each=move || [column_choices.get()]
                         key=|choices| format!("{choices:?}")
@@ -5549,11 +5553,36 @@ mod tests {
             !toolbar_actions.contains("align-items"),
             "the reference toolbar actions row leaves align-items at normal: {toolbar_actions}"
         );
+        let toolbar_action = parity_rule(".record-index-toolbar-action {");
+        for measured in ["height: fit-content", "width: auto"] {
+            assert!(
+                toolbar_action.contains(measured),
+                "the toolbar action container must keep the filter and options buttons out of the \
+                 flex-item blockification: {measured} ({toolbar_action})"
+            );
+        }
         let view_name = parity_rule(".view-picker-name {");
-        for measured in ["min-width: 0", "overflow: hidden"] {
+        for measured in [
+            "margin-left: var(--t-spacing-1)",
+            "min-width: 0",
+            "overflow: hidden",
+        ] {
             assert!(
                 view_name.contains(measured),
                 "view name wrapper rule missing {measured}: {view_name}"
+            );
+        }
+        assert!(
+            parity_rule(".view-picker-trigger {").contains("gap: 0"),
+            "the reference view chip host carries no gap, the children carry the spacing: {}",
+            parity_rule(".view-picker-trigger {")
+        );
+
+        let add_column = rule("\n.record-table-column-add-column-button {");
+        for measured in ["max-width: 32px", "min-width: 32px", "width: 32px"] {
+            assert!(
+                add_column.contains(measured),
+                "the add-column cell must carry the upstream 32px width in every row: {measured} ({add_column})"
             );
         }
 

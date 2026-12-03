@@ -863,6 +863,13 @@ html.dark {
   display: block;
 }
 
+.record-table-column-add-column-button {
+  box-sizing: border-box;
+  max-width: 32px;
+  min-width: 32px;
+  width: 32px;
+}
+
 .record-table-aggregates > .cell-checkbox {
   background-color: var(--t-background-primary);
   flex: 0 0 var(--record-table-first-column-left);

@@ -23,6 +23,11 @@
   font-weight: var(--t-font-weight-regular);
 }
 
+.record-index-toolbar-action {
+  height: fit-content;
+  width: auto;
+}
+
 .record-index-toolbar-button,
 .record-index-toolbar-actions .record-sort-popover > .t-popover-trigger {
   position: relative;
@@ -355,17 +360,19 @@
 }
 
 .view-picker-trigger {
-  gap: 4px;
+  gap: 0;
   height: 24px;
   padding: 4px 8px 4px 4px;
 }
 
 .view-picker-name {
+  margin-left: var(--t-spacing-1);
   min-width: 0;
   overflow: hidden;
 }
 
 .view-picker-count {
+  margin-left: var(--t-spacing-1);
   padding-inline: 0;
   font-weight: var(--t-font-weight-medium);
 }

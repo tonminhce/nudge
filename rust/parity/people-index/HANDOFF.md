@@ -101,3 +101,32 @@ Owner: `rust/tools/capture-record-index.mjs` (fixed here) and `rust/tools/diff-r
   (`_chip_i928o_1`) can never equal the port's `t-chip`, so the display string looks unfixable even
   though the pushed condition is `a.tag !== b.tag` only. Anyone reading these rows should compare the
   tag, not the printed suffix.
+
+## 4. Round 6/7 closures (measured on `reference-people-r6.json` / `nudge-people-r6.json`)
+
+`filterButton.display` and `optionsButton.display` (`inline-flex` -> `flex`) were not a cascade
+override. The port rendered both buttons as direct children of the flex row, and a flex item's outer
+display type is blockified (`inline-flex` -> `flex`). The reference reaches `x=1270`/`x=1366` through
+an extra container per button (`Dropdown.tsx:45-50` `StyledClickableComponent`,
+`height: fit-content; width: auto`), so its buttons are not flex items. The reference's Sort trigger
+*is* a direct flex child, which is why its computed `display` is `flex` on both sides and never showed
+as a row. Fix: `.record-index-toolbar-action` wrappers around the Filter and Options buttons only
+(`record_index.rs`, rule in `assets/parity-cells.css`), pinned in
+`the_frozen_column_rules_are_live_and_carry_the_measured_ladder`.
+
+`row0` was 32px short of the reference (1300 vs 1332) because the trailing `add-column` cell had no
+width rule. Upstream sizes it with one class rule shared by head, body and footer rows
+(`RecordTableStyleWrapper.tsx:163-166`), so the port now carries the same three declarations.
+
+`viewChip.margin` was `0 0 0 4px` on the reference and `0px` on the port at an identical box
+(`x=257 w=61.94` both sides): the reference puts 4px on the child
+(`ViewPickerDropdown.tsx:38-39` `StyledViewName { margin-left: spacing[1] }`) and no gap on the host,
+while the port used `.view-picker-trigger { gap: 4px }`. Switched to the reference's model
+(`gap: 0` plus `margin-left: var(--t-spacing-1)` on the name and the count) so the declared model and
+the measured geometry move together.
+
+Correction to section 3 above: pointing the title resolver at the flex wrapper on both sides did NOT
+leave `titleHeading` UNPROVEN. Round 6 measures one surviving row on that key,
+`text.ownText ref="People" port=""`, caused by the port's `<h1>` inside `.record-title`
+(`record_index.rs:1492`, pinned by the test at `:5808`) while upstream renders the label as a bare
+fragment child. Seven of the eight rows that key claimed are closed.
