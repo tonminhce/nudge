@@ -2133,7 +2133,8 @@ def route_selftest():
               '"messages":["object \'batch\' not found. eg: companies"]}'),
         (400, '{"statusCode":400,"error":"BadRequestException",'
               '"messages":["\'batch\' is not a valid UUID"]}'),
-        (405, ""))
+        (405, '{"statusCode":405,"error":"MethodNotAllowedException",'
+              '"messages":["Method not supported."]}'))
     verdicts = batch_leg_verdicts(inverted)
     if not verdicts["usable"] or len(verdicts["rows"]) != 2:
         failures.append("the batch leg does not see the measured #280 inversion: %r" % (verdicts,))
@@ -2168,7 +2169,8 @@ def route_selftest():
         (200, '{"companies":[{"id":"1"}]}'), (200, '{"companies":[{"id":"1"}]}'),
         (400, '{"statusCode":400,"error":"BadRequestException",'
               '"messages":["\'batch\' is not a valid UUID"]}'),
-        (405, ""),
+        (405, '{"statusCode":405,"error":"MethodNotAllowedException",'
+              '"messages":["Method not supported."]}'),
         control_port=(403, '{"statusCode":403,"error":"ForbiddenException",'
                            '"messages":["Forbidden resource"]}'))
     gate = batch_leg_verdicts(unsettled)
