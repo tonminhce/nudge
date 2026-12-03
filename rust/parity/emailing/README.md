@@ -39,6 +39,11 @@ whose writes need a signed token. Behaviour therefore comes from the upstream
 TypeScript sources, which are vendored at
 `/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server`.
 
+This makes row #164 an **evidence ceiling**, not a closed row: the parity harness does
+not hold the reference's `APP_SECRET`, so no observation of the reference backs any of
+the success branches. What this lane records is the corrected contract, the port-side
+behaviour pinned by its own tests, and the open items below with `file:line`.
+
 ## Upstream contract used for the port
 
 | behaviour | source |
@@ -105,7 +110,8 @@ filtered run with no env proves nothing about the row shapes.
 | requester bucket exhausted | `an_exhausted_requester_bucket_answers_the_rate_limited_page` |
 
 Two defects in the code this lane added surfaced only because these tests ran against
-a real database, and both were fixed in the product code rather than in the assertions:
+a real database; both were corrected in the writer, and the assertion that caught each
+one is named below:
 
 - `insert_open` / `insert_click` spelled the last column `activityClass` without
   quotes, so Postgres folded it to `activityclass` and every engagement INSERT
