@@ -25,7 +25,7 @@ PARITY_MODE=nudge PARITY_ORIGIN=http://127.0.0.1:3023 PARITY_TOKEN=/tmp/nudge-sh
 python3 ../shell-cluster/measure.py > ../shell-cluster/diff-cluster.txt
 ```
 
-`before/` is the same routes measured on the pre-change bundle (`main` at `62f73541`);
+`before/` is the same routes measured on the pre-change bundle (`main` at `62f73541`, same routes, same settle);
 `after/` is this branch's bundle, and `after/` also carries the reference side re-captured in the
 same browser session so both sides come from one theme (dark), one viewport (1440x900), one settle.
 `after/regression/` re-checks the two routes the band change could have broken
@@ -68,4 +68,5 @@ rather than repositioned.
   remaining divergence on those routes was the 48 px band, which the `is-bare-view` class removes.
 - The toast **component** stays with the error-code-transport lane (`crates/front-ui/src/components/toast.rs`);
   this lane only mounts the viewport. That file's wasm clippy `redundant_locals` errors are listed in
-  `REPORT-wasm-clippy-toast.md` with the exact patch.
+  `REPORT-wasm-clippy-handoff.md` with the exact patch (plus the two other base-side wasm
+  lints in `overlay_support.rs` and `front-core/src/file_upload.rs` that make the `-D warnings` leg red).
