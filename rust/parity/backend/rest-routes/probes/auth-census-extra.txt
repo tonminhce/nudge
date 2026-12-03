@@ -1,0 +1,10 @@
+REF  validatePasswordResetToken     Cannot query field "workspaceId" on type "ValidatePasswordResetToken".
+REF  acceptWorkspaceInvitation      Cannot query field "acceptWorkspaceInvitation" on type "Mutation". Did you mean "deleteW
+REF  revokeSession                  Cannot query field "revokeSession" on type "Mutation". Did you mean "revokeUserSession" 
+PORT currentUser                    error occurred while decoding column "user_workspace_id": unexpected null; try decoding 
+PORT signUp                         Field "signUp" of type "AvailableWorkspacesAndAccessTokens!" must have a selection of su
+PORT checkUserExists                accepted
+PORT getRoles                       accepted
+PORT apiKeys                        Cannot query field "edges" on type "ApiKey".
+PORT currentWorkspace               accepted
+PORT findWorkspaceInvitations       accepted

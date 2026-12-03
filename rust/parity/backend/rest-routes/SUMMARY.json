@@ -1,0 +1,405 @@
+{
+ "file-bare": {
+  "path": "/file",
+  "ref_unauth": {
+   "status": 404,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "67",
+   "body_bytes": 67,
+   "top_keys": [
+    "message",
+    "error",
+    "statusCode"
+   ],
+   "body_head": "{\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "ref_authed": {
+   "status": 404,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "67",
+   "body_bytes": 67,
+   "top_keys": [
+    "message",
+    "error",
+    "statusCode"
+   ],
+   "body_head": "{\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port_unauth": {
+   "status": 404,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "67",
+   "body_bytes": 67,
+   "top_keys": [
+    "message",
+    "error",
+    "statusCode"
+   ],
+   "body_head": "{\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port_authed": {
+   "status": 404,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "67",
+   "body_bytes": 67,
+   "top_keys": [
+    "message",
+    "error",
+    "statusCode"
+   ],
+   "body_head": "{\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "file-record-export": {
+  "path": "/file/record-export/11111111-1111-1111-1111-111111111111",
+  "ref_unauth": {
+   "status": 403,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "69",
+   "body_bytes": 69,
+   "top_keys": [
+    "message",
+    "error",
+    "statusCode"
+   ],
+   "body_head": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+  },
+  "ref_authed": {
+   "status": 403,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "91",
+   "body_bytes": 91,
+   "top_keys": [
+    "message",
+    "error",
+    "statusCode"
+   ],
+   "body_head": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+  },
+  "port_unauth": {
+   "status": 403,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "91",
+   "body_bytes": 91,
+   "top_keys": [
+    "statusCode",
+    "message",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\"}"
+  },
+  "port_authed": {
+   "status": 403,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "91",
+   "body_bytes": 91,
+   "top_keys": [
+    "statusCode",
+    "message",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\"}"
+  }
+ },
+ "ai-generate-text": {
+  "path": "/rest/ai/generate-text",
+  "ref_unauth": {
+   "status": 403,
+   "content_type": "application/json",
+   "content_length": "",
+   "body_bytes": 92,
+   "top_keys": [
+    "statusCode",
+    "messages",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "ref_authed": {
+   "status": 400,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "99",
+   "body_bytes": 99,
+   "top_keys": [
+    "statusCode",
+    "error",
+    "messages"
+   ],
+   "body_head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}"
+  },
+  "port_unauth": {
+   "status": 403,
+   "content_type": "application/json",
+   "content_length": "",
+   "body_bytes": 92,
+   "top_keys": [
+    "statusCode",
+    "messages",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "port_authed": {
+   "status": 400,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "100",
+   "body_bytes": 100,
+   "top_keys": [
+    "statusCode",
+    "error",
+    "messages"
+   ],
+   "body_head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai' not found. eg: companies\"]}"
+  }
+ },
+ "openapi-core-rest": {
+  "path": "/rest/open-api/core",
+  "ref_unauth": {
+   "status": 403,
+   "content_type": "application/json",
+   "content_length": "",
+   "body_bytes": 92,
+   "top_keys": [
+    "statusCode",
+    "messages",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "ref_authed": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "894909",
+   "body_bytes": 894899,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths",
+    "webhooks",
+    "tags"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "port_unauth": {
+   "status": 403,
+   "content_type": "application/json",
+   "content_length": "",
+   "body_bytes": 92,
+   "top_keys": [
+    "statusCode",
+    "messages",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "port_authed": {
+   "status": 400,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "106",
+   "body_bytes": 106,
+   "top_keys": [
+    "statusCode",
+    "error",
+    "messages"
+   ],
+   "body_head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'open-api' not found. eg: companies\"]}"
+  }
+ },
+ "openapi-metadata-rest": {
+  "path": "/rest/open-api/metadata",
+  "ref_unauth": {
+   "status": 403,
+   "content_type": "application/json",
+   "content_length": "",
+   "body_bytes": 92,
+   "top_keys": [
+    "statusCode",
+    "messages",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "ref_authed": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "76935",
+   "body_bytes": 76925,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths",
+    "tags"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "port_unauth": {
+   "status": 403,
+   "content_type": "application/json",
+   "content_length": "",
+   "body_bytes": 92,
+   "top_keys": [
+    "statusCode",
+    "messages",
+    "error"
+   ],
+   "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "port_authed": {
+   "status": 400,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "106",
+   "body_bytes": 106,
+   "top_keys": [
+    "statusCode",
+    "error",
+    "messages"
+   ],
+   "body_head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'open-api' not found. eg: companies\"]}"
+  }
+ },
+ "openapi-core-plain": {
+  "path": "/open-api/core",
+  "ref_unauth": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "5038",
+   "body_bytes": 5028,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "ref_authed": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "894909",
+   "body_bytes": 894899,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths",
+    "webhooks",
+    "tags"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "port_unauth": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "5038",
+   "body_bytes": 5028,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "port_authed": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "5038",
+   "body_bytes": 5028,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  }
+ },
+ "openapi-metadata-plain": {
+  "path": "/open-api/metadata",
+  "ref_unauth": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "5058",
+   "body_bytes": 5048,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "ref_authed": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "76935",
+   "body_bytes": 76925,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths",
+    "tags"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "port_unauth": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "5058",
+   "body_bytes": 5048,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  },
+  "port_authed": {
+   "status": 200,
+   "content_type": "application/json; charset=utf-8",
+   "content_length": "5058",
+   "body_bytes": 5048,
+   "top_keys": [
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
+   ],
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  }
+ }
+}

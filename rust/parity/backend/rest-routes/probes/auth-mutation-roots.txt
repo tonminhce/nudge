@@ -1,0 +1,30 @@
+signUp                                               exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "signUp" of type "AvailableWorkspacesAndAccessTokens!" must have a selec
+getLoginTokenFromCredentials                         exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "getLoginTokenFromCredentials" of type "LoginToken!" must have a selecti
+getAuthTokensFromLoginToken                          exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "getAuthTokensFromLoginToken" of type "AuthTokens!" must have a selectio
+renewToken                                           exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "renewToken" of type "AuthTokens!" must have a selection of subfields. D
+signOut                                              exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Unknown argument "zzzInvalidArg" on field "Mutation.signOut".
+createApiKey                                         exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "createApiKey" of type "ApiKey!" must have a selection of subfields. Did
+generateApiKeyToken                                  exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "generateApiKeyToken" of type "ApiKeyToken!" must have a selection of su
+revokeApiKey                                         exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "revokeApiKey" of type "ApiKey" must have a selection of subfields. Did 
+initiateOTPProvisioning                              exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "initiateOTPProvisioning" of type "InitiateTwoFactorAuthenticationProvis
+initiateOTPProvisioningForAuthenticatedUser          exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "initiateOTPProvisioningForAuthenticatedUser" of type "InitiateTwoFactor
+verifyTwoFactorAuthenticationMethodForAuthenticatedUser exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "verifyTwoFactorAuthenticationMethodForAuthenticatedUser" of type "Verif
+getAuthTokensFromOTP                                 exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "getAuthTokensFromOTP" of type "AuthTokens!" must have a selection of su
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "getAuthTokensFromTwoFactorAuthenticationRecoveryCode" of type "TwoFacto
+generateTwoFactorAuthenticationBackupCodes           exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "generateTwoFactorAuthenticationBackupCodes" of type "TwoFactorAuthentic
+deleteTwoFactorAuthenticationMethod                  exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "deleteTwoFactorAuthenticationMethod" of type "DeleteTwoFactorAuthentica
+generateTwoFactorAuthenticationRecoveryCode          exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "generateTwoFactorAuthenticationRecoveryCode" of type "TwoFactorAuthenti
+getAuthTokensFromSSOExchangeToken                    exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "getAuthTokensFromSSOExchangeToken" of type "AuthTokens!" must have a se
+verifyEmailAndGetLoginToken                          exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "verifyEmailAndGetLoginToken" of type "VerifyEmailAndGetLoginToken!" mus
+emailPasswordResetLink                               exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "emailPasswordResetLink" of type "EmailPasswordResetLink!" must have a s
+validatePasswordResetToken                           exists_on_metadata=False codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "validatePasswordResetToken" on type "Mutation". Did you me
+updatePasswordViaResetToken                          exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "updatePasswordViaResetToken" of type "InvalidatePassword!" must have a 
+resendEmailVerificationToken                         exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "resendEmailVerificationToken" of type "ResendEmailVerificationToken!" m
+impersonate                                          exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "impersonate" of type "Impersonate!" must have a selection of subfields.
+stopImpersonation                                    exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "stopImpersonation" of type "StopImpersonation!" must have a selection o
+sendInvitations                                      exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "sendInvitations" of type "SendInvitations!" must have a selection of su
+resendWorkspaceInvitation                            exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "resendWorkspaceInvitation" of type "SendInvitations!" must have a selec
+deleteWorkspaceInvitation                            exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Unknown argument "zzzInvalidArg" on field "Mutation.deleteWorkspaceInvitation"
+signUpInWorkspace                                    exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "signUpInWorkspace" of type "SignUp!" must have a selection of subfields
+activateWorkspace                                    exists_on_metadata=True  codes=['GRAPHQL_VALIDATION_FAILED'] msg=Field "activateWorkspace" of type "Workspace!" must have a selection of subfie
+authMutationProbeThatDoesNotExist                    exists_on_metadata=False codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "authMutationProbeThatDoesNotExist" on type "Mutation".

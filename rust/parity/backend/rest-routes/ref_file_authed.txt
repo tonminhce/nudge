@@ -1,0 +1,14 @@
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 67
+ETag: W/"43-S8Cyzcu6iSvaMuy3y5YV1zYpuEA"
+Date: Thu, 03 Dec 2026 05:19:24 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"message":"Cannot GET /file","error":"Not Found","statusCode":404}
