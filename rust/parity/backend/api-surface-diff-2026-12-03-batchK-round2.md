@@ -167,3 +167,15 @@ the round-1 block are corrected by this run: the 38 catch-all REST paths are no 
 (13 remain, all with a live 400/404/200 answer), and `/webhooks/cloudflare` + `/{*path}` were never port
 extras. The 14 framing rows are new ledger content and belong to the response-envelope work, not to the REST
 route work — `#181` and the header-order narrative already cover part of that ground.
+
+## 12. Merge caveat for this branch (`feature/re-measure-batchK-r2`)
+
+The branch line sits on `4706b6e6`, which predates the batch L merges, so
+`git diff --stat main..feature/re-measure-batchK-r2` reports **280 files / −2,274,952 lines**. That is the
+missing batch L content, not a deletion request — the same shape as the `feature/shell-cluster` caveat in
+`rust/parity/RESUME-2026-12-03.md`. The real contribution is against the merge base:
+`git diff --stat $(git merge-base main feature/re-measure-batchK-r2)..feature/re-measure-batchK-r2` =
+**5 files, +3239, all under `rust/parity/backend/`, zero `rust/crates`** (`a7e1f1b4` is the merge base, and
+the round-1 commits `0ce10066` / `a7e1f1b4` are already in main, so a normal 3-way merge moves only the
+round-2 artifacts). `origin/feature/re-measure-batchK` still points at the pre-rebase `7e5d7819`; its content
+is in main and it does not need merging.
