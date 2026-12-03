@@ -8958,3 +8958,54 @@ Salvaged to `/tmp` before this note: `salvage-wf-actions-code.patch` (20,919 byt
 despite showing an idle target and a "merged" tip; if the disk squeeze forces a decision, the patch and
 copies are the recovery point. Landing it is not a merge — it needs the module declarations, a compile, and
 its own test leg, so it enters batch L only as a wired slice or stays with its lane.
+
+### Fleet cut to 5 sessions: what was preserved, what was lost, and one self-inflicted blocker
+
+The user capped concurrent lane sessions at five because nineteen worktrees each carrying a cloned build
+target took free space from 33 GiB to 18 GiB in about an hour. Thirteen sessions were stopped and their
+`/tmp/nudge-target-*` caches removed; disk is back to roughly 64 GiB. Nothing was deleted before its
+content was committed on the lane's own branch and verified present on `origin`, so every reclaimed lane is
+re-openable with `git worktree add` plus a `cp -Rc` re-warm from `rust/target`.
+
+Tips each reclaimed branch carries, in case a later reader needs the code and not the checkout:
+`feature/app-billing` `f0eed9a9` (the `app_billing/` module split with `charge.rs`, still unwired),
+`feature/auth-flow-pages` `f2ad9214` (then `ac4e496b` after the lane revived), `feature/wf-actions`
+`b145c7f9` (the 2,036-line WAIT/wake-up pipeline now committed but still missing its `mod` declarations,
+so it has never compiled), `feature/record-drag` `0148ccba`, `feature/shell-cluster` `8c92d847`,
+`feature/app-behavior` `6f2f1aeb`, `feature/skill-plane` `86cab969`, `feature/metadata-events` `f24b860d`,
+`feature/toolcall-seam` `27c8e07e`, `feature/union-configuration` `81e013f7`, `feature/differ-fidelity`
+`31a0a75d`, `feature/cell-renderers` `4508bd05`. Each of these is a WIP snapshot, not a verified slice:
+none of them ran the canonical gate, and a WIP commit must be reviewed before it enters a batch.
+
+Two things went wrong and both still affect readings:
+
+1. The reclaim script selected processes to spare with `for k in $KEEP`, and zsh does not word-split an
+   unquoted variable, so the keep-list never matched and the SIGTERM also hit the compilers of the five
+   lanes that were supposed to keep running (`core-workflows`, `events-queue`, `meta-converge`). Any gate
+   or harness output produced in that window is not trustworthy — a killed build emits misleading reds.
+   All three were told to re-run the leg they were on. Do not read a red from that window as a regression.
+2. `stop_chat_session` does not keep a lane stopped. `skill-plane`, `union-configuration` and
+   `auth-flow-pages` each re-created their worktree and kept committing within minutes, and
+   `auth-flow-pages` landed a newer tip than the snapshot. Stopping is therefore not a disk lever; only
+   removing the target directory is, and that is safe only while the lane is genuinely idle.
+
+### The next re-baseline is 76 rows / 49 groups, and it is an instrument change, not progress
+
+The re-measure lane produced a second measurement before it was reclaimed
+(`feature/re-measure-batchK`, artifacts copied to `/tmp/re-measure-round2/`): **76 rows collapsed into 49
+groups**, against the 88 / 50 published above. The difference is entirely measurement. The lane ran the
+differ from `feature/differ-fidelity`, whose `rust/tools/api-surface-diff.py` is +162/&#8209;30 over main, and
+that version resolves port-only REST paths by re-probing them with every method the port registers instead
+of trusting a single GET. It clears 31 paths it now calls instrument artifacts and leaves 37 `route-extra`
+plus 15 `route-missing`.
+
+So two corrections to what is written above and in `rust/parity/RESUME-2026-12-03.md`:
+
+- The claim that the differ entry is closed and needs no further tooling merge is wrong. `feature/differ-fidelity`
+  goes back onto the batch L merge list, and merging it is expected to move the ledger 88 to 76 with zero
+  product change. Any statement that batch L closes twelve divergences would be false.
+- Task #217 stays open. The round-2 report still says `CommandMenuItemPayload` is "absent from
+  `rust/crates/server/src` entirely", which is untrue: the union and its members are declared in
+  `UNION_REGISTRY` at `rust/crates/server/src/metadata/api/selection.rs:2620`, and the report also still
+  quotes the empty member lists from the `TYPE_REGISTRY` field entries at `selection.rs:694` and
+  `selection.rs:881`. The union leg reads `TYPE_REGISTRY` only, so it cannot see the declaration.
