@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -61,6 +61,42 @@ const ROUTES = onlyRoutes.length
       'create/profile': 1, 'sync/emails': 1, 'invite-team': 1, 'book-call': 1, 'plan-required': 1,
       authorize: 1, 'getting-started': 1, dpa: 1,
     });
+
+const BUNDLE_MARKERS = [
+  'ActivateWorkspace',
+  'First name can not be empty',
+  'Invite your team',
+];
+
+const inspectBundle = () => {
+  const dist = flag('dist', '') || join(HERE, '..', '..', 'crates', 'front-app', 'dist');
+  if (!existsSync(dist)) return { dist, error: 'dist directory missing' };
+  const names = readdirSync(dist).filter((name) => name.endsWith('.wasm'));
+  if (!names.length) return { dist, error: 'no wasm asset in dist' };
+  const wasm = join(dist, names[0]);
+  const bytes = readFileSync(wasm);
+  const ascii = bytes.toString('latin1');
+  return {
+    dist,
+    wasmName: names[0],
+    wasmBytes: bytes.length,
+    wasmSha256: createHash('sha256').update(bytes).digest('hex').slice(0, 16),
+    wasmMtime: statSync(wasm).mtime.toISOString(),
+    markers: BUNDLE_MARKERS.map((marker) => ({ marker, present: ascii.includes(marker) })),
+  };
+};
+
+const bundle = side === 'port' ? inspectBundle() : null;
+if (side === 'port') {
+  const absent = bundle?.markers?.filter((entry) => !entry.present) ?? [];
+  if (!bundle?.markers || absent.length) {
+    console.error(
+      `port bundle ${bundle?.dist ?? 'unknown'} is not the batch N build — missing ` +
+        `${absent.length ? absent.map((entry) => JSON.stringify(entry.marker)).join(', ') : bundle?.error ?? 'unreadable'}`,
+    );
+    process.exit(2);
+  }
+}
 
 const SPEC = {
   'verify-email': {
@@ -458,6 +494,36 @@ const PROBE = `(() => {
 const sessionInfo = await establishState();
 const landingPath = state === 'guest' ? '/welcome' : await resolveLanding(sessionInfo);
 
+if (has('login') && state === 'session') {
+  const budgetMs = Number(flag('login-timeout', '1200')) * 1000;
+  const startedAt = Date.now();
+  let probe = sessionInfo;
+  let landed = landingPath;
+  const signedInHere = (p, l) => Boolean((p.cookie || p.storageKeys > 0) && !/^\/(welcome|signin|verify|sign-up)$/.test(l || ''));
+  while (!signedInHere(probe, landed) && Date.now() - startedAt < budgetMs) {
+    await goto(origin + '/signin');
+    await settle(5000);
+    probe = await authProbe().catch(() => probe);
+    landed = await evaluate('location.pathname').catch(() => landed);
+  }
+  const confirmed = signedInHere(probe, landed);
+  writeFileSync(
+    join(HERE, `login-${side}.json`),
+    JSON.stringify({
+      at: new Date().toISOString(), side, origin, confirmed,
+      landedPath: landed, cookieTokens: Boolean(probe.cookie), storageKeys: probe.storageKeys ?? 0,
+      profile: profileFlag || profileDir || 'temp', waitedMs: Date.now() - startedAt,
+    }, null, 1),
+  );
+  console.log(
+    `LOGIN_WAIT side=${side} confirmed=${confirmed} landed=${landed} ` +
+    `cookies=${Boolean(probe.cookie)} storageKeys=${probe.storageKeys ?? 0} ` +
+    `profile=${profileFlag || profileDir || 'temp'} browserLeftOpen=${spawned ? 'yes' : 'attached'}`,
+  );
+  socket.close();
+  process.exit(confirmed ? 0 : 3);
+}
+
 console.log(
   `side=${side} state=${state} theme=${theme} origin=${origin}\n` +
   `  session=${sessionInfo.mode} confirmed=${sessionInfo.confirmed} landing=${landingPath}\n` +
@@ -516,6 +582,7 @@ for (const route of ROUTES) {
     expectedLandedPattern: spec.landed,
     declaredRedirects,
     paramsAreReal: spec.realParams ?? null,
+    bundle,
     session: {
       mode: sessionInfo.mode, confirmed: sessionInfo.confirmed,
       cookieTokens: sessionInfo.cookie, storageKeys: sessionInfo.storageKeys,

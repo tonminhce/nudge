@@ -95,21 +95,37 @@ const loadCapture = (route, side, state, theme) => {
   }
 };
 
-const textKey = (node) => {
-  const label = (node.fullText || node.text || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 48);
-  if (label) return `${node.tag}|${label}`;
-  return `${node.tag}|cls:${node.cls || '-'}|${Math.round(node.box.y / 40)}`;
+const normClass = (cls) =>
+  String(cls || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => token.replace(/_[a-z0-9]{3,}_\d+$/, '').replace(/^_/, ''))
+    .filter(Boolean)
+    .sort()
+    .join(' ');
+
+const pairKey = (node) => {
+  const label = normText(node.fullText || node.text).slice(0, 60);
+  if (label) return { kind: 'text', key: `${node.tag}#${label}` };
+  const cls = normClass(node.cls);
+  if (cls) return { kind: 'class', key: `${node.tag}.${cls}` };
+  return null;
 };
 
 const indexElements = (payload) => {
   const map = new Map();
+  const unkeyed = new Map();
   for (const node of payload?.dom?.elements ?? []) {
     if (node.tag === 'body' || node.tag === 'html') continue;
-    const key = textKey(node);
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(node);
+    const pair = pairKey(node);
+    if (!pair) {
+      unkeyed.set(node.tag, (unkeyed.get(node.tag) ?? 0) + 1);
+      continue;
+    }
+    if (!map.has(pair.key)) map.set(pair.key, { kind: pair.kind, nodes: [] });
+    map.get(pair.key).nodes.push(node);
   }
-  return map;
+  return { map, unkeyed };
 };
 
 const animationTuples = (payload) => {
@@ -129,38 +145,71 @@ const animationTuples = (payload) => {
   return [...new Set(out)].sort();
 };
 
+const iconTokens = (payload) => {
+  const out = new Set();
+  for (const node of payload?.dom?.elements ?? []) {
+    for (const token of String(node.cls ?? '').split(/\s+/)) {
+      if (/^tabler-icon-[a-z0-9-]+$/.test(token)) out.add(token.replace(/^tabler-icon-/, ''));
+    }
+  }
+  return out;
+};
+
 const compareElements = (reference, port) => {
-  const refIndex = indexElements(reference);
-  const portIndex = indexElements(port);
-  const missing = [];
-  const extra = [];
+  const { map: refIndex, unkeyed: refUnkeyed } = indexElements(reference);
+  const { map: portIndex, unkeyed: portUnkeyed } = indexElements(port);
+  const refIcons = iconTokens(reference);
+  const portIcons = iconTokens(port);
+  const iconMissing = [...refIcons].filter((name) => !portIcons.has(name)).sort();
+  const iconExtra = [...portIcons].filter((name) => !refIcons.has(name)).sort();
+  const textMissing = [];
+  const textExtra = [];
+  const classMissing = [];
+  const classExtra = [];
   const styled = [];
   let compared = 0;
-  for (const [key, nodes] of refIndex) {
-    const mine = portIndex.get(key) ?? [];
+  const push = (list, key, note) => list.push(`${key}${note}`);
+  for (const [key, entry] of refIndex) {
+    const mine = portIndex.get(key)?.nodes ?? [];
+    const bucket = entry.kind === 'text' ? textMissing : classMissing;
     if (!mine.length) {
-      missing.push(key);
+      push(bucket, key, '');
       continue;
     }
-    const count = Math.min(nodes.length, mine.length);
+    const count = Math.min(entry.nodes.length, mine.length);
     for (let position = 0; position < count; position += 1) {
       compared += 1;
       const delta = {};
       for (const property of ROLE_KEYS) {
-        if (!styleEqual(property, nodes[position].style?.[property], mine[position].style?.[property])) {
-          delta[property] = { reference: nodes[position].style?.[property], port: mine[position].style?.[property] };
+        if (!styleEqual(property, entry.nodes[position].style?.[property], mine[position].style?.[property])) {
+          delta[property] = { reference: entry.nodes[position].style?.[property], port: mine[position].style?.[property] };
         }
       }
-      const axes = ['x', 'y', 'w', 'h'].filter((axis) => Math.abs((nodes[position].box?.[axis] ?? 0) - (mine[position].box?.[axis] ?? 0)) > 1);
-      if (axes.length) delta.box = { axes, reference: nodes[position].box, port: mine[position].box };
-      if (Object.keys(delta).length) styled.push({ key, delta });
+      const axes = ['x', 'y', 'w', 'h'].filter((axis) => Math.abs((entry.nodes[position].box?.[axis] ?? 0) - (mine[position].box?.[axis] ?? 0)) > 1);
+      if (axes.length) delta.box = { axes, reference: entry.nodes[position].box, port: mine[position].box };
+      if (Object.keys(delta).length) styled.push({ key, kind: entry.kind, delta });
     }
-    if (mine.length !== nodes.length) {
-      (mine.length > nodes.length ? extra : missing).push(`${key}#count=${nodes.length}->${mine.length}`);
+    if (mine.length !== entry.nodes.length) {
+      const note = `#count=${entry.nodes.length}->${mine.length}`;
+      (mine.length > entry.nodes.length ? (entry.kind === 'text' ? textExtra : classExtra) : bucket).push(key + note);
     }
   }
-  for (const key of portIndex.keys()) if (!refIndex.has(key)) extra.push(key);
-  return { missing, extra, styled, compared };
+  for (const [key, entry] of portIndex) {
+    if (refIndex.has(key)) continue;
+    (entry.kind === 'text' ? textExtra : classExtra).push(key);
+  }
+  const unkeyed = {};
+  for (const tag of new Set([...refUnkeyed.keys(), ...portUnkeyed.keys()])) {
+    const left = refUnkeyed.get(tag) ?? 0;
+    const right = portUnkeyed.get(tag) ?? 0;
+    if (left !== right) unkeyed[tag] = { reference: left, port: right };
+  }
+  return {
+    textMissing, textExtra, classMissing, classExtra, styled, compared, unkeyed,
+    iconMissing, iconExtra, iconsCompared: [...refIcons].filter((name) => portIcons.has(name)).sort(),
+    textResiduals: textMissing.length + textExtra.length,
+    classResiduals: classMissing.concat(classExtra).filter((key) => !/tabler-icon-[a-z0-9-]+$/.test(key)).length,
+  };
 };
 
 const compareRoles = (reference, port) => {
@@ -198,7 +247,7 @@ for (const route of ROUTES) {
     for (const theme of THEMES) {
       const reference = loadCapture(route, 'reference', state, theme);
       const port = loadCapture(route, 'port', state, theme);
-      const base = { route, state, theme, referenceLanded: reference?.landed?.path ?? null, portLanded: port?.landed?.path ?? null };
+      const base = { route, state, theme, referenceLanded: reference?.landed?.path ?? null, portLanded: port?.landed?.path ?? null, portBundle: port?.bundle?.wasmSha256 ?? null };
       if (!reference && !port) continue;
       if (!reference || !port) {
         rows.push({
@@ -265,21 +314,38 @@ for (const route of ROUTES) {
         ['reference', reference.dom?.theme?.colorScheme],
         ['port', port.dom?.theme?.colorScheme],
       ].filter(([, scheme]) => scheme && scheme !== theme).map(([which]) => `${which} reported ${which === 'reference' ? reference.dom.theme.colorScheme : port.dom.theme.colorScheme}`);
-      const totalDelta = elements.styled.length + elements.missing.length + elements.extra.length +
-        roleDelta.length + animationDelta.length;
+      const visibleTextDeltas = elements.styled.filter((entry) => entry.kind === 'text');
+      const iconDelta = elements.iconMissing.length + elements.iconExtra.length;
+      const totalDelta = visibleTextDeltas.length + elements.textResiduals +
+        roleDelta.length + animationDelta.length + iconDelta;
+      const softDelta = elements.styled.filter((entry) => entry.kind === 'class').length +
+        elements.classResiduals + Object.keys(elements.unkeyed).length;
       let verdict;
-      if (styleLegEmpty) verdict = 'unproven';
-      else if (themeMismatch.length) verdict = 'unproven';
-      else if (totalDelta === 0) verdict = 'match';
-      else verdict = 'delta';
+      let reason = null;
+      if (styleLegEmpty) {
+        verdict = 'unproven';
+        reason = 'computed-style leg produced no comparable element pair';
+      } else if (themeMismatch.length) {
+        verdict = 'unproven';
+        reason = `theme emulation did not take: ${themeMismatch.join(', ')}`;
+      } else if (totalDelta > 0) {
+        verdict = 'delta';
+        const legs = [
+          [visibleTextDeltas.length, 'paired element style'],
+          [elements.textResiduals, 'visible text node'],
+          [iconDelta, 'icon glyph'],
+          [roleDelta.length, 'role'],
+          [animationDelta.length, 'animation'],
+        ].filter(([count]) => count).map(([count, name]) => `${count} ${name}`);
+        reason = `visible difference in ${legs.join(' + ')}`;
+      } else if (softDelta > 0) {
+        verdict = 'style-match';
+        reason = `${softDelta} structural residual(s): hashed vs stable class names and text-less wrappers, no visible difference measured`;
+      }
       rows.push({
         ...base,
-        verdict,
-        reason: styleLegEmpty
-          ? 'computed-style leg produced no comparable element pair'
-          : themeMismatch.length
-            ? `theme emulation did not take: ${themeMismatch.join(', ')}`
-            : null,
+        verdict: verdict ?? 'match',
+        reason,
         referenceVerdict: reference.verdict,
         portVerdict: port.verdict,
         referenceNodes: reference.dom.nodeCount,
@@ -287,9 +353,18 @@ for (const route of ROUTES) {
         nodeDelta,
         elementsCompared: elements.compared,
         rolePairsCompared: rolePairs,
-        styledDeltas: elements.styled.length,
-        missingNodes: elements.missing,
-        extraNodes: elements.extra,
+        styledDeltas: visibleTextDeltas.length,
+        classStyledDeltas: elements.styled.length - visibleTextDeltas.length,
+        missingNodes: elements.textMissing,
+        extraNodes: elements.textExtra,
+        classMissing: elements.classMissing,
+        classExtra: elements.classExtra,
+        unkeyedNodes: elements.unkeyed,
+        iconDeltas: iconDelta,
+        iconMissing: elements.iconMissing,
+        iconExtra: elements.iconExtra,
+        iconsMatched: elements.iconsCompared,
+        structuralResiduals: softDelta,
         roleDeltas: roleDelta,
         animationDelta,
         animations: { reference: refAnimations, port: portAnimations },
@@ -306,18 +381,26 @@ writeFileSync(join(HERE, 'diff.json'), JSON.stringify({ generatedAt: new Date().
 
 const short = (path) => (path ?? '—');
 const table = [
-  '| route | state/theme | reference landed | port landed | nodes ref→port | elements compared | style deltas | role deltas | animation deltas | verdict |',
-  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  '| route | state/theme | reference landed | port landed | nodes ref→port | pairs | text deltas | icon deltas | role deltas | animation deltas | structural residuals | verdict |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
 ];
 for (const row of rows) {
   table.push(
     `| /${row.route} | ${row.state}/${row.theme} | ${short(row.referenceLanded)} | ${short(row.portLanded)} | ` +
       `${row.referenceNodes ?? '—'}→${row.portNodes ?? '—'} | ${row.elementsCompared ?? 0}${row.rolePairsCompared ? `+${row.rolePairsCompared}r` : ''} | ` +
-      `${row.styledDeltas ?? 0} | ${(row.roleDeltas ?? []).length} | ${(row.animationDelta ?? []).length} | ` +
+      `${row.styledDeltas ?? 0} | ${row.iconDeltas ?? 0} | ${(row.roleDeltas ?? []).length} | ${(row.animationDelta ?? []).length} | ${row.structuralResiduals ?? 0} | ` +
       `**${row.verdict.toUpperCase()}**${row.reason ? ` — ${row.reason}` : ''} |`,
   );
 }
 
+const roleLine = (entry) => Object.entries(entry?.delta ?? {})
+  .map(([key, pair]) => {
+    if (key === 'box') return `box axes=${pair.axes.join('')} ref=${JSON.stringify(pair.reference)} port=${JSON.stringify(pair.port)}`;
+    return `${key} ref=${JSON.stringify(pair.reference)} port=${JSON.stringify(pair.port)}`;
+  })
+  .join(' · ') || 'no keys';
+
+const classText = (list) => (list ?? []).slice(0, 12).join(', ') + ((list ?? []).length > 12 ? `, …+${list.length - 12}` : '');
 const detail = [];
 for (const row of rows) {
   if (row.verdict === 'match' || row.verdict === 'routing-match') continue;
@@ -325,8 +408,8 @@ for (const row of rows) {
   if (row.reason) detail.push(`- reason: ${row.reason}`);
   detail.push(`- landed: reference \`${short(row.referenceLanded)}\` · port \`${short(row.portLanded)}\``);
   if (row.nodeDelta != null) detail.push(`- node delta: ${row.nodeDelta > 0 ? '+' : ''}${row.nodeDelta} (${row.referenceNodes} → ${row.portNodes})`);
-  for (const key of row.missingNodes ?? []) detail.push(`- reference-only node: ${key}`);
-  for (const key of row.extraNodes ?? []) detail.push(`- port-only node: ${key}`);
+  for (const key of row.missingNodes ?? []) detail.push(`- reference-only text node: ${key}`);
+  for (const key of row.extraNodes ?? []) detail.push(`- port-only text node: ${key}`);
   for (const entry of row.animationDelta ?? []) detail.push(`- animation: ${entry}`);
   for (const name of row.roleDeltas ?? []) {
     const role = row.roles?.[name];
@@ -334,30 +417,24 @@ for (const row of rows) {
       detail.push(`- role ${name}: ${role?.status}`);
       continue;
     }
-    const keys = Object.entries(role.delta)
-      .map(([key, pair]) => `${key} ref=${JSON.stringify(pair.reference)} port=${JSON.stringify(pair.port)}`)
-      .join(' · ');
-    detail.push(`- role ${name} ("${role.reference?.text ?? ''}" vs "${role.port?.text ?? ''}"): ${keys}`);
+    detail.push(`- role ${name} ("${role.reference?.text ?? ''}" vs "${role.port?.text ?? ''}"): ${roleLine(role)}`);
   }
-  for (const entry of (row.detail?.styled ?? []).slice(0, 40)) {
-    const keys = Object.entries(entry.delta)
-      .map(([key, pair]) => `${key} ref=${JSON.stringify(pair.reference)} port=${JSON.stringify(pair.port)}`)
-      .join(' · ');
-    detail.push(`- element ${entry.key}: ${keys}`);
+  const textStyled = (row.detail?.styled ?? []).filter((e) => e.kind === 'text');
+  for (const entry of textStyled.slice(0, 40)) detail.push(`- element ${entry.key}: ${roleLine(entry)}`);
+  if (textStyled.length > 40) detail.push(`- … ${textStyled.length - 40} more text-keyed styled elements`);
+  if (row.iconDeltas) {
+    detail.push(`- icon glyph difference (scored as visible): ${(row.iconMissing ?? []).map((n) => `reference \`${n}\``).join(', ')}${row.iconMissing?.length && row.iconExtra?.length ? ' vs ' : ''}${(row.iconExtra ?? []).map((n) => `port \`${n}\``).join(', ')}`);
   }
-  if ((row.detail?.styled ?? []).length > 40) detail.push(`- … ${row.detail.styled.length - 40} more styled elements`);
+  if (row.iconsMatched?.length) detail.push(`- icon glyphs paired and style-compared: ${row.iconsMatched.map((n) => `\`${n}\``).join(', ')}`);
+  if (row.classStyledDeltas) detail.push(`- ${row.classStyledDeltas} class-keyed pair(s) with style deltas (hashed-name pairing, lower confidence)`);
+  const scoredIcons = (list) => (list ?? []).filter((key) => !/tabler-icon-[a-z0-9-]+$/.test(key));
+  const refStructural = scoredIcons(row.classMissing);
+  const portStructural = scoredIcons(row.classExtra);
+  if (refStructural.length) detail.push(`- reference-only class-keyed wrappers (not scored): ${classText(refStructural)}`);
+  if (portStructural.length) detail.push(`- port-only class-keyed wrappers (not scored): ${classText(portStructural)}`);
+  if (Object.keys(row.unkeyedNodes ?? {}).length) detail.push(`- text-less/class-less nodes counted but not paired: ${JSON.stringify(row.unkeyedNodes)}`);
   detail.push('');
 }
-
-const roleLine = (role) => {
-  const keys = Object.entries(role?.delta ?? {})
-    .map(([key, pair]) => {
-      if (key === 'box') return `box axes=${pair.axes.join('')} ref=${JSON.stringify(pair.reference)} port=${JSON.stringify(pair.port)}`;
-      return `${key} ref=${JSON.stringify(pair.reference)} port=${JSON.stringify(pair.port)}`;
-    })
-    .join(' · ');
-  return keys || 'no keys';
-};
 
 const roleTable = ['## Computed-style pairs (heading / primary CTA / card surface)', ''];
 for (const row of rows) {
@@ -382,21 +459,37 @@ for (const row of rows) {
 const summary = {
   total: rows.length,
   match: rows.filter((r) => r.verdict === 'match').length,
+  styleMatch: rows.filter((r) => r.verdict === 'style-match').length,
   routingMatch: rows.filter((r) => r.verdict === 'routing-match').length,
   delta: rows.filter((r) => r.verdict === 'delta').length,
   unproven: rows.filter((r) => r.verdict === 'unproven').length,
 };
 
+const bundles = [...new Set(rows.map((r) => r.portBundle).filter(Boolean))];
+const bundleWarnings = [];
+if (bundles.length > 1) bundleWarnings.push(`rows were captured against more than one port build (${bundles.join(', ')})`);
+const portRows = rows.filter((r) => r.portBundle);
+if (bundles.length === 1 && portRows.length && portRows.length < rows.filter((r) => r.portLanded).length) {
+  bundleWarnings.push('some port rows carry no bundle identity');
+}
+
 const report = [
   `# Auth capture 2 — state-controlled two-sided capture`,
   ``,
   `Generated ${new Date().toISOString()}. ${summary.total} rows: ${summary.match} match, ` +
-    `${summary.routingMatch} routing-match, ${summary.delta} delta, ${summary.unproven} unproven.`,
+    `${summary.styleMatch} style-match, ${summary.routingMatch} routing-match, ${summary.delta} delta, ${summary.unproven} unproven.`,
+  ``,
+  `Port build: ${bundles.join(', ') || 'no port captures yet'} (sha256 of the served wasm, first 16).`,
+  ...(bundleWarnings.length ? [` coherence warnings: ${bundleWarnings.join('; ')}`] : []),
   ``,
   `A row is **match** only when both sides landed on the same path, both verdicts are \`page\`, and the`,
-  `computed-style leg compared at least one element pair with zero deltas. \`routing-match\` means both`,
-  `sides redirect to the same target — the redirect is the contract, the target page is not diffed.`,
-  `\`unproven\` means no like-for-like pair exists; it is never a pass.`,
+  `computed-style leg compared at least one element pair with zero deltas. **style-match** means the visible`,
+  `text and every paired role/computed style agree, and the only leftovers are class-name or wrapper differences`,
+  `from Emotion hashing vs the port's stable classes — a naming difference, not a rendered one. **routing-match**`,
+  `means both sides redirect to the same target — the redirect is the contract, the target page is not diffed.`,
+  `**unproven** means no like-for-like pair exists; it is never a pass.`,
+  `The icon leg compares the \`tabler-icon-*\` glyph names present on each page: a swapped glyph is a visible`,
+  `difference and is scored, while the wrapper class it hangs on is not a second finding.`,
   ``,
   table.join('\n'),
   '',

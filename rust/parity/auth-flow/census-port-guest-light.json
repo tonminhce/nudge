@@ -1,0 +1,101 @@
+{
+ "generatedAt": "2026-12-03T06:28:15.994Z",
+ "side": "port",
+ "state": "guest",
+ "theme": "light",
+ "origin": "http://127.0.0.1:3026",
+ "landingPath": "/welcome",
+ "session": {
+  "mode": "guest",
+  "confirmed": true,
+  "cookie": false,
+  "storageKeys": 0,
+  "storageNames": []
+ },
+ "rows": [
+  {
+   "route": "verify-email",
+   "verdict": "page",
+   "landed": "/verify-email",
+   "nodes": 91,
+   "reason": null
+  },
+  {
+   "route": "reset-password-token",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "invite-hash",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "workspace-activation",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "create/profile",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "sync/emails",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "invite-team",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "book-call",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "plan-required",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "authorize",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 76,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "getting-started",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 75,
+   "reason": "landed on /welcome"
+  },
+  {
+   "route": "dpa",
+   "verdict": "redirect-contract",
+   "landed": "/welcome",
+   "nodes": 75,
+   "reason": "landed on /welcome"
+  }
+ ]
+}
