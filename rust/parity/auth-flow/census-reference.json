@@ -1,0 +1,79 @@
+[
+ {
+  "route": "verify-email",
+  "nodes": 1584,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "reset-password-token",
+  "nodes": 1593,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "invite-hash",
+  "nodes": 1613,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "workspace-activation",
+  "nodes": 1600,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "create/profile",
+  "nodes": 1580,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "sync/emails",
+  "nodes": 1602,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "invite-team",
+  "nodes": 1602,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "book-call",
+  "nodes": 1602,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "plan-required",
+  "nodes": 1318,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "authorize",
+  "nodes": 1212,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+  "heading": [
+   "Connect Twenty CLI to My Workspace"
+  ]
+ },
+ {
+  "route": "getting-started",
+  "nodes": 1593,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "heading": []
+ },
+ {
+  "route": "dpa",
+  "nodes": 1635,
+  "finalUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/legal/dpa",
+  "heading": [
+   "Data Processing Agreement",
+   "Twenty Data Processing Agreement (DPA)"
+  ]
+ }
+]

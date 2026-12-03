@@ -10,6 +10,7 @@ use wasm_bindgen::JsValue;
 
 mod app;
 mod auth;
+mod auth_pages;
 mod command_menu;
 mod dashboard;
 mod dashboard_settings;

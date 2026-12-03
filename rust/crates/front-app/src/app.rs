@@ -17,6 +17,8 @@ use leptos_router::path;
 use serde_json::Value;
 
 use crate::auth::AuthPage;
+use crate::auth_pages::AuthorizePage;
+use crate::auth_pages::DpaPage;
 use crate::command_menu::CommandMenu;
 use crate::dashboard::DashboardPage;
 use crate::head::PageFavicon;
@@ -32,7 +34,6 @@ use crate::pages::core_index::WorkflowShowPage;
 use crate::pages::onboarding::InvitePage;
 use crate::pages::onboarding::PasswordResetPage;
 use crate::pages::onboarding::VerifyEmailPage;
-use crate::pages::utility::AuthorizeGate;
 use crate::pages::utility::GatedStep;
 use crate::pages::utility::HomePage;
 use crate::pages::utility::InboxRedirect;
@@ -303,7 +304,7 @@ pub fn App() -> impl IntoView {
                 <Route path=path!("/invite-team") view=|| view! { <OnboardingStepGate step=GatedStep::InviteTeam /> } />
                 <Route path=path!("/book-call") view=|| view! { <OnboardingStepGate step=GatedStep::BookCall /> } />
                 <Route path=path!("/plan-required") view=|| view! { <OnboardingStepGate step=GatedStep::PlanRequired /> } />
-                <Route path=path!("/authorize") view=AuthorizeGate />
+                <Route path=path!("/authorize") view=AuthorizePage />
                 <Route path=path!("/gallery") view=GalleryPage />
                 <ParentRoute path=path!("") view=WorkspaceLayout>
                     <Route path=path!("") view=IndexRedirect />
@@ -321,7 +322,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/inbox/*rest") view=InboxRedirect />
                     <Route path=path!("/home") view=HomePage />
                     <Route path=path!("/page/:id") view=PageLayoutGate />
-                    <Route path=path!("/dpa") view=|| view! { <StubPage title="Data processing" /> } />
+                    <Route path=path!("/dpa") view=DpaPage />
                     <Route path=path!("*rest") view=NotFoundPage />
                 </ParentRoute>
                 <Route path=path!("*rest") view=NotFoundPage />
