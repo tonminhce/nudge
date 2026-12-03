@@ -448,9 +448,18 @@ const INSTALL = `(${installHelpers.toString()})()`;
 
 // ---- node-side session wrapper ----------------------------------------------------
 let session;
+let evFailSeq = 0;
 async function ev(expr) {
   const r = await session.cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-  if (r.exceptionDetails) throw new Error('eval: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+  if (r.exceptionDetails) {
+    // A bare "SyntaxError: Unexpected end of input" says which call failed but not what was sent,
+    // and the payloads that embed credentials must stay out of committed output, so the full
+    // expression goes to a scratch file outside the repo and only a digest is thrown.
+    evFailSeq += 1;
+    const dump = `/tmp/ev-fail-${SIDE}-${THEME}-${evFailSeq}.js`;
+    try { writeFileSync(dump, expr); } catch { /* digest still helps without the dump */ }
+    throw new Error(`eval: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text} | exprLen=${expr.length} head=${JSON.stringify(expr.slice(0, 70))} dump=${dump}`);
+  }
   return r.result.value;
 }
 const q = async (fnBody, arg) => ev(`window.__Q.${fnBody}${arg === undefined ? '()' : `(${JSON.stringify(arg)})`}`);
@@ -1316,7 +1325,7 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
         buttons: [...document.querySelectorAll('button,a')].map((b) => (b.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 24)).filter(Boolean).slice(0, 20),
         inputs: [...document.querySelectorAll('input')].map((i) => (i.placeholder || i.type || '') + '=' + String(i.value || '').slice(0, 30)).slice(0, 8),
         bodyText: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 400),
-      })()`));
+      }))()`));
     }
     const tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagCapture(${JSON.stringify(cfg.sel)}))`));
     r.tagged = tagged;
