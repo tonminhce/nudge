@@ -20,12 +20,18 @@ owner applies when the chain is not in flight.
   `rust/parity/workflow-mount/HANDOFF.md` proposed untested.
 - Pinned by four tests in the new `mod tests` of `rust/crates/server/src/consumers.rs`, flipped red by
   `rust/parity/wf-boot/flip-mount.sh` (FLIP1 mount boolean, FLIP2 spawn line, FLIP3 compose line).
-- Already proven live by another lane, not re-run here:
+- Already proven live by another lane, not re-run for the email leg:
   `rust/parity/backend/worker-topology-measured-proof-2026-12-03.json` captured
   `workflow trigger dispatcher installed` in a real `nudge-worker` log (email leg of the same install).
-- Still OPEN: an engine-armed `core."pendingWakeUp"` row resumed by the spawned loop rather than a
-  hand-call, across a running server + worker pair
-  (`rust/parity/wf-boot/run-live-resume.sh`, legs unrun while cargo is gated); and any two-sided
-  reference capture of a WAIT, impossible read-only — 0 `workflowRun` rows in all 63 reference schemas
-  and 0 rows in `core."pendingWakeUp"`
+- CLOSED for the workflow leg by `feature/wf-boot`: a `nudge-server` + `nudge-worker` pair on main-tip
+  binaries opened a run from a real `company.created`, suspended it on a 3-second `DELAY`, wrote
+  `core."pendingWakeUp"` itself and drove the run to `COMPLETED`. Captured in
+  `rust/parity/wf-boot/out/` (`legA_RC=0`, `legB_RC=0`, `wake_row_armed_by_the_engine=1`,
+  `run_resumed_to_completion=1`); the mount and dispatch lines are quoted in
+  `rust/parity/wf-boot/MOUNT-242.md` §6. Two fixture facts needed for that path: the port's root is
+  `createCompany`/`CompanyCreateInput` (`query/entry/schema.rs:102`, `:297`), and a trigger whose
+  application has no role opens nothing (`workflow/dispatcher.rs:390`,
+  `workflow/condition_service.rs:548`).
+- Still OPEN: any two-sided reference capture of a WAIT, impossible read-only — 0 `workflowRun` rows in
+  all 63 reference schemas and 0 rows in `core."pendingWakeUp"`
   (`rust/parity/wf-boot/reference-workflow-run-census-2026-12-03.txt`).

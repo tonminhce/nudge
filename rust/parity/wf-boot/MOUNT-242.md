@@ -12,8 +12,10 @@ the `workflow-wake` lane, both of which left the runtime leg unrun because cargo
    file, CI job nor the canonical harness launches `nudge-worker`. As deployed, a WAIT step queues
    its wake job into redis and nothing drains it.
 3. **Part 2 is fixed on this branch** (image carries the worker, prod topology runs it), pinned by
-   four tests that name each link of the chain, plus the two-process live proof script that re-runs
-   the runtime legs.
+   four tests that name each link of the chain.
+4. **The mount then fired in a running process**: a `nudge-server` + `nudge-worker` pair on this
+   branch's binaries took a real `company.created`, opened a run, suspended it on a 3-second `DELAY`,
+   wrote `core."pendingWakeUp"` itself, and drove the run to `COMPLETED` (§6). No helper was hand-called.
 
 ## 1. The chain, with file:line
 
@@ -106,19 +108,53 @@ no new public API) with four tests that read the wiring from the files that own 
 FLIP2 deletes the wake-consumer spawn line, FLIP3 deletes the compose entrypoint line, then restores and
 asserts `RESTORED_DIFF_LINES=0`.
 
-## 6. Open
+## 6. The live proof, executed on main-tip binaries (no cargo, `SKIP_BUILD=1`)
 
-- Runtime leg A on this branch (build both bins, boot `nudge-worker`, capture the mount line) and
-  runtime leg B (live `createOneCompany` → run opened → DELAY step suspends → the engine writes
-  `core."pendingWakeUp"` → the worker's own wake loop claims it and the run reaches COMPLETED) are
-  scripted in `run-live-resume.sh` and **not yet executed**: the batch N canonical gate owns cargo and
-  port 3040, and `/tmp/gate-batchN-done` had not appeared. Until those legs print their rc markers,
-  #242 is answered for the code path and the deployment topology, and the engine-driven resume stays
-  unproven-live.
+`rust/parity/wf-boot/run-live-resume.sh` booted a real `nudge-server` (port 3091) plus a real
+`nudge-worker` against a fresh database `nudge_wf_boot_97017` (clone of the parity PG on :5444) and
+redis db 13, signed up a workspace over `POST /auth/sign-up`, seeded one ACTIVE `core.workflowVersion`
+whose only step is a 3-second `DELAY`, then fired a real record mutation. Both legs printed rc 0 in one
+run; `out/summary.txt`, `out/server.log`, `out/worker.log` and `out/legB-run-state.json` are committed.
+
+- Leg A, the worker's own stdout (`out/worker-mount-lines.log`):
+  `nudge_server::consumers: workflow trigger dispatcher installed` then
+  `nudge_server: nudge worker consuming queues=["email-queue", "webhook-queue"]`. That line only prints
+  from `consumers.rs:73-74`, i.e. `install(state, true)`, so `dispatcher.rs:703-706` ran in the process.
+- Leg B, the API process's own stdout (`out/server.log`):
+  `workflow runs opened for the event batch event="company.created" triggers_listening=1
+  events_matching=1 runs_created=1 runs_reused=0 jobs_enqueued=1`.
+- Leg B, the database as the worker drained it (`out/legB-status.txt`, `out/rc.txt`):
+  `RUNNING wake_rows=1` → `wake_row_armed_by_the_engine=1`, `run_resumed_to_completion=1`,
+  `final_run_status=COMPLETED`, and afterwards `core."pendingWakeUp"` holds 0 rows for that workspace
+  (`out/legB-wake-rows-left.txt`) with 0 jobs left in the run queue (`out/legB-run-jobs-left.txt`).
+  The row was written and claimed by the engine, never by a hand-called helper.
+- Leg B, the step itself (`out/legB-run-state.json`): `stepInfos."step-1".status = "SUCCESS"` with
+  `settings.input.delayType = "DURATION"`, `duration.seconds = 3`, on top of the trigger step carrying
+  the created company's `recordId`.
+
+Two things the first runs got wrong, both fixture-side and both worth recording:
+
+- The port's record-mutation root is `createCompany` with input `CompanyCreateInput`
+  (`query/entry/schema.rs:102`, `:297`, suffix at `:805`), not Twenty's `createOneCompany`/`CompanyInput`.
+  With the Twenty names the create returned a validation error and no run opened at all.
+- The trigger's `applicationId` must point at an application that carries a role. Seeding the workflow
+  under the workspace's own `Custom` application made the dispatcher log
+  `the application behind the trigger has no role, no event can be read`
+  (`workflow/dispatcher.rs:384-391`, from `resolve_application_role_id` returning `None` at
+  `workflow/condition_service.rs:548-550` because that row's `"requestedRoleId"` is NULL), and a
+  roleless application matches no event, so no run is ever created. A workflow opened through the UI or
+  the metadata API gets a role-bearing application; the script now selects one
+  (`out/application.txt`, `application=5f346a68… role=bf7d97f4…`) rather than inventing role rows.
+
+## 7. Open
+
 - The canonical harness (`rust/tools/test-workspace.sh:163`) and CI (`.github/workflows/ci.yml:161`)
   still boot only `nudge-server`; the loops therefore run in no automated test either. Adding a worker
   process there belongs to the harness owner, not to this lane — a two-process precedent already exists
-  in `rust/parity/events/run-port-queue-job-capture.sh`.
+  in `rust/parity/events/run-port-queue-job-capture.sh`. The exact hunks are in `HANDOFF.md`.
+- The flip script (`flip-mount.sh`) and the four pins have not been executed yet: the batch N canonical
+  gate owns cargo and port 3040 and `/tmp/gate-batchN-done` had not appeared when this ran. The live legs
+  needed no build — they used the binaries already in `rust/target`.
 - A two-sided behavioural capture of a WAIT against the reference stays impossible read-only: the
   reference has 0 `workflowRun` rows across all 63 workspace schemas and 0 rows in
   `core."pendingWakeUp"` (`reference-workflow-run-census-2026-12-03.txt`, copied from the
@@ -127,7 +163,7 @@ asserts `RESTORED_DIFF_LINES=0`.
   process (`rust/FEATURE-PARITY.md:1628-1630`), so this worker service matches the port's declared
   split, not a per-loop process map.
 
-## 7. Ownership
+## 8. Ownership
 
 `feature/wf-mount` was briefed onto `workflow/**` + `lib.rs` for the same task and is docs-only at
 `43741284`. This branch touches `consumers.rs`, `rust/infra/**` and its own `rust/parity/wf-boot/**`

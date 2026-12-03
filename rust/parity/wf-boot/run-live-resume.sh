@@ -150,8 +150,16 @@ if [ -z "$workspace_id" ] || [ -z "$access_token" ]; then
   exit 1
 fi
 schema="$(q "SELECT \"databaseSchema\" FROM core.workspace WHERE id = '$workspace_id'")"
-application_id="$(q "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = '$workspace_id'")"
-record "psql read databaseSchema + workspaceCustomApplicationId of the signed-up workspace"
+application_id="$(q "SELECT id FROM core.application WHERE \"workspaceId\" = '$workspace_id' \
+AND \"requestedRoleId\" IS NOT NULL ORDER BY \"createdAt\" ASC LIMIT 1")"
+application_role_id="$(q "SELECT \"requestedRoleId\" FROM core.application WHERE id = '$application_id'")"
+printf 'application=%s role=%s\n' "$application_id" "$application_role_id" > "$out/application.txt"
+record "psql read databaseSchema + the seeded application that carries a requestedRoleId"
+if [ -z "$application_id" ]; then
+  printf 'no application in this workspace carries a role; the dispatcher cannot read a record event\n' \
+    | tee "$out/error.txt"
+  exit 1
+fi
 
 # ---- Leg A: the worker takes the consume=true mount ----
 printf 'starting nudge-worker against redis %s\n' "$redis_url"
@@ -187,10 +195,11 @@ record "psql insert core.workflow + core.\"workflowVersion\" ACTIVE with a DELAY
 
 created="$(curl -s -X POST "$server_url/graphql" -H 'content-type: application/json' \
   -H "authorization: Bearer $access_token" -H "origin: $server_url" \
-  -d '{"query":"mutation($data: CompanyInput!){ createOneCompany(data: $data){ id name } }","variables":{"data":{"name":"Wake Me"}}}')"
-printf 'create mutation answered with keys: %s\n' \
-  "$(printf '%s' "$created" | tr -d '\n' | grep -o '"[a-zA-Z]*":' | sort -u | tr '\n' ' ')" > "$out/legB-create.txt"
-record "POST /graphql createOneCompany (token never written to a file)"
+  -d '{"query":"mutation($data: CompanyCreateInput!){ createCompany(data: $data){ id name } }","variables":{"data":{"name":"Wake Me"}}}')"
+printf 'create root=%s input=%s\n' \
+  "$(printf '%s' "$created" | grep -o '"data"' | head -1)" "CompanyCreateInput" > "$out/legB-create.txt"
+printf 'create response (token-free): %s\n' "$(printf '%s' "$created" | tr -d '\n')" >> "$out/legB-create.txt"
+record "POST /graphql createCompany (token never written to a file)"
 
 : > "$out/legB-status.txt"
 wake_seen=0
@@ -229,14 +238,16 @@ else
   printf 'legB_RC=1\n' >> "$out/rc.txt"
   printf 'LEG B INCONCLUSIVE: engine never reached a resumed COMPLETED run (status=%s, wake rows seen=%s)\n' \
     "${run_status:-NONE}" "$wake_seen"
-  tail -40 "$out/server.log" > "$out/server-tail.txt" 2>&1 || true
-  tail -40 "$out/worker.log" > "$out/worker-tail.txt" 2>&1 || true
 fi
+tail -40 "$out/server.log" > "$out/server-tail.txt" 2>&1 || true
+tail -40 "$out/worker.log" > "$out/worker-tail.txt" 2>&1 || true
 
 {
   printf 'date=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   printf 'port=%s redis=%s database=%s schema=%s\n' "$port" "$redis_url" "$database_name" "$schema"
   printf 'worker mount lines:\n'; cat "$out/worker-mount-lines.log" 2>/dev/null
+  printf 'server dispatch line:\n'
+  grep -h "workflow runs opened for the event batch" "$out/server.log" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g'
   printf 'status transitions observed:\n'; cat "$out/legB-status.txt" 2>/dev/null
   printf 'rc:\n'; cat "$out/rc.txt"
 } > "$out/summary.txt"

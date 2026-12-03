@@ -1,0 +1,8 @@
+legA_RC=SKIPPED
+legB_RC=SKIPPED
+build_rc=SKIPPED
+legA_RC=0
+wake_row_armed_by_the_engine=1
+run_resumed_to_completion=1
+final_run_status=COMPLETED
+legB_RC=0

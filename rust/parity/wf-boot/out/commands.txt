@@ -1,0 +1,11 @@
+createdb --maintenance-db=<base> nudge_wf_boot_97017
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_boot_97017 -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_boot_97017 -c 'CREATE EXTENSION IF NOT EXISTS "unaccent"'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_boot_97017 -c 'CREATE EXTENSION IF NOT EXISTS "citext"'
+redis-cli -u redis://127.0.0.1:6379/13 FLUSHDB (dedicated index only)
+sourced /tmp/nudge-server.env for the base configuration
+/Users/tonminh-mac/Documents/GitHub/nudge/rust/target/debug/nudge-server > out/server.log 2>&1 &
+psql read databaseSchema + the seeded application that carries a requestedRoleId
+/Users/tonminh-mac/Documents/GitHub/nudge/rust/target/debug/nudge-worker > out/worker.log 2>&1 &
+psql insert core.workflow + core."workflowVersion" ACTIVE with a DELAY/3s step and a company.created trigger
+POST /graphql createCompany (token never written to a file)

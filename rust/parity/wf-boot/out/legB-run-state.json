@@ -1,0 +1,109 @@
+{
+    "flow": {
+        "steps": [
+            {
+                "id": "step-1",
+                "name": "Delay",
+                "type": "DELAY",
+                "valid": true,
+                "settings": {
+                    "input": {
+                        "duration": {
+                            "seconds": 3
+                        },
+                        "delayType": "DURATION"
+                    },
+                    "outputSchema": {
+                    },
+                    "errorHandlingOptions": {
+                        "retryOnFailure": {
+                            "value": 0
+                        },
+                        "continueOnFailure": {
+                            "value": false
+                        }
+                    }
+                },
+                "nextStepIds": [
+                ]
+            }
+        ],
+        "trigger": {
+            "name": "wf-boot-delay",
+            "type": "DATABASE_EVENT",
+            "settings": {
+                "eventName": "company.created"
+            },
+            "nextStepIds": [
+                "step-1"
+            ]
+        }
+    },
+    "stepInfos": {
+        "step-1": {
+            "result": {
+                "success": true
+            },
+            "status": "SUCCESS"
+        },
+        "trigger": {
+            "result": {
+                "userId": "50337767-928a-45f8-9806-0d77086c63e9",
+                "eventId": "af9ef4b0-8a2c-43ce-8293-f25c09c15372",
+                "recordId": "aa41d7ca-da74-4e6d-b014-1d3a46cc1333",
+                "properties": {
+                    "after": {
+                        "id": "aa41d7ca-da74-4e6d-b014-1d3a46cc1333",
+                        "name": "Wake Me",
+                        "address": {
+                            "addressLat": null,
+                            "addressLng": null,
+                            "addressCity": "",
+                            "addressState": "",
+                            "addressCountry": "",
+                            "addressStreet1": "",
+                            "addressStreet2": "",
+                            "addressPostcode": ""
+                        },
+                        "position": 0,
+                        "createdAt": "2026-12-03T06:52:50.336Z",
+                        "createdBy": {
+                            "name": "",
+                            "source": "MANUAL",
+                            "context": "{}",
+                            "workspaceMemberId": null
+                        },
+                        "deletedAt": null,
+                        "updatedAt": "2026-12-03T06:52:50.336Z",
+                        "updatedBy": {
+                            "name": "",
+                            "source": "MANUAL",
+                            "context": "{}",
+                            "workspaceMemberId": null
+                        },
+                        "domainName": {
+                            "primaryLinkUrl": "",
+                            "secondaryLinks": [
+                            ],
+                            "primaryLinkLabel": ""
+                        },
+                        "accountOwner": null,
+                        "linkedinLink": {
+                            "primaryLinkUrl": "",
+                            "secondaryLinks": [
+                            ],
+                            "primaryLinkLabel": ""
+                        },
+                        "searchVector": "'me':2 'wake':1",
+                        "annualRevenue": {
+                            "amountMicros": null,
+                            "currencyCode": null
+                        }
+                    }
+                },
+                "workspaceMemberId": null
+            },
+            "status": "SUCCESS"
+        }
+    }
+}
