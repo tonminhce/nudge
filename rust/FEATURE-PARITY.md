@@ -4434,10 +4434,17 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
   `core_index.rs` +5) and lacks batch U's workflow legs, so only its `rust/parity/relative-tz/**` evidence
   landed here; its own `#271` ledger section, which says `11 of the 37 offsets`, is superseded by the census
   number above (`band-function-vs-datefns.json` counted the seconds family separately).
-- #271b — the viewer zone is not the workspace-member preference. `set_user_timezone` at
-  `rust/crates/front-core/src/date_format.rs:184` has no production caller, so every zone-aware format falls
-  back to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
-  `detectTimeZone.ts:5`. Needs the member `timeZone` read into the front-core settings signal.
+- #271b — CLOSED by #285 on this branch (`## #285` below); the row was accurate for `origin/main`
+  `8cfadf7a`, where the line number is `187` rather than the `184` this bullet originally recorded. At that
+  tip `set_user_timezone` has no production caller (`git grep -c apply_workspace_member_timezone
+  origin/main -- rust/crates/front-app/src/auth.rs` prints nothing), so every zone-aware format falls back
+  to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
+  `detectTimeZone.ts:5`. The member read landed here at `auth.rs:487` → `auth.rs:504` → `auth.rs:514`
+  (`3b4e6ddb`), and measuring it in a browser exposed a second defect behind the missing caller:
+  `intl_date_time_format` (`date_format.rs:33`) passed the options object as `Intl.DateTimeFormat`'s first
+  (locales) argument, so no `timeZoneName` part existed, `browser::timezone_offset` returned `None`, and
+  every `GridTimezone::Iana` viewer zone became the browser offset regardless of wiring. Both halves are
+  measured in `rust/parity/relative-tz/member-zone-dom-pair.json`.
 - #272 — CLOSED as already measured, not by this sweep. `abort_files_field_upload`
   (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`) looked like the
   one symbol with no main counterpart, but main already settled both halves of it. The branch's abort idea is
@@ -5043,15 +5050,19 @@ work; the band tables come from `date-fns`/`temporal-polyfill` running inside it
 (`/tmp/reltz-bands-extended.mjs`, `docker cp`'d to `twenty-ref:/tmp/reltz-bands-extended.mjs`), and
 `rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex).
 
-**Still open after this lands.** #271b is a measurement ceiling rather than an unimplemented
-branch: `set_user_timezone` (`date_format.rs:187`) has no production caller, and the reference's
-persisted member zone cannot be read back over GraphQL (`User` rejects `timeZone` and
-`userPreferences`, `__type(name:"User")` returns an empty fieldList) without writing to a read-only
-system — `reference-write-audit.json` is the SELECT-only evidence. Separately, `format_date`
-(`:228`) still buckets `DATE` cells on the UTC `now_millis` date while
-`formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
-function it shares is now reference-exact, the bucket date is not. That is a new row for the
-coordinator to number.
+**Still open after this lands.** #271b was a measurement ceiling rather than an unimplemented branch, and
+only for the reference half: the member read landed here (`auth.rs:487` selects
+`workspaceMember { … timeZone … }`, `auth.rs:504` calls `apply_workspace_member_timezone`, `auth.rs:514`
+calls `set_user_timezone`) and the painted band now follows it — see `## #285` and
+`rust/parity/relative-tz/member-zone-dom-pair.json`. What stays unreachable is a reference twin for the
+member-zone-wins branch: the reference's persisted member zone cannot be read back over GraphQL (`User`
+rejects `timeZone` and `userPreferences`, `__type(name:"User")` returns an empty fieldList) without writing
+to a read-only system — `reference-write-audit.json` is the SELECT-only evidence, and the live member row
+holds `timeZone = system` — so of the six legs only the two `member=system` legs pair against a shipped
+reference artifact. Separately, `format_date` (`:228` at `8cfadf7a`, `:224` on this tree) still buckets
+`DATE` cells on the UTC `now_millis` date while `formatDateISOStringToRelativeDate.ts:23-45` uses
+`Temporal.Now.plainDateISO(timeZone)`; the band function it shares is now reference-exact, the bucket date
+is not. That is a new row for the coordinator to number.
 
 **Field-side scope note, not a separate row.** The shipped field path gates its calendar pre-bucket on
 a 24 h span, so six spans that the reverted state bucketed as `1 day ago` now render an hour band:
@@ -5286,3 +5297,132 @@ No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/
 3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
    `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
 4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
+
+## #228 — the auth transport repoint: the plane gate is already open, the resolver depth is not (measured 2026-12-03, lane `feature/tz-source-wiring`, main `8cfadf7a`)
+
+No product code changed for this row; the frontend still calls REST `/auth/*`. What landed here is
+the capture and the plan, plus a correction to the blocker the row was parked behind.
+
+**The parked blocker no longer holds.** The row was held because "the port's metadata plane refuses 19
+auth roots the reference answers anonymously", evidenced by the `== PORT /metadata` block in
+`rust/parity/auth-transport/verb-matrix.txt`. Re-measured: `def539ff` is an ancestor of `origin/main`,
+and the shipped guard `is_public_metadata_root_field` (`rust/crates/server/src/metadata/api/handlers.rs:1415`,
+list at `:1393-1413`) already names 18 anonymous auth roots, so the refusals in that artifact came from
+processes that predate it — the `:3000` server (started 06:15 local) and the `:3026` server (binary
+`rust/target/debug/nudge-server` from 13:27 local) still answer `Missing authentication token`
+(`UNAUTHENTICATED`) for `findWorkspaceFromInviteHash`, `signUp` and `emailPasswordResetLink`, while a
+binary from 15:49 local (`:3142`) answers all three anonymously. Same tree, three answers: the artifact
+measures deployments, not the branch.
+
+**What is actually open is depth.** `rust/parity/auth-transport/public-root-anonymous-pair.json`
+(repro `python3 /tmp/tz228-pair.py`, anonymous on both sides, invalid-by-construction arguments, the
+reference never written) pairs 11 roots reference-vs-port. Six of the eleven differ on the error code;
+of the five that match, only `checkUserExists` matches on the value too. The reason for the rest is
+uniform: the public roots are answered by the stub table
+(`handlers.rs:1420 anonymous_stub_answer` → `service.rs:13646 stub_root`, `:13650 stub_root_value`), so
+the port returns an all-null shell where the reference runs its resolver and returns either data
+(`emailPasswordResetLink {success: true}` against the port's `{success: null}`,
+`checkWorkspaceInviteHashIsValid {isValid: false}` against `{isValid: null}`) or its domain error
+(`FORBIDDEN` / `Token is invalid`, `BAD_USER_INPUT` / `Workspace does exist`,
+`BAD_USER_INPUT` / `Password too weak`). One root is still genuinely gated: `resendEmailVerificationToken`
+appears zero times in `handlers.rs`, so the port answers `UNAUTHENTICATED` where the reference answers
+`BAD_USER_INPUT` / `EMAIL_VERIFICATION_NOT_REQUIRED`. `signIn` and `getAuthTokensFromLoginToken` already
+refuse the same way the reference does for bad credentials, so nothing in this row asks for a stub there.
+
+**Shapes captured for the repoint.** `rust/parity/auth-transport/reference-graphql-auth-shapes.json`
+holds `__type(name:"Query")` (162 fields) and `__type(name:"Mutation")` (299 fields) from the live
+reference plus every payload object the eight app roots return, with the capture commands and the read
+bounds in the artifact itself. `rust/parity/auth-transport/repoint-plan.md` maps each of the eight port
+call sites to its reference root and to the upstream client document that fixes the selection set, and
+records the two traps the shapes settle: there is no `accessToken` field (the session token is
+`tokens.accessOrWorkspaceAgnosticToken.token` or `loginToken.token`), and the sign-up page belongs to
+`signUpInWorkspace` (`SignUp {loginToken, workspace{id}}`), not `signUp`
+(`AvailableWorkspacesAndAccessTokens`). The 37 `route-extra` rows stay open until the transport moves
+and the stub-backed roots answer for real.
+
+## #285 — the viewer zone is the workspace member's, and no Iana zone ever resolved in the browser (measured 2026-12-03, lane `feature/tz-source-wiring`, main `8cfadf7a`)
+
+**The named source.** `currentUser.workspaceMember.timeZone`, read over `/graphql` by the app's own
+current-user document: `front-app/src/auth.rs:487` selects `workspaceMember { … timeZone … }`,
+`auth.rs:504` hands the payload to `apply_workspace_member_timezone` (`auth.rs:509`), and `auth.rs:514`
+calls `front_core::date_format::set_user_timezone`, which stores it in the `USER_TIMEZONE` thread_local
+(`date_format.rs:183` on this tree). That is the field the reference resolves its own client from:
+`getTimeZoneFromWorkspaceMember.ts:5-11` returns the member value and only falls back to
+`detectTimeZone.ts:5` when it is `system` or empty, and `useInitializeFormatPreferences.ts:13-22` writes it
+into preference atoms that the UI reads reactively. The port's `set_user_timezone` filters `system` and
+empty strings, so the fallback branch is the reference's branch, not a reimplementation of it.
+
+**The wiring was not the failure.** The pre-fix run `/tmp/tz285-dom4/markers.txt` (bundle
+`2b19a8071ff21062`, reactivity fix only) recorded what the server answered on each boot —
+`SERVER_CURRENT_USER[LAX]={"data":{"currentUser":{…"timeZone":"America/Los_Angeles"}}}` — while the painted
+cell under a forced `Asia/Tokyo` browser read `4 days ago`. Three of those four legs were discriminating
+(the member band and the browser band differ) and all three painted the browser band.
+
+**Root cause, measured in Chrome rather than reasoned about.** `intl_date_time_format`
+(`front-core/src/date_format.rs:33`) constructed the formatter with
+`Reflect.construct(Intl.DateTimeFormat, [options])`, i.e. the options object in the *locales* slot. Chrome
+ignores that slot, so `formatToParts` yields no `timeZoneName` part at all; with `[undefined, options]` the
+same call yields `timeZoneName=GMT-08:00` (`/tmp/tz285-intlcheck.out`, Chrome/158, byte dump
+`71 77 84 45 48 56 58 48 48`). `browser::timezone_offset` (`:95`) therefore returned `None` for every
+`GridTimezone::Iana`, and `offset_minutes` (`:172` at `8cfadf7a`) fell through to the browser offset. So
+#271b's "no production caller" understated the gap: with the caller present the feature still could not
+render. `settings.rs:1423` already passed `(locale, options)`, which is why the Settings preview clocks were
+never affected and the defect stayed inside `date_format.rs`.
+
+**Two edits, both small.** `date_format.rs:33` pushes `JsValue::UNDEFINED` before the options object.
+`record_index.rs:1389` renders the `DATE_TIME` text arm through a closure that reads `AuthState.user`
+(`:1393`) so the cell recomputes when the member lands after the first paint, which is the reactive-cell
+shape the reference's preference atoms give it. The rendered node is unchanged in shape: every leg reports
+tag `span`, empty class, rect `x:1079 y:129 h:16`, width `67.34` px for `5 days ago` and `68.02` px for
+`4 days ago`.
+
+**The DOM pair.** Six legs, every `LEG_RC=0`, against a second read-only server (private db `nudge_tz285`,
+ports 3155/3156, `NUDGE_FRONTEND_DIST` = this worktree's bundle
+`nudge-front-app-4c911957ee5b391d_bg.wasm`, sha256/16 `02c77f98b63d4e3e`, and `dist/index.html` references
+exactly that file). Row `Bob Diaz`, column `Creation date`, instant 2026-11-28T16:44:12.635Z. Expected bands
+are calendar-day buckets computed in Python with `zoneinfo` at each leg's own `capturedAt`, so the
+expectation never comes from the code under test. Artifacts:
+`rust/parity/relative-tz/member-zone-dom-pair.json`, the raw dump
+`member-zone-dom-pair.markers.txt`, and the six per-leg captures `member-zone-*.json`.
+
+| member `timeZone` (psql read-back) | forced browser zone | band if member wins | band if browser wins | painted cell | footer aggregate |
+| --- | --- | --- | --- | --- | --- |
+| `America/Los_Angeles` | `Asia/Tokyo` | 5 days ago | 4 days ago | **5 days ago** | `Earliest of Creation date = 5 days ago` |
+| `Asia/Tokyo` | `America/Los_Angeles` | 4 days ago | 5 days ago | **4 days ago** | `= 4 days ago` |
+| `UTC` | `Asia/Tokyo` | 5 days ago | 4 days ago | **5 days ago** | `= 5 days ago` |
+| `system` | `Asia/Tokyo` | fallback → 4 | 4 days ago | **4 days ago** | `= 4 days ago` |
+| `system` | `America/Los_Angeles` | fallback → 5 | 5 days ago | **5 days ago** | `= 5 days ago` |
+| `system` → `America/Los_Angeles` between boot and capture, one server process | `Asia/Tokyo` | 5 days ago | 4 days ago | **5 days ago** | `= 5 days ago` |
+
+The four discriminating rows settle the precedence question; the two `system` rows settle the fallback and
+are the legs with a reference counterpart, agreeing with the shipped
+`reference-grid-Asia_Tokyo.json` (`4 days ago`) and `reference-grid-America_Los_Angeles.json`
+(`5 days ago`). The last row is the reactivity proof: one server process stays up, the member row moves from
+`system` to `America/Los_Angeles`, and the next boot's cell follows the wire answer without a rebuild.
+`/tmp/tz285-all11` re-ran the decisive row and the `system` row on a second server (port 3156) and got the
+same cells and the same widths (`5 days ago` `67.34`, `4 days ago` `68.02`).
+
+**Gate markers.** Runs `/tmp/tz285-all10` (14:30:32Z–14:34:15Z) and `/tmp/tz285-all11`
+(14:38:25Z–14:39:12Z), both after the coordinator cleared the 13:20Z–13:40Z volume-full window:
+`FMT_RC=0 diffs=0`; `CLIPPY_WASM_RC[nudge-front-core]=0 checked=1`; `CLIPPY_WASM_RC[nudge-front-app]=0
+checked=1`; `CLIPPY_WASM_RC[nudge-front-ui]=0 checked=0` (nothing in that crate changed, so nothing was
+re-checked); `CLIPPY_HOST_CORE_RC=0 checked=1`; `CLIPPY_HOST_APP_RC=0 checked=1`; `CORE_TESTS_RC=0` —
+`163 passed; 0 failed; 1 ignored`; `APP_TESTS_RC=0` — `474 passed; 0 failed; 1 ignored`; `TRUNK_RC=0`;
+`FINAL_WASM_SHA=02c77f98b63d4e3e`. Free space held 28.3–31.5 GiB across both runs. The three wasm32 legs
+matter here rather than being ceremony: `intl_date_time_format` sits inside
+`#[cfg(target_arch = "wasm32")]`, so host clippy never compiles the function that was broken. No assertion
+was edited, weakened or re-pointed, and the census dump test (`dumps_the_port_band_table_for_the_census`,
+`date_format.rs:809`) drives fixed `OffsetMinutes` zones, so the #271 census result is unaffected.
+
+**Not claimed.** There is no reference twin for the member-zone-wins branch: the live reference member row
+holds `timeZone = system` (`dom-leg.md:94`, `reference-write-audit.json` is SELECT-only evidence), the
+reference's persisted member zone is not readable back over GraphQL, and `127.0.0.1:3001` refused
+connections for the whole session — manufacturing that twin would need a write to a read-only system, which
+the brief forbids. Still open: `format_date` (`:224` on this tree, `:228` at `8cfadf7a`) buckets `DATE`
+cells on the UTC `now_millis` date while `formatDateISOStringToRelativeDate.ts:23-45` uses
+`Temporal.Now.plainDateISO(timeZone)`; and `core_index.rs:1438`/`:1634` (`Created <label>` on
+`/workflow/:coreWorkflowId`, `/agent/:id`) still have no live row on either side (`coreWorkflows totalCount
+0`, reference `findManyAgents` → `PERMISSION_DENIED`), so that surface has a code twin and no DOM twin.
+`rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex) and no file under
+`rust/crates/server` changed.
+

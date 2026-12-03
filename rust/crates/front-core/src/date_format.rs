@@ -36,18 +36,14 @@ mod browser {
             .ok()?
             .dyn_into::<js_sys::Function>()
             .ok()?;
-        let argv = js_sys::Array::new();
-        if !pairs.is_empty() {
-            let options = js_sys::Object::new();
-            for (key, value) in pairs {
-                let _ = js_sys::Reflect::set(
-                    &options,
-                    &JsValue::from_str(key),
-                    &JsValue::from_str(value),
-                );
-            }
-            argv.push(&options.into());
+        let options = js_sys::Object::new();
+        for (key, value) in pairs {
+            let _ =
+                js_sys::Reflect::set(&options, &JsValue::from_str(key), &JsValue::from_str(value));
         }
+        let argv = js_sys::Array::new();
+        argv.push(&JsValue::UNDEFINED);
+        argv.push(&options.into());
         js_sys::Reflect::construct(&constructor, &argv)
             .ok()?
             .dyn_into::<js_sys::Object>()

@@ -1,6 +1,6 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T13:45:00.000Z",
+  "updatedAt": "2026-12-03T14:37:40.000Z",
   "lane": "feature/relative-tz-2",
   "laneTipSha": "65a03cc7e7eb6776e22445b4da08d2d2e3e22b19 (feature/tz-source-wiring after merging origin/main 8cfadf7a; the census artifact now carries this portSha)",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
@@ -46,7 +46,35 @@
       "APP_TESTS_RC=0 474 passed 0 failed /tmp/tz285-merged-app-tests.log",
       "CENSUS_RC=0 /tmp/tz285-merged-census.log",
       "TRUNK_RC=0 /tmp/tz285-trunk-merged.log (bundle nudge-front-app-81f29a1de3da8a6e_bg.wasm)"
-    ]
+    ],
+    "intlFixLegs": {
+      "run": "/tmp/tz285-all10 (marker dump committed as member-zone-dom-pair.markers.txt)",
+      "ranAt": "2026-12-03T14:30:32Z-14:34:15Z, after the coordinator cleared the 13:20Z-13:40Z volume-full window",
+      "FREE_KIB_START": "31508796 AT=2026-12-03T14:30:32Z",
+      "FMT_RC": "0 diffs=0",
+      "CLIPPY_WASM_RC[nudge-front-core]": "0 checked=1",
+      "CLIPPY_WASM_RC[nudge-front-app]": "0 checked=1",
+      "CLIPPY_WASM_RC[nudge-front-ui]": "0 checked=0",
+      "CLIPPY_HOST_CORE_RC": "0 checked=1",
+      "CORE_TESTS_RC": "0",
+      "TRUNK_RC": "0",
+      "FINAL_WASM_SHA": "02c77f98b63d4e3e",
+      "FREE_KIB_AFTER_GATE": "29944824 AT=2026-12-03T14:32:29Z",
+      "FREE_KIB_END": "28317256 AT=2026-12-03T14:34:15Z",
+      "FINAL_DB_ROW": "system",
+      "coreTestsLine": "test result: ok. 163 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "note": "front-ui reports checked=0 because nothing in the crate changed; the wasm legs are the canonical three (core --lib, ui --lib, app --bins on --target wasm32-unknown-unknown), not --all-targets, because front-core's tokio dev-dep hits compile_error! on wasm32",
+      "appLegRun": "/tmp/tz285-all11 (14:38:25Z-14:39:12Z, port 3156, same bundle)",
+      "CLIPPY_HOST_APP_RC": "0 checked=1 (host app clippy, all11)",
+      "APP_TESTS_RC": "0",
+      "appTestsLine": "test result: ok. 474 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "SERVED_WASM": "nudge-front-app-4c911957ee5b391d_bg.wasm",
+      "SERVED_WASM_SHA": "02c77f98b63d4e3e",
+      "FREE_KIB_END_all11": "28374684 AT=2026-12-03T14:39:12Z",
+      "headShaDuringRun": "cd5ea6b747a14aed2f12118bc952a9ae66ea1b0a",
+      "dirtyPathsDuringRun": "14",
+      "appTestsNote": "APP_TESTS_RC and CLIPPY_HOST_APP_RC come from all11, which read the same working tree (HEAD_SHA plus the same dirty paths) and served the same bundle, so FINAL_WASM_SHA equals SERVED_WASM_SHA"
+    }
   },
   "upstreamAnchors": {
     "labelPath": "twenty-front/src/utils/date-utils.ts:96-120 beautifyPastDateRelativeToNow (formatDistanceToNow, includeSeconds:true, no timeZone parameter)",
@@ -302,5 +330,188 @@
     "result": "comparedOffsets 259, labelRowsScored 259, labelDivergent 0, fieldRowsScored 74, 296 field cells, fieldDivergent 0, portDistinctLabels 42, portDistinctFieldCells 38, labelZoneDependentOffsets 2, preRewriteLabelDivergent 110, preRewriteFieldDivergent 19, preRewriteLegacyLabelDivergent 15, labelByCause {} and fieldByCause {}",
     "coverage": "none of CENSUS_COVERAGE_REDUCED, CENSUS_BASELINE_MISMATCH, CENSUS_VACUOUS_PORT_DUMP, PORT_DUMP_RC, PORT_DUMP_INCOMPLETE, PORT_DUMP_NO_CARGO fired",
     "threeRowCensus": "the moving-anchor leg the 0/37 claim rests on is the_relative_label_matches_every_moving_anchor_reference_band (date_format.rs:715, 37 rows); it ran inside CORE_TESTS_RC=0 (163 passed, 0 failed) on the merged tree, and the census scores the same 37 offsets x 2 option sets from reference-band-table.json with 0 divergent"
+  },
+  "domLeg285": {
+    "row": "#285 (closes #271b) — give the frontend the workspace-member timeZone and prove the band in the browser",
+    "answer": "the source is currentUser.workspaceMember.timeZone over /graphql, selected at front-app/src/auth.rs:487, applied by apply_workspace_member_timezone (auth.rs:509, called from current_user_from_response at auth.rs:504) through set_user_timezone at auth.rs:514; the branch's own measurement is that the wiring alone did not move a single band, because intl_date_time_format handed the options object to Intl.DateTimeFormat's locales slot, so no timeZoneName part existed, browser::timezone_offset returned None and GridTimezone::offset_minutes fell through to the browser offset for every Iana zone",
+    "defectFixedAt": "rust/crates/front-core/src/date_format.rs:33 (proof: /tmp/tz285-intlcheck.out, Chrome/158)",
+    "reactivityFixedAt": "rust/crates/front-app/src/record_index.rs:1389",
+    "upstreamPrecedenceAnchors": [
+      "twenty-v2.61.0 getTimeZoneFromWorkspaceMember.ts:5-11 ('system'/empty -> detectTimeZone())",
+      "twenty-v2.61.0 useInitializeFormatPreferences.ts:13-22 (member zone written into preference atoms the UI reads reactively)"
+    ],
+    "instrument": "rust/tools/capture-date-timezone.mjs with CAPTURE_TZ (CDP Emulation.setTimezoneOverride) against a second read-only nudge-server on the private db nudge_tz285, port 3155, NUDGE_FRONTEND_DIST = this worktree's trunk bundle (nudge-front-app-4c911957ee5b391d_bg.wasm, sha256/16 02c77f98b63d4e3e)",
+    "legs": [
+      {
+        "leg": "memberLAX-browserTokyo",
+        "dbRowTimeZone": "America/Los_Angeles",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:32:46.604Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberTOKYO-browserLA",
+        "dbRowTimeZone": "Asia/Tokyo",
+        "browserZoneForced": "America/Los_Angeles",
+        "cellBand": "4 days ago",
+        "cellWidthPx": "68.02",
+        "footerBand": "Earliest of Creation date = 4 days ago",
+        "capturedAt": "2026-12-03T14:33:05.687Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberUTC-browserTokyo",
+        "dbRowTimeZone": "UTC",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:33:24.802Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberSYSTEM-browserTokyo",
+        "dbRowTimeZone": "system",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "4 days ago",
+        "cellWidthPx": "68.02",
+        "footerBand": "Earliest of Creation date = 4 days ago",
+        "capturedAt": "2026-12-03T14:33:43.896Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberSYSTEM-browserLA",
+        "dbRowTimeZone": "system",
+        "browserZoneForced": "America/Los_Angeles",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:33:57.772Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "SAMEBOOT-system-to-LAX-browserTokyo",
+        "dbRowTimeZone": "America/Los_Angeles",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:34:11.934Z",
+        "legRc": "0"
+      }
+    ],
+    "expectationSource": "bandIfMemberZoneUsed / bandIfBrowserZoneUsed are calendar-day buckets computed independently in Python with zoneinfo for instant 2026-11-28T16:44:12.635Z at each leg's capturedAt, so the expectation never comes from the code under test",
+    "discriminatingLegs": [
+      "intlfix-SAMEBOOT-system-to-LAX-browserTokyo",
+      "intlfix-memberLAX-browserTokyo",
+      "intlfix-memberTOKYO-browserLA",
+      "intlfix-memberUTC-browserTokyo"
+    ],
+    "referencePairing": "the live reference workspace member row holds timeZone=system (rust/parity/relative-tz/dom-leg.md:94, reference-write-audit.json), so the shipped reference-grid-*.json artifacts pair only the browser-fallback branch; the member-zone-wins branch cannot be captured on the reference without a write, which the brief forbids, and 127.0.0.1:3001 refuses connections. referenceBandForSameBrowserZone is that shipped reference band for the same forced browser zone, independent of when the reference artifact was captured.",
+    "referenceFallbackAgreement": [
+      {
+        "agree": true,
+        "leg": "intlfix-memberSYSTEM-browserLA",
+        "portCell": "5 days ago",
+        "referenceCellForSameBrowserZone": "5 days ago"
+      },
+      {
+        "agree": true,
+        "leg": "intlfix-memberSYSTEM-browserTokyo",
+        "portCell": "4 days ago",
+        "referenceCellForSameBrowserZone": "4 days ago"
+      }
+    ],
+    "beforeFix": {
+      "bundleShaUnderTest": "2b19a8071ff21062",
+      "legs": [
+        {
+          "bandIfBrowserZoneUsed": "4 days ago",
+          "browserZoneForced": "Asia/Tokyo",
+          "capturedAt": "2026-12-03T14:10:36.001Z",
+          "cellBandBeforeFix": "4 days ago",
+          "leg": "fix-memberLAX-browserTokyo",
+          "wireTimeZoneAtThatBoot": "America/Los_Angeles"
+        },
+        {
+          "bandIfBrowserZoneUsed": "5 days ago",
+          "browserZoneForced": "America/Los_Angeles",
+          "capturedAt": "2026-12-03T14:10:56.096Z",
+          "cellBandBeforeFix": "5 days ago",
+          "leg": "fix-memberTOKYO-browserLA",
+          "wireTimeZoneAtThatBoot": "Asia/Tokyo"
+        },
+        {
+          "bandIfBrowserZoneUsed": "4 days ago",
+          "browserZoneForced": "Asia/Tokyo",
+          "capturedAt": "2026-12-03T14:11:15.585Z",
+          "cellBandBeforeFix": "4 days ago",
+          "leg": "fix-memberSYSTEM-browserTokyo",
+          "wireTimeZoneAtThatBoot": "system"
+        },
+        {
+          "bandIfBrowserZoneUsed": "4 days ago",
+          "browserZoneForced": "Asia/Tokyo",
+          "capturedAt": "2026-12-03T14:11:29.787Z",
+          "cellBandBeforeFix": "4 days ago",
+          "leg": "fix-SAMEBOOT-system-to-LAX-browserTokyo",
+          "wireTimeZoneAtThatBoot": "America/Los_Angeles"
+        }
+      ],
+      "note": "each leg booted a server whose /graphql currentUser answer already carried the member zone (SERVER_CURRENT_USER lines) while the painted cell followed the forced browser zone; wireTimeZoneAtThatBoot is that answer, so the wire was never the failure",
+      "run": "/tmp/tz285-dom4/markers.txt"
+    },
+    "artifacts": [
+      "rust/parity/relative-tz/member-zone-dom-pair.json",
+      "rust/parity/relative-tz/member-zone-dom-pair.markers.txt",
+      "rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberTOKYO-browserLA.json",
+      "rust/parity/relative-tz/member-zone-memberUTC-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberSYSTEM-browserLA.json",
+      "rust/parity/relative-tz/member-zone-SAMEBOOT-system-to-LAX-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.png",
+      "rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.png",
+      "rust/parity/relative-tz/member-zone-recheck-memberLAX-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-recheck-memberSYSTEM-browserTokyo.json"
+    ],
+    "stillOpenAfterThis": {
+      "formatDateBucket": "format_date (rust/crates/front-core/src/date_format.rs:228) still buckets DATE cells on the UTC now date while formatDateISOStringToRelativeDate.ts:23-45 uses Temporal.Now.plainDateISO(timeZone)",
+      "nonGridLabels": "core_index.rs:1438/:1634 render Created <label> on /workflow/:coreWorkflowId and /agent/:id with no live row on either side (coreWorkflows totalCount 0, reference findManyAgents PERMISSION_DENIED), so that surface has a code twin and no DOM twin",
+      "memberZoneWinsReferenceTwin": "unreachable: the live reference member row holds timeZone=system and 127.0.0.1:3001 refused connections throughout, so only the browser-fallback branch has a reference twin"
+    },
+    "recheckLegs": [
+      {
+        "leg": "memberLAX-browserTokyo",
+        "dbRowTimeZone": "America/Los_Angeles",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberSYSTEM-browserTokyo",
+        "dbRowTimeZone": "system",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "4 days ago",
+        "cellWidthPx": "68.02",
+        "footerBand": "Earliest of Creation date = 4 days ago",
+        "legRc": "0"
+      }
+    ],
+    "markerDump": "rust/parity/relative-tz/member-zone-dom-pair.markers.txt holds both runs' raw marker lines",
+    "bundleProvenance": {
+      "sourceMtimes": [
+        "2026-12-03T21:30:07 date_format.rs",
+        "2026-12-03T21:24:47 record_index.rs"
+      ],
+      "bundleBuiltAt": "2026-12-03T21:32:29 (dist/index.html and nudge-front-app-4c911957ee5b391d_bg.wasm)",
+      "claim": "stat -f shows both edited sources older than the trunk bundle, and dist/index.html references only that wasm, so every leg in this run read the bytes being committed",
+      "measuredWith": "/usr/bin/stat -f %Sm (local time, UTC+7)"
+    }
   }
 }

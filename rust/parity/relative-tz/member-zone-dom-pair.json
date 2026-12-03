@@ -1,0 +1,285 @@
+{
+ "bandReference": "bandIfMemberZoneUsed / bandIfBrowserZoneUsed are calendar-day buckets computed independently in Python with zoneinfo for instant 2026-11-28T16:44:12.635Z at each leg's capturedAt, so the expectation never comes from the code under test",
+ "beforeFix": {
+  "bundleShaUnderTest": "2b19a8071ff21062",
+  "legs": [
+   {
+    "bandIfBrowserZoneUsed": "4 days ago",
+    "browserZoneForced": "Asia/Tokyo",
+    "capturedAt": "2026-12-03T14:10:36.001Z",
+    "cellBandBeforeFix": "4 days ago",
+    "leg": "fix-memberLAX-browserTokyo",
+    "wireTimeZoneAtThatBoot": "America/Los_Angeles"
+   },
+   {
+    "bandIfBrowserZoneUsed": "5 days ago",
+    "browserZoneForced": "America/Los_Angeles",
+    "capturedAt": "2026-12-03T14:10:56.096Z",
+    "cellBandBeforeFix": "5 days ago",
+    "leg": "fix-memberTOKYO-browserLA",
+    "wireTimeZoneAtThatBoot": "Asia/Tokyo"
+   },
+   {
+    "bandIfBrowserZoneUsed": "4 days ago",
+    "browserZoneForced": "Asia/Tokyo",
+    "capturedAt": "2026-12-03T14:11:15.585Z",
+    "cellBandBeforeFix": "4 days ago",
+    "leg": "fix-memberSYSTEM-browserTokyo",
+    "wireTimeZoneAtThatBoot": "system"
+   },
+   {
+    "bandIfBrowserZoneUsed": "4 days ago",
+    "browserZoneForced": "Asia/Tokyo",
+    "capturedAt": "2026-12-03T14:11:29.787Z",
+    "cellBandBeforeFix": "4 days ago",
+    "leg": "fix-SAMEBOOT-system-to-LAX-browserTokyo",
+    "wireTimeZoneAtThatBoot": "America/Los_Angeles"
+   }
+  ],
+  "note": "each leg booted a server whose /graphql currentUser answer already carried the member zone (SERVER_CURRENT_USER lines) while the painted cell followed the forced browser zone; wireTimeZoneAtThatBoot is that answer, so the wire was never the failure",
+  "run": "/tmp/tz285-dom4/markers.txt"
+ },
+ "defectFound": {
+  "fixedAt": "rust/crates/front-core/src/date_format.rs:33 intl_date_time_format",
+  "proof": "/tmp/tz285-intlcheck.out (Chrome/158: Reflect.construct(Intl.DateTimeFormat,[opts]) yields parts with no timeZoneName, [undefined,opts] yields timeZoneName=GMT-08:00 with ASCII bytes 71 77 84 45 48 56 58 48 48)",
+  "summary": "GridTimezone::Iana never resolved in the browser: intl_date_time_format passed the options object as Intl.DateTimeFormat's first (locales) argument, so V8 ignored the options and emitted no timeZoneName part; browser::timezone_offset returned None and GridTimezone::offset_minutes fell through to the browser offset"
+ },
+ "gateMarkers": {
+  "CLIPPY_HOST_CORE_RC": "CLIPPY_HOST_CORE_RC=0 checked=1",
+  "CLIPPY_WASM_RC[nudge-front-app]": "CLIPPY_WASM_RC[nudge-front-app]=0 checked=1",
+  "CLIPPY_WASM_RC[nudge-front-core]": "CLIPPY_WASM_RC[nudge-front-core]=0 checked=1",
+  "CLIPPY_WASM_RC[nudge-front-ui]": "CLIPPY_WASM_RC[nudge-front-ui]=0 checked=0",
+  "CORE_TESTS_RC": "CORE_TESTS_RC=0",
+  "FINAL_WASM_SHA": "FINAL_WASM_SHA=02c77f98b63d4e3e",
+  "FMT_RC": "FMT_RC=0 diffs=0",
+  "FREE_KIB_AFTER_GATE": "FREE_KIB_AFTER_GATE=29944824 AT=2026-12-03T14:32:29Z",
+  "FREE_KIB_END": "FREE_KIB_END=28317256 AT=2026-12-03T14:34:15Z",
+  "FREE_KIB_START": "FREE_KIB_START=31508796 AT=2026-12-03T14:30:32Z",
+  "TRUNK_RC": "TRUNK_RC=0"
+ },
+ "instrument": "rust/tools/capture-date-timezone.mjs with CAPTURE_TZ (CDP Emulation.setTimezoneOverride) against a second read-only nudge-server on the private db nudge_tz285, port 3155, NUDGE_FRONTEND_DIST = the worktree trunk bundle; row 'Bob Diaz', column 'Creation date'; the raw rc/footer marker dump is committed as rust/parity/relative-tz/member-zone-dom-pair.markers.txt and two captures as member-zone-memberLAX-browserTokyo.png / member-zone-memberSYSTEM-browserTokyo.png",
+ "laneTipShaAtWrite": "cd5ea6b747a14aed2f12118bc952a9ae66ea1b0a",
+ "legs": [
+  {
+   "bandIfBrowserZoneUsed": "4 days ago",
+   "bandIfMemberZoneUsed": "5 days ago",
+   "browserZoneForced": "Asia/Tokyo",
+   "browserZoneResolvedByIntl": "Asia/Tokyo",
+   "capturedAt": "2026-12-03T14:34:11.934Z",
+   "cellBand": "5 days ago",
+   "cellClass": "",
+   "cellMatchesMemberBand": true,
+   "cellRect": {
+    "h": 16,
+    "w": 67.34,
+    "x": 1079,
+    "y": 129
+   },
+   "cellTag": "span",
+   "committedArtifact": "rust/parity/relative-tz/member-zone-SAMEBOOT-system-to-LAX-browserTokyo.json",
+   "dbRowReadBack": "America/Los_Angeles",
+   "footerBand": "Earliest of Creation date = 5 days ago",
+   "leg": "intlfix-SAMEBOOT-system-to-LAX-browserTokyo",
+   "legDiscriminates": true,
+   "legRc": "0",
+   "memberZoneStored": "America/Los_Angeles",
+   "referenceBandForSameBrowserZone": "4 days ago"
+  },
+  {
+   "bandIfBrowserZoneUsed": "4 days ago",
+   "bandIfMemberZoneUsed": "5 days ago",
+   "browserZoneForced": "Asia/Tokyo",
+   "browserZoneResolvedByIntl": "Asia/Tokyo",
+   "capturedAt": "2026-12-03T14:32:46.604Z",
+   "cellBand": "5 days ago",
+   "cellClass": "",
+   "cellMatchesMemberBand": true,
+   "cellRect": {
+    "h": 16,
+    "w": 67.34,
+    "x": 1079,
+    "y": 129
+   },
+   "cellTag": "span",
+   "committedArtifact": "rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.json",
+   "dbRowReadBack": "America/Los_Angeles",
+   "footerBand": "Earliest of Creation date = 5 days ago",
+   "leg": "intlfix-memberLAX-browserTokyo",
+   "legDiscriminates": true,
+   "legRc": "0",
+   "memberZoneStored": "America/Los_Angeles",
+   "referenceBandForSameBrowserZone": "4 days ago"
+  },
+  {
+   "bandIfBrowserZoneUsed": "5 days ago",
+   "bandIfMemberZoneUsed": null,
+   "browserZoneForced": "America/Los_Angeles",
+   "browserZoneResolvedByIntl": "America/Los_Angeles",
+   "capturedAt": "2026-12-03T14:33:57.772Z",
+   "cellBand": "5 days ago",
+   "cellClass": "",
+   "cellMatchesMemberBand": true,
+   "cellRect": {
+    "h": 16,
+    "w": 67.34,
+    "x": 1079,
+    "y": 129
+   },
+   "cellTag": "span",
+   "committedArtifact": "rust/parity/relative-tz/member-zone-memberSYSTEM-browserLA.json",
+   "dbRowReadBack": "system",
+   "footerBand": "Earliest of Creation date = 5 days ago",
+   "leg": "intlfix-memberSYSTEM-browserLA",
+   "legDiscriminates": false,
+   "legRc": "0",
+   "memberZoneStored": "system",
+   "referenceBandForSameBrowserZone": "5 days ago"
+  },
+  {
+   "bandIfBrowserZoneUsed": "4 days ago",
+   "bandIfMemberZoneUsed": null,
+   "browserZoneForced": "Asia/Tokyo",
+   "browserZoneResolvedByIntl": "Asia/Tokyo",
+   "capturedAt": "2026-12-03T14:33:43.896Z",
+   "cellBand": "4 days ago",
+   "cellClass": "",
+   "cellMatchesMemberBand": true,
+   "cellRect": {
+    "h": 16,
+    "w": 68.02,
+    "x": 1079,
+    "y": 129
+   },
+   "cellTag": "span",
+   "committedArtifact": "rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.json",
+   "dbRowReadBack": "system",
+   "footerBand": "Earliest of Creation date = 4 days ago",
+   "leg": "intlfix-memberSYSTEM-browserTokyo",
+   "legDiscriminates": false,
+   "legRc": "0",
+   "memberZoneStored": "system",
+   "referenceBandForSameBrowserZone": "4 days ago"
+  },
+  {
+   "bandIfBrowserZoneUsed": "5 days ago",
+   "bandIfMemberZoneUsed": "4 days ago",
+   "browserZoneForced": "America/Los_Angeles",
+   "browserZoneResolvedByIntl": "America/Los_Angeles",
+   "capturedAt": "2026-12-03T14:33:05.687Z",
+   "cellBand": "4 days ago",
+   "cellClass": "",
+   "cellMatchesMemberBand": true,
+   "cellRect": {
+    "h": 16,
+    "w": 68.02,
+    "x": 1079,
+    "y": 129
+   },
+   "cellTag": "span",
+   "committedArtifact": "rust/parity/relative-tz/member-zone-memberTOKYO-browserLA.json",
+   "dbRowReadBack": "Asia/Tokyo",
+   "footerBand": "Earliest of Creation date = 4 days ago",
+   "leg": "intlfix-memberTOKYO-browserLA",
+   "legDiscriminates": true,
+   "legRc": "0",
+   "memberZoneStored": "Asia/Tokyo",
+   "referenceBandForSameBrowserZone": "5 days ago"
+  },
+  {
+   "bandIfBrowserZoneUsed": "4 days ago",
+   "bandIfMemberZoneUsed": "5 days ago",
+   "browserZoneForced": "Asia/Tokyo",
+   "browserZoneResolvedByIntl": "Asia/Tokyo",
+   "capturedAt": "2026-12-03T14:33:24.802Z",
+   "cellBand": "5 days ago",
+   "cellClass": "",
+   "cellMatchesMemberBand": true,
+   "cellRect": {
+    "h": 16,
+    "w": 67.34,
+    "x": 1079,
+    "y": 129
+   },
+   "cellTag": "span",
+   "committedArtifact": "rust/parity/relative-tz/member-zone-memberUTC-browserTokyo.json",
+   "dbRowReadBack": "UTC",
+   "footerBand": "Earliest of Creation date = 5 days ago",
+   "leg": "intlfix-memberUTC-browserTokyo",
+   "legDiscriminates": true,
+   "legRc": "0",
+   "memberZoneStored": "UTC",
+   "referenceBandForSameBrowserZone": "4 days ago"
+  }
+ ],
+ "measuredAgainstTip": "working tree on top of cd5ea6b747a14aed2f12118bc952a9ae66ea1b0a; the two Rust edits (record_index.rs, date_format.rs) were uncommitted at capture time and the trunk bundle rebuilt for this run is the one the server served (dist/index.html references nudge-front-app-4c911957ee5b391d_bg.wasm)",
+ "reactivityFix": {
+  "fixedAt": "rust/crates/front-app/src/record_index.rs:1389",
+  "summary": "record_table_cell renders the DATE_TIME text through a closure that reads AuthState.user, so the band recomputes when the workspace member lands after boot"
+ },
+ "referencePairing": {
+  "fallbackBranchAgreement": [
+   {
+    "agree": null,
+    "leg": "intlfix-SAMEBOOT-system-to-LAX-browserTokyo",
+    "portCell": "5 days ago",
+    "referenceCellForSameBrowserZone": "4 days ago"
+   },
+   {
+    "agree": null,
+    "leg": "intlfix-memberLAX-browserTokyo",
+    "portCell": "5 days ago",
+    "referenceCellForSameBrowserZone": "4 days ago"
+   },
+   {
+    "agree": true,
+    "leg": "intlfix-memberSYSTEM-browserLA",
+    "portCell": "5 days ago",
+    "referenceCellForSameBrowserZone": "5 days ago"
+   },
+   {
+    "agree": true,
+    "leg": "intlfix-memberSYSTEM-browserTokyo",
+    "portCell": "4 days ago",
+    "referenceCellForSameBrowserZone": "4 days ago"
+   },
+   {
+    "agree": null,
+    "leg": "intlfix-memberTOKYO-browserLA",
+    "portCell": "4 days ago",
+    "referenceCellForSameBrowserZone": "5 days ago"
+   },
+   {
+    "agree": null,
+    "leg": "intlfix-memberUTC-browserTokyo",
+    "portCell": "5 days ago",
+    "referenceCellForSameBrowserZone": "4 days ago"
+   }
+  ],
+  "note": "the live reference workspace member row holds timeZone=system (rust/parity/relative-tz/dom-leg.md:94, reference-write-audit.json), so the shipped reference-grid-*.json artifacts pair only the browser-fallback branch; the member-zone-wins branch cannot be captured on the reference without a write, which the brief forbids, and 127.0.0.1:3001 refuses connections. referenceBandForSameBrowserZone is that shipped reference band for the same forced browser zone, independent of when the reference artifact was captured.",
+  "shippedReferenceBands": {
+   "America_Los_Angeles": {
+    "capturedAt": "2026-12-03T12:12:02.437Z",
+    "cellBand": "5 days ago"
+   },
+   "Asia_Ho_Chi_Minh": {
+    "capturedAt": "2026-12-03T12:11:34.827Z",
+    "cellBand": "5 days ago"
+   },
+   "Asia_Tokyo": {
+    "capturedAt": "2026-12-03T12:11:07.838Z",
+    "cellBand": "4 days ago"
+   },
+   "UTC": {
+    "capturedAt": "2026-12-03T12:10:38.230Z",
+    "cellBand": "5 days ago"
+   }
+  }
+ },
+ "runDiskAndTime": {
+  "afterGate": "FREE_KIB_AFTER_GATE=29944824 AT=2026-12-03T14:32:29Z",
+  "end": "FREE_KIB_END=28317256 AT=2026-12-03T14:34:15Z",
+  "note": "the volume-full window (13:20Z-13:40Z) is outside every marker in this run",
+  "start": "FREE_KIB_START=31508796 AT=2026-12-03T14:30:32Z"
+ },
+ "writtenAt": "2026-12-03T14:36:47.000Z"
+}
