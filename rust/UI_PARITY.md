@@ -9177,3 +9177,19 @@ for task #215.
 The lane owning it is running, so it was deliberately not committed from here: a snapshot
 taken mid-edit would freeze a half-written module onto the branch. The row stays open until
 the slice is committed on its own branch and passes a gate leg.
+
+### Task #216 is asymmetric, and the branch shows exactly how far
+
+`feature/app-behavior` (23 files, `+14201 -0`, all under `rust/parity/`, zero `rust/crates`
+paths) carries the harness for the app-behavior captures: `tools/build.sh`, `tools/serve.sh`,
+`tools/capture.mjs`, `tools/diff.mjs`. Its capture set is not a pair per surface — the port leg
+has eight (`port-light--{command-menu,add-column-dialog,drag-column,focus-cursor,side-panel,
+toast-inapp}.png` plus `port-dbg` and `port-sp-test`), the reference leg has one surface in
+four states (`smoke-ref-cmdmenu{,-default,-filter,-typed}`).
+
+So command menu is the only behaviour with both sides, and that is the row that may be compared.
+Dialog, side panel, toast, column drag and cursor/focus have a port capture with nothing to
+compare against, which per the standing rule certifies nothing. The lane that resumes #216 needs
+the reference legs for those five surfaces, produced by the same `capture.mjs` against
+`127.0.0.1:3001`, not new tooling. The branch is mergeable without a Rust leg because it
+touches no crate, which is why it sits first in the batch M queue for evidence rather than code.
