@@ -257,6 +257,92 @@ pub fn get_order_by_field_for_object(
     }
 }
 
+pub type RecordPosition = (String, f64);
+
+pub fn record_positions(records: &[Value]) -> Vec<RecordPosition> {
+    records
+        .iter()
+        .filter_map(|record| {
+            let id = record.get("id").and_then(Value::as_str)?.to_string();
+            let position = record
+                .get(POSITION_ORDER_BY_FIELD)
+                .and_then(Value::as_f64)
+                .unwrap_or_default();
+            Some((id, position))
+        })
+        .collect()
+}
+
+pub fn row_destination_index(
+    drop_target_index: usize,
+    source_index: usize,
+    same_group: bool,
+) -> usize {
+    if !same_group {
+        return drop_target_index;
+    }
+    if drop_target_index > source_index {
+        drop_target_index - 1
+    } else {
+        drop_target_index
+    }
+}
+
+pub fn compute_new_position_of_dragged_record(
+    positions: &[RecordPosition],
+    moved_id: &str,
+    target_id: &str,
+    dropped_after_list: bool,
+) -> Option<f64> {
+    let target = positions.iter().find(|(id, _)| id == target_id)?.1;
+    if moved_id == target_id {
+        return Some(target);
+    }
+    if dropped_after_list {
+        return Some(target + 1.0);
+    }
+    let mut sorted = positions.to_vec();
+    sorted.sort_by(|left, right| left.1.total_cmp(&right.1));
+    let moved_index = sorted.iter().position(|(id, _)| id == moved_id);
+    let target_index = sorted.iter().position(|(id, _)| id == target_id)?;
+    if target_index == 0 {
+        return Some(target - 1.0);
+    }
+    let before = || sorted.get(target_index - 1).map(|(_, position)| *position);
+    let after = || sorted.get(target_index + 1).map(|(_, position)| *position);
+    let Some(moved_index) = moved_index else {
+        let previous = before()?;
+        return Some(target - (target - previous) / 2.0);
+    };
+    if moved_index < target_index {
+        let Some(next) = after() else {
+            return Some(target + 1.0);
+        };
+        return Some(target + (next - target) / 2.0);
+    }
+    let Some(previous) = before() else {
+        return Some(target - 1.0);
+    };
+    Some(target - (target - previous) / 2.0)
+}
+
+pub fn compute_dropped_record_position(
+    positions: &[RecordPosition],
+    destination_index: usize,
+    dragged_id: &str,
+) -> Option<f64> {
+    if positions.is_empty() {
+        return Some(1.0);
+    }
+    let dropped_after_list = destination_index >= positions.len();
+    let target_id = if dropped_after_list {
+        positions.last()?.0.clone()
+    } else {
+        positions.get(destination_index)?.0.clone()
+    };
+    compute_new_position_of_dragged_record(positions, dragged_id, &target_id, dropped_after_list)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -682,6 +768,113 @@ mod tests {
         assert_eq!(
             get_order_by_field_for_object(&note, Some(ASC_NULLS_LAST)),
             vec![serde_json::json!({"createdAt": "AscNullsLast"})]
+        );
+    }
+
+    fn positions() -> Vec<RecordPosition> {
+        vec![
+            (String::from("a"), 1.0),
+            (String::from("b"), 2.0),
+            (String::from("c"), 3.0),
+            (String::from("d"), 4.0),
+        ]
+    }
+
+    #[test]
+    fn a_row_dropped_on_itself_keeps_its_position() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "b", "b", false),
+            Some(2.0)
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_after_the_list_lands_one_past_the_last_position() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "a", "d", true),
+            Some(5.0)
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_on_the_first_row_takes_the_slot_above_it() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "c", "a", false),
+            Some(0.0)
+        );
+    }
+
+    #[test]
+    fn a_row_moved_down_takes_the_midpoint_with_the_following_row() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "a", "b", false),
+            Some(2.5)
+        );
+    }
+
+    #[test]
+    fn a_row_moved_up_takes_the_midpoint_with_the_preceding_row() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "d", "c", false),
+            Some(2.5)
+        );
+    }
+
+    #[test]
+    fn a_row_outside_the_page_takes_the_midpoint_below_the_target() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "new-item", "c", false),
+            Some(2.5)
+        );
+    }
+
+    #[test]
+    fn a_row_moved_after_the_last_row_takes_the_position_below_it() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "a", "d", false),
+            Some(5.0)
+        );
+    }
+
+    #[test]
+    fn an_unknown_target_row_produces_no_position_instead_of_a_write() {
+        assert_eq!(
+            compute_new_position_of_dragged_record(&positions(), "a", "unknown", false),
+            None
+        );
+    }
+
+    #[test]
+    fn the_destination_index_shifts_past_the_removed_row_in_one_list() {
+        assert_eq!(row_destination_index(3, 1, true), 2);
+        assert_eq!(row_destination_index(1, 3, true), 1);
+        assert_eq!(row_destination_index(1, 1, true), 1);
+        assert_eq!(row_destination_index(3, 1, false), 3);
+    }
+
+    #[test]
+    fn a_drop_resolves_the_target_row_from_the_gap_index() {
+        assert_eq!(compute_dropped_record_position(&positions(), 1, "d"), Some(1.5));
+        assert_eq!(compute_dropped_record_position(&positions(), 4, "a"), Some(5.0));
+        assert_eq!(compute_dropped_record_position(&positions(), 0, "c"), Some(0.0));
+        assert_eq!(compute_dropped_record_position(&[], 2, "a"), Some(1.0));
+    }
+
+    #[test]
+    fn record_positions_read_the_id_and_position_of_every_row() {
+        let records = vec![
+            serde_json::json!({"id": "a", "position": 3}),
+            serde_json::json!({"id": "b", "position": 1.5}),
+            serde_json::json!({"id": "c"}),
+            serde_json::json!({"position": 9}),
+        ];
+        assert_eq!(
+            record_positions(&records),
+            vec![
+                (String::from("a"), 3.0),
+                (String::from("b"), 1.5),
+                (String::from("c"), 0.0),
+            ]
         );
     }
 }
