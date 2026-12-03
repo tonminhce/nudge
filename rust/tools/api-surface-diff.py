@@ -467,6 +467,22 @@ def parse_port_metadata():
             enum_values[names[0]] = names[1:]
             enum_lines[names[0]] = (SELECTION_RS, line)
 
+    enum_deprecation = {}
+    enum_depr_lines = {}
+    if "const ENUM_VALUE_DEPRECATIONS" in text:
+        for payload, line in lines_of("const ENUM_VALUE_DEPRECATIONS: &[(&str, &str, &str)] = &", 2):
+            names = string_literals(payload)
+            if len(names) >= 3:
+                enum_deprecation.setdefault(names[0], {})[names[1]] = (True, names[2])
+                enum_depr_lines.setdefault(names[0], (SELECTION_RS, line))
+    enum_depr_view = {}
+    for ename, vals in enum_values.items():
+        if not enum_deprecation:
+            break
+        per_value = {value: (False, None) for value in vals}
+        per_value.update(enum_deprecation.get(ename, {}))
+        enum_depr_view[ename] = per_value
+
     input_types = {}
     input_lines = {}
     body, start_line = const_block(text, "const INPUT_TYPES: &[InputEntry] = &")
@@ -596,6 +612,8 @@ def parse_port_metadata():
         "dispatch": {k: v for k, v in dispatch.items()},
         "enumValues": enum_values,
         "enumLines": enum_lines,
+        "enumValueDeprecation": enum_depr_view,
+        "enumDeprecationLines": enum_depr_lines,
         "inputLines": input_lines,
         "lines": {
             "ROOT_FIELDS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_FIELDS")),
@@ -842,9 +860,12 @@ def enum_deprecation_rows(add, plane, tname, ref_values, ref_depr, port_set, por
     name/order rows are produced elsewhere and are untouched by this helper.
 
     `port_depr` is the port's `{value: (isDeprecated, reason)}` map, or None where the port
-    cannot supply deprecation: the `/metadata` plane reads the port's `ENUM_VALUES` registry
-    (`&[(&str, &[&str])]`, names only), so there every reason row is reference-only evidence;
-    on the core plane both sides are introspected and the reasons are compared two-sided.
+    cannot supply deprecation: there every reason row is reference-only evidence. Where the map
+    IS available - the `/metadata` leg reads the port's `ENUM_VALUE_DEPRECATIONS` registry, the
+    only evidence that plane offers because it serves no introspection, and the core leg
+    introspects both sides - a value both sides mark deprecated with the same reason is parity
+    and emits nothing, so the rows that survive name a divergence: the port omits the value,
+    declares it without deprecation, or gives a different reason.
     """
     emitted = 0
     for value in ref_values:
@@ -855,20 +876,22 @@ def enum_deprecation_rows(add, plane, tname, ref_values, ref_depr, port_set, por
         present = value in port_set
         if port_depr is None:
             presence = "declares" if present else "omits"
-            port_text = ("port %s %s; its `/metadata` `ENUM_VALUES` registry is names-only "
-                         "(`selection.rs:7796`) so it carries no deprecation to compare"
+            port_text = ("port %s %s; the `/metadata` leg has no `ENUM_VALUE_DEPRECATIONS` entry "
+                         "for this type (`selection.rs:7796`) so it carries no deprecation to compare"
                          % (presence, value)) if plane == "metadata" else (
                 "port %s %s; port-side enum deprecation not captured in this run"
                 % (presence, value))
             port_reason = "port side supplies no deprecationReason on this plane"
         else:
             pinfo = port_depr.get(value)
+            if present and pinfo and pinfo[0] and (pinfo[1] or None) == (reason or None):
+                continue
             if not present:
                 port_text = "port omits the deprecated value %s" % value
             elif not pinfo or not pinfo[0]:
                 port_text = "port declares %s but does NOT mark it deprecated" % value
             else:
-                port_text = "port declares %s deprecated" % value
+                port_text = "port declares %s deprecated with a different reason" % value
             p_reason = (pinfo[1] if pinfo else None) or "(port gives none)"
             port_reason = p_reason + (
                 "" if (pinfo or (None, None))[1] == reason else " [differs from reference]")
@@ -1090,14 +1113,18 @@ def render_ledger(artifact, ledger):
                 (enums.get(plane) or {}).get("rowsEmitted", 0))
             for plane in ("metadata", "core") if enums.get(plane)),
         "Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`"
-        "deprecationReason`, and every deprecated value is its own row pair (`enum-value-deprecated`, "
+        "deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, "
         "`enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an "
         "`enum-value-missing` on a value the reference hides from the default (non-deprecated) view no "
-        "longer reads as a live-value gap on its own. %s. The port side does NOT supply deprecation on "
-        "the `/metadata` plane: its `ENUM_VALUES` registry is `&[(&str, &[&str])]` (names only, "
-        "rust/crates/server/src/metadata/api/selection.rs:7796), so those reason rows are reference-only "
-        "evidence there and the port half is deferred to the schema work; on the core plane both sides "
-        "are introspected and the reasons compare two-sided." % ", ".join(
+        "longer reads as a live-value gap on its own. %s. Both planes now supply a port half: the "
+        "`/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, "
+        "rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the "
+        "plane serves no introspection, and the core leg introspects the running port; a value both "
+        "sides mark deprecated with the same reason is parity and emits nothing, so the rows that "
+        "survive name a divergence (port omits it / declares it live / different reason). Residual: "
+        "that registry has no production caller - `enum_values_view`/`enum_value_projection` are "
+        "reached only from the `selection.rs` tests, and the `/metadata` responder still projects "
+        "`enum_values_of`, so nothing about deprecation is served on the wire yet." % ", ".join(
             "`%s` plane: %d deprecated reference value(s), %d row(s)" % (
                 plane, (enums.get(plane) or {}).get("deprecatedReferenceValues", 0),
                 (enums.get(plane) or {}).get("deprecationRows", 0))
@@ -1397,8 +1424,55 @@ def enum_selftest():
         failures.append("metadata deprecated row did not note the port omits the value: %r" % dep)
     if canvas_reason not in str(rea.get("reference")):
         failures.append("enum-value-deprecation-reason lost the reference reason: %r" % rea)
-    if "names-only" not in str(dep.get("port")) or "supplies no deprecationReason" not in str(rea.get("port")):
-        failures.append("metadata reason row must state the port supplies no deprecation: %r %r" % (dep, rea))
+    if "names-only" in str(dep.get("port")) or "supplies no deprecationReason" not in str(rea.get("port")):
+        failures.append("metadata rows must state the registry offers no entry: %r %r" % (dep, rea))
+    if "ENUM_VALUE_DEPRECATIONS" not in str(dep.get("port")):
+        failures.append("metadata deprecated row does not name the registry it looked in: %r" % dep)
+
+    # two-sided metadata: agreement is parity and emits nothing
+    agree = run("metadata", ["GRID", "VERTICAL_LIST", "CANVAS"],
+                {"GRID": (False, None), "VERTICAL_LIST": (False, None),
+                 "CANVAS": (True, canvas_reason)},
+                {"GRID", "VERTICAL_LIST", "CANVAS"},
+                {"GRID": (False, None), "VERTICAL_LIST": (False, None),
+                 "CANVAS": (True, canvas_reason)})
+    if agree:
+        failures.append("two-sided agreement still emitted rows: %r" % agree)
+    # port declares the value but not deprecated -> fires
+    unmarked = run("metadata", ["GRID", "CANVAS"],
+                   {"GRID": (False, None), "CANVAS": (True, canvas_reason)},
+                   {"GRID", "CANVAS"}, {"GRID": (False, None), "CANVAS": (False, None)})
+    un_dep = next((r for r in unmarked if r["kind"] == "enum-value-deprecated"), {})
+    if "does NOT mark it deprecated" not in str(un_dep.get("port")):
+        failures.append("metadata declared-live value not classified: %r" % un_dep)
+    # port marks it deprecated with a different reason -> fires with the marker
+    off = run("metadata", ["GRID", "CANVAS"],
+              {"GRID": (False, None), "CANVAS": (True, canvas_reason)},
+              {"GRID", "CANVAS"},
+              {"GRID": (False, None), "CANVAS": (True, "Use something else.")})
+    off_rea = next((r for r in off if r["kind"] == "enum-value-deprecation-reason"), {})
+    if "[differs from reference]" not in str(off_rea.get("port")):
+        failures.append("metadata reason mismatch not flagged: %r" % off_rea)
+
+    # the parser must actually read the registry out of the port source
+    try:
+        parsed = parse_port_metadata()
+    except SystemExit:
+        parsed = {}
+    source = ""
+    try:
+        with open(SELECTION_RS) as handle:
+            source = handle.read()
+    except OSError:
+        pass
+    if "const ENUM_VALUE_DEPRECATIONS" in source:
+        view = parsed.get("enumValueDeprecation") or {}
+        canvas = (view.get("PageLayoutTabLayoutMode") or {}).get("CANVAS")
+        if not canvas or not canvas[0] or canvas[1] != canvas_reason:
+            failures.append("parse_port_metadata did not read the CANVAS deprecation: %r" % (canvas,))
+        grid = (view.get("PageLayoutTabLayoutMode") or {}).get("GRID")
+        if grid != (False, None):
+            failures.append("a live value must parse as not-deprecated, got %r" % (grid,))
 
     # vacuity guard: a value the reference does NOT deprecate emits nothing
     live = run("metadata", ["GRID", "VERTICAL_LIST"],
@@ -1433,9 +1507,10 @@ def enum_selftest():
     if failures:
         log("enum-selftest: %d check(s) failed" % len(failures))
         return 1
-    log("enum-selftest: metadata emits enum-value-deprecated + enum-value-deprecation-reason "
-        "(names-only port, reference-only reason); core is two-sided (differs/not-deprecated/"
-        "omits); live values emit nothing; deprecation kinds kept out of rowsEmitted")
+    log("enum-selftest: a port with no registry entry yields reference-only rows (omits/declares, "
+        "supplies no reason); with the registry read from source, agreement emits nothing while "
+        "declared-live / different-reason / omitted each fire; core is two-sided; live values emit "
+        "nothing; deprecation kinds kept out of rowsEmitted")
     return 0
 
 
@@ -1714,7 +1789,7 @@ def main():
     enum_summary = {}
     for plane, ref_types, port_values_of, port_depr_of in (
         ("metadata", ref_meta["types"], lambda n: port_meta["enumValues"].get(n),
-         lambda n: None),  # the port's source `ENUM_VALUES` registry carries names only
+         lambda n: (port_meta.get("enumValueDeprecation") or {}).get(n)),
         ("core", ref_core["types"],
          lambda n: (port_core["types"].get(n) or {}).get("enumValues"),
          lambda n: (port_core["types"].get(n) or {}).get("enumValueDeprecation")),
