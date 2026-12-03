@@ -1,8 +1,8 @@
 # Task #204 — `/app/billing` findings
 
-Branch `feature/app-billing`, base `main` at `a1b8da44`. Nothing rebased, nothing merged, no
+Branch `feature/app-billing`, cut from `main` at `f0eed9a9`. Nothing rebased, nothing merged, no
 push. Port files: `rust/crates/server/src/app_billing/{mod,credits,charge,throttle,test_support}.rs`
-(2,912 lines including tests). Mount and registration: see HANDOFF.md.
+(2,910 lines including tests). Mount and registration: see HANDOFF.md.
 
 ## Reference source read for the contract
 

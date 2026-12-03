@@ -1,10 +1,11 @@
-# Task #204 — `/app/billing` ledger (feature/app-billing, base main `a1b8da44`)
+# Task #204 — `/app/billing` ledger (feature/app-billing, cut from `main` at `f0eed9a9`, which carries the `a1b8da44` the task was scoped against)
 
 Reference: twenty-ref `http://127.0.0.1:3001`, read-only (no token minted against it, no
 mutating request sent). Port: `nudge-server` built from this branch, served on
-`127.0.0.1:3021` with `PG_DATABASE_URL=nudge_ui_parity`, `REDIS_URL=redis://127.0.0.1:6380`.
-Captures in this directory: `ref-*.txt` (reference) and `port-*.txt` (port), raw status line,
-headers, body.
+`127.0.0.1:3021` with `PG_DATABASE_URL=nudge_app_billing_test` and
+`REDIS_URL=redis://127.0.0.1:6379/1`; the database only matters for the bearer legs, since the
+guard refusals and route misses answer before any query. Captures in this directory: `ref-*.txt`
+(reference) and `port-*.txt` (port), raw status line, headers, body.
 
 Verdict vocabulary:
 - TWO-SIDED — both sides captured, compared body/status/content-type.

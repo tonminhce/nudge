@@ -1,7 +1,8 @@
 # Task #204 — handoff (app-billing → whoever owns `rust/crates/server/src/routes/mod.rs`)
 
-`git diff main -- rust/crates/server/src/routes/mod.rs` is empty on this branch: the lane made
-no edit to the contested registration file, so nothing here has to be replayed by hand.
+`git diff main -- rust/crates/server/src/routes/mod.rs` is empty on this branch, and so is
+`git diff $(git merge-base main HEAD) HEAD -- rust/crates/server/src/routes/mod.rs`: the lane
+made no edit to the contested registration file, so nothing here has to be replayed by hand.
 
 ## Where the routes are mounted
 
@@ -43,6 +44,10 @@ and the error bodies reuse `crate::routes::discovery::json_response` plus
 `nest_not_found`.
 
 ## Test infrastructure added
+
+62 test functions ship with the module: `charge.rs` 22, `credits.rs` 20, `mod.rs` 13,
+`throttle.rs` 7. All 62 pass in `cargo test -p nudge-server --lib app_billing` (the run reports
+`62 passed; 0 failed; 2178 filtered out`, so the count is the module's own, not a filter artifact).
 
 `rust/crates/server/src/app_billing/test_support.rs` (`#[cfg(test)]` only) opens its own
 `AppState`. DB legs are gated on `NUDGE_TEST_DATABASE_URL` and take
