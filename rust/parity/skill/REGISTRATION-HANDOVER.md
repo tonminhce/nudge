@@ -15,6 +15,10 @@ after the owning lane's commits land, the hunk offsets will move.
 | --- | --- | --- |
 | `git apply --check rust/parity/skill/registration-patch.txt` | worktree at `1d9be3f4` | 0 |
 | `patch -p1 --dry-run < rust/parity/skill/registration-patch.txt` | worktree at `1d9be3f4` | 0 |
+| `git apply --check .worktrees/skill-plane/rust/parity/skill/registration-patch.txt` | main checkout at `004c0d0e` | 0 |
+
+The third row is the useful one: the patch still lands on the current `main` even though the
+owning lane has moved since this lane's base, because none of the three anchor regions changed.
 
 Neither command applied anything; the worktree files are untouched by the skill lane.
 
