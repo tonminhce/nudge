@@ -5035,3 +5035,226 @@ system — `reference-write-audit.json` is the SELECT-only evidence. Separately,
 `formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
 function it shares is now reference-exact, the bucket date is not. That is a new row for the
 coordinator to number.
+## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row as written does not reproduce, and the correction changes what had to be fixed.** The
+ledger says the port answers a list value at a scalar-typed variable with `BAD_USER_INPUT` over
+HTTP 400 while the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200. Measured on the
+core plane before any change (`rust/parity/core-introspection/var-coercion-2026-12-03-before.json`,
+26 legs, port build `lane-da9d5494` / binary `8927a1a8bc08`, git sha `da9d5494` stamped in the
+artifact):
+
+- Neither side returns 400. Every `/graphql` responder in this file answers `StatusCode::OK`
+  (`graphql.rs:450-478` `error_response_with`, which drops `data` only for
+  `GRAPHQL_VALIDATION_FAILED`/`GRAPHQL_PARSE_FAILED`); the only BAD_USER_INPUT→400 mapping in the
+  crate is `rust/crates/server/src/rest_metadata/mod.rs:920`, i.e. the metadata/REST plane. So the
+  `graphql.rs:546-557` arm named in the row is not reachable as a 400 on this plane.
+- The reference does not answer `GRAPHQL_VALIDATION_FAILED` for these legs either. For a list at a
+  scalar-declared variable it answers HTTP 200, `extensions.code: BAD_USER_INPUT`,
+  `extensions.subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."`,
+  `message: Invalid argument: "<arg>" must be a number|a string|an object|an array`,
+  `locations: null`, `data` present with the root null, and content-type `application/json`.
+  `GRAPHQL_VALIDATION_FAILED` appears only where the document itself is invalid (the
+  `fileFolder` leg below).
+- What actually diverged: the port coerced nothing. It read `first`/`last`/`offset` with
+  `optional_usize`, `before`/`after` with `optional_string_arg` and `filter` verbatim, so a list or
+  a string at a numeric argument was silently discarded and the request answered rows. 20 of the
+  26 legs diverged on `status`/`code`/`data` for that reason.
+- Where the row's 400 comes from: `GraphQlError::variable_coercion`
+  (`rust/crates/server/src/metadata/api/errors.rs:99`) stamps `extensions.http.status: 400` on a
+  `BAD_USER_INPUT`, and it is raised only from the metadata plane — `metadata/api/graphql.rs:531`,
+  `:537`, `:614`. Nothing on `/graphql` reaches it, which is why the core-plane legs answer 200.
+  `GRAPHQL_VALIDATION_FAILED` on the core plane is a document-validity family: it is what
+  `error_response_with` (`graphql.rs:450-478`) keys the `data`-dropping arm on, and the reference
+  uses it for unknown fields, not for scalar-shaped variable values.
+
+**Product change.** `graphql.rs:1599` `CONNECTION_ARGUMENT_SHAPES` and `:1608`
+`validate_connection_arguments`, called from `find_many_root` at `:1245` immediately before the
+`FindManyArgs` literal, so the raise site is the argument read rather than the error mapper
+(`find_many_root` has one caller, `:817`, so the blast radius is the `/graphql` record-list roots).
+Messages reuse the in-file idiom already raised at `:1549-1591` and `:2054`, and the envelope is
+composed from the public constructors in `metadata/api/errors.rs` — `with_sub_code` (`:60`) and
+`with_user_friendly_message` (`:79`) — so a rejection answers `code: BAD_USER_INPUT`,
+`subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."` exactly as the reference
+does. `error_response_with` serialises `extensions` verbatim, so `data` stays present with the root
+null. No file outside this lane was edited.
+
+The check order is not document order — nine two-bad-argument probes on the reference fix the
+precedence as `first > last > filter > before > after > offset` (`/tmp/ci2-order.txt`,
+`/tmp/ci2-order2.txt`); `people(last:"x", filter:5)` reports `last` while
+`people(before:[1], filter:5)` reports `filter`. Null and absent stay accepted, so the nullable
+`Int`/`String` declarations and the `first: null` leg keep answering rows.
+
+**Result.** `var-coercion-2026-12-03-after.json` (measured `2026-12-03T12:30:08Z`, port build
+`ci282-after`, binary `28dce1939c87`, stamped `portGitSha` `da9d5494` — the tip this binary was
+compiled from plus the working-tree validator): 20 divergences → 2 (`float-at-first`, and the
+`fileFolder` mutation-root leg), and 22 of the 24 `BAD_USER_INPUT` pairs now carry byte-identical
+message text, up from 4; `subCode` matches on all 24, up from 6. The only remaining full-envelope
+difference is `string-var-at-composite-name-position`, where both sides answer `BAD_USER_INPUT`/200
+with `data` and only the text differs. The type set is untouched by this fix:
+`core-schema-2026-12-03-leg5.json` still
+answers port 623 / reference 664, ref-only 57, port-only 16.
+
+**Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
+`if !conforms && false {`, `FLIP_RED_RC[#282b]=101` and the leg names the assertion, not a compile
+error — `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2477 filtered out`
+panicking at `graphql.rs:8663` with `first: ()`, the `expect_err` on the Ok the neutered guard
+returns. After `RESTORED_DIFF_LINES=0`, `FLIP_GREEN_RC[#282b]=0` with
+`test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2477 filtered out`. Pin:
+`connection_argument_shapes_match_the_measured_core_plane_contract` (`graphql.rs:8592`), 3 accept
+cases, 10 reject cases asserting message text, `code`, `subCode` and `userFriendlyMessage`, and 10
+precedence pairs. `PIN_RC=0`, `FMT_RC=0`, `CLIPPY_RC=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` against a throwaway database: `test result: FAILED. 64 passed; 1 failed`.
+The one failure is `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`, and
+it is not this change: with the `find_many_root` call line deleted (`/tmp/ci2-bulk.log`,
+`CALL_REMOVED`, `RESTORED_DIFF_LINES=0`) the same leg fails at the same assertion —
+`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9606` — so it is a timing failure
+under the concurrent `cargo test --workspace` batch-U gate leg, and it passed earlier in this lane
+(`/tmp/ci-module.log:19`). The second half of that control script is void as evidence: it dropped
+the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
+`query/runner/test_support.rs:95` instead of the webhook assertion.
+
+**Open rows this section does not close.**
+1. `subCode` now matches for the 18 shape legs this change closes, and `first: null` / the two
+   already-agreeing `orderBy` legs keep matching it. It is still absent where the reference raises a
+   *different* stage: `INVALID_ARGS_FIRST` for a negative `first`, `INVALID_ARGS_DATA` for the ORM
+   data errors, and no `subCode` at all for the Postgres bigint-coercion text below. Those are not
+   this validator's stage, and `graphql.rs:11152` pins one of them as deliberately subCode-free.
+2. Content-type framing on these legs: reference `application/json`, port
+   `application/json; charset=utf-8` (`graphql.rs:93-94`). Known family, tracked by the envelope
+   rules; unchanged here.
+3. `first: 1.5` / `last: 2.5` / `offset: 1.5` still diverge. The reference's argument processor
+   accepts a non-integer (no shape error) and the value reaches Postgres:
+   `invalid input syntax for type bigint: "2.5"` with `BAD_USER_INPUT`, no `subCode` and
+   `userFriendlyMessage: "Invalid input provided."`. Matching that means letting a non-integer
+   through to the SQL layer, and the reference's own message quotes a different number than the one
+   sent, so it needs its own measurement before anyone copies the text.
+4. Negative values are a second reference stage, not the shape stage: `first: -5` answers
+   `First argument must be non-negative` with `subCode: INVALID_ARGS_FIRST`, and `offset: -2`
+   answers `Data validation error.` with `code: INTERNAL_SERVER_ERROR`. The port folds both onto
+   `optional_usize`/`as_i64` and answers rows.
+5. `mutation($f:String!){ createFileUpload(...) fileFolder:$f }` diverges for an unrelated reason:
+   the reference answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on
+   type "Mutation".` while the port serves the root and answers `Argument "fileFolder" is required`.
+   That belongs to the mutation-root family from #273, not to argument coercion.
+6. `filter: {name:$s}` with a plain string still differs in text only: reference
+   `Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName,
+   lastName.` against the port's `Filter for field "name" must have exactly one operator`
+   (both `BAD_USER_INPUT`, both HTTP 200 with `data`).
+7. `graphql.rs:8592`'s pin covers the root connection arguments only. The root's own `first`/`last`
+   still pass through `optional_usize` (`:3594`) at `:1249-1250`, which is after the guard at `:1245`,
+   so a shape error wins there; but nested relation selections read `first` inline with
+   `Value::as_u64` at `graphql.rs:3506` inside `nested_relations` (`:3462`) and are not validated, and
+   the `groupBy` roots keep their own validator at `:1514`.
+
+## #283 — the morph-target relation-input family on the core plane (measured 2026-12-03, lane `feature/core-introspection`)
+
+**Scope, narrowed by measurement.** #277's residual census is 43 core-plane type names the reference
+publishes and the port does not (`rust/parity/core-introspection/ref-only-types-2026-12-03-before.json`,
+re-stamped on the merged build `pm-8f10f267`; the census itself is unchanged by the merge). The 43
+split by family, measured name-by-name with `__type` documents rather than inferred: 8 `scalar_filter`,
+16 `enum_filter`, 8 `composite_filter_input`, 9 `morph_relation_input`, 2 `cursor`. This section closes
+the 9 and no more. The 43 is the same set as the row's "41"/"57 minus 14 `Probe*`" framings resolved by
+name, not by count: the 14 `Probe*` workspace rows never enter the core-plane census because the census
+is taken over the reference's own `/graphql` type list.
+
+**Root cause of the 9.** The three relation-input specs were pushed for an object only when the object
+name was in `relation_targets`, built from `relation_target_names` (`query/entry/schema.rs:1127`), which
+collects targets of relation-like fields and then filters out `"JSON"`. `relation_target_name`
+(`schema.rs:925`) folds an unresolvable target to `"JSON"`, and `is_relation_like` (`schema.rs:909`)
+admits a `MorphRelation` field only when `relation_target_object_metadata_id` is set. A workspace whose
+object is reached only *as the source* of a morph relation — `CampaignDelivery`, `MessageSuppression`,
+`ShortLink` — is therefore never a member of the set, so it got no `RelationInput`, no `ConnectInput`,
+no `WhereUniqueInput`. The reference has no such condition: it publishes the family for every record
+object, which is what the two other families in this census (the filter inputs and cursors) also come
+down to.
+
+**Product change** (`query/entry/graphql.rs`, one file): the `let relation_targets = ...` binding that
+fed that condition is gone, and the three pushes in the object loop are unconditional
+(`graphql.rs:5306-5318`). The sibling input specs (`CreateInput`/`UpdateInput`, `graphql.rs:5297-5305`)
+were already unconditional, so this makes the relation family
+behave like the rest of the loop rather than adding a new rule.
+
+**Why this cannot mint port-only names.** Composite pseudo-types (`RichText`, `Link`, `FullAddress`, …)
+are emitted from the `group_by_composite_types` loop (`graphql.rs:4628`), never from `schema.objects()`,
+so widening a condition inside the object loop cannot attach the family to a value type. The reference
+follows the same rule for the same reason: a composite is not an object. Pinned both ways in
+`every_record_object_publishes_the_relation_input_family` (`graphql.rs:7397`) — an object nothing points
+at still declares `TaskRelationInput`/`TaskConnectInput`/`TaskWhereUniqueInput`, `NoteRelationInput`
+survives on a workspace with a composite field, and `RichTextRelationInput`/`RichTextConnectInput`/
+`RichTextWhereUniqueInput` do not appear.
+
+**Result.** `core-schema-2026-12-03-leg7.json` and `ref-only-types-2026-12-03-after.json` (port build
+`ci283-8f10f267`, measured `2026-12-03T12:43:10Z`, `readsOnly: true` on both sides): port type count
+623 → 632, reference 664 unchanged, raw set-difference ref-only 57 → 48, port-only 16 unchanged. The
+tracked census in the same instrument moves 43 → 34; the gap between 57 and 43 is the 14 `Probe*`
+workspace rows the census deliberately excludes, and they stay out of scope here. These counts come
+from this lane's seeded workspace on `:3091`, so they do not line up with the differ's published
+`portCoreTypes` figures — the ledger's own measurement stays authoritative for the published set. The 9
+closed names are
+`CampaignDelivery`/`MessageSuppression`/`ShortLink` × `RelationInput`/`ConnectInput`/`WhereUniqueInput`.
+The `var-coercion-2026-12-03-after.json` re-stamp on that same binary still reads `DIVERGES_ONE=2` /
+`DIVERGES_ZERO=24`, so #282 did not move.
+
+**Two shape residuals remain inside the closed names**, and the field-level check is what found them —
+presence was not enough:
+
+1. Nested input-object references report the wrong `kind`. For `TaskRelationInput.connect` the
+   reference answers `type.kind: INPUT_OBJECT` and the port answers `OBJECT`; the same pair shows on
+   `TaskConnectInput.where`, `CompanyRelationInput.connect`, `CompanyWhereUniqueInput.domainName`,
+   `PersonWhereUniqueInput.emails`, `NoteRelationInput.connect` (`/tmp/ci283-control.txt`), so this is
+   repo-wide and pre-existing, inherited by the 9 names rather than introduced here. Source:
+   `input_type_ref` (`graphql.rs:4137-4152`) maps any non-scalar name through
+   `_ => named_type(type_name)` at `:4150`, which emits `kind: OBJECT`. Fixing it means classifying
+   input-object names inside the input type ref, which touches every input spec in the schema — its own
+   row, not this one.
+2. Two of the 9 `WhereUniqueInput`s are field-short: reference `CampaignDeliveryWhereUniqueInput` has
+   `id, campaignId, personId, +1` against the port's 2 (`campaignId`, `personId` missing), and
+   `MessageSuppressionWhereUniqueInput` has 3 against 1 (`emailAddress`, `unsubscribeTopicId` missing).
+   `ShortLinkWhereUniqueInput` matches at 2 fields exactly. The reference publishes the join-table
+   columns that are unique per parent as identifiers; `record_where_unique_fields` (called at
+   `graphql.rs:5316`, defined in `query/entry/schema.rs`) only publishes the primary key. That builder
+   is outside this lane's file, so it is an open row.
+
+**Paired gate left in place deliberately.** `query/entry/schema.rs:455` carries the identical
+`if relation_targets.contains(&type_name)` condition for the SDL text of the same family, and
+`schema.rs` is not this lane's file. Landing only `graphql.rs` means `__schema.types` publishes the
+family for a morph-only object while `sdl()` does not. That divergence is not reachable at runtime
+today: all 12 `.sdl()` call sites in the crate are inside test functions (9 in `schema.rs`, 2 in
+`graphql.rs`, none in the router), verified by grep after this change. Recorded here so the next lane
+that edits `schema.rs:455` knows the two views must flip together.
+
+**Non-vacuity.** `/tmp/ci2-283.log`: `PIN283_RC=0` on
+`every_record_object_publishes_the_relation_input_family`; with the three pushes conditioned back to
+never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather than a compile error —
+`test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2518 filtered out`, panicking on
+`an object nothing points at still declares RelationInput`. After `RESTORED_DIFF_LINES=0`,
+`FLIP_GREEN_RC[#283]=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` on a throwaway database: `test result: FAILED. 65 passed; 1 failed`, up from 64
+passed with the same single failure `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+(`graphql.rs:9606`), which the #282 section already attributes to webhook timing under the concurrent
+gate legs with a no-fix control leg (`/tmp/ci2-bulk.log`, `NOFIX_BULK_RC=101` at the same assertion).
+No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/tmp/ci2-283.log`).
+
+**Open rows this section does not close.**
+1. The 34 remaining reference-only names, by family: 8 `scalar_filter` (`ArrayFilter`,
+   `BigFloatFilter`, `BooleanFilter`, `FloatFilter`, `IntFilter`, `RawJsonFilter`, `StringFilter`,
+   `TSVectorFilter` — one per scalar *type*, and four of those types the port does not have at all);
+   16 `enum_filter` (`<EnumName>EnumFilter`, one per enum type, e.g. `ActorSourceEnumFilter`,
+   `BlocklistScopeEnumFilter`); 8 `composite_filter_input` (`ActorFilterInput`, `AddressFilterInput`,
+   `EmailsFilterInput`, `FullNameFilterInput`, `LinksFilterInput`, `PhonesFilterInput`,
+   `RichTextFilterInput`, `CurrencyFilterInput` — the reference filters a composite value through a
+   per-field object); and 2 cursor scalars (`Cursor`, `ConnectionCursor`, both `kind: SCALAR` with
+   `specifiedByURL: null` in the reference) where the port types the cursor as `String` instead
+   (`graphql.rs:5181` for the edge field, `schema.rs:262` for `PageInfo.startCursor`). The 32
+   filter-family names need generation keyed off the enum and scalar *type* sets, which the differ
+   cannot enumerate per object yet (#277's blocker), so they stay census rows rather than guesses.
+2. Nested `inputFields` type refs answering `kind: OBJECT` where the reference answers `INPUT_OBJECT`
+   (`input_type_ref`, `graphql.rs:4150`), repo-wide across every input family.
+3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
+   `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
+4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
