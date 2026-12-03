@@ -8,6 +8,7 @@ use super::email_document::{
 };
 use super::error::WorkflowStepExecutorErrorCode;
 use super::exec::{
+    ai_agent_input, ai_agent_no_prompt_message, ai_agent_plan,
     build_create_calendar_event_step_log, build_step_execution_key, calendar_event_input,
     calendar_event_plan, calendar_invalid_attendees_message, calendar_missing_scopes_message,
     calendar_scopes_error, calendar_time_zone_message, chat_message_id, chat_message_output,
@@ -19,8 +20,11 @@ use super::exec::{
     least_loaded_index, missing_create_event_scopes, order_records_by_id,
     pick_default_calendar_account, pick_record_plan, record_id_text,
     resolve_conversation_thread_key, round_robin_index, send_chat_message_plan,
-    wait_for_event_action_output, CalendarChannelAccount, CalendarEventPlan, CalendarToolOutput,
-    ClassifyEvaluationQuestion, ClassifyPlan, PickRecordPlan, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
+    wait_for_event_action_output, AiAgentPersona, AiAgentPlan, CalendarChannelAccount,
+    CalendarEventPlan, CalendarToolOutput, ClassifyEvaluationQuestion, ClassifyPlan,
+    PickRecordPlan, AI_AGENT_AUTO_MODEL_ID, AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+    AI_AGENT_INLINE_CONFIG_MESSAGE, AI_AGENT_NOT_AN_AGENT_ACTION, AI_AGENT_RECIPIENT_MESSAGE,
+    AI_AGENT_SCOPE_REPEATED_MESSAGE, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
     CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE, CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE,
     CALENDAR_DATE_TIME_ORDER_MESSAGE, CALENDAR_DATE_TIME_SHAPE_MESSAGE, CALENDAR_DEFAULT_TIME_ZONE,
     CALENDAR_NOT_A_CALENDAR_ACTION, CALENDAR_TITLE_REQUIRED_MESSAGE,
@@ -3376,6 +3380,411 @@ fn a_classify_step_refuses_a_step_of_another_type() {
 
     let missing_type = classify_input(
         &json!({ "id": "classify-1", "name": "Classify", "settings": { "input": {} } }),
+        &trigger_context(),
+    )
+    .expect_err("a step without an action type cannot run");
+
+    assert_eq!(missing_type.message, "Step has no action type");
+    assert_eq!(
+        missing_type.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
+    );
+}
+
+const AGENT_MEMBER: &str = "0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a";
+const AGENT_ID: &str = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b";
+
+fn agent_step_of(input: Value) -> Value {
+    step("AI_AGENT", "Summarise the thread", input)
+}
+
+fn agent_input_of(input: Value) -> super::exec::AiAgentInput {
+    ai_agent_input(&agent_step_of(input), &trigger_context()).expect("the step is an agent step")
+}
+
+fn agent_refusal(input: Value) -> String {
+    match ai_agent_plan(&agent_input_of(input)) {
+        AiAgentPlan::Refused(message) => message,
+        AiAgentPlan::Ready {
+            persona,
+            prompt,
+            can_ask_humans,
+        } => panic!("the step accepted {persona:?} with {prompt:?} and {can_ask_humans}"),
+    }
+}
+
+fn agent_ready(input: Value) -> (AiAgentPersona, Option<Value>, bool) {
+    match ai_agent_plan(&agent_input_of(input)) {
+        AiAgentPlan::Ready {
+            persona,
+            prompt,
+            can_ask_humans,
+        } => (persona, prompt, can_ask_humans),
+        AiAgentPlan::Refused(message) => panic!("the step refused with {message}"),
+    }
+}
+
+fn scope(object_ids: &[&str], field_ids: &[&str]) -> Value {
+    json!({
+        "objectPermissions": object_ids
+            .iter()
+            .map(|id| json!({ "objectUniversalIdentifier": id, "canRead": true }))
+            .collect::<Vec<Value>>(),
+        "fieldPermissions": field_ids
+            .iter()
+            .map(|id| json!({ "fieldUniversalIdentifier": id, "canRead": true }))
+            .collect::<Vec<Value>>()
+    })
+}
+
+#[test]
+fn an_agent_step_names_the_step_with_nothing_to_answer() {
+    assert_eq!(
+        agent_refusal(json!({})),
+        ai_agent_no_prompt_message("Summarise the thread"),
+        "a step without an agent has nothing for the model to answer"
+    );
+
+    let blank = agent_step_of(json!({ "prompt": "   " }));
+    let error = ai_agent_input(&blank, &trigger_context()).expect("the step is an agent step");
+
+    assert_eq!(
+        ai_agent_plan(&error),
+        AiAgentPlan::Refused(ai_agent_no_prompt_message("Summarise the thread")),
+        "a prompt of spaces renders as nothing to answer"
+    );
+
+    let unnamed = json!({
+        "id": STEP_ID,
+        "type": "AI_AGENT",
+        "valid": true,
+        "settings": { "input": {} }
+    });
+    let input = ai_agent_input(&unnamed, &trigger_context()).expect("the step is an agent step");
+
+    assert_eq!(
+        ai_agent_plan(&input),
+        AiAgentPlan::Refused(ai_agent_no_prompt_message("undefined")),
+        "a step without a name is named the way the template string reads it"
+    );
+}
+
+#[test]
+fn a_generate_step_refuses_a_conversation_it_cannot_keep() {
+    assert_eq!(
+        agent_refusal(json!({ "prompt": "Summarise", "humanInputInstructions": "Ask the owner" })),
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+        "only a step with an agent can stop for a person"
+    );
+
+    assert_eq!(
+        agent_refusal(json!({
+            "prompt": "Summarise",
+            "conversation": { "scope": "RUN" }
+        })),
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+        "a conversation setting needs an agent to keep it"
+    );
+
+    let (persona, prompt, can_ask_humans) = agent_ready(json!({
+        "prompt": "Summarise",
+        "humanInputInstructions": "   ",
+        "conversation": null
+    }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Inline {
+            instructions: String::new(),
+            model_id: String::from(AI_AGENT_AUTO_MODEL_ID)
+        },
+        "the step runs on the workspace default model with no instructions of its own"
+    );
+    assert_eq!(prompt, Some(json!("Summarise")));
+    assert!(
+        !can_ask_humans,
+        "blank strings are what the builder stores for an unset field, so they configure nothing"
+    );
+}
+
+#[test]
+fn a_generate_step_refuses_a_scope_that_names_an_object_twice() {
+    assert_eq!(
+        agent_refusal(json!({
+            "prompt": "Summarise",
+            "scope": scope(&["Person", "Person"], &[])
+        })),
+        AI_AGENT_SCOPE_REPEATED_MESSAGE,
+        "a repeated entry leaves the permission that applies ambiguous"
+    );
+
+    assert_eq!(
+        agent_refusal(json!({
+            "prompt": "Summarise",
+            "scope": scope(&[], &["name", "name"])
+        })),
+        AI_AGENT_SCOPE_REPEATED_MESSAGE,
+        "fields are named once too"
+    );
+
+    assert_eq!(
+        agent_refusal(json!({
+            "humanInputInstructions": "Ask the owner",
+            "scope": scope(&["Person", "Person"], &[])
+        })),
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+        "the conversation setting is checked before the permissions"
+    );
+
+    let (persona, _, _) = agent_ready(json!({
+        "prompt": "Summarise",
+        "scope": scope(&["Person", "Company"], &["name", "email"])
+    }));
+
+    assert!(
+        matches!(persona, AiAgentPersona::Inline { .. }),
+        "a scope naming each entry once is a usable permission list"
+    );
+}
+
+#[test]
+fn an_agent_step_refuses_instructions_set_on_the_step() {
+    for (key, value) in [
+        ("instructions", json!("Be brief")),
+        ("modelId", json!("gpt")),
+        ("modelConfiguration", json!({ "temperature": 0.2 })),
+        ("scope", scope(&["Person"], &[])),
+    ] {
+        let mut input = json!({ "agentId": AGENT_ID, "prompt": "Summarise" });
+
+        input
+            .as_object_mut()
+            .expect("an object fixture")
+            .insert(String::from(key), value);
+
+        assert_eq!(
+            agent_refusal(input),
+            AI_AGENT_INLINE_CONFIG_MESSAGE,
+            "the agent supplies {key}, so a step cannot also set it"
+        );
+    }
+
+    assert_eq!(
+        agent_refusal(json!({ "agentId": " ", "instructions": "Be brief" })),
+        AI_AGENT_INLINE_CONFIG_MESSAGE,
+        "an agent id of spaces still names an agent, so the inline check applies"
+    );
+
+    let (persona, prompt, _) = agent_ready(json!({ "agentId": AGENT_ID, "prompt": "Summarise" }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Agent {
+            agent_id: String::from(AGENT_ID)
+        }
+    );
+    assert_eq!(prompt, Some(json!("Summarise")));
+}
+
+#[test]
+fn an_agent_step_answers_a_human_only_when_told_how() {
+    let (persona, prompt, can_ask_humans) = agent_ready(json!({
+        "agentId": AGENT_ID,
+        "humanInputInstructions": "Ask the owner before sending"
+    }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Agent {
+            agent_id: String::from(AGENT_ID)
+        }
+    );
+    assert!(
+        can_ask_humans,
+        "an agent step keeps the human-input instructions of the conversation"
+    );
+    assert_eq!(
+        prompt, None,
+        "an agent step opens its conversation without a first message"
+    );
+}
+
+#[test]
+fn an_agent_step_refuses_a_recipient_that_is_not_a_workspace_member() {
+    for recipient in [
+        json!("the-ops-room"),
+        json!(5),
+        json!({ "id": AGENT_MEMBER }),
+    ] {
+        let error = ai_agent_input(
+            &agent_step_of(json!({
+                "agentId": AGENT_ID,
+                "prompt": "Summarise",
+                "workspaceMemberId": recipient
+            })),
+            &trigger_context(),
+        )
+        .expect_err("a recipient that is not a member id is refused");
+
+        assert_eq!(error.message, AI_AGENT_RECIPIENT_MESSAGE);
+        assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepInput);
+    }
+
+    let version_seven = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "workspaceMemberId": "0a0a0a0a-0a0a-7a0a-8a0a-0a0a0a0a0a0a"
+        })),
+        &trigger_context(),
+    )
+    .expect_err("the reference accepts only the uuid versions it can store");
+
+    assert_eq!(version_seven.message, AI_AGENT_RECIPIENT_MESSAGE);
+
+    let (persona, _, _) = agent_ready(json!({
+        "agentId": AGENT_ID,
+        "prompt": "Summarise",
+        "workspaceMemberId": ""
+    }));
+
+    assert!(
+        matches!(persona, AiAgentPersona::Agent { .. }),
+        "an empty recipient is the workflow creator, which needs no member id"
+    );
+
+    let both = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "instructions": "Be brief",
+            "workspaceMemberId": "the-ops-room"
+        })),
+        &trigger_context(),
+    )
+    .expect_err("the recipient is read before the step configuration");
+
+    assert_eq!(
+        both.message, AI_AGENT_RECIPIENT_MESSAGE,
+        "a bad recipient is reported before the inline config it hides"
+    );
+}
+
+#[test]
+fn an_agent_step_hands_the_runner_what_the_author_configured() {
+    let (persona, prompt, can_ask_humans) = agent_ready(json!({
+        "prompt": "Summarise",
+        "instructions": "Be brief",
+        "modelId": "gemini-2.5-flash"
+    }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Inline {
+            instructions: String::from("Be brief"),
+            model_id: String::from("gemini-2.5-flash")
+        },
+        "a step without an agent runs with the instructions and model set on the step"
+    );
+    assert_eq!(prompt, Some(json!("Summarise")));
+    assert!(!can_ask_humans);
+}
+
+#[test]
+fn an_agent_step_reads_a_recipient_and_prompt_a_previous_step_rendered() {
+    let rendered = json!({
+        "boot": {
+            "member": AGENT_MEMBER,
+            "brief": "Summarise this thread",
+            "blank": "   "
+        }
+    });
+    let input = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "{{boot.brief}}",
+            "workspaceMemberId": "{{boot.member}}"
+        })),
+        &rendered,
+    )
+    .expect("the step is an agent step");
+
+    assert_eq!(
+        ai_agent_plan(&input),
+        AiAgentPlan::Ready {
+            persona: AiAgentPersona::Agent {
+                agent_id: String::from(AGENT_ID)
+            },
+            can_ask_humans: false,
+            prompt: Some(json!("Summarise this thread"))
+        },
+        "the rendered member id is the recipient the step is checked against"
+    );
+
+    let unrendered = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": "{{boot.member}}",
+            "prompt": "Summarise"
+        })),
+        &rendered,
+    )
+    .expect("the step is an agent step");
+
+    assert_eq!(
+        unrendered.agent_id.as_deref(),
+        Some("{{boot.member}}"),
+        "only the recipient, its conversation and the prompt are rendered for an agent step"
+    );
+
+    let blank_prompt = ai_agent_input(
+        &agent_step_of(json!({ "prompt": "{{boot.blank}}" })),
+        &rendered,
+    )
+    .expect("the step is an agent step");
+
+    assert!(
+        blank_prompt.is_prompt_empty(),
+        "a prompt that renders to spaces leaves nothing for the step to answer"
+    );
+
+    let absent = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "workspaceMemberId": "{{boot.nobody}}"
+        })),
+        &rendered,
+    )
+    .expect("a recipient that renders to nothing is the workflow creator");
+
+    assert_eq!(absent.prompt, Some(json!("Summarise")));
+
+    let wrong_recipient = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "workspaceMemberId": "{{boot.brief}}"
+        })),
+        &rendered,
+    )
+    .expect_err("a rendered value is checked as if the author had typed it");
+
+    assert_eq!(wrong_recipient.message, AI_AGENT_RECIPIENT_MESSAGE);
+}
+
+#[test]
+fn an_agent_step_refuses_a_step_of_another_type() {
+    let error = ai_agent_input(
+        &classify_step(classify_state_and_rows(vec![])),
+        &trigger_context(),
+    )
+    .expect_err("a classify step is not an agent step");
+
+    assert_eq!(error.message, AI_AGENT_NOT_AN_AGENT_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+
+    let missing_type = ai_agent_input(
+        &json!({ "id": STEP_ID, "name": "Summarise", "settings": { "input": {} } }),
         &trigger_context(),
     )
     .expect_err("a step without an action type cannot run");

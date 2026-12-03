@@ -2855,3 +2855,205 @@ pub fn classify_plan(input: &ClassifyInput) -> ClassifyPlan {
         questions: built,
     }
 }
+
+pub const AI_AGENT_NOT_AN_AGENT_ACTION: &str = "Step is not an Agent action";
+pub const AI_AGENT_RECIPIENT_MESSAGE: &str = "Recipient must be a workspace member";
+pub const AI_AGENT_INLINE_CONFIG_MESSAGE: &str = "A step running an agent takes its instructions, model and permissions from the agent. Remove the instructions, model and permissions set on the step, or remove its agent.";
+pub const AI_AGENT_GENERATE_CONVERSATION_MESSAGE: &str = "A step without an agent cannot ask humans or keep a conversation. Use an agent for this step, or remove its human input instructions and conversation setting.";
+pub const AI_AGENT_SCOPE_REPEATED_MESSAGE: &str = "The permissions of a step without an agent list an object or field more than once. Keep a single entry for each.";
+pub const AI_AGENT_RUN_UNAVAILABLE: &str = "AI agent run execution is unavailable in this build";
+pub const AI_AGENT_AUTO_MODEL_ID: &str = "workspace-default-model";
+
+const AI_AGENT_INLINE_CONFIG_KEYS: [&str; 4] =
+    ["instructions", "modelId", "modelConfiguration", "scope"];
+const AI_AGENT_CONVERSATION_CONFIG_KEYS: [&str; 2] = ["humanInputInstructions", "conversation"];
+const AI_AGENT_SCOPE_ID_KEYS: [(&str, &str); 2] = [
+    ("objectPermissions", "objectUniversalIdentifier"),
+    ("fieldPermissions", "fieldUniversalIdentifier"),
+];
+
+pub fn ai_agent_no_prompt_message(name: &str) -> String {
+    format!("AI step \"{name}\" has no prompt.")
+}
+
+fn has_agent_config(input: &Value, keys: &[&str]) -> bool {
+    keys.iter().any(|key| match input.get(*key) {
+        None | Some(Value::Null) => false,
+        Some(Value::String(text)) => !text.trim().is_empty(),
+        Some(_) => true,
+    })
+}
+
+fn scope_ids(scope: &Value, list_key: &str, id_key: &str) -> Vec<String> {
+    scope
+        .get(list_key)
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .map(|row| {
+                    row.get(id_key)
+                        .and_then(Value::as_str)
+                        .unwrap_or("undefined")
+                        .to_string()
+                })
+                .collect::<Vec<String>>()
+        })
+        .unwrap_or_default()
+}
+
+fn has_repeated_id(ids: &[String]) -> bool {
+    let mut seen: Vec<&str> = Vec::new();
+
+    ids.iter().any(|id| {
+        if seen.contains(&id.as_str()) {
+            return true;
+        }
+
+        seen.push(id);
+        false
+    })
+}
+
+fn ai_agent_scope_repeats(input: &Value) -> bool {
+    match input.get("scope") {
+        None | Some(Value::Null) => false,
+        Some(scope) => AI_AGENT_SCOPE_ID_KEYS
+            .iter()
+            .any(|(list_key, id_key)| has_repeated_id(&scope_ids(scope, list_key, id_key))),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct AiAgentInput {
+    pub name: String,
+    pub agent_id: Option<String>,
+    pub instructions: String,
+    pub model_id: String,
+    pub can_ask_humans: bool,
+    pub has_inline_config: bool,
+    pub has_conversation_config: bool,
+    pub scope_repeats: bool,
+    pub prompt: Option<Value>,
+}
+
+impl AiAgentInput {
+    pub fn is_generate(&self) -> bool {
+        !self
+            .agent_id
+            .as_deref()
+            .is_some_and(|agent_id| !agent_id.is_empty())
+    }
+
+    pub fn is_prompt_empty(&self) -> bool {
+        self.prompt
+            .as_ref()
+            .is_none_or(|prompt| prompt.as_str().is_some_and(|text| text.trim().is_empty()))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum AiAgentPersona {
+    Agent {
+        agent_id: String,
+    },
+    Inline {
+        instructions: String,
+        model_id: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum AiAgentPlan {
+    Ready {
+        persona: AiAgentPersona,
+        can_ask_humans: bool,
+        prompt: Option<Value>,
+    },
+    Refused(String),
+}
+
+pub fn ai_agent_input(
+    step: &Value,
+    context: &Value,
+) -> Result<AiAgentInput, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::AiAgent {
+        return Err(WorkflowStepExecutorError::new(
+            AI_AGENT_NOT_AN_AGENT_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let raw = step_settings_input(step).cloned().unwrap_or(Value::Null);
+    let raw_recipient = raw.get("workspaceMemberId").cloned().unwrap_or(Value::Null);
+    let recipient = resolve_input(&raw_recipient, context).unwrap_or_null();
+    let has_recipient =
+        !recipient.is_null() && recipient.as_str().is_none_or(|text| !text.is_empty());
+
+    if has_recipient && !recipient.as_str().is_some_and(is_valid_uuid) {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            AI_AGENT_RECIPIENT_MESSAGE,
+        ));
+    }
+
+    let raw_prompt = raw.get("prompt").cloned().unwrap_or(Value::Null);
+    let prompt = resolve_input(&raw_prompt, context).unwrap_or_null();
+
+    Ok(AiAgentInput {
+        name: read_string(step.get("name")).unwrap_or_else(|| String::from("undefined")),
+        agent_id: read_string(raw.get("agentId")),
+        instructions: read_string(raw.get("instructions")).unwrap_or_default(),
+        model_id: read_string(raw.get("modelId"))
+            .unwrap_or_else(|| String::from(AI_AGENT_AUTO_MODEL_ID)),
+        can_ask_humans: raw
+            .get("humanInputInstructions")
+            .and_then(Value::as_str)
+            .is_some_and(|text| !text.trim().is_empty()),
+        has_inline_config: has_agent_config(&raw, &AI_AGENT_INLINE_CONFIG_KEYS),
+        has_conversation_config: has_agent_config(&raw, &AI_AGENT_CONVERSATION_CONFIG_KEYS),
+        scope_repeats: ai_agent_scope_repeats(&raw),
+        prompt: (!prompt.is_null()).then_some(prompt),
+    })
+}
+
+pub fn ai_agent_plan(input: &AiAgentInput) -> AiAgentPlan {
+    let is_generate = input.is_generate();
+
+    if is_generate {
+        if input.has_conversation_config {
+            return AiAgentPlan::Refused(AI_AGENT_GENERATE_CONVERSATION_MESSAGE.to_string());
+        }
+
+        if input.scope_repeats {
+            return AiAgentPlan::Refused(AI_AGENT_SCOPE_REPEATED_MESSAGE.to_string());
+        }
+    } else if input.has_inline_config {
+        return AiAgentPlan::Refused(AI_AGENT_INLINE_CONFIG_MESSAGE.to_string());
+    }
+
+    if is_generate && input.is_prompt_empty() {
+        return AiAgentPlan::Refused(ai_agent_no_prompt_message(&input.name));
+    }
+
+    let persona = match input.agent_id.as_ref() {
+        Some(agent_id) if !agent_id.is_empty() => AiAgentPersona::Agent {
+            agent_id: agent_id.clone(),
+        },
+        _ => AiAgentPersona::Inline {
+            instructions: input.instructions.clone(),
+            model_id: input.model_id.clone(),
+        },
+    };
+
+    AiAgentPlan::Ready {
+        persona,
+        can_ask_humans: input.can_ask_humans,
+        prompt: input.prompt.clone(),
+    }
+}

@@ -28,23 +28,23 @@ use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::email_document_to_plain_text;
 use super::email_document::get_full_html_email_if_whole_body;
 use super::exec::{
-    build_create_calendar_event_step_log, build_email_step_log, build_http_request_step_log,
-    calendar_account_not_found_message, calendar_action_output, calendar_event_input,
-    calendar_event_plan, calendar_missing_channel_message, calendar_provider_error,
-    calendar_scopes_error, chat_message_output, chat_message_records, chat_thread_id,
-    classify_input, classify_plan, delay_action_output, email_action_output, email_plan,
-    empty_action_output, find_records_output, form_action_output, http_action_output,
+    ai_agent_input, ai_agent_plan, build_create_calendar_event_step_log, build_email_step_log,
+    build_http_request_step_log, calendar_account_not_found_message, calendar_action_output,
+    calendar_event_input, calendar_event_plan, calendar_missing_channel_message,
+    calendar_provider_error, calendar_scopes_error, chat_message_output, chat_message_records,
+    chat_thread_id, classify_input, classify_plan, delay_action_output, email_action_output,
+    email_plan, empty_action_output, find_records_output, form_action_output, http_action_output,
     http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
     least_loaded_index, order_records_by_id, parse_comma_separated_emails,
     pick_default_calendar_account, pick_record_plan, recipients_error, record_id_text,
     record_mutation_output, record_request, round_robin_index, run_context, send_chat_message_plan,
-    unsupported_action, wait_for_event_action_output, CalendarChannelAccount, CalendarEventPlan,
-    CalendarToolOutput, ClassifyPlan, EmailPlan, EmailToolOutput, HttpToolOutput,
-    PickRecordLoadBalance, PickRecordPlan, RecordRequest, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
-    CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
-    CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
-    LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
-    PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+    unsupported_action, wait_for_event_action_output, AiAgentPlan, CalendarChannelAccount,
+    CalendarEventPlan, CalendarToolOutput, ClassifyPlan, EmailPlan, EmailToolOutput,
+    HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest, AI_AGENT_RUN_UNAVAILABLE,
+    CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
+    CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE, CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE,
+    CLASSIFY_MODEL_UNAVAILABLE_MESSAGE, LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED,
+    NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
     PICK_RECORDS_NOT_FOUND_MESSAGE, ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS,
     ROUND_ROBIN_STRATEGY,
 };
@@ -895,6 +895,18 @@ impl LiveStepRunner {
             }
         }
     }
+
+    fn run_ai_agent(step: &Value, context: &Value) -> ActionOutput {
+        let input = match ai_agent_input(step, context) {
+            Ok(input) => input,
+            Err(error) => return ActionOutput::user_failure(error.message),
+        };
+
+        match ai_agent_plan(&input) {
+            AiAgentPlan::Refused(message) => ActionOutput::user_failure(message),
+            AiAgentPlan::Ready { .. } => ActionOutput::system_failure(AI_AGENT_RUN_UNAVAILABLE),
+        }
+    }
 }
 
 fn object_name_of(step: &Value, context: &Value) -> Option<String> {
@@ -1019,6 +1031,7 @@ impl StepActionRunner for LiveStepRunner {
                     self.run_create_calendar_event(step, &context).await
                 }
                 WorkflowActionType::Classify => Self::run_classify(step, &context),
+                WorkflowActionType::AiAgent => Self::run_ai_agent(step, &context),
                 other => ActionOutput::system_failure(format!(
                     "{} {WORKFLOW_ACTION_UNAVAILABLE}",
                     unsupported_action(other)
@@ -1035,11 +1048,13 @@ mod live_step_db_tests {
 
     use crate::query::runner::test_support::DB_TEST_LOCK;
     use crate::workflow::actions::exec::{
-        calendar_account_not_found_message, calendar_missing_channel_message,
-        calendar_missing_scopes_message, calendar_provider_unsupported_message, chat_thread_id,
-        classify_duplicate_option_message, classify_duplicate_question_message,
-        classify_missing_instructions_message, classify_no_options_message,
-        classify_question_type_message, classify_score_levels_message,
+        ai_agent_no_prompt_message, calendar_account_not_found_message,
+        calendar_missing_channel_message, calendar_missing_scopes_message,
+        calendar_provider_unsupported_message, chat_thread_id, classify_duplicate_option_message,
+        classify_duplicate_question_message, classify_missing_instructions_message,
+        classify_no_options_message, classify_question_type_message, classify_score_levels_message,
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE, AI_AGENT_INLINE_CONFIG_MESSAGE,
+        AI_AGENT_RECIPIENT_MESSAGE, AI_AGENT_RUN_UNAVAILABLE, AI_AGENT_SCOPE_REPEATED_MESSAGE,
         CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
         CALENDAR_TITLE_REQUIRED_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
         CLASSIFY_NO_QUESTION_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
@@ -1064,6 +1079,7 @@ mod live_step_db_tests {
     const STEP: &str = "pick-1";
     const RECIPIENT: &str = "05555555-5555-4555-8555-555555555555";
     const RUN: &str = "06666666-6666-4666-8666-666666666666";
+    const AGENT: &str = "07777777-7777-4777-8777-777777777777";
 
     fn uuid_of(value: &str) -> Uuid {
         Uuid::parse_str(value).expect("a uuid fixture")
@@ -2291,6 +2307,229 @@ mod live_step_db_tests {
         assert!(output.is_user_error);
         assert_eq!(output.result, None);
         assert!(output.step_log.is_none());
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    fn agent_step(input: Value) -> Value {
+        json!({
+            "id": "agent-1",
+            "name": "Summarise the thread",
+            "type": "AI_AGENT",
+            "valid": true,
+            "settings": { "input": input }
+        })
+    }
+
+    async fn run_agent(workspace: &WorkflowWorkspace, step: &Value) -> Value {
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(workspace).run_step(step, &machine).await;
+
+        assert!(
+            output.step_log.is_none(),
+            "no agent run starts, so the step has nothing to report"
+        );
+        assert_eq!(
+            output.result, None,
+            "an agent step answers through a callback, not a return value"
+        );
+
+        json!({
+            "error": output.error,
+            "isUserError": output.is_user_error,
+        })
+    }
+
+    #[tokio::test]
+    async fn a_live_agent_step_refuses_before_an_agent_starts() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        let silent = run_agent(&workspace, &agent_step(json!({}))).await;
+
+        assert_eq!(
+            refusal_of(&silent),
+            ai_agent_no_prompt_message("Summarise the thread"),
+            "a step without an agent has nothing to answer until the author writes a prompt"
+        );
+        assert_eq!(
+            silent["isUserError"],
+            json!(true),
+            "an empty step is the author's mistake, so the run is not retried"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_agent(
+                    &workspace,
+                    &agent_step(json!({
+                        "prompt": "Summarise",
+                        "humanInputInstructions": "Ask the owner first"
+                    }))
+                )
+                .await
+            ),
+            AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+            "the conversation setting is refused before the prompt it hides is read"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_agent(
+                    &workspace,
+                    &agent_step(json!({
+                        "prompt": "Summarise",
+                        "scope": {
+                            "objectPermissions": [
+                                { "objectUniversalIdentifier": "Person", "canRead": true },
+                                { "objectUniversalIdentifier": "Person", "canUpdate": true }
+                            ]
+                        }
+                    }))
+                )
+                .await
+            ),
+            AI_AGENT_SCOPE_REPEATED_MESSAGE,
+            "two entries for one object leave the permission that applies ambiguous"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_agent(
+                    &workspace,
+                    &agent_step(json!({
+                        "agentId": AGENT,
+                        "prompt": "Summarise",
+                        "instructions": "Be brief"
+                    }))
+                )
+                .await
+            ),
+            AI_AGENT_INLINE_CONFIG_MESSAGE,
+            "an agent step takes its instructions from the agent it names"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_agent(
+                    &workspace,
+                    &agent_step(json!({
+                        "agentId": AGENT,
+                        "prompt": "Summarise",
+                        "instructions": "Be brief",
+                        "workspaceMemberId": "the-ops-room"
+                    }))
+                )
+                .await
+            ),
+            AI_AGENT_RECIPIENT_MESSAGE,
+            "the recipient is read before the step configuration it would expose"
+        );
+
+        let blank = run_agent(
+            &workspace,
+            &agent_step(json!({
+                "agentId": AGENT,
+                "prompt": "Summarise",
+                "instructions": "   ",
+                "modelId": "",
+                "workspaceMemberId": ""
+            })),
+        )
+        .await;
+
+        assert_eq!(
+            refusal_of(&blank),
+            AI_AGENT_RUN_UNAVAILABLE,
+            "blank strings are what the builder stores for an unset field, so they name no agent"
+        );
+
+        let started = run_agent(
+            &workspace,
+            &agent_step(json!({ "agentId": AGENT, "prompt": "Summarise" })),
+        )
+        .await;
+
+        assert_eq!(
+            started["error"],
+            json!(AI_AGENT_RUN_UNAVAILABLE),
+            "a well-formed agent step stops at the runner this build has no agent for"
+        );
+        assert_eq!(
+            started["isUserError"],
+            json!(false),
+            "a missing agent runner is not the author's mistake, so the run may retry"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_agent_step_reads_a_recipient_a_previous_step_rendered() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new(
+            "run-1",
+            "RUNNING",
+            json!({
+                "stepInfos": {
+                    "boot-1": {
+                        "status": "SUCCESS",
+                        "result": {
+                            "member": RECIPIENT,
+                            "brief": "Summarise this thread",
+                            "room": "the-ops-room"
+                        }
+                    }
+                }
+            }),
+        );
+        let runner = runner_of(&workspace);
+
+        let member = runner
+            .run_step(
+                &agent_step(json!({
+                    "agentId": AGENT,
+                    "prompt": "{{boot-1.brief}}",
+                    "workspaceMemberId": "{{boot-1.member}}"
+                })),
+                &machine,
+            )
+            .await;
+        let stranger = runner
+            .run_step(
+                &agent_step(json!({
+                    "agentId": AGENT,
+                    "prompt": "{{boot-1.brief}}",
+                    "workspaceMemberId": "{{boot-1.room}}"
+                })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            member.error.as_deref(),
+            Some(AI_AGENT_RUN_UNAVAILABLE),
+            "a rendered member id is a recipient the step can be addressed to"
+        );
+        assert_eq!(
+            stranger.error.as_deref(),
+            Some(AI_AGENT_RECIPIENT_MESSAGE),
+            "the rendered value is checked as a member id, not the template the author typed"
+        );
+        assert!(stranger.is_user_error);
+        assert_eq!(stranger.result, None);
+        assert!(stranger.step_log.is_none());
 
         drop_workflow_workspace(&workspace).await;
     }
