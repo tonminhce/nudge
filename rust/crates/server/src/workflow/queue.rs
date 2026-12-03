@@ -517,14 +517,14 @@ pub struct ClaimedWorkflowWakeJob {
 #[derive(Debug, Clone, PartialEq)]
 pub enum WorkflowWakeClaim {
     Empty,
-    Job(ClaimedWorkflowWakeJob),
+    Job(Box<ClaimedWorkflowWakeJob>),
     Exhausted { wake_up_id: String, attempts: u32 },
 }
 
 impl WorkflowWakeClaim {
     pub fn into_job(self) -> Option<ClaimedWorkflowWakeJob> {
         match self {
-            Self::Job(claimed) => Some(claimed),
+            Self::Job(claimed) => Some(*claimed),
             _ => None,
         }
     }
@@ -641,17 +641,16 @@ impl WorkflowWakeQueue {
             });
         }
 
-        let job: WorkflowWakeJobData =
-            serde_json::from_str(payload.as_str()).map_err(|error| {
-                WorkflowQueueError::Redis(format!("reading the wake job payload failed: {error}"))
-            })?;
+        let job: WorkflowWakeJobData = serde_json::from_str(payload.as_str()).map_err(|error| {
+            WorkflowQueueError::Redis(format!("reading the wake job payload failed: {error}"))
+        })?;
 
-        Ok(WorkflowWakeClaim::Job(ClaimedWorkflowWakeJob {
+        Ok(WorkflowWakeClaim::Job(Box::new(ClaimedWorkflowWakeJob {
             id,
             attempts: attempts as u32,
             job,
             lease_token: lease_token.to_string(),
-        }))
+        })))
     }
 
     pub async fn finish(
@@ -738,8 +737,25 @@ mod tests {
         let job = WorkflowRunJobData {
             workspace_id: String::from("workspace-1"),
             workflow_run_id: String::from("run-1"),
+            awaited_step_output: None,
         };
         assert_eq!(job.job_id(), "run-1");
+        assert_eq!(job.queue_job_id(), "run-1");
+    }
+
+    #[test]
+    fn a_wake_job_is_keyed_apart_from_the_run_it_resumes() {
+        let job = WorkflowRunJobData {
+            workspace_id: String::from("workspace-1"),
+            workflow_run_id: String::from("run-1"),
+            awaited_step_output: Some(AwaitedStepOutput {
+                step_id: String::from("step-1"),
+                wake_up_id: String::from("wake-1"),
+                action_output: Value::Null,
+            }),
+        };
+        assert_eq!(job.job_id(), "run-1");
+        assert_eq!(job.queue_job_id(), "run-1:wake:wake-1");
     }
 
     #[test]
@@ -786,6 +802,7 @@ mod tests {
         WorkflowRunJobData {
             workspace_id: workspace_id.to_string(),
             workflow_run_id: workflow_run_id.to_string(),
+            awaited_step_output: None,
         }
     }
 

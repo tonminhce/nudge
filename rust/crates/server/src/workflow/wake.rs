@@ -22,7 +22,6 @@ use crate::workflow::pending_wake_up::build_pending_wake_up_outcome;
 use crate::workflow::pending_wake_up::claim_wake_up;
 use crate::workflow::pending_wake_up::compute_pending_wake_up_retry_delay_ms;
 use crate::workflow::pending_wake_up::does_event_match;
-use crate::workflow::pending_wake_up::find_answer_wake_up;
 use crate::workflow::pending_wake_up::find_event_wake_ups;
 use crate::workflow::pending_wake_up::find_overdue_wake_ups;
 use crate::workflow::pending_wake_up::find_wake_up;
@@ -36,9 +35,9 @@ use crate::workflow::pending_wake_up::PendingWakeUpRow;
 use crate::workflow::pending_wake_up::WakeAnswer;
 use crate::workflow::pending_wake_up::WakeCondition;
 use crate::workflow::pending_wake_up::WakeEvent;
-use crate::workflow::pending_wake_up::OWNER_TYPE_WORKFLOW_STEP;
 use crate::workflow::pending_wake_up::OVERDUE_GRACE_INTERVAL;
 use crate::workflow::pending_wake_up::OVERDUE_WAKE_UPS_BATCH_SIZE;
+use crate::workflow::pending_wake_up::OWNER_TYPE_WORKFLOW_STEP;
 use crate::workflow::pending_wake_up::RECORD_READ_MAX_ATTEMPTS;
 use crate::workflow::queue::AwaitedStepOutput;
 use crate::workflow::queue::ClaimedWorkflowWakeJob;
@@ -53,6 +52,7 @@ use crate::workflow::runner::machine::RunMachine;
 
 pub const WORKFLOW_WAKE_JOB_EVENT: &str = "Workflow Wake Job";
 pub const WORKFLOW_WAKE_CLAIMS_PER_TICK: usize = 4;
+pub const WORKFLOW_WAKE_SWEEP_INTERVAL_SECONDS: u64 = 300;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WakeDispatch {
@@ -170,10 +170,7 @@ pub async fn readable_event_record(
     let reads_a_deleted_record = matches!(action, "deleted" | "destroyed");
     let mut filter = Map::new();
 
-    filter.insert(
-        String::from("id"),
-        json!({ "eq": event.record_id.clone() }),
-    );
+    filter.insert(String::from("id"), json!({ "eq": event.record_id.clone() }));
 
     if reads_a_deleted_record {
         filter.insert(String::from("deletedAt"), json!({ "is": "NOT_NULL" }));
@@ -189,7 +186,7 @@ pub async fn readable_event_record(
     let page = find_many(
         &state.core_pool,
         &context.schema,
-        object_name,
+        object_metadata.name_singular.as_str(),
         &args,
         false,
         &[],
@@ -238,7 +235,11 @@ pub async fn schedule_event_wake_ups(
             ..WorkflowWakeJobData::new(batch.workspace_id, row.id)
         };
 
-        if queue.enqueue(&job).await.map_err(|error| error.to_string())? {
+        if queue
+            .enqueue(&job)
+            .await
+            .map_err(|error| error.to_string())?
+        {
             scheduled += 1;
         }
     }
@@ -246,33 +247,7 @@ pub async fn schedule_event_wake_ups(
     Ok(scheduled)
 }
 
-pub async fn resolve_answer_wake_up(
-    state: &AppState,
-    workspace_id: Uuid,
-    thread_id: &str,
-    tool_call_id: &str,
-    answer: &WakeAnswer,
-) -> Result<Option<Uuid>, String> {
-    let Some(row) =
-        find_answer_wake_up(&state.core_pool, workspace_id, thread_id, tool_call_id).await?
-    else {
-        return Ok(None);
-    };
-    let queue = WorkflowWakeQueue::new(state.redis.clone());
-    let job = WorkflowWakeJobData {
-        answer: Some(answer.to_json()),
-        ..WorkflowWakeJobData::new(workspace_id, row.id)
-    };
-
-    queue.enqueue(&job).await.map_err(|error| error.to_string())?;
-
-    Ok(Some(row.id))
-}
-
-pub async fn resolve_wake_job(
-    state: &AppState,
-    claimed: &ClaimedWorkflowWakeJob,
-) -> WakeDispatch {
+pub async fn resolve_wake_job(state: &AppState, claimed: &ClaimedWorkflowWakeJob) -> WakeDispatch {
     let Some(workspace_id) = parse_uuid(claimed.job.workspace_id.as_str()) else {
         return WakeDispatch::Dropped(format!(
             "wake job {} carries a workspace id that is not a uuid",
@@ -287,7 +262,9 @@ pub async fn resolve_wake_job(
     };
     let row = match find_wake_up(&state.core_pool, workspace_id, wake_up_id).await {
         Ok(Some(row)) => row,
-        Ok(None) => return WakeDispatch::Completed(String::from("the wake-up is already resolved")),
+        Ok(None) => {
+            return WakeDispatch::Completed(String::from("the wake-up is already resolved"))
+        }
         Err(error) => {
             tracing::warn!(
                 wake_up_id = %wake_up_id,
@@ -367,41 +344,31 @@ async fn resolve_waiting_step(
                 row.id
             ));
         };
-        let readable = match readable_event_record(
-            state,
-            workspace_id,
-            record.application_id,
-            &raw,
-        )
-        .await
-        {
-            Ok(readable) => readable,
-            Err(error) => {
-                tracing::warn!(
-                    wake_up_id = %row.id,
-                    error = error.as_str(),
-                    WORKFLOW_WAKE_JOB_EVENT,
-                    "the event record of the wake-up could not be read"
-                );
+        let readable =
+            match readable_event_record(state, workspace_id, record.application_id, &raw).await {
+                Ok(readable) => readable,
+                Err(error) => {
+                    tracing::warn!(
+                        wake_up_id = %row.id,
+                        error = error.as_str(),
+                        WORKFLOW_WAKE_JOB_EVENT,
+                        "the event record of the wake-up could not be read"
+                    );
 
-                None
-            }
-        };
+                    None
+                }
+            };
 
         let Some(readable) = readable else {
             if claimed.job.record_read_attempt >= RECORD_READ_MAX_ATTEMPTS {
                 return WakeDispatch::Dropped(format!(
                     "wake-up {} keeps waiting: its {} record stayed unreadable after {} reads",
-                    row.id,
-                    raw.event_name,
-                    RECORD_READ_MAX_ATTEMPTS
+                    row.id, raw.event_name, RECORD_READ_MAX_ATTEMPTS
                 ));
             }
 
             return WakeDispatch::ReadAgain {
-                delay_ms: compute_pending_wake_up_retry_delay_ms(
-                    claimed.job.record_read_attempt,
-                ),
+                delay_ms: compute_pending_wake_up_retry_delay_ms(claimed.job.record_read_attempt),
             };
         };
 
@@ -478,10 +445,9 @@ async fn reschedule_answer_wait(
             wake_up_id: next_id,
             delay_ms,
         },
-        Ok(None) => WakeDispatch::Completed(format!(
-            "wake-up {} was claimed before it rearmed",
-            row.id
-        )),
+        Ok(None) => {
+            WakeDispatch::Completed(format!("wake-up {} was claimed before it rearmed", row.id))
+        }
         Err(error) => WakeDispatch::Dropped(error),
     }
 }
@@ -588,10 +554,31 @@ pub async fn run_workflow_wake_job_consumer(state: AppState) {
     }
 }
 
+pub async fn run_overdue_wake_up_sweeper(state: AppState) {
+    let mut interval =
+        tokio::time::interval(Duration::from_secs(WORKFLOW_WAKE_SWEEP_INTERVAL_SECONDS));
+
+    loop {
+        interval.tick().await;
+
+        if let Err(error) = sweep_overdue_wake_ups(&state).await {
+            tracing::warn!(
+                error = error.as_str(),
+                WORKFLOW_WAKE_JOB_EVENT,
+                "sweeping the overdue wake-ups failed, retrying next tick"
+            );
+        }
+    }
+}
+
 pub async fn sweep_overdue_wake_ups(state: &AppState) -> Result<usize, String> {
-    let rows = find_overdue_wake_ups(&state.core_pool, OVERDUE_GRACE_INTERVAL, OVERDUE_WAKE_UPS_BATCH_SIZE)
-        .await
-        .map_err(|error| error.to_string())?;
+    let rows = find_overdue_wake_ups(
+        &state.core_pool,
+        OVERDUE_GRACE_INTERVAL,
+        OVERDUE_WAKE_UPS_BATCH_SIZE,
+    )
+    .await
+    .map_err(|error| error.to_string())?;
     let queue = WorkflowWakeQueue::new(state.redis.clone());
     let mut rescheduled = 0_usize;
 
@@ -605,10 +592,376 @@ pub async fn sweep_overdue_wake_ups(state: &AppState) -> Result<usize, String> {
             ..WorkflowWakeJobData::new(row.workspace_id, row.id)
         };
 
-        if queue.enqueue(&job).await.map_err(|error| error.to_string())? {
+        if queue
+            .enqueue(&job)
+            .await
+            .map_err(|error| error.to_string())?
+        {
             rescheduled += 1;
         }
     }
 
     Ok(rescheduled)
+}
+
+#[cfg(test)]
+mod db_tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+    use crate::workflow::dispatcher::WorkflowTriggerDispatcher;
+    use crate::workflow::queue::WorkflowRunClaim;
+    use crate::workflow::queue::WORKFLOW_WAKE_QUEUE_PREFIX;
+    use crate::workflow::repository::build_workflow_run_state;
+    use crate::workflow::repository::create_workflow_run;
+    use crate::workflow::repository::persist_workflow_run_progress;
+    use crate::workflow::repository::WorkflowRunProgress;
+    use crate::workflow::repository::WorkflowRunRequest;
+    use crate::workflow::runner::status::RUN_STATUS_RUNNING;
+    use crate::workflow::runner::status::STEP_STATUS_PENDING;
+    use crate::workflow::test_support::clear_queue;
+    use crate::workflow::test_support::drop_workflow_workspace;
+    use crate::workflow::test_support::insert_person;
+    use crate::workflow::test_support::queued_job_ids;
+    use crate::workflow::test_support::seed_workflow_version;
+    use crate::workflow::test_support::seeded_workflow_workspace;
+    use crate::workflow::test_support::update_event;
+    use crate::workflow::test_support::WorkflowWorkspace;
+
+    async fn wake_job_ids(workspace: &WorkflowWorkspace) -> Vec<String> {
+        let mut connection = workspace
+            .state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting the wake queue");
+        let key = format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:jobs");
+
+        redis::cmd("HKEYS")
+            .arg(key)
+            .query_async::<Vec<String>>(&mut connection)
+            .await
+            .expect("reading the queued wake jobs")
+    }
+
+    async fn clear_wake_queue(workspace: &WorkflowWorkspace) {
+        let mut connection = workspace
+            .state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting the wake queue");
+
+        for suffix in ["jobs", "due", "attempts", "leases"] {
+            let _: i64 = redis::cmd("DEL")
+                .arg(format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:{suffix}"))
+                .query_async(&mut connection)
+                .await
+                .expect("clearing the wake queue");
+        }
+    }
+
+    async fn seed_waiting_run(workspace: &WorkflowWorkspace, name: &str) -> Uuid {
+        let steps = json!([{ "id": "step-1", "type": "WAIT" }]);
+        let (workflow_id, version_id) =
+            seed_workflow_version(workspace, name, "ACTIVE", None, steps.clone()).await;
+        let trigger = json!({ "type": "MANUAL", "settings": {} });
+        let run_id = Uuid::new_v4();
+        let creation = create_workflow_run(
+            workspace.pool(),
+            &WorkflowRunRequest {
+                workspace_id: workspace.workspace_id(),
+                core_workflow_id: workflow_id,
+                core_workflow_version_id: version_id,
+                application_id: workspace.application_id,
+                workflow_name: Some(name.to_string()),
+                trigger: trigger.clone(),
+                steps: steps.clone(),
+                trigger_payload: json!({}),
+                workflow_run_id: run_id,
+            },
+        )
+        .await
+        .expect("creating the run of the waiting workflow");
+
+        assert!(creation.created, "the run id must not collide");
+
+        let mut state = build_workflow_run_state(&trigger, &steps, &json!({}), None);
+        state["stepInfos"]["step-1"]["status"] = json!(STEP_STATUS_PENDING);
+
+        persist_workflow_run_progress(
+            workspace.pool(),
+            workspace.workspace_id(),
+            run_id,
+            &WorkflowRunProgress {
+                status: String::from(RUN_STATUS_RUNNING),
+                state,
+                step_logs: json!([]),
+                finished: false,
+            },
+        )
+        .await
+        .expect("moving the run onto its waiting step");
+
+        run_id
+    }
+
+    fn person_batch(workspace: &WorkflowWorkspace, events: Vec<Value>) -> WorkflowRecordEventBatch {
+        WorkflowRecordEventBatch::new(
+            workspace.workspace_id(),
+            workspace.person_object_id,
+            "person",
+            "updated",
+            events,
+        )
+    }
+
+    #[tokio::test]
+    async fn a_time_wait_queues_a_wake_job_and_the_consumer_resumes_the_run() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = seed_waiting_run(&workspace, "Wait for a date").await;
+
+        clear_queue(&workspace).await;
+        clear_wake_queue(&workspace).await;
+
+        let wake_up_id = arm_step_wait(
+            &workspace.state,
+            workspace.workspace_id(),
+            run_id,
+            "step-1",
+            &json!({ "type": "TIME", "resumeAt": "2020-01-01T00:00:00.000Z" }),
+        )
+        .await
+        .expect("arming the time wait")
+        .expect("a TIME wait is a wake-able condition");
+
+        assert_eq!(
+            wake_job_ids(&workspace).await,
+            vec![format!("{wake_up_id}:0:0")],
+            "the past resume time must enqueue the wake job with no delay"
+        );
+
+        let wake_queue = WorkflowWakeQueue::new(workspace.state.redis.clone());
+        let dispatches = drain_workflow_wake_queue(&workspace.state, &wake_queue)
+            .await
+            .expect("draining the wake queue");
+
+        assert!(
+            matches!(&dispatches[..], [WakeDispatch::Completed(_)]),
+            "{dispatches:?}"
+        );
+        assert!(
+            find_wake_up(
+                &workspace.state.core_pool,
+                workspace.workspace_id(),
+                wake_up_id
+            )
+            .await
+            .expect("reading the wake-up after the consumer ran")
+            .is_none(),
+            "the consumer claims the wake-up row away"
+        );
+        assert_eq!(
+            queued_job_ids(&workspace).await,
+            vec![format!("{run_id}:wake:{wake_up_id}")],
+            "the resumed run is keyed apart from a cold run of the same id"
+        );
+
+        let run_queue = WorkflowRunQueue::new(workspace.state.redis.clone());
+        let claimed = match run_queue
+            .claim("lease-1")
+            .await
+            .expect("claiming the run job")
+        {
+            WorkflowRunClaim::Job(claimed) => claimed,
+            claim => panic!("the wake consumer must queue the run, got {claim:?}"),
+        };
+        let awaited = claimed
+            .job
+            .awaited_step_output
+            .expect("the run job carries the output of the awaited step");
+
+        assert_eq!(awaited.step_id, "step-1");
+        assert_eq!(awaited.wake_up_id, wake_up_id.to_string());
+        assert_eq!(awaited.action_output, json!({ "success": true }));
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn the_overdue_sweeper_requeues_a_wake_job_the_consumer_resumes() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = seed_waiting_run(&workspace, "Sweep an overdue wait").await;
+
+        clear_queue(&workspace).await;
+        clear_wake_queue(&workspace).await;
+
+        let wake_up_id = arm_step_wait(
+            &workspace.state,
+            workspace.workspace_id(),
+            run_id,
+            "step-1",
+            &json!({ "type": "TIME", "resumeAt": "2020-01-01T00:00:00.000Z" }),
+        )
+        .await
+        .expect("arming the time wait")
+        .expect("a TIME wait is a wake-able condition");
+
+        clear_wake_queue(&workspace).await;
+
+        let rescheduled = sweep_overdue_wake_ups(&workspace.state)
+            .await
+            .expect("sweeping the overdue wake-ups");
+
+        assert!(rescheduled >= 1, "{rescheduled} wake-ups rescheduled");
+
+        let ids = wake_job_ids(&workspace).await;
+
+        assert!(
+            ids.contains(&format!("overdue-pending-wake-up-{wake_up_id}")),
+            "{ids:?}"
+        );
+
+        let wake_queue = WorkflowWakeQueue::new(workspace.state.redis.clone());
+        let dispatches = drain_workflow_wake_queue(&workspace.state, &wake_queue)
+            .await
+            .expect("draining the wake queue");
+
+        assert!(
+            dispatches
+                .iter()
+                .any(|dispatch| matches!(dispatch, WakeDispatch::Completed(_))),
+            "{dispatches:?}"
+        );
+        assert!(
+            find_wake_up(
+                &workspace.state.core_pool,
+                workspace.workspace_id(),
+                wake_up_id
+            )
+            .await
+            .expect("reading the wake-up after the sweep")
+            .is_none(),
+            "the swept wake-up row is claimed away"
+        );
+        assert!(
+            queued_job_ids(&workspace)
+                .await
+                .contains(&format!("{run_id}:wake:{wake_up_id}")),
+            "the swept run waits for its resume job"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_record_event_matching_an_event_wait_resumes_the_run_with_the_record() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = seed_waiting_run(&workspace, "Wait for a person update").await;
+        let person_id = Uuid::new_v4();
+
+        clear_queue(&workspace).await;
+        clear_wake_queue(&workspace).await;
+
+        let wake_up_id = arm_step_wait(
+            &workspace.state,
+            workspace.workspace_id(),
+            run_id,
+            "step-1",
+            &json!({ "type": "EVENT", "eventName": "person.updated" }),
+        )
+        .await
+        .expect("arming the event wait")
+        .expect("an EVENT wait is a wake-able condition");
+
+        assert!(
+            wake_job_ids(&workspace).await.is_empty(),
+            "an event wait with no expiry queues nothing until its event arrives"
+        );
+
+        insert_person(
+            workspace.pool(),
+            workspace.schema_name(),
+            person_id,
+            "CEO",
+            None,
+        )
+        .await;
+
+        let batch = person_batch(
+            &workspace,
+            vec![update_event(
+                "event-1",
+                person_id.to_string().as_str(),
+                &["jobTitle"],
+            )],
+        );
+        let dispatcher = WorkflowTriggerDispatcher::new(workspace.state.clone());
+
+        dispatcher
+            .dispatch_record_events(&batch)
+            .await
+            .expect("dispatching the person updated batch");
+
+        assert_eq!(
+            wake_job_ids(&workspace).await,
+            vec![format!("{wake_up_id}:0:0")],
+            "the matching record event must schedule the wake-up"
+        );
+
+        let wake_queue = WorkflowWakeQueue::new(workspace.state.redis.clone());
+        let dispatches = drain_workflow_wake_queue(&workspace.state, &wake_queue)
+            .await
+            .expect("draining the wake queue");
+
+        assert!(
+            matches!(&dispatches[..], [WakeDispatch::Completed(_)]),
+            "{dispatches:?}"
+        );
+
+        let run_queue = WorkflowRunQueue::new(workspace.state.redis.clone());
+        let claimed = match run_queue
+            .claim("lease-1")
+            .await
+            .expect("claiming the run job")
+        {
+            WorkflowRunClaim::Job(claimed) => claimed,
+            claim => panic!("the event must queue the resume job, got {claim:?}"),
+        };
+        let awaited = claimed
+            .job
+            .awaited_step_output
+            .expect("the run job carries the output of the awaited step");
+
+        assert_eq!(awaited.step_id, "step-1");
+        assert_eq!(awaited.wake_up_id, wake_up_id.to_string());
+        assert_eq!(awaited.action_output["hasTimedOut"], json!(false));
+        assert_eq!(awaited.action_output["eventName"], json!("person.updated"));
+        assert_eq!(
+            awaited.action_output["recordId"],
+            json!(person_id.to_string())
+        );
+        assert_eq!(awaited.action_output["record"]["jobTitle"], json!("CEO"));
+
+        drop_workflow_workspace(&workspace).await;
+    }
 }
