@@ -5432,3 +5432,44 @@ No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/
 3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
    `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
 4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
+
+## The differ carries one REST batch leg, and its row family is renamed (`17a131bb`)
+
+The batch V ledger closes two `rest-batch-route` / `rest-batch-segment-order` rows for #280, and those
+rows came from a leg added for exactly this divergence. `feature/rest-dispatch` had already added a
+second leg probing the same two spellings, so the instrument held two legs for one divergence — two row
+families per hit, and only one of the two could tell a parser defect from an unseeded workspace.
+`17a131bb` deletes the older leg and keeps the gated one.
+
+Deleted symbols: `REST_BATCH_ROUTE_PATHS`, `REST_BATCH_ROUTE_SURFACE`, `REST_BATCH_ROUTE_KIND`,
+`batch_route_side_line`, `batch_route_message`, `batch_route_axis`, `run_rest_batch_route`,
+`batch_route_selftest`, the `run_rest_batch_route` call site and its
+`rest batch-route comparisons` log line, the `restBatchRoute` artifact key, the `--batch-route-selftest`
+dispatch branch, and the `rest_batch` entry in `ANCHORS.update({...})` (182 lines). Kept: `BATCH_LEGS`
+(prefix / suffix / control), `batch_signal`, `batch_leg_verdicts`, `batch_anchor`, `run_rest_batch`,
+the `restBatch` artifact key, surface `rest-batch`, kind `batch-route-order`, and the four scenario
+assertions inside `--route-selftest`.
+
+**What the next re-measure must be read as.** The kept leg answers a different surface/kind pair, so the
+`rest-batch-route` / `rest-batch-segment-order` family leaves the ledger with no row replacing it — that
+is closure plus a rename, not a lost divergence: #280's product half landed in `a8b01ed1` and both
+spellings now agree on both sides, which is what `rust/parity/rest-dispatch/SUMMARY.json` measured
+(reference `GET /rest/batch/companies` 200 list, `GET /rest/companies/batch` 400 `'batch' is not a valid
+UUID`; port now the same). Net expectation: two rows down, zero added.
+
+**Proof without a server**, because the batch reseed owns the shared measure ports: `PYCOMPILE_RC=0`,
+`ROUTE_SELFTEST_RC=0`, `FIDELITY_SELFTEST_RC=0` before the merge (`/tmp/rd/differ-swap-real.log`) and
+again on the merged tree (`MERGED_PYCOMPILE_RC=0`, `MERGED_ROUTE_SELFTEST_RC=0`,
+`MERGED_FIDELITY_SELFTEST_RC=0`, `/tmp/rd/selftest-postmerge.log`, `/tmp/rd/fidelity-postmerge.log`).
+`--route-selftest` prints nothing on success — it logs `FAIL` lines and a count only when the list is
+non-empty — so the silence is the instrument's own contract, not a skipped leg. Non-vacuity is measured
+by degrading the classifier on a scratch copy (`/tmp/rd/mut.py`, `RESTORED_IDENTICAL=True` after the
+three runs): a status-only `batch_signal` gives `MUT=status-only rc=1` with the prefix-refusal-text,
+suffix-identifier-message and same-status-equality assertions among the failures; dropping the control
+gate gives `MUT=no-control-gate rc=1` with "a diverging control leg still let batch rows out"; removing
+the leg gives `MUT=no-leg rc=1` with "the batch leg does not see the measured #280 inversion". Those
+mutants also report the collector's catch-all/alias failures and an unresolved batch anchor, because the
+copy runs outside the source tree and its relative scan finds no Rust inputs — the batch-named failures
+are the decision-bearing ones. `BATCH_ROUTE_SELFTEST_RC(before deletion)=0` was read before the flag was
+removed (`/tmp/rd/pre-swap-check.log`); the flag no longer exists, so invoking it now falls through to a
+full live run against the shared ports, which is why it is not part of any gate from here on.
