@@ -35,13 +35,16 @@ pub fn is_thread_id(value: &str) -> bool {
     if bytes.len() != 36 {
         return false;
     }
+    let version = bytes[14];
+    let variant = bytes[19];
     bytes.iter().enumerate().all(|(index, byte)| {
         if matches!(index, 8 | 13 | 18 | 23) {
             *byte == b'-'
         } else {
             byte.is_ascii_hexdigit()
         }
-    })
+    }) && (b'1'..=b'5').contains(&version)
+        && matches!(variant, b'8' | b'9' | b'a' | b'b' | b'A' | b'B')
 }
 
 #[component]
@@ -524,6 +527,13 @@ mod tests {
         assert!(!is_thread_id("00000000-0000-4000-8000-00000000000"));
         assert!(!is_thread_id("00000000-0000-4000-8000-00000000000g"));
         assert!(!is_thread_id("00000000/0000-4000-8000-000000000000"));
+        assert!(is_thread_id("00000000-0000-1000-8000-000000000000"));
+        assert!(is_thread_id("00000000-0000-5000-b000-000000000000"));
+        assert!(is_thread_id("F47AC10B-58CC-4372-A567-0E02B2C3D479"));
+        assert!(!is_thread_id("00000000-0000-0000-0000-000000000000"));
+        assert!(!is_thread_id("00000000-0000-6000-8000-000000000000"));
+        assert!(!is_thread_id("00000000-0000-4000-0000-000000000000"));
+        assert!(!is_thread_id("00000000-0000-4000-c000-000000000000"));
     }
 
     #[test]

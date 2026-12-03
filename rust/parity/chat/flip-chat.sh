@@ -46,6 +46,24 @@ print("FLIP_APPLIED")
 PY
 }
 
+flip_file() {
+  target=$1
+  old_file=$2
+  new_file=$3
+  python3 - "$target" "$old_file" "$new_file" <<'PY'
+import sys
+path, old_file, new_file = sys.argv[1:4]
+text = open(path).read()
+old = open(old_file).read().rstrip("\n")
+new = open(new_file).read().rstrip("\n")
+if text.count(old) != 1:
+    print("FLIP_TARGET_AMBIGUOUS count=%s" % text.count(old))
+    raise SystemExit(1)
+open(path, "w").write(text.replace(old, new))
+print("FLIP_APPLIED")
+PY
+}
+
 unflip() {
   git checkout -- "$CHAT" "$APP"
   printf 'RESTORED_NEWCOUNT=%s THREADPORTAL=%s SENDDISABLED=%s ROUTE=%s\n' \
@@ -96,5 +114,10 @@ flip "$CHAT" '                        tabindex="0"
 run_chat FLIP_E
 unflip
 
-printf '== leg F: restored tree ==\n'
+printf '== leg F: the uuid version and variant nibbles stop being checked ==\n'
+flip_file "$CHAT" "$(dirname "$0")/flips/F-old.txt" "$(dirname "$0")/flips/F-new.txt"
+run_chat FLIP_F
+unflip
+
+printf '== leg G: restored tree ==\n'
 run_chat GREEN

@@ -33,5 +33,10 @@
   "name": "AgentChatChannelsProbe",
   "query": "query AgentChatChannelsProbe { agentChatChannels { edges { node { id name } } } }",
   "variables": null
+ },
+ {
+  "name": "AgentChatChannelsFlat",
+  "query": "query AgentChatChannelsFlat {\n  agentChatChannels {\n    __typename\n  }\n}",
+  "variables": null
  }
 ]
