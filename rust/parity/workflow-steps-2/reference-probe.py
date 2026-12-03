@@ -65,7 +65,15 @@ def post(query, variables=None):
 
 
 def main():
-    names = ["ConnectedAccount", "CalendarChannel", "WorkflowCreateCalendarEventActionInput"]
+    names = [
+        "ConnectedAccount",
+        "CalendarChannel",
+        "WorkflowCreateCalendarEventActionInput",
+        "CreateCalendarEventInput",
+        "CreateCalendarEventOutput",
+        "WorkflowAiAgentActionInput",
+        "WorkflowClassifyActionInput",
+    ]
     report = {"refOrigin": REF_ORIGIN, "introspection": [], "enum": None}
 
     for name in names:
@@ -84,16 +92,17 @@ def main():
         handle.write("\n")
 
     for entry in report["introspection"]:
-        fields = (
-            (entry.get("response") or {}).get("data", {}).get("__type")
-        )
+        shape = (entry.get("response") or {}).get("data", {}).get("__type")
+        names_of = (shape or {}).get("fields") or (shape or {}).get("inputFields") or []
         print(entry["requested"], "fields=" + (
-            ",".join(field["name"] for field in fields["fields"]) if fields else entry.get("error", "empty")
+            ",".join(field["name"] for field in names_of) if names_of else entry.get("error", "absent")
         ))
 
     enum = (report.get("enum") or {}).get("data", {}).get("__type")
-    print("WorkflowActionType members=" + (
-        str(len(enum["enumValues"])) if enum else str(report.get("enum"))
+    members = [value["name"] for value in enum["enumValues"]] if enum else []
+    print("WorkflowActionType members=" + str(len(members)))
+    print("step types on the wire=" + ",".join(
+        name for name in ["AI_AGENT", "CLASSIFY", "CREATE_CALENDAR_EVENT"] if name in members
     ))
     print("wrote " + OUT)
 
