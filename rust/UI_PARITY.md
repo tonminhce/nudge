@@ -6556,13 +6556,29 @@ Residuals (measured, not closed here):
   while the reference re-measures continuously.
   Fix belongs to the front-ui/overlay lane; repro:
   `ANCHOR_ORIGIN=… ANCHOR_TOKEN_FILE=… ANCHOR_OUT=… node rust/tools/probe-sort-popup-anchor.mjs`.
-- Open, uncaptured: `4a66a640` reports the sort popup landing at (0,0) when it is opened after the
-  workspace-chip menu. No artifact in `rust/parity/popover/` covers that sequence — the captures open
-  the facets on `/objects/people` only, and `facets-port-light-2026-12-03-after2.json` contains no node
-  at x0/y0 — so the symptom is recorded from the lane's own run, not measured. Repro needed: CDP
-  open-chip-menu → close → open sort, then attribute between `position_popover`
-  (`popover.rs:270`) reading a rect while another overlay owns the portal, and the stack bookkeeping in
-  `overlay_support.rs:230`/`:247` (`push_overlay`, `is_top_overlay`).
+- Closed by a two-sided capture: `4a66a640` reported the sort popup landing at (0,0) when it is opened
+  after the workspace-chip menu. Repro run `rust/tools/probe-sort-after-chip.mjs` (chip → Escape → Sort →
+  Escape), artifacts `parity/popover/sortchip-port-2026-12-03.json` (`:3000`, seeded token) and
+  `parity/popover/sortchip-reference-2026-12-03.json` (`:3001`, signed in through the reference form —
+  the reference has no URL-token path, so the probe drives the email/password fields itself).
+  The symptom does not reproduce: at `chip-closed` both sides report **zero** open popup candidates
+  (≥120×60, visible), so no overlay owns the portal when Sort opens, and at `sort-open` the popup sits at
+  its own non-zero rect on both sides. That rules out the stack bookkeeping in `overlay_support.rs:230`
+  and `:247` (`push_overlay`, `is_top_overlay`) for this symptom; the live divergence is the stale
+  single-pass measure in the bullet above.
+  The arithmetic pins it: identical trigger rect on both sides (`x1320.859375 y55.5 43.5×24`, so
+  anchor right = 1364.359375), reference left 1044.5 = right − 320 (+0.14), port left 1029.36 ⇒ the width
+  `resolve_popup_anchor` used was 335.0 while the rendered box is 320px
+  (`record-table.css:578-581`, `box-sizing: border-box`). `position_now` (`popover.rs:424`) returns true
+  after the first successful pass and the retry loop (`:454-469`) only runs when a ref is missing, so the
+  measure is never refreshed. `align_offset` defaults to 0 (`:360`) and only `layout.rs:651-652` passes
+  offsets, so the 15.14px is not an offset.
+  Post-Escape shape (measured, differs from the earlier assumption): both sides keep the popup mounted and
+  invisible — port `data-state="closed"`, `display: flex`, `visibility: visible`, `opacity: 0`,
+  `pointer-events: none`, `z-index: 2147483647`; reference `opacity: 0`, `pointer-events: none`,
+  `z-index: auto`, wrapped in an absolutely-positioned `_positioner_zlrze_1` that carries
+  `transform: translate(1044.5px, 87.5px)`, while the port's popup parent is unclassed/static with no
+  transform. So the residual is the positioner wrapper and the stacking value, not mount/unmount.
 - The reference renders toolbar and sort-direction triggers as
   `<div role="button" tabindex="0" aria-haspopup="dialog" data-base-ui-click-trigger>`
   (`probe-reference.json` → `sortPopupHtml`), whereas the primitive hardcodes a `button`
