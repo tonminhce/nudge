@@ -12,6 +12,7 @@
 //   node rust/tools/capture-app-behavior-2.mjs --mode recon   --side ref|port [--theme light]
 //   node rust/tools/capture-app-behavior-2.mjs --mode capture --side ref|port \
 //        --theme light|dark --scenarios modal,toast,side-panel,drag,focus --reps 5
+import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,19 @@ import { fileURLToPath } from 'node:url';
 import { openSession } from './ui-parity-cdp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+
+function resolvePortSha() {
+  if (process.env.LANE_SHA) return { sha: process.env.LANE_SHA, shaSource: 'env:LANE_SHA' };
+  try {
+    const out = execSync('git rev-parse --short=8 HEAD', { cwd: HERE, encoding: 'utf8' }).trim();
+    if (/^[0-9a-f]{7,8}$/.test(out)) return { sha: out, shaSource: 'git:rev-parse' };
+  } catch (e) {
+    return { sha: null, shaSource: 'git-error:' + String(e && e.message).slice(0, 60) };
+  }
+  return { sha: null, shaSource: 'unresolved' };
+}
+const PORT_SHA = resolvePortSha();
+
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((pairs, token, index, list) => {
     if (token.startsWith('--')) {
@@ -1788,7 +1802,7 @@ function summaryOfTiming(rec) {
 }
 
 function metaBlock() {
-  return { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h: HEIGHT, dpr: 2 }, reps: REPS, at: new Date().toISOString(), tool: 'capture-app-behavior-2.mjs', sha: process.env.LANE_SHA ?? null, chrome: 'Chrome for Testing (CDP)' };
+  return { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h: HEIGHT, dpr: 2 }, reps: REPS, at: new Date().toISOString(), tool: 'capture-app-behavior-2.mjs', sha: PORT_SHA.sha, shaSource: PORT_SHA.shaSource, chrome: 'Chrome for Testing (CDP)' };
 }
 
 async function applyTheme() {

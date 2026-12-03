@@ -10773,3 +10773,69 @@ Re-measured the three legs' evidence by reading the artifacts whole rather than 
   which this batch's merge contributed 361 paths), and the batch S sections were already at
   `:10544` and below. Six anchors inside them were stale and are patched above. This is the failure mode #262
   (stamp `measuredAt` + port sha into the artifacts) is meant to make self-evident.
+
+## #262 landed: every capture pair now reports its own provenance (2026-12-03, main tip `6d5a0136`)
+
+`rust/tools/capture-app-behavior-2.mjs:24` resolves the port sha from the checkout the tool runs in
+(`LANE_SHA` still overrides) and emits it with `shaSource` at `:1805`.
+`rust/tools/capture-app-behavior-2-diff.mjs:59-99` reads `meta.{at,sha,origin,tool}` per leg, compares the
+port leg against the tip being measured, and writes the verdict into every pair json, every
+`<scenario>-<theme>-summary.txt`, and a new `<root>/_PROVENANCE.txt` (`:624`). Verdicts:
+`PROVENANCE_MISSING` > `STALE_PORT_SHA` > `LEG_SHA_DISAGREE` > `PAIR_SKEW` (>6 h) > `FRESH`.
+
+Measured, browser-free, against copies of the tree (log `/tmp/prov-legs.log`): main's 12 pairs report
+`STALE_PORT_SHA=12` because they were stamped `8e3c7de9` while the tree is `6d5a0136`, and the style tally did
+not move (`420 compared / 328 same / 92 differing`), so the field is additive. The same artifacts flipped to
+`FRESH=12` after rewriting only the stamped sha, which is the control that shows the STALE verdict is a
+measurement and not a default.
+
+OPEN (blocks merging a pending re-capture): two command-menu pairs taken in the same UTC window disagree -
+main's `42/27/15` differing properties per theme (port origin `:3081`, `sha=8e3c7de9`) versus
+`29a57cf9`'s `42/34/8` (port origin `:3041`, `sha=None`). The branch set reports no build, so its apparent
+improvement cannot be attributed to a port change and it is **held, not merged**; see
+`rust/parity/provenance/PROVENANCE-262.md` for the re-capture acceptance conditions. #216(c)/(d) stay open.
+
+## #267's blocking cause is a port-side contract gap, measured (2026-12-03, main `728ecd09`)
+
+The two wake-contract legs recorded as "blocked by the port's own introspection refusal" are now attributed to
+a specific deviation rather than an evidence ceiling: the reference answers introspection over `/metadata`
+(`{ __schema { queryType { name } } }` -> HTTP 200, 52 B with `data`; `__type(name:"WorkflowActionType")` ->
+1,649 B with **23** `enumValues`), and the port refuses both (`339 B` / `494 B` / `497 B`, `errors` only,
+`GRAPHQL_VALIDATION_FAILED`). Refusal built at `metadata/api/selection.rs:12421`, pushed from `:12475` and
+`:12526`; pinned by `disabled(...)` assertions at `:15399`, `:15455`, `:15474`, `:15511`, `:15524`, `:15531`.
+The two blocked legs' port bodies contain that message verbatim
+(`rust/parity/workflow-wake/wait-contract-2026-12-03.json`: `wake-up-surface` 534 B vs 40,251 B,
+`workflow-action-type-enum` 537 B vs 668 B), so #267 can only reach 7/7 after this is ported. Probe method, the
+reference's core-plane answers, and the failed port-core mint are in
+`rust/parity/backend/metadata-introspection-2026-12-03.md`. OPEN, assigned to the `metadata/api/**` owner
+(meta-converge lane) because the fix edits `selection.rs`.
+
+## Batch T gate: green on main `7e378b07` (2026-12-03, measured at 10:59:34Z)
+
+`feature/wf-step-types` (`6c805f35` + the evidence commit `f2715a6d`) merged with `--no-ff` as `7e378b07`:
+`rust/crates/server/src/workflow/actions/exec.rs` +230, `.../live.rs` +244, `.../tests.rs` +321,
+`rust/parity/workflow-steps/flip.sh` +109 (884 insertions, 20 deletions). `git merge-tree --write-tree`
+against main exited 0, so no conflict resolution was involved and no ledger row was lost.
+
+Canonical gate, one run, on the merged tree (`/tmp/gate-T.log`, 3,360 lines, from `rust/`):
+`FMT_RC=0`, `cargo clippy -j 2 --workspace --all-targets -- -D warnings` `CLIPPY_RC=0`, the explicit
+`-p nudge-server` proof leg `CLIPPY2_RC=0` (#263), and `bash rust/tools/test-workspace.sh` `HARNESS_RC=0`
+with 11 suites reporting `test result: ok`, 3,276 assertions-passed counted across them, the largest being
+`2471 passed; 0 failed` in 215.00 s, and zero `test result: FAILED` lines in the log. No wasm leg: the batch
+touches no `front-*` crate, so `sh rust/tools/build-frontend.sh` was not part of this gate.
+
+Non-vacuity evidence for the one step type that landed: `FLIP_RED_RC[SEND_CHAT_MESSAGE]=101` with
+`a_live_send_chat_step_writes_the_thread_once_and_returns_its_id ... FAILED` (`80 passed; 1 failed`) and
+`FLIP_GREEN_RC[SEND_CHAT_MESSAGE]=0` (`81 passed; 0 failed`), five pairs, in `/tmp/wf-steps-flip.log` with the
+raw legs in `/tmp/flip-red-SEND_CHAT_MESSAGE.log` and `/tmp/flip-green-SEND_CHAT_MESSAGE.log`. All five pairs
+pin the SAME test, so they re-run one leg rather than establishing five; the step is proven by one pair.
+`rust/crates/server/src/workflow/actions/live.rs:851` is the dispatch arm that reaches
+`run_send_chat_message`, and `:688` / `:692` consume `CHAT_AWAITED_TOOL_CALL_MESSAGE` /
+`CHAT_METADATA_MESSAGE`, so nothing landed as an unreached runner (the dead-code warnings in the red log
+predate that arm).
+
+Step-type census after this merge: of the 23 names in `WORKFLOW_ACTION_TYPE_NAMES`
+(`rust/crates/server/src/workflow/actions/settings.rs:33-51`), 17 have a dispatch arm in `live.rs:833-852` and
+6 still reach `other => ActionOutput::system_failure(...)` at `:853`. Three of those six are the recorded
+carve-out (#269: `CODE`, `LOGIC_FUNCTION`, `MCP_TOOL` — the running reference refuses them). The remaining
+three are open work, handed to `feature/wf-steps-2`: `CREATE_CALENDAR_EVENT`, `CLASSIFY`, `AI_AGENT`.

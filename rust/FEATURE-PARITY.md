@@ -4266,3 +4266,209 @@ Also fixed while merging: the batchM 78-row set that seven tracked documents cit
 (`rust/UI_PARITY.md`, `REST-AUTH-CENSUS.md`, `rest-routes/LEDGER-ROWS.md`, `rest-routes/MEASUREMENTS.md`,
 the wf-boot ledger and census, and the census JSON) was **untracked** — 121,322 B of working-tree-only
 proof. Committed as `d2e8a650`.
+
+## #269 — the three step types #159 deliberately leaves in the fall-through arm (measured 2026-12-03, main `43ef363b`)
+
+`action_type.rs:5-32` declares 23 variants and `live.rs:767-784` dispatches 16 of them, so 7 reach the
+fall-through arm at `live.rs:785-788` (`ActionOutput::system_failure`, message built by
+`unsupported_action` at `exec.rs:1269-1271`). Batch T (`feature/wf-step-types`) takes four of the seven —
+`SendChatMessage`, `CreateCalendarEvent`, `AiAgent`, `Classify`. These three stay open, each with a
+different kind of blocker, and the census for the reason is below rather than a guess.
+
+**CODE and LOGIC_FUNCTION are one blocker, and it is smaller than it looked.** Both reach the same
+subsystem upstream: `code/services/code-step-runner.service.ts:49` calls
+`LogicFunctionExecutorService.executeBuiltCode` (and `:117 transpile`, `:126 uploadBuiltFile`, wrapped in
+`cacheLockService.withLock` at `:107`), and `logic-function.workflow-action.ts:93` calls
+`logicFunctionExecutorService.execute`. The engine behind them is
+`src/engine/core-modules/logic-function/` — six sub-modules: `logic-function-drivers`,
+`logic-function-executor`, `logic-function-resource`, `logic-function-trigger`,
+`logic-function-execution-throttle`, `logic-function-prebuilt-warm-up`.
+
+But the driver is chosen by config, and the deployment being compared against has it switched off:
+`config-variables.ts:811-814` makes `LOGIC_FUNCTION_TYPE` = `LOCAL` only when `NODE_ENV === development`,
+otherwise `DISABLED`. The `twenty-ref` container sets no `LOGIC_FUNCTION_TYPE` at all and runs
+`NODE_ENV=production` (read from `docker inspect -f '{{range .Config.Env}}…'`, key names and these two
+values only). So on :3001 the driver is `DisabledDriver`, whose `execute()` throws
+`LogicFunctionException('Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA
+to enable.', LOGIC_FUNCTION_DISABLED)` at `drivers/disabled.driver.ts:27-31` (message `:29`, code `:30`) and
+whose `transpile()` throws the same code at `:34-38`; `buildDependencies` `:41-45` and
+`installPrebuiltBundle` `:48-52` do too. The same class keeps `executeHttpRequest()` working in-process
+(`:60`, delegating to `executeHttpEgressRequest` at `:63`, imported `:5`), pinned by
+`disabled.driver.spec.ts:17` "still runs HTTP requests, in-process, when logic functions are disabled" —
+that is the HTTP_REQUEST path, already dispatched at `live.rs:773`.
+
+So the parity target for CODE / LOGIC_FUNCTION is **not** "embed a JS engine" (no Rust workspace crate
+provides one: the dependency scan over `Cargo.toml` and `crates/*/Cargo.toml` found no deno_core, boa_engine,
+rquickjs or rusty_v8 — only `serde_json`). It is: emit the reference's own disabled-driver contract, i.e. a
+step failure carrying `LOGIC_FUNCTION_DISABLED` and that sentence, instead of the generic
+`<TYPE> action execution is not available in this build` that `live.rs:785-788` produces today. What is
+already ported is the storage half only: `file/folder.rs:8/:84/:175` models the `built-logic-function`
+folder and `secure_http/error.rs:34/:46` names a `logic-function` egress origin. The only `transpile_*`
+symbols in the port (`metadata/api/handlers.rs:482/:786`) are metadata object/field transpilation — unrelated.
+This leg is source-derived and stays that way: the reference's step-test roots write rows, so under the
+read-only rule there will be no two-sided capture of a CODE step actually running.
+
+**MCP_TOOL needs an outbound MCP client, which the port does not have in any form.** Upstream
+`mcp-tool/services/mcp-tool-call.service.ts:90` calls `McpServerToolCallService.callTool`, resolving the
+server from flat metadata via `WorkspaceManyOrAllFlatEntityMapsCacheService` (`:31`) and
+`flat-mcp-server/types/flat-mcp-server.type.ts`; the module is
+`src/engine/metadata-modules/mcp-server/` (`mcp-server-client.module.ts`, `mcp-server.service.ts`,
+`services/`, `types/`, `dtos/`, `entities/`). The port has the *declaration* half of that plane —
+`mcpServer` / `mcpServers` roots at `metadata/api/service.rs:12320` and `:12325`, the
+`("mcpServers", "ApplicationContentItem")` selection pair at `metadata/api/selection.rs:126` and `:148`, the
+`mcpServerId` settings validator at `workflow/actions/settings.rs:1866`, and the fixture steps in
+`workflow/actions/tests.rs:277` and `:1580` — plus `routes/discovery/mcp.rs` (114 lines), which is the
+OAuth-protected-resource 401 surface that advertises this server *as* an MCP endpoint. A grep for
+`tools/call`, `mcp_client`, `McpClient`, `callTool` and `call_tool` across `crates/` returned 0 files, so
+there is no client to call. The open work is therefore: a JSON-RPC MCP client (initialize → tools/list →
+tools/call) honouring the existing secure-HTTP egress policy, a per-workspace `mcpServer` row store with
+credentials, and the `remove-null-tool-arguments` step (`mcp-tool/utils/remove-null-tool-arguments.util.ts`)
+before dispatch.
+
+Both carve-outs are recorded so #159 cannot be read as "7 types left to port" once batch T lands: after it,
+the fall-through arm carries exactly these three, and the `live.rs:1284-1318` pin must be re-pointed at one
+of them (not deleted) by whoever closes this row.
+
+## Branch archaeology: the four heads that read as "unlanded code" are absorbed under other names
+
+A twelve-ref sweep asked whether unmerged branches still carry work main never took. Two instrument facts
+set the reading before any verdict does. First, `git merge-tree --write-tree main origin/<branch>` exits 1
+with conflict blocks on 9 of the 12 refs, so a net-delta figure taken from that output is a count of a tree
+containing `<<<<<<<` markers. Second, main gained 377 commits since these branch bases, so
+`git diff main origin/<branch>` lists main's own movement and not the branch's: 1,637 files for a branch that
+changes 8. The honest shape is `git diff <merge-base> origin/<branch>`, which gives:
+
+| ref | tip (date) | merge-base | files | `.rs` | lines |
+| --- | --- | --- | --- | --- | --- |
+| `feature/kanban-hardening-gpt` | `4deec9ab` (2026-11-30T19:10) | `a10a50bf` | 12 | 10 | +1,896 |
+| `feature/file-attachment-hardening-gpt` | `a7b2ccb2` (2026-11-30T19:11) | `2cccf0c6` | 18 | 17 | +1,596 |
+| `feature/bulk-record-events-rate-limit` | `8f12ed8c` (2026-11-30T19:26) | `73605762` | 5 | 3 | +334 |
+| `feature/records-plane-fetch` | `2e9f3661` (2026-12-01T00:44) | `cda15ff6` | 8 | 2 | +977 |
+| `feature/re-measure-batchK-r2` | `c7340d88` (2026-12-03) | `a7e1f1b4` | 8 | 0 | +6,259 |
+
+Every code head predates the batch C-S merges by three days or more, and the symbol-level "absent from main"
+result that made them look unlanded came from grepping the branch's chosen name, not the behaviour. Each
+behaviour is present in main under the name main uses:
+
+- view duplication: `copy_view_children` at `origin/feature/kanban-hardening-gpt:rust/crates/server/src/metadata/api/views.rs:1117`
+  has no upstream counterpart. A grep of `twenty-v2.61.0/packages/twenty-server/src` for `copyView`,
+  `duplicateView`, `viewDuplicate` returns zero files; the duplication lives in
+  `twenty-front/src/modules/views/utils/duplicateViewFiltersAndViewFilterGroups.ts` and
+  `views/hooks/useCreateViewFromCurrentView.ts`. This is the same premise #174 and #175 withdrew, and the one
+  already recorded at `rust/FEATURE-PARITY.md:1988`. The server-side copy is a lane invention, so there is
+  nothing to merge.
+- temporary-file expiry: the branch's `ensure_files_field_temporary_expiry` and
+  `reap_expired_files_field_pending_prefixes` are absent by name only. main carries the behaviour in
+  `rust/crates/server/src/file/upload.rs` as `reap_expired_temporary_file` (:1549), `cleanup_stale_files`
+  (:1591), `cleanup_loop` (:1815) over `TEMPORARY_FILE_EXPIRES_AFTER_SECS` (:41),
+  `PENDING_FILE_MAX_AGE_SECS` (:39), `PENDING_FILE_CLEANUP_BATCH_SIZE` (:42) and `PENDING_UPLOAD_DELETE`
+  (:65), pinned by `a_completed_upload_that_is_never_attached_expires_and_is_reaped` (:2031) and
+  `cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder` (:2113).
+- webhook admission: the field the branch adds to `webhook/dispatch.rs` is main's
+  `pub rate_limit_admitted` at `rust/crates/server/src/webhook/queue.rs:116` (a file move, not an omission)
+  with `with_rate_limit_admission` (:144) and the assertions at :1168 and :1273, and the production half is
+  `admit_events` at `rust/crates/server/src/webhook/service.rs:507`.
+- viewer-timezone dates: main gained `relative_distance_in_zone` at
+  `rust/crates/front-core/src/date_format.rs:253` in `501a4982 "Render date-time cells in the viewer timezone"`
+  (2026-12-01T18:13), which postdates `feature/records-plane-fetch`'s tip by about 18 hours. The branch's
+  remaining half is a call-site change, recorded as #271 rather than merged.
+
+`feature/re-measure-batchK-r2` carries no Rust. It holds the batch K round-2 differ baseline (76 rows /
+49 groups) that main deliberately does not have: main already tracks `api-surface-diff-2026-12-03-batchK.json`,
+`-round3.json` and `-batchK-confirm.json`. Landing a superseded baseline next to the current one is what #262's
+provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
+
+**Open rows from this sweep.**
+
+- #271 — a relative distance still buckets by UTC day. `relative_distance` at
+  `rust/crates/front-core/src/date_format.rs:249-251` forwards `target, now` into both zone arguments, so the
+  `days_in_past` line sees no viewer offset, and the record-grid call sites
+  `rust/crates/front-app/src/pages/core_index.rs:1438` and `:1634` go through that wrapper. The substrate for
+  the fix exists; the callers do not use it. The claim at `rust/UI_PARITY.md:497` ("The relative distance is
+  computed in UTC; upstream formats it in the timezone of the user, which the port does not carry yet") was
+  written in `3c45cd9c` (2026-11-30) and now overstates the gap: the port carries the zone, the relative path
+  ignores it. Closing it needs a live cell-text pair captured within a day of local midnight on both sides,
+  not a source reading.
+- #272 — CLOSED as already measured, not by this sweep. `abort_files_field_upload`
+  (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`) looked like the
+  one symbol with no main counterpart, but main already settled both halves of it. The branch's abort idea is
+  recorded as superseded at `rust/UI_PARITY.md:1982` ("Main already supersedes: principal-kind in
+  permissions/context, abortFileUpload and the files-field URL enrichment"), and the parity status of main's
+  own root was live-probed on 2026-12-01: `rust/UI_PARITY.md:9655-9663` records that `currentWorkspace`,
+  `recordPermissions`, `createFileUpload`, `completeFileUpload` and `abortFileUpload` were each queried against
+  the reference and answered `Cannot query field … on type "Query"/"Mutation"`, so they stand as accepted
+  port-only surface rather than as unported reference roots. Re-confirming that probe is #257's job, not a new row.
+- What the sweep leaves genuinely owed on the file plane is the item `rust/UI_PARITY.md:1982-1984` calls the
+  AppTarball OAuth-only upload guard, which is absent from main (`git grep` over `rust/crates/server/src` finds
+  `AppTarball` in `file/folder.rs`, `metadata/api/selection.rs`, `metadata/api/service.rs` and
+  `query/entry/graphql.rs` but nothing that restricts an upload by client kind). The branch's wording is
+  however wrong, so the row is re-scoped rather than ported: upstream
+  `file/file-upload/resolvers/file-upload.resolver.ts:36-48` and `:82-93` list `oauthClient: true` alongside
+  `userSession` (`standard`/`impersonated`/`playground`), `apiKey: true` and `application: true` — an allowed
+  set, not an OAuth-only gate — and the second root additionally carries
+  `requiredPermissionFlags: [PermissionFlagType.UPLOAD_FILE]` while the first carries `[]`. That asymmetry is
+  the contract worth a port pin. The other replay item, `pendingUploadExpiresAt`, has no upstream column at
+  all: `grep -rliE 'pendingUploadExpiresAt|temporaryMediaExpiresAt'` over `twenty-server/src` returns zero
+  files, so it is a port-side name and needs an upstream anchor before anyone implements it.
+
+## Core-plane introspection: what the two handed-off `__schema` rows actually are (#276)
+
+The meta-converge lane handed over two DIFF legs from `rust/parity/workflow-wake/wait-contract-2026-12-03.json`
+(md5 `3f00ed24420d636edd8a6d500f9ac1e3`, both sides HTTP 200, captured 2026-12-03T09:51Z against the `:3000`
+server of that batch, produced by `rust/parity/workflow-wake/capture-wait-contract.py` with reads only). Both
+are real contract gaps, not instrument artifacts: the leg sends `query { __schema { types { kind name } } }` to
+the reference's `/graphql` and the port's `/graphql` and compares the name sets, so nothing in the differ's
+`CORE_ROOT_FIELDS` parsing (#218, `rust/tools/api-surface-diff.py:314` and `:338`) contributes a row here.
+Set arithmetic on the stored bodies: port 629 entries, reference 664, 608 common, 21 port-only, 56 ref-only.
+
+Four causes, all anchored:
+
+- **The `__Schema` field names leak into the type list.** `schema_type_specs` seeds its spec vector with five
+  `field_entry(...)` rows at `rust/crates/server/src/query/entry/graphql.rs:4150-4154` (`queryType`,
+  `mutationType`, `subscriptionType`, `types`, `directives`), and `introspect_schema`'s `"types"` arm at
+  `:5180-5185` maps over every spec in that vector. So the port answers `__schema.types` with five introspection
+  FIELD names as TYPE entries; the reference's 664-entry list contains none of them. These five need to leave the
+  types vector without breaking the `queryType`/`mutationType` arms at `:5167-5178`, which look up specs named
+  `Query` and `Mutation` and therefore do not depend on the seeds.
+- **No introspection meta-types are published.** The port's list contains zero `__`-prefixed entries; the
+  reference publishes eight (`__Schema`, `__Type`, `__Field`, `__InputValue`, `__EnumValue`, `__Directive`,
+  `__DirectiveLocation`, `__TypeKind`). A client that introspects the core plane cannot resolve the type of any
+  introspection field today.
+- **Built-in scalars are missing and two custom ones are extra.** Ref-only: `String`, `Boolean`, `Int`, `Float`,
+  `ID`. Port-only: `Date`, `RawJson` — names the reference's core list does not declare, while `DateTime`, `JSON`,
+  `TSVector` and `UUID` are in the common 608.
+- **Filter and relation input families are unported.** All 56 ref-only names account exactly into these buckets:
+  32 filter types (16 per-enum `*EnumFilter`, 8 per-object `*FilterInput`, 8 scalar filters — `StringFilter`,
+  `IntFilter`, `FloatFilter`, `BigFloatFilter`, `BooleanFilter`, `TSVectorFilter`, `RawJsonFilter`, `ArrayFilter`),
+  9 morph-relation inputs (`CampaignDelivery`/`MessageSuppression`/`ShortLink` × `ConnectInput`/`RelationInput`/
+  `WhereUniqueInput`), 2 cursor types (`ConnectionCursor`, `Cursor`), the 8 meta-types above, and the 5 built-in
+  scalars. The same naming rules already exist in main: `record_enum_type_name` at
+  `rust/crates/server/src/query/entry/schema.rs:990-996` emits `<Object><Field>Enum` and
+  `record_composite_where_input_name` at `:998-1004` emits `<Object><Field>WhereInput`. The remaining sixteen
+  port-only names — `Date` and `RawJson` above, plus `FileUploadTarget`, `FileWithSignedUrl`,
+  `ObjectRecordFilterInput`, `ObjectRecordsPermissions`, `RecordPermissionsDTO`, `RecordPermissionsResult`,
+  `RecordTargetInput`, `RowLevelRecordsPermissions`, `SearchRecord`, `SearchResultConnection`, `SearchResultEdge`,
+  `SearchResultPageInfo`, `User`, `UserWorkspace` — are port-side types the reference core plane does not declare;
+  each needs a keep/retire decision rather than silent deletion, since front-core consumes several of them.
+
+The sibling leg `workflow-run-shape` (`__type(name: "WorkflowRun") { fields { name type { kind name ofType {
+kind name } } } }`, same artifact) has exactly one field delta: `status` is `SCALAR String` on the port
+(`rust/parity/workflow-wake/wait-contract-2026-12-03.json`, port body) against `NON_NULL` →
+`WorkflowRunStatusEnum` on the reference. `WorkflowRunStatusEnum` is published as `kind: ENUM` by both sides in
+the same artifact's type lists — the port reaches that name through `record_enum_type_name`, since no literal
+`WorkflowRunStatusEnum` exists anywhere in `rust/crates/server/src` — so the enum type exists and only the field's
+type reference is wrong; the field also needs the non-null wrapper. The site that writes `String` there is not yet
+pinned: a grep of `rust/crates/server/src` for a literal `"WorkflowRun"` object spec returns only
+`rust/crates/server/src/standard_objects/definitions.rs:13846` (a `MORPH_RELATION` field labelled WorkflowRun),
+so the spec reaches `schema_type_specs` through the metadata-driven object loop at
+`rust/crates/server/src/query/entry/graphql.rs:4614` or `:4872` — and the standard field itself is already declared
+`field_type: "SELECT"` with description "Workflow run status" at
+`rust/crates/server/src/standard_objects/definitions.rs:14104`, so whoever takes this row root-causes the mapping
+before changing an assertion. The reference's
+field order differs from the port's on this type too (reference leads with `updatedBy`, `state`, `status`; the port
+with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family, not to this row.
+
+**Ceiling on the numbers.** The 629/664 counts and the 21/56 split are measurements of the build that served
+`:3000` at 09:51Z, so they carry the same staleness risk #262 was raised for. The first three causes are confirmed
+in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
+the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
