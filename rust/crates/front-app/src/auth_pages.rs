@@ -481,7 +481,7 @@ pub fn AuthorizePage() -> impl IntoView {
         });
     });
 
-    let authorize_for_hotkey = authorize.clone();
+    let authorize_for_hotkey = authorize;
     let hotkey_store = StoredValue::new_local(Closure::<dyn FnMut(&KeyboardEvent)>::new(
         move |event: &KeyboardEvent| {
             if event.key() != "Enter" {
@@ -587,7 +587,7 @@ pub fn AuthorizePage() -> impl IntoView {
                             <li class="authorize-scope-item">
                                 <div class="authorize-scope-icon">
                                     <Icon
-                                        name=static_scope_icon(scope)
+                                        name=scope_icon(scope)
                                         size=16
                                         stroke=IconStroke::Sm
                                         aria_hidden=true
@@ -691,13 +691,6 @@ pub fn AuthorizePage() -> impl IntoView {
                 .into_any()
             }}
         </div>
-    }
-}
-
-fn static_scope_icon(scope: &str) -> &'static str {
-    match scope {
-        SCOPE_PROFILE => "IconUserCircle",
-        _ => "IconDatabase",
     }
 }
 
