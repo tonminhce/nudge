@@ -10,8 +10,8 @@ the wrong not-found contract. Closed 2026-12-03 with two-sided HTTP captures on 
 | reference | `http://127.0.0.1:3001` + `Host: ws-…localhost:3001` | read-only, token from `rust/tools/mint-reference-token.py` |
 | port | `http://127.0.0.1:3051` | second `nudge-server` built from this worktree (`NODE_PORT=3051`, `NUDGE_FRONTEND_DIST`) |
 
-Probes: `probe-h2-layout-tab-envelope.py` (GraphQL, 17 cases) and the REST route comparison in
-`rest-two-sided.txt`. Both record the **raw `data` value**, which the parked `md-error` lane's
+Probes: `probe-h2-layout-tab-envelope.py` (GraphQL, 17 cases) and `probe-h2-rest.py` (6 REST
+paths, both planes). Both record the **raw `data` value**, which the parked `md-error` lane's
 probe collapsed to `bool(body["data"])` and therefore lost.
 
 ## Sub-question (a): who decides that `getPageLayout` keeps `data` and `getPageLayoutTab` does not
@@ -30,8 +30,8 @@ siblings survive (`layout-beside-good`).
 
 On the port the deciding code is the writer, not the resolver: `metadata/api/handlers.rs:283`
 turned every error into `ResponsePayload::errors(…)`, and `ResponsePayload::errors`
-(`handlers.rs:96`) forces `data: None`. The nullability information already existed in
-`selection.rs:4576` `ROOT_TYPE_TEXTS` and agrees with the upstream decorators
+(`handlers.rs:97`) forces `data: None`. The nullability information already existed in
+`selection.rs:4577` `ROOT_TYPE_TEXTS` and agrees with the upstream decorators
 (`("getPageLayout","PageLayout")` nullable vs `("getPageLayoutTab","PageLayoutTab!")`,
 `("getPageLayoutWidget","PageLayoutWidget!")`), so the fix is to let the writer consult it.
 `root_declares_nullable_data` (`selection.rs:12541`) is that lookup; 33 of the 361 listed roots are
@@ -48,6 +48,18 @@ treats the id as an opaque string: `Page layout with ID "not-a-uuid" not found`.
 
 Same conclusion on the REST plane, from the port's own facade (see below): a non-UUID id yields
 `404 PAGE_LAYOUT_NOT_FOUND` with the echoed id, not a `400`.
+
+## Why `require_uuid` stayed in the file (`page_layouts.rs:189`)
+
+The gate was only contradicted where it fronted a root **argument** the port itself declares
+`String!`. The eleven remaining callers (`:617`, `:664`, `:724`, `:736`, `:905`, `:1019`, `:1022`,
+`:1166`, `:1297`, `:1337`, `:1386`) parse ids out of **input objects** — `pageLayoutId`,
+`pageLayoutTabId`, `objectMetadataId`, `tabs[].id` — which are `UUID`-typed on the way in, so
+`INVALID_INPUT … must be a valid UUID` stays correct there and was left untouched.
+
+That half is a scope statement, not evidence: reaching those writers on the reference means sending a
+mutation, and the reference is read-only by rule. It is filed as its own OPEN row
+(`LEDGER-ROWS.md`).
 
 ## Measured contract (reference)
 
@@ -95,7 +107,33 @@ BEFORE (`before-two-sided.txt`, `cases=17 matched=4`): every malformed id answer
 (`Page layout not found.`); `data` was always `null`; the list roots errored instead of answering
 `[]`.
 
-AFTER: `after-two-sided.txt` / `rest-after.txt` — see `LEDGER-ROWS.md` row H2 for the counts.
+AFTER (`after-two-sided.txt`: `cases=17 matched=15`, up from 4. `rest-after.txt`:
+`paths=6 matched=6`, up from 3 — the three previously-divergent paths are now byte-identical, and
+the REST body still carries `"code":"PAGE_LAYOUT_NOT_FOUND"`, which is the direct evidence that the
+subCode stayed REST-visible while leaving the GraphQL extension keys):
+
+* every malformed, short, and absent-uuid id on the three read roots answers `NOT_FOUND` with the
+  echoed id, keys `code,userFriendlyMessage`, no `subCode`, friendly `An error occurred.`;
+* `getPageLayout` answers `data={"getPageLayout":null}` and the alias case `data={"a":null}`, while
+  the tab and widget roots answer `data=null` — the nullability split, on the port's own writer;
+* `getPageLayoutTabs` / `getPageLayoutWidgets` answer `[]` for both a malformed and an absent parent
+  id instead of erroring;
+* `layout-missing-arg` / `tab-missing-arg` still agree with the reference on the untouched
+  `String!` validation message, so the opaque-id change did not loosen argument validation.
+
+The two rows still marked `DIFF` are one cause and are **not** the envelope: the port rejects a
+document with more than one root field (`Operation "query" has more than one root field.`,
+`metadata/api/graphql.rs:383`), so `layout-beside-good` and `tab-beside-good` cannot be measured
+through `/metadata` here at all. Filed as its own OPEN row in `LEDGER-ROWS.md`.
+
+## Non-vacuity
+
+`bash rust/parity/meta-converge/flip-h2-h5.sh` removes one production arm at a time, runs the test
+that is supposed to notice, restores it, and runs again. Five flips: the nullable-root partial-data
+arm (`handlers.rs:283`), the subCode removal (`errors.rs:178`), the friendly-message literal, the
+echoed-id message (`page_layouts.rs:218-221`), and the `PageLayoutWidget.position` triple
+(`selection.rs:3034`). Markers `FLIP_RED_RC[…]` / `FLIP_GREEN_RC[…]` and the failing assertion are in
+`/tmp/mc-flip-h2.log`.
 
 ## Source map for the messages this lane did NOT capture
 

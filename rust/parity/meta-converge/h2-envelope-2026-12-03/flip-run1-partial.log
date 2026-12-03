@@ -1,0 +1,128 @@
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE EXTENSION
+DB=mc_flip_39667 DB_READY=1
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 37s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2376 filtered out; finished in 0.00s
+
+FLIP_RED_RC[f1-handlers-nullable-arm]=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 32s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2376 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[f1-handlers-nullable-arm]=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 58.11s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope ... FAILED
+
+failures:
+
+---- metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope stdout ----
+
+thread 'metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope' (37366135) panicked at crates/server/src/metadata/api/page_layouts.rs:1478:13:
+assertion `left == right` failed
+  left: ["code", "subCode", "userFriendlyMessage"]
+ right: ["code", "userFriendlyMessage"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2375 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[f2-errors-subcode-removal]=101
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2375 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[f2-errors-subcode-removal]=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 25s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope ... FAILED
+
+failures:
+
+---- metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope stdout ----
+
+thread 'metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope' (37376224) panicked at crates/server/src/metadata/api/page_layouts.rs:1477:13:
+assertion `left == right` failed
+  left: ["code"]
+ right: ["code", "userFriendlyMessage"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2375 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[f3-not-found-friendly]=101
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 06s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2375 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[f3-not-found-friendly]=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+error: argument never used
+   --> crates/server/src/metadata/api/page_layouts.rs:222:13
+    |
+221 |             "Page layout not found",
+    |             ----------------------- formatting specifier missing
+222 |             text_of(requested).trim()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ argument never used
+    |
+help: format specifiers use curly braces, consider adding a format specifier
+    |
+221 |             "Page layout not found{}",
+    |                                   ++
+
+warning: unused variable: `requested`
+   --> crates/server/src/metadata/api/page_layouts.rs:218:21
+    |
+218 | fn layout_not_found(requested: &Value) -> GraphQlError {
+    |                     ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_requested`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning
+error: could not compile `nudge-server` (lib test) due to 1 previous error; 1 warning emitted
+FLIP_RED_RC[f4-layout-message]=101
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.86s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::page_layouts::tests::read_root_not_found_errors_carry_the_reference_envelope ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2375 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[f4-layout-message]=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)

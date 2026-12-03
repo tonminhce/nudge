@@ -61,12 +61,12 @@ assert new != text, "PATTERN_NOT_FOUND"
 open(path, "w").write(new)
 PY
 if [ $? -eq 0 ]; then
-  check "FLIP_RED_RC[$name]" metadata::api::service::tests::page_layout_roots
+  check "FLIP_RED_RC[$name]" metadata::api::service::db_tests::page_layout_roots
 else
   echo "PATCH_FAIL[$name]=1" >> "$log"
 fi
 cp "$tmp/handlers.rs" "$api/handlers.rs"
-check "FLIP_GREEN_RC[$name]" metadata::api::service::tests::page_layout_roots
+check "FLIP_GREEN_RC[$name]" metadata::api::service::db_tests::page_layout_roots
 
 # ------------------------------------------------------- F2: REST-only subCode removal
 name=f2-errors-subcode-removal
@@ -147,7 +147,7 @@ check "FLIP_GREEN_RC[$name]" metadata::api::selection::tests::position_requires_
 # ------------------------------------------------------------- final all-green confirmation
 check "ALL_NEW_TESTS_RC" metadata::api::page_layouts metadata::api::selection::tests::only_the_roots \
   metadata::api::selection::tests::position_requires metadata::api::selection::tests::configuration_requires \
-  metadata::api::service::tests::page_layout_roots
+  metadata::api::service::db_tests::page_layout_roots
 
 dropdb --maintenance-db="$base_url" "$db" >> "$log" 2>&1
 git -C "$wt" status --porcelain >> "$log" 2>&1

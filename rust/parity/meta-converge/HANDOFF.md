@@ -159,3 +159,79 @@ Taking the tip as one diff (`git diff 2b0d5f47..13e5c0a9 -- rust/parity/meta-con
 The worktree stays until that lands, per the standing clean-up rule: removing it now would strand the
 unmerged artefacts, and a batch gate is in flight. After the docs commit is on main, the worktree, the
 `feature/meta-converge-2` branch, and `/tmp/nudge-target-meta-converge` can all go.
+
+## 8. H2 breaks the differ's fidelity selftest — the exact fixture edit (file is not mine)
+
+Measured, not inferred: `--differ-fidelity-selftest` exits **0 on main's tree** and **1 on this
+branch's tree** with exactly one new failure —
+
+```
+FAIL fidelity: message of a constructed error cites the shared envelope writer instead of the
+line that wrote the value: 'rust/crates/server/src/metadata/api/errors.rs:170'
+```
+
+`rust/tools/api-surface-diff.py:2358-2364` builds a synthetic not-found envelope whose literals the
+resolver looks up by whole-string match (`value_line`, `:982`). Two of those literals were page-layout
+error strings that `bff1124b` replaced with the reference's wording, so the lookup now misses and the
+row falls back to `errors.rs` — which is precisely what that check forbids. The anchor table itself is
+safe: `ANCHORS` resolves `errors.rs` by text (`:878-880`, resolved by `text_line(..., "fn to_json")`), and no anchor points into
+`page_layouts.rs`, so inserting the not-found family did not move anything.
+
+Paste-ready replacement for `:2358-2367` (verified with
+`rust/parity/meta-converge/probe-h1-fixture-anchors.py`, which imports the differ and asks the
+resolver where each candidate anchors — see §8.1):
+
+```python
+    not_found = {"http": 200, "code": "NOT_FOUND", "subCode": None,
+                 "extensionKeys": ["code", "userFriendlyMessage"],
+                 "userFriendlyMessage": "An error occurred.",
+                 "httpExtension": None, "hasData": True,
+                 "message": "Page layout to update not found"}
+    for field in ("message", "userFriendlyMessage", "extensionKeys"):
+        anchor = error_field_anchor(field, not_found, "metadata")
+        if not anchor or anchor == ANCHORS["error_envelope"]:
+            failures.append("%s of a constructed error cites the shared envelope writer instead of the "
+                            "line that wrote the value: %r" % (field, anchor))
+    if not_found["extensionKeys"] and error_field_anchor(
+            "extensionKeys", not_found, "metadata") != value_line(not_found["userFriendlyMessage"]):
+        failures.append("the key-set row no longer cites the constructor that added the extra keys")
+```
+
+Why each piece, measured against main:
+
+* `subCode` must leave the checked-field tuple. The post-H2 GraphQL envelope has no `subCode` at all
+  (`rest-after.txt` shows the REST body still carries `"code":"PAGE_LAYOUT_NOT_FOUND"`), and
+  `value_line(None)` returns `None`, so `error_field_anchor("subCode", …)` legitimately resolves to
+  `ANCHORS["error_envelope"]` — the check would fail on a fixture that is otherwise correct.
+* the key-set comparison has to target `userFriendlyMessage`: on main it already resolves
+  (`keyset==value_line(userFriendlyMessage)? True`) while `value_line(subCode)` is `None` once the
+  field is dropped, so the old comparison would report a false failure.
+* the `message` literal must be one the port writes as a whole string. The read roots now answer a
+  `format!` (`page_layouts.rs:221`), which no whole-literal match can find, so the fixture takes
+  a write-root literal that is a plain string (`page_layouts.rs:259` `layout_to_update_not_found`).
+
+### 8.1 What is NOT proven here
+
+I could not run the selftest to completion inside this lane: `fidelity_selftest()` first demands
+`$OUT_DIR/differ-fidelity-probe-2026-12-03.json` and `differ-fidelity-dispatch-fixture.rs` (the
+differ-fidelity lane's artefacts). Copying them into a scratch `OUT_DIR` made the run reach the
+fixture checks, which is where the one failure above came from — the rest of the checks were green
+on both trees. Applying §8 therefore still needs a full `bash rust/tools/differ-fidelity-run.sh` by
+whoever owns that file.
+
+## 9. Overlap with `feature/md-error-envelope` — land one copy
+
+That branch (`6d7ba4e7`, `17c93cc7`) carries its own `page_layouts.rs` / `selection.rs` /
+`handlers.rs` / `api.rs` hunks for the same H2/H5 rows. They are **not** the same code:
+
+* its read-root gate keeps the UUID parse and only re-labels the error; mine removes the parse so a
+  non-UUID id behaves like the reference's opaque string (`before-two-sided.txt` row
+  `layout-malformed` vs `after-two-sided.txt`).
+* its handlers-side partial-data arm is keyed on a literal root-name list; mine derives it from
+  `ROOT_TYPE_TEXTS` (`selection.rs:12541`), so the 33 nullable roots listed in
+  `h2-envelope-2026-12-03/nullable-roots.txt` follow the SDL instead of a second table.
+* its write roots echo the message it was fixing; mine use upstream's `to update` / `to destroy`
+  literals (table in `NOT-FOUND-ENVELOPE.md`), which is the row the parked lane left open.
+
+Take this branch's copies, then re-run §8 — the parked branch's fixture would need the same edit for
+different reasons.

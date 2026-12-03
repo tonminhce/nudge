@@ -1,0 +1,33 @@
+REPO_ROOT=/Users/tonminh-mac/Documents/GitHub/nudge
+ANCHORS[error_envelope]=rust/crates/server/src/metadata/api/errors.rs:160
+
+measured-post-H2
+  message             -> rust/crates/server/src/metadata/api/page_layouts.rs:201
+  subCode             -> rust/crates/server/src/metadata/api/errors.rs:160   == ENVELOPE (check fails)
+  userFriendlyMessage -> rust/crates/server/src/metadata/api/errors.rs:87
+  extensionKeys       -> rust/crates/server/src/metadata/api/errors.rs:87
+  keyset==value_line(subCode)? False (None)
+  keyset==value_line(userFriendlyMessage)? True (rust/crates/server/src/metadata/api/errors.rs:87)
+
+post-H2-write-root
+  message             -> rust/crates/server/src/metadata/api/errors.rs:160   == ENVELOPE (check fails)
+  subCode             -> rust/crates/server/src/metadata/api/errors.rs:160   == ENVELOPE (check fails)
+  userFriendlyMessage -> rust/crates/server/src/metadata/api/errors.rs:87
+  extensionKeys       -> rust/crates/server/src/metadata/api/errors.rs:87
+  keyset==value_line(subCode)? False (None)
+  keyset==value_line(userFriendlyMessage)? True (rust/crates/server/src/metadata/api/errors.rs:87)
+
+stale-pre-H2
+  message             -> rust/crates/server/src/metadata/api/page_layouts.rs:217
+  subCode             -> rust/crates/server/src/metadata/api/page_layouts.rs:218
+  userFriendlyMessage -> rust/crates/server/src/metadata/api/page_layouts.rs:219
+  extensionKeys       -> rust/crates/server/src/metadata/api/page_layouts.rs:218
+  keyset==value_line(subCode)? True (rust/crates/server/src/metadata/api/page_layouts.rs:218)
+  keyset==value_line(userFriendlyMessage)? False (rust/crates/server/src/metadata/api/page_layouts.rs:219)
+
+literal presence in this tree:
+  "Page layout widget not found"         value_line=rust/crates/server/src/metadata/api/page_layouts.rs:217
+  "Page layout not found"                value_line=rust/crates/server/src/metadata/api/page_layouts.rs:201
+  "Page layout to update not found"      value_line=None
+  "An error occurred."                   value_line=rust/crates/server/src/metadata/api/errors.rs:87
+  "PAGE_LAYOUT_WIDGET_NOT_FOUND"         value_line=rust/crates/server/src/metadata/api/page_layouts.rs:218
