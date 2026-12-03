@@ -1,0 +1,75 @@
+# Workflow stale-run recovery: the workspace universe and the reference sweep (2026-12-03)
+
+Branch `feature/wf-recovery-universe`, worktree `.worktrees/wf-recovery`, base main `2c2d3354`.
+Nothing here is pushed. Every number below came from an instrument run on this tree; the rc markers
+are read from the log the leg wrote, never from a wrapper exit status.
+
+## The defect that was closed
+
+`workflow::repository::db_tests::only_a_stale_open_run_is_offered_for_recovery` walked
+`provisioned_workspace_ids` (repository.rs:406) one row per page and then asserted
+`assert!(pages < 1_000, "the workspace walk terminates on its own cursor")`. The bound was a literal
+unrelated to the data, so the test passed only while the harness database held fewer than 1,000
+provisioned workspaces. Rows in `core.workspace` matching the query predicate accumulate across every
+run against a retained database:
+
+```sql
+select count(*) from core."workspace"
+ where "databaseSchema" is not null
+   and "activationStatus"::text in ('CREATED','ACTIVE')
+```
+
+Measured on `nudge_cw_test_main`: 2,193 provisioned rows when the red first appeared, 2,197 when this
+fix's legs started — the same binary was green alone on a fresh database in 0.99 s and red alone on the
+reused one. So the failure was the test's own state assumption, not the code under test.
+
+## The fix
+
+The ceiling is now derived from the universe the query itself reports (repository.rs:760-797):
+
+- the full listing is taken with `limit = i64::MAX` and its length becomes `universe` (:760-763);
+- the walk runs `while pages <= universe` (:772) and stops on its own empty page;
+- `assert_eq!(pages, universe, ...)` (:786) replaces the magic-number guard and is strictly tighter —
+  a walk that terminates early now fails too, which the old `assert!(pages < 1_000)` allowed;
+- `assert_eq!(walked, all_workspaces, ...)` (:792) keeps its meaning;
+- both failure messages name the detected cause: page count, row count, the predicate text
+  `"databaseSchema" IS NOT NULL AND "activationStatus" IN ('CREATED', 'ACTIVE')`, and
+  `current_database()` from the live connection (:764-767, :789-796).
+
+No assertion was deleted and no bound was loosened. The alternative — freezing the universe with an
+upper id bound — was measured and rejected: workspace ids are `Uuid::new_v4()`
+(`crates/server/src/auth/workspace_membership.rs:96`), so a concurrent insert can land below any
+captured maximum and an id ceiling excludes nothing.
+
+## Non-vacuity
+
+`bash rust/parity/core-workflows/flip-wf-recovery.sh` changes one character in the product SQL
+(repository.rs:415, `id > $2` to `id >= $2`), which makes the keyset cursor stop advancing. Expected:
+the walk returns the same row per page, `pages` reaches `universe + 1`, and the red names pages, rows,
+the predicate and the database. Restore is a byte-exact `cmp` of the snapshot, then green.
+
+## Legs
+
+Filled once the run reports: `FMT_RC`, `CLIPPY_RC`, `TEST_RC_used_1`, `TEST_RC_used_2`,
+`TEST_RC_workflow_used`, `TEST_RC_fresh_1`, `TEST_RC_fresh_2`, `TEST_RC_workflow_fresh`,
+`TEST_RC_flip_red`, `TEST_RC_flip_green`, `RESTORE_CMP_RC`. Logs: `/tmp/wf-leg-<label>.log`,
+index `/tmp/wf-fix-legs.log`. The two `bash rust/tools/test-workspace.sh` runs on the retained database
+are held until `/tmp/gate-batchN-done` exists (port 3040 is claimed by the harness at
+`rust/tools/test-workspace.sh:147`, after its build).
+
+## The reference sweep, counted off the upstream tree
+
+Read from `/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/modules/workflow/workflow-runner/workflow-run-queue/`.
+These are the rows the recovery test's guard was protecting, and the port is not at parity with them:
+
+| aspect | reference | port today |
+|---|---|---|
+| cadence + enumeration | cron `*/10 * * * *` (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:29`) over 10 partitions, one partition per tick chosen by a cached counter (`:31`, `:32`, `:41-54`, `:69`) | in-process loop every 60 s over every provisioned workspace, pages of 500 (`rust/crates/server/src/workflow/dispatcher.rs:50`, `:51`, `:626-681`) |
+| per-workspace work | four existence probes first (`hasStaledRuns` / `hasStuckStoppingRuns` / `hasStuckRunningRuns` / `hasFlaggedStuckRunningRuns`, `cron/jobs/...:7-18`), and a per-workspace job is enqueued on `workflowQueue` only when one matches (`:20-39`, `jobs/workflow-handle-staled-runs.job.ts:12-30`) | `reconcile_stale_runs` is called for every workspace on every tick (`dispatcher.rs:659-674`) |
+| stale predicate | `"status"::text = 'NOT_STARTED' OR ("status" = 'ENQUEUED' AND ("enqueuedAt" < $threshold OR "enqueuedAt" IS NULL))` (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:61`, `utils/get-staled-runs-find-options.util.ts:11-30`) | `status = ENQUEUED AND "endedAt" IS NULL AND "enqueuedAt" < now() - interval` (`rust/crates/server/src/workflow/repository.rs:387-394`) |
+| threshold | `STALED_RUNS_THRESHOLD_MS = 60 * 60 * 1000` (`constants/staled-runs-threshold.ts:1`) | `WORKFLOW_RUN_STALE_AFTER_SECONDS = 120` (`dispatcher.rs:48`) |
+| other run classes | `STUCK_RUNNING_RUNS_THRESHOLD_MS` (`constants/stuck-running-runs-threshold.ts:1`), `STUCK_STOPPING_RUNS_THRESHOLD_MS` (`constants/stuck-stopping-runs-threshold.ts:1`) | no counterpart — `grep -rni stuck rust/crates` returns nothing |
+| retention | `workflow-clean-workflow-runs` cron, `RUNS_TO_CLEAN_THRESHOLD_DAYS = 14`, `NUMBER_OF_WORKFLOW_RUNS_TO_KEEP = 1000` (`constants/runs-to-clean-threshold.ts:1`, `constants/number-of-workflow-runs-to-keep.ts:1`) | only a UI lower-bound flag `isRunCountLowerBound` over `RUNS_TO_KEEP = 1000` (`rust/crates/server/src/workflow/core_list.rs:24`, `:1104`); no deletion job |
+
+`RUN_STATUS_NOT_STARTED` exists in the port (`rust/crates/server/src/workflow/runner/status.rs:6`) but
+the recovery query never matches it, so a run left at `NOT_STARTED` is invisible to the sweep.
