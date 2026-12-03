@@ -189,7 +189,7 @@ reference-side capture). Flips: `rust/parity/meta-converge/flip-227-auth-roots.s
 
 | row | status | evidence |
 | --- | --- | --- |
-| the salvaged slice compiles | CLOSED | `stub_root` `service.rs:13646` and `stub_root_value` `service.rs:13650` are `pub`; `cargo clippy -p nudge-server --all-targets` rc 0 and `--bin nudge-server` build rc 0 on this branch |
+| the salvaged slice compiles | CLOSED | `stub_root` `service.rs:13646` and `stub_root_value` `service.rs:13650` are `pub`; `cargo clippy -p nudge-server --all-targets` rc 0 and `--bin nudge-server` build rc 0 on this branch. Clippy caveat (recorded 2026-12-03): that leg ran **without** `-D warnings` (`/tmp/mc-227-leg-c.log`, 08:20Z) and the flag-bearing tree prints 597 `result_large_err` mentions at warn level; the only `-D warnings`-claimed leg (`/tmp/mc-clippy.log`, 06:59:34Z) predates `bff1124b` and the 128-byte struct, so it never saw the lint. Superseded on main by the `extensions: Box<Value>` repair (`89d0dd71`) |
 | #227 and #154 share one stub mechanism | CLOSED (no second path added) | `handlers.rs:1420 anonymous_stub_answer` → `STUB_ROOTS` `service.rs:11898`; the name/argument blindness is recorded once, in #154 |
 | `checkWorkspaceInviteHashIsValid` answers the lookup, not a stub | CLOSED, two-sided | `handlers.rs:1841`; `POSITIVE checkWorkspaceInviteHashIsValid` matches in `public-roots-after.txt` with the live hash read from each side's own workspace and masked |
 | `findWorkspaceFromInviteHash` answers the node + the miss envelope | CLOSED, two-sided | `handlers.rs:1862`; `FIELD`/`ALIAS`/`POSITIVE` and the `Workspace does not exist.` miss rows match |
