@@ -19,6 +19,22 @@ cases = [
     ("/rest/open-api/metadata", "openapi metadata"),
 ]
 
+def served_by(base):
+    port = urlparse(base).port
+    if not port:
+        return "unknown port"
+    pids = subprocess.run(["/usr/sbin/lsof", "-nP", "-tiTCP:%d" % port, "-sTCP:LISTEN"],
+                          capture_output=True, text=True).stdout.split()
+    if not pids:
+        return "nothing listening"
+    return "pid %s %s" % (pids[0], subprocess.run(
+        ["/bin/ps", "-o", "args=", "-p", pids[0]], capture_output=True, text=True).stdout.strip())
+
+
+print("tool=rust/parity/backend/rest-routes/port_probe.py port=%s tokenFile=%s binary=%s" % (
+    PORT_ORIGIN, PORT_TOKEN_FILE, served_by(PORT_ORIGIN)))
+
+
 def probe(path, authed):
     cmd = ["curl", "-sS", "-i", "-X", "GET", PORT_ORIGIN + path, "--max-time", "20"]
     if authed and token:

@@ -1,4 +1,4 @@
-import json, subprocess, os, re
+import json, subprocess, os, re, datetime
 from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +15,39 @@ PORT_BASE = os.environ.get("PORT_BASE") or os.environ.get("PORT_ORIGIN") or "htt
 PORT_TOKEN_FILE = os.environ.get("PORT_TOKEN_FILE", "/tmp/nudge-token-differ.json")
 PORT_TOKEN = json.load(open(PORT_TOKEN_FILE)).get("token")
 
+
+def sh(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
+
+
+def listening_binary(base):
+    port = urlparse(base).port
+    if not port:
+        return "unknown port"
+    pids = sh(["/usr/sbin/lsof", "-nP", "-tiTCP:%d" % port, "-sTCP:LISTEN"]).split()
+    if not pids:
+        return "nothing listening"
+    return "pid %s %s" % (pids[0], sh(["/bin/ps", "-o", "args=", "-p", pids[0]]))
+
+
+PROVENANCE = {
+    "tool": "rust/parity/backend/rest-routes/capture.py",
+    "capturedAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "branch": sh(["git", "-C", HERE, "rev-parse", "--abbrev-ref", "HEAD"]),
+    "headSha": sh(["git", "-C", HERE, "rev-parse", "--short", "HEAD"]),
+    "reference": {"base": REF_BASE, "hostHeader": REF_HOST, "methods": "GET only"},
+    "port": {
+        "base": PORT_BASE,
+        "tokenFile": PORT_TOKEN_FILE,
+        "servedBy": listening_binary(PORT_BASE),
+    },
+}
+print("tool=%s" % PROVENANCE["tool"])
+print("branch=%s head=%s" % (PROVENANCE["branch"], PROVENANCE["headSha"]))
+print("port=%s tokenFile=%s binary=%s" % (
+    PROVENANCE["port"]["base"], PROVENANCE["port"]["tokenFile"], PROVENANCE["port"]["servedBy"]))
+print("reference=%s host=%s" % (PROVENANCE["reference"]["base"], PROVENANCE["reference"]["hostHeader"]))
+
 ROUTES = [
     ("file-bare", "/file"),
     ("file-record-export", "/file/record-export/11111111-1111-1111-1111-111111111111"),
@@ -25,13 +58,18 @@ ROUTES = [
     ("openapi-metadata-plain", "/open-api/metadata"),
 ]
 
+def sanitize(rawtext, token):
+    out = rawtext.replace(token, "<redacted-token>") if token else rawtext
+    return re.sub(r"(?im)^set-cookie:.*$", "set-cookie: <redacted>", out)
+
+
 def raw(base, host, path, token, method="GET"):
     cmd = ["curl", "-sS", "-i", "-X", method, base + path, "--max-time", "30"]
     if host:
         cmd += ["-H", f"Host: {host}"]
     if token:
         cmd += ["-H", f"Authorization: Bearer {token}"]
-    return subprocess.run(cmd, capture_output=True, text=True).stdout
+    return sanitize(subprocess.run(cmd, capture_output=True, text=True).stdout, token)
 
 def parse(rawtext):
     sep = "\r\n\r\n" if "\r\n\r\n" in rawtext else "\n\n"
@@ -56,7 +94,8 @@ def parse(rawtext):
         except Exception:
             pass
     return {"status": status, "content_type": ct, "content_length": h("Content-Length"),
-            "body_bytes": len(body), "top_keys": keys, "body_head": body[:140]}
+            "body_bytes": len(body.encode("utf8")), "body_chars": len(body),
+            "top_keys": keys, "body_head": body[:140]}
 
 summary = {}
 for name, path in ROUTES:
@@ -74,5 +113,6 @@ for name, path in ROUTES:
         tk = v["top_keys"][:8]
         print(f"  {k:14} {v['status']} ct={v['content_type'][:34]:34} len={v['body_bytes']:>7} keys={tk} head={v['body_head'][:70]!r}")
 
+summary["_provenance"] = PROVENANCE
 json.dump(summary, open(os.path.join(HERE, "SUMMARY.json"), "w"), indent=1, ensure_ascii=False)
 print("\nWROTE SUMMARY.json + captures/")

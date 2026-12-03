@@ -138,3 +138,56 @@ The token redaction applied to the committed captures also blanked the `Authoriz
 interpolation in all four scripts, leaving an f-string that does not parse; the header lines are
 restored and the scripts verified with `ast.parse`. The captures themselves remain redacted — the
 token only ever comes from the `/tmp` credential files, never from a committed file.
+
+## Correction — the document size follows authentication, not the path
+
+Re-reading `SUMMARY.json` leg by leg against `git show bd04b621:rust/parity/backend/rest-routes/SUMMARY.json`
+shows the framing in section 3/4 is incomplete. Measured top-level key sets are identical in all four
+rows (`openapi, info, servers, components, security, externalDocs, paths`); only the sizes differ:
+
+| path | reference unauth | reference authed | port unauth | port authed (pre-change) |
+| --- | --- | --- | --- | --- |
+| `/open-api/core` | 200, 5 038 B | 200, 894 909 B | 200, 5 038 B | 200, 5 038 B |
+| `/rest/open-api/core` | 403, 92 B (chunked) | 200, 894 909 B | 403, 92 B (chunked) | 400, 106 B (record plane) |
+| `/open-api/metadata` | 200, 5 058 B | 200, 76 935 B | 200, 5 058 B | 200, 5 058 B |
+| `/rest/open-api/metadata` | 403, 92 B (chunked) | 200, 76 935 B | 403, 92 B (chunked) | 400, 106 B (record plane) |
+
+Sizes are the wire bytes the reference declared in `Content-Length`. The `body_bytes` column committed in
+`SUMMARY.json` is 10 lower on every JSON row (5 028 / 894 899 / 76 925 / 5 048) and equal on the 106-byte
+error row: `parse()` measured `len(body)` over a decoded `str`, so it counted characters, and the document
+carries five 3-byte characters (`—`, `…`, `→`) in its shared description text. `capture.py` now reports
+`len(body.encode("utf8"))` as `body_bytes` and keeps the character count as `body_chars`, so the two are
+no longer confusable. This was not the token sweep — verified against the live public document on
+`:3000/open-api/core`, which downloads as 5 038 bytes and contains `Authorization: Bearer <token>` as
+literal example text.
+
+So the reference does not serve a small document on the public path and a large one on the alias. It
+serves the Nest-generated document (894 909 B / 76 935 B) to any *authenticated* request on either path,
+and the minimal generated shell (5 038 B / 5 058 B) to an anonymous one on the public path. Before this
+branch the port served the minimal document on the public path in both legs and no document at all on the
+alias (403 anonymous, 400 record plane when authenticated); after it the alias answers with the same
+minimal document the public path serves, so the port still lacks the reference's authenticated upgrade.
+
+Consequences, stated precisely:
+
+- The alias work in this lane closes the *routing* divergence only: after the rebuild, authed `GET` on
+  `/rest/open-api/{core,metadata}` must answer 200 with the seven top-level keys instead of the record
+  plane's 400. That is the whole claim the two ledger rows can carry.
+- The size gap is a separate, pre-existing divergence on the public path too (`/open-api/core` is
+  5 038 B on the port against 894 909 B on the reference for the same authenticated request). It is not
+  created or worsened by the alias, and closing it means emitting a Nest-scale document from
+  `routes/discovery/open_api.rs::base_schema`, which is outside this slice.
+- Reading the table needs the wire byte count, not `SUMMARY.json`'s old `body_bytes` and not a redacted
+  `.txt` length: `SUMMARY.json` predates the byte fix described above, and the committed `.txt` captures
+  additionally had their `Set-Cookie` values and bearer strings replaced after the run, so neither is a
+  byte-faithful source. A re-capture with the current `capture.py` produces rows whose `body_bytes`
+  equals the declared `Content-Length`.
+
+## Provenance stamping
+
+`capture.py` now writes a `_provenance` block into `SUMMARY.json` (tool path, UTC capture time, branch,
+HEAD sha, reference base + `Host:` header, port base, token file, and the binary actually listening on
+the port, resolved through `lsof` + `ps`) and prints the same lines before probing. `openapi_probe.py`
+and `port_probe.py` print an equivalent one-line header. This is what records that the pre-change table
+above was produced by `pid 21317 /tmp/nudge-target-envelope/debug/nudge-server`, i.e. a build that is not
+this branch.
