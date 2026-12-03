@@ -818,11 +818,9 @@ mod tests {
             let base = if name == "legacy" {
                 None
             } else {
-                Some(instant(
-                    table["baseIso"]
-                        .as_str()
-                        .unwrap_or_else(|| panic!("baseIso missing from band table {name}")),
-                ))
+                Some(instant(table["baseIso"].as_str().unwrap_or_else(|| {
+                    panic!("baseIso missing from band table {name}")
+                })))
             };
             for row in entries {
                 let now = match base {
