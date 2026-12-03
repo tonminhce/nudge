@@ -9,6 +9,7 @@ pub struct RenderedNode {
     pub tag: String,
     pub role: Option<String>,
     pub parent_role: Option<String>,
+    pub ancestor_classes: Vec<String>,
     pub attributes: HashMap<String, String>,
 }
 
@@ -21,6 +22,14 @@ impl RenderedNode {
         self.attribute("class")
             .is_some_and(|classes| classes.split_whitespace().any(|class| class == name))
     }
+
+    pub fn has_ancestor_class(&self, name: &str) -> bool {
+        self.ancestor_classes.iter().any(|classes| {
+            classes
+                .split_whitespace()
+                .any(|class| class == name)
+        })
+    }
 }
 
 const VOID_ELEMENTS: [&str; 6] = ["br", "hr", "img", "input", "link", "meta"];
@@ -29,17 +38,21 @@ pub fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
     let normalized_html = self_closing_void_elements(&html.replace("<!>", ""));
     let mut reader = Reader::from_str(&normalized_html);
     reader.config_mut().trim_text(true);
-    let mut stack = Vec::<(String, Option<String>)>::new();
+    let mut stack = Vec::<(String, Option<String>, Option<String>)>::new();
     let mut nodes = Vec::new();
     loop {
         match reader.read_event() {
             Ok(Event::Start(start)) => {
-                let node = rendered_node(&start, nearest_role(&stack));
-                stack.push((node.tag.clone(), node.role.clone()));
+                let node = rendered_node(&start, nearest_role(&stack), ancestor_classes(&stack));
+                stack.push((node.tag.clone(), node.role.clone(), node.attribute("class").map(str::to_owned)));
                 nodes.push(node);
             }
             Ok(Event::Empty(start)) => {
-                nodes.push(rendered_node(&start, nearest_role(&stack)));
+                nodes.push(rendered_node(
+                    &start,
+                    nearest_role(&stack),
+                    ancestor_classes(&stack),
+                ));
             }
             Ok(Event::End(_)) => {
                 stack.pop();
@@ -52,11 +65,22 @@ pub fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
     nodes
 }
 
-fn nearest_role(stack: &[(String, Option<String>)]) -> Option<String> {
-    stack.iter().rev().find_map(|(_, role)| role.clone())
+fn nearest_role(stack: &[(String, Option<String>, Option<String>)]) -> Option<String> {
+    stack.iter().rev().find_map(|(_, role, _)| role.clone())
 }
 
-fn rendered_node(element: &BytesStart<'_>, parent_role: Option<String>) -> RenderedNode {
+fn ancestor_classes(stack: &[(String, Option<String>, Option<String>)]) -> Vec<String> {
+    stack
+        .iter()
+        .filter_map(|(_, _, class)| class.clone())
+        .collect()
+}
+
+fn rendered_node(
+    element: &BytesStart<'_>,
+    parent_role: Option<String>,
+    ancestor_classes: Vec<String>,
+) -> RenderedNode {
     let attributes = element
         .attributes()
         .filter_map(Result::ok)
@@ -70,6 +94,7 @@ fn rendered_node(element: &BytesStart<'_>, parent_role: Option<String>) -> Rende
         tag: String::from_utf8(element.name().as_ref().to_vec()).unwrap(),
         role: attributes.get("role").cloned(),
         parent_role,
+        ancestor_classes,
         attributes,
     }
 }

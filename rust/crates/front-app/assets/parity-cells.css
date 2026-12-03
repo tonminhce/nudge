@@ -58,8 +58,8 @@
   cursor: not-allowed;
 }
 
-.record-table-head span.record-header-cell {
-  display: block;
+.record-table-head > .record-header-cell {
+  display: flex;
   box-sizing: border-box;
   height: var(--t-spacing-8);
   max-height: var(--t-spacing-8);
@@ -102,15 +102,13 @@
   white-space: nowrap;
 }
 
-.record-table-row span.record-table-cell {
+.record-table-row > .record-table-cell {
   display: block;
   box-sizing: border-box;
   height: 33px;
   padding: 0;
-  overflow: hidden;
   text-align: left;
   background: var(--t-background-primary);
-  transition: background-color 0.12s ease-out;
 }
 
 .record-table-cell-display {
@@ -260,8 +258,8 @@
   background: var(--t-background-primary);
 }
 
-.record-table-head span.cell-drag,
-.record-table-row span.cell-drag {
+.record-table-head > .cell-drag,
+.record-table-row > .cell-drag {
   box-sizing: border-box;
   width: 12px;
   height: 100%;
@@ -270,22 +268,19 @@
   background: var(--t-background-primary);
 }
 
-.record-table-head span.cell-drag {
+.record-table-head > .cell-drag {
   height: 32px;
 }
 
-.record-table-head span.cell-checkbox {
+.record-table-head > .cell-checkbox {
   background: var(--t-background-primary);
-  padding: 1px 0 0;
+  padding: 0;
 }
 
-.record-table-head span.cell-checkbox,
-.record-table-row span.cell-checkbox {
-  align-items: center;
-}
 
-.record-table-head span.cell-checkbox input,
-.record-table-row span.cell-checkbox input {
+
+.record-table-head > .cell-checkbox input,
+.record-table-row > .cell-checkbox input {
   margin-right: 4px;
   appearance: none;
   box-sizing: border-box;
@@ -296,21 +291,21 @@
   background: transparent;
 }
 
-.record-table-head span.cell-checkbox input:checked,
-.record-table-row span.cell-checkbox input:checked {
+.record-table-head > .cell-checkbox input:checked,
+.record-table-row > .cell-checkbox input:checked {
   appearance: auto;
 }
 
-.record-table-row span.cell-checkbox {
+.record-table-row > .cell-checkbox {
   height: 100%;
   padding: 0;
   overflow: visible;
   background: var(--t-background-primary);
 }
 
-.record-table-row:hover span.record-table-cell,
-.record-table-row:hover span.cell-checkbox,
-.record-table-row:hover span.cell-drag {
+.record-table-row:hover > .record-table-cell,
+.record-table-row:hover > .cell-checkbox,
+.record-table-row:hover > .cell-drag {
   background: var(--t-background-secondary);
 }
 
@@ -346,25 +341,13 @@
     border-bottom: 0;
   }
 
-  .record-table-row span.record-table-cell,
-  .record-table-row span.cell-checkbox {
+  .record-table-row > .record-table-cell,
+  .record-table-row > .cell-checkbox {
     border-bottom: 1px solid var(--t-border-color-light);
   }
 
   .record-table-add-new-row {
-    position: relative;
     border-bottom: 0;
-  }
-
-  .record-table-add-new-row::after {
-    content: '';
-    position: absolute;
-    left: 12px;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--t-border-color-light);
-    pointer-events: none;
   }
 
   .record-table-aggregates {

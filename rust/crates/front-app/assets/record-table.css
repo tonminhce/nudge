@@ -89,11 +89,10 @@ html {
 }
 
 .record-table-add-new-row .record-table-add-new-cell {
-  grid-column: 1 / 3;
+  grid-column: 2;
   display: flex;
   align-items: center;
   height: 100%;
-  min-width: 0;
 }
 
 .record-table-add-new-row .record-table-add-new {
@@ -149,7 +148,7 @@ html {
   height: 33px;
 }
 
-.record-table-row span.record-table-cell {
+.record-table-row > .record-table-cell {
   border-right: 1px solid var(--t-border-color-light);
 }
 
@@ -292,12 +291,7 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   cursor: grabbing;
 }
 
-.record-table-head {
-  position: relative;
-}
-
-.record-table-head span.record-header-cell {
-  transition: background 0.1s ease;
+.record-table-head .record-header-cell {
   will-change: transform;
 }
 
@@ -783,4 +777,89 @@ html {
 
 html.dark {
   scrollbar-color: #222 transparent;
+}
+
+.record-table {
+  --record-table-drag-drop-width: 12px;
+  --record-table-checkbox-width: 28px;
+  --record-table-first-column-left: calc(var(--record-table-drag-drop-width) + var(--record-table-checkbox-width));
+}
+
+.record-table-head > .cell-drag {
+  background-color: var(--t-background-primary);
+  border-bottom: 1px solid var(--t-background-primary);
+  cursor: pointer;
+  inset-inline-start: 0px;
+  min-width: var(--record-table-drag-drop-width);
+  position: sticky;
+  z-index: 14;
+}
+
+.record-table-head > .cell-checkbox {
+  cursor: pointer;
+  inset-inline-start: var(--record-table-drag-drop-width);
+  min-width: var(--record-table-checkbox-width);
+  position: sticky;
+  top: 0;
+  z-index: 14;
+}
+
+.record-table-head > .record-header-cell {
+  color: var(--t-font-color-tertiary);
+}
+
+.record-table-head > .record-table-column-field-0 {
+  background-color: var(--t-background-primary);
+  inset-inline-end: 0;
+  inset-inline-start: var(--record-table-first-column-left);
+  position: sticky;
+  z-index: 14;
+}
+
+.record-table-row > .cell-drag {
+  border-bottom: 1px solid transparent;
+  inset-inline-start: 0px;
+  min-width: var(--record-table-drag-drop-width);
+  position: sticky;
+  z-index: 8;
+}
+
+.record-table-row > .cell-checkbox {
+  inset-inline-start: var(--record-table-drag-drop-width);
+  min-width: var(--record-table-checkbox-width);
+  position: sticky;
+  z-index: 8;
+}
+
+.record-table-row > .table-cell-0-0 {
+  inset-inline-start: var(--record-table-first-column-left);
+  position: sticky;
+  z-index: 8;
+}
+
+.record-table-aggregates > .record-table-column-field-0 {
+  inset-inline-start: var(--record-table-first-column-left);
+  z-index: 9;
+}
+
+.record-table-head {
+  left: auto;
+  position: sticky;
+}
+
+.record-table-head > .cell-checkbox {
+  display: block;
+}
+
+.record-table-add-new-row {
+  align-items: center;
+  cursor: pointer;
+}
+
+.record-table-add-new-row > .record-table-add-new-cell {
+  border-bottom: 1px solid var(--t-border-color-light);
+  inset-inline-start: var(--record-table-first-column-left);
+  justify-content: flex-start;
+  min-width: auto;
+  position: sticky;
 }

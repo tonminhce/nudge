@@ -79,12 +79,12 @@ fn field_icon(field: &FieldMetadata) -> Option<String> {
 fn header_cell(field: &FieldMetadata) -> AnyView {
     let label = field_label(field).to_string();
     view! {
-        <span role="columnheader" class="record-header-cell">
+        <div class="record-header-cell header-cell">
             <div class="record-header-title">
                 {field_icon(field).map(|icon| view! { <span class="record-column-icon" inner_html=icon /> })}
                 <span class="record-header-label">{label}</span>
             </div>
-        </span>
+        </div>
     }
     .into_any()
 }
@@ -236,15 +236,15 @@ fn widget_table_grid(content: &WidgetContent) -> AnyView {
     let label_field_id = content.label_field_id.clone();
     let records = content.records.clone();
     view! {
-        <div class="record-table" role="table" aria-label="Records" style=style>
-            <div class="record-table-head" role="row">
+        <div class="record-table" style=style>
+            <div class="record-table-head">
                 {columns
                     .iter()
                     .map(header_cell)
                     .collect::<Vec<AnyView>>()}
                 <div class="header-cell record-table-column-last-empty-column"></div>
             </div>
-            <div class="record-table-body" role="rowgroup"
+            <div class="record-table-body"
                 style=format!("height: {}px", records.len() * WIDGET_ROW_HEIGHT)>
                 {records
                     .iter()
@@ -254,7 +254,6 @@ fn widget_table_grid(content: &WidgetContent) -> AnyView {
                         view! {
                             <div
                                 class="record-table-row"
-                                role="row"
                                 data-row-index=index
                                 style=format!("top: {}px", index * WIDGET_ROW_HEIGHT)
                             >
@@ -366,19 +365,18 @@ pub fn RecordTableWidgetBody(object_metadata_id: String, view_id: String) -> imp
                 fallback=move || {
                     view! {
                         <div class="record-loading record-table-skeleton-host">
-                            <div class="record-table record-table-skeleton" role="table" aria-label="Records" aria-busy="true">
-                                <div class="record-table-body record-table-skeleton-body" role="rowgroup"
+                            <div class="record-table record-table-skeleton" aria-busy="true">
+                                <div class="record-table-body record-table-skeleton-body"
                                     style=format!("height: {}px", WIDGET_SKELETON_ROWS * WIDGET_ROW_HEIGHT)>
                                     {(0..WIDGET_SKELETON_ROWS)
                                         .map(|index| {
                                             view! {
                                                 <div
                                                     class="record-table-row record-table-skeleton-row"
-                                                    role="row"
                                                     aria-hidden="true"
                                                     style=format!("top: {}px", index * WIDGET_ROW_HEIGHT)
                                                 >
-                                                    <span role="cell"></span>
+                                                    <div class="table-cell record-table-column-last-empty-column"></div>
                                                 </div>
                                             }
                                         })

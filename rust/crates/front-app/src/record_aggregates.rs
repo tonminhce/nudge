@@ -11,6 +11,8 @@ use leptos::prelude::*;
 use serde_json::Value;
 use wasm_bindgen::JsCast;
 
+use crate::record_index::column_field_style;
+
 pub const CALCULATE_LABEL: &str = "Calculate";
 pub const COUNT_LABEL: &str = "Count all";
 const NONE_VALUE: &str = "NONE";
@@ -504,8 +506,8 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
             when=move || !state.records.with(|records| records.is_empty())
             fallback=|| view! { <span /> }
         >
-            <div class="record-table-aggregates" role="row">
-                <span class="cell-checkbox" role="cell"></span>
+            <div class="record-table-aggregates">
+                <div class="cell-checkbox table-cell record-table-column-checkbox"></div>
                 {move || {
                     state
                         .columns
@@ -524,7 +526,7 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
                         })
                         .collect::<Vec<_>>()
                 }}
-                <span role="cell"></span>
+                <div class="table-cell record-table-column-last-empty-column"></div>
             </div>
         </Show>
     }
@@ -576,20 +578,24 @@ fn aggregate_footer_cell(
             if let Some(raw) = operation.as_deref() {
                 if let Some(value) = aggregate_value(Some(raw), &field, &records, total_count) {
                     return view! {
+                        <div class="record-aggregate-content">
                         <span class="record-aggregate-computed">
                             <span class="record-aggregate-label">{aggregate_label(Some(raw), &field)}</span>
                             <span class="record-aggregate-value">{value}</span>
                         </span>
+                        </div>
                     }
                     .into_any();
                 }
             }
             if active_menu.get() == Some(index) || index == 0 {
                 view! {
-                    <span class="record-aggregate-label">{CALCULATE_LABEL}</span>
-                    <span class="record-aggregate-caret">
-                        <IconChevronDown size=14 />
-                    </span>
+                    <div class="record-aggregate-content">
+                        <span class="record-aggregate-label">{CALCULATE_LABEL}</span>
+                        <span class="record-aggregate-caret">
+                            <IconChevronDown size=14 />
+                        </span>
+                    </div>
                 }
                 .into_any()
             } else {
@@ -674,17 +680,16 @@ fn aggregate_footer_cell(
         }
     };
     view! {
-        <span
-            class="record-aggregate-cell"
-            role="button"
-            tabindex="0"
+        <div
+            class=format!("record-aggregate-cell footer-cell record-table-column-field-{index}")
+            style=column_field_style(&field)
             aria-haspopup="dialog"
             aria-expanded=move || if is_open.get() { "true" } else { "false" }
             on:click=toggle
         >
             {content}
             {menu}
-        </span>
+        </div>
     }
     .into_any()
 }
@@ -909,11 +914,15 @@ mod tests {
             .find(|node| node.has_class("record-table-aggregates"))
             .expect("rendered footer row");
         assert_eq!(footer.tag, "div");
-        assert_eq!(footer.role.as_deref(), Some("row"));
+        assert_eq!(footer.role, None);
         assert_eq!(
             nodes
                 .iter()
-                .filter(|node| node.role.as_deref() == Some("cell"))
+                .filter(|node| {
+                    node.attribute("class")
+                        .unwrap_or_default()
+                        .contains("record-table-column-field-")
+                })
                 .count(),
             2
         );
@@ -924,12 +933,12 @@ mod tests {
                 .count(),
             2
         );
-        assert_eq!(
+        assert!(
             nodes
                 .iter()
-                .filter(|node| node.role.as_deref() == Some("button"))
-                .count(),
-            2
+                .filter(|node| node.has_class("record-aggregate-cell"))
+                .all(|node| node.tag == "div" && node.role.is_none()),
+            "the reference footer cells are plain divs"
         );
         assert!(
             nodes

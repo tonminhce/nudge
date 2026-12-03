@@ -1282,6 +1282,11 @@ fn column_menu_select(menu: ColumnMenuState, field: FieldMetadata) -> Callback<S
     })
 }
 
+pub(crate) fn column_field_style(field: &FieldMetadata) -> String {
+    let width = format!("var(--record-field-width-{})", field.name);
+    format!("min-width: {width}; max-width: {width}; width: {width}")
+}
+
 fn record_table_header_cell(
     field: FieldMetadata,
     index: usize,
@@ -1304,7 +1309,10 @@ fn record_table_header_cell(
     let items_field = field.clone();
     let select_field = field.clone();
     view! {
-        <span role="columnheader" class="record-header-cell">
+        <div
+            class=format!("record-header-cell header-cell record-table-column-field-{index}")
+            style=column_field_style(&field)
+        >
             <div
                 class="record-header-title"
                 data-dnd-sortable-handle=move || if sortable { Some("true") } else { None }
@@ -1365,7 +1373,7 @@ fn record_table_header_cell(
                     on_select=column_menu_select(menu, select_field.clone())
                 />
             </For>
-        </span>
+        </div>
     }
     .into_any()
 }
@@ -1410,12 +1418,19 @@ pub fn record_table_cell(
         }
         CellContent::Rating(rating) => record_table_rating(rating),
     };
+    let cell_class = if is_label_identifier {
+        "record-table-cell table-cell table-cell-0-0"
+    } else {
+        "record-table-cell table-cell"
+    };
     view! {
-        <span role="cell" class="record-table-cell">
-            <div class="record-table-cell-display">
-                <div class="record-table-cell-inner">{inner}</div>
+        <div class=cell_class style=column_field_style(&field)>
+            <div class="record-table-cell-content">
+                <div class="record-table-cell-display">
+                    <div class="record-table-cell-inner">{inner}</div>
+                </div>
             </div>
-        </span>
+        </div>
     }
     .into_any()
 }
@@ -1453,13 +1468,13 @@ fn record_table_rating(rating: CellRating) -> AnyView {
 
 fn record_table_add_new_row(on_add: UnsyncCallback<()>) -> AnyView {
     view! {
-        <div class="record-table-add-new-row" role="row">
-            <span class="record-table-add-new-cell" role="cell">
+        <div class="record-table-add-new-row">
+            <div class="record-table-add-new-cell">
                 <button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>
                     <span class="record-table-add-new-icon"><IconPlus size=14 stroke=IconStroke::Sm /></span>
                     <span class="record-table-add-new-label">"Add New"</span>
                 </button>
-            </span>
+            </div>
         </div>
     }
     .into_any()
@@ -1811,13 +1826,13 @@ fn record_table_head(
     };
     let seam_slots = move || (0..state.columns.get().len()).collect::<Vec<usize>>();
     view! {
-        <div node_ref=drag.head class="record-table-head" role="row">
-            <span class="cell-drag" aria-hidden="true"></span>
-            <span class="cell-checkbox" role="columnheader">
+        <div node_ref=drag.head class="record-table-head">
+            <div class="cell-drag header-cell record-table-column-drag-and-drop"></div>
+            <div class="cell-checkbox header-cell record-table-column-checkbox">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
                     <input
                         type="checkbox"
-                        aria-label="Select visible records"
+                        aria-label="Select all rows"
                         checked=move || all_visible_selected.get()
                         on:change=move |event| {
                             let checked = event
@@ -1828,7 +1843,7 @@ fn record_table_head(
                         }
                     />
                 </Show>
-            </span>
+            </div>
             <For
                 each=column_slots
                 key=|(index, field)| (*index, if field.id.is_empty() { field.name.clone() } else { field.id.clone() })
@@ -1904,7 +1919,6 @@ fn record_table_row(
     view! {
         <div
             class="record-table-row record-row-link"
-            role="row"
             tabindex="0"
             data-record-id=row_dataset_id
             data-row-index=index
@@ -1925,8 +1939,8 @@ fn record_table_row(
                 }
             }
         >
-            <span class="cell-drag" aria-hidden="true"></span>
-            <span class="cell-checkbox" role="cell">
+            <div class="cell-drag table-cell record-table-column-drag-and-drop"></div>
+            <div class="cell-checkbox table-cell record-table-column-checkbox">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
                     <input
                         type="checkbox"
@@ -1943,7 +1957,7 @@ fn record_table_row(
                         }
                     />
                 </Show>
-            </span>
+            </div>
             <For
                 each=move || state.columns.get()
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
@@ -1964,27 +1978,26 @@ fn record_table_skeleton_row(state: RecordTableState, index: usize) -> AnyView {
     view! {
         <div
             class="record-table-row record-table-skeleton-row"
-            role="row"
             aria-hidden="true"
             style=format!("top: {}px", index * ROW_HEIGHT)
         >
-            <span class="cell-drag" aria-hidden="true"></span>
-            <span class="cell-checkbox" role="cell"></span>
+            <div class="cell-drag table-cell record-table-column-drag-and-drop"></div>
+            <div class="cell-checkbox table-cell record-table-column-checkbox"></div>
             <For
                 each=move || state.columns.get()
                 key=|field| if field.id.is_empty() { field.name.clone() } else { field.id.clone() }
                 let(_field)
             >
                 {view! {
-                    <span role="cell" class="record-table-cell">
+                    <div class="record-table-cell table-cell">
                         <div class="record-table-cell-display">
                             <span class="record-skeleton-block"></span>
                         </div>
-                    </span>
+                    </div>
                 }
                 .into_any()}
             </For>
-            <span role="cell"></span>
+            <div class="table-cell record-table-column-last-empty-column"></div>
         </div>
     }
     .into_any()
@@ -3166,6 +3179,15 @@ pub fn RecordIndexPage() -> impl IntoView {
     };
     let table_style = move || {
         let widths = column_widths.get();
+        let field_width_vars = columns
+            .get()
+            .iter()
+            .zip(widths.iter())
+            .map(|(field, width)| {
+                format!("--record-field-width-{}: {width}px;", field.name)
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
         let tracks = widths
             .iter()
             .map(|width| format!("{width}px"))
@@ -3186,7 +3208,7 @@ pub fn RecordIndexPage() -> impl IntoView {
              --record-add-new-width: {first}px; \
              --record-min-width: {}px; \
              --record-field-widths-rest: {rest}; \
-             --record-fields-sum: {rest_sum}px;",
+             --record-fields-sum: {rest_sum}px; {field_width_vars}",
             total + 72 + widths.len()
         )
     };
@@ -4404,9 +4426,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                         }
                         return view! {
                             <div class="record-loading record-table-skeleton-host">
-                                <div class="record-table record-table-skeleton" role="table" aria-label="Records" aria-busy="true" style=table_style>
+                                <div class="record-table record-table-skeleton" aria-busy="true" style=table_style>
                                     {record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
-                                    <div class="record-table-body record-table-skeleton-body" role="rowgroup"
+                                    <div class="record-table-body record-table-skeleton-body"
                                         style=format!("height: {}px", RECORD_TABLE_SKELETON_ROW_COUNT * ROW_HEIGHT)>
                                         {move || (0..RECORD_TABLE_SKELETON_ROW_COUNT)
                                             .map(|index| record_table_skeleton_row(table_state, index))
@@ -4433,9 +4455,9 @@ pub fn RecordIndexPage() -> impl IntoView {
                 }
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
-                <div class="record-table" role="table" aria-label="Records" style=table_style>
+                <div class="record-table" style=table_style>
                     {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
-                    <div class="record-table-body" role="rowgroup"
+                    <div class="record-table-body"
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
                         on:scroll=move |event| {
                             let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
@@ -5125,9 +5147,9 @@ mod tests {
                     on_toggle,
                 );
                 view! {
-                    <div class="record-table" role="table" aria-label="Records">
+                    <div class="record-table">
                         {head}
-                        <div class="record-table-body" role="rowgroup">{row}</div>
+                        <div class="record-table-body">{row}</div>
                     </div>
                 }
                 .into_view()
@@ -5166,7 +5188,7 @@ mod tests {
                     add_column,
                 );
                 view! {
-                    <div class="record-table" role="table" aria-label="Records">
+                    <div class="record-table">
                         {head}
                     </div>
                 }
@@ -5182,7 +5204,7 @@ mod tests {
             .expect("rendered field icon");
         assert_eq!(icon.tag, "svg");
         assert!(nodes.iter().any(|node| node.has_class("record-column-icon")
-            && node.parent_role.as_deref() == Some("columnheader")));
+            && node.has_ancestor_class("record-header-cell")));
         let icon_at = html.find("tabler-icon-mail").expect("icon markup");
         let label_at = html.find("emails").expect("column label");
         assert!(icon_at < label_at, "the icon must precede the column label");
@@ -5191,13 +5213,14 @@ mod tests {
             .iter()
             .find(|node| node.has_class("record-header-cell"))
             .expect("header cell");
-        assert_eq!(cell.role.as_deref(), Some("columnheader"));
+        assert_eq!(cell.tag, "div");
+        assert_eq!(cell.role, None);
         let title = nodes
             .iter()
             .find(|node| node.has_class("record-header-title"))
             .expect("header title row");
         assert_eq!(title.tag, "div");
-        assert_eq!(title.parent_role.as_deref(), Some("columnheader"));
+        assert!(title.has_ancestor_class("record-header-cell"));
         assert!(
             html.contains("t-tooltip-trigger") && html.contains("aria-describedby=\"t-tooltip-"),
             "the header label is a tooltip trigger: {html}"
@@ -5298,12 +5321,8 @@ mod tests {
                 && focus.contains("outline-offset: -2px"),
             "{focus}"
         );
-        let cell = rule(".record-table-head span.record-header-cell {");
-        assert!(
-            cell.contains("transition: background 0.1s ease")
-                && cell.contains("will-change: transform"),
-            "{cell}"
-        );
+        let cell = rule(".record-table-head .record-header-cell {");
+        assert!(cell.contains("will-change: transform"), "{cell}");
         let slot = rule(".record-column-drop-slot {");
         assert!(
             slot.contains("position: absolute")
@@ -5429,7 +5448,7 @@ mod tests {
                 .iter()
                 .any(|node| node.has_class("record-table-cell-display")
                     && node.tag == "div"
-                    && node.parent_role.as_deref() == Some("cell")),
+                    && node.has_ancestor_class("record-table-cell-content")),
             "{}",
             html.0
         );
@@ -5473,7 +5492,7 @@ mod tests {
         assert_eq!(slider.attribute("aria-valuemax"), Some("5"));
         assert_eq!(slider.attribute("aria-valuenow"), Some("3"));
         assert_eq!(slider.attribute("tabindex"), Some("0"));
-        assert_eq!(slider.parent_role.as_deref(), Some("cell"));
+        assert!(slider.has_ancestor_class("record-table-cell-content"));
         let stars: Vec<_> = nodes
             .iter()
             .filter(|node| node.has_class("record-table-rating-star"))
@@ -5624,18 +5643,19 @@ mod tests {
             nodes
                 .iter()
                 .any(|node| node.has_class("record-table-add-new-row")
-                    && node.role.as_deref() == Some("row")),
+                    && node.tag == "div"
+                    && node.role.is_none()),
             "{html}"
         );
     }
 
     #[test]
-    fn rendered_record_table_has_a_complete_accessible_table_tree() {
+    fn rendered_record_table_uses_the_reference_div_tree() {
         let html = rendered_record_table();
         let nodes = rendered_nodes(&html);
         let table = nodes
             .iter()
-            .find(|node| node.role.as_deref() == Some("table"))
+            .find(|node| node.has_class("record-table"))
             .expect("rendered record table");
         let head = nodes
             .iter()
@@ -5651,25 +5671,32 @@ mod tests {
             .expect("rendered table row");
 
         assert_eq!(table.tag, "div");
-        assert_eq!(table.attribute("aria-label"), Some("Records"));
-        assert_eq!(head.role.as_deref(), Some("row"));
-        assert_eq!(head.parent_role.as_deref(), Some("table"));
-        assert_eq!(body.role.as_deref(), Some("rowgroup"));
-        assert_eq!(body.parent_role.as_deref(), Some("table"));
-        assert_eq!(row.role.as_deref(), Some("row"));
-        assert_eq!(row.parent_role.as_deref(), Some("rowgroup"));
+        assert_eq!(table.role, None);
+        assert_eq!(table.attribute("aria-label"), None);
+        assert_eq!(head.tag, "div");
+        assert_eq!(head.role, None);
+        assert_eq!(body.tag, "div");
+        assert_eq!(body.role, None);
+        assert_eq!(row.tag, "div");
+        assert_eq!(row.role, None);
         assert_eq!(row.attribute("tabindex"), Some("0"));
         assert_eq!(
             nodes
                 .iter()
-                .filter(|node| node.role.as_deref() == Some("columnheader"))
+                .filter(|node| {
+                    node.has_class("record-header-cell")
+                        && node.has_ancestor_class("record-table-head")
+                })
                 .count(),
             3
         );
         assert_eq!(
             nodes
                 .iter()
-                .filter(|node| node.role.as_deref() == Some("cell"))
+                .filter(|node| {
+                    node.has_class("record-table-cell")
+                        && node.has_ancestor_class("record-row-link")
+                })
                 .count(),
             3
         );
@@ -5683,10 +5710,10 @@ mod tests {
             .expect("rendered trailing header cell");
         assert_eq!(add_column_cell.tag, "div");
         assert_eq!(add_column_cell.role, None);
-        assert_eq!(add_column_cell.parent_role.as_deref(), Some("row"));
+        assert!(add_column_cell.has_ancestor_class("record-table-head"));
         assert_eq!(trailing_cell.tag, "div");
         assert_eq!(trailing_cell.role, None);
-        assert_eq!(trailing_cell.parent_role.as_deref(), Some("row"));
+        assert!(trailing_cell.has_ancestor_class("record-table-head"));
         let add_column_trigger = nodes
             .iter()
             .find(|node| {
@@ -5695,7 +5722,7 @@ mod tests {
                     && node.attribute("aria-haspopup") == Some("dialog")
             })
             .expect("rendered add column popover trigger");
-        assert_eq!(add_column_trigger.parent_role.as_deref(), Some("row"));
+        assert!(add_column_trigger.has_ancestor_class("record-table-column-add-column-button"));
         assert_eq!(add_column_trigger.attribute("aria-expanded"), Some("false"));
         assert!(
             nodes
@@ -5704,11 +5731,10 @@ mod tests {
             "{html}"
         );
         assert!(nodes.iter().all(|node| {
-            node.role.as_deref() != Some("columnheader")
-                || node.parent_role.as_deref() == Some("row")
-        }));
-        assert!(nodes.iter().all(|node| {
-            node.role.as_deref() != Some("cell") || node.parent_role.as_deref() == Some("row")
+            !matches!(
+                node.role.as_deref(),
+                Some("table") | Some("row") | Some("rowgroup") | Some("columnheader") | Some("cell")
+            )
         }));
     }
 
@@ -5722,7 +5748,7 @@ mod tests {
             .collect::<Vec<_>>();
         let header_checkbox = checkboxes
             .iter()
-            .find(|checkbox| checkbox.attribute("aria-label") == Some("Select visible records"))
+            .find(|checkbox| checkbox.attribute("aria-label") == Some("Select all rows"))
             .expect("rendered header checkbox");
         let row_checkbox = checkboxes
             .iter()
@@ -5731,9 +5757,9 @@ mod tests {
 
         assert_eq!(checkboxes.len(), 2);
         assert_eq!(header_checkbox.tag, "input");
-        assert_eq!(header_checkbox.parent_role.as_deref(), Some("columnheader"));
+        assert!(header_checkbox.has_ancestor_class("record-table-head"));
         assert_eq!(row_checkbox.tag, "input");
-        assert_eq!(row_checkbox.parent_role.as_deref(), Some("cell"));
+        assert!(row_checkbox.has_ancestor_class("record-row-link"));
     }
 
     #[test]
@@ -6526,11 +6552,9 @@ mod tests {
                     <div class="record-loading record-table-skeleton-host">
                         <div
                             class="record-table record-table-skeleton"
-                            role="table"
-                            aria-label="Records"
                             aria-busy="true"
                         >
-                            <div class="record-table-body record-table-skeleton-body" role="rowgroup">
+                            <div class="record-table-body record-table-skeleton-body">
                                 {(0..RECORD_TABLE_SKELETON_ROW_COUNT)
                                     .map(|index| record_table_skeleton_row(state, index))
                                     .collect_view()}

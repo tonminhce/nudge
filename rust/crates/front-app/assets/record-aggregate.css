@@ -1,15 +1,19 @@
 .record-table-aggregates .record-aggregate-cell {
-  position: relative;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  gap: var(--t-spacing-1);
-  min-width: 0;
-  height: 32px;
-  overflow: visible;
-  border-right: 1px solid var(--t-background-primary);
   background: var(--t-background-primary);
+  border-right: 1px solid var(--t-background-primary);
+  bottom: 0;
+  box-sizing: border-box;
   cursor: pointer;
+  display: block;
+  height: 32px;
+  overflow: hidden;
+  position: sticky;
+  z-index: 8;
+}
+
+.record-table-aggregates > .record-table-column-field-0 {
+  inset-inline-start: var(--record-table-first-column-left);
+  z-index: 9;
 }
 
 .record-table-aggregates .record-aggregate-cell:hover {
@@ -17,7 +21,8 @@
 }
 
 .record-table-aggregates .record-aggregate-cell > .record-aggregate-label {
-  padding-left: var(--t-spacing-2);
+  height: 100%;
+  padding-left: 0;
 }
 
 .record-table-aggregates .record-aggregate-label {
@@ -26,7 +31,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--t-font-color-tertiary);
-  font-weight: var(--t-font-weight-medium);
+  font-weight: 400;
   line-height: 20px;
 }
 
