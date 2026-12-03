@@ -1,7 +1,7 @@
 {
- "measuredAt": "2026-12-03T12:56:33.180Z",
- "portSha": "17e5b1cc478f6d15a53c934c18ffa1679920aeb7",
- "portWorktreeDirty": true,
+ "measuredAt": "2026-12-03T12:57:22.304Z",
+ "portSha": "3e3a545a9481a599bbfa75d5b0660ef3959b148e",
+ "portWorktreeDirty": false,
  "tables": [
   "legacy",
   "extended",

@@ -105,7 +105,7 @@
     "measuredAt": "2026-12-03T13:05:00.000Z",
     "branch": "feature/relative-tz-2",
     "branchBase": "17e5b1cc (origin/main, batch U published)",
-    "branchTip": "stamped in the follow-up commit that writes this key",
+    "branchTip": "3e3a545a (the band rewrite plus its evidence); this file is stamped by the follow-up commit",
     "previousBranch": "feature/relative-tz tip 8648e5d3 - carries the e682bb29-reverted threading as history, git diff origin/main...8648e5d3 -- rust/crates is empty so nothing code-wise was unlanded there",
     "scope": "make the label path reproduce the reference band table (re-scoped #271), plus the field-display 24h gate found by the same instrument",
     "changedFiles": [
@@ -150,7 +150,7 @@
       "frontApp": "APPSRC_RC=0 /tmp/reltz-app-legs.log - 469 passed / 0 failed / 1 ignored",
       "clippyApp": "APPCLIPPY_RC=0 /tmp/reltz-app-legs.log",
       "wasmCore": "WASM_RC=0 /tmp/reltz-legs.log (cargo check -p nudge-front-core --target wasm32-unknown-unknown)",
-      "census": "CENSUS_RC=0 /tmp/reltz-census-4.log - compared 259, labelDivergent 0, fieldDivergent 0, fieldCellsScored 296, portDistinctLabels 42, portDistinctFieldCells 38, baselineLabelDivergent 68, baselineFieldDivergent 6",
+      "census": "CENSUS_RC=0 /tmp/reltz-census-6.log on the committed tree 3e3a545a, portWorktreeDirty false - compared 259, labelDivergent 0, fieldDivergent 0, fieldCellsScored 296, portDistinctLabels 42, portDistinctFieldCells 38, preRewriteLabelDivergent 110 with preRewriteLegacyLabelDivergent 15 (reproduces main@e682bb29's own census count), preRewriteFieldDivergent 19. /tmp/reltz-census-4.log is the same measurement with the artifact written while the tree was dirty.",
       "censusInstrumentRed": "CENSUS_RC=1 /tmp/reltz-census-2.log PORT_DUMP_RC=101 - the dump guard fired on a real defect (baseIso read from the legacy table) before it was fixed",
       "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch gate mutex)"
     },
