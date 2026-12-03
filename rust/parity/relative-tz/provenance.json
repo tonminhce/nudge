@@ -214,6 +214,25 @@
       "staleDocAlreadyGone": "browser-capture-blocked.md is absent from origin/main and from the branch",
       "onlyUnlandedContent": "reference-band-table-extended.json, whose blob 38e6ee0b is identical on feature/relative-tz-2",
       "verdict": "no revert commit was added - it would be an empty commit; the old branch is 9 commits behind main and merging it would revert the 1b2daa0c seeded artifacts and measure-batch-ledger.sh"
-    }
+    },
+    "flipInstrument": {
+      "measuredAt": "2026-12-03T13:38:00.000Z",
+      "script": "/tmp/reltz-flip-bands.py",
+      "log": "/tmp/reltz-flip-bands.log",
+      "markers": "/tmp/reltz-flip-bands.log.markers",
+      "method": "one arm textually removed from date_format.rs in the worktree (python replace, occurrence count asserted to 1), then cargo test -j 2 -p nudge-front-core --lib -- the_, then the baseline file copied back; RESTORE_DIFF_RC=0 proves the tree matches HEAD again",
+      "markerConvention": "both FLIP_RED_<leg>_RC= and the coordinator grep convention FLIP_RED_RC[<leg>]= are stamped in the markers file",
+      "legs": {
+        "seconds_tiers": "FLIP_RED_RC[seconds_tiers]=101 - relative_distance passes include_seconds false at date_format.rs:258; failed the_relative_label_matches_every_moving_anchor_reference_band + the_relative_label_matches_every_fixed_base_reference_band; the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers and the_relative_label_takes_no_viewer_timezone stayed green",
+        "utc_calendar_prebucket": "FLIP_RED_RC[utc_calendar_prebucket]=101 - the calendar-date pre-bucket re-added to relative_distance; both label pins failed, field pin and zone pin green",
+        "hours_to_days_hold": "FLIP_RED_RC[hours_to_days_hold]=101 - MINUTES_IN_ALMOST_TWO_DAYS 2_520 to 1_440; both label pins, the field pin AND main s the_relative_label_takes_no_viewer_timezone failed",
+        "month_prefix": "FLIP_RED_RC[month_prefix]=101 - the about prefix dropped from the 2-60 day band; fixed-base pin and field pin failed, the moving-anchor pin green because its offsets never reach that band",
+        "field_24h_gate": "FLIP_RED_RC[field_24h_gate]=101 - the MILLISECONDS_PER_DAY term dropped from the field pre-bucket gate at date_format.rs:275; only the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers failed, both label pins green"
+      },
+      "greenRestored": "FLIP_GREEN_RC=0 - all 16 the_* pins pass with the baseline restored",
+      "rustfmtApplied": "b4f947fe collapses the band_documents helper; legs re-run on that tip: CORE_RC=0 (163 passed/0 failed/1 ignored), CLIPPY_RC=0, WASM_RC=0, FMT_RC=0, CENSUS_RC=0 with labelDivergent 0 and fieldDivergent 0 - /tmp/reltz-fmt-legs.log and /tmp/reltz-fmt-legs.log.markers",
+      "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch-gate mutex)"
+    },
+    "finalTip": "b4f947fee48da306c07ccad091bf8741712228dd"
   }
 }
