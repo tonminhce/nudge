@@ -4219,11 +4219,16 @@ Recounted from `rust/parity/wf-boot/rest-surface-census-2026-12-03.json`, not ta
   `measuredAt: 2026-12-03-batchM`, i.e. before `c72b113a`. Residual, once re-measured: the document, not
   the route — reference captures on main are 895,271 B (core) and 77,296 B (metadata), the port answers a
   base schema. Tracked by #250 (re-capture) and #257 (re-measure); the rows cannot be re-pointed by hand.
-- **Not recorded: the `503 openapi_unavailable` label.** It arrived in a lane report, but the string
-  appears nowhere in `rust/crates`, `rust/tools` or `rust/parity` on main, and the port's discovery module
-  has no `SERVICE_UNAVAILABLE` path at all — `routes/discovery/open_api.rs` returns `StatusCode::OK` at
-  both `:231` and `:238`. The only port-side labels with evidence on disk are the pre-alias 400
-  record-catch-all and the post-alias 200/403 pair. An unreproducible label is not ledger material.
+- **The `503 openapi_unavailable` label was mine, not a lane's — attribution corrected.** This row
+  originally said the label "arrived in a lane report". That claim is unsupported and the lane correctly
+  disowned it: the string exists nowhere except this file. `git grep` over every local branch head returns
+  only this line, a filesystem sweep of the repo (ignored paths included) and of `/tmp` finds no report,
+  capture, or ledger carrying it, and the port's discovery module has no `SERVICE_UNAVAILABLE` path at all —
+  `routes/discovery/open_api.rs` returns `StatusCode::OK` at both `:231` and `:238`. It entered as my own
+  inference while cross-reading the census about how the `/rest/open-api/*` paths resolve, and I recorded
+  the inference as if it had a source. What actually has evidence: the pre-alias 400 record-catch-all in the
+  batchM set, and the post-alias 200/403 pair pinned at `rest_app/open_api.rs:135` and `:162`. No 503 state
+  exists on either plane.
 - **`/file` is a phantom row, not a capability gap.** The batchM row itself shows both sides at 404
   ("reference … http 404 on the reference", "port answers http 404 via cannot-route"), and
   `file.controller.js` declares only subpath routes. Differ fix: #253.
