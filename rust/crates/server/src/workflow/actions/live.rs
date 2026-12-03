@@ -499,34 +499,8 @@ impl LiveStepRunner {
     }
 
     fn run_delay(step: &Value, context: &Value) -> ActionOutput {
-        let input = crate::workflow::actions::exec::resolve_step_input(step, context);
-
-        if let Some(raw) = input.get("scheduledDateTime").and_then(Value::as_str) {
-            if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(raw) {
-                return delay_action_output(parsed.timestamp_millis());
-            }
-        }
-
-        let duration = input.get("duration");
-        let seconds = |key: &str| {
-            duration
-                .and_then(|value| value.get(key))
-                .and_then(Value::as_i64)
-                .unwrap_or(0)
-        };
-        let total_ms = (seconds("days") * 86_400
-            + seconds("hours") * 3_600
-            + seconds("minutes") * 60
-            + seconds("seconds"))
-            * 1_000;
-
-        delay_action_output(
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or(Duration::from_secs(0))
-                .as_millis() as i64
-                + total_ms,
-        )
+        delay_action_output(step, context, Utc::now().timestamp_millis())
+            .unwrap_or_else(|error| ActionOutput::user_failure(error.message))
     }
     fn run_wait_for_event(step: &Value, context: &Value) -> ActionOutput {
         wait_for_event_action_output(step, context, Utc::now().timestamp_millis())
