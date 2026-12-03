@@ -1,0 +1,64 @@
+{
+  "reference": {
+    "unknown-argument": {
+      "httpStatus": 200,
+      "errors": [
+        "Unknown argument \"bogusArg\" on field \"Query.coreWorkflows\"."
+      ],
+      "data": null
+    },
+    "bad-enum-value": {
+      "httpStatus": 200,
+      "errors": [
+        "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum."
+      ],
+      "data": null
+    },
+    "bad-direction": {
+      "httpStatus": 200,
+      "errors": [
+        "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+      ],
+      "data": null
+    },
+    "zero-first": {
+      "httpStatus": 200,
+      "errors": [
+        "first must not be less than 1"
+      ],
+      "data": null
+    }
+  },
+  "port": {
+    "unknown-argument": {
+      "httpStatus": 200,
+      "errors": [
+        "Unknown argument \"bogusArg\" on field \"Query.coreWorkflows\"."
+      ],
+      "data": null
+    },
+    "bad-enum-value": {
+      "httpStatus": 200,
+      "errors": [
+        "Enum \"CoreWorkflowOrderByField\" cannot represent non-enum value: \"NOT_A_FIELD\"."
+      ],
+      "data": null
+    },
+    "bad-direction": {
+      "httpStatus": 200,
+      "errors": [
+        "Enum \"CoreWorkflowOrderByDirection\" cannot represent non-enum value: \"SIDEWAYS\"."
+      ],
+      "data": null
+    },
+    "zero-first": {
+      "httpStatus": 200,
+      "errors": [
+        "first must not be less than 1"
+      ],
+      "data": {
+        "coreWorkflows": null
+      }
+    }
+  }
+}

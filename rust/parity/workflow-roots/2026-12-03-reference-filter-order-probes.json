@@ -1,0 +1,41 @@
+{
+  "combined": {
+    "httpStatus": 400,
+    "errors": [
+      "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+      "Field \"operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided.",
+      "Field \"bogusRule\" is not defined by type \"CoreWorkflowFilterRuleInput\".",
+      "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\"."
+    ]
+  },
+  "filter-is-string": {
+    "httpStatus": 400,
+    "errors": [
+      "Expected type \"CoreWorkflowFilterInput\" to be an object."
+    ]
+  },
+  "rules-is-string": {
+    "httpStatus": 400,
+    "errors": [
+      "Expected type \"CoreWorkflowFilterRuleInput\" to be an object."
+    ]
+  },
+  "rule-is-string": {
+    "httpStatus": 400,
+    "errors": [
+      "Expected type \"CoreWorkflowFilterRuleInput\" to be an object."
+    ]
+  },
+  "rule-null": {
+    "httpStatus": 400,
+    "errors": [
+      "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null."
+    ]
+  },
+  "value-null": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS on field NAME requires a value"
+    ]
+  }
+}

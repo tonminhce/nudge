@@ -1,0 +1,52 @@
+{
+  "case": "reference",
+  "origin": "http://127.0.0.1:3001",
+  "httpStatus": 200,
+  "response": {
+    "data": {
+      "currentUser": {
+        "id": "af0aa949-a253-4280-be73-20b9b655161c",
+        "email": "parity-probe-55ec671a@refhq.test",
+        "workspaceMembers": [
+          {
+            "id": "6e5b7f0a-8832-4b66-8452-e7f3309ba7d1",
+            "userEmail": "parity-aa6ab911bc28@nudge.test",
+            "userId": "3e5f045f-5166-4c5d-afd8-5f87807f52a5",
+            "userWorkspaceId": "99b07965-5759-40c8-8afc-d943cf8b34e7",
+            "roles": [
+              {
+                "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+                "label": "Admin"
+              }
+            ]
+          },
+          {
+            "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+            "userEmail": "parity-probe-55ec671a@refhq.test",
+            "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+            "userWorkspaceId": "8da28b93-c1c3-44e6-83d7-bb211c287d37",
+            "roles": [
+              {
+                "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+                "label": "Admin"
+              }
+            ]
+          },
+          {
+            "id": "f0c2b4f2-4a55-407d-ae1f-df8dbeff6edf",
+            "userEmail": "parity-probe-61fe4a62@refhq.test",
+            "userId": "460a6fba-e22e-4b70-882b-1429a5a3140d",
+            "userWorkspaceId": "d0c5e840-d37d-438f-bc1e-1d104065ca3f",
+            "roles": [
+              {
+                "id": "897ec20c-95c0-4ba7-84de-1d8b21d5f08a",
+                "label": "Admin"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "verdict": "answered a currentUser object"
+}

@@ -7822,6 +7822,444 @@ mod db_tests {
         );
     }
 
+    async fn seed_role_target(
+        state: &AppState,
+        workspace_id: Uuid,
+        role_label: &str,
+        owner: Option<Uuid>,
+    ) -> Uuid {
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the fixture workspace application");
+        let role_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"role\" (id, \"universalIdentifier\", label, \"applicationId\", \
+             \"workspaceId\") VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(role_id)
+        .bind(Uuid::new_v4())
+        .bind(role_label)
+        .bind(application_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture role");
+
+        let target_application_id = if owner.is_none() {
+            Some(application_id)
+        } else {
+            None
+        };
+
+        sqlx::query(
+            "INSERT INTO core.\"roleTarget\" (\"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+             \"targetApplicationId\", \"universalIdentifier\", \"applicationId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(workspace_id)
+        .bind(role_id)
+        .bind(owner)
+        .bind(target_application_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the fixture role target");
+
+        role_id
+    }
+
+    async fn member_auth(
+        state: &AppState,
+        user_id: Uuid,
+        email: &str,
+        workspace_id: Uuid,
+    ) -> (Uuid, crate::auth::middleware::AuthContext) {
+        sqlx::query(
+            "INSERT INTO core.\"user\" (id, email, \"isEmailVerified\", \"firstName\", \
+             \"lastName\", locale) VALUES ($1, $2, true, 'Ada', 'Lovelace', 'en')",
+        )
+        .bind(user_id)
+        .bind(email)
+        .execute(&state.core_pool)
+        .await
+        .expect("inserting the role target test user");
+        let user_workspace_id = crate::auth::workspace_membership::add_user_to_workspace(
+            state,
+            user_id,
+            email,
+            workspace_id,
+            None,
+            false,
+        )
+        .await
+        .expect("adding the role target test member");
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: Some(user_workspace_id),
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: Some("password".to_string()),
+            application: None,
+            is_impersonating: false,
+        };
+
+        (user_workspace_id, auth)
+    }
+
+    const CURRENT_USER_MEMBERS_QUERY: &str = "query { currentUser { id workspaceMembers { id \
+        userId userWorkspaceId roles { id label } } } }";
+
+    fn member_roles(payload: &ResponsePayload, user_workspace_id: Uuid) -> Vec<Value> {
+        let user = node(payload, "currentUser");
+        let members = user["workspaceMembers"]
+            .as_array()
+            .expect("the workspace member list must be an array");
+
+        members
+            .iter()
+            .find(|member| member["userWorkspaceId"] == user_workspace_id.to_string())
+            .expect("the seeded member must be listed")["roles"]
+            .as_array()
+            .expect("the member roles must be an array")
+            .clone()
+    }
+
+    #[tokio::test]
+    async fn the_current_user_answers_when_the_workspaces_role_target_has_no_owner() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ownerless-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the ownerless role target");
+
+        let (user_workspace_id, auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        let ownerless_role_id =
+            seed_role_target(&state, workspace_id, "Ownerless webhook role", None).await;
+
+        let payload = run_query_with_auth(
+            &state,
+            workspace_id,
+            CURRENT_USER_MEMBERS_QUERY,
+            json!({}),
+            Some(&auth),
+        )
+        .await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "core.roleTarget requires exactly one target entity, so a role bound to an application \
+             (or to a webhook, the shape insert_webhook_role_target writes) carries a NULL \
+             userWorkspaceId in the caller's own workspace and workspace_member_rows must decode \
+             that column as an Option instead of failing the root: {}",
+            payload.to_json()
+        );
+        let user = node(&payload, "currentUser");
+        assert!(
+            user["id"].is_string(),
+            "the root must answer a currentUser object rather than data:null: {}",
+            payload.to_json()
+        );
+
+        let roles = member_roles(&payload, user_workspace_id);
+        assert!(
+            roles
+                .iter()
+                .all(|role| role["id"] != ownerless_role_id.to_string()),
+            "a roleTarget row with no userWorkspaceId owner must attach to no member: {roles:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_current_user_member_roles_are_scoped_to_the_callers_workspace() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("scoped-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the scoped role target");
+
+        let (user_workspace_id, auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        let assigned_role_id: Uuid =
+            sqlx::query_scalar("SELECT \"defaultRoleId\" FROM core.\"workspace\" WHERE id = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("reading the workspace default role");
+        let (foreign_workspace_id, _) = create_workspace(&state).await;
+        let foreign_role_id = seed_role_target(
+            &state,
+            foreign_workspace_id,
+            "Foreign admin",
+            Some(user_workspace_id),
+        )
+        .await;
+
+        let payload = run_query_with_auth(
+            &state,
+            workspace_id,
+            CURRENT_USER_MEMBERS_QUERY,
+            json!({}),
+            Some(&auth),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "the member list query failed: {}",
+            payload.to_json()
+        );
+
+        let roles = member_roles(&payload, user_workspace_id);
+        assert!(
+            roles
+                .iter()
+                .any(|role| role["id"] == assigned_role_id.to_string()),
+            "the member's own role must still be listed once the query is scoped: {roles:?}"
+        );
+        assert!(
+            roles
+                .iter()
+                .all(|role| role["id"] != foreign_role_id.to_string()),
+            "workspace_member_rows must bind rt.\"workspaceId\" to the caller's workspace, the way \
+             events/acl.rs and the userWorkspace join in the same function do, so another \
+             tenant's role target cannot reach this member: {roles:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_five_chat_roots_answer_the_ai_gate_not_a_stub_shape() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ai-route-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the AI root routing");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        for name in [
+            "createChatThread",
+            "openDirectMessage",
+            "sendChatMessage",
+            "retryChatMessage",
+            "stopAgentChatStream",
+        ] {
+            let payload =
+                run_field_with_auth(&state, workspace_id, name, Vec::new(), false, Some(&auth))
+                    .await;
+
+            assert_eq!(
+                payload.errors.len(),
+                1,
+                "{name} must reach crate::ai::dispatch, whose AI-flag gate answers one error, \
+                 while the stub responder answers {name}'s declared default with no errors: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].code,
+                "NOT_FOUND",
+                "{name} must surface the ai::errors::thread_not_found code that \
+                 ai/chat.rs::assert_ai_flag maps to: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].message,
+                "Thread not found",
+                "{name} must surface the ai::errors::thread_not_found message: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["subCode"],
+                "THREAD_NOT_FOUND",
+                "{name} must surface the ai::errors::thread_not_found subCode: {}",
+                payload.to_json()
+            );
+            assert!(
+                payload.data.is_none(),
+                "{name} must not answer a stub data node: {}",
+                payload.to_json()
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn the_three_agent_roots_answer_the_ai_gate_not_a_stub_shape() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ai-agent-route-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the agent root routing");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        for name in ["runAgent", "generate", "stopGenerate"] {
+            let payload =
+                run_field_with_auth(&state, workspace_id, name, Vec::new(), false, Some(&auth))
+                    .await;
+
+            assert_eq!(
+                payload.errors.len(),
+                1,
+                "{name} must reach crate::ai::dispatch, whose AI-flag gate answers one error, \
+                 while the stub responder answers {name}'s declared default with no errors: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].code,
+                "FORBIDDEN",
+                "{name} must surface the ai::errors::permission_flag_denied code that \
+                 agent_run::caller plus assert_caller_has_ai_flag produce: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].message,
+                "Entity performing the request does not have permission",
+                "{name} must surface the ai::errors::permission_flag_denied message: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["subCode"],
+                "PERMISSION_DENIED",
+                "{name} must surface the ai::errors::permission_flag_denied subCode: {}",
+                payload.to_json()
+            );
+            assert!(
+                payload.data.is_none(),
+                "{name} must not answer a stub data node: {}",
+                payload.to_json()
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn the_chat_thread_query_still_reaches_the_ai_module_argument_gate() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("ai-thread-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the chatThread routing");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        let payload = run_field_with_auth(
+            &state,
+            workspace_id,
+            "chatThread",
+            Vec::new(),
+            true,
+            Some(&auth),
+        )
+        .await;
+
+        assert_eq!(
+            payload.errors.len(),
+            1,
+            "chatThread must keep reaching ai::thread::chat_thread, which requires the id \
+             argument before any lookup: {}",
+            payload.to_json()
+        );
+        assert_eq!(payload.errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+        assert_eq!(payload.errors[0].message, "id argument must be a string");
+        assert!(payload.data.is_none());
+    }
+
+    #[tokio::test]
+    async fn the_stub_roots_without_an_implementation_keep_answering_their_declared_defaults() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+
+        let runs =
+            run_field_with_auth(&state, workspace_id, "agentRuns", Vec::new(), true, None).await;
+        assert!(
+            runs.errors.is_empty(),
+            "agentRuns has no ai::dispatch arm, so the stub responder must still answer its \
+             [AgentRun!]! default: {}",
+            runs.to_json()
+        );
+        assert_eq!(runs.to_json()["data"]["agentRuns"], json!([]));
+
+        let usage =
+            run_field_with_auth(&state, workspace_id, "aiChatUsage", Vec::new(), true, None).await;
+        assert!(
+            usage.errors.is_empty(),
+            "aiChatUsage has no ai::dispatch arm, so the stub responder must still answer its \
+             nullable AiChatUsage default: {}",
+            usage.to_json()
+        );
+        assert!(usage.to_json()["data"]["aiChatUsage"].is_null());
+        assert_eq!(
+            usage.to_json()["data"].as_object().map(|d| d.len()),
+            Some(1)
+        );
+
+        let event = run_field_with_auth(
+            &state,
+            workspace_id,
+            "onAgentChatEvent",
+            Vec::new(),
+            false,
+            None,
+        )
+        .await;
+        assert_eq!(
+            event.errors[0].message,
+            "Cannot query field \"onAgentChatEvent\" on type.",
+            "the subscription root must stay out of dispatch, which answers the kind mismatch the \
+             same way as before: {}",
+            event.to_json()
+        );
+        assert_eq!(event.errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+    }
+
     #[tokio::test]
     async fn the_current_user_lists_the_available_workspaces() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {

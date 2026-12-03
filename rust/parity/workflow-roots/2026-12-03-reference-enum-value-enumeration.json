@@ -1,0 +1,33 @@
+{
+  "CoreWorkflowOrderByField": [
+    "UPDATED_AT",
+    "NAME"
+  ],
+  "CoreWorkflowOrderByDirection": [
+    "ASC",
+    "DESC"
+  ],
+  "CoreWorkflowFilterLogicalOperator": [
+    "AND",
+    "OR"
+  ],
+  "CoreWorkflowFilterFieldKey": [
+    "NAME",
+    "STATUSES",
+    "IS_SYSTEM",
+    "UPDATED_AT"
+  ],
+  "CoreWorkflowFilterOperand": [
+    "IS",
+    "IS_NOT",
+    "CONTAINS",
+    "DOES_NOT_CONTAIN",
+    "IS_EMPTY",
+    "IS_NOT_EMPTY",
+    "IS_BEFORE",
+    "IS_AFTER",
+    "IS_TODAY",
+    "IS_IN_PAST",
+    "IS_IN_FUTURE"
+  ]
+}

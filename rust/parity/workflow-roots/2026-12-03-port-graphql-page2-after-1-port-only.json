@@ -1,0 +1,94 @@
+{
+  "origin": "http://127.0.0.1:3051",
+  "plane": "/graphql",
+  "httpStatus": 200,
+  "variables": {
+    "first": 1,
+    "after": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAzVDAwOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYSJ9",
+    "orderBy": "UPDATED_AT",
+    "orderByDirection": "DESC",
+    "filter": {
+      "logicalOperator": "AND",
+      "rules": [
+        {
+          "fieldKey": "IS_SYSTEM",
+          "operand": "IS",
+          "value": "false",
+          "timezone": null
+        }
+      ]
+    }
+  },
+  "response": {
+    "data": {
+      "coreWorkflows": {
+        "edges": [
+          {
+            "node": {
+              "id": "7f1a0000-0000-4000-8000-00000000000b",
+              "name": "CW-PARITY Draft Only",
+              "statuses": [
+                "DRAFT"
+              ],
+              "workspaceWorkflowId": null,
+              "isSystem": false,
+              "visibility": "WORKSPACE",
+              "canChangeVisibility": true,
+              "updatedAt": "2026-12-02T23:09:14.493Z",
+              "__typename": "CoreWorkflowDTO"
+            },
+            "cursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIzOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYiJ9",
+            "__typename": "CoreWorkflowEdge"
+          }
+        ],
+        "pageInfo": {
+          "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIzOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYiJ9",
+          "hasNextPage": false,
+          "__typename": "CoreWorkflowPageInfo"
+        },
+        "totalCount": 2,
+        "runSummaries": [
+          {
+            "coreWorkflowId": "7f1a0000-0000-4000-8000-00000000000b",
+            "runCountLast14Days": 1,
+            "isRunCountLowerBound": false,
+            "recentRuns": [
+              {
+                "id": "a063efd4-d078-49a2-bfeb-03ae17588b74",
+                "status": "FAILED",
+                "createdAt": "2026-12-02T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              }
+            ],
+            "__typename": "CoreWorkflowRunSummary"
+          }
+        ],
+        "__typename": "CoreWorkflowConnection"
+      }
+    }
+  },
+  "fieldTypes": {
+    "coreWorkflows.edges": "list",
+    "coreWorkflows.edges.node.id": "str",
+    "coreWorkflows.edges.node.name": "str",
+    "coreWorkflows.edges.node.statuses": "list",
+    "coreWorkflows.edges.node.workspaceWorkflowId": "null",
+    "coreWorkflows.edges.node.isSystem": "bool",
+    "coreWorkflows.edges.node.visibility": "str",
+    "coreWorkflows.edges.node.canChangeVisibility": "bool",
+    "coreWorkflows.edges.node.updatedAt": "str",
+    "coreWorkflows.edges.cursor": "str",
+    "coreWorkflows.pageInfo.endCursor": "str",
+    "coreWorkflows.pageInfo.hasNextPage": "bool",
+    "coreWorkflows.totalCount": "int",
+    "coreWorkflows.runSummaries": "list",
+    "coreWorkflows.runSummaries.coreWorkflowId": "str",
+    "coreWorkflows.runSummaries.runCountLast14Days": "int",
+    "coreWorkflows.runSummaries.isRunCountLowerBound": "bool",
+    "coreWorkflows.runSummaries.recentRuns": "list",
+    "coreWorkflows.runSummaries.recentRuns.id": "str",
+    "coreWorkflows.runSummaries.recentRuns.status": "str",
+    "coreWorkflows.runSummaries.recentRuns.createdAt": "str"
+  },
+  "errors": null
+}

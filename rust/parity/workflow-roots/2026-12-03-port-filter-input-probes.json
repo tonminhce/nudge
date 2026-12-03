@@ -1,0 +1,46 @@
+{
+  "filter-unknown-key": {
+    "httpStatus": 200,
+    "errors": []
+  },
+  "rule-unknown-key": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Field Key:  not found",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "bad-logical": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Value: NOT_A_LOGIC not found",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "bad-fieldkey": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Field Key: NOT_A_KEY not found",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "bad-operand": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Value: NOT_AN_OPERAND not found",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "rules-not-list": {
+    "httpStatus": 200,
+    "errors": []
+  }
+}

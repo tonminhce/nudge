@@ -48,6 +48,27 @@ const FILTER_OPERANDS: [&str; 12] = [
 ];
 const FILTER_LOGICAL_OPERATORS: [&str; 2] = ["AND", "OR"];
 
+const ORDER_BY_FIELD_TYPE: &str = "CoreWorkflowOrderByField";
+const ORDER_BY_DIRECTION_TYPE: &str = "CoreWorkflowOrderByDirection";
+const FILTER_LOGICAL_OPERATOR_TYPE: &str = "CoreWorkflowFilterLogicalOperator";
+const FILTER_FIELD_KEY_TYPE: &str = "CoreWorkflowFilterFieldKey";
+const FILTER_OPERAND_TYPE: &str = "CoreWorkflowFilterOperand";
+const FILTER_INPUT_TYPE: &str = "CoreWorkflowFilterInput";
+const RULE_INPUT_TYPE: &str = "CoreWorkflowFilterRuleInput";
+
+const FILTER_INPUT_FIELDS: [&str; 2] = ["logicalOperator", "rules"];
+const RULE_INPUT_FIELDS: [&str; 4] = ["fieldKey", "operand", "value", "timezone"];
+
+const OPERANDS_REQUIRING_VALUE: [(&str, &[&str]); 4] = [
+    ("NAME", &["IS", "IS_NOT", "CONTAINS", "DOES_NOT_CONTAIN"]),
+    (
+        "UPDATED_AT",
+        &["IS", "IS_BEFORE", "IS_AFTER", "IS_RELATIVE"],
+    ),
+    ("STATUSES", &["CONTAINS", "DOES_NOT_CONTAIN"]),
+    ("IS_SYSTEM", &["IS"]),
+];
+
 const WORKFLOW_STATUSES: [&str; 3] = ["DRAFT", "ACTIVE", "DEACTIVATED"];
 
 const NAME_COLUMN: &str = "c.name";
@@ -119,11 +140,74 @@ fn unknown_argument(name: &str, field: &FieldSelection) -> GraphQlError {
     .with_location(field.line, field.column)
 }
 
-fn invalid_enum(type_name: &str, value: &str, field: &FieldSelection) -> GraphQlError {
-    GraphQlError::validation(format!(
-        "Enum \"{type_name}\" cannot represent non-enum value: \"{value}\"."
-    ))
-    .with_location(field.line, field.column)
+fn render_literal(value: &Value) -> String {
+    match value {
+        Value::String(text) => format!("\"{text}\""),
+        Value::Object(object) => format!(
+            "{{ {} }}",
+            object
+                .iter()
+                .map(|(key, item)| format!("{key}: {}", render_literal(item)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::Array(items) => format!(
+            "[{}]",
+            items
+                .iter()
+                .map(render_literal)
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        other => other.to_string(),
+    }
+}
+
+fn validation_at(message: String, field: &FieldSelection) -> GraphQlError {
+    GraphQlError::validation(message).with_location(field.line, field.column)
+}
+
+fn enum_membership_message(type_name: &str, value: &str, options: &[&str]) -> String {
+    format!(
+        "Value \"{value}\" does not exist in \"{type_name}\" enum.{}",
+        crate::metadata::api::selection::enum_suggestion_from(value, options)
+    )
+}
+
+fn enum_value_missing(
+    type_name: &str,
+    value: &str,
+    options: &[&str],
+    field: &FieldSelection,
+) -> GraphQlError {
+    validation_at(enum_membership_message(type_name, value, options), field)
+}
+
+fn enum_non_string(type_name: &str, value: &Value, field: &FieldSelection) -> GraphQlError {
+    validation_at(
+        format!(
+            "Enum \"{type_name}\" cannot represent non-string value: {}.",
+            render_literal(value)
+        ),
+        field,
+    )
+}
+
+fn non_integer(value: &Value, field: &FieldSelection) -> GraphQlError {
+    validation_at(
+        format!(
+            "Int cannot represent non-integer value: {}",
+            render_literal(value)
+        ),
+        field,
+    )
+}
+
+fn not_an_object(type_name: &str, field: &FieldSelection) -> GraphQlError {
+    validation_at(
+        format!("Expected type \"{type_name}\" to be an object."),
+        field,
+    )
 }
 
 fn escape_for_ilike(value: &str) -> String {
@@ -164,7 +248,7 @@ fn parse_first(field: &FieldSelection) -> Result<i64, GraphQlError> {
         return Ok(DEFAULT_FIRST);
     };
     let Some(number) = value.as_i64() else {
-        return Err(GraphQlError::variable_coercion("first must be a number"));
+        return Err(non_integer(value, field));
     };
     if number < MIN_FIRST {
         return Err(GraphQlError::user_input("first must not be less than 1"));
@@ -188,12 +272,12 @@ fn resolve_enum(
         return Ok(default.to_string());
     };
     let Some(text) = raw.as_str() else {
-        return Err(invalid_enum(type_name, &raw.to_string(), field));
+        return Err(enum_non_string(type_name, raw, field));
     };
     if values.contains(&text) {
         Ok(text.to_string())
     } else {
-        Err(invalid_enum(type_name, text, field))
+        Err(enum_value_missing(type_name, text, values, field))
     }
 }
 
@@ -265,6 +349,158 @@ fn unsupported_operand(operand: &str, field_key: &str) -> GraphQlError {
     ))
 }
 
+fn operand_requires_value(field_key: &str, operand: &str) -> bool {
+    OPERANDS_REQUIRING_VALUE
+        .iter()
+        .find(|(name, _)| *name == field_key)
+        .is_some_and(|(_, operands)| operands.contains(&operand))
+}
+
+fn required_field(name: &str, type_ref: &str, field: &FieldSelection) -> GraphQlError {
+    validation_at(
+        format!("Field \"{name}\" of required type \"{type_ref}\" was not provided."),
+        field,
+    )
+}
+
+fn undefined_field(name: &str, type_name: &str, field: &FieldSelection) -> GraphQlError {
+    validation_at(
+        format!("Field \"{name}\" is not defined by type \"{type_name}\"."),
+        field,
+    )
+}
+
+fn non_string(value: &Value, field: &FieldSelection) -> GraphQlError {
+    validation_at(
+        format!(
+            "String cannot represent a non string value: {}",
+            render_literal(value)
+        ),
+        field,
+    )
+}
+
+fn validate_string_member(
+    object: &Map<String, Value>,
+    name: &str,
+    field: &FieldSelection,
+) -> Result<Option<String>, GraphQlError> {
+    match object.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(text)) => Ok(Some(text.clone())),
+        Some(other) => Err(non_string(other, field)),
+    }
+}
+
+fn validate_rule_input(
+    rule: &Value,
+    field: &FieldSelection,
+) -> Result<Option<Map<String, Value>>, GraphQlError> {
+    let Value::Object(rule) = rule else {
+        if rule.is_null() {
+            return Err(validation_at(
+                format!("Expected non-nullable type \"{RULE_INPUT_TYPE}!\" not to be null."),
+                field,
+            ));
+        }
+        return Err(not_an_object(RULE_INPUT_TYPE, field));
+    };
+
+    let Some(field_key) = validate_string_member(rule, "fieldKey", field)? else {
+        return Err(required_field(
+            "fieldKey",
+            &format!("{FILTER_FIELD_KEY_TYPE}!"),
+            field,
+        ));
+    };
+    let Some(operand) = validate_string_member(rule, "operand", field)? else {
+        return Err(required_field(
+            "operand",
+            &format!("{FILTER_OPERAND_TYPE}!"),
+            field,
+        ));
+    };
+    validate_string_member(rule, "value", field)?;
+    validate_string_member(rule, "timezone", field)?;
+
+    if !FILTER_FIELD_KEYS.contains(&field_key.as_str()) {
+        return Err(enum_value_missing(
+            FILTER_FIELD_KEY_TYPE,
+            &field_key,
+            &FILTER_FIELD_KEYS,
+            field,
+        ));
+    }
+    if !FILTER_OPERANDS.contains(&operand.as_str()) {
+        return Err(enum_value_missing(
+            FILTER_OPERAND_TYPE,
+            &operand,
+            &FILTER_OPERANDS,
+            field,
+        ));
+    }
+    if let Some(unknown) = rule
+        .keys()
+        .find(|key| !RULE_INPUT_FIELDS.contains(&key.as_str()))
+    {
+        return Err(undefined_field(unknown, RULE_INPUT_TYPE, field));
+    }
+
+    Ok(Some(rule.clone()))
+}
+
+fn validate_filter_input(field: &FieldSelection) -> Result<(), GraphQlError> {
+    let Some(raw) = arg_value(field, "filter") else {
+        return Ok(());
+    };
+
+    let Value::Object(filter) = raw else {
+        return Err(not_an_object(FILTER_INPUT_TYPE, field));
+    };
+
+    let Some(logical_operator) = validate_string_member(filter, "logicalOperator", field)? else {
+        return Err(required_field(
+            "logicalOperator",
+            &format!("{FILTER_LOGICAL_OPERATOR_TYPE}!"),
+            field,
+        ));
+    };
+    if !FILTER_LOGICAL_OPERATORS.contains(&logical_operator.as_str()) {
+        return Err(enum_value_missing(
+            FILTER_LOGICAL_OPERATOR_TYPE,
+            &logical_operator,
+            &FILTER_LOGICAL_OPERATORS,
+            field,
+        ));
+    }
+
+    let Some(rules) = filter.get("rules").filter(|rules| !rules.is_null()) else {
+        return Err(required_field(
+            "rules",
+            &format!("[{RULE_INPUT_TYPE}!]!"),
+            field,
+        ));
+    };
+
+    let items = match rules {
+        Value::Array(items) => items.clone(),
+        other => vec![other.clone()],
+    };
+
+    for item in &items {
+        validate_rule_input(item, field)?;
+    }
+
+    if let Some(unknown) = filter
+        .keys()
+        .find(|key| !FILTER_INPUT_FIELDS.contains(&key.as_str()))
+    {
+        return Err(undefined_field(unknown, FILTER_INPUT_TYPE, field));
+    }
+
+    Ok(())
+}
+
 fn build_statuses_predicate(
     operand: &str,
     field_key: &str,
@@ -331,24 +567,36 @@ fn build_rule_predicate(
     let value = rule_string(rule, "value").unwrap_or_default();
 
     if !FILTER_FIELD_KEYS.contains(&field_key.as_str()) {
-        return Err(GraphQlError::validation(format!(
-            "Field Key: {field_key} not found"
+        return Err(GraphQlError::validation(enum_membership_message(
+            FILTER_FIELD_KEY_TYPE,
+            &field_key,
+            &FILTER_FIELD_KEYS,
         )));
     }
     if !FILTER_OPERANDS.contains(&operand.as_str()) {
-        return Err(GraphQlError::validation(format!(
-            "Value: {operand} not found"
+        return Err(GraphQlError::validation(enum_membership_message(
+            FILTER_OPERAND_TYPE,
+            &operand,
+            &FILTER_OPERANDS,
+        )));
+    }
+    if operand_requires_value(&field_key, &operand) && value.trim().is_empty() {
+        return Err(GraphQlError::user_input(format!(
+            "Operand {operand} on field {field_key} requires a value"
         )));
     }
     if operand == "IS_RELATIVE" {
+        if field_key == "UPDATED_AT" {
+            return Err(GraphQlError::user_input(
+                "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+                    .to_string(),
+            ));
+        }
         return Err(unsupported_operand(&operand, &field_key));
     }
 
     let predicate = match (field_key.as_str(), operand.as_str()) {
         ("NAME", "CONTAINS") | ("NAME", "DOES_NOT_CONTAIN") => {
-            if value.trim().is_empty() {
-                return Err(unsupported_operand(&operand, &field_key));
-            }
             let parameter = accumulator.bind_text(&format!("%{}%", escape_for_ilike(value.trim())));
             let comparison = if operand == "DOES_NOT_CONTAIN" {
                 format!("{NAME_COLUMN} NOT ILIKE {parameter} ESCAPE '\\'")
@@ -429,18 +677,16 @@ fn parse_filter(
         predicate: None,
         binds: Vec::new(),
     };
+    validate_filter_input(field)?;
     let Some(filter) = arg_value(field, "filter").and_then(Value::as_object) else {
         return Ok(empty());
     };
     let logical_operator =
         rule_string(filter, "logicalOperator").unwrap_or_else(|| String::from("AND"));
-    if !FILTER_LOGICAL_OPERATORS.contains(&logical_operator.as_str()) {
-        return Err(GraphQlError::validation(format!(
-            "Value: {logical_operator} not found"
-        )));
-    }
-    let Some(rules) = filter.get("rules").and_then(Value::as_array) else {
-        return Ok(empty());
+    let rules = match filter.get("rules") {
+        Some(Value::Array(rules)) => rules.clone(),
+        Some(Value::Object(rule)) => vec![Value::Object(rule.clone())],
+        _ => return Ok(empty()),
     };
     if rules.is_empty() {
         return Ok(empty());
@@ -532,14 +778,14 @@ pub async fn core_workflows(
     let order_by = resolve_enum(
         field,
         "orderBy",
-        "CoreWorkflowOrderByField",
+        ORDER_BY_FIELD_TYPE,
         &ORDER_BY_FIELDS,
         "UPDATED_AT",
     )?;
     let order_direction = resolve_enum(
         field,
         "orderByDirection",
-        "CoreWorkflowOrderByDirection",
+        ORDER_BY_DIRECTION_TYPE,
         &ORDER_BY_DIRECTIONS,
         "DESC",
     )?;
@@ -1089,6 +1335,16 @@ mod tests {
     }
 
     #[test]
+    fn the_root_is_admitted_on_the_core_plane_and_rejected_on_the_metadata_plane() {
+        assert!(crate::query::entry::graphql::core_root_field(
+            "coreWorkflows"
+        ));
+        assert!(!crate::metadata::api::is_metadata_root_field(
+            "coreWorkflows"
+        ));
+    }
+
+    #[test]
     fn unknown_argument_is_a_validation_error_naming_the_root() {
         let field = test_field(vec![("bogus", json!(1))], Vec::new());
         let error = reject_unknown_arguments(&field).expect_err("unknown argument rejected");
@@ -1278,11 +1534,49 @@ mod tests {
         let bad_field = json!([{"fieldKey":"NOPE","operand":"IS","value":"x"}]);
         let error = parse_filter(&filter_field(bad_field, "AND"), 4)
             .expect_err("unknown field key rejected");
-        assert!(error.message.contains("Field Key: NOPE not found"));
+        assert!(error
+            .message
+            .contains("Value \"NOPE\" does not exist in \"CoreWorkflowFilterFieldKey\" enum."));
         let bad_operand = json!([{"fieldKey":"NAME","operand":"NOPE","value":"x"}]);
         let error = parse_filter(&filter_field(bad_operand, "AND"), 4)
             .expect_err("unknown operand rejected");
-        assert!(error.message.contains("Value: NOPE not found"));
+        assert!(error
+            .message
+            .contains("Value \"NOPE\" does not exist in \"CoreWorkflowFilterOperand\" enum."));
+    }
+
+    #[test]
+    fn enum_membership_errors_carry_the_reference_suggestion_rule() {
+        let bad_field = json!([{"fieldKey":"NOPE","operand":"IS","value":"x"}]);
+        let error = parse_filter(&filter_field(bad_field, "AND"), 4)
+            .expect_err("unknown field key rejected");
+        assert_eq!(
+            error.message,
+            "Value \"NOPE\" does not exist in \"CoreWorkflowFilterFieldKey\" enum. \
+             Did you mean the enum value \"NAME\"?"
+        );
+
+        let bad_operand = json!([{"fieldKey":"NAME","operand":"NOPE","value":"x"}]);
+        let error = parse_filter(&filter_field(bad_operand, "AND"), 4)
+            .expect_err("unknown operand rejected");
+        assert_eq!(
+            error.message,
+            "Value \"NOPE\" does not exist in \"CoreWorkflowFilterOperand\" enum."
+        );
+
+        let bad_direction = test_field(vec![("orderByDirection", json!("SIDEWAYS"))], Vec::new());
+        let error = resolve_enum(
+            &bad_direction,
+            "orderByDirection",
+            ORDER_BY_DIRECTION_TYPE,
+            &ORDER_BY_DIRECTIONS,
+            "DESC",
+        )
+        .expect_err("unknown direction rejected");
+        assert_eq!(
+            error.message,
+            "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+        );
     }
 
     #[test]
@@ -1290,6 +1584,187 @@ mod tests {
         let rules = json!([{"fieldKey":"NAME","operand":"IS_BEFORE","value":"2024-01-01"}]);
         let error = parse_filter(&filter_field(rules, "AND"), 4)
             .expect_err("IS_BEFORE is not a NAME operand in the reference");
+        assert!(error
+            .message
+            .contains("Operand IS_BEFORE is not supported on field NAME"));
+    }
+
+    fn filter_argument(value: Value) -> FieldSelection {
+        test_field(vec![("filter", value)], Vec::new())
+    }
+
+    #[test]
+    fn filter_input_shape_uses_the_reference_validation_wording() {
+        let cases = [
+            (
+                json!("nope"),
+                "Expected type \"CoreWorkflowFilterInput\" to be an object.",
+            ),
+            (
+                json!({"rules": []}),
+                "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+            ),
+            (
+                json!({"logicalOperator": "AND"}),
+                "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided.",
+            ),
+            (
+                json!({"logicalOperator": "NOT_A_LOGIC", "rules": []}),
+                "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum.",
+            ),
+            (
+                json!({"logicalOperator": "AND", "rules": [], "bogusKey": 1}),
+                "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+            ),
+            (
+                json!({"logicalOperator": "AND", "rules": [{"bogusKey": 1}]}),
+                "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+            ),
+            (
+                json!({"logicalOperator": "AND", "rules": [null]}),
+                "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null.",
+            ),
+            (
+                json!({"logicalOperator": "AND", "rules": ["nope"]}),
+                "Expected type \"CoreWorkflowFilterRuleInput\" to be an object.",
+            ),
+            (
+                json!({"logicalOperator": "AND", "rules": [{"fieldKey": "NAME", "operand": "IS", "value": {"a": 1}}]}),
+                "String cannot represent a non string value: { a: 1 }",
+            ),
+        ];
+
+        for (value, message) in cases {
+            let error = parse_filter(&filter_argument(value), 4).expect_err(message);
+            assert!(error.message.contains(message), "{:?}", error.message);
+        }
+    }
+
+    #[test]
+    fn unknown_rule_key_reports_after_the_rule_required_fields() {
+        let value = json!({
+            "logicalOperator": "AND",
+            "bogusKey": 1,
+            "rules": [{"bogusRuleKey": 1}],
+        });
+        let error = parse_filter(&filter_argument(value), 4)
+            .expect_err("rule required fields outrank the filter unknown key");
+        assert!(error.message.contains(
+            "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided."
+        ));
+    }
+
+    #[test]
+    fn a_single_rule_object_is_coerced_into_the_rule_list() {
+        let value = json!({
+            "logicalOperator": "AND",
+            "rules": {"fieldKey": "NAME", "operand": "CONTAINS", "value": "Ren"},
+        });
+        let plan = parse_filter(&filter_argument(value), 4).expect("single rule coerced");
+        assert_eq!(
+            plan.predicate.as_deref(),
+            Some("(c.name ILIKE $4 ESCAPE '\\')")
+        );
+    }
+
+    #[test]
+    fn enum_argument_errors_name_the_reference_enum_types() {
+        let error = resolve_enum(
+            &test_field(vec![("orderBy", json!("NOT_A_FIELD"))], Vec::new()),
+            "orderBy",
+            ORDER_BY_FIELD_TYPE,
+            &ORDER_BY_FIELDS,
+            "UPDATED_AT",
+        )
+        .expect_err("unknown orderBy rejected");
+        assert!(error.message.contains(
+            "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum."
+        ));
+
+        let error = resolve_enum(
+            &test_field(vec![("orderBy", json!(5))], Vec::new()),
+            "orderBy",
+            ORDER_BY_FIELD_TYPE,
+            &ORDER_BY_FIELDS,
+            "UPDATED_AT",
+        )
+        .expect_err("non-string orderBy rejected");
+        assert!(error
+            .message
+            .contains("Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5."));
+
+        let error = resolve_enum(
+            &test_field(vec![("orderByDirection", json!("SIDEWAYS"))], Vec::new()),
+            "orderByDirection",
+            ORDER_BY_DIRECTION_TYPE,
+            &ORDER_BY_DIRECTIONS,
+            "DESC",
+        )
+        .expect_err("unknown direction rejected");
+        assert!(error.message.contains(
+            "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+        ));
+    }
+
+    #[test]
+    fn a_non_integer_first_carries_the_reference_scalar_message() {
+        let error = parse_first(&test_field(vec![("first", json!(1.5))], Vec::new()))
+            .expect_err("float rejected");
+        assert!(error
+            .message
+            .contains("Int cannot represent non-integer value: 1.5"));
+        let error = parse_first(&test_field(vec![("first", json!("60"))], Vec::new()))
+            .expect_err("string rejected");
+        assert!(error
+            .message
+            .contains("Int cannot represent non-integer value: \"60\""));
+    }
+
+    #[test]
+    fn a_missing_value_outranks_the_operand_specific_message() {
+        let cases = [
+            (
+                json!([{"fieldKey": "NAME", "operand": "IS"}]),
+                "Operand IS on field NAME requires a value",
+            ),
+            (
+                json!([{"fieldKey": "NAME", "operand": "CONTAINS", "value": "   "}]),
+                "Operand CONTAINS on field NAME requires a value",
+            ),
+            (
+                json!([{"fieldKey": "UPDATED_AT", "operand": "IS_BEFORE"}]),
+                "Operand IS_BEFORE on field UPDATED_AT requires a value",
+            ),
+            (
+                json!([{"fieldKey": "STATUSES", "operand": "CONTAINS"}]),
+                "Operand CONTAINS on field STATUSES requires a value",
+            ),
+            (
+                json!([{"fieldKey": "IS_SYSTEM", "operand": "IS"}]),
+                "Operand IS on field IS_SYSTEM requires a value",
+            ),
+            (
+                json!([{"fieldKey": "UPDATED_AT", "operand": "IS_RELATIVE"}]),
+                "Operand IS_RELATIVE on field UPDATED_AT requires a value",
+            ),
+        ];
+
+        for (rules, message) in cases {
+            let error = parse_filter(&filter_field(rules, "AND"), 4).expect_err(message);
+            assert!(error.message.contains(message), "{:?}", error.message);
+        }
+
+        let rules =
+            json!([{"fieldKey": "UPDATED_AT", "operand": "IS_RELATIVE", "value": "LAST_7_DAYS"}]);
+        let error = parse_filter(&filter_field(rules, "AND"), 4)
+            .expect_err("the reference has no accepted relative value shape");
+        assert!(error.message.contains(
+            "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+        ));
+
+        let unsupported = json!([{"fieldKey": "NAME", "operand": "IS_BEFORE"}]);
+        let error = parse_filter(&filter_field(unsupported, "AND"), 4)
+            .expect_err("support outranks the value requirement");
         assert!(error
             .message
             .contains("Operand IS_BEFORE is not supported on field NAME"));

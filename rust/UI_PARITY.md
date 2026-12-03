@@ -8308,15 +8308,31 @@ ported shell; the reference documents they are pinned to are in `reference-graph
 
 ### Open tasks (clusters 1–2)
 
-1. **Missing server roots block `/workflows` from its populated branch, its footer and its CTA.**
-   The port has no `coreWorkflows` on either plane. The reference answers `POST /graphql`
-   `GetCoreWorkflows` with `{coreWorkflows:{edges:[{node:{id,name,statuses,lastPublishedCoreWorkflowVersionId,
-   applicationId,visibility,canChangeVisibility,createdAt,updatedAt,trigger,...},cursor}],
-   pageInfo:{hasNextPage,hasPreviousPage,startCursor,endCursor},totalCount,
-   runSummaries:[{coreWorkflowId,workflowId,status,successCount,failureCount,runtimeSeconds,averageRuntimeSeconds}],
-   recentRuns:[{coreWorkflowId,workflowId,status,runtimeSeconds,...}]}}` with `totalCount:0` in the
-   reference workspace. Outside this lane's ownership (`rust/crates/server/src/workflow/`), so the page
-   ships on its error branch instead of faking a success shape.
+1. **`coreWorkflows` now resolves on the core plane; `/metadata` still rejects it, which is what the
+   reference does there too.** The resolver is `rust/crates/server/src/workflow/core_list.rs`
+   (`core_workflows` at `:764`), declared in `CORE_ROOT_FIELDS` at `query/entry/graphql.rs:3576` and
+   dispatched at `:3614`. The contract it is pinned to is the reference frontend's own document
+   (`rust/parity/workflow-roots/get-core-workflows.graphql`, captured from `:3001`), which asks for node
+   `id,name,statuses,workspaceWorkflowId,isSystem,visibility,canChangeVisibility,updatedAt`,
+   `pageInfo{endCursor,hasNextPage}`, `totalCount` and
+   `runSummaries{coreWorkflowId,runCountLast14Days,isRunCountLowerBound,recentRuns{id,status,createdAt}}`.
+   The shape this row previously paraphrased — `hasPreviousPage`, `startCursor`,
+   `lastPublishedCoreWorkflowVersionId`, `applicationId`, `createdAt`, `trigger`, `workflowId`,
+   `successCount`, `failureCount`, `runtimeSeconds` — is in neither that document nor the reference's wire
+   response (`rust/parity/workflow-roots/2026-12-03-reference-graphql-empty.json`), so none of it is ported.
+   Introspection cannot pin any of it: the family is hidden on both planes (0 occurrences of `coreWorkflows`
+   in `rust/parity/workflow/reference-workflow-schema-2026-12-03.json`, 664 types on `/graphql` against 730
+   on `/metadata`), so the differ has no rows for it and the ledger evidence is live captures plus tests —
+   recipe and ceiling in `rust/parity/workflow-roots/README.md`. Still open here:
+   (a) `CoreWorkflowVersion` and the version roots have no port counterpart, so a workflow's version list and
+   the editor's version switching remain unbacked; (b) the reference answers request-level coercion with
+   HTTP 400 and reports 3-4 validation errors at once, the core plane answers 200 with the first one
+   (`query/entry/graphql.rs`, owned by the error-transport lane); (c) literals and variables are worded
+   differently by the reference (`Field "CoreWorkflowFilterInput.logicalOperator" of required type …` for a
+   literal, unqualified for a variable) and the port's parsed `FieldSelection` has already lost that
+   provenance, so the port pins the unqualified form; (d) the `/workflows` card's populated branch has not
+   been re-captured in a browser this lane — the page already issues `GetCoreWorkflows`
+   (`pages/core_index.rs:884`), but `rust/crates/front-app/**` is outside this lane's ownership.
 2. **No `/metadata` field `agents` on the port.** `FindManyAgents` reaches a workspace whose agents root is
    absent here, which is why the port `/agents` list renders the "Something went wrong" branch on the
    reference and the empty branch on the port. The reference's populated list cannot be paired either way

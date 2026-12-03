@@ -97,8 +97,8 @@ def seed(database, workspace):
 INSERT INTO core."user" (id, email, "firstName", "lastName")
   VALUES ('{other_user}', 'cw-parity-other@example.com', 'Parity', 'Other')
   ON CONFLICT (id) DO NOTHING;
-INSERT INTO core."userWorkspace" (id, "userId", "workspaceId", "displayName")
-  VALUES ('{other_uw}', '{other_user}', '{workspace}', 'Parity Other')
+INSERT INTO core."userWorkspace" (id, "userId", "workspaceId")
+  VALUES ('{other_uw}', '{other_user}', '{workspace}')
   ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO core."workflow"
@@ -156,7 +156,7 @@ INSERT INTO core."workflowVersion"
     run_values.append(
         "(gen_random_uuid(), "
         f"'{NAME_PREFIX} draft run', 'FAILED'::\"{schema}\".\"workflowRun_status_enum\", "
-        "now() - interval '1 day', '{{}}'::jsonb, "
+        "now() - interval '1 day', '{}'::jsonb, "
         "'7f1a0000-0000-4000-8000-00000000000b')"
     )
     psql(
@@ -167,7 +167,6 @@ INSERT INTO core."workflowVersion"
         + ",\n  ".join(run_values)
         + ";\n",
     )
-    del runs
 
     manifest = {
         "database": database,
@@ -219,7 +218,9 @@ def main():
 def drop_runs_known(database):
     rows = psql(
         database,
-        "select \"databaseSchema\" from core.\"workspace\" where \"databaseSchema\" is not null",
+        "select \"databaseSchema\" from core.\"workspace\" "
+        "where \"databaseSchema\" is not null and "
+        "to_regclass('\"' || \"databaseSchema\" || '\".\"workflowRun\"') is not null",
     ).splitlines()
     for schema in rows:
         psql(
