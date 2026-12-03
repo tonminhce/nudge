@@ -8747,3 +8747,44 @@ open after batch K: #196 (eight stub-answering AI mutations), #154/#160/#168, #2
 (twelve auth stub pages), #209 (four missing cell-renderer arms). No row here is closed without a
 two-sided capture.
 
+
+## Post-batch-K sweep, the unlanded-work watch-list, and the #215 dispatch (2026-12-03 ~01:22Z)
+
+`origin/main` = `5e14ed7f`, `git rev-list --count origin/main..main` = 0. Twelve lanes read
+`runtimeState: running`. Nothing below is a parity claim; every line is repository state I measured.
+
+- **#214 — unlanded work found by symbol search, not by branch ancestry.** `.worktrees/core-workflows`
+  sits at `0380dff7`, which `git branch --merged main` reports as merged (10 of 16 worktrees said the
+  same while dirty — that signal proves nothing about their contribution). But
+  `git -C .worktrees/core-workflows diff --stat -- rust/crates` reads
+  `workflow/core_list.rs | 458 ++++-` = **434 insertions / 24 deletions, uncommitted**: the
+  reference-wording argument validation (`OPERANDS_REQUIRING_VALUE`, `render_literal`, `validation_at`,
+  `enum_value_missing`, `enum_non_string`, `non_integer`, `not_an_object`, `required_field`,
+  `undefined_field`) and the five `CoreWorkflow*` type declarations. main contains
+  `CoreWorkflowOrderByField` and **none** of those symbols. Backed up to
+  `/tmp/salvage-core-workflows-core_list.patch` (562 lines). #186 cannot close without it: if the
+  lane's next callback does not carry the commit, land the patch on `feature/core-workflows` in batch L.
+- **#215 — new lane `e6dd969e`, branch `feature/rest-app-routes` off `5e14ed7f`.** Owns
+  `crates/server/src/routes/mod.rs`, new `routes/rest_app/**`, `rust/parity/rest-app-routes/**`. Scope
+  is the REST route family the record dispatcher swallows, already anchored at
+  `rust/FEATURE-PARITY.md:2067-2068`: `/rest/sdk-client/metadata`,
+  `/rest/sdk-client/{applicationId}/{moduleName}`, `/rest/front-components/{id}`,
+  `/rest/front-component-shared-dependencies/{applicationId}`,
+  `/rest/ai-front-components/drafts/{id}` (+ `/preview-error`), and the surviving SPA-shell row
+  `/application-registration-claim/github/callback` whose named cause is `owns_api_path`
+  (`crates/server/src/routes/mod.rs:124`) knowing only the six `API_PREFIXES` at `:30`. Fenced off
+  `rest_metadata/**`, `query/entry/**`, `ai/**`, `metadata/**` and both ledgers — a needed change in a
+  fenced file comes back as a report, not an edit.
+- **Registration-file collision removed.** `feature/app-billing` (`d7d2833d`, untracked
+  `crates/server/src/app_billing/`) was the other writer of `routes/mod.rs`. It now registers inside its
+  own module and hands me the exact `.nest()` / prefix line in `rust/parity/app-billing/HANDOFF.md`.
+  One owner per wiring file — two lanes waiting on each other is how a batch ends at zero commits.
+- **The differ's round 2 is not on main: `git merge-base --is-ancestor b21fc177 main` = FALSE.** That
+  commit is `+780` in `rust/tools/api-surface-diff.py`, `+973` in its capture, `+164` in the generated
+  region of this file, and `+7` in `rust/tools/differ-fidelity-run.sh`. It has to merge in batch L
+  **before** the next ledger re-baseline, otherwise #213 measures the batch K tree with the instrument
+  that still has the blind spots. Its `UI_PARITY.md` edit lands inside the generated markers, so this
+  hand-written region is reconciled by hand at merge time, never with `--theirs`.
+- **`/webhooks/cloudflare` was an instrument artifact, not a port extra** — the upstream `@Post([...])`
+  declares two paths and the old scan kept the first literal, so `refDeclared` moved 93 → 101 and any
+  earlier route-extra count that included this path is stale.
