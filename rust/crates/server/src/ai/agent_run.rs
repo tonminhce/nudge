@@ -21,6 +21,7 @@ pub const WORKSPACE_MEMBER_OWNER_PREFIX: &str = "workspaceMember";
 pub const STOP_REQUEST_KEY_PREFIX: &str = "agent-run-stop-request";
 pub const STOP_CHANNEL_PREFIX: &str = "agent-run-stop";
 pub const STOP_MESSAGE: &str = "stop";
+pub const STOP_REQUEST_MARKER: &str = "1";
 pub const STOP_POLL_INTERVAL_MS: u64 = 250;
 pub const RUN_STATUS_COMPLETED: &str = "COMPLETED";
 pub const RUN_STATUS_SUSPENDED: &str = "SUSPENDED";
@@ -484,7 +485,7 @@ pub async fn request_stop(
     let _: () = conn
         .set_ex(
             stop_request_key(workspace_id, channel_id),
-            STOP_MESSAGE,
+            STOP_REQUEST_MARKER,
             step_loop::STOP_REQUEST_TTL_SECONDS,
         )
         .await
@@ -795,6 +796,7 @@ async fn run_turn(
         turn: Some(step_loop::TurnSink {
             schema: c.schema.as_str(),
             turn_id: spec.run_id,
+            thread_id: spec.thread_id,
         }),
         agent_id: spec.agent_id,
         is_built_in_assistant: spec.agent_id.is_none(),
@@ -989,8 +991,15 @@ pub async fn generate(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError>
     }
 
     let Some(run_id) = uuid_field(&input, "runId")? else {
-        return run_and_report_generate(&c, &input, &messages, is_json_response, Uuid::new_v4())
-            .await;
+        return run_and_report_generate(
+            &c,
+            &input,
+            &messages,
+            is_json_response,
+            Uuid::new_v4(),
+            Arc::new(AtomicBool::new(false)),
+        )
+        .await;
     };
     let owner = resolve_stream_owner(c.application_id, c.member_id)?;
     let channel_id = run_channel_id(owner, run_id);
@@ -1030,7 +1039,8 @@ async fn run_followed_generate(
     }
 
     let watcher = spawn_stop_watcher(c.redis, c.workspace_id, channel_id, Arc::clone(&is_aborted));
-    let result = run_and_report_generate(c, input, messages, is_json_response, run_id).await;
+    let result =
+        run_and_report_generate(c, input, messages, is_json_response, run_id, is_aborted).await;
 
     watcher.abort();
 
@@ -1043,6 +1053,7 @@ async fn run_and_report_generate(
     messages: &[Value],
     is_json_response: bool,
     run_id: Uuid,
+    is_aborted: Arc<AtomicBool>,
 ) -> Result<Value, GraphQlError> {
     let model_id = llm::resolve_model(text_field(input, "modelId"))?;
     let provider = llm::provider_from_env();
@@ -1054,7 +1065,7 @@ async fn run_and_report_generate(
         prompt_cache_key: format!("ai-generate:{}", c.workspace_id),
         context_messages: Vec::new(),
         messages: provider_messages(messages),
-        is_aborted: Arc::new(AtomicBool::new(false)),
+        is_aborted,
     };
     let outcome = run_turn(c, provider.as_ref(), &spec).await?;
     let status = settled_status(&outcome);
@@ -1550,5 +1561,716 @@ mod tests {
         assert_eq!(GENERATE_RESULT_KEYS.len(), 7);
         assert!(AI_GENERATE_USAGE_KEYS.contains(&"inputTokens"));
         assert!(AI_GENERATE_USAGE_KEYS.contains(&"outputTokens"));
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::metadata::api::graphql::parse_request;
+    use crate::metadata::api::graphql::select_operation;
+    use crate::metadata::api::graphql::GraphqlRequestBody;
+    use crate::metadata::api::graphql::OperationKind;
+    use crate::query::runner::test_support::drop_workspace;
+    use crate::query::runner::test_support::seeded_workspace;
+    use crate::query::runner::test_support::SeededWorkspace;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+    use redis::AsyncCommands;
+    use sqlx::Row;
+
+    fn sorted(keys: &[&str]) -> Vec<String> {
+        let mut out: Vec<String> = keys.iter().map(|key| key.to_string()).collect();
+        out.sort();
+        out
+    }
+
+    fn keys_of(value: &Value) -> Vec<String> {
+        let mut keys: Vec<String> = value
+            .as_object()
+            .map(|object| object.keys().cloned().collect())
+            .unwrap_or_default();
+        keys.sort();
+        keys
+    }
+
+    fn pin_mock_provider() {
+        std::env::set_var(llm::ENV_MODEL_IDS, "openai/gpt-4o-mini");
+        std::env::set_var(llm::ENV_DEFAULT_MODEL_ID, "openai/gpt-4o-mini");
+        std::env::remove_var(llm::ENV_BASE_URL);
+        std::env::remove_var(llm::ENV_API_KEY);
+    }
+
+    async fn answer(
+        seeded: &SeededWorkspace,
+        auth: &AuthContext,
+        query: &str,
+    ) -> Result<Value, GraphQlError> {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parses the ai run mutation");
+        let selected = select_operation(&request).expect("selects the ai operation");
+        let ctx = OperationContext {
+            state: &seeded.state,
+            workspace_id: seeded.workspace_id,
+            auth: Some(auth),
+            selection: &selected.field,
+            variables: &request.variables,
+            is_query: selected.kind == OperationKind::Query,
+        };
+
+        crate::ai::dispatch(&ctx).await
+    }
+
+    struct Ready {
+        auth: AuthContext,
+        member_id: Uuid,
+        application_id: Uuid,
+    }
+
+    async fn ready_caller(seeded: &SeededWorkspace) -> Ready {
+        let (role_id, application_id) = access::db_tests::fixture_role(seeded).await;
+        let object_id = access::db_tests::thread_object_id(seeded).await;
+        let caller = access::db_tests::seed_caller(seeded, role_id, application_id).await;
+        access::db_tests::grant_ai_flag(seeded, role_id, application_id).await;
+        access::db_tests::grant_object_operations(
+            seeded,
+            role_id,
+            application_id,
+            object_id,
+            true,
+            true,
+        )
+        .await;
+        access::db_tests::refresh_permissions(seeded);
+
+        Ready {
+            auth: access::db_tests::auth(seeded, &caller),
+            member_id: caller.workspace_member_id,
+            application_id,
+        }
+    }
+
+    async fn seed_agent(
+        seeded: &SeededWorkspace,
+        application_id: Uuid,
+        is_active: bool,
+        label: &str,
+    ) -> Uuid {
+        let uid = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.agent (name, label, prompt, \"workspaceId\", \"applicationId\", \
+             \"universalIdentifier\", \"isActive\", \"modelId\", \"responseFormat\") \
+             VALUES ($1, $2, '', $3, $4, $5, $6, 'workspace-default-model', \
+                     '{\"type\": \"text\"}'::jsonb)",
+        )
+        .bind(label.to_lowercase().replace(' ', "-"))
+        .bind(label)
+        .bind(seeded.workspace_id)
+        .bind(application_id)
+        .bind(uid)
+        .bind(is_active)
+        .execute(&seeded.state.core_pool)
+        .await
+        .expect("inserts the agent row");
+
+        uid
+    }
+
+    fn run_query(agent_uid: Uuid, prompt: &str) -> String {
+        format!(
+            "mutation {{ runAgent(input: {{ agentUniversalIdentifier: \"{agent_uid}\", \
+             prompt: \"{prompt}\" }}) {{ {} }} }}",
+            RUN_AGENT_RESULT_KEYS.join(" ")
+        )
+    }
+
+    fn generate_query(input: &str, run_id: Option<Uuid>) -> String {
+        let run_id = run_id
+            .map(|id| format!("runId: \"{id}\", "))
+            .unwrap_or_default();
+
+        format!(
+            "mutation {{ generate(input: {{{run_id}input: [{{ role: \"user\", content: \"{input}\" \
+             }}] }}) {{ {} usage {{ {} }} }} }}",
+            GENERATE_RESULT_KEYS.join(" "),
+            AI_GENERATE_USAGE_KEYS.join(" ")
+        )
+    }
+
+    fn stop_query(run_id: Uuid) -> String {
+        format!("mutation {{ stopGenerate(input: {{ runId: \"{run_id}\" }}) }}")
+    }
+
+    async fn row_count(seeded: &SeededWorkspace, table: &str) -> i64 {
+        sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{}\".\"{table}\"",
+            seeded.schema_name
+        )))
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("counts the rows")
+    }
+
+    struct TurnRow {
+        status: String,
+        is_ended: bool,
+        thread_id: Option<Uuid>,
+        model_id: Option<String>,
+        input_tokens: Option<f64>,
+        output_tokens: Option<f64>,
+    }
+
+    async fn turn_row(seeded: &SeededWorkspace, turn_id: Uuid) -> TurnRow {
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT status, (\"endedAt\" IS NOT NULL) AS is_ended, \"threadId\", \"modelId\", \
+             \"inputTokens\"::float8 AS input_tokens, \"outputTokens\"::float8 AS output_tokens \
+             FROM \"{}\".\"{}\" WHERE id = $1",
+            seeded.schema_name,
+            turns::TURN_TABLE
+        )))
+        .bind(turn_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("reads the turn row");
+
+        TurnRow {
+            status: row.try_get::<String, _>("status").expect("turn status"),
+            is_ended: row
+                .try_get::<bool, _>("is_ended")
+                .expect("turn ended marker"),
+            thread_id: row
+                .try_get::<Option<Uuid>, _>("threadId")
+                .expect("turn thread id"),
+            model_id: row
+                .try_get::<Option<String>, _>("modelId")
+                .expect("turn model id"),
+            input_tokens: row
+                .try_get::<Option<f64>, _>("input_tokens")
+                .expect("turn input tokens"),
+            output_tokens: row
+                .try_get::<Option<f64>, _>("output_tokens")
+                .expect("turn output tokens"),
+        }
+    }
+
+    struct ThreadLedger {
+        title: Option<String>,
+        input_tokens: f64,
+        output_tokens: f64,
+    }
+
+    async fn thread_ledger(seeded: &SeededWorkspace, thread_id: Uuid) -> ThreadLedger {
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT title, \"totalInputTokens\"::float8 AS input_tokens, \
+             \"totalOutputTokens\"::float8 AS output_tokens \
+             FROM \"{}\".\"{}\" WHERE id = $1",
+            seeded.schema_name,
+            turns::THREAD_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("reads the thread ledger row");
+
+        ThreadLedger {
+            title: row
+                .try_get::<Option<String>, _>("title")
+                .expect("thread title"),
+            input_tokens: row
+                .try_get::<f64, _>("input_tokens")
+                .expect("thread input tokens"),
+            output_tokens: row
+                .try_get::<f64, _>("output_tokens")
+                .expect("thread output tokens"),
+        }
+    }
+
+    struct MessageRow {
+        id: Uuid,
+        role: String,
+        status: String,
+        turn_id: Option<Uuid>,
+    }
+
+    async fn message_rows(seeded: &SeededWorkspace, thread_id: Uuid) -> Vec<MessageRow> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT id, role, status, \"turnId\" FROM \"{}\".\"{}\" \
+             WHERE \"threadId\" = $1 ORDER BY role ASC",
+            seeded.schema_name,
+            turns::MESSAGE_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the message rows");
+
+        rows.into_iter()
+            .map(|row| MessageRow {
+                id: row.try_get::<Uuid, _>("id").expect("message id"),
+                role: row.try_get::<String, _>("role").expect("message role"),
+                status: row.try_get::<String, _>("status").expect("message status"),
+                turn_id: row
+                    .try_get::<Option<Uuid>, _>("turnId")
+                    .expect("message turn id"),
+            })
+            .collect()
+    }
+
+    async fn part_texts(seeded: &SeededWorkspace, message_id: Uuid) -> Vec<(String, String)> {
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT type, \"textContent\" FROM \"{}\".\"{}\" WHERE \"messageId\" = $1 \
+             ORDER BY \"orderIndex\" ASC",
+            seeded.schema_name,
+            turns::PART_TABLE
+        )))
+        .bind(message_id)
+        .fetch_all(&seeded.state.core_pool)
+        .await
+        .expect("reads the part rows");
+
+        rows.into_iter()
+            .map(|row| {
+                (
+                    row.try_get::<String, _>("type").expect("part type"),
+                    row.try_get::<Option<String>, _>("textContent")
+                        .expect("part text")
+                        .unwrap_or_default(),
+                )
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn a_run_agent_answers_the_dto_and_lands_its_thread_turn_and_reply() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded run agent workspace");
+        let caller = ready_caller(&seeded).await;
+        let agent_uid = seed_agent(&seeded, caller.application_id, true, "Parity Agent").await;
+        let query = run_query(agent_uid, "say hi");
+
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("runAgent drives the mock provider to a completed run");
+
+        assert_eq!(
+            keys_of(&value),
+            sorted(&RUN_AGENT_RESULT_KEYS),
+            "the RunAgentResult dto key set drifted"
+        );
+        assert_eq!(value["__typename"], "RunAgentResult");
+        assert_eq!(value["status"], json!(RUN_STATUS_COMPLETED));
+        assert_eq!(value["success"], json!(true));
+        assert!(value["error"].is_null());
+        assert_eq!(value["result"]["response"], "mock reply");
+        let thread_id = Uuid::parse_str(value["threadId"].as_str().unwrap_or_default())
+            .expect("the dto threadId is a uuid");
+        let run_id = Uuid::parse_str(value["runId"].as_str().unwrap_or_default())
+            .expect("the dto runId is a uuid");
+        assert_ne!(
+            thread_id, run_id,
+            "the thread and the turn are separate rows"
+        );
+
+        let ledger = thread_ledger(&seeded, thread_id).await;
+        assert_eq!(
+            ledger.title.as_deref(),
+            Some("Parity Agent"),
+            "a thread without a title argument takes the agent label"
+        );
+        assert_eq!(
+            (ledger.input_tokens, ledger.output_tokens),
+            (10.0, 5.0),
+            "the provider usage is added to the thread totals"
+        );
+
+        let turn = turn_row(&seeded, run_id).await;
+        assert_eq!(turn.status, turns::TURN_COMPLETED, "a finished run");
+        assert!(turn.is_ended, "a final turn status stamps endedAt");
+        assert_eq!(
+            turn.thread_id,
+            Some(thread_id),
+            "the turn row is owned by the run thread"
+        );
+        assert_eq!(
+            turn.model_id.as_deref(),
+            Some("openai/gpt-4o-mini"),
+            "the sentinel model id resolves to the workspace model"
+        );
+        assert_eq!(
+            (turn.input_tokens, turn.output_tokens),
+            (Some(10.0), Some(5.0)),
+            "the turn row carries the provider usage"
+        );
+
+        let messages = message_rows(&seeded, thread_id).await;
+        let roles: Vec<&str> = messages.iter().map(|row| row.role.as_str()).collect();
+        assert_eq!(
+            roles,
+            vec![turns::ROLE_ASSISTANT, turns::ROLE_USER],
+            "the prompt and the assistant reply both land as sent messages"
+        );
+        assert!(
+            messages.iter().all(|row| row.status == turns::MESSAGE_SENT),
+            "a completed run leaves no queued message"
+        );
+        assert!(
+            messages.iter().all(|row| row.turn_id == Some(run_id)),
+            "both messages point at the run's turn id"
+        );
+        let assistant = messages
+            .iter()
+            .find(|row| row.role == turns::ROLE_ASSISTANT)
+            .expect("an assistant message row");
+        assert_eq!(
+            assistant.id,
+            llm::assistant_message_id(&run_id.to_string()),
+            "the assistant message id is the reference uuidv5 over the run id"
+        );
+        assert_eq!(
+            part_texts(&seeded, assistant.id).await,
+            vec![("text".to_string(), "mock reply".to_string())],
+            "the reply part text comes from the provider deltas"
+        );
+        let prompt = messages
+            .iter()
+            .find(|row| row.role == turns::ROLE_USER)
+            .expect("a prompt message row");
+        assert_eq!(
+            part_texts(&seeded, prompt.id).await,
+            vec![("text".to_string(), "say hi".to_string())],
+            "the prompt argument is stored as the user message part"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn an_archived_agent_is_refused_before_any_run_row_lands() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded archived agent workspace");
+        let caller = ready_caller(&seeded).await;
+        let agent_uid = seed_agent(&seeded, caller.application_id, false, "Archived Agent").await;
+        let before = (
+            row_count(&seeded, turns::THREAD_TABLE).await,
+            row_count(&seeded, turns::TURN_TABLE).await,
+            row_count(&seeded, turns::MESSAGE_TABLE).await,
+        );
+        let query = run_query(agent_uid, "say hi");
+
+        let error = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("an archived agent cannot be run");
+
+        assert_eq!(
+            error.code,
+            crate::metadata::api::errors::FORBIDDEN,
+            "the archive gate is a forbidden answer"
+        );
+        assert_eq!(errors::ai_code(&error), Some(errors::AGENT_IS_INACTIVE));
+        assert_eq!(error.message, format!("Agent {agent_uid} is archived"));
+        assert_eq!(
+            error
+                .extensions
+                .get("userFriendlyMessage")
+                .and_then(Value::as_str),
+            Some("This agent is archived.")
+        );
+        assert_eq!(
+            errors::extension_keys(&error).join(","),
+            "code,subCode,userFriendlyMessage"
+        );
+        assert_eq!(
+            (
+                row_count(&seeded, turns::THREAD_TABLE).await,
+                row_count(&seeded, turns::TURN_TABLE).await,
+                row_count(&seeded, turns::MESSAGE_TABLE).await,
+            ),
+            before,
+            "the archive gate runs ahead of the thread, turn and message inserts"
+        );
+        assert_eq!(
+            row_count(&seeded, turns::THREAD_TABLE).await,
+            0,
+            "no run thread exists for an archived agent"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_generate_without_a_run_id_answers_raw_usage_and_lands_only_a_turn() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded generate workspace");
+        let caller = ready_caller(&seeded).await;
+        let query = generate_query("summarise this", None);
+
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("generate runs the mock provider");
+
+        assert_eq!(
+            keys_of(&value),
+            sorted(&GENERATE_RESULT_KEYS),
+            "the GenerateResult dto key set drifted"
+        );
+        assert_eq!(value["__typename"], "GenerateResult");
+        assert_eq!(value["success"], json!(true));
+        assert_eq!(value["text"], "mock reply");
+        assert!(value["object"].is_null());
+        assert!(value["error"].is_null());
+        assert_eq!(
+            keys_of(&value["usage"]),
+            sorted(&AI_GENERATE_USAGE_KEYS),
+            "the usage object exposes the reference field set"
+        );
+        assert_eq!(value["usage"]["__typename"], "AiRunUsage");
+        assert_eq!(value["usage"]["inputTokens"], json!(10));
+        assert_eq!(value["usage"]["outputTokens"], json!(5));
+        let run_id = Uuid::parse_str(value["runId"].as_str().unwrap_or_default())
+            .expect("the dto runId is a uuid");
+
+        let turn = turn_row(&seeded, run_id).await;
+        assert_eq!(turn.status, turns::TURN_COMPLETED);
+        assert!(
+            turn.thread_id.is_none(),
+            "a bare generate writes a turn with no thread, unlike runAgent"
+        );
+        assert_eq!(
+            row_count(&seeded, turns::THREAD_TABLE).await,
+            0,
+            "generate leaves the thread table untouched"
+        );
+        assert_eq!(
+            row_count(&seeded, turns::MESSAGE_TABLE).await,
+            0,
+            "generate stores no chat messages"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_reused_run_id_is_refused_before_the_new_run_starts() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded reused run workspace");
+        let caller = ready_caller(&seeded).await;
+        let run_id = Uuid::new_v4();
+        turns::insert_turn(
+            &seeded.state.core_pool,
+            &seeded.schema_name,
+            run_id,
+            None,
+            turns::TURN_RUNNING,
+            Some("openai/gpt-4o-mini"),
+            turns::TurnActor::member(caller.member_id),
+        )
+        .await
+        .expect("seeds the turn of the earlier run");
+        let query = generate_query("summarise this", Some(run_id));
+
+        let error = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect_err("a taken runId cannot start a second run");
+
+        assert_eq!(
+            error.code,
+            crate::metadata::api::errors::BAD_USER_INPUT,
+            "a reused runId is a bad user input answer"
+        );
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::INVALID_AGENT_INPUT),
+            "the reused runId answers with the reference subCode"
+        );
+        assert_eq!(
+            error.message,
+            errors::RUN_ALREADY_EXISTS_MESSAGE.replace("{runId}", &run_id.to_string())
+        );
+        let turn = turn_row(&seeded, run_id).await;
+        assert_eq!(
+            turn.status,
+            turns::TURN_RUNNING,
+            "the refused run leaves the earlier turn untouched and still running"
+        );
+        assert!(
+            !turn.is_ended,
+            "the refused run does not stamp endedAt on the earlier turn"
+        );
+        assert_eq!(
+            (turn.input_tokens, turn.output_tokens),
+            (None, None),
+            "the refused run records no usage columns on the earlier turn"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn stop_generate_marks_the_channel_and_settles_the_run_as_cancelled() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url).await.expect("seeded stop workspace");
+        let caller = ready_caller(&seeded).await;
+        let run_id = Uuid::new_v4();
+        let owner = RunStreamOwner::WorkspaceMember {
+            workspace_member_id: caller.member_id,
+        };
+        let channel_id = run_channel_id(owner, run_id);
+        let mut conn = seeded
+            .state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connects to the stop redis");
+        let marker_before: Option<String> = conn
+            .get(stop_request_key(seeded.workspace_id, channel_id))
+            .await
+            .expect("reads the stop marker before the call");
+
+        let stopped = answer(&seeded, &caller.auth, stop_query(run_id).as_str())
+            .await
+            .expect("stopGenerate answers for a run the caller owns");
+
+        assert_eq!(
+            stopped,
+            json!(true),
+            "stopGenerate answers the boolean true"
+        );
+        assert!(
+            marker_before.is_none(),
+            "the stop key for a fresh run channel starts absent"
+        );
+        let marker: Option<String> = conn
+            .get(stop_request_key(seeded.workspace_id, channel_id))
+            .await
+            .expect("reads the stop marker after the call");
+        assert_eq!(
+            marker.as_deref(),
+            Some(STOP_REQUEST_MARKER),
+            "the stop request key holds the reference marker, not the message text"
+        );
+        let ttl: i64 = conn
+            .ttl(stop_request_key(seeded.workspace_id, channel_id))
+            .await
+            .expect("reads the stop marker ttl");
+        assert!(
+            ttl > 0 && ttl <= step_loop::STOP_REQUEST_TTL_SECONDS as i64,
+            "the stop marker is written with an expiry, got {ttl}"
+        );
+
+        let value = answer(
+            &seeded,
+            &caller.auth,
+            generate_query("summarise this", Some(run_id)).as_str(),
+        )
+        .await
+        .expect("the followed generate honours the stop marker");
+
+        assert_eq!(value["success"], json!(false), "a stopped run fails");
+        assert!(value["text"].is_null(), "a stopped run has no text");
+        assert!(value["object"].is_null());
+        assert_eq!(value["error"], json!(step_loop::AGENT_RUN_STOPPED_ERROR));
+        assert_eq!(
+            value["runId"],
+            json!(run_id.to_string()),
+            "a followed run keeps the caller's runId"
+        );
+        assert_eq!(
+            (
+                value["usage"]["inputTokens"].as_i64(),
+                value["usage"]["outputTokens"].as_i64()
+            ),
+            (Some(0), Some(0)),
+            "a stopped run records no provider usage"
+        );
+        let turn = turn_row(&seeded, run_id).await;
+        assert_eq!(
+            turn.status,
+            turns::TURN_CANCELLED,
+            "the stopped turn settles as cancelled, not failed"
+        );
+        assert!(turn.is_ended, "a cancelled turn is final");
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_run_that_declines_waiting_answers_running_after_its_rows_land() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded detached run workspace");
+        let caller = ready_caller(&seeded).await;
+        let agent_uid = seed_agent(&seeded, caller.application_id, true, "Detached Agent").await;
+        let query = format!(
+            "mutation {{ runAgent(input: {{ agentUniversalIdentifier: \"{agent_uid}\", \
+             prompt: \"say hi\", waitForCompletion: false }}) {{ {} }} }}",
+            RUN_AGENT_RESULT_KEYS.join(" ")
+        );
+
+        let value = answer(&seeded, &caller.auth, query.as_str())
+            .await
+            .expect("runAgent answers without waiting");
+
+        assert_eq!(value["status"], json!(RUN_STATUS_RUNNING));
+        assert_eq!(value["success"], json!(true));
+        assert!(value["result"].is_null(), "a detached answer has no result");
+        assert!(value["error"].is_null());
+        let thread_id = Uuid::parse_str(value["threadId"].as_str().unwrap_or_default())
+            .expect("the detached answer carries its thread id");
+        let run_id = Uuid::parse_str(value["runId"].as_str().unwrap_or_default())
+            .expect("the detached answer carries its run id");
+        let turn = turn_row(&seeded, run_id).await;
+        assert_eq!(
+            turn.status,
+            turns::TURN_COMPLETED,
+            "the port runs the loop inline, so the rows are already final while the answer says RUNNING"
+        );
+        assert_eq!(
+            row_count(&seeded, turns::MESSAGE_TABLE).await,
+            2,
+            "the inline run lands the prompt and the reply for a detached answer"
+        );
+        assert_eq!(
+            thread_ledger(&seeded, thread_id).await.title.as_deref(),
+            Some("Detached Agent")
+        );
+
+        drop_workspace(&seeded).await;
     }
 }

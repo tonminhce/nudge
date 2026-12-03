@@ -734,6 +734,7 @@ pub(crate) async fn run_reply_stream(
         turn: Some(step_loop::TurnSink {
             schema: s.schema.as_str(),
             turn_id,
+            thread_id: Some(thread_id),
         }),
         agent_id: None,
         is_built_in_assistant: true,

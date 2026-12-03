@@ -715,6 +715,8 @@ fn registry_holds(configured: &[String], model_id: &str) -> bool {
     configured.iter().any(|entry| entry == model_id)
 }
 
+pub const WORKSPACE_DEFAULT_MODEL_ID: &str = "workspace-default-model";
+
 pub fn resolve_model(requested: Option<&str>) -> Result<String, GraphQlError> {
     let configured = configured_model_ids();
 
@@ -722,7 +724,9 @@ pub fn resolve_model(requested: Option<&str>) -> Result<String, GraphQlError> {
         return Err(errors::api_key_not_configured());
     }
 
-    let Some(model_id) = requested.filter(|value| !value.is_empty()) else {
+    let Some(model_id) =
+        requested.filter(|value| !value.is_empty() && *value != WORKSPACE_DEFAULT_MODEL_ID)
+    else {
         let fallback = std::env::var(ENV_DEFAULT_MODEL_ID)
             .unwrap_or_default()
             .trim()
@@ -986,5 +990,32 @@ mod tests {
             Some(errors::AGENT_EXECUTION_FAILED)
         );
         assert_eq!(error.message, errors::MODEL_DISABLED_MESSAGE);
+    }
+
+    #[test]
+    fn the_agent_default_model_id_auto_selects_the_workspace_model() {
+        std::env::set_var(ENV_MODEL_IDS, "openai/gpt-4o-mini");
+        std::env::set_var(ENV_DEFAULT_MODEL_ID, "openai/gpt-4o-mini");
+
+        assert_eq!(
+            resolve_model(Some(WORKSPACE_DEFAULT_MODEL_ID)).expect("the sentinel auto-selects"),
+            "openai/gpt-4o-mini"
+        );
+    }
+
+    #[test]
+    fn a_model_outside_the_registry_answers_the_registry_message_with_its_id() {
+        std::env::set_var(ENV_MODEL_IDS, "openai/gpt-4o-mini");
+        let error = resolve_model(Some("anthropic/claude-opus-9"))
+            .expect_err("an unconfigured model is refused");
+
+        assert_eq!(
+            errors::ai_code(&error),
+            Some(errors::API_KEY_NOT_CONFIGURED)
+        );
+        assert_eq!(
+            error.message,
+            "Model anthropic/claude-opus-9 not found in registry. Check that the corresponding AI provider is configured."
+        );
     }
 }

@@ -573,23 +573,25 @@ pub(crate) mod db_tests {
         application_id: Uuid,
     ) {
         let pool = &seeded.state.core_pool;
-        let flag_id = Uuid::new_v4();
-        sqlx::query(
+        let flag_id: Uuid = sqlx::query_scalar(
             "INSERT INTO core.\"permissionFlag\" \
              (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \"permissionType\") \
-             VALUES ($1, $2, $3, $4, 'AI', 'AI', 'USER_PROFILE')",
+             VALUES ($1, $2, $3, $4, 'AI', 'AI', 'USER_PROFILE') \
+             ON CONFLICT (key, \"workspaceId\") DO UPDATE SET label = core.\"permissionFlag\".label \
+             RETURNING id",
         )
-        .bind(flag_id)
+        .bind(Uuid::new_v4())
         .bind(seeded.workspace_id)
         .bind(application_id)
         .bind(Uuid::new_v4())
-        .execute(pool)
+        .fetch_one(pool)
         .await
         .expect("inserting the AI flag");
         sqlx::query(
             "INSERT INTO core.\"rolePermissionFlag\" \
              (\"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \"permissionFlagId\") \
-             VALUES ($1, $2, $3, $4, $5)",
+             VALUES ($1, $2, $3, $4, $5) \
+             ON CONFLICT (\"permissionFlagId\", \"roleId\") DO NOTHING",
         )
         .bind(role_id)
         .bind(seeded.workspace_id)
@@ -613,7 +615,9 @@ pub(crate) mod db_tests {
             "INSERT INTO core.\"objectPermission\" \
              (id, \"universalIdentifier\", \"roleId\", \"objectMetadataId\", \"workspaceId\", \
               \"applicationId\", \"canReadObjectRecords\", \"canUpdateObjectRecords\") \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
+             ON CONFLICT (\"objectMetadataId\", \"roleId\") \
+             DO UPDATE SET \"canReadObjectRecords\" = $7, \"canUpdateObjectRecords\" = $8",
         )
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())

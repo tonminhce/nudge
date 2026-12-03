@@ -285,6 +285,7 @@ pub struct ChatSink {
 pub struct TurnSink<'a> {
     pub schema: &'a str,
     pub turn_id: Uuid,
+    pub thread_id: Option<Uuid>,
 }
 
 pub struct Loop<'a> {
@@ -552,7 +553,7 @@ impl Loop<'_> {
                 self.pool,
                 sink.schema,
                 sink.turn_id,
-                self.chat.as_ref().map(|chat| chat.thread_id),
+                sink.thread_id,
                 usage.input_tokens,
                 usage.output_tokens,
                 usage.cache_read_tokens,
