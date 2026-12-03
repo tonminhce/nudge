@@ -43,6 +43,7 @@ use crate::metadata::flat::UniversalFlatFieldMetadataOption;
 use crate::metadata::flat::UniversalFlatIndexFieldMetadata;
 use crate::metadata::flat::UniversalFlatIndexMetadata;
 use crate::metadata::flat::UniversalFlatObjectMetadata;
+use crate::metadata::flat::UniversalFlatSearchFieldMetadata;
 use crate::metadata::flat::UniversalWorkspaceMaps;
 use crate::metadata::ids::generate_deterministic_index_name;
 use crate::metadata::names::capitalize;
@@ -53,8 +54,11 @@ use crate::metadata::names::compute_relation_join_column_name;
 use crate::metadata::names::is_valid_object_name_format;
 use crate::metadata::names::TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
 use crate::state::AppState;
+use crate::workspace_migrations::runner::ddl_field_type;
+use crate::workspace_migrations::tsvector::is_searchable_field_type;
 
 pub const FIELD_METADATA_NAMESPACE: &str = "fieldMetadata";
+pub const SEARCH_FIELD_METADATA_NAMESPACE: &str = "searchFieldMetadata";
 pub const MAX_OBJECTS_PER_BATCH_UPDATE: usize = 100;
 pub const MAX_CUSTOM_INDEXES_PER_OBJECT: usize = 10;
 pub const DEPRECATED_TARGET_TABLE_NAME: &str = "DEPRECATED";
@@ -337,6 +341,17 @@ pub fn field_universal_identifier(
     compute_deterministic_uuid(
         FIELD_METADATA_NAMESPACE,
         &format!("{object_universal_identifier}:{name}"),
+        application_universal_identifier,
+    )
+}
+
+pub fn search_field_universal_identifier(
+    application_universal_identifier: &str,
+    field_metadata_universal_identifier: &str,
+) -> String {
+    compute_deterministic_uuid(
+        SEARCH_FIELD_METADATA_NAMESPACE,
+        field_metadata_universal_identifier,
         application_universal_identifier,
     )
 }
@@ -2336,6 +2351,7 @@ pub fn normalize_create_action_entities(
     }
 
     seed_reserved_system_fields(actions);
+    seed_search_field_metadata(actions);
     fold_fields_into_object_creates(actions);
 }
 
@@ -2532,6 +2548,162 @@ fn seed_reserved_system_fields(actions: &mut Vec<crate::metadata::actions::Unive
                 ..UniversalCreateAction::default()
             }));
         }
+    }
+
+    actions.extend(seeds);
+}
+
+fn batch_field_types(
+    actions: &[crate::metadata::actions::UniversalAction],
+) -> Vec<(String, String, FieldMetadataType)> {
+    use crate::metadata::actions::UniversalAction;
+
+    let mut fields: Vec<(String, String, FieldMetadataType)> = Vec::new();
+
+    for action in actions.iter() {
+        let UniversalAction::Create(create) = action else {
+            continue;
+        };
+
+        match &create.flat_entity {
+            Some(UniversalFlatEntity::ObjectMetadata(object)) => {
+                for field in create.universal_flat_field_metadatas.iter() {
+                    fields.push((
+                        object.universal_identifier.clone(),
+                        field.universal_identifier.clone(),
+                        field.field_type,
+                    ));
+                }
+            }
+            Some(UniversalFlatEntity::FieldMetadata(field)) => {
+                fields.push((
+                    field.object_metadata_universal_identifier.clone(),
+                    field.universal_identifier.clone(),
+                    field.field_type,
+                ));
+            }
+            _ => {}
+        }
+    }
+
+    fields
+}
+
+fn seed_search_field_metadata(actions: &mut Vec<crate::metadata::actions::UniversalAction>) {
+    use crate::metadata::actions::UniversalAction;
+    use crate::metadata::actions::UniversalCreateAction;
+    use crate::metadata::actions::UniversalUpdateAction;
+
+    let fields = batch_field_types(actions);
+    let now = Utc::now();
+    let mut indexed: std::collections::HashSet<String> = actions
+        .iter()
+        .filter_map(|action| {
+            let UniversalAction::Create(create) = action else {
+                return None;
+            };
+
+            create
+                .flat_entity
+                .as_ref()
+                .filter(|entity| entity.metadata_name() == MetadataName::SearchFieldMetadata)
+                .map(|entity| entity.universal_identifier().to_string())
+        })
+        .collect();
+    let mut seeds: Vec<UniversalAction> = Vec::new();
+
+    for action in actions.iter() {
+        let UniversalAction::Create(create) = action else {
+            continue;
+        };
+
+        if create.metadata_name != MetadataName::ObjectMetadata {
+            continue;
+        }
+
+        let Some(UniversalFlatEntity::ObjectMetadata(object)) = &create.flat_entity else {
+            continue;
+        };
+
+        if !object.is_searchable {
+            continue;
+        }
+
+        let Some(label_identifier) = &object.label_identifier_field_metadata_universal_identifier
+        else {
+            continue;
+        };
+
+        let id_field_identifier = field_universal_identifier(
+            &object.application_universal_identifier,
+            &object.universal_identifier,
+            "id",
+        );
+
+        if label_identifier == &id_field_identifier {
+            continue;
+        }
+
+        let search_vector_identifier = field_universal_identifier(
+            &object.application_universal_identifier,
+            &object.universal_identifier,
+            "searchVector",
+        );
+
+        let label_field_is_searchable = fields.iter().any(|(object_uid, field_uid, field_type)| {
+            object_uid == &object.universal_identifier
+                && field_uid == label_identifier
+                && is_searchable_field_type(ddl_field_type(*field_type))
+        });
+
+        if !label_field_is_searchable {
+            continue;
+        }
+
+        if !fields
+            .iter()
+            .any(|(_, field_uid, _)| field_uid == &search_vector_identifier)
+        {
+            continue;
+        }
+
+        let universal_identifier = search_field_universal_identifier(
+            &object.application_universal_identifier,
+            label_identifier,
+        );
+
+        if !indexed.insert(universal_identifier.clone()) {
+            continue;
+        }
+
+        seeds.push(UniversalAction::Create(UniversalCreateAction {
+            metadata_name: MetadataName::SearchFieldMetadata,
+            id: Some(Uuid::new_v4().to_string()),
+            flat_entity: Some(UniversalFlatEntity::SearchFieldMetadata(Box::new(
+                UniversalFlatSearchFieldMetadata {
+                    universal_identifier,
+                    application_universal_identifier: object
+                        .application_universal_identifier
+                        .clone(),
+                    object_metadata_universal_identifier: object.universal_identifier.clone(),
+                    field_metadata_universal_identifier: label_identifier.clone(),
+                    ts_vector_field_metadata_universal_identifier: search_vector_identifier.clone(),
+                    position: 0.0,
+                    is_system_side_effect: true,
+                    created_at: now,
+                    updated_at: now,
+                },
+            ))),
+            ..UniversalCreateAction::default()
+        }));
+
+        seeds.push(UniversalAction::Update(UniversalUpdateAction {
+            metadata_name: MetadataName::FieldMetadata,
+            universal_identifier: search_vector_identifier.clone(),
+            update: json!({}),
+            rebuild_search_vector: Some(true),
+            ..UniversalUpdateAction::default()
+        }));
     }
 
     actions.extend(seeds);
@@ -3049,6 +3221,139 @@ mod custom_object_field_naming_tests {
             .all(|field| field.is_active && field.is_system_side_effect && !field.is_ui_editable));
         assert_eq!(fields[0].name, "name");
         assert_eq!(fields[0].label, "Name");
+    }
+
+    #[test]
+    fn the_search_field_identifier_reproduces_the_reference_pair() {
+        assert_eq!(
+            search_field_universal_identifier(
+                "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+                "ecc9a361-c142-514f-b722-3630127c8ad3"
+            ),
+            "27b2120d-98b3-5389-96df-43e413e8e2e6",
+            "the reference's probe object links its name field through this exact universalIdentifier"
+        );
+    }
+
+    #[test]
+    fn a_created_custom_object_seeds_one_search_field_row_for_its_label_identifier() {
+        let apps = applications();
+        let (mut actions, object_universal_identifier) = object_create_batch(&apps);
+
+        normalize_create_action_entities(&mut actions);
+
+        let search_creates: Vec<&UniversalCreateAction> = actions
+            .iter()
+            .filter_map(|action| match action {
+                UniversalAction::Create(create) => {
+                    (create.metadata_name == MetadataName::SearchFieldMetadata).then_some(create)
+                }
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(
+            search_creates.len(),
+            1,
+            "the created object gains exactly one searchFieldMetadata create action"
+        );
+
+        let seeded = search_creates[0]
+            .flat_entity
+            .as_ref()
+            .and_then(|entity| match entity {
+                UniversalFlatEntity::SearchFieldMetadata(search_field) => Some(search_field),
+                _ => None,
+            })
+            .expect("the seeded action carries a search field entity");
+
+        let name_field_identifier = field_universal_identifier(
+            &apps.custom_universal_identifier,
+            &object_universal_identifier,
+            "name",
+        );
+        let search_vector_identifier = field_universal_identifier(
+            &apps.custom_universal_identifier,
+            &object_universal_identifier,
+            "searchVector",
+        );
+
+        assert_eq!(
+            seeded.object_metadata_universal_identifier,
+            object_universal_identifier
+        );
+        assert_eq!(
+            seeded.field_metadata_universal_identifier, name_field_identifier,
+            "the row links the label identifier field, as the reference's row links name"
+        );
+        assert_eq!(
+            seeded.ts_vector_field_metadata_universal_identifier, search_vector_identifier,
+            "the row points at the object's searchVector field"
+        );
+        assert_eq!(
+            seeded.position, 0.0,
+            "the label identifier sits at position 0"
+        );
+        assert!(seeded.is_system_side_effect);
+        assert_eq!(
+            seeded.universal_identifier,
+            search_field_universal_identifier(
+                &apps.custom_universal_identifier,
+                &name_field_identifier
+            ),
+            "the row is keyed by the field it makes searchable, the way the reference keys it"
+        );
+
+        let rebuilds = actions
+            .iter()
+            .filter(|action| {
+                matches!(
+                    action,
+                    UniversalAction::Update(update)
+                        if update.metadata_name == MetadataName::FieldMetadata
+                            && update.universal_identifier == search_vector_identifier
+                            && update.rebuild_search_vector == Some(true)
+                )
+            })
+            .count();
+
+        assert_eq!(
+            rebuilds, 1,
+            "the searchVector column is rebuilt once the search field row exists"
+        );
+    }
+
+    #[test]
+    fn an_object_labelled_by_its_id_field_seeds_no_search_field_row() {
+        let apps = applications();
+        let (mut actions, _) = object_create_batch_from(
+            &apps,
+            json!({
+                "nameSingular": "link",
+                "namePlural": "links",
+                "labelSingular": "Link",
+                "labelPlural": "Links",
+                "skipNameField": true
+            }),
+        );
+
+        normalize_create_action_entities(&mut actions);
+
+        let search_creates = actions
+            .iter()
+            .filter(|action| {
+                matches!(
+                    action,
+                    UniversalAction::Create(create)
+                        if create.metadata_name == MetadataName::SearchFieldMetadata
+                )
+            })
+            .count();
+
+        assert_eq!(
+            search_creates, 0,
+            "the reference skips the search field row when the label identifier is the id field"
+        );
     }
 
     #[test]
@@ -5845,6 +6150,145 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn a_created_custom_object_indexes_its_name_field_into_the_search_vector() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        let _guard = TEST_LOCK.lock().await;
+
+        let state = test_state(&url).await;
+        let (workspace_id, schema_name) = create_workspace(&state).await;
+
+        let created = run_operation(
+            &state,
+            workspace_id,
+            "createOneObject",
+            json!({
+                "object": {
+                    "nameSingular": "barge",
+                    "namePlural": "barges",
+                    "labelSingular": "Barge",
+                    "labelPlural": "Barges"
+                }
+            }),
+        )
+        .await;
+
+        assert!(
+            created.errors.is_empty(),
+            "createOneObject failed: {}",
+            created.to_json()
+        );
+
+        let object = object_row(&state, workspace_id, "barge").await;
+        let object_id =
+            Uuid::parse_str(object["id"].as_str().expect("barge id")).expect("barge uuid");
+        let object_universal = object["universalIdentifier"]
+            .as_str()
+            .expect("barge universal identifier")
+            .to_string();
+
+        let search_rows: Vec<(Uuid, Uuid, Uuid, Uuid, f64)> = sqlx::query_as(
+            "SELECT s.\"universalIdentifier\", f.\"universalIdentifier\", \
+             tv.\"universalIdentifier\", a.\"universalIdentifier\", s.position \
+             FROM core.\"searchFieldMetadata\" s \
+             JOIN core.\"fieldMetadata\" f ON f.id = s.\"fieldMetadataId\" \
+             JOIN core.\"fieldMetadata\" tv ON tv.id = s.\"tsVectorFieldMetadataId\" \
+             JOIN core.\"application\" a ON a.id = s.\"applicationId\" \
+             WHERE s.\"workspaceId\" = $1 AND s.\"objectMetadataId\" = $2",
+        )
+        .bind(workspace_id)
+        .bind(object_id)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the seeded searchFieldMetadata rows");
+
+        assert_eq!(
+            search_rows.len(),
+            1,
+            "the created object carries exactly one searchFieldMetadata row: {search_rows:?}"
+        );
+
+        let (
+            search_universal,
+            name_field_universal,
+            ts_vector_universal,
+            application_universal,
+            position,
+        ) = search_rows[0];
+
+        assert_eq!(position, 0.0, "the label identifier sits at position 0");
+        assert_eq!(
+            ts_vector_universal.to_string(),
+            field_universal_identifier(
+                &application_universal.to_string(),
+                &object_universal,
+                "searchVector"
+            ),
+            "the row is owned by the object's searchVector field"
+        );
+        assert_eq!(
+            search_universal.to_string(),
+            search_field_universal_identifier(
+                &application_universal.to_string(),
+                &name_field_universal.to_string()
+            ),
+            "the row is keyed by the name field's universalIdentifier, the way the reference keys it"
+        );
+
+        let expression = sqlx::query_as::<_, (String,)>(
+            "SELECT generation_expression FROM information_schema.columns \
+             WHERE table_schema = $1 AND table_name = '_barge' AND column_name = 'searchVector'",
+        )
+        .bind(&schema_name)
+        .fetch_optional(&state.core_pool)
+        .await
+        .expect("reading the generated searchVector expression")
+        .map(|row| row.0);
+
+        let expression =
+            expression.expect("the created table carries a generated searchVector column");
+
+        assert!(
+            expression.contains("unaccent_immutable"),
+            "the generated column indexes the name column, as the reference's does: {expression}"
+        );
+        assert!(
+            !expression.contains("NULL::text"),
+            "the generated column is not the degenerate constant: {expression}"
+        );
+
+        let deleted = run_operation(
+            &state,
+            workspace_id,
+            "deleteOneObject",
+            json!({ "id": object_universal }),
+        )
+        .await;
+
+        assert!(
+            deleted.errors.is_empty(),
+            "deleteOneObject failed: {}",
+            deleted.to_json()
+        );
+
+        let remaining = count_bound(
+            &state,
+            "SELECT count(*)::bigint FROM core.\"searchFieldMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"objectMetadataId\" = $2",
+            workspace_id,
+            object_id,
+        )
+        .await;
+
+        assert_eq!(
+            remaining, 0,
+            "deleting the object removes its search field row"
+        );
+    }
+
+    #[tokio::test]
     async fn delete_field_cascades_options_index_and_search_vector() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
@@ -6081,28 +6525,40 @@ mod db_tests {
         .await
         .expect("reading the name field id");
 
-        for (position, field_id) in [(0.0, name_id.0), (1.0, title_id)] {
-            let search_universal = Uuid::new_v4();
+        let label_rows = count_bound(
+            &state,
+            "SELECT count(*)::bigint FROM core.\"searchFieldMetadata\" \
+             WHERE \"objectMetadataId\" = $1 AND \"fieldMetadataId\" = $2",
+            gadget_id,
+            name_id.0,
+        )
+        .await;
 
-            sqlx::query(
-                "INSERT INTO core.\"searchFieldMetadata\" \
-                 (id, \"objectMetadataId\", \"fieldMetadataId\", \"workspaceId\", \
-                  \"universalIdentifier\", \"applicationId\", \"position\", \
-                  \"tsVectorFieldMetadataId\") \
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-            )
-            .bind(search_universal)
-            .bind(gadget_id)
-            .bind(field_id)
-            .bind(context.0)
-            .bind(search_universal)
-            .bind(context.1)
-            .bind(position)
-            .bind(ts_vector_id)
-            .execute(&state.core_pool)
-            .await
-            .expect("seeding a search field row");
-        }
+        assert_eq!(
+            label_rows, 1,
+            "the object create path seeds the label field's search row"
+        );
+
+        let search_universal = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"searchFieldMetadata\" \
+             (id, \"objectMetadataId\", \"fieldMetadataId\", \"workspaceId\", \
+              \"universalIdentifier\", \"applicationId\", \"position\", \
+              \"tsVectorFieldMetadataId\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        )
+        .bind(search_universal)
+        .bind(gadget_id)
+        .bind(title_id)
+        .bind(context.0)
+        .bind(search_universal)
+        .bind(context.1)
+        .bind(1.0)
+        .bind(ts_vector_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding a search field row");
 
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "ALTER TABLE \"{schema}\".\"_gadget\" DROP COLUMN IF EXISTS \"searchVector\""

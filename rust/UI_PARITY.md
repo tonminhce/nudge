@@ -8747,12 +8747,26 @@ Canonical gate on the merged tree:
 What this batch does **not** claim: the API-surface ledger still reads **163 rows / 66 groups**,
 measured on `da1faacb` — that number is a floor from *before* these merges, and the re-baseline with
 `rust/tools/api-surface-diff.py` against a server built from this tree is owed next. Rows that stay
-open after batch K: #196 (eight stub-answering AI mutations), #154/#160/#168, #203
+open after batch K: #203
 (`answerToolCall` registration seam), #159 (nine workflow action types + three trigger kinds), #199
 (the untracked `crates/server/src/skill/` module), #185/#188 (expired-token envelope on both planes),
 #204 (`/app/billing`), #187 (differ route legs), #202 (Filter CTA popover + record-index drag), #208
 (twelve auth stub pages), #209 (four missing cell-renderer arms). No row here is closed without a
 two-sided capture.
+
+Carried on `feature/core-workflows` and waiting on that branch's merge plus the re-baseline above, so
+they stay out of the closed set: **#196** routes the implemented AI roots out of the stub responder into
+`crate::ai::dispatch` (`metadata/api/handlers.rs:253-266`, `rust/parity/ai/routing-2026-12-03.md`);
+**#154** enumerates the roots the stub responder still answers and pins the public discriminator
+(`rust/parity/core-workflows/stub-roots-2026-12-03.md` — five stub rows remain, plus the two
+`getPublicWorkspaceDataByDomain` gaps: the missing `workspaceUrls`/`authProviders`/`authBypassProviders`
+keys and the reference's origin-less `INTERNAL_SERVER_ERROR`); **#160** seeds the object-create search
+surface the way the reference's side-effect handler does (`metadata/api/service.rs:2592`, evidence and the
+four open residuals — the missing searchVector GIN index, the extra outbox event, label-change
+re-seeding, and the standard-seed multi-row fields — in
+`rust/parity/core-workflows/search-vector-seeding-2026-12-03.md`; that branch's
+`cargo test -j 2 -p nudge-server --lib metadata::api` leg reads 294 passed / 0 failed).
+**#168** is untouched by this lane.
 
 
 ## Post-batch-K sweep, the unlanded-work watch-list, and the #215 dispatch (2026-12-03 ~01:22Z)
