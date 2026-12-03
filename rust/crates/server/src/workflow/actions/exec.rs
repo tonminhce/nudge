@@ -2608,3 +2608,250 @@ pub fn build_create_calendar_event_step_log(
 
     Value::Object(log)
 }
+
+pub const CLASSIFY_NOT_A_CLASSIFY_ACTION: &str = "Step is not a classify action";
+pub const CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE: &str =
+    "Every classification question needs a name";
+pub const CLASSIFY_NO_QUESTION_MESSAGE: &str = "An evaluation needs at least one question";
+pub const CLASSIFY_MODEL_UNAVAILABLE_MESSAGE: &str =
+    "Jev is unavailable. Configure the TypeSafe AI API key and enable Jev before running Classify.";
+
+pub fn classify_duplicate_question_message(question: &str) -> String {
+    format!(
+        "Two classification questions are named \"{question}\"; answers would overwrite each other"
+    )
+}
+
+pub fn classify_duplicate_option_message(question: &str, option: &str) -> String {
+    format!("Question \"{question}\" lists the option \"{option}\" twice")
+}
+
+pub fn classify_missing_instructions_message(question: &str) -> String {
+    format!("Question \"{question}\" has no instructions")
+}
+
+pub fn classify_no_options_message(question: &str) -> String {
+    format!("Choice question \"{question}\" has no options")
+}
+
+pub fn classify_score_levels_message(question: &str) -> String {
+    format!("Score question \"{question}\" needs at least two levels")
+}
+
+pub fn classify_question_type_message(question: &str, kind: Option<&str>) -> String {
+    match kind {
+        Some(text) => format!(
+            "Question \"{question}\" is a \"{text}\" question, which is not choice, score or boolean"
+        ),
+        None => format!("Question \"{question}\" has no type"),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassifyCriterion {
+    pub name: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassifyQuestion {
+    pub name: Option<String>,
+    pub kind: Option<String>,
+    pub instructions: Option<String>,
+    pub criteria: Vec<ClassifyCriterion>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassifyInput {
+    pub state: Option<String>,
+    pub questions: Vec<ClassifyQuestion>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ClassifyEvaluationQuestion {
+    Choice {
+        instructions: Option<String>,
+        criteria: Map<String, Value>,
+    },
+    Score {
+        instructions: Option<String>,
+        levels: Vec<Value>,
+    },
+    Boolean {
+        instructions: Option<String>,
+    },
+}
+
+impl ClassifyEvaluationQuestion {
+    fn instructions(&self) -> Option<&String> {
+        match self {
+            ClassifyEvaluationQuestion::Choice { instructions, .. }
+            | ClassifyEvaluationQuestion::Score { instructions, .. }
+            | ClassifyEvaluationQuestion::Boolean { instructions } => instructions.as_ref(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ClassifyPlan {
+    Ready {
+        state: Option<String>,
+        questions: Vec<(String, ClassifyEvaluationQuestion)>,
+    },
+    Refused(String),
+}
+
+fn criterion_key_of(criterion: &ClassifyCriterion) -> String {
+    criterion
+        .name
+        .clone()
+        .unwrap_or_else(|| String::from("undefined"))
+}
+
+fn score_level_of(criterion: &ClassifyCriterion) -> Value {
+    match criterion.description.as_deref() {
+        Some(text) if !text.is_empty() => Value::String(text.to_string()),
+        _ => criterion
+            .name
+            .as_ref()
+            .map(|text| Value::String(text.clone()))
+            .unwrap_or(Value::Null),
+    }
+}
+
+fn classify_questions_of(input: &Value) -> Vec<ClassifyQuestion> {
+    let Some(rows) = input.get("questions").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+
+    rows.iter()
+        .filter_map(Value::as_object)
+        .map(|row| ClassifyQuestion {
+            name: read_string(row.get("name")),
+            kind: read_string(row.get("type")),
+            instructions: read_string(row.get("instructions")),
+            criteria: row
+                .get("criteria")
+                .and_then(Value::as_array)
+                .map(|criteria| {
+                    criteria
+                        .iter()
+                        .filter_map(Value::as_object)
+                        .map(|criterion| ClassifyCriterion {
+                            name: read_string(criterion.get("name")),
+                            description: read_string(criterion.get("description")),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
+        })
+        .collect()
+}
+
+pub fn classify_input(
+    step: &Value,
+    context: &Value,
+) -> Result<ClassifyInput, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::Classify {
+        return Err(WorkflowStepExecutorError::new(
+            CLASSIFY_NOT_A_CLASSIFY_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+
+    Ok(ClassifyInput {
+        state: read_string(input.get("state")),
+        questions: classify_questions_of(&input),
+    })
+}
+
+pub fn classify_plan(input: &ClassifyInput) -> ClassifyPlan {
+    let mut built: Vec<(String, ClassifyEvaluationQuestion)> = Vec::new();
+
+    for question in &input.questions {
+        let Some(name) = question.name.as_ref().filter(|text| !text.is_empty()) else {
+            return ClassifyPlan::Refused(CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE.to_string());
+        };
+
+        if built.iter().any(|(key, _)| key == name) {
+            return ClassifyPlan::Refused(classify_duplicate_question_message(name));
+        }
+
+        let evaluation = match question.kind.as_deref() {
+            Some("choice") => {
+                let mut criteria = Map::new();
+
+                for criterion in &question.criteria {
+                    let key = criterion_key_of(criterion);
+
+                    if criteria.contains_key(&key) {
+                        return ClassifyPlan::Refused(classify_duplicate_option_message(
+                            name, &key,
+                        ));
+                    }
+
+                    criteria.insert(
+                        key,
+                        match criterion.description.as_ref() {
+                            Some(text) => Value::String(text.clone()),
+                            None => Value::Null,
+                        },
+                    );
+                }
+
+                ClassifyEvaluationQuestion::Choice {
+                    instructions: question.instructions.clone(),
+                    criteria,
+                }
+            }
+            Some("score") => ClassifyEvaluationQuestion::Score {
+                instructions: question.instructions.clone(),
+                levels: question.criteria.iter().map(score_level_of).collect(),
+            },
+            Some("boolean") => ClassifyEvaluationQuestion::Boolean {
+                instructions: question.instructions.clone(),
+            },
+            other => {
+                return ClassifyPlan::Refused(classify_question_type_message(name, other));
+            }
+        };
+
+        built.push((name.clone(), evaluation));
+    }
+
+    if built.is_empty() {
+        return ClassifyPlan::Refused(CLASSIFY_NO_QUESTION_MESSAGE.to_string());
+    }
+
+    for (question_id, evaluation) in &built {
+        if let Some(instructions) = evaluation.instructions() {
+            if instructions.is_empty() {
+                return ClassifyPlan::Refused(classify_missing_instructions_message(question_id));
+            }
+        }
+
+        match evaluation {
+            ClassifyEvaluationQuestion::Choice { criteria, .. } if criteria.is_empty() => {
+                return ClassifyPlan::Refused(classify_no_options_message(question_id));
+            }
+            ClassifyEvaluationQuestion::Score { levels, .. } if levels.len() < 2 => {
+                return ClassifyPlan::Refused(classify_score_levels_message(question_id));
+            }
+            _ => {}
+        }
+    }
+
+    ClassifyPlan::Ready {
+        state: input.state.clone(),
+        questions: built,
+    }
+}

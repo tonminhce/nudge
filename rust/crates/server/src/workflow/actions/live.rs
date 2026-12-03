@@ -32,16 +32,17 @@ use super::exec::{
     calendar_account_not_found_message, calendar_action_output, calendar_event_input,
     calendar_event_plan, calendar_missing_channel_message, calendar_provider_error,
     calendar_scopes_error, chat_message_output, chat_message_records, chat_thread_id,
-    delay_action_output, email_action_output, email_plan, empty_action_output, find_records_output,
-    form_action_output, http_action_output, http_failure_error, http_request_plan,
-    if_else_action_output, iterator_action_output, least_loaded_index, order_records_by_id,
-    parse_comma_separated_emails, pick_default_calendar_account, pick_record_plan,
-    recipients_error, record_id_text, record_mutation_output, record_request, round_robin_index,
-    run_context, send_chat_message_plan, unsupported_action, wait_for_event_action_output,
-    CalendarChannelAccount, CalendarEventPlan, CalendarToolOutput, EmailPlan, EmailToolOutput,
-    HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest,
-    CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
-    CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE, CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE,
+    classify_input, classify_plan, delay_action_output, email_action_output, email_plan,
+    empty_action_output, find_records_output, form_action_output, http_action_output,
+    http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
+    least_loaded_index, order_records_by_id, parse_comma_separated_emails,
+    pick_default_calendar_account, pick_record_plan, recipients_error, record_id_text,
+    record_mutation_output, record_request, round_robin_index, run_context, send_chat_message_plan,
+    unsupported_action, wait_for_event_action_output, CalendarChannelAccount, CalendarEventPlan,
+    CalendarToolOutput, ClassifyPlan, EmailPlan, EmailToolOutput, HttpToolOutput,
+    PickRecordLoadBalance, PickRecordPlan, RecordRequest, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
+    CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
+    CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
     LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
     PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
     PICK_RECORDS_NOT_FOUND_MESSAGE, ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS,
@@ -880,6 +881,20 @@ impl LiveStepRunner {
         ));
         action_output
     }
+
+    fn run_classify(step: &Value, context: &Value) -> ActionOutput {
+        let input = match classify_input(step, context) {
+            Ok(input) => input,
+            Err(error) => return ActionOutput::user_failure(error.message),
+        };
+
+        match classify_plan(&input) {
+            ClassifyPlan::Refused(message) => ActionOutput::user_failure(message),
+            ClassifyPlan::Ready { .. } => {
+                ActionOutput::user_failure(CLASSIFY_MODEL_UNAVAILABLE_MESSAGE)
+            }
+        }
+    }
 }
 
 fn object_name_of(step: &Value, context: &Value) -> Option<String> {
@@ -1003,6 +1018,7 @@ impl StepActionRunner for LiveStepRunner {
                 WorkflowActionType::CreateCalendarEvent => {
                     self.run_create_calendar_event(step, &context).await
                 }
+                WorkflowActionType::Classify => Self::run_classify(step, &context),
                 other => ActionOutput::system_failure(format!(
                     "{} {WORKFLOW_ACTION_UNAVAILABLE}",
                     unsupported_action(other)
@@ -1021,8 +1037,12 @@ mod live_step_db_tests {
     use crate::workflow::actions::exec::{
         calendar_account_not_found_message, calendar_missing_channel_message,
         calendar_missing_scopes_message, calendar_provider_unsupported_message, chat_thread_id,
+        classify_duplicate_option_message, classify_duplicate_question_message,
+        classify_missing_instructions_message, classify_no_options_message,
+        classify_question_type_message, classify_score_levels_message,
         CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
-        CALENDAR_TITLE_REQUIRED_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
+        CALENDAR_TITLE_REQUIRED_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
+        CLASSIFY_NO_QUESTION_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
         MICROSOFT_CALENDARS_READ_WRITE_SCOPE, PICK_INVALID_INPUT_MESSAGE,
         PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
     };
@@ -2009,6 +2029,268 @@ mod live_step_db_tests {
             .execute(workspace.pool())
             .await
             .expect("the calendar fixtures leave the workspace");
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    fn classify_step(input: Value) -> Value {
+        json!({
+            "id": "classify-1",
+            "name": "Classify a message",
+            "type": "CLASSIFY",
+            "valid": true,
+            "settings": { "input": input }
+        })
+    }
+
+    fn classify_question(name: &str, kind: &str, instructions: &str, criteria: Value) -> Value {
+        json!({
+            "id": Uuid::new_v4().to_string(),
+            "name": name,
+            "type": kind,
+            "instructions": instructions,
+            "criteria": criteria
+        })
+    }
+
+    async fn run_classify(workspace: &WorkflowWorkspace, step: &Value) -> Value {
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(workspace).run_step(step, &machine).await;
+
+        assert!(
+            output.step_log.is_none(),
+            "the classify action writes no step log, unlike the tool-backed steps"
+        );
+        assert_eq!(
+            output.result, None,
+            "no answers exist until a model returns them"
+        );
+
+        json!({
+            "error": output.error,
+            "isUserError": output.is_user_error,
+        })
+    }
+
+    #[tokio::test]
+    async fn a_live_classify_step_refuses_before_any_model_answers() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+
+        let questions = |rows: Value| {
+            classify_step(json!({ "state": "An inbound support email.", "questions": rows }))
+        };
+
+        let empty = run_classify(&workspace, &questions(json!([]))).await;
+
+        assert_eq!(refusal_of(&empty), CLASSIFY_NO_QUESTION_MESSAGE);
+        assert_eq!(
+            empty["isUserError"],
+            json!(true),
+            "a mis-authored question list is the author's error, so the step is not retried"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_classify(
+                    &workspace,
+                    &questions(json!([
+                        classify_question("tone", "boolean", "Is it angry?", json!([])),
+                        classify_question("tone", "boolean", "Which tone?", json!([]))
+                    ]))
+                )
+                .await
+            ),
+            classify_duplicate_question_message("tone"),
+            "answers are keyed by name, so a repeat would overwrite the first answer"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_classify(
+                    &workspace,
+                    &questions(json!([classify_question(
+                        "tone",
+                        "choice",
+                        "How was it?",
+                        json!([
+                            { "id": Uuid::new_v4().to_string(), "name": "polite" },
+                            { "id": Uuid::new_v4().to_string(), "name": "polite", "description": "twice" }
+                        ])
+                    )]))
+                )
+                .await
+            ),
+            classify_duplicate_option_message("tone", "polite"),
+            "options key an object, so a repeat silently drops one"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_classify(
+                    &workspace,
+                    &questions(json!([classify_question(
+                        "tone",
+                        "choice",
+                        "",
+                        json!([{ "id": Uuid::new_v4().to_string(), "name": "polite" }])
+                    )]))
+                )
+                .await
+            ),
+            classify_missing_instructions_message("tone"),
+            "the model is asked nothing when the instructions are blank"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_classify(
+                    &workspace,
+                    &questions(json!([classify_question(
+                        "tone",
+                        "choice",
+                        "How was it?",
+                        json!([])
+                    )]))
+                )
+                .await
+            ),
+            classify_no_options_message("tone"),
+            "a choice question with no options cannot be answered"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_classify(
+                    &workspace,
+                    &questions(json!([classify_question(
+                        "quality",
+                        "score",
+                        "Score the thread",
+                        json!([{ "id": Uuid::new_v4().to_string(), "name": "poor", "description": "" }])
+                    )]))
+                )
+                .await
+            ),
+            classify_score_levels_message("quality"),
+            "a score rubric floors at two levels"
+        );
+
+        assert_eq!(
+            refusal_of(
+                &run_classify(
+                    &workspace,
+                    &questions(json!([classify_question(
+                        "quality",
+                        "sentiment",
+                        "How did it read?",
+                        json!([])
+                    )]))
+                )
+                .await
+            ),
+            classify_question_type_message("quality", Some("sentiment")),
+            "a type outside the evaluation question types has no builder"
+        );
+
+        let answered = run_classify(
+            &workspace,
+            &questions(json!([classify_question(
+                "tone",
+                "boolean",
+                "Is the customer angry?",
+                json!([])
+            )])),
+        )
+        .await;
+
+        assert_eq!(
+            refusal_of(&answered),
+            CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
+            "a well-formed evaluation stops at the model this build has no key for"
+        );
+        assert_eq!(
+            answered["isUserError"],
+            json!(true),
+            "an unavailable evaluation model is reported to the author, not retried"
+        );
+
+        let guard = run_classify(
+            &workspace,
+            &classify_step(json!({
+                "state": "An inbound support email.",
+                "questions": [classify_question("tone", "boolean", "Is it angry?", json!([]))]
+            })),
+        )
+        .await;
+
+        assert_eq!(
+            guard["isUserError"],
+            json!(true),
+            "the classify leg never reports a system error for an author mistake"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_classify_step_reads_questions_a_previous_step_rendered() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new(
+            "run-1",
+            "RUNNING",
+            json!({
+                "stepInfos": {
+                    "boot-1": {
+                        "status": "SUCCESS",
+                        "result": {
+                            "state": "A rendered support thread",
+                            "rows": [
+                                {
+                                    "id": Uuid::new_v4().to_string(),
+                                    "name": "tone",
+                                    "type": "score",
+                                    "instructions": "Rate the thread",
+                                    "criteria": [
+                                        { "id": Uuid::new_v4().to_string(), "name": "calm" },
+                                        { "id": Uuid::new_v4().to_string(), "name": "sharp" }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }
+            }),
+        );
+        let output = runner_of(&workspace)
+            .run_step(
+                &classify_step(json!({
+                    "state": "{{boot-1.state}}",
+                    "questions": "{{boot-1.rows}}"
+                })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(CLASSIFY_MODEL_UNAVAILABLE_MESSAGE),
+            "the rendered rows are the question list the composer sees"
+        );
+        assert!(output.is_user_error);
+        assert_eq!(output.result, None);
+        assert!(output.step_log.is_none());
 
         drop_workflow_workspace(&workspace).await;
     }

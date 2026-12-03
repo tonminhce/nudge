@@ -11,21 +11,26 @@ use super::exec::{
     build_create_calendar_event_step_log, build_step_execution_key, calendar_event_input,
     calendar_event_plan, calendar_invalid_attendees_message, calendar_missing_scopes_message,
     calendar_scopes_error, calendar_time_zone_message, chat_message_id, chat_message_output,
-    chat_message_records, chat_thread_id, compute_workflow_duration_in_ms, is_iso_calendar_date,
+    chat_message_records, chat_thread_id, classify_duplicate_option_message,
+    classify_duplicate_question_message, classify_input, classify_missing_instructions_message,
+    classify_no_options_message, classify_plan, classify_question_type_message,
+    classify_score_levels_message, compute_workflow_duration_in_ms, is_iso_calendar_date,
     is_iso_offset_date_time, is_valid_calendar_time_zone, is_wait_event_name, iso_from_epoch_ms,
     least_loaded_index, missing_create_event_scopes, order_records_by_id,
     pick_default_calendar_account, pick_record_plan, record_id_text,
     resolve_conversation_thread_key, round_robin_index, send_chat_message_plan,
     wait_for_event_action_output, CalendarChannelAccount, CalendarEventPlan, CalendarToolOutput,
-    PickRecordPlan, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE,
-    CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE, CALENDAR_DATE_TIME_ORDER_MESSAGE,
-    CALENDAR_DATE_TIME_SHAPE_MESSAGE, CALENDAR_DEFAULT_TIME_ZONE, CALENDAR_NOT_A_CALENDAR_ACTION,
-    CALENDAR_TITLE_REQUIRED_MESSAGE, CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE,
-    CHAT_NOT_A_CHAT_ACTION, CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE,
-    CONVERSATION_SCOPE_RUN, DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE,
-    GOOGLE_CALENDAR_EVENTS_SCOPE, INVALID_JS_DATE, LOAD_BALANCED_STRATEGY,
-    MICROSOFT_CALENDARS_READ_WRITE_SCOPE, PICK_INVALID_INPUT_MESSAGE, PICK_NOT_A_PICK_ACTION,
-    PICK_NO_CANDIDATES_MESSAGE, ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION,
+    ClassifyEvaluationQuestion, ClassifyPlan, PickRecordPlan, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
+    CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE, CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE,
+    CALENDAR_DATE_TIME_ORDER_MESSAGE, CALENDAR_DATE_TIME_SHAPE_MESSAGE, CALENDAR_DEFAULT_TIME_ZONE,
+    CALENDAR_NOT_A_CALENDAR_ACTION, CALENDAR_TITLE_REQUIRED_MESSAGE,
+    CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE, CHAT_NOT_A_CHAT_ACTION,
+    CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE, CLASSIFY_NOT_A_CLASSIFY_ACTION,
+    CLASSIFY_NO_QUESTION_MESSAGE, CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE, CONVERSATION_SCOPE_RUN,
+    DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
+    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, MICROSOFT_CALENDARS_READ_WRITE_SCOPE,
+    PICK_INVALID_INPUT_MESSAGE, PICK_NOT_A_PICK_ACTION, PICK_NO_CANDIDATES_MESSAGE,
+    ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION,
     WAIT_UNRESOLVED_RECORD_MESSAGE,
 };
 use super::settings::*;
@@ -3007,5 +3012,377 @@ fn a_calendar_step_log_prefers_the_values_the_provider_returned() {
     assert!(
         !details.contains_key("error"),
         "a delivered event has no error key in the log"
+    );
+}
+
+fn classify_step(input: Value) -> Value {
+    json!({
+        "id": "classify-1",
+        "name": "Classify a message",
+        "type": "CLASSIFY",
+        "valid": true,
+        "settings": { "input": input }
+    })
+}
+
+fn classify_question_of(name: Value, kind: Value, instructions: Value, criteria: Value) -> Value {
+    json!({
+        "id": "0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f",
+        "name": name,
+        "type": kind,
+        "instructions": instructions,
+        "criteria": criteria
+    })
+}
+
+fn classify_input_of(input: Value) -> super::exec::ClassifyInput {
+    classify_input(&classify_step(input), &trigger_context()).expect("the step is a classify step")
+}
+
+fn classify_refusal(input: Value) -> String {
+    match classify_plan(&classify_input_of(input)) {
+        ClassifyPlan::Refused(message) => message,
+        ClassifyPlan::Ready { questions, .. } => panic!("the composer accepted {questions:?}"),
+    }
+}
+
+fn classify_ready(input: Value) -> (Option<String>, Vec<(String, ClassifyEvaluationQuestion)>) {
+    match classify_plan(&classify_input_of(input)) {
+        ClassifyPlan::Ready { state, questions } => (state, questions),
+        ClassifyPlan::Refused(message) => panic!("the composer refused with {message}"),
+    }
+}
+
+fn classify_state_and_rows(rows: Vec<Value>) -> Value {
+    json!({ "state": "An inbound support email.", "questions": rows })
+}
+
+fn option(name: &str, description: Option<&str>) -> Value {
+    match description {
+        Some(text) => {
+            json!({ "id": "11111111-1111-4111-8111-111111111111", "name": name, "description": text })
+        }
+        None => json!({ "id": "11111111-1111-4111-8111-111111111111", "name": name }),
+    }
+}
+
+#[test]
+fn a_classify_step_reads_the_questions_the_composer_is_asked_to_build() {
+    let (state, questions) = classify_ready(classify_state_and_rows(vec![
+        classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([option("polite", Some("Courteous")), option("blunt", None)]),
+        ),
+        classify_question_of(
+            json!("quality"),
+            json!("score"),
+            json!("Score the thread"),
+            json!([option("", Some("Needs work")), option("good", Some(""))]),
+        ),
+        classify_question_of(
+            json!("angry"),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([]),
+        ),
+    ]));
+
+    assert_eq!(state.as_deref(), Some("An inbound support email."));
+    assert_eq!(
+        questions
+            .iter()
+            .map(|(key, _)| key.clone())
+            .collect::<Vec<String>>(),
+        vec![
+            String::from("tone"),
+            String::from("quality"),
+            String::from("angry")
+        ],
+        "the answer keys are the question names in editor order"
+    );
+
+    let ClassifyEvaluationQuestion::Choice {
+        instructions,
+        criteria,
+    } = &questions[0].1
+    else {
+        panic!("the first question is a choice question")
+    };
+
+    assert_eq!(instructions.as_deref(), Some("How was it?"));
+    assert_eq!(
+        criteria.keys().cloned().collect::<Vec<String>>(),
+        vec![String::from("polite"), String::from("blunt")],
+        "options key an object in the order the author listed them"
+    );
+    assert_eq!(criteria["polite"], json!("Courteous"));
+    assert_eq!(
+        criteria["blunt"],
+        json!(null),
+        "an absent description stays a null criterion"
+    );
+
+    let ClassifyEvaluationQuestion::Score { levels, .. } = &questions[1].1 else {
+        panic!("the second question is a score question")
+    };
+
+    assert_eq!(
+        *levels,
+        vec![
+            Value::String("Needs work".into()),
+            Value::String("good".into())
+        ],
+        "a level reads its description, falling back to the name the editor seeds"
+    );
+
+    let ClassifyEvaluationQuestion::Boolean { instructions } = &questions[2].1 else {
+        panic!("the third question is a boolean question")
+    };
+
+    assert_eq!(instructions.as_deref(), Some("Is it angry?"));
+}
+
+#[test]
+fn a_classify_step_answers_a_question_it_cannot_describe() {
+    let (_, questions) = classify_ready(classify_state_and_rows(vec![classify_question_of(
+        json!("tone"),
+        json!("choice"),
+        json!(null),
+        json!([option("polite", None)]),
+    )]));
+
+    let ClassifyEvaluationQuestion::Choice { instructions, .. } = &questions[0].1 else {
+        panic!("the question is a choice question")
+    };
+
+    assert_eq!(
+        instructions.as_ref(),
+        None,
+        "instructions the author never typed are absent, not empty"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_question_without_a_name() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!(""),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([])
+        )])),
+        CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE
+    );
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!(null),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([])
+        )])),
+        CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_two_questions_sharing_a_name() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![
+            classify_question_of(
+                json!("tone"),
+                json!("boolean"),
+                json!("Is it angry?"),
+                json!([])
+            ),
+            classify_question_of(
+                json!("tone"),
+                json!("boolean"),
+                json!("Is it calm?"),
+                json!([])
+            ),
+        ])),
+        classify_duplicate_question_message("tone")
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_repeated_choice_option() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([option("polite", None), option("polite", Some("twice"))]),
+        )])),
+        classify_duplicate_option_message("tone", "polite")
+    );
+}
+
+#[test]
+fn a_classify_step_keys_an_unnamed_option_and_refuses_its_repeat() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([
+                { "id": "11111111-1111-4111-8111-111111111111" },
+                { "id": "22222222-2222-4222-8222-222222222222" }
+            ]),
+        )])),
+        classify_duplicate_option_message("tone", "undefined"),
+        "a missing option name becomes the undefined key, and a repeat would drop one option"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_question_without_instructions() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!(""),
+            json!([option("polite", None)])
+        )])),
+        classify_missing_instructions_message("tone")
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_choice_without_options() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([])
+        )])),
+        classify_no_options_message("tone")
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_score_rubric_below_two_levels() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("quality"),
+            json!("score"),
+            json!("Score the thread"),
+            json!([option("good", None)])
+        )])),
+        classify_score_levels_message("quality")
+    );
+
+    let (_, questions) = classify_ready(classify_state_and_rows(vec![classify_question_of(
+        json!("quality"),
+        json!("score"),
+        json!("Score the thread"),
+        json!([option("good", None), option("great", None)]),
+    )]));
+
+    let ClassifyEvaluationQuestion::Score { levels, .. } = &questions[0].1 else {
+        panic!("the question is a score question")
+    };
+
+    assert_eq!(
+        levels.len(),
+        2,
+        "two levels is the floor the reference accepts"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_type_it_cannot_build() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("quality"),
+            json!("sentiment"),
+            json!("How did it read?"),
+            json!([])
+        )])),
+        classify_question_type_message("quality", Some("sentiment"))
+    );
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("quality"),
+            json!(null),
+            json!("How did it read?"),
+            json!([])
+        )])),
+        classify_question_type_message("quality", None)
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_an_empty_question_list() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![])),
+        CLASSIFY_NO_QUESTION_MESSAGE
+    );
+    assert_eq!(
+        classify_refusal(json!({ "state": "An inbound support email." })),
+        CLASSIFY_NO_QUESTION_MESSAGE
+    );
+}
+
+#[test]
+fn a_classify_step_builds_every_question_before_asserting_their_shape() {
+    let refusal = classify_refusal(classify_state_and_rows(vec![
+        classify_question_of(json!("tone"), json!("choice"), json!(""), json!([])),
+        classify_question_of(
+            json!(""),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([]),
+        ),
+    ]));
+
+    assert_eq!(
+        refusal, CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE,
+        "the reference names every question before it checks what they ask"
+    );
+
+    let second = classify_refusal(classify_state_and_rows(vec![
+        classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([]),
+        ),
+        classify_question_of(
+            json!("quality"),
+            json!("score"),
+            json!("Score it"),
+            json!([option("good", None)]),
+        ),
+    ]));
+
+    assert_eq!(
+        second,
+        classify_no_options_message("tone"),
+        "shape assertions walk the questions in the order the author wrote them"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_step_of_another_type() {
+    let error = classify_input(&calendar_step(calendar_base()), &trigger_context())
+        .expect_err("a calendar step is not a classify step");
+
+    assert_eq!(error.message, CLASSIFY_NOT_A_CLASSIFY_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+
+    let missing_type = classify_input(
+        &json!({ "id": "classify-1", "name": "Classify", "settings": { "input": {} } }),
+        &trigger_context(),
+    )
+    .expect_err("a step without an action type cannot run");
+
+    assert_eq!(missing_type.message, "Step has no action type");
+    assert_eq!(
+        missing_type.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
     );
 }
