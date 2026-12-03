@@ -1,0 +1,1258 @@
+{
+  "allTypeCount": 730,
+  "mutation": false,
+  "nameMatches": [
+    {
+      "kind": "OBJECT",
+      "name": "LogicFunction"
+    },
+    {
+      "kind": "ENUM",
+      "name": "LogicFunctionExecutionMode"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "BillingPartnerCode"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "LogicFunctionExecutionResult"
+    },
+    {
+      "kind": "ENUM",
+      "name": "LogicFunctionExecutionStatus"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationRecoveryCode"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationBackupCodeStatus"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationBackupCodes"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "TwoFactorAuthenticationRecoveryCodeRedemption"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "LogicFunctionLogs"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "McpServerTool"
+    },
+    {
+      "kind": "OBJECT",
+      "name": "McpServer"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "LogicFunctionIdInput"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateLogicFunctionFromSourceInput"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "ExecuteOneLogicFunctionInput"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateLogicFunctionFromSourceInput"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateLogicFunctionFromSourceInputUpdates"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "CreateMcpServerInput"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMcpServerInput"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "UpdateMcpServerInputUpdates"
+    },
+    {
+      "kind": "INPUT_OBJECT",
+      "name": "LogicFunctionLogsInput"
+    }
+  ],
+  "path": "/metadata",
+  "refOrigin": "http://127.0.0.1:3001",
+  "shapes": [
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "description",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "runtime",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "timeoutSeconds",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Float",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "executionMode",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "ENUM",
+              "name": "LogicFunctionExecutionMode",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "sourceHandlerPath",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "handlerName",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "cronTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "databaseEventTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "httpRouteTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "toolTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "workflowActionTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "applicationId",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "universalIdentifier",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "createdAt",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "updatedAt",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "canRunOnDemand",
+          "type": {
+            "kind": "SCALAR",
+            "name": "Boolean",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "LogicFunction"
+    },
+    {
+      "enumValues": [
+        "LIVE",
+        "PREBUILT"
+      ],
+      "kind": "ENUM",
+      "members": [],
+      "requested": "LogicFunctionExecutionMode"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "partnerCode",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "isEditable",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "BillingPartnerCode"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "data",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "logs",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "duration",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Float",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "status",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "ENUM",
+              "name": "LogicFunctionExecutionStatus",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "error",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "LogicFunctionExecutionResult"
+    },
+    {
+      "enumValues": [
+        "IDLE",
+        "SUCCESS",
+        "ERROR"
+      ],
+      "kind": "ENUM",
+      "members": [],
+      "requested": "LogicFunctionExecutionStatus"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "recoveryCode",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "expiresAt",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "TwoFactorAuthenticationRecoveryCode"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "remainingBackupCodeCount",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Int",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "TwoFactorAuthenticationBackupCodeStatus"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "backupCodes",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "kind": "NON_NULL",
+                "name": null
+              }
+            }
+          }
+        }
+      ],
+      "requested": "TwoFactorAuthenticationBackupCodes"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "tokens",
+          "type": {
+            "kind": "OBJECT",
+            "name": "AuthTokenPair",
+            "ofType": null
+          }
+        },
+        {
+          "name": "provisioningUri",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "isTwoFactorAuthenticationReset",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "TwoFactorAuthenticationRecoveryCodeRedemption"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "logs",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "universalIdentifier",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "LogicFunctionLogs"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "name",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "description",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "inputSchema",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "JSON",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "annotations",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "McpServerTool"
+    },
+    {
+      "enumValues": [],
+      "kind": "OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "label",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "url",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "connectionProviderId",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "signInScope",
+          "type": {
+            "kind": "ENUM",
+            "name": "ConnectionProviderScope",
+            "ofType": null
+          }
+        },
+        {
+          "name": "isActive",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "tools",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "kind": "NON_NULL",
+                "name": null
+              }
+            }
+          }
+        },
+        {
+          "name": "toolsSyncedAt",
+          "type": {
+            "kind": "SCALAR",
+            "name": "DateTime",
+            "ofType": null
+          }
+        },
+        {
+          "name": "toolsSyncError",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "applicationId",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "createdAt",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "updatedAt",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "DateTime",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "McpServer"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "ID",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "LogicFunctionIdInput"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "universalIdentifier",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "description",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "timeoutSeconds",
+          "type": {
+            "kind": "SCALAR",
+            "name": "Float",
+            "ofType": null
+          }
+        },
+        {
+          "name": "source",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "cronTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "databaseEventTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "httpRouteTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "serverRouteTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "toolTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "workflowActionTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "CreateLogicFunctionFromSourceInput"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "payload",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "JSON",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "ExecuteOneLogicFunctionInput"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "update",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "INPUT_OBJECT",
+              "name": "UpdateLogicFunctionFromSourceInputUpdates",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "UpdateLogicFunctionFromSourceInput"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "name",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "description",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "timeoutSeconds",
+          "type": {
+            "kind": "SCALAR",
+            "name": "Float",
+            "ofType": null
+          }
+        },
+        {
+          "name": "sourceHandlerCode",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "handlerName",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "sourceHandlerPath",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "cronTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "databaseEventTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "httpRouteTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "toolTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        },
+        {
+          "name": "workflowActionTriggerSettings",
+          "type": {
+            "kind": "SCALAR",
+            "name": "JSON",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "UpdateLogicFunctionFromSourceInputUpdates"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "label",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "url",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "connectionProviderId",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "isActive",
+          "type": {
+            "kind": "SCALAR",
+            "name": "Boolean",
+            "ofType": null
+          }
+        },
+        {
+          "name": "signInScope",
+          "type": {
+            "kind": "ENUM",
+            "name": "ConnectionProviderScope",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "CreateMcpServerInput"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          }
+        },
+        {
+          "name": "update",
+          "type": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "INPUT_OBJECT",
+              "name": "UpdateMcpServerInputUpdates",
+              "ofType": null
+            }
+          }
+        }
+      ],
+      "requested": "UpdateMcpServerInput"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "name",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "label",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "url",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "connectionProviderId",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "isActive",
+          "type": {
+            "kind": "SCALAR",
+            "name": "Boolean",
+            "ofType": null
+          }
+        },
+        {
+          "name": "signInScope",
+          "type": {
+            "kind": "ENUM",
+            "name": "ConnectionProviderScope",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "UpdateMcpServerInputUpdates"
+    },
+    {
+      "enumValues": [],
+      "kind": "INPUT_OBJECT",
+      "members": [
+        {
+          "name": "applicationId",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "applicationUniversalIdentifier",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          }
+        },
+        {
+          "name": "id",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        },
+        {
+          "name": "universalIdentifier",
+          "type": {
+            "kind": "SCALAR",
+            "name": "UUID",
+            "ofType": null
+          }
+        }
+      ],
+      "requested": "LogicFunctionLogsInput"
+    }
+  ],
+  "stepTypeShapes": [
+    {
+      "enumValues": [
+        "CODE",
+        "LOGIC_FUNCTION",
+        "MCP_TOOL",
+        "SEND_EMAIL",
+        "SEND_CHAT_MESSAGE",
+        "DRAFT_EMAIL",
+        "CREATE_CALENDAR_EVENT",
+        "CREATE_RECORD",
+        "UPDATE_RECORD",
+        "DELETE_RECORD",
+        "UPSERT_RECORD",
+        "FIND_RECORDS",
+        "PICK_RECORD",
+        "FORM",
+        "FILTER",
+        "IF_ELSE",
+        "HTTP_REQUEST",
+        "AI_AGENT",
+        "CLASSIFY",
+        "ITERATOR",
+        "EMPTY",
+        "DELAY",
+        "WAIT_FOR_EVENT"
+      ],
+      "kind": "ENUM",
+      "members": [],
+      "requested": "WorkflowActionType"
+    },
+    {
+      "absent": true,
+      "errors": null,
+      "requested": "StepType"
+    },
+    {
+      "absent": true,
+      "errors": null,
+      "requested": "WorkflowStepType"
+    }
+  ]
+}

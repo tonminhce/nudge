@@ -1,0 +1,913 @@
+{
+ "purpose": "Two extra reference bases chosen so every band row crosses the late-January and February month-end edges that drive the date-fns differenceInMonths term.",
+ "labelApi": "formatDistance(target, base, { addSuffix: true, locale: enUS, includeSeconds })",
+ "source": "twenty-ref container /app/node_modules/date-fns + temporal-polyfill",
+ "dateFnsVersion": "4.4.0",
+ "measuredAt": "2026-12-03T12:36:04.302Z",
+ "script": "docker cp twenty-ref:/tmp/reltz-bands-extended.mjs with BASE_ISO overridden per table",
+ "note": "Single-zone captures, so only the zone-free label column is scored; the field column comes from reference-band-table-extended.json, which carries four zones.",
+ "tables": [
+  {
+   "baseIso": "2027-01-31T09:00:00.000Z",
+   "rowCount": 74,
+   "labelOnly": true,
+   "rows": [
+    {
+     "offset": "0s",
+     "offsetMillis": 0,
+     "targetIso": "2027-01-31T09:00:00.000Z",
+     "labelPath": "less than 5 seconds ago"
+    },
+    {
+     "offset": "1s",
+     "offsetMillis": 1000,
+     "targetIso": "2027-01-31T08:59:59.000Z",
+     "labelPath": "less than 5 seconds ago"
+    },
+    {
+     "offset": "4s",
+     "offsetMillis": 4000,
+     "targetIso": "2027-01-31T08:59:56.000Z",
+     "labelPath": "less than 5 seconds ago"
+    },
+    {
+     "offset": "5s",
+     "offsetMillis": 5000,
+     "targetIso": "2027-01-31T08:59:55.000Z",
+     "labelPath": "less than 10 seconds ago"
+    },
+    {
+     "offset": "9s",
+     "offsetMillis": 9000,
+     "targetIso": "2027-01-31T08:59:51.000Z",
+     "labelPath": "less than 10 seconds ago"
+    },
+    {
+     "offset": "10s",
+     "offsetMillis": 10000,
+     "targetIso": "2027-01-31T08:59:50.000Z",
+     "labelPath": "less than 20 seconds ago"
+    },
+    {
+     "offset": "19s",
+     "offsetMillis": 19000,
+     "targetIso": "2027-01-31T08:59:41.000Z",
+     "labelPath": "less than 20 seconds ago"
+    },
+    {
+     "offset": "20s",
+     "offsetMillis": 20000,
+     "targetIso": "2027-01-31T08:59:40.000Z",
+     "labelPath": "half a minute ago"
+    },
+    {
+     "offset": "30s",
+     "offsetMillis": 30000,
+     "targetIso": "2027-01-31T08:59:30.000Z",
+     "labelPath": "half a minute ago"
+    },
+    {
+     "offset": "39s",
+     "offsetMillis": 39000,
+     "targetIso": "2027-01-31T08:59:21.000Z",
+     "labelPath": "half a minute ago"
+    },
+    {
+     "offset": "40s",
+     "offsetMillis": 40000,
+     "targetIso": "2027-01-31T08:59:20.000Z",
+     "labelPath": "less than a minute ago"
+    },
+    {
+     "offset": "59s",
+     "offsetMillis": 59000,
+     "targetIso": "2027-01-31T08:59:01.000Z",
+     "labelPath": "less than a minute ago"
+    },
+    {
+     "offset": "60s",
+     "offsetMillis": 60000,
+     "targetIso": "2027-01-31T08:59:00.000Z",
+     "labelPath": "1 minute ago"
+    },
+    {
+     "offset": "89s",
+     "offsetMillis": 89000,
+     "targetIso": "2027-01-31T08:58:31.000Z",
+     "labelPath": "1 minute ago"
+    },
+    {
+     "offset": "90s",
+     "offsetMillis": 90000,
+     "targetIso": "2027-01-31T08:58:30.000Z",
+     "labelPath": "2 minutes ago"
+    },
+    {
+     "offset": "1m",
+     "offsetMillis": 60000,
+     "targetIso": "2027-01-31T08:59:00.000Z",
+     "labelPath": "1 minute ago"
+    },
+    {
+     "offset": "2m",
+     "offsetMillis": 120000,
+     "targetIso": "2027-01-31T08:58:00.000Z",
+     "labelPath": "2 minutes ago"
+    },
+    {
+     "offset": "44m",
+     "offsetMillis": 2640000,
+     "targetIso": "2027-01-31T08:16:00.000Z",
+     "labelPath": "44 minutes ago"
+    },
+    {
+     "offset": "45m",
+     "offsetMillis": 2700000,
+     "targetIso": "2027-01-31T08:15:00.000Z",
+     "labelPath": "about 1 hour ago"
+    },
+    {
+     "offset": "89m",
+     "offsetMillis": 5340000,
+     "targetIso": "2027-01-31T07:31:00.000Z",
+     "labelPath": "about 1 hour ago"
+    },
+    {
+     "offset": "90m",
+     "offsetMillis": 5400000,
+     "targetIso": "2027-01-31T07:30:00.000Z",
+     "labelPath": "about 2 hours ago"
+    },
+    {
+     "offset": "1h",
+     "offsetMillis": 3600000,
+     "targetIso": "2027-01-31T08:00:00.000Z",
+     "labelPath": "about 1 hour ago"
+    },
+    {
+     "offset": "5h",
+     "offsetMillis": 18000000,
+     "targetIso": "2027-01-31T04:00:00.000Z",
+     "labelPath": "about 5 hours ago"
+    },
+    {
+     "offset": "12h",
+     "offsetMillis": 43200000,
+     "targetIso": "2027-01-30T21:00:00.000Z",
+     "labelPath": "about 12 hours ago"
+    },
+    {
+     "offset": "20h",
+     "offsetMillis": 72000000,
+     "targetIso": "2027-01-30T13:00:00.000Z",
+     "labelPath": "about 20 hours ago"
+    },
+    {
+     "offset": "22h",
+     "offsetMillis": 79200000,
+     "targetIso": "2027-01-30T11:00:00.000Z",
+     "labelPath": "about 22 hours ago"
+    },
+    {
+     "offset": "23h",
+     "offsetMillis": 82800000,
+     "targetIso": "2027-01-30T10:00:00.000Z",
+     "labelPath": "about 23 hours ago"
+    },
+    {
+     "offset": "23h59m",
+     "offsetMillis": 86340000,
+     "targetIso": "2027-01-30T09:01:00.000Z",
+     "labelPath": "about 24 hours ago"
+    },
+    {
+     "offset": "24h",
+     "offsetMillis": 86400000,
+     "targetIso": "2027-01-30T09:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "25h",
+     "offsetMillis": 90000000,
+     "targetIso": "2027-01-30T08:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "30h",
+     "offsetMillis": 108000000,
+     "targetIso": "2027-01-30T03:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "35h",
+     "offsetMillis": 126000000,
+     "targetIso": "2027-01-29T22:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "36h",
+     "offsetMillis": 129600000,
+     "targetIso": "2027-01-29T21:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "41h",
+     "offsetMillis": 147600000,
+     "targetIso": "2027-01-29T16:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "41h59m",
+     "offsetMillis": 151140000,
+     "targetIso": "2027-01-29T15:01:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "42h",
+     "offsetMillis": 151200000,
+     "targetIso": "2027-01-29T15:00:00.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "47h59m",
+     "offsetMillis": 172740000,
+     "targetIso": "2027-01-29T09:01:00.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "48h",
+     "offsetMillis": 172800000,
+     "targetIso": "2027-01-29T09:00:00.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "52h",
+     "offsetMillis": 187200000,
+     "targetIso": "2027-01-29T05:00:00.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "72h",
+     "offsetMillis": 259200000,
+     "targetIso": "2027-01-28T09:00:00.000Z",
+     "labelPath": "3 days ago"
+    },
+    {
+     "offset": "3d",
+     "offsetMillis": 259200000,
+     "targetIso": "2027-01-28T09:00:00.000Z",
+     "labelPath": "3 days ago"
+    },
+    {
+     "offset": "5d",
+     "offsetMillis": 432000000,
+     "targetIso": "2027-01-26T09:00:00.000Z",
+     "labelPath": "5 days ago"
+    },
+    {
+     "offset": "7d",
+     "offsetMillis": 604800000,
+     "targetIso": "2027-01-24T09:00:00.000Z",
+     "labelPath": "7 days ago"
+    },
+    {
+     "offset": "13d",
+     "offsetMillis": 1123200000,
+     "targetIso": "2027-01-18T09:00:00.000Z",
+     "labelPath": "13 days ago"
+    },
+    {
+     "offset": "20d",
+     "offsetMillis": 1728000000,
+     "targetIso": "2027-01-11T09:00:00.000Z",
+     "labelPath": "20 days ago"
+    },
+    {
+     "offset": "25d",
+     "offsetMillis": 2160000000,
+     "targetIso": "2027-01-06T09:00:00.000Z",
+     "labelPath": "25 days ago"
+    },
+    {
+     "offset": "28d",
+     "offsetMillis": 2419200000,
+     "targetIso": "2027-01-03T09:00:00.000Z",
+     "labelPath": "28 days ago"
+    },
+    {
+     "offset": "29d",
+     "offsetMillis": 2505600000,
+     "targetIso": "2027-01-02T09:00:00.000Z",
+     "labelPath": "29 days ago"
+    },
+    {
+     "offset": "30d",
+     "offsetMillis": 2592000000,
+     "targetIso": "2027-01-01T09:00:00.000Z",
+     "labelPath": "about 1 month ago"
+    },
+    {
+     "offset": "31d",
+     "offsetMillis": 2678400000,
+     "targetIso": "2026-12-31T09:00:00.000Z",
+     "labelPath": "about 1 month ago"
+    },
+    {
+     "offset": "45d",
+     "offsetMillis": 3888000000,
+     "targetIso": "2026-12-17T09:00:00.000Z",
+     "labelPath": "about 2 months ago"
+    },
+    {
+     "offset": "59d",
+     "offsetMillis": 5097600000,
+     "targetIso": "2026-12-03T09:00:00.000Z",
+     "labelPath": "about 2 months ago"
+    },
+    {
+     "offset": "60d",
+     "offsetMillis": 5184000000,
+     "targetIso": "2026-12-02T09:00:00.000Z",
+     "labelPath": "2 months ago"
+    },
+    {
+     "offset": "90d",
+     "offsetMillis": 7776000000,
+     "targetIso": "2026-11-02T09:00:00.000Z",
+     "labelPath": "3 months ago"
+    },
+    {
+     "offset": "180d",
+     "offsetMillis": 15552000000,
+     "targetIso": "2026-08-04T09:00:00.000Z",
+     "labelPath": "6 months ago"
+    },
+    {
+     "offset": "300d",
+     "offsetMillis": 25920000000,
+     "targetIso": "2026-04-06T09:00:00.000Z",
+     "labelPath": "10 months ago"
+    },
+    {
+     "offset": "364d",
+     "offsetMillis": 31449600000,
+     "targetIso": "2026-02-01T09:00:00.000Z",
+     "labelPath": "12 months ago"
+    },
+    {
+     "offset": "365d",
+     "offsetMillis": 31536000000,
+     "targetIso": "2026-01-31T09:00:00.000Z",
+     "labelPath": "about 1 year ago"
+    },
+    {
+     "offset": "400d",
+     "offsetMillis": 34560000000,
+     "targetIso": "2025-12-27T09:00:00.000Z",
+     "labelPath": "about 1 year ago"
+    },
+    {
+     "offset": "450d",
+     "offsetMillis": 38880000000,
+     "targetIso": "2025-11-07T09:00:00.000Z",
+     "labelPath": "about 1 year ago"
+    },
+    {
+     "offset": "480d",
+     "offsetMillis": 41472000000,
+     "targetIso": "2025-10-08T09:00:00.000Z",
+     "labelPath": "over 1 year ago"
+    },
+    {
+     "offset": "550d",
+     "offsetMillis": 47520000000,
+     "targetIso": "2025-07-30T09:00:00.000Z",
+     "labelPath": "over 1 year ago"
+    },
+    {
+     "offset": "650d",
+     "offsetMillis": 56160000000,
+     "targetIso": "2025-04-21T09:00:00.000Z",
+     "labelPath": "almost 2 years ago"
+    },
+    {
+     "offset": "700d",
+     "offsetMillis": 60480000000,
+     "targetIso": "2025-03-02T09:00:00.000Z",
+     "labelPath": "almost 2 years ago"
+    },
+    {
+     "offset": "750d",
+     "offsetMillis": 64800000000,
+     "targetIso": "2025-01-11T09:00:00.000Z",
+     "labelPath": "about 2 years ago"
+    },
+    {
+     "offset": "800d",
+     "offsetMillis": 69120000000,
+     "targetIso": "2024-11-22T09:00:00.000Z",
+     "labelPath": "about 2 years ago"
+    },
+    {
+     "offset": "900d",
+     "offsetMillis": 77760000000,
+     "targetIso": "2024-08-14T09:00:00.000Z",
+     "labelPath": "over 2 years ago"
+    },
+    {
+     "offset": "1000d",
+     "offsetMillis": 86400000000,
+     "targetIso": "2024-05-06T09:00:00.000Z",
+     "labelPath": "over 2 years ago"
+    },
+    {
+     "offset": "1100d",
+     "offsetMillis": 95040000000,
+     "targetIso": "2024-01-27T09:00:00.000Z",
+     "labelPath": "about 3 years ago"
+    },
+    {
+     "offset": "1300d",
+     "offsetMillis": 112320000000,
+     "targetIso": "2023-07-11T09:00:00.000Z",
+     "labelPath": "over 3 years ago"
+    },
+    {
+     "offset": "1500d",
+     "offsetMillis": 129600000000,
+     "targetIso": "2022-12-23T09:00:00.000Z",
+     "labelPath": "about 4 years ago"
+    },
+    {
+     "offset": "2000d",
+     "offsetMillis": 172800000000,
+     "targetIso": "2021-08-10T09:00:00.000Z",
+     "labelPath": "over 5 years ago"
+    },
+    {
+     "offset": "1d4h-cross",
+     "offsetMillis": 100800000,
+     "targetIso": "2027-01-30T05:00:00.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "23h59m59s",
+     "offsetMillis": 86399000,
+     "targetIso": "2027-01-30T09:00:01.000Z",
+     "labelPath": "1 day ago"
+    }
+   ]
+  },
+  {
+   "baseIso": "2027-02-28T23:59:59.000Z",
+   "rowCount": 74,
+   "labelOnly": true,
+   "rows": [
+    {
+     "offset": "0s",
+     "offsetMillis": 0,
+     "targetIso": "2027-02-28T23:59:59.000Z",
+     "labelPath": "less than 5 seconds ago"
+    },
+    {
+     "offset": "1s",
+     "offsetMillis": 1000,
+     "targetIso": "2027-02-28T23:59:58.000Z",
+     "labelPath": "less than 5 seconds ago"
+    },
+    {
+     "offset": "4s",
+     "offsetMillis": 4000,
+     "targetIso": "2027-02-28T23:59:55.000Z",
+     "labelPath": "less than 5 seconds ago"
+    },
+    {
+     "offset": "5s",
+     "offsetMillis": 5000,
+     "targetIso": "2027-02-28T23:59:54.000Z",
+     "labelPath": "less than 10 seconds ago"
+    },
+    {
+     "offset": "9s",
+     "offsetMillis": 9000,
+     "targetIso": "2027-02-28T23:59:50.000Z",
+     "labelPath": "less than 10 seconds ago"
+    },
+    {
+     "offset": "10s",
+     "offsetMillis": 10000,
+     "targetIso": "2027-02-28T23:59:49.000Z",
+     "labelPath": "less than 20 seconds ago"
+    },
+    {
+     "offset": "19s",
+     "offsetMillis": 19000,
+     "targetIso": "2027-02-28T23:59:40.000Z",
+     "labelPath": "less than 20 seconds ago"
+    },
+    {
+     "offset": "20s",
+     "offsetMillis": 20000,
+     "targetIso": "2027-02-28T23:59:39.000Z",
+     "labelPath": "half a minute ago"
+    },
+    {
+     "offset": "30s",
+     "offsetMillis": 30000,
+     "targetIso": "2027-02-28T23:59:29.000Z",
+     "labelPath": "half a minute ago"
+    },
+    {
+     "offset": "39s",
+     "offsetMillis": 39000,
+     "targetIso": "2027-02-28T23:59:20.000Z",
+     "labelPath": "half a minute ago"
+    },
+    {
+     "offset": "40s",
+     "offsetMillis": 40000,
+     "targetIso": "2027-02-28T23:59:19.000Z",
+     "labelPath": "less than a minute ago"
+    },
+    {
+     "offset": "59s",
+     "offsetMillis": 59000,
+     "targetIso": "2027-02-28T23:59:00.000Z",
+     "labelPath": "less than a minute ago"
+    },
+    {
+     "offset": "60s",
+     "offsetMillis": 60000,
+     "targetIso": "2027-02-28T23:58:59.000Z",
+     "labelPath": "1 minute ago"
+    },
+    {
+     "offset": "89s",
+     "offsetMillis": 89000,
+     "targetIso": "2027-02-28T23:58:30.000Z",
+     "labelPath": "1 minute ago"
+    },
+    {
+     "offset": "90s",
+     "offsetMillis": 90000,
+     "targetIso": "2027-02-28T23:58:29.000Z",
+     "labelPath": "2 minutes ago"
+    },
+    {
+     "offset": "1m",
+     "offsetMillis": 60000,
+     "targetIso": "2027-02-28T23:58:59.000Z",
+     "labelPath": "1 minute ago"
+    },
+    {
+     "offset": "2m",
+     "offsetMillis": 120000,
+     "targetIso": "2027-02-28T23:57:59.000Z",
+     "labelPath": "2 minutes ago"
+    },
+    {
+     "offset": "44m",
+     "offsetMillis": 2640000,
+     "targetIso": "2027-02-28T23:15:59.000Z",
+     "labelPath": "44 minutes ago"
+    },
+    {
+     "offset": "45m",
+     "offsetMillis": 2700000,
+     "targetIso": "2027-02-28T23:14:59.000Z",
+     "labelPath": "about 1 hour ago"
+    },
+    {
+     "offset": "89m",
+     "offsetMillis": 5340000,
+     "targetIso": "2027-02-28T22:30:59.000Z",
+     "labelPath": "about 1 hour ago"
+    },
+    {
+     "offset": "90m",
+     "offsetMillis": 5400000,
+     "targetIso": "2027-02-28T22:29:59.000Z",
+     "labelPath": "about 2 hours ago"
+    },
+    {
+     "offset": "1h",
+     "offsetMillis": 3600000,
+     "targetIso": "2027-02-28T22:59:59.000Z",
+     "labelPath": "about 1 hour ago"
+    },
+    {
+     "offset": "5h",
+     "offsetMillis": 18000000,
+     "targetIso": "2027-02-28T18:59:59.000Z",
+     "labelPath": "about 5 hours ago"
+    },
+    {
+     "offset": "12h",
+     "offsetMillis": 43200000,
+     "targetIso": "2027-02-28T11:59:59.000Z",
+     "labelPath": "about 12 hours ago"
+    },
+    {
+     "offset": "20h",
+     "offsetMillis": 72000000,
+     "targetIso": "2027-02-28T03:59:59.000Z",
+     "labelPath": "about 20 hours ago"
+    },
+    {
+     "offset": "22h",
+     "offsetMillis": 79200000,
+     "targetIso": "2027-02-28T01:59:59.000Z",
+     "labelPath": "about 22 hours ago"
+    },
+    {
+     "offset": "23h",
+     "offsetMillis": 82800000,
+     "targetIso": "2027-02-28T00:59:59.000Z",
+     "labelPath": "about 23 hours ago"
+    },
+    {
+     "offset": "23h59m",
+     "offsetMillis": 86340000,
+     "targetIso": "2027-02-28T00:00:59.000Z",
+     "labelPath": "about 24 hours ago"
+    },
+    {
+     "offset": "24h",
+     "offsetMillis": 86400000,
+     "targetIso": "2027-02-27T23:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "25h",
+     "offsetMillis": 90000000,
+     "targetIso": "2027-02-27T22:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "30h",
+     "offsetMillis": 108000000,
+     "targetIso": "2027-02-27T17:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "35h",
+     "offsetMillis": 126000000,
+     "targetIso": "2027-02-27T12:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "36h",
+     "offsetMillis": 129600000,
+     "targetIso": "2027-02-27T11:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "41h",
+     "offsetMillis": 147600000,
+     "targetIso": "2027-02-27T06:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "41h59m",
+     "offsetMillis": 151140000,
+     "targetIso": "2027-02-27T06:00:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "42h",
+     "offsetMillis": 151200000,
+     "targetIso": "2027-02-27T05:59:59.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "47h59m",
+     "offsetMillis": 172740000,
+     "targetIso": "2027-02-27T00:00:59.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "48h",
+     "offsetMillis": 172800000,
+     "targetIso": "2027-02-26T23:59:59.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "52h",
+     "offsetMillis": 187200000,
+     "targetIso": "2027-02-26T19:59:59.000Z",
+     "labelPath": "2 days ago"
+    },
+    {
+     "offset": "72h",
+     "offsetMillis": 259200000,
+     "targetIso": "2027-02-25T23:59:59.000Z",
+     "labelPath": "3 days ago"
+    },
+    {
+     "offset": "3d",
+     "offsetMillis": 259200000,
+     "targetIso": "2027-02-25T23:59:59.000Z",
+     "labelPath": "3 days ago"
+    },
+    {
+     "offset": "5d",
+     "offsetMillis": 432000000,
+     "targetIso": "2027-02-23T23:59:59.000Z",
+     "labelPath": "5 days ago"
+    },
+    {
+     "offset": "7d",
+     "offsetMillis": 604800000,
+     "targetIso": "2027-02-21T23:59:59.000Z",
+     "labelPath": "7 days ago"
+    },
+    {
+     "offset": "13d",
+     "offsetMillis": 1123200000,
+     "targetIso": "2027-02-15T23:59:59.000Z",
+     "labelPath": "13 days ago"
+    },
+    {
+     "offset": "20d",
+     "offsetMillis": 1728000000,
+     "targetIso": "2027-02-08T23:59:59.000Z",
+     "labelPath": "20 days ago"
+    },
+    {
+     "offset": "25d",
+     "offsetMillis": 2160000000,
+     "targetIso": "2027-02-03T23:59:59.000Z",
+     "labelPath": "25 days ago"
+    },
+    {
+     "offset": "28d",
+     "offsetMillis": 2419200000,
+     "targetIso": "2027-01-31T23:59:59.000Z",
+     "labelPath": "28 days ago"
+    },
+    {
+     "offset": "29d",
+     "offsetMillis": 2505600000,
+     "targetIso": "2027-01-30T23:59:59.000Z",
+     "labelPath": "29 days ago"
+    },
+    {
+     "offset": "30d",
+     "offsetMillis": 2592000000,
+     "targetIso": "2027-01-29T23:59:59.000Z",
+     "labelPath": "about 1 month ago"
+    },
+    {
+     "offset": "31d",
+     "offsetMillis": 2678400000,
+     "targetIso": "2027-01-28T23:59:59.000Z",
+     "labelPath": "about 1 month ago"
+    },
+    {
+     "offset": "45d",
+     "offsetMillis": 3888000000,
+     "targetIso": "2027-01-14T23:59:59.000Z",
+     "labelPath": "about 2 months ago"
+    },
+    {
+     "offset": "59d",
+     "offsetMillis": 5097600000,
+     "targetIso": "2026-12-31T23:59:59.000Z",
+     "labelPath": "about 2 months ago"
+    },
+    {
+     "offset": "60d",
+     "offsetMillis": 5184000000,
+     "targetIso": "2026-12-30T23:59:59.000Z",
+     "labelPath": "2 months ago"
+    },
+    {
+     "offset": "90d",
+     "offsetMillis": 7776000000,
+     "targetIso": "2026-11-30T23:59:59.000Z",
+     "labelPath": "3 months ago"
+    },
+    {
+     "offset": "180d",
+     "offsetMillis": 15552000000,
+     "targetIso": "2026-09-01T23:59:59.000Z",
+     "labelPath": "6 months ago"
+    },
+    {
+     "offset": "300d",
+     "offsetMillis": 25920000000,
+     "targetIso": "2026-05-04T23:59:59.000Z",
+     "labelPath": "10 months ago"
+    },
+    {
+     "offset": "364d",
+     "offsetMillis": 31449600000,
+     "targetIso": "2026-03-01T23:59:59.000Z",
+     "labelPath": "12 months ago"
+    },
+    {
+     "offset": "365d",
+     "offsetMillis": 31536000000,
+     "targetIso": "2026-02-28T23:59:59.000Z",
+     "labelPath": "about 1 year ago"
+    },
+    {
+     "offset": "400d",
+     "offsetMillis": 34560000000,
+     "targetIso": "2026-01-24T23:59:59.000Z",
+     "labelPath": "about 1 year ago"
+    },
+    {
+     "offset": "450d",
+     "offsetMillis": 38880000000,
+     "targetIso": "2025-12-05T23:59:59.000Z",
+     "labelPath": "about 1 year ago"
+    },
+    {
+     "offset": "480d",
+     "offsetMillis": 41472000000,
+     "targetIso": "2025-11-05T23:59:59.000Z",
+     "labelPath": "over 1 year ago"
+    },
+    {
+     "offset": "550d",
+     "offsetMillis": 47520000000,
+     "targetIso": "2025-08-27T23:59:59.000Z",
+     "labelPath": "over 1 year ago"
+    },
+    {
+     "offset": "650d",
+     "offsetMillis": 56160000000,
+     "targetIso": "2025-05-19T23:59:59.000Z",
+     "labelPath": "almost 2 years ago"
+    },
+    {
+     "offset": "700d",
+     "offsetMillis": 60480000000,
+     "targetIso": "2025-03-30T23:59:59.000Z",
+     "labelPath": "almost 2 years ago"
+    },
+    {
+     "offset": "750d",
+     "offsetMillis": 64800000000,
+     "targetIso": "2025-02-08T23:59:59.000Z",
+     "labelPath": "about 2 years ago"
+    },
+    {
+     "offset": "800d",
+     "offsetMillis": 69120000000,
+     "targetIso": "2024-12-20T23:59:59.000Z",
+     "labelPath": "about 2 years ago"
+    },
+    {
+     "offset": "900d",
+     "offsetMillis": 77760000000,
+     "targetIso": "2024-09-11T23:59:59.000Z",
+     "labelPath": "over 2 years ago"
+    },
+    {
+     "offset": "1000d",
+     "offsetMillis": 86400000000,
+     "targetIso": "2024-06-03T23:59:59.000Z",
+     "labelPath": "over 2 years ago"
+    },
+    {
+     "offset": "1100d",
+     "offsetMillis": 95040000000,
+     "targetIso": "2024-02-24T23:59:59.000Z",
+     "labelPath": "about 3 years ago"
+    },
+    {
+     "offset": "1300d",
+     "offsetMillis": 112320000000,
+     "targetIso": "2023-08-08T23:59:59.000Z",
+     "labelPath": "over 3 years ago"
+    },
+    {
+     "offset": "1500d",
+     "offsetMillis": 129600000000,
+     "targetIso": "2023-01-20T23:59:59.000Z",
+     "labelPath": "about 4 years ago"
+    },
+    {
+     "offset": "2000d",
+     "offsetMillis": 172800000000,
+     "targetIso": "2021-09-07T23:59:59.000Z",
+     "labelPath": "over 5 years ago"
+    },
+    {
+     "offset": "1d4h-cross",
+     "offsetMillis": 100800000,
+     "targetIso": "2027-02-27T19:59:59.000Z",
+     "labelPath": "1 day ago"
+    },
+    {
+     "offset": "23h59m59s",
+     "offsetMillis": 86399000,
+     "targetIso": "2027-02-28T00:00:00.000Z",
+     "labelPath": "1 day ago"
+    }
+   ]
+  }
+ ]
+}

@@ -4952,3 +4952,456 @@ Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 group
   way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
   env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
   answers, so a port collision is self-evident instead of looking like a stale build.
+
+## #270 — the CODE / LOGIC_FUNCTION steps refuse at a disabled driver, and the code never reaches the step envelope (measured 2026-12-03, lane `feature/wf-steps-2` at `20a683a6`, ledger text read at main `29de65da`)
+
+This closes the two step types #269 left in the live fall-through arm. Before this section the port
+answered a `CODE` or `LOGIC_FUNCTION` step with its own build-gap blob (`"<TYPE> <WORKFLOW_ACTION_UNAVAILABLE>"`);
+it now answers with the driver refusal the reference produces on an instance with no logic-function
+builder, and `MCP_TOOL` stays in the fall-through arm as a measured ceiling.
+
+**The refusal is a deployment property, not a code gap.** `LOGIC_FUNCTION_TYPE` defaults to `DISABLED`
+unless `NODE_ENV` is development — `packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts:811-814`
+— and the driver factory builds a `DisabledDriver` for that value at
+`engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory.ts:55-60`.
+The instance answers `NODE_ENV=production` with `LOGIC_FUNCTION_TYPE` unset
+(`rust/parity/workflow-steps-2/reference-config-270.json`, `driverEnv`), so on this reference every
+logic-function call lands on the disabled driver.
+
+**Two messages, because two driver methods are reached.** `CODE` with a source builds before it runs:
+`modules/workflow/workflow-executor/workflow-actions/code/code.workflow-action.ts:108-116` sends a defined
+`code` to `CodeStepRunnerService.run`, whose `getOrBuild` calls `logicFunctionExecutorService.transpile`
+(`.../code/services/code-step-runner.service.ts:117-124`) and the executor forwards it to
+`driver.transpile` (`logic-function-executor.service.ts:382-387`), which throws
+`Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`logic-function-drivers/drivers/disabled.driver.ts:34-39`). A `CODE` step without a source, and every
+`LOGIC_FUNCTION` step, reaches `driver.execute` instead (`logic-function-executor.service.ts:348`) and
+throws `Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`disabled.driver.ts:27-32`). The port models exactly that pair as `DisabledDriverCall::{Transpile, Execute}`
+with `disabled_driver_message` selecting the text — `crates/server/src/workflow/actions/exec.rs:3099-3115`.
+
+**What to grep on the port side is the pair of sentence constants, not the code name.** The literal
+`LOGIC_FUNCTION_DISABLED` appears nowhere under `rust/crates/server/src/workflow/` — on main and on this branch — because
+the reference keeps that string inside its exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`)
+and hands the runner only the message. The observable the port emits is `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE`
+(`crates/server/src/workflow/actions/exec.rs:3064`) and `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE` (`:3065`);
+`DisabledDriverCall::{Transpile, Execute}` (`:3099-3108`) decides which one, and `disabled_driver_message` (`:3110-3115`)
+is the single reader. `tests.rs:4039-4061` (`the_disabled_driver_refusal_text_matches_the_reference`) pins both sentences and
+the three guard texts against the literals byte for byte, so a rename on either side goes red. Anyone following the ledger title
+should search for `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE` / `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE`, or for the driver
+sentence text, rather than for `LOGIC_FUNCTION_DISABLED`.
+
+**`LOGIC_FUNCTION_DISABLED` is not part of the step output.** That string is a
+member of the exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`) with its
+own shortened friendly message (`:61-62`), and the exception is what the driver throws. The executor's
+`executeAdmitted` catch logs it and **rethrows** (`logic-function-executor.service.ts:357-368`), so it stays an
+exception until `executeStep` catches it and flattens it to `{ error: error.message ?? '…', isUserError }`
+(`modules/workflow/workflow-executor/workspace-services/workflow-executor.workspace-service.ts:635-653`).
+`WorkflowActionOutput` has no `code` field at all (`.../workflow-executor/types/workflow-action-output.type.ts:3-14`),
+and what is persisted for the failed step is `{ status: FAILED, error: <message string> }`
+(`workflow-executor.workspace-service.ts:512-517`; `:495-516` is the whole `stepInfo` assembly and no branch
+of it adds a code). So the observable contract is the message text plus one
+boolean, and the code string is an internal classification. This is a premise correction against the ledger row
+as written: #270 asked where the code sits in the envelope, and the measured answer is that it sits nowhere in it.
+
+**Where the code does ride is a different plane, and the port has no handler there.** The GraphQL API surface wraps
+the same exception as `ForbiddenError`, whose base constructor writes
+`extensions = { subCode: exception.code, userFriendlyMessage, code }` (`engine/core-modules/graphql/utils/graphql-errors.util.ts:70`,
+with `ErrorCode.FORBIDDEN` at `engine/core-modules/graphql/utils/graphql-errors.util.ts:164-173`); the logic-function handler routes `LOGIC_FUNCTION_DISABLED` to that class
+(`engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils.ts:41-44`), and the status map
+turns it into HTTP 403 (`engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-exception-http-status.util.ts:31-33`).
+So the string belongs to a **root** response, never to a step record. The port already uses that `subCode` convention
+(`crates/server/src/file/upload.rs:157`, `crates/server/src/api_rate_limit/error.rs:48`), but there is nothing to attach it to:
+`executeOneLogicFunction` is only a declared stub root (`crates/server/src/metadata/api/service.rs:12924-12928`,
+`kind: StubRootKind::Mutation`) with no handler anywhere in `query/entry/graphql.rs`. Putting the code on `ActionOutput` would add
+a field the reference does not have and change what the runner persists, so it was not done; the API half is recorded as a
+ceiling rather than ported.
+
+**The boolean is where the code does its work.** `isUserFacingWorkflowExecutorError` treats a
+`LogicFunctionException` as user-facing only for `LOGIC_FUNCTION_FORBIDDEN` and
+`LOGIC_FUNCTION_WORKSPACE_SUSPENDED`
+(`modules/workflow/workflow-executor/utils/is-user-facing-workflow-executor-error.util.ts:47-53`), so
+`LOGIC_FUNCTION_DISABLED` yields `isUserError: false`, and a defined error with `!isUserError` schedules a step
+retry rather than ending the run (`workflow-executor.workspace-service.ts:188-206`). The port reproduces this by
+mapping the driver call onto `ActionOutput::system_failure` — `crates/server/src/workflow/actions/live.rs:912-925`
+with the dispatch arms at `:1050-1051` — which is the same shape the CLASSIFY and AI_AGENT legs already use.
+
+**Author mistakes stay author mistakes.** Three refusals on these two types are `INVALID_STEP_TYPE` or
+`INVALID_STEP_INPUT`, both user-facing (`is-user-facing-workflow-executor-error.util.ts:15-20`), so they arrive
+as `isUserError: true` and the run is not retried: the type guard `Step is not a code action`
+(`code.workflow-action.ts:52-57`) and `Step is not a logic function action`
+(`.../logic-function/logic-function.workflow-action.ts:41-46`), `Code step has neither code nor a logic function`
+(`code.workflow-action.ts:141-146`), and `Logic function with id ${id} not found`
+(`logic-function.workflow-action.ts:63-73`). The last one is a template string, so the rendering of the
+missing id is part of the contract: `undefined` for an absent key, `null`, the empty string, `42`, `true`,
+`[object Object]` and the `Array.prototype.join` form `1,,a` for the shapes a workflow author can save. The port
+renders them through the same JS coercion helpers it already used for the AI_AGENT step-name message —
+`exec.rs:3090-3096` with the pinned table in `crates/server/src/workflow/actions/tests.rs:3960-3996`.
+
+Two resolution rules also come from the source rather than from what the port already does: `CODE` resolves **only**
+`logicFunctionInput`, because the inline source must reach the builder verbatim
+(`code.workflow-action.ts:59-63`, and `:71-72` reads `code` and `logicFunctionId` straight off
+`step.settings.input`), while `LOGIC_FUNCTION` resolves the **whole** `settings.input`
+(`logic-function.workflow-action.ts:48-51`). `exec.rs:3124-3171` and `:3173-3200` carry that split, and
+`tests.rs:3858-3880` pins it — a `{{trigger.object.id}}` inside `logicFunctionInput` becomes its value while the
+same token in `code` does not.
+
+**What is measured live versus what is anchored in source.** The read-only reference gives the type half and the
+deployment premise: `rust/parity/workflow-steps-2/reference-probe-270.json` (730 `/metadata` types, captured with
+`mutation: false`) shows that no step-input DTO exists on the wire at all — there is no `WorkflowCodeStep`,
+`WorkflowLogicFunctionStep` or `McpToolStepInput` type to introspect, because step settings are stored as
+arbitrary JSON; the types the step could be built from are `LogicFunction`, `ExecuteOneLogicFunctionInput`
+(`id`, `payload`) and `LogicFunctionExecutionResult` (`data`, `logs`, `duration`, `status`, `error`), and the MCP
+half is `McpServer` / `McpServerTool` plus their CRUD inputs. `reference-config-270.json` adds `NODE_ENV`,
+the absent `LOGIC_FUNCTION_TYPE`, and the two `publicFeatureFlags` this instance serves on `appVersion v2.61.0`.
+**The behavioural half is NOT measured**: producing a wire answer for a disabled `CODE` step requires creating
+and running a workflow on the reference, which the read-only rule forbids. Every claim about what the reference
+*answers* above is therefore anchored to the file:line of the code that produces it, and nothing in this section
+should be read as a live capture of the disabled response.
+
+**Deviation recorded: the existing fall-through pin moved type.**
+`a_live_step_of_a_type_held_for_a_user_decision_reports_the_build_gap` (`live.rs:1576`) was written against a
+`CODE` step because `CODE` was the type that demonstrated the build-gap arm. Porting `CODE` makes that
+fixture a contract this section voids, so the pin now runs a `MCP_TOOL` step and asserts
+`"MCP_TOOL {WORKFLOW_ACTION_UNAVAILABLE}"` with the same strictness — full literal, `result == None`,
+`wait.is_none()`, `!is_user_error`. Nothing was relaxed; the assertion moved to the type that still falls through.
+Its input fixture uses the measured field names `mcpServerId` / `toolName` / `toolInput`
+(`live.rs:1591-1596`), which are the three keys the reference declares for the step and the same three
+the port's own validator checks at `crates/server/src/workflow/actions/settings.rs:1861-1869`. The
+placeholder the old fixture carried (`serverId`) is gone.
+
+**MCP_TOOL stays open, with the reason measured.** The step is not missing a dispatch arm only — the port has no
+outbound MCP client to dispatch onto. Upstream needs four things this repo does not ship: the server lookup and
+call (`.../mcp-tool/services/mcp-tool-call.service.ts:21` `findServerTool`, `:67-90` `callTool`), which delegates
+to `engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service.ts:40,65`, which in turn needs
+`mcp-server-client.service.ts` — the JSON-RPC client. `grep -rn "tools/call\|McpClient\|call_tool" rust/crates/server/src`
+returns nothing; the only MCP file in the port is `crates/server/src/routes/discovery/mcp.rs`, an **inbound**
+well-known-endpoint responder, and the `McpServer` surface elsewhere is metadata CRUD roots. Per the instruction
+to record a ceiling instead of inventing a responder, no `McpToolCall` path was fabricated and `MCP_TOOL` keeps
+the build-gap arm.
+
+One adjacent refusal is knowable but was deliberately not ported here: `MCP_TOOL` is one of only two feature-flag
+gated step types (`twenty-shared/src/workflow/constants/WorkflowActionFeatureFlags.ts:4-10`, gated on
+`IS_MCP_SERVERS_ENABLED`), and `assertActionTypeEnabled` raises `WorkflowActionType 'MCP_TOOL' is not enabled`
+as `INVALID_STEP_TYPE` — a user error, so a run on this instance would stop rather than retry
+(`workflow-executor.workspace-service.ts:391-411`, and the capture shows `IS_MCP_SERVERS_ENABLED` absent from the
+flags this instance serves). The port already carries the mapping —
+`crates/server/src/workflow/actions/action_type.rs:118-124` returns `IS_MCP_SERVERS_ENABLED` for `McpTool` and
+`IS_AI_CHAT_INBOX_ENABLED` for `SendChatMessage`, exactly the two entries the reference declares, and
+`tests.rs:233-248` pins that table — but nothing consults it: `feature_flag_key` appears in the crate only at its
+definition and inside that test, so no dispatch site asks whether the workspace has the flag. Wiring the refusal
+would mean inventing the gate's consumer (which feature-flag source it reads, per workspace or per run) rather than
+porting one, so it stays in this row.
+
+Ledger: #159's residue is now down to one type (`MCP_TOOL`) with a measured reason; #270 is closed as a
+source-anchored contract with the envelope question corrected above. Measured on the dispatch block itself
+(`live.rs:1024-1056` against the 23 names declared in `action_type.rs`): **22 of the 23 step types dispatch**, and
+`MCP_TOOL` is the only one left in the build-gap arm. The two types #269 held for a user decision were
+`CODE` and `LOGIC_FUNCTION`, and both are now ported, so #269's carve-out and #159's residual collapse into the
+single `MCP_TOOL` row above.
+
+## #271 — the label path now reproduces the reference band table; the census scores the shipped Rust, not a mirror (measured 2026-12-03, lane `feature/relative-tz-2`, base `17e5b1cc`)
+
+Main's row above counts 15 divergent offsets of 37 and asks for a band rewrite. This section
+records that rewrite landing, and retires two claims in that row: that the lane branch is not
+mergeable, and that the census's port columns are a python transcription.
+
+**Instrument first.** `rust/parity/relative-tz/label-band-census.py` no longer models the port in
+python. It runs the ignored test `dumps_the_port_band_table_for_the_census`
+(`rust/crates/front-core/src/date_format.rs:814`) and scores the rows that test prints
+(`rust/parity/relative-tz/port-band-table.json`), so the port side is the product code. Guards:
+`PORT_DUMP_NO_CARGO`, `PORT_DUMP_RC`, `PORT_DUMP_INCOMPLETE`, `CENSUS_COVERAGE_REDUCED`,
+`CENSUS_BASELINE_MISMATCH`, `CENSUS_VACUOUS_PORT_DUMP`, and a printed `CENSUS_RED` while any row
+diverges. The `preRewrite*` columns are a transcription of the reverted state main@`e682bb29`
+(`relative_distance :249`, `relative_distance_in_zone :253`, `relative_distance_days :272`,
+`format_distance :281`) and reproduce that revision's own number exactly: **15 of the 37 legacy
+offsets**, which is how the new instrument was validated against main's run before it was trusted.
+
+**Denominator.** Three reference captures, all taken inside `twenty-ref` against its own date-fns
+4.4.0: `reference-band-table.json` (37 offsets, moving anchor), `reference-band-table-extended.json`
+(74 offsets, fixed base `2026-12-03T11:18:17.975Z`, four zones, and the reference's own
+`formatDateISOStringToRelativeDate` re-implemented with temporal-polyfill 0.3.0), and the new
+`reference-band-table-edge-bases.json` (148 offsets over bases `2027-01-31T09:00:00.000Z` and
+`2027-02-28T23:59:59.000Z`, chosen so every band crosses the late-January and February month-end
+edges that drive the `differenceInMonths` term; label column only, single zone).
+
+| column | rows scored | pre-rewrite (`e682bb29`) | shipped on this branch |
+| --- | --- | --- | --- |
+| label, all three tables | 259 | 110 divergent | **0 divergent** |
+| label, legacy 37 only | 37 | 15 divergent (main's count) | 0 |
+| field display × 4 zones | 74 rows / 296 cells | 19 rows divergent | **0 rows, 0 cells** |
+| distinct strings the port actually produced | 42 labels / 38 field cells | — | proves the dump is not constant |
+
+**Rust that changed** (`rust/crates/front-core/src/date_format.rs`, zero added comments):
+`relative_distance` `:252` now formats the elapsed span only, with the `includeSeconds` tiers, and
+never consults a calendar date, so it stays zone-free as main's pin requires;
+`relative_distance_in_zone` `:267` keeps the viewer zone and the tiers off, and gates its
+pre-bucket on a local date difference **and** `|elapsed| >= MILLISECONDS_PER_DAY`;
+`relative_distance_days` `:295` carries the two dates into the band function; the new
+`whole_months_between` `:309` is the calendar-month term behind the 2-month and year bands;
+`format_distance` `:323` takes `include_seconds` and reproduces date-fns 4.4.0's band selection,
+with `MINUTES_IN_DAY 1440` / `MINUTES_IN_ALMOST_TWO_DAYS 2520` / `MINUTES_IN_MONTH 43_200` at
+`:16-18`. Main's four groups (seconds tiers, the label pre-bucket, the `hours→days` carry, the
+`about` prefix) are each represented in the pinned rows and all four now score 0 divergent, which
+is what closes the row.
+
+**Pins.** Three tests were written first and measured RED against main's code:
+`the_relative_label_matches_every_moving_anchor_reference_band` `:715`,
+`the_relative_label_matches_every_fixed_base_reference_band` `:737`,
+`the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers` `:761` (74 rows × 4 zones
+plus an explicit assertion that the same sub-60 s span still renders `less than a minute ago` on
+the field path). Markers: `RED_RC=101` `/tmp/reltz-red-1.log` (17 passed / 3 failed, first failure
+left `"less than a minute ago"` right `"less than 10 seconds ago"` at `5s`); after the rewrite
+`/tmp/reltz-green-3.log` 20 passed / 0 failed, `CORE_RC=0` (163 passed / 0 failed / 1 ignored) and
+`CLIPPY_RC=0` / `WASM_RC=0` in `/tmp/reltz-legs.log`, `APPSRC_RC=0` (469 passed / 0 failed) and
+`APPCLIPPY_RC=0` in `/tmp/reltz-app-legs.log`, `CENSUS_RC=0` `/tmp/reltz-census-5.log`.
+`the_relative_label_takes_no_viewer_timezone` was not moved or relaxed; it is at `:620` here and
+passes. `the_viewer_timezone_moves_the_relative_day_boundary` `:586`,
+`a_date_cell_never_moves_with_the_viewer_timezone` `:600`, the five `formats_a_relative_date_time_*`
+pins, `record_fields.rs:1272` and `record_aggregates.rs:851`/`:855` all stay green. The census
+instrument also caught its own bug first: `CENSUS_RC=1` `PORT_DUMP_RC=101`
+`/tmp/reltz-census-2.log` when the dump read `baseIso` from the legacy table, before that was fixed.
+
+**Out of scope, and not claimed.** No DOM pair exists for the label path: `core_index.rs:1438` and
+`:1634` render `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:id`, and
+`grid-row-identity.json` holds `coreWorkflows totalCount 0` on both sides with reference
+`findManyAgents` answering `PERMISSION_DENIED`. The field-display gate change is node-side only for
+the same reason as before: the affected spans (5 h, 12 h, 20 h, 22 h, 23 h, 23 h 59 m) need a row
+created inside 24 h and the reference holds none. Nothing was written to the reference for this
+work; the band tables come from `date-fns`/`temporal-polyfill` running inside its container
+(`/tmp/reltz-bands-extended.mjs`, `docker cp`'d to `twenty-ref:/tmp/reltz-bands-extended.mjs`), and
+`rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex).
+
+**Still open after this lands.** #271b is a measurement ceiling rather than an unimplemented
+branch: `set_user_timezone` (`date_format.rs:187`) has no production caller, and the reference's
+persisted member zone cannot be read back over GraphQL (`User` rejects `timeZone` and
+`userPreferences`, `__type(name:"User")` returns an empty fieldList) without writing to a read-only
+system — `reference-write-audit.json` is the SELECT-only evidence. Separately, `format_date`
+(`:228`) still buckets `DATE` cells on the UTC `now_millis` date while
+`formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
+function it shares is now reference-exact, the bucket date is not. That is a new row for the
+coordinator to number.
+
+## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row as written does not reproduce, and the correction changes what had to be fixed.** The
+ledger says the port answers a list value at a scalar-typed variable with `BAD_USER_INPUT` over
+HTTP 400 while the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200. Measured on the
+core plane before any change (`rust/parity/core-introspection/var-coercion-2026-12-03-before.json`,
+26 legs, port build `lane-da9d5494` / binary `8927a1a8bc08`, git sha `da9d5494` stamped in the
+artifact):
+
+- Neither side returns 400. Every `/graphql` responder in this file answers `StatusCode::OK`
+  (`graphql.rs:450-478` `error_response_with`, which drops `data` only for
+  `GRAPHQL_VALIDATION_FAILED`/`GRAPHQL_PARSE_FAILED`); the only BAD_USER_INPUT→400 mapping in the
+  crate is `rust/crates/server/src/rest_metadata/mod.rs:920`, i.e. the metadata/REST plane. So the
+  `graphql.rs:546-557` arm named in the row is not reachable as a 400 on this plane.
+- The reference does not answer `GRAPHQL_VALIDATION_FAILED` for these legs either. For a list at a
+  scalar-declared variable it answers HTTP 200, `extensions.code: BAD_USER_INPUT`,
+  `extensions.subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."`,
+  `message: Invalid argument: "<arg>" must be a number|a string|an object|an array`,
+  `locations: null`, `data` present with the root null, and content-type `application/json`.
+  `GRAPHQL_VALIDATION_FAILED` appears only where the document itself is invalid (the
+  `fileFolder` leg below).
+- What actually diverged: the port coerced nothing. It read `first`/`last`/`offset` with
+  `optional_usize`, `before`/`after` with `optional_string_arg` and `filter` verbatim, so a list or
+  a string at a numeric argument was silently discarded and the request answered rows. 20 of the
+  26 legs diverged on `status`/`code`/`data` for that reason.
+- Where the row's 400 comes from: `GraphQlError::variable_coercion`
+  (`rust/crates/server/src/metadata/api/errors.rs:99`) stamps `extensions.http.status: 400` on a
+  `BAD_USER_INPUT`, and it is raised only from the metadata plane — `metadata/api/graphql.rs:531`,
+  `:537`, `:614`. Nothing on `/graphql` reaches it, which is why the core-plane legs answer 200.
+  `GRAPHQL_VALIDATION_FAILED` on the core plane is a document-validity family: it is what
+  `error_response_with` (`graphql.rs:450-478`) keys the `data`-dropping arm on, and the reference
+  uses it for unknown fields, not for scalar-shaped variable values.
+
+**Product change.** `graphql.rs:1599` `CONNECTION_ARGUMENT_SHAPES` and `:1608`
+`validate_connection_arguments`, called from `find_many_root` at `:1245` immediately before the
+`FindManyArgs` literal, so the raise site is the argument read rather than the error mapper
+(`find_many_root` has one caller, `:817`, so the blast radius is the `/graphql` record-list roots).
+Messages reuse the in-file idiom already raised at `:1549-1591` and `:2054`, and the envelope is
+composed from the public constructors in `metadata/api/errors.rs` — `with_sub_code` (`:60`) and
+`with_user_friendly_message` (`:79`) — so a rejection answers `code: BAD_USER_INPUT`,
+`subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."` exactly as the reference
+does. `error_response_with` serialises `extensions` verbatim, so `data` stays present with the root
+null. No file outside this lane was edited.
+
+The check order is not document order — nine two-bad-argument probes on the reference fix the
+precedence as `first > last > filter > before > after > offset` (`/tmp/ci2-order.txt`,
+`/tmp/ci2-order2.txt`); `people(last:"x", filter:5)` reports `last` while
+`people(before:[1], filter:5)` reports `filter`. Null and absent stay accepted, so the nullable
+`Int`/`String` declarations and the `first: null` leg keep answering rows.
+
+**Result.** `var-coercion-2026-12-03-after.json` (measured `2026-12-03T12:30:08Z`, port build
+`ci282-after`, binary `28dce1939c87`, stamped `portGitSha` `da9d5494` — the tip this binary was
+compiled from plus the working-tree validator): 20 divergences → 2 (`float-at-first`, and the
+`fileFolder` mutation-root leg), and 22 of the 24 `BAD_USER_INPUT` pairs now carry byte-identical
+message text, up from 4; `subCode` matches on all 24, up from 6. The only remaining full-envelope
+difference is `string-var-at-composite-name-position`, where both sides answer `BAD_USER_INPUT`/200
+with `data` and only the text differs. The type set is untouched by this fix:
+`core-schema-2026-12-03-leg5.json` still
+answers port 623 / reference 664, ref-only 57, port-only 16.
+
+**Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
+`if !conforms && false {`, `FLIP_RED_RC[#282b]=101` and the leg names the assertion, not a compile
+error — `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2477 filtered out`
+panicking at `graphql.rs:8663` with `first: ()`, the `expect_err` on the Ok the neutered guard
+returns. After `RESTORED_DIFF_LINES=0`, `FLIP_GREEN_RC[#282b]=0` with
+`test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2477 filtered out`. Pin:
+`connection_argument_shapes_match_the_measured_core_plane_contract` (`graphql.rs:8592`), 3 accept
+cases, 10 reject cases asserting message text, `code`, `subCode` and `userFriendlyMessage`, and 10
+precedence pairs. `PIN_RC=0`, `FMT_RC=0`, `CLIPPY_RC=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` against a throwaway database: `test result: FAILED. 64 passed; 1 failed`.
+The one failure is `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`, and
+it is not this change: with the `find_many_root` call line deleted (`/tmp/ci2-bulk.log`,
+`CALL_REMOVED`, `RESTORED_DIFF_LINES=0`) the same leg fails at the same assertion —
+`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9606` — so it is a timing failure
+under the concurrent `cargo test --workspace` batch-U gate leg, and it passed earlier in this lane
+(`/tmp/ci-module.log:19`). The second half of that control script is void as evidence: it dropped
+the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
+`query/runner/test_support.rs:95` instead of the webhook assertion.
+
+**Open rows this section does not close.**
+1. `subCode` now matches for the 18 shape legs this change closes, and `first: null` / the two
+   already-agreeing `orderBy` legs keep matching it. It is still absent where the reference raises a
+   *different* stage: `INVALID_ARGS_FIRST` for a negative `first`, `INVALID_ARGS_DATA` for the ORM
+   data errors, and no `subCode` at all for the Postgres bigint-coercion text below. Those are not
+   this validator's stage, and `graphql.rs:11152` pins one of them as deliberately subCode-free.
+2. Content-type framing on these legs: reference `application/json`, port
+   `application/json; charset=utf-8` (`graphql.rs:93-94`). Known family, tracked by the envelope
+   rules; unchanged here.
+3. `first: 1.5` / `last: 2.5` / `offset: 1.5` still diverge. The reference's argument processor
+   accepts a non-integer (no shape error) and the value reaches Postgres:
+   `invalid input syntax for type bigint: "2.5"` with `BAD_USER_INPUT`, no `subCode` and
+   `userFriendlyMessage: "Invalid input provided."`. Matching that means letting a non-integer
+   through to the SQL layer, and the reference's own message quotes a different number than the one
+   sent, so it needs its own measurement before anyone copies the text.
+4. Negative values are a second reference stage, not the shape stage: `first: -5` answers
+   `First argument must be non-negative` with `subCode: INVALID_ARGS_FIRST`, and `offset: -2`
+   answers `Data validation error.` with `code: INTERNAL_SERVER_ERROR`. The port folds both onto
+   `optional_usize`/`as_i64` and answers rows.
+5. `mutation($f:String!){ createFileUpload(...) fileFolder:$f }` diverges for an unrelated reason:
+   the reference answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on
+   type "Mutation".` while the port serves the root and answers `Argument "fileFolder" is required`.
+   That belongs to the mutation-root family from #273, not to argument coercion.
+6. `filter: {name:$s}` with a plain string still differs in text only: reference
+   `Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName,
+   lastName.` against the port's `Filter for field "name" must have exactly one operator`
+   (both `BAD_USER_INPUT`, both HTTP 200 with `data`).
+7. `graphql.rs:8592`'s pin covers the root connection arguments only. The root's own `first`/`last`
+   still pass through `optional_usize` (`:3594`) at `:1249-1250`, which is after the guard at `:1245`,
+   so a shape error wins there; but nested relation selections read `first` inline with
+   `Value::as_u64` at `graphql.rs:3506` inside `nested_relations` (`:3462`) and are not validated, and
+   the `groupBy` roots keep their own validator at `:1514`.
+
+## #283 — the morph-target relation-input family on the core plane (measured 2026-12-03, lane `feature/core-introspection`)
+
+**Scope, narrowed by measurement.** #277's residual census is 43 core-plane type names the reference
+publishes and the port does not (`rust/parity/core-introspection/ref-only-types-2026-12-03-before.json`,
+re-stamped on the merged build `pm-8f10f267`; the census itself is unchanged by the merge). The 43
+split by family, measured name-by-name with `__type` documents rather than inferred: 8 `scalar_filter`,
+16 `enum_filter`, 8 `composite_filter_input`, 9 `morph_relation_input`, 2 `cursor`. This section closes
+the 9 and no more. The 43 is the same set as the row's "41"/"57 minus 14 `Probe*`" framings resolved by
+name, not by count: the 14 `Probe*` workspace rows never enter the core-plane census because the census
+is taken over the reference's own `/graphql` type list.
+
+**Root cause of the 9.** The three relation-input specs were pushed for an object only when the object
+name was in `relation_targets`, built from `relation_target_names` (`query/entry/schema.rs:1127`), which
+collects targets of relation-like fields and then filters out `"JSON"`. `relation_target_name`
+(`schema.rs:925`) folds an unresolvable target to `"JSON"`, and `is_relation_like` (`schema.rs:909`)
+admits a `MorphRelation` field only when `relation_target_object_metadata_id` is set. A workspace whose
+object is reached only *as the source* of a morph relation — `CampaignDelivery`, `MessageSuppression`,
+`ShortLink` — is therefore never a member of the set, so it got no `RelationInput`, no `ConnectInput`,
+no `WhereUniqueInput`. The reference has no such condition: it publishes the family for every record
+object, which is what the two other families in this census (the filter inputs and cursors) also come
+down to.
+
+**Product change** (`query/entry/graphql.rs`, one file): the `let relation_targets = ...` binding that
+fed that condition is gone, and the three pushes in the object loop are unconditional
+(`graphql.rs:5306-5318`). The sibling input specs (`CreateInput`/`UpdateInput`, `graphql.rs:5297-5305`)
+were already unconditional, so this makes the relation family
+behave like the rest of the loop rather than adding a new rule.
+
+**Why this cannot mint port-only names.** Composite pseudo-types (`RichText`, `Link`, `FullAddress`, …)
+are emitted from the `group_by_composite_types` loop (`graphql.rs:4628`), never from `schema.objects()`,
+so widening a condition inside the object loop cannot attach the family to a value type. The reference
+follows the same rule for the same reason: a composite is not an object. Pinned both ways in
+`every_record_object_publishes_the_relation_input_family` (`graphql.rs:7397`) — an object nothing points
+at still declares `TaskRelationInput`/`TaskConnectInput`/`TaskWhereUniqueInput`, `NoteRelationInput`
+survives on a workspace with a composite field, and `RichTextRelationInput`/`RichTextConnectInput`/
+`RichTextWhereUniqueInput` do not appear.
+
+**Result.** `core-schema-2026-12-03-leg7.json` and `ref-only-types-2026-12-03-after.json` (port build
+`ci283-8f10f267`, measured `2026-12-03T12:43:10Z`, `readsOnly: true` on both sides): port type count
+623 → 632, reference 664 unchanged, raw set-difference ref-only 57 → 48, port-only 16 unchanged. The
+tracked census in the same instrument moves 43 → 34; the gap between 57 and 43 is the 14 `Probe*`
+workspace rows the census deliberately excludes, and they stay out of scope here. These counts come
+from this lane's seeded workspace on `:3091`, so they do not line up with the differ's published
+`portCoreTypes` figures — the ledger's own measurement stays authoritative for the published set. The 9
+closed names are
+`CampaignDelivery`/`MessageSuppression`/`ShortLink` × `RelationInput`/`ConnectInput`/`WhereUniqueInput`.
+The `var-coercion-2026-12-03-after.json` re-stamp on that same binary still reads `DIVERGES_ONE=2` /
+`DIVERGES_ZERO=24`, so #282 did not move.
+
+**Two shape residuals remain inside the closed names**, and the field-level check is what found them —
+presence was not enough:
+
+1. Nested input-object references report the wrong `kind`. For `TaskRelationInput.connect` the
+   reference answers `type.kind: INPUT_OBJECT` and the port answers `OBJECT`; the same pair shows on
+   `TaskConnectInput.where`, `CompanyRelationInput.connect`, `CompanyWhereUniqueInput.domainName`,
+   `PersonWhereUniqueInput.emails`, `NoteRelationInput.connect` (`/tmp/ci283-control.txt`), so this is
+   repo-wide and pre-existing, inherited by the 9 names rather than introduced here. Source:
+   `input_type_ref` (`graphql.rs:4137-4152`) maps any non-scalar name through
+   `_ => named_type(type_name)` at `:4150`, which emits `kind: OBJECT`. Fixing it means classifying
+   input-object names inside the input type ref, which touches every input spec in the schema — its own
+   row, not this one.
+2. Two of the 9 `WhereUniqueInput`s are field-short: reference `CampaignDeliveryWhereUniqueInput` has
+   `id, campaignId, personId, +1` against the port's 2 (`campaignId`, `personId` missing), and
+   `MessageSuppressionWhereUniqueInput` has 3 against 1 (`emailAddress`, `unsubscribeTopicId` missing).
+   `ShortLinkWhereUniqueInput` matches at 2 fields exactly. The reference publishes the join-table
+   columns that are unique per parent as identifiers; `record_where_unique_fields` (called at
+   `graphql.rs:5316`, defined in `query/entry/schema.rs`) only publishes the primary key. That builder
+   is outside this lane's file, so it is an open row.
+
+**Paired gate left in place deliberately.** `query/entry/schema.rs:455` carries the identical
+`if relation_targets.contains(&type_name)` condition for the SDL text of the same family, and
+`schema.rs` is not this lane's file. Landing only `graphql.rs` means `__schema.types` publishes the
+family for a morph-only object while `sdl()` does not. That divergence is not reachable at runtime
+today: all 12 `.sdl()` call sites in the crate are inside test functions (9 in `schema.rs`, 2 in
+`graphql.rs`, none in the router), verified by grep after this change. Recorded here so the next lane
+that edits `schema.rs:455` knows the two views must flip together.
+
+**Non-vacuity.** `/tmp/ci2-283.log`: `PIN283_RC=0` on
+`every_record_object_publishes_the_relation_input_family`; with the three pushes conditioned back to
+never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather than a compile error —
+`test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2518 filtered out`, panicking on
+`an object nothing points at still declares RelationInput`. After `RESTORED_DIFF_LINES=0`,
+`FLIP_GREEN_RC[#283]=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` on a throwaway database: `test result: FAILED. 65 passed; 1 failed`, up from 64
+passed with the same single failure `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+(`graphql.rs:9606`), which the #282 section already attributes to webhook timing under the concurrent
+gate legs with a no-fix control leg (`/tmp/ci2-bulk.log`, `NOFIX_BULK_RC=101` at the same assertion).
+No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/tmp/ci2-283.log`).
+
+**Open rows this section does not close.**
+1. The 34 remaining reference-only names, by family: 8 `scalar_filter` (`ArrayFilter`,
+   `BigFloatFilter`, `BooleanFilter`, `FloatFilter`, `IntFilter`, `RawJsonFilter`, `StringFilter`,
+   `TSVectorFilter` — one per scalar *type*, and four of those types the port does not have at all);
+   16 `enum_filter` (`<EnumName>EnumFilter`, one per enum type, e.g. `ActorSourceEnumFilter`,
+   `BlocklistScopeEnumFilter`); 8 `composite_filter_input` (`ActorFilterInput`, `AddressFilterInput`,
+   `EmailsFilterInput`, `FullNameFilterInput`, `LinksFilterInput`, `PhonesFilterInput`,
+   `RichTextFilterInput`, `CurrencyFilterInput` — the reference filters a composite value through a
+   per-field object); and 2 cursor scalars (`Cursor`, `ConnectionCursor`, both `kind: SCALAR` with
+   `specifiedByURL: null` in the reference) where the port types the cursor as `String` instead
+   (`graphql.rs:5181` for the edge field, `schema.rs:262` for `PageInfo.startCursor`). The 32
+   filter-family names need generation keyed off the enum and scalar *type* sets, which the differ
+   cannot enumerate per object yet (#277's blocker), so they stay census rows rather than guesses.
+2. Nested `inputFields` type refs answering `kind: OBJECT` where the reference answers `INPUT_OBJECT`
+   (`input_type_ref`, `graphql.rs:4150`), repo-wide across every input family.
+3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
+   `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
+4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
