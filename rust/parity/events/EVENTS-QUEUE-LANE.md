@@ -87,6 +87,17 @@ keeps the progress clamp at 100.
   owner, not a shape row.
 - The reference queue-job frame is uncaptured. Its `queueJobEvents` subscription root is
   entitlement-gated on the live instance and enqueueing a job there would mutate the reference.
+- The restart-survival half of the row is **not** closed and is bigger than a producer flip. Measured on
+  `main` `004c0d0e`: `spawn_record_event_delivery` (`crates/server/src/webhook/service.rs:614-645`) and
+  `spawn_metadata_event_delivery` (`:647-676`) *do* hand the batch to the durable store
+  (`enqueue_record_event_batch` / `enqueue_metadata_event_batch` → `queue::try_enqueue_job`,
+  `:679-697`) and fall back to the in-process dispatcher only when that fails — but the whole thing runs
+  inside a `tokio::spawn` fired by the synchronous `publish_record_batch`
+  (`crates/server/src/events/registry.rs:394`) and by `metadata/api/events.rs:244`. A crash between the
+  mutation committing and that spawned task enqueueing still loses the batch. Closing it means awaiting
+  the existing async entry points inside the mutation's own transaction, which makes
+  `publish_record_batch` async across every query/metadata call site — a cross-cutting refactor, and
+  `metadata/**` is outside this lane.
 - The port's own SSE client cannot deserialize the frame it is being handed.
   `QueueJobEvent.enqueued_at` / `started_at` / `finished_at` are declared `Option<String>`
   (`crates/front-core/src/sse.rs:130-134`), while both sides carry numbers: the reference declares
@@ -227,6 +238,8 @@ corrections to the first are mine to report, not to land:
   (`crates/server/src/metadata/api.rs:872`), used by the AI chat subscription at `:903-933` — so the
   metadata path has an in-repo precedent to reuse rather than a new mechanism to invent.
 - `JobInput::with_broadcast_to` has zero production call sites (see #151).
+- The durable-enqueue hop still sits behind a `tokio::spawn` in both webhook producers, so a crash
+  between commit and enqueue still loses a batch (see #151); the async entry points already exist.
 - `QueueJobEvent`'s three timestamp fields are `Option<String>` in the port's own SSE decoder, which
   cannot parse the frame this lane captured (see #151); shipped as
   `HANDOVER-sse-queue-job-frame-types.patch`.
