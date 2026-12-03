@@ -10809,3 +10809,33 @@ The two blocked legs' port bodies contain that message verbatim
 reference's core-plane answers, and the failed port-core mint are in
 `rust/parity/backend/metadata-introspection-2026-12-03.md`. OPEN, assigned to the `metadata/api/**` owner
 (meta-converge lane) because the fix edits `selection.rs`.
+
+## Batch T gate: green on main `7e378b07` (2026-12-03, measured at 10:59:34Z)
+
+`feature/wf-step-types` (`6c805f35` + the evidence commit `f2715a6d`) merged with `--no-ff` as `7e378b07`:
+`rust/crates/server/src/workflow/actions/exec.rs` +230, `.../live.rs` +244, `.../tests.rs` +321,
+`rust/parity/workflow-steps/flip.sh` +109 (884 insertions, 20 deletions). `git merge-tree --write-tree`
+against main exited 0, so no conflict resolution was involved and no ledger row was lost.
+
+Canonical gate, one run, on the merged tree (`/tmp/gate-T.log`, 3,360 lines, from `rust/`):
+`FMT_RC=0`, `cargo clippy -j 2 --workspace --all-targets -- -D warnings` `CLIPPY_RC=0`, the explicit
+`-p nudge-server` proof leg `CLIPPY2_RC=0` (#263), and `bash rust/tools/test-workspace.sh` `HARNESS_RC=0`
+with 11 suites reporting `test result: ok`, 3,276 assertions-passed counted across them, the largest being
+`2471 passed; 0 failed` in 215.00 s, and zero `test result: FAILED` lines in the log. No wasm leg: the batch
+touches no `front-*` crate, so `sh rust/tools/build-frontend.sh` was not part of this gate.
+
+Non-vacuity evidence for the one step type that landed: `FLIP_RED_RC[SEND_CHAT_MESSAGE]=101` with
+`a_live_send_chat_step_writes_the_thread_once_and_returns_its_id ... FAILED` (`80 passed; 1 failed`) and
+`FLIP_GREEN_RC[SEND_CHAT_MESSAGE]=0` (`81 passed; 0 failed`), five pairs, in `/tmp/wf-steps-flip.log` with the
+raw legs in `/tmp/flip-red-SEND_CHAT_MESSAGE.log` and `/tmp/flip-green-SEND_CHAT_MESSAGE.log`. All five pairs
+pin the SAME test, so they re-run one leg rather than establishing five; the step is proven by one pair.
+`rust/crates/server/src/workflow/actions/live.rs:851` is the dispatch arm that reaches
+`run_send_chat_message`, and `:688` / `:692` consume `CHAT_AWAITED_TOOL_CALL_MESSAGE` /
+`CHAT_METADATA_MESSAGE`, so nothing landed as an unreached runner (the dead-code warnings in the red log
+predate that arm).
+
+Step-type census after this merge: of the 23 names in `WORKFLOW_ACTION_TYPE_NAMES`
+(`rust/crates/server/src/workflow/actions/settings.rs:33-51`), 17 have a dispatch arm in `live.rs:833-852` and
+6 still reach `other => ActionOutput::system_failure(...)` at `:853`. Three of those six are the recorded
+carve-out (#269: `CODE`, `LOGIC_FUNCTION`, `MCP_TOOL` — the running reference refuses them). The remaining
+three are open work, handed to `feature/wf-steps-2`: `CREATE_CALENDAR_EVENT`, `CLASSIFY`, `AI_AGENT`.
