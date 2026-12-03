@@ -3859,3 +3859,42 @@ What is actually true, and why the patch was still not applied here:
 Handed back to the union lane (or to whoever next can produce a populated reference): the seam is
 `service.rs:2190`, the condition source is `field.type_condition`, and the evidence requirement is a
 reference response for a layout whose widget `configuration` resolves through a typed fragment.
+
+## /app/billing (task #204) — route family landed, reference-side 2xx legs still blocked (measured 2026-12-03, lane `feature/app-billing`, merged in `2af7a22b`)
+
+Full row set lives in [rust/parity/app-billing/LEDGER.md](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/app-billing/LEDGER.md);
+the deliberate non-choices and the blocked legs live in
+[rust/parity/app-billing/README.md](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/app-billing/README.md).
+Counts: 11 route-family legs (4 TWO-SIDED, 7 PORT-ONLY), 8 DTO/validation rows, 6 throttle rows, 9
+credits-verdict rows, 6 charge rows — 20 of the 40 rows carry a reference capture.
+
+The integration differs from the branch as handed over, in three places:
+
+- `app_billing` is declared at [rust/crates/server/src/lib.rs:3](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/lib.rs#L3).
+  The `3c848de8` revert deleted the module and its five files but left the flattened
+  `discovery/billing.rs` routes in place, so `main` answered `/app/billing/*` from stubs while the
+  guarded implementation was absent. A plain auto-merge hit five modify/delete conflicts and would
+  have produced both mounts at once — axum panics on a duplicate path at boot.
+- `discovery/billing.rs` is gone; the family is mounted once from
+  `app_billing::routes()` at the end of `routes/discovery/mod.rs`.
+- The two `discovery/billing.rs` tests were dropped only after comparing assertions: the branch's
+  `the_credentialless_legs_answer_the_measured_forbidden_resource` pins the same body bytes
+  (`text.len() == 69`) and the route-miss legs pin 81/82/83-byte bodies against a real router, so the
+  surviving tests are equal-or-stricter. No coverage was removed to make the tree compile.
+
+Open rows, in the order they can be closed:
+
+1. **G1–G10 in README.md are divergences, not TODOs.** The ones that change an answer: G4
+   (`resourceType = 'ALL'` limit rows are filtered out at `credits.rs:295`, so a write-everything
+   limit never refuses), G5 (nothing in the port can produce `no-subscription` — the stage takes
+   `has_billing_subscription` as an argument, `credits.rs:125`, and every route passes `None` at
+   `credits.rs:88`), G8 (the port adds `"deletedAt" IS NULL` to the member lookup at `charge.rs:379`
+   where upstream filters on `{ id, workspaceId }` only), G9 (`IS_BILLING_ENABLED` is read from the
+   process env at `mod.rs:55`, not through the config service, so a DB-backed flip is invisible).
+2. **The five reference-side legs that need an APPLICATION_ACCESS token** (`200` credits, `204`
+   charge, the 96-byte principal refusal, the 109-byte binding refusal, the throttle `500`) are
+   blocked by the read-only container: obtaining any of them writes. They need the writable-reference
+   copy the records plane already uses — see task #170 for the same blocker on `/rest/metadata`.
+3. **Framing residual**: header order and the reference's `Connection`/`Keep-Alive: timeout=65`
+   differ on the captured legs; body, status, content-type, length and ETag match. Same class as the
+   header-order rows in the envelope ledger (50/55) and subject to the same limit.
