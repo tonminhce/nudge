@@ -1,0 +1,1421 @@
+{
+ "errorCodesEnum": [
+  "AGENT_NOT_FOUND",
+  "AGENT_ALREADY_EXISTS",
+  "AGENT_IS_STANDARD",
+  "AGENT_IS_INACTIVE",
+  "AGENT_EXECUTION_FAILED",
+  "INVALID_AGENT_INPUT",
+  "THREAD_NOT_FOUND",
+  "RECORD_NOT_FOUND",
+  "WORKSPACE_NOT_FOUND",
+  "CONTEXT_WINDOW_EXCEEDED",
+  "INVALID_CHAT_THREAD_SNOOZE_TIME",
+  "INVALID_CHAT_MESSAGE_REACTION_EMOJI",
+  "CHAT_THREAD_ASSIGNEE_CANNOT_REPLY",
+  "CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE",
+  "CHAT_THREAD_NOT_IN_CHANNEL",
+  "CHAT_THREAD_CANNOT_LEAVE_CHANNEL",
+  "CHAT_CHANNEL_NOT_FOUND",
+  "CHAT_CHANNELS_UNAVAILABLE",
+  "CHAT_UPGRADE_IN_PROGRESS",
+  "CHAT_CHANNEL_NOT_EMPTY",
+  "CHAT_CHANNEL_BUSY",
+  "CHAT_CHANNEL_IS_STANDARD",
+  "INVALID_CHAT_CHANNEL_NAME",
+  "INVALID_CHAT_CHANNEL_ROLE",
+  "INVALID_CHAT_CHANNEL_DESTINATION",
+  "INVALID_CHAT_CHANNEL_THREAD_CURSOR",
+  "MESSAGE_NOT_FOUND",
+  "INVALID_TOOL_CALL_OUTPUT",
+  "TOOL_CALL_NOT_FOUND",
+  "TOOL_CALL_NOT_PENDING",
+  "API_KEY_NOT_CONFIGURED",
+  "ROLE_NOT_FOUND",
+  "ROLE_CANNOT_BE_ASSIGNED_TO_AGENTS",
+  "RUN_AS_WORKSPACE_MEMBER_NOT_ALLOWED",
+  "RUN_AS_WORKSPACE_MEMBER_NOT_FOUND",
+  "RUN_AGENT_NOT_ALLOWED",
+  "AGENT_PRIVACY_CHANGE_NOT_ALLOWED",
+  "NO_FAILED_TURN_TO_RETRY",
+  "STREAM_INTERRUPTED",
+  "EVALUATION_MODEL_NOT_FOUND",
+  "EVALUATION_QUESTION_UNSUPPORTED",
+  "INVALID_EVALUATION_REQUEST",
+  "TOOL_CALL_RESOLUTION_FORBIDDEN",
+  "THREAD_AWAITING_ANSWER",
+  "CHAT_RECIPIENTS_CANNOT_REPLY",
+  "MODEL_NOT_ALLOWED_BY_DATA_POLICY"
+ ],
+ "measuredAt": "2026-12-03",
+ "operations": [
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "chatThread",
+   "reference": {
+    "args": {
+     "id": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {
+     "contextWindowTokens": "Int",
+     "conversationSize": "Int!",
+     "createdAt": "DateTime!",
+     "deletedAt": "DateTime",
+     "id": "ID!",
+     "isAssistantParticipant": "Boolean!",
+     "title": "String",
+     "totalCacheReadTokens": "Int!",
+     "totalInputCredits": "Float!",
+     "totalInputTokens": "Int!",
+     "totalOutputCredits": "Float!",
+     "totalOutputTokens": "Int!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "AgentChatThread",
+    "returnType": "AgentChatThread!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:86"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "getAiSystemPromptPreview",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "estimatedTokenCount": "Int!",
+     "sections": "[AiSystemPromptSection!]!"
+    },
+    "returnNamedType": "AiSystemPromptPreview",
+    "returnType": "AiSystemPromptPreview!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:302"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "openDirectMessage",
+   "reference": {
+    "args": {
+     "workspaceMemberId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "UUID",
+    "returnType": "UUID!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:100"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "createChatThread",
+   "reference": {
+    "args": {
+     "channelId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     }
+    },
+    "dtoFields": {
+     "contextWindowTokens": "Int",
+     "conversationSize": "Int!",
+     "createdAt": "DateTime!",
+     "deletedAt": "DateTime",
+     "id": "ID!",
+     "isAssistantParticipant": "Boolean!",
+     "title": "String",
+     "totalCacheReadTokens": "Int!",
+     "totalInputCredits": "Float!",
+     "totalInputTokens": "Int!",
+     "totalOutputCredits": "Float!",
+     "totalOutputTokens": "Int!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "AgentChatThread",
+    "returnType": "AgentChatThread!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:114"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "sendChatMessage",
+   "reference": {
+    "args": {
+     "browsingContext": {
+      "default": null,
+      "required": false,
+      "type": "JSON"
+     },
+     "channelId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "fileAttachments": {
+      "default": null,
+      "required": false,
+      "type": "[FileAttachmentInput!]"
+     },
+     "isAssistantMentioned": {
+      "default": null,
+      "required": false,
+      "type": "Boolean"
+     },
+     "isAssistantParticipant": {
+      "default": null,
+      "required": false,
+      "type": "Boolean"
+     },
+     "mentionedWorkspaceMemberIds": {
+      "default": null,
+      "required": false,
+      "type": "[UUID!]"
+     },
+     "messageId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     },
+     "modelId": {
+      "default": null,
+      "required": false,
+      "type": "String"
+     },
+     "recipientWorkspaceMemberIds": {
+      "default": null,
+      "required": false,
+      "type": "[UUID!]"
+     },
+     "shouldAssistantReply": {
+      "default": null,
+      "required": false,
+      "type": "Boolean"
+     },
+     "text": {
+      "default": null,
+      "required": true,
+      "type": "String!"
+     },
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {
+     "mentionedParticipantWorkspaceMemberIds": "[UUID!]",
+     "messageId": "String",
+     "queued": "Boolean!",
+     "recipientParticipantWorkspaceMemberIds": "[UUID!]",
+     "streamId": "String"
+    },
+    "returnNamedType": "SendChatMessageResult",
+    "returnType": "SendChatMessageResult!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:128"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "retryChatMessage",
+   "reference": {
+    "args": {
+     "modelId": {
+      "default": null,
+      "required": false,
+      "type": "String"
+     },
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {
+     "mentionedParticipantWorkspaceMemberIds": "[UUID!]",
+     "messageId": "String",
+     "queued": "Boolean!",
+     "recipientParticipantWorkspaceMemberIds": "[UUID!]",
+     "streamId": "String"
+    },
+    "returnNamedType": "SendChatMessageResult",
+    "returnType": "SendChatMessageResult!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:205"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "stopAgentChatStream",
+   "reference": {
+    "args": {
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:244"
+  },
+  {
+   "errorCodes": [
+    "MESSAGE_NOT_FOUND"
+   ],
+   "kind": "Mutation",
+   "op": "deleteQueuedChatMessage",
+   "reference": {
+    "args": {
+     "messageId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts:262"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentChatChannelThreadIds",
+   "reference": {
+    "args": {
+     "after": {
+      "default": null,
+      "required": false,
+      "type": "String"
+     },
+     "assignment": {
+      "default": null,
+      "required": false,
+      "type": "AgentChatChannelAssignmentFilter"
+     },
+     "channelId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     },
+     "filter": {
+      "default": null,
+      "required": false,
+      "type": "AgentChatChannelThreadFilter"
+     },
+     "first": {
+      "default": null,
+      "required": false,
+      "type": "Int"
+     },
+     "status": {
+      "default": null,
+      "required": false,
+      "type": "AgentChatChannelThreadStatus"
+     }
+    },
+    "dtoFields": {
+     "endCursor": "String",
+     "hasNextPage": "Boolean!",
+     "threadIds": "[UUID!]!"
+    },
+    "returnNamedType": "AgentChatChannelThreadIds",
+    "returnType": "AgentChatChannelThreadIds!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:99"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentChatChannelSummaries",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "assignedCount": "Int!",
+     "assignedToMeCount": "Int!",
+     "channelId": "UUID!",
+     "doneCount": "Int!",
+     "hasUnreadAssignedToMe": "Boolean!",
+     "hasUnreadOpen": "Boolean!",
+     "mentionedCount": "Int!",
+     "needsInputCount": "Int!",
+     "openCount": "Int!",
+     "snoozedCount": "Int!",
+     "unassignedCount": "Int!"
+    },
+    "returnNamedType": "AgentChatChannelSummary",
+    "returnType": "[AgentChatChannelSummary!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:132"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentChatChannels",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "applicationId": "UUID!",
+     "color": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isAccessible": "Boolean",
+     "isCustom": "Boolean!",
+     "name": "String!",
+     "position": "Float!",
+     "roleIds": "[UUID!]!"
+    },
+    "returnNamedType": "AgentChatChannel",
+    "returnType": "[AgentChatChannel!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:140"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentChatChannelRoles",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "canAccessAllAgentChatChannels": "Boolean!",
+     "icon": "String",
+     "id": "UUID!",
+     "label": "String!"
+    },
+    "returnNamedType": "AgentChatChannelRole",
+    "returnType": "[AgentChatChannelRole!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:156"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "createAgentChatChannel",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "CreateAgentChatChannelInput!"
+     }
+    },
+    "dtoFields": {
+     "applicationId": "UUID!",
+     "color": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isAccessible": "Boolean",
+     "isCustom": "Boolean!",
+     "name": "String!",
+     "position": "Float!",
+     "roleIds": "[UUID!]!"
+    },
+    "returnNamedType": "AgentChatChannel",
+    "returnType": "AgentChatChannel!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:164"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "updateAgentChatChannel",
+   "reference": {
+    "args": {
+     "channelId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     },
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "UpdateAgentChatChannelInput!"
+     }
+    },
+    "dtoFields": {
+     "applicationId": "UUID!",
+     "color": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isAccessible": "Boolean",
+     "isCustom": "Boolean!",
+     "name": "String!",
+     "position": "Float!",
+     "roleIds": "[UUID!]!"
+    },
+    "returnNamedType": "AgentChatChannel",
+    "returnType": "AgentChatChannel!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:180"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "deleteAgentChatChannel",
+   "reference": {
+    "args": {
+     "channelId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     },
+     "destinationChannelId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:201"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "moveAgentChatThreadToChannel",
+   "reference": {
+    "args": {
+     "channelId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:223"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "markAgentChatThreadAsDoneInChannel",
+   "reference": {
+    "args": {
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:239"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "snoozeAgentChatThreadInChannel",
+   "reference": {
+    "args": {
+     "snoozedUntil": {
+      "default": null,
+      "required": true,
+      "type": "DateTime!"
+     },
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:253"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "reopenAgentChatThreadInChannel",
+   "reference": {
+    "args": {
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts:268"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "findManyAgents",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "applicationId": "UUID",
+     "avatarColor": "String",
+     "avatarShape": "String",
+     "createdAt": "DateTime!",
+     "description": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isActive": "Boolean!",
+     "isCustom": "Boolean!",
+     "isPrivate": "Boolean!",
+     "isSystem": "Boolean!",
+     "label": "String!",
+     "modelConfiguration": "JSON",
+     "modelId": "String!",
+     "name": "String!",
+     "prompt": "String!",
+     "responseFormat": "JSON",
+     "roleId": "UUID",
+     "triggers": "[JSON!]!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "Agent",
+    "returnType": "[Agent!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent/agent.resolver.ts:57"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "findOneAgent",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "AgentIdInput!"
+     }
+    },
+    "dtoFields": {
+     "applicationId": "UUID",
+     "avatarColor": "String",
+     "avatarShape": "String",
+     "createdAt": "DateTime!",
+     "description": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isActive": "Boolean!",
+     "isCustom": "Boolean!",
+     "isPrivate": "Boolean!",
+     "isSystem": "Boolean!",
+     "label": "String!",
+     "modelConfiguration": "JSON",
+     "modelId": "String!",
+     "name": "String!",
+     "prompt": "String!",
+     "responseFormat": "JSON",
+     "roleId": "UUID",
+     "triggers": "[JSON!]!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "Agent",
+    "returnType": "Agent!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent/agent.resolver.ts:84"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "createOneAgent",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "CreateAgentInput!"
+     }
+    },
+    "dtoFields": {
+     "applicationId": "UUID",
+     "avatarColor": "String",
+     "avatarShape": "String",
+     "createdAt": "DateTime!",
+     "description": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isActive": "Boolean!",
+     "isCustom": "Boolean!",
+     "isPrivate": "Boolean!",
+     "isSystem": "Boolean!",
+     "label": "String!",
+     "modelConfiguration": "JSON",
+     "modelId": "String!",
+     "name": "String!",
+     "prompt": "String!",
+     "responseFormat": "JSON",
+     "roleId": "UUID",
+     "triggers": "[JSON!]!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "Agent",
+    "returnType": "Agent!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent/agent.resolver.ts:110"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "updateOneAgent",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "UpdateAgentInput!"
+     }
+    },
+    "dtoFields": {
+     "applicationId": "UUID",
+     "avatarColor": "String",
+     "avatarShape": "String",
+     "createdAt": "DateTime!",
+     "description": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isActive": "Boolean!",
+     "isCustom": "Boolean!",
+     "isPrivate": "Boolean!",
+     "isSystem": "Boolean!",
+     "label": "String!",
+     "modelConfiguration": "JSON",
+     "modelId": "String!",
+     "name": "String!",
+     "prompt": "String!",
+     "responseFormat": "JSON",
+     "roleId": "UUID",
+     "triggers": "[JSON!]!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "Agent",
+    "returnType": "Agent!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent/agent.resolver.ts:137"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "deleteOneAgent",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "AgentIdInput!"
+     }
+    },
+    "dtoFields": {
+     "applicationId": "UUID",
+     "avatarColor": "String",
+     "avatarShape": "String",
+     "createdAt": "DateTime!",
+     "description": "String",
+     "icon": "String",
+     "id": "UUID!",
+     "isActive": "Boolean!",
+     "isCustom": "Boolean!",
+     "isPrivate": "Boolean!",
+     "isSystem": "Boolean!",
+     "label": "String!",
+     "modelConfiguration": "JSON",
+     "modelId": "String!",
+     "name": "String!",
+     "prompt": "String!",
+     "responseFormat": "JSON",
+     "roleId": "UUID",
+     "triggers": "[JSON!]!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "Agent",
+    "returnType": "Agent!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent/agent.resolver.ts:173"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentRuns",
+   "reference": {
+    "args": {
+     "agentId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     },
+     "limit": {
+      "default": "100",
+      "required": true,
+      "type": "Int!"
+     }
+    },
+    "dtoFields": {
+     "canReadThread": "Boolean!",
+     "createdAt": "DateTime!",
+     "creatorName": "String!",
+     "creatorSource": "String!",
+     "credits": "Float",
+     "endedAt": "DateTime",
+     "errorMessage": "String",
+     "id": "UUID!",
+     "input": "String",
+     "inputTokens": "Int",
+     "modelId": "String",
+     "outputTokens": "Int",
+     "reply": "String",
+     "startedAt": "DateTime",
+     "status": "AgentTurnStatus!",
+     "threadId": "UUID",
+     "threadTitle": "String",
+     "toolNames": "[String!]!"
+    },
+    "returnNamedType": "AgentRun",
+    "returnType": "[AgentRun!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-runs/resolvers/agent-runs.resolver.ts:61"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentRunSummaries",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "agentId": "UUID!",
+     "recentRuns": "[AgentRecentRun!]!",
+     "runCountLast14Days": "Int!"
+    },
+    "returnNamedType": "AgentRunSummary",
+    "returnType": "[AgentRunSummary!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-runs/resolvers/agent-runs.resolver.ts:96"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentRunInsights",
+   "reference": {
+    "args": {
+     "agentId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     },
+     "timeZone": {
+      "default": null,
+      "required": true,
+      "type": "String!"
+     }
+    },
+    "dtoFields": {
+     "agentId": "UUID!",
+     "averageDurationInMs": "Float",
+     "credits": "Float!",
+     "dailyRunCounts": "[AgentDailyRunCount!]!",
+     "runCount": "Int!",
+     "tokenCount": "Float!"
+    },
+    "returnNamedType": "AgentRunInsights",
+    "returnType": "AgentRunInsights!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-runs/resolvers/agent-runs.resolver.ts:125"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "chatMessages",
+   "reference": {
+    "args": {
+     "agentUniversalIdentifier": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadKey": {
+      "default": null,
+      "required": false,
+      "type": "String"
+     }
+    },
+    "dtoFields": {
+     "agentId": "UUID",
+     "createdAt": "DateTime!",
+     "id": "UUID!",
+     "isBuiltInAssistant": "Boolean!",
+     "parts": "[AgentMessagePart!]!",
+     "processedAt": "DateTime",
+     "reactions": "[AgentMessageReactionSummary!]!",
+     "role": "String!",
+     "senderApplicationId": "UUID",
+     "senderUserWorkspaceId": "UUID",
+     "senderWorkspaceMemberId": "UUID",
+     "status": "String!",
+     "threadId": "UUID!",
+     "turnId": "UUID"
+    },
+    "returnNamedType": "AgentMessage",
+    "returnType": "[AgentMessage!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-history.resolver.ts:62"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "chatStreamCatchupChunks",
+   "reference": {
+    "args": {
+     "agentUniversalIdentifier": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadKey": {
+      "default": null,
+      "required": false,
+      "type": "String"
+     }
+    },
+    "dtoFields": {
+     "chunks": "[JSON!]!",
+     "error": "ChatStreamError",
+     "maxSeq": "Int!"
+    },
+    "returnNamedType": "ChatStreamCatchupChunks",
+    "returnType": "ChatStreamCatchupChunks!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-history.resolver.ts:112"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "agentChatOpenThreadsSummary",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "assignedThreadCount": "Int!",
+     "assignedToMeThreadCount": "Int!",
+     "hasUnreadAssignedThread": "Boolean!",
+     "hasUnreadMentionThread": "Boolean!",
+     "hasUnreadOpenThread": "Boolean!",
+     "mentionThreadCount": "Int!",
+     "needsInputThreadCount": "Int!",
+     "openThreadCount": "Int!",
+     "unassignedThreadCount": "Int!",
+     "unreadOpenThreadCount": "Int!"
+    },
+    "returnNamedType": "AgentChatOpenThreadsSummary",
+    "returnType": "AgentChatOpenThreadsSummary!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread-participant.resolver.ts:52"
+  },
+  {
+   "errorCodes": [
+    "INVALID_CHAT_THREAD_SNOOZE_TIME"
+   ],
+   "kind": "Mutation",
+   "op": "updateAgentChatThreadInboxState",
+   "reference": {
+    "args": {
+     "action": {
+      "default": null,
+      "required": true,
+      "type": "AgentChatInboxAction!"
+     },
+     "snoozedUntil": {
+      "default": null,
+      "required": false,
+      "type": "DateTime"
+     },
+     "threadIds": {
+      "default": null,
+      "required": true,
+      "type": "[UUID!]!"
+     }
+    },
+    "dtoFields": {
+     "archivedAt": "DateTime",
+     "id": "UUID!",
+     "isSubscribed": "Boolean!",
+     "lastMentionedAt": "DateTime",
+     "lastReadAt": "DateTime",
+     "mentionsResolvedAt": "DateTime",
+     "snoozedUntil": "DateTime",
+     "threadId": "UUID!",
+     "updatedAt": "DateTime!"
+    },
+    "returnNamedType": "AgentChatThreadParticipant",
+    "returnType": "[AgentChatThreadParticipant!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread-participant.resolver.ts:63"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "assignAgentChatThread",
+   "reference": {
+    "args": {
+     "assigneeWorkspaceMemberId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread-participant.resolver.ts:93"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "attachRecordToInboxThread",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "InboxThreadRecordInput!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox-thread.resolver.ts:47"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "detachRecordFromInboxThread",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "InboxThreadRecordInput!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox-thread.resolver.ts:58"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "sendInboxMessage",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "SendInboxMessageInput!"
+     }
+    },
+    "dtoFields": {
+     "threadId": "UUID!"
+    },
+    "returnNamedType": "SendInboxMessageResult",
+    "returnType": "SendInboxMessageResult!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox.resolver.ts:54"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "archiveInboxThread",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "ArchiveInboxThreadInput!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox.resolver.ts:73"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "addAgentChatMessageReaction",
+   "reference": {
+    "args": {
+     "emoji": {
+      "default": null,
+      "required": true,
+      "type": "String!"
+     },
+     "messageId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {
+     "agentIds": "[UUID!]!",
+     "emoji": "String!",
+     "hasAssistantReacted": "Boolean!",
+     "workspaceMemberIds": "[UUID!]!"
+    },
+    "returnNamedType": "AgentMessageReactionSummary",
+    "returnType": "[AgentMessageReactionSummary!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-message-reaction.resolver.ts:41"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "removeAgentChatMessageReaction",
+   "reference": {
+    "args": {
+     "emoji": {
+      "default": null,
+      "required": true,
+      "type": "String!"
+     },
+     "messageId": {
+      "default": null,
+      "required": true,
+      "type": "UUID!"
+     }
+    },
+    "dtoFields": {
+     "agentIds": "[UUID!]!",
+     "emoji": "String!",
+     "hasAssistantReacted": "Boolean!",
+     "workspaceMemberIds": "[UUID!]!"
+    },
+    "returnNamedType": "AgentMessageReactionSummary",
+    "returnType": "[AgentMessageReactionSummary!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-message-reaction.resolver.ts:56"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "aiChatUsage",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "consumedValue": "BigInt",
+     "kind": "String!",
+     "limitValue": "BigInt!",
+     "periodEnd": "DateTime"
+    },
+    "returnNamedType": "AiChatUsage",
+    "returnType": "AiChatUsage"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/ai-chat-usage.resolver.ts:42"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "aiChatUserCreditsUsage",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "consumedValue": "BigInt",
+     "limitValue": "BigInt!",
+     "periodEnd": "DateTime!"
+    },
+    "returnNamedType": "AiChatUserCreditsUsage",
+    "returnType": "AiChatUserCreditsUsage"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/ai-chat-usage.resolver.ts:50"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "startWorkspaceSetupChat",
+   "reference": {
+    "args": {
+     "companyContext": {
+      "default": null,
+      "required": false,
+      "type": "JSON"
+     },
+     "personContext": {
+      "default": null,
+      "required": false,
+      "type": "JSON"
+     }
+    },
+    "dtoFields": {
+     "outcome": "WorkspaceSetupChatOutcome!",
+     "thread": "AgentChatThread"
+    },
+    "returnNamedType": "StartWorkspaceSetupChatResult",
+    "returnType": "StartWorkspaceSetupChatResult!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/workspace-setup-chat.resolver.ts:51"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "findWorkspaceAiStats",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "conversationsCount": "Int!",
+     "skillsCount": "Int!",
+     "toolsCount": "Int!"
+    },
+    "returnNamedType": "WorkspaceAiStats",
+    "returnType": "WorkspaceAiStats!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-workspace-stats/resolvers/ai-workspace-stats.resolver.ts:36"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "runAgent",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "RunAgentInput!"
+     }
+    },
+    "dtoFields": {
+     "error": "String",
+     "result": "JSON",
+     "runId": "UUID!",
+     "status": "String!",
+     "success": "Boolean!",
+     "threadId": "UUID!"
+    },
+    "returnNamedType": "RunAgentResult",
+    "returnType": "RunAgentResult!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-execution/resolvers/agent-run.resolver.ts:64"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "generate",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "GenerateInput!"
+     }
+    },
+    "dtoFields": {
+     "error": "String",
+     "object": "JSON",
+     "runId": "UUID!",
+     "success": "Boolean!",
+     "text": "String",
+     "usage": "AiRunUsage!"
+    },
+    "returnNamedType": "GenerateResult",
+    "returnType": "GenerateResult!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-execution/resolvers/agent-run.resolver.ts:86"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Mutation",
+   "op": "stopGenerate",
+   "reference": {
+    "args": {
+     "input": {
+      "default": null,
+      "required": true,
+      "type": "StopGenerateInput!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "Boolean",
+    "returnType": "Boolean!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-execution/resolvers/agent-run.resolver.ts:108"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "getToolIndex",
+   "reference": {
+    "args": {},
+    "dtoFields": {
+     "category": "String!",
+     "description": "String!",
+     "frontComponentId": "String",
+     "icon": "String",
+     "inputSchema": "JSON",
+     "label": "String!",
+     "name": "String!",
+     "objectName": "String",
+     "widgetName": "String"
+    },
+    "returnNamedType": "ToolIndexEntry",
+    "returnType": "[ToolIndexEntry!]!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/core-modules/tool-provider/resolvers/tool-index.resolver.ts:70"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Query",
+   "op": "getToolInputSchema",
+   "reference": {
+    "args": {
+     "toolName": {
+      "default": null,
+      "required": true,
+      "type": "String!"
+     }
+    },
+    "dtoFields": {},
+    "returnNamedType": "JSON",
+    "returnType": "JSON"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/core-modules/tool-provider/resolvers/tool-index.resolver.ts:89"
+  },
+  {
+   "errorCodes": [],
+   "kind": "Subscription",
+   "op": "onAgentChatEvent",
+   "reference": {
+    "args": {
+     "agentUniversalIdentifier": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "runId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadId": {
+      "default": null,
+      "required": false,
+      "type": "UUID"
+     },
+     "threadKey": {
+      "default": null,
+      "required": false,
+      "type": "String"
+     }
+    },
+    "dtoFields": {
+     "event": "JSON!",
+     "threadId": "String"
+    },
+    "returnNamedType": "AgentChatEvent",
+    "returnType": "AgentChatEvent!"
+   },
+   "referenceDeclared": true,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-subscription.resolver.ts:67"
+  },
+  {
+   "kind": "Mutation",
+   "note": "@CoreResolver: the reference declares this on core /graphql, not /metadata",
+   "op": "answerToolCall",
+   "plane": "core",
+   "reference": null,
+   "referenceDeclared": false,
+   "upstream": "packages/twenty-server/src/engine/metadata-modules/ai/ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:60"
+  }
+ ],
+ "plane": "metadata @MetadataResolver roots",
+ "reference": {
+  "core": "http://127.0.0.1:3001/graphql",
+  "metadata": "http://127.0.0.1:3001/metadata"
+ }
+}

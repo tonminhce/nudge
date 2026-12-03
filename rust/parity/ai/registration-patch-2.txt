@@ -4,9 +4,21 @@ reference declares on the metadata plane; the ai module and the onAgentChatEvent
 transport are already in the tree. answerToolCall is NOT in this patch — see the
 core-plane seam section below, it belongs to the workspace /graphql endpoint.
 
-State of the seam as of feature/ai-runtime 04173dd4:
+State of the seam as of feature/ai-runtime 2e49f3f3:
 - rust/crates/server/src/ai/mod.rs already dispatches all ten runtime roots, so this
   patch plus the core-plane arm is the whole set of forbidden-file edits the module needs.
+- Re-checked on 2026-12-03: `git apply --check rust/parity/ai/registration-patch-2.txt`
+  against this branch's untouched handlers.rs answers rc=0, and no runtime root moved —
+  the ai-internal changes since 04173dd4 (TurnSink carries its thread id, the stop marker
+  reaches the followed generate, the chatThread/thread probes) touch no seam file.
+- The instrument `python3 rust/tools/ai-agent-parity.py` was re-run on 2026-12-03 into
+  rust/parity/ai/upstream-contract-2026-12-03.json, port-surface-2026-12-03.json and
+  parity-rerun-2026-12-03.log: 48/48 metadata-plane AI ops reference-declared,
+  port-declared, args-exact and dto-fields-exact. Its port leg probes the server on
+  :3000, which is /tmp/nudge-target-envelope/debug/nudge-server (a main build), so those
+  48 rows measure main's registered metadata surface — the eight roots added by this diff
+  and the core-plane answerToolCall arm are NOT reachable until the diff is applied, which
+  is why the runtime contract is pinned by source and by the harness tests instead.
 - "chatThread" is wired on main (metadata/api/handlers.rs:253, commit 7ca95f88) and is
   reproduced below only as diff context, not as a change.
 - The schema half of the registration is already merged: root kinds and argument
