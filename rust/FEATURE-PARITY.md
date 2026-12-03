@@ -4737,20 +4737,54 @@ Ownership: `rust/crates/server/src/routes/**` is currently claimed by no live la
 are both inside it (`routes/mod.rs`, `routes/json_etag.rs`), so this cluster is the first block that can
 go to a fresh lane the moment a slot frees.
 
+## The 8 error-contentType rows are not built by the metadata plane's writer (#297 attribution, measured 2026-12-03, port `:3051`)
+
+The seeded ledger (`rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json`, 8 rows of kind
+`error-contentType`) anchors every row at `metadata/api.rs:949` — the `graphql_json_response` builder — but
+that anchor does not hold mechanically. The in-process response is already bare: the 405 leg goes through the
+same builder and the unit test at `metadata/api.rs:1976-1980` asserts bare `application/json` with the note
+"the charset is added by the response layer, not here". On the wire the split is measurable on `:3051`: the
+metadata auth-rejection answers `application/json; charset=utf-8` while the core `/graphql` unknown-field arm
+answers bare.
+
+Cause A — the three metadata rows (`malformed-bearer`, `expired-token`, `wrong-token-type`): the qualifier is
+`rust/crates/server/src/routes/json_charset.rs::json_content_charset`, mounted at `routes/mod.rs:87`. It
+qualifies every bare `application/json` response EXCEPT `/graphql`+`/graphql/*` and `/rest/*` refusals with
+401/403 (`keeps_bare_content_type`, json_charset.rs:11-18); `/metadata` error legs are not exempted, so the
+bare writer's output is re-qualified in transit. `routes/**` belongs to the rest-dispatch lane, and its
+unpushed tip `6ee7237b` (`592f79dd`) claims the charset/etag/framing trio moved inside the planes with the
+framing axes 8→0 — reconcile that tip before touching anything here.
+
+Cause B — the five core rows (`unknown-field-under-connection-node`, `missing-required-argument`,
+`typename-alongside-root-field`, `page-layout-create-bad-payload`, `page-layout-destroy-bad-payload`): the
+core plane does NOT reuse `graphql_json_response` (grep: `query/entry/graphql.rs` imports only
+`GraphQlError`/parser items from `metadata::api`), and its writer declares
+`SERIALISED_JSON = "application/json; charset=utf-8"` at `query/entry/graphql.rs:93`, used at :483 and :626.
+Some core arms answer bare (probe measured), the five ledger cases reach charset arms. `query/entry/**`
+belongs to the core-introspection lane.
+
+Open tasks: the exempt-or-rework decision sits with the coordinator against rest-dispatch's unpushed tip;
+the five `op-extra` roots of #297 (currentWorkspace, recordPermissions, completeFileUpload, createFileUpload,
+search) each still need a live `/metadata` probe against the reference — `:3001` was down at capture time
+(no listener; sign-in fails), so both the 17-leg `hasLocations` capture and the root probes are queued for
+the reference's return.
+
 ## Variable-mismatch validation errors carry the reference's definition+use locations, and a list variable at a scalar position is refused (#249, measured 2026-12-03, base `b6f6fe6b`)
 
 The port's variable-validation arm in `rust/crates/server/src/metadata/api/selection.rs` now reproduces the
 reference's two-location contract: a variable whose declared type does not fit the argument position produces
 `GRAPHQL_VALIDATION_FAILED` with locations `[(definition line, column), (use line, column)]` — the `$` of the
 variable DEFINITION and the `$` of its USE, 1-based. `query($id: UUID!){getPageLayout(id:$id){id}}` measures
-`[(1,7),(1,36)]` byte-identical on the reference (`:3001`) and the port (`:3051` built from `23c887c6`), and the
+`[(1,7),(1,36)]` byte-identical on the reference (`:3001` `/metadata`) and the port (`:3051` `/metadata`, built
+from `23c887c6`), and the
 same holds for the null, absent, Int-at-String and list cases in the rerun artifact
 `rust/parity/meta-converge/uuid-var-264/probe-264-rerun-2026-12-03.json` — 7/7 matched, the four location rows
 byte-identical. The mechanics: `variable_argument`/`declared_type` return the byte offset of each `$`,
 `source_position` converts offset to (line, column), and the mismatch error attaches both.
 
 The second half closes #264's transport residual: a LIST-declared variable at a scalar position
-(`query($id: [String!]!){getPageLayout(id:$id){id}}`) now answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200 like
+(`query($id: [String!]!){getPageLayout(id:$id){id}}` on `/metadata`) now answers `GRAPHQL_VALIDATION_FAILED` over
+HTTP 200 like
 the reference, where the port previously answered `BAD_USER_INPUT`/400. Root cause measured in source: the old
 `type_compatible` resolved both sides through `element_type`, which erases list-ness, so the list variable
 collapsed to a scalar-vs-scalar check, passed, and the array value then failed scalar coercion into a transport
