@@ -12,7 +12,7 @@
 //   node rust/tools/capture-app-behavior-2.mjs --mode recon   --side ref|port [--theme light]
 //   node rust/tools/capture-app-behavior-2.mjs --mode capture --side ref|port \
 //        --theme light|dark --scenarios modal,toast,side-panel,drag,focus --reps 5
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -868,31 +868,74 @@ async function probe() {
 // ---- capture: two-sided legs per scenario -----------------------------------------
 const INSTALL_MARK = `(() => {
   window.__Q.markPre = () => { let i = 0; for (const el of document.querySelectorAll('*')) el.setAttribute('data-qpre', String(i++)); return i; };
-  window.__Q.tagNew = (hintArg) => {
-    const needle = String(hintArg || '').trim();
-    const out = [];
-    for (const el of document.querySelectorAll('body *')) {
-      if (el.hasAttribute('data-qpre')) continue;
+  // Baseline the geometry/style of every marked node so a drag that restyles an existing cell (no portal) is still detectable.
+  window.__Q.snapPre = () => {
+    const snap = {};
+    for (const el of document.querySelectorAll('[data-qpre]')) {
       const s = getComputedStyle(el);
       const r = el.getBoundingClientRect();
-      if ((s.position === 'fixed' || s.position === 'absolute') && (r.width >= 20 || el.children.length > 0)) {
-        const znum = parseInt(s.zIndex, 10);
-        out.push({ el, tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), text: (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40), role: el.getAttribute('role'), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, pos: s.position, z: s.zIndex, op: s.opacity, shadow: s.boxShadow.slice(0, 60), area: r.width * r.height, znum: Number.isFinite(znum) ? znum : 0, kids: el.querySelectorAll('*').length });
-      }
+      snap[el.getAttribute('data-qpre')] = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), tr: s.transform, op: s.opacity, z: s.zIndex, pos: s.position, sh: s.boxShadow.slice(0, 40) };
     }
-    const dragCls = /drag|clone|ghost|placeholder|drop/i;
+    window.__Q._snap = snap;
+    return Object.keys(snap).length;
+  };
+  window.__Q.tagNew = (hintArg) => {
+    const needle = String(hintArg || '').trim();
+    const dragCls = /drag|clone|ghost|placeholder|drop|dragging|over/i;
+    const snap = window.__Q._snap || {};
+    const out = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const key = el.getAttribute('data-qpre');
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const cls = (el.getAttribute('class') || '').toString().slice(0, 60);
+      const znum0 = parseInt(s.zIndex, 10);
+      let isNew = false;
+      let moved = 0;
+      let styleChanged = false;
+      if (key === null) {
+        isNew = true;
+        if (!((s.position === 'fixed' || s.position === 'absolute') && (r.width >= 20 || el.children.length > 0))) continue;
+      } else {
+        const b = snap[key];
+        if (!b) continue;
+        moved = Math.max(Math.abs(Math.round(r.x) - b.x), Math.abs(Math.round(r.y) - b.y));
+        styleChanged = s.transform !== b.tr || s.opacity !== b.op || s.zIndex !== b.z || s.boxShadow.slice(0, 40) !== b.sh;
+        if (!styleChanged && moved < 2) continue;
+        if (r.width < 4 && r.height < 4) continue;
+      }
+      const znum = Number.isFinite(znum0) ? znum0 : 0;
+      out.push({
+        el,
+        isNew,
+        moved,
+        styleChanged,
+        tag: el.tagName.toLowerCase(),
+        cls,
+        text: (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+        role: el.getAttribute('role'),
+        rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+        pos: s.position,
+        z: s.zIndex,
+        op: s.opacity,
+        transform: s.transform,
+        shadow: s.boxShadow.slice(0, 60),
+        area: r.width * r.height,
+        znum,
+        kids: el.querySelectorAll('*').length,
+      });
+    }
     out.forEach((o) => {
       o.dragish = dragCls.test(o.cls) ? 1 : 0;
       o.hintHit = needle && o.text && o.text.indexOf(needle) >= 0 ? 1 : 0;
+      // A portal clone wins over a restyled in-place cell; inside that group the strongest visual change wins.
+      o.tier = (o.isNew && o.hintHit && o.dragish ? 6 : o.isNew && o.hintHit ? 5 : o.isNew && o.dragish ? 4 : o.hintHit && o.dragish && o.styleChanged ? 3 : o.hintHit && o.styleChanged ? 2 : o.dragish && o.styleChanged ? 1 : 0);
     });
-    // rank: the innermost new node that both carries the dragged header's label and looks drag-ish.
-    const tier = (o) => (o.hintHit && o.dragish ? 3 : o.hintHit ? 2 : o.dragish ? 1 : 0);
-    out.forEach((o) => { o.tier = tier(o); });
-    out.sort((a, b) => (b.tier - a.tier) || (a.area - b.area) || (b.znum - a.znum) || (b.kids - a.kids));
+    out.sort((a, b) => (b.tier - a.tier) || (b.moved - a.moved) || (b.znum - a.znum) || (a.area - b.area) || (b.kids - a.kids));
     const plain = [];
     out.forEach((o, idx) => {
       o.el.setAttribute('data-qnew', idx === 0 ? 'top' : 'other');
-      plain.push({ tag: o.tag, cls: o.cls, role: o.role, text: o.text, rect: o.rect, pos: o.pos, z: o.z, op: o.op, shadow: o.shadow, area: Math.round(o.area), kids: o.kids, dragish: o.dragish, hintHit: o.hintHit, tier: o.tier, rank: idx === 0 ? 'top' : 'other' });
+      plain.push({ tag: o.tag, cls: o.cls, role: o.role, text: o.text, rect: o.rect, pos: o.pos, z: o.z, op: o.op, transform: o.transform, shadow: o.shadow, area: Math.round(o.area), kids: o.kids, isNew: o.isNew, moved: o.moved, styleChanged: o.styleChanged, dragish: o.dragish, hintHit: o.hintHit, tier: o.tier, rank: idx === 0 ? 'top' : 'other' });
     });
     return plain;
   };
@@ -984,6 +1027,28 @@ async function waitForSel(sel, ms = 6000) {
   }
   return null;
 }
+// Geometry has to be sampled once the enter transition has finished, otherwise a width animation
+// (the side panel runs transition: width 0.3s) is reported as a size delta between the two sides.
+// Returns the ms spent waiting and whether the box actually stopped moving.
+async function waitSettled(sel, ms = 2000) {
+  const read = () => ev(`(() => { const el = window.__Q.pickOne(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.x * 2) / 2, Math.round(r.y * 2) / 2, Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2]; })()`);
+  const t0 = Date.now();
+  let prev = await read();
+  let stable = 0;
+  while (Date.now() - t0 < ms) {
+    await delay(60);
+    const now = await read();
+    if (!now || !prev) { prev = now; continue; }
+    if (now.join(',') === prev.join(',')) {
+      stable += 1;
+      if (stable >= 2) return { settledMs: Date.now() - t0, stable: true };
+    } else {
+      stable = 0;
+    }
+    prev = now;
+  }
+  return { settledMs: Date.now() - t0, stable: false };
+}
 
 async function waitForGone(sel, ms = 6000) {
   const t0 = Date.now();
@@ -1061,13 +1126,16 @@ async function triggerToastPath() {
   })()`);
   if (!mark) return 'NO_EMAIL_INPUT';
   const p = JSON.parse(mark);
+  // A fixed address hits the reset rate limit after a few runs and the toast stops appearing,
+  // which looks like a missing overlay rather than a throttled request.
+  const email = `no-such-user-${Date.now().toString(36)}@nowhere.test`;
   await clickPt(p.x, p.y);
-  await session.insertText('no-such-user-216b@nowhere.test');
+  await session.insertText(email);
   await delay(500);
   await ev('(() => { const b = [...document.querySelectorAll("button")].find((x) => /continue|next/i.test(x.textContent || "")); if (b) b.click(); return b ? "continue" : null; })()');
   await delay(2200);
   await ev('(() => { const b = [...document.querySelectorAll("button,a")].find((x) => /forgot/i.test(x.textContent || "")); if (b) b.click(); return b ? "forgot" : null; })()');
-  return 'email+continue+forgot';
+  return { trigger: 'email+continue+forgot', email };
 }
 // Column order read from the real header row (the drag clone is excluded so a mid-drag sample stays honest).
 async function headerOrder() {
@@ -1104,6 +1172,7 @@ async function triggerDrag() {
   const h = JSON.parse(handle);
   const hint = await ev(`(() => { const el = document.querySelector('[aria-roledescription="draggable"]'); return el ? (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 24) : ''; })()`);
   await ev('window.__Q.markPre()');
+  await ev('window.__Q.snapPre()');
   lastDrag = h;
   lastDrag.hint = hint || '';
   await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: h.x, y: h.y });
@@ -1134,13 +1203,13 @@ const SCENARIOS_CFG = {
     page: '/objects/people',
     sel: SEL.modal,
     trigger: triggerAddColumn,
-    close: async () => pressEscape(),
+    close: async () => { await pressEscape(); return 'escape-pressed'; },
   },
   'side-panel': {
     page: '/objects/people',
     sel: SEL['side-panel'],
     trigger: triggerRecordName,
-    close: async () => pressEscape(),
+    close: async () => { await pressEscape(); return 'escape-pressed'; },
   },
   toast: {
     page: '/welcome',
@@ -1196,37 +1265,62 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
   await recordOpen(cfg.sel, phases);
   const from = Date.now();
   if (name === 'drag') r.headerOrderBefore = await headerOrder();
+  const tTrig = Date.now();
   const trig = await cfg.trigger();
   r.trigger = trig;
+  r.triggerMs = Date.now() - tTrig;
   let appearedMs = null;
   let capSel = cfg.sel;
   if (name === 'drag') {
     const t0 = Date.now();
     let tagged = [];
     let k = 0;
-    // Keep the pointer jittering: both drag layers only publish the ghost on a live drag event.
+    let firstDetectedMs = null;
+    // Keep the pointer jittering: the drag layer only publishes its preview while a drag event is live.
     while (Date.now() - t0 < 2500) {
       k += 1;
       const bx = lastDrag ? lastDrag.x + (k % 2 ? 12 : -12) : 0;
       await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: bx, y: (lastDrag ? lastDrag.y : 0) + 4, buttons: 1 }).catch(() => {});
       tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagNew(${JSON.stringify((lastDrag && lastDrag.hint) || '')}))`));
       const top = tagged[0];
-      if (top && (top.tier === 3 || top.tier === 2)) break;
+      // Record the first tick that saw a candidate at all. The 1200ms settle gate below is a harness choice,
+      // so without this the reference (which restyles in place and never reaches tier>=4) would report the gate as latency.
+      if (top && top.tier >= 1 && firstDetectedMs === null) firstDetectedMs = Date.now() - t0;
+      if (top && top.tier >= 4) break;
+      // No portal clone showed up: settle for the strongest restyled in-place node once the drag has had time to start.
+      if (top && top.tier >= 1 && Date.now() - t0 > 1200) break;
       await delay(16);
     }
     r.newNodes = tagged;
     r.topNode = tagged[0] || null;
-    appearedMs = Date.now() - t0;
+    r.settleGateMs = Date.now() - t0;
+    r.firstDetectedMs = firstDetectedMs;
+    appearedMs = firstDetectedMs === null ? Date.now() - t0 : firstDetectedMs;
     capSel = tagged.length ? SEL.drag : cfg.sel;
   } else {
     appearedMs = await waitForSel(cfg.sel, name === 'toast' ? 9000 : 6000);
+    if (appearedMs === null) {
+      // Record why the overlay never showed, so a failed leg is evidence rather than a silent 0.
+      r.waitDiag = JSON.parse(await ev(`(() => ({
+        path: location.pathname,
+        regions: [...document.querySelectorAll('[role=region],[role=alert],[role=status],[role=dialog]')].map((e) => (e.getAttribute('aria-label') || e.getAttribute('role') || '') + ':' + Math.round(e.getBoundingClientRect().height)),
+        buttons: [...document.querySelectorAll('button,a')].map((b) => (b.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 24)).filter(Boolean).slice(0, 20),
+        inputs: [...document.querySelectorAll('input')].map((i) => (i.placeholder || i.type || '') + '=' + String(i.value || '').slice(0, 30)).slice(0, 8),
+        bodyText: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 400),
+      })()`));
+    }
     const tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagCapture(${JSON.stringify(cfg.sel)}))`));
     r.tagged = tagged;
     capSel = tagged.tagged ? '[data-qcapture="1"]' : cfg.sel;
   }
   r.appearedMs = appearedMs;
   r.capSel = capSel;
-  await delay(120);
+  if (name === 'drag') {
+    // The ghost tracks the pointer by design, so waiting for a stable box would only burn the timeout.
+    await delay(120);
+  } else {
+    r.settle = await waitSettled(capSel, 2000);
+  }
   const opened = await grabStep(capSel, 'opened');
   if (rep === 0) await shoot(dir, `${prefix}--${name}`, opened);
   steps.push(opened);
@@ -1399,6 +1493,11 @@ async function capture() {
     const sdir = join(ROOT, name);
     mkdirSync(sdir, { recursive: true });
     const prefix = `${SIDE}-${THEME}`;
+    // A leg that fails part way through must not leave last run's files behind: the differ reads
+    // dom-opened.json unconditionally, so a stale snapshot would silently pose as this leg's evidence.
+    for (const f of readdirSync(sdir)) {
+      if (f.startsWith(`${prefix}-`) || f.startsWith(`${prefix}--`)) rmSync(join(sdir, f), { force: true });
+    }
     const reps = [];
     for (let i = 0; i < REPS; i += 1) {
       try {
@@ -1426,7 +1525,7 @@ async function capture() {
     const timing = [];
     const wire = [];
     for (const rep of sc.reps) {
-      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
+      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, settle: rep.settle, waitDiag: rep.waitDiag, firstDetectedMs: rep.firstDetectedMs, settleGateMs: rep.settleGateMs, triggerMs: rep.triggerMs, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
       timing.push({ rep: rep.rep, open: rep.open, exit: rep.exit, trail: rep.trail ? rep.trail.length : null, keyboardDragTiming: rep.keyboardDragTiming, panelExit: rep.panelExit });
       wire.push({ rep: rep.rep, phases: rep.phases, entries: rep.wire });
       if (rep.rep === 0 && rep.steps) {
