@@ -1,0 +1,34 @@
+{
+  "port": {
+    "status": 200,
+    "errors": null,
+    "rows": [
+      {
+        "__typename": "Application",
+        "id": "02af2fc3-3ad6-421d-a0ef-25965e05499f",
+        "name": "Custom"
+      },
+      {
+        "__typename": "Application",
+        "id": "9a778791-3e2e-4f27-9213-1279ed60486a",
+        "name": "Standard"
+      }
+    ]
+  },
+  "reference": {
+    "status": 200,
+    "errors": null,
+    "rows": [
+      {
+        "id": "8f0ee64d-19bd-4909-b673-653649978652",
+        "name": "Standard",
+        "__typename": "Application"
+      },
+      {
+        "id": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+        "name": "Custom",
+        "__typename": "Application"
+      }
+    ]
+  }
+}
