@@ -1,0 +1,52 @@
+{
+  "origin": "http://127.0.0.1:3051",
+  "plane": "/metadata",
+  "httpStatus": 200,
+  "variables": {
+    "first": 60,
+    "orderBy": "UPDATED_AT",
+    "orderByDirection": "DESC",
+    "filter": {
+      "logicalOperator": "AND",
+      "rules": [
+        {
+          "fieldKey": "IS_SYSTEM",
+          "operand": "IS",
+          "value": "false",
+          "timezone": null
+        }
+      ]
+    }
+  },
+  "response": {
+    "errors": [
+      {
+        "message": "Cannot query field \"coreWorkflows\" on type \"Query\".",
+        "locations": [
+          {
+            "line": 4,
+            "column": 3
+          }
+        ],
+        "extensions": {
+          "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+      }
+    ]
+  },
+  "fieldTypes": null,
+  "errors": [
+    {
+      "message": "Cannot query field \"coreWorkflows\" on type \"Query\".",
+      "locations": [
+        {
+          "line": 4,
+          "column": 3
+        }
+      ],
+      "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+    }
+  ]
+}
