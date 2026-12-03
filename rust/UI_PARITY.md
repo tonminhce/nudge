@@ -10087,3 +10087,32 @@ path answers. Closing the size gap means emitting a Nest-scale document from
 | authed `GET /rest/open-api/metadata` vs `/open-api/metadata` | both 200, 76,935 B, and the **same sha256 prefix `e0c25db2f2d55fd5`** — the metadata alias is provably the same handler as the public path |
 | unauth `GET /rest/open-api/{core,metadata}` | 403, 92 B, chunked (no `Content-Length`), bare `application/json`, keys `statusCode, messages, error`, both aliases sha `c7d104c0a77c9bb8` |
 | people/companies `totalCount` around the battery | 1 → 1 and 2 → 2, so nothing persisted |
+
+## Batch P gate verdict (2026-12-03, tip 89fd74fe)
+
+Nine lanes merged onto post-batch-O main (`f20855b1` + the `61a9e22d` ledger splice + `352d6a79`), each at
+the tip the merge actually applied:
+
+- `e9e23af1` feature/instr-anchors `4bc85f81` — differ error anchors + the re-derived expired-token probe, `rust/tools/api-surface-diff.py` +211, no Rust
+- `c45d745c` feature/wf-mount `ae46d675` — the WAIT-contract captures, no Rust
+- `4b7238b0` feature/cmd-menu-callers `d016f094` — the argless `/metadata` document + `CommandMenuItemFields` fragment
+- `02df9bb4` feature/rest-routes `14096433` — `/rest/open-api/{core,metadata}` aliases, the 41-row cluster census
+- `d00a3326` feature/wf-boot `865a1cef` — the worker entrypoint, Dockerfile + prod compose
+- `1f2243e0` feature/auth-capture `6a61cf50` — the #243 re-capture set
+- `0b094ffe` feature/meta-converge-2 `4d11cd2c` — the post-batch-O stub-responder half
+- `bbe79488` feature/wf-recovery-universe `93227a10` — the universe-derived sweep bound replacing `pages < 1_000`; merged with `-X ours` and `rust/UI_PARITY.md` restored to main's copy so the same block is not spliced twice
+- `bd128537` feature/emailing-capture `0c0fd5b3` — #164 on the corrected premise (ClickHouse `messageView`/`shortLinkClick`, mirrored), migration `20260101000700_core_campaign_engagement.sql`, tip includes `0c0fd5b3`, which deletes the rows its db_tests write
+
+Excluded from this batch, with the reason measured rather than assumed: `feature/md-error-envelope` is held
+by #246 until #233's caller regression is visible to the harness (`test_support.rs:160` bypasses
+`selection::validate`); `feature/workflow-wake` has an empty `git diff main HEAD -- workflow/` because
+batch N `450375f3` landed the identical block; `feature/app-behavior-recapture` answers `merge-tree` rc=1
+with four add/add conflicts on the capture tools — the landed-URL guard is being re-applied onto main's
+88 KB tool as an increment, not as an overwrite.
+
+Ledger work in this batch: `61a9e22d` spliced the three deferred row sets (the nine stale-run recovery
+contract rows, the five two-sided app-behavior scenarios, the `rest-route-missing` dispositions) and
+annotated the superseded "selector issues in the tool" paragraph instead of deleting it.
+
+Gate legs on this tree: `FMT_RC` and `CLIPPY_RC` from `/tmp/batchP-gate.log`, harness passed=3239 failed= with
+`HARNESS_RC=0`. Batch O's own leg was green separately (passed=3191 failed=0 on tree `4996db01`).
