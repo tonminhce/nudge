@@ -70,6 +70,30 @@ Before → after on the authed legs: the main battery went from SPA-shell 200 / 
 answers to 25 of 26 legs clean; the extra battery from 12 clean to 27 of 32 clean. The 6 remaining
 legs are the two classes below, not new guesses.
 
+Reproduce:
+
+```bash
+cd rust
+python3 tools/mint-port-token.py http://127.0.0.1:3041 /tmp/rar-port-token-3041.json
+PORT=3041 bash parity/rest-app-routes/run-port.sh &            # this branch's build, parity db
+python3 parity/rest-app-routes/probe.py port http://127.0.0.1:3041 \
+  http://localhost:3041 /tmp/rar-port-token-3041.json /tmp/rar-ids-port.json \
+  parity/rest-app-routes/port-leg-after.json
+python3 parity/rest-app-routes/probe-extra.py port http://127.0.0.1:3041 \
+  http://localhost:3041 /tmp/rar-port-token-3041.json /tmp/rar-ids-port.json \
+  parity/rest-app-routes/port-extra-after.json
+python3 parity/rest-app-routes/diff-captures.py \
+  parity/rest-app-routes/reference-leg-3.json parity/rest-app-routes/port-leg-after.json \
+  parity/rest-app-routes/diff-main-after.json
+python3 parity/rest-app-routes/diff-captures.py \
+  parity/rest-app-routes/reference-leg-4.json parity/rest-app-routes/port-extra-after.json \
+  parity/rest-app-routes/diff-extra-after.json
+```
+
+The reference legs were captured with `python3 tools/mint-reference-token.py <creds> /tmp/ref-token-creds.json`
+against `http://127.0.0.1:3001` with `probe.py reference …` / `probe-extra.py reference …`
+(`reference-leg-3.json`, `reference-leg-4.json`).
+
 ## Verdict table (authed leg, reference vs this branch's port)
 
 Full machine-generated table: `verdict-table-after.md`. Summary per endpoint family:
