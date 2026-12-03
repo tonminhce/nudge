@@ -246,14 +246,8 @@ pub fn format_date(settings: Option<&Value>, value: &str, now_millis: i64) -> St
     )
 }
 
-pub fn relative_distance(
-    target: DateTime<Utc>,
-    now: DateTime<Utc>,
-    timezone: &GridTimezone,
-) -> String {
-    let local_target = timezone.wall_clock(target);
-    let local_now = timezone.wall_clock(now);
-    relative_distance_in_zone(target, now, local_target, local_now)
+pub fn relative_distance(target: DateTime<Utc>, now: DateTime<Utc>) -> String {
+    relative_distance_in_zone(target, now, target, now)
 }
 
 fn relative_distance_in_zone(
@@ -465,12 +459,6 @@ mod tests {
             .timestamp_millis()
     }
 
-    fn instant(text: &str) -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339(text)
-            .unwrap_or_else(|error| panic!("test instant {text}: {error}"))
-            .with_timezone(&Utc)
-    }
-
     #[test]
     fn the_clock_time_follows_the_viewer_timezone() {
         let value = "2026-11-30T15:58:46.641Z";
@@ -522,48 +510,6 @@ mod tests {
     }
 
     #[test]
-    fn an_east_viewer_timezone_shortens_the_relative_distance_day_bucket() {
-        let target = instant("2026-11-28T22:00:00Z");
-        let now = instant("2026-11-30T16:00:00Z");
-        assert_eq!(
-            relative_distance(target, now, &GridTimezone::Utc),
-            "2 days ago"
-        );
-        assert_eq!(relative_distance(target, now, &viewer(420)), "1 day ago");
-        assert_eq!(relative_distance(target, now, &viewer(-300)), "2 days ago");
-    }
-
-    #[test]
-    fn a_west_viewer_timezone_lengthens_the_relative_distance_day_bucket() {
-        let target = instant("2026-11-28T02:00:00Z");
-        let now = instant("2026-11-30T06:00:00Z");
-        assert_eq!(
-            relative_distance(target, now, &GridTimezone::Utc),
-            "2 days ago"
-        );
-        assert_eq!(relative_distance(target, now, &viewer(-300)), "3 days ago");
-        assert_eq!(relative_distance(target, now, &viewer(420)), "2 days ago");
-    }
-
-    #[test]
-    fn a_viewer_timezone_keeps_a_sub_day_relative_distance_in_hours() {
-        let target = instant("2026-11-29T20:00:00Z");
-        let now = instant("2026-11-30T01:00:00Z");
-        assert_eq!(
-            relative_distance(target, now, &GridTimezone::Utc),
-            "1 day ago"
-        );
-        assert_eq!(
-            relative_distance(target, now, &viewer(420)),
-            "about 5 hours ago"
-        );
-        assert_eq!(
-            relative_distance(target, now, &viewer(-300)),
-            "about 5 hours ago"
-        );
-    }
-
-    #[test]
     fn a_date_cell_never_moves_with_the_viewer_timezone() {
         let now = stamp("2026-11-30T20:00:00Z");
         assert_eq!(format_date(None, "2026-11-30", now), "Nov 30, 2026");
@@ -575,6 +521,31 @@ mod tests {
             format_date_time_at(None, "2026-11-30T20:00:00Z", now, &viewer(420)),
             "Dec 1, 2026 03:00"
         );
+    }
+
+    fn instant(text: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(text)
+            .unwrap_or_else(|error| panic!("test instant {text}: {error}"))
+            .with_timezone(&Utc)
+    }
+
+    #[test]
+    fn the_relative_label_takes_no_viewer_timezone() {
+        let now = "2026-12-03T11:18:17.975Z";
+        let cases = [
+            ("2026-12-03T06:18:17.975Z", "about 5 hours ago"),
+            ("2026-12-02T05:18:17.975Z", "1 day ago"),
+            ("2026-12-01T17:18:17.975Z", "2 days ago"),
+            ("2026-11-26T11:18:17.975Z", "7 days ago"),
+            ("2026-11-03T11:18:17.975Z", "about 1 month ago"),
+        ];
+        for (target, label) in cases {
+            assert_eq!(
+                relative_distance(instant(target), instant(now)),
+                label,
+                "label band at {target}"
+            );
+        }
     }
 
     #[test]

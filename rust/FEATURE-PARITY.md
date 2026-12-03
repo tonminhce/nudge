@@ -4371,7 +4371,15 @@ behaviour is present in main under the name main uses:
 - viewer-timezone dates: main gained `relative_distance_in_zone` at
   `rust/crates/front-core/src/date_format.rs:253` in `501a4982 "Render date-time cells in the viewer timezone"`
   (2026-12-01T18:13), which postdates `feature/records-plane-fetch`'s tip by about 18 hours. The branch's
-  remaining half is a call-site change, recorded as #271 rather than merged.
+  remaining half was a call-site change recorded as #271. Batch U merged that half in `d0450d94`, and it has
+  been reverted: the two `core_index.rs` sites sit behind the reference's **label** renderers
+  (`WorkflowCoreShowPage.tsx:183`, `CoreAgentFormContent.tsx:171` → `beautifyPastDateRelativeToNow`), and the
+  measured label is zone-invariant — `rust/parity/relative-tz/label-zone-UTC.json`,
+  `-Asia_Tokyo.json`, `-America_Los_Angeles.json`, `-Asia_Saigon.json` all answer `7 days ago` for the same
+  instant while only the `format()` tooltip moves. `main` now pins that with
+  `the_relative_label_takes_no_viewer_timezone` (`date_format.rs:533`, five reference-band rows; non-vacuity:
+  a temporary `OffsetMinutes(420)` body turns it RED with `left: "1 day ago" right: "2 days ago"` at
+  `2026-12-01T17:18:17.975Z`, restored GREEN at 17 passed).
 
 `feature/re-measure-batchK-r2` carries no Rust. It holds the batch K round-2 differ baseline (76 rows /
 49 groups) that main deliberately does not have: main already tracks `api-surface-diff-2026-12-03-batchK.json`,
@@ -4380,15 +4388,40 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
 
 **Open rows from this sweep.**
 
-- #271 — a relative distance still buckets by UTC day. `relative_distance` at
-  `rust/crates/front-core/src/date_format.rs:249-251` forwards `target, now` into both zone arguments, so the
-  `days_in_past` line sees no viewer offset, and the record-grid call sites
-  `rust/crates/front-app/src/pages/core_index.rs:1438` and `:1634` go through that wrapper. The substrate for
-  the fix exists; the callers do not use it. The claim at `rust/UI_PARITY.md:497` ("The relative distance is
-  computed in UTC; upstream formats it in the timezone of the user, which the port does not carry yet") was
-  written in `3c45cd9c` (2026-11-30) and now overstates the gap: the port carries the zone, the relative path
-  ignores it. Closing it needs a live cell-text pair captured within a day of local midnight on both sides,
-  not a source reading.
+- #271 — the relative label diverges from the reference band at 15 of the 37 measured offsets, grouped by
+  `rust/parity/relative-tz/label-band-census.py` → `label-band-census-main.json`. Premise
+  corrected by `feature/relative-tz`: the gap is NOT a missing viewer timezone. Upstream
+  `twenty-front/src/utils/date-utils.ts:96-120` reads no zone (`formatDistanceToNow(parsedDate,
+  {addSuffix:true, locale, includeSeconds:true})`, and date-fns `formatDistance` has no `timeZone` option), so
+  threading `GridTimezone::viewer()` into `relative_distance` moves the port away from the reference. The
+  census re-implements `relative_distance` (`date_format.rs:249-251`) and `format_distance`
+  (`date_format.rs:281-320`), branch for branch including chrono's half-away-from-zero `f64::round`, and scores
+  every row of `rust/parity/relative-tz/reference-band-table.json` (date-fns 4.4.0 inside `twenty-ref`, `TZ`
+  swept over four zones):
+  (a) `seconds-tiers-absent`, 5 rows — `5s`/`10s`/`20s` render `less than a minute` where the label path answers
+  `less than 10 seconds` / `less than 20 seconds` / `half a minute`, and `40s`/`59s` render `1 minute` where it
+  answers `less than a minute` (the `includeSeconds:true` tiers);
+  (b) `utc-calendar-prebucket`, 5 rows — `relative_distance` at `date_format.rs:249-251` buckets on the UTC
+  calendar date before formatting, which the label path does not do, so `12h`/`20h`/`22h`/`23h`/`23h59m` render
+  `1 day ago` where the reference holds `about N hours ago`;
+  (c) `early-hours-to-days-flip`, 3 rows — `36h`/`41h`/`41h59m` render `2 days ago` where the reference holds
+  `1 day ago` until 42 h;
+  (d) `long-band-prefix`, 2 rows — `60d` answers `about 2 months ago` where the reference says `2 months ago`,
+  `300d` `about 10 months` vs `10 months`. The `365d`/`400d`/`800d` year bands agree
+  (`about 1 year`, `about 1 year`, `about 2 years`); an earlier hand count called them divergent by
+  transcribing `format_distance` as continuing to count months past 365 d, which the `days < 365` guard at
+  `date_format.rs:306` forbids — groups (c) and (d) together are the same 11 rows as
+  `band-function-vs-datefns.json` minus the 5 seconds rows it counted once.
+  Group (b) is the only one a viewer zone could touch, and only in the wrong direction. Fixing (a)–(d) is a
+  band-function rewrite in `format_distance` (`date_format.rs:281`) plus removing the pre-bucket from the label
+  path only — the field-display path (`format_date_time_at`, `date_format.rs:200-223`) must keep its zone and
+  must NOT gain the seconds tiers. Still unmeasured, and needed before either path can be called closed: a
+  live cell-text pair from both sides within a day of local midnight, and a DOM pair (the lane's
+  `rust/parity/relative-tz/browser-capture-blocked.md` records why its CDP capture produced no pixels).
+- #271b — the viewer zone is not the workspace-member preference. `set_user_timezone` at
+  `rust/crates/front-core/src/date_format.rs:184` has no production caller, so every zone-aware format falls
+  back to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
+  `detectTimeZone.ts:5`. Needs the member `timeZone` read into the front-core settings signal.
 - #272 — CLOSED as already measured, not by this sweep. `abort_files_field_upload`
   (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`) looked like the
   one symbol with no main counterpart, but main already settled both halves of it. The branch's abort idea is

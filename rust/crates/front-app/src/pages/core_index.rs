@@ -4,7 +4,6 @@ use front_core::client::Endpoint;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_core::date_format::relative_distance;
-use front_core::date_format::GridTimezone;
 use front_ui::components::Breadcrumb;
 use front_ui::components::BreadcrumbItem;
 use front_ui::components::Skeleton;
@@ -1436,7 +1435,7 @@ fn WorkflowShowEditor(record: Signal<Option<Value>>) -> impl IntoView {
         if (now - created).num_seconds() < 30 {
             return String::from("now");
         }
-        relative_distance(created, now, &GridTimezone::viewer())
+        relative_distance(created, now)
     };
     view! {
         <CoreIndexShell>
@@ -1632,7 +1631,7 @@ fn AgentFormContent(record: Signal<Option<Value>>) -> impl IntoView {
         if (now - created).num_seconds() < 30 {
             return String::from("now");
         }
-        relative_distance(created, now, &GridTimezone::viewer())
+        relative_distance(created, now)
     };
     view! {
         <CoreIndexShell>
