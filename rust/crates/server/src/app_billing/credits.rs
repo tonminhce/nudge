@@ -33,8 +33,6 @@ pub const SPENDER_TYPE_APPLICATION: &str = "application";
 pub const SPENDER_TYPE_WORKSPACE: &str = "workspace";
 pub const SPENDER_TYPE_USER_WORKSPACE: &str = "userWorkspace";
 
-const BODY_LIMIT: usize = 100 * 1024;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {
     WorkspaceSuspended,
@@ -333,6 +331,7 @@ pub(crate) async fn redis_strings(
     redis::cmd("MGET").arg(keys).query_async(&mut connection).await
 }
 
+#[cfg(test)]
 pub(crate) async fn redis_set(
     state: &AppState,
     key: &str,

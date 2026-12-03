@@ -1,3 +1,6 @@
+#[cfg(test)]
+pub(crate) mod test_support;
+
 pub mod charge;
 pub mod credits;
 pub mod throttle;
@@ -30,6 +33,7 @@ pub const FORBIDDEN_RESOURCE: &str = "Forbidden resource";
 pub const PRINCIPAL_REFUSED: &str = "This endpoint is not available to this caller";
 pub const APPLICATION_TOKEN_REQUIRED: &str =
     "App billing endpoint requires an APPLICATION_ACCESS token.";
+pub(crate) const BODY_LIMIT: usize = 100 * 1024;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -107,13 +111,24 @@ pub(crate) fn bad_request(message: &str) -> Response {
     nest_exception(StatusCode::BAD_REQUEST, message, "Bad Request")
 }
 
-pub(crate) fn denial_for(guard: Guard) -> Option<Response> {
+pub(crate) fn admit(guard: Guard) -> Result<Principal, Response> {
     match guard {
-        Guard::Anonymous => Some(forbidden_resource()),
-        Guard::PrincipalRefused => Some(principal_refused()),
-        Guard::RequiresApplicationToken => Some(application_token_required()),
-        Guard::Application(_) => None,
+        Guard::Anonymous => Err(forbidden_resource()),
+        Guard::PrincipalRefused => Err(principal_refused()),
+        Guard::RequiresApplicationToken => Err(application_token_required()),
+        Guard::Application(principal) => Ok(principal),
     }
+}
+
+pub(crate) fn bad_request_messages(messages: &[String]) -> Response {
+    json_response(
+        StatusCode::BAD_REQUEST,
+        &json!({
+            "message": messages,
+            "error": "Bad Request",
+            "statusCode": StatusCode::BAD_REQUEST.as_u16(),
+        }),
+    )
 }
 
 pub(crate) fn json_document(body: &[u8]) -> Value {
@@ -193,21 +208,35 @@ mod tests {
         };
 
         assert_eq!(
-            body_of(denial_for(Guard::Anonymous).expect("anonymous denial")).await,
+            body_of(admit(Guard::Anonymous).expect_err("anonymous denial")).await,
             body_of(forbidden_resource()).await
         );
         assert_eq!(
-            body_of(denial_for(Guard::PrincipalRefused).expect("principal denial")).await,
+            body_of(admit(Guard::PrincipalRefused).expect_err("principal denial")).await,
             body_of(principal_refused()).await
         );
         assert_eq!(
             body_of(
-                denial_for(Guard::RequiresApplicationToken).expect("unbound principal denial")
+                admit(Guard::RequiresApplicationToken).expect_err("unbound principal denial")
             )
             .await,
             body_of(application_token_required()).await
         );
-        assert!(denial_for(Guard::Application(principal)).is_none());
+        assert_eq!(admit(Guard::Application(principal.clone())).expect("principal"), principal);
+    }
+
+    #[tokio::test]
+    async fn a_rejected_body_answers_the_nest_message_array_in_key_order() {
+        let response = bad_request_messages(&[
+            "quantity must be an integer number".to_string(),
+            "creditsUsedMicro must not be less than 0".to_string(),
+        ]);
+
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(
+            body_text(response).await,
+            "{\"message\":[\"quantity must be an integer number\",\"creditsUsedMicro must not be less than 0\"],\"error\":\"Bad Request\",\"statusCode\":400}"
+        );
     }
 
     #[tokio::test]

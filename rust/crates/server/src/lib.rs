@@ -1,5 +1,6 @@
 mod ai;
 mod api_rate_limit;
+mod app_billing;
 mod auth;
 mod consumers;
 mod db;
