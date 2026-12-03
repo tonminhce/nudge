@@ -1,0 +1,409 @@
+{
+  "legs": [
+    {
+      "leg": "unknown-argument",
+      "document": "query{getPageLayout(id:\"not-a-uuid\", bogusArg:1){id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Unknown argument \"bogusArg\" on field \"Query.getPageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 38
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Unknown argument \"bogusArg\" on field \"Query.getPageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 38
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "missing-required",
+      "document": "query{getPageLayout{id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Field \"getPageLayout\" argument \"id\" of type \"String!\" is required, but it was not provided."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 7
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Field \"getPageLayout\" argument \"id\" of type \"String!\" is required, but it was not provided."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 7
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "int-literal-at-scalar",
+      "document": "query{getPageLayout(id:5){id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "String cannot represent a non string value: 5"
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 24
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "String cannot represent a non string value: 5"
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 24
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "unknown-field",
+      "document": "query{getPageLayout(id:\"not-a-uuid\"){bogusField}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Cannot query field \"bogusField\" on type \"PageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 38
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Cannot query field \"bogusField\" on type \"PageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 38
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "null-literal-at-required",
+      "document": "query{getPageLayout(id:null){id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Expected value of type \"String!\", found null."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 24
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Expected value of type \"String!\", found null."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 24
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "enum-literal-int",
+      "document": "query{getPageLayout(id:\"x\", pageLayoutType:5){id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Unknown argument \"pageLayoutType\" on field \"Query.getPageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 29
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Unknown argument \"pageLayoutType\" on field \"Query.getPageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 29
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "enum-literal-bogus",
+      "document": "query{getPageLayout(id:\"x\", pageLayoutType:BOGUS){id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Unknown argument \"pageLayoutType\" on field \"Query.getPageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 29
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Unknown argument \"pageLayoutType\" on field \"Query.getPageLayout\"."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 29
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "must-have-selection",
+      "document": "query{currentUser}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Field \"currentUser\" of type \"User!\" must have a selection of subfields. Did you mean \"currentUser { ... }\"?"
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 7
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Field \"currentUser\" of type \"User!\" must have a selection of subfields. Did you mean \"currentUser { ... }\"?"
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 7
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "must-not-have-selection",
+      "document": "query{currentUser{id{x}}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Field \"id\" must not have a selection since type \"UUID!\" has no subfields."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 21
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Field \"id\" must not have a selection since type \"UUID!\" has no subfields."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 21
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "enum-literal-int-track",
+      "document": "mutation{trackAnalytics(type:5)}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Field \"trackAnalytics\" of type \"Analytics!\" must have a selection of subfields. Did you mean \"trackAnalytics { ... }\"?",
+          "Enum \"AnalyticsType\" cannot represent non-enum value: 5."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 10
+            }
+          ],
+          [
+            {
+              "line": 1,
+              "column": 30
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Enum \"AnalyticsType\" cannot represent non-enum value: 5."
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 30
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "list-literal-at-scalar",
+      "document": "query{getPageLayout(id:[\"x\"]){id}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "String cannot represent a non string value: [\"x\"]"
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 24
+            }
+          ]
+        ],
+        "hasData": false
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "String cannot represent a non string value: [\"x\"]"
+        ],
+        "locations": [
+          [
+            {
+              "line": 1,
+              "column": 24
+            }
+          ]
+        ],
+        "hasData": false
+      }
+    },
+    {
+      "leg": "unknown-fragment-spread",
+      "document": "query{...on Query {getPageLayout(id:\"x\"){id}}}",
+      "ref": {
+        "http": 200,
+        "messages": [
+          "Page layout with ID \"x\" not found"
+        ],
+        "locations": [
+          null
+        ],
+        "hasData": true
+      },
+      "port": {
+        "http": 200,
+        "messages": [
+          "Page layout with ID \"x\" not found"
+        ],
+        "locations": [
+          null
+        ],
+        "hasData": true
+      }
+    }
+  ]
+}

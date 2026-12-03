@@ -60,6 +60,8 @@ PY
   echo "FLIP_RED_RC[$label]=$?" >> "$log"
   cat "$out" >> "$log"
   cp "$tmp/handlers.rs" "$handlers"
+  RESTORED_DIFF=$(diff -u "$tmp/handlers.rs" "$handlers" | wc -l | tr -d ' ')
+  echo "RESTORED_DIFF_LINES[$label]=$RESTORED_DIFF" >> "$log"
   cargo test -j 2 -p nudge-server --lib -- "$filter" >> "$log" 2>&1
   echo "FLIP_GREEN_RC[$label]=$?" >> "$log"
 }

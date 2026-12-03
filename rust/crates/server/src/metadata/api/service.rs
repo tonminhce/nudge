@@ -8966,6 +8966,158 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn the_application_roots_answer_by_argument_name_not_by_return_type() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+
+        let argless = run_field_with_auth(
+            &state,
+            workspace_id,
+            "findOneApplication",
+            Vec::new(),
+            true,
+            None,
+        )
+        .await;
+        let error = argless
+            .errors
+            .first()
+            .expect("the reference rejects an argument-less findOneApplication document");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(
+            error.message,
+            "applicationId or applicationUniversalIdentifier is required unless the caller is an application"
+        );
+        assert_eq!(error.extensions["subCode"], json!("INVALID_INPUT"));
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Invalid input provided.")
+        );
+        assert!(
+            argless.data.is_none(),
+            "Application! is non-null, so the whole data object is nullified: {}",
+            argless.to_json()
+        );
+
+        let by_id = run_field_with_auth(
+            &state,
+            workspace_id,
+            "findOneApplication",
+            vec![("id", json!("00000000-0000-4000-8000-000000000001"))],
+            true,
+            None,
+        )
+        .await;
+        let error = by_id.errors.first().expect(
+            "a supplied id cannot resolve to an application the stub responder has rows for",
+        );
+        assert_eq!(error.code, "NOT_FOUND");
+        assert_eq!(
+            error.message,
+            "Application with id 00000000-0000-4000-8000-000000000001 or universalIdentifier undefined not found"
+        );
+        assert_eq!(error.extensions["subCode"], json!("APPLICATION_NOT_FOUND"));
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Application not found.")
+        );
+        assert!(
+            by_id.data.is_none(),
+            "the not-found leg nulls the whole data object like the reference: {}",
+            by_id.to_json()
+        );
+
+        let claimable_argless = run_field_with_auth(
+            &state,
+            workspace_id,
+            "findClaimableApplicationRegistration",
+            Vec::new(),
+            true,
+            None,
+        )
+        .await;
+        let error = claimable_argless
+            .errors
+            .first()
+            .expect("the reference requires exactly one of sourcePackage or universalIdentifier");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(
+            error.message,
+            "Provide exactly one of sourcePackage or universalIdentifier"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Invalid input for application registration.")
+        );
+        let data = claimable_argless
+            .data
+            .as_ref()
+            .expect("the nullable root keeps a data object whose field is null");
+        assert_eq!(data.as_object().map(|object| object.len()), Some(1));
+        assert_eq!(
+            data.get("findClaimableApplicationRegistration"),
+            Some(&Value::Null)
+        );
+
+        let package_only = run_field_with_auth(
+            &state,
+            workspace_id,
+            "findClaimableApplicationRegistration",
+            vec![("sourcePackage", json!("@scope/pkg"))],
+            true,
+            None,
+        )
+        .await;
+        assert!(
+            package_only.errors.is_empty(),
+            "the sourcePackage leg answers null without an error: {}",
+            package_only.to_json()
+        );
+        let data = package_only
+            .data
+            .as_ref()
+            .expect("the answered root still carries a data object");
+        assert_eq!(data.as_object().map(|object| object.len()), Some(1));
+        assert_eq!(
+            data.get("findClaimableApplicationRegistration"),
+            Some(&Value::Null)
+        );
+
+        let bad_universal = run_field_with_auth(
+            &state,
+            workspace_id,
+            "findClaimableApplicationRegistration",
+            vec![("universalIdentifier", json!("@scope/pkg"))],
+            true,
+            None,
+        )
+        .await;
+        let error = bad_universal
+            .errors
+            .first()
+            .expect("the reference coerces universalIdentifier as a UUID");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(error.message, "universalIdentifier must be a UUID");
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+        let data = bad_universal
+            .data
+            .as_ref()
+            .expect("the UUID rejection keeps a data object whose field is null");
+        assert_eq!(data.as_object().map(|object| object.len()), Some(1));
+        assert_eq!(
+            data.get("findClaimableApplicationRegistration"),
+            Some(&Value::Null)
+        );
+    }
+
+    #[tokio::test]
     async fn the_current_user_lists_the_available_workspaces() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
@@ -13664,4 +13816,84 @@ pub fn stub_root_value(return_type: &str) -> Value {
         "String" | "ID" | "UUID" | "DateTime" | "Timestamp" | "TSVector" => json!(""),
         _ => json!({ "__typename": named }),
     }
+}
+
+pub fn stub_argument_rule(
+    name: &str,
+    arguments: &[(String, Value)],
+) -> Option<Result<Value, GraphQlError>> {
+    let supplied = |key: &str| arguments.iter().find(|(argument, _)| argument == key);
+
+    match name {
+        "findOneApplication" => {
+            let id = supplied("id").and_then(|(_, value)| value.as_str());
+            let universal = supplied("universalIdentifier").and_then(|(_, value)| value.as_str());
+
+            Some(match (id, universal) {
+                (None, None) => Err(GraphQlError::user_input(
+                    "applicationId or applicationUniversalIdentifier is required unless the caller is an application",
+                )
+                .with_sub_code("INVALID_INPUT")
+                .with_user_friendly_message("Invalid input provided.")),
+                _ => Err(GraphQlError::not_found(format!(
+                    "Application with id {} or universalIdentifier {} not found",
+                    id.unwrap_or("undefined"),
+                    universal.unwrap_or("undefined")
+                ))
+                .with_sub_code("APPLICATION_NOT_FOUND")
+                .with_user_friendly_message("Application not found.")),
+            })
+        }
+        "findClaimableApplicationRegistration" => {
+            let package = supplied("sourcePackage");
+            let universal = supplied("universalIdentifier").and_then(|(_, value)| value.as_str());
+
+            let exclusivity = || {
+                GraphQlError::user_input(
+                    "Provide exactly one of sourcePackage or universalIdentifier",
+                )
+                .with_sub_code("INVALID_INPUT")
+                .with_user_friendly_message("Invalid input for application registration.")
+            };
+
+            Some(match (package, universal) {
+                (Some(_), None) => Ok(Value::Null),
+                (None, None) => Err(exclusivity()),
+                (_, Some(text)) if Uuid::parse_str(text).is_ok() => match package {
+                    Some(_) => Err(exclusivity()),
+                    None => Ok(Value::Null),
+                },
+                (_, Some(_)) => Err(
+                    GraphQlError::user_input("universalIdentifier must be a UUID")
+                        .with_user_friendly_message("An error occurred."),
+                ),
+            })
+        }
+        _ => None,
+    }
+}
+
+pub fn stub_root_outcome(
+    root: &StubRoot,
+    is_query: bool,
+    arguments: &[(String, Value)],
+) -> Result<Value, GraphQlError> {
+    let matches_kind = match root.kind {
+        StubRootKind::Query => is_query,
+        StubRootKind::Mutation => !is_query,
+        StubRootKind::Subscription => false,
+    };
+
+    if !matches_kind {
+        return Err(GraphQlError::validation(format!(
+            "Cannot query field \"{}\" on type.",
+            root.name
+        )));
+    }
+
+    if let Some(outcome) = stub_argument_rule(root.name, arguments) {
+        return outcome;
+    }
+
+    Ok(stub_root_value(root.return_type))
 }

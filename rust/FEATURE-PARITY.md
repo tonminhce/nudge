@@ -4529,6 +4529,79 @@ with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family,
 in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
 the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
 
+## Stage-1 signed `__type` on /metadata is answered with the credential-LESS refusal intact (#268 stage 1, measured 2026-12-03, base `517e48a5`)
+
+The port's `/metadata` plane now resolves `__type(name: ...)` for token holders the way the reference's signed
+introspection does: `kind`/`name` per selection, `enumValues` answered as ENUM-shaped objects filtered by
+`includeDeprecated` against the measured ENUM_VALUES set (the one `@deprecated` entry,
+PageLayoutTabLayoutMode/CANVAS, stays hidden until asked), scalars answered `SCALAR`, unknown names `null` in
+`data.__type` rather than an error. The credential-LESS refusal is byte-identical to before: an unsigned
+`__type { kind name }` still produces the two `disabled()` errors (root + meta-typed subfield) the reference
+emits at the 497-byte shape, and the six credential-boundary pins keep their original assertions. The answer
+layer is `rust/crates/server/src/metadata/api.rs` (`IntrospectionOutcome::Answer` for signed Query roots whose
+name is `__type`, gate `has_bearer_token`) + `rust/crates/server/src/metadata/api/selection.rs`
+(`type_introspection_root`, `introspection_type_answer`, `enum_values_answer`, `resolve_introspected_type`,
+`enum_value_answer`, plus `collect_meta_errors` threading the refuse flag so the unsigned path is unchanged).
+Non-vacuity: `FLIP_RED_RC[f1-signed-type-answer-branch]=101` names
+`a_signed_introspection_outcome_answers_the_type_root`; `FLIP_RED_RC[f2-enum-values-answer-arm]=101` names the
+two enumValues-arm consumers; both GREEN at 0 with `RESTORED_DIFF_LINES=0`, re-proven on the merged tree
+(`/tmp/mc-flip-267.log`, post-merge aggregate `RED_PAIRS=13 RED_101=13 GREEN_0=13 RESTORED_NONZERO=0
+PATCH_FAIL_COUNT=0` in `/tmp/mc-post-merge-flips.log`). Open for stage 2: the full `__schema` document (the
+reference's complete GraphiQL document measures 1,649 B with 23 enumValues, captured by
+`rust/parity/meta-converge/capture-introspection-268.py` once the port binary is rebuilt from this tree), and
+the two wake-contract legs re-run by `rust/parity/meta-converge/capture-wait-contract-rerun.py`.
+
+## #273 upload-guard asymmetry closes as a premise correction: upstream's create root is NOT flag-free (measured 2026-12-03, upstream checkout `twenty-v2.61.0`)
+
+The ruling premise was that upstream declares `createFileUpload` with `requiredPermissionFlags: []` while
+`completeFileUpload` requires `[PermissionFlagType.UPLOAD_FILE]`, so the port's create guard is a wrong
+contract. Measured against the actual v2.61.0 layout
+(`packages/twenty-server/src/engine/core-modules/file/file-upload/` — not the older `modules/core/` path): the
+create root carries TWO guards — `AccessPolicyGuard({..., requiredPermissionFlags: []})` at
+`file-upload.resolver.ts:33-47` **plus** `CreateFileUploadPermissionGuard` at `:48` — and the dedicated guard
+(`guards/create-file-upload-permission.guard.ts:30-63`) imposes the real requirement: AppTarball with a scoped
+calling application is denied, PENDING_CREATION/ONGOING_CREATION workspaces are allowed without flags, and
+otherwise `fileFolder === CorePicture` accepts ANY of
+`[UPLOAD_FILE, WORKSPACE, WORKSPACE_MEMBERS, PROFILE_INFORMATION]`
+(`constants/core-picture-upload-permission-flags.constant.ts`) while every other folder requires UPLOAD_FILE.
+The port's `require_file_upload_permission` (`rust/crates/server/src/query/entry/graphql.rs:3715-3772`)
+implements all four behaviours with the same OR-of-flags semantics, and the dispatch calls it on
+`createFileUpload` at `:3652` (folder + activation bypass), `completeFileUpload` at `:3663` and
+`abortFileUpload` at `:3667` (UPLOAD_FILE only). The battery's create refusal assertion (`:5811`) therefore
+matches the measured upstream contract, and it already asserts shape rather than absence of an error:
+`:5841-5844` checks `code == FORBIDDEN` and `extensions["subCode"] == "PERMISSION_DENIED"` on all three
+errors and `:5845-5852` pins the no-row-written invariant — nothing to re-point, nothing to soften, no
+product-code change proposed. Additionally `abortFileUpload` has no upstream anchor to re-point at: a search
+of the v2.61.0 checkout for `abortFileUpload` returns zero hits in both `packages/twenty-server` and
+`packages/twenty-front` (rg rc=1), so the root is port-only and its guard half stays as-is; the #272
+abort-vs-cancel closure is untouched.
+
+## #268 deliverables (a)+(d) measured two-sided: the complete document and the wake-contract legs (2026-12-03, port sha `b2cd9792`)
+
+Stage-1 legs answer identically on the wire (`rust/parity/backend/introspection-2026-12-03-stage1.json`):
+`WorkflowActionType` full enum reads 1,649 B with 23 enumValues on BOTH sides; PageLayoutTabLayoutMode reads
+124 B/2 values with `includeDeprecated` omitted and 336 B/3 values with it set (the CANVAS entry stays hidden
+until asked); unknown `__type` names answer `null` on both. Stage-2 scope is now measured, not estimated: the
+reference's complete GraphiQL-style introspection document answers 1,067,276 B with 730 types and 5
+directives, while the port refuses it with `Too many nested fragment spreads.` (110 B) — a document-depth
+limit in the metadata parser blocks the reference's document shape before introspection is even evaluated —
+and a signed `__schema { queryType { name } }` still returns the two `disabled()` errors (339 B), the stage-2
+placeholder. The wake-contract rerun (`rust/parity/meta-converge/wait-contract-rerun-2026-12-03.json`, port
+sha `b2cd9792` stamped by the capture script): `workflow-run-read` 38/38 B, `workflow-run-status-enum`
+221/221 B with 7 enumValues, `workflow-action-type-enum` 591/591 B with 23 enumValues — the two legs that
+#268 unblocked are CLOSED. `wake-up-surface` (on /metadata) still carries the two-error refusal and stays
+blocked until the full `__schema` executor lands. `core-wake-up-surface` measures 38,599 B reference vs
+36,532 B port with 629 types — the #276 type-list rows stand.
+
+## #277 re-measured on the merged tree: `WorkflowRun.status` is already `NON_NULL → WorkflowRunStatusEnum` on both sides (2026-12-03, port sha `b2cd9792`)
+
+The two-sided `__type(name: "WorkflowRun")` capture has identical field-type objects for all 18 fields,
+including `status` = `{"kind": "NON_NULL", "ofType": {"kind": "ENUM", "name": "WorkflowRunStatusEnum"}}` on
+both the reference and the port (the earlier SCALAR-String row was measured against a pre-batch-T port). The
+only remaining `workflow-run-shape` divergence is field DECLARATION ORDER (reference leads `updatedBy`,
+`state`, `status`; port leads `id`, `createdBy`, `createdAt`), which belongs to the declared-order family.
+No `query/entry/**` edit is proposed for the status type; the 629-vs-664 type-list gap stays with #278.
+
 ## REST batch segment order is inverted against the reference (#280)
 
 Measured 2026-12-03T11:58Z, read-only GET legs on both sides, no request bodies, no row written
@@ -4671,6 +4744,111 @@ Ownership: `rust/crates/server/src/routes/**` is currently claimed by no live la
 are both inside it (`routes/mod.rs`, `routes/json_etag.rs`), so this cluster is the first block that can
 go to a fresh lane the moment a slot frees.
 
+## The 8 error-contentType rows are not built by the metadata plane's writer (#297 attribution, measured 2026-12-03, port `:3051`)
+
+The seeded ledger (`rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json`, 8 rows of kind
+`error-contentType`) anchors every row at `metadata/api.rs:949` — the `graphql_json_response` builder — but
+that anchor does not hold mechanically. The in-process response is already bare: the 405 leg goes through the
+same builder and the unit test at `metadata/api.rs:1976-1980` asserts bare `application/json` with the note
+"the charset is added by the response layer, not here". On the wire the split is measurable on `:3051`: the
+metadata auth-rejection answers `application/json; charset=utf-8` while the core `/graphql` unknown-field arm
+answers bare.
+
+Cause A — the three metadata rows (`malformed-bearer`, `expired-token`, `wrong-token-type`): the qualifier is
+`rust/crates/server/src/routes/json_charset.rs::json_content_charset`, mounted at `routes/mod.rs:87`. It
+qualifies every bare `application/json` response EXCEPT `/graphql`+`/graphql/*` and `/rest/*` refusals with
+401/403 (`keeps_bare_content_type`, json_charset.rs:11-18); `/metadata` error legs are not exempted, so the
+bare writer's output is re-qualified in transit. `routes/**` belongs to the rest-dispatch lane, and its
+unpushed tip `6ee7237b` (`592f79dd`) claims the charset/etag/framing trio moved inside the planes with the
+framing axes 8→0 — reconcile that tip before touching anything here.
+
+Cause B — the five core rows (`unknown-field-under-connection-node`, `missing-required-argument`,
+`typename-alongside-root-field`, `page-layout-create-bad-payload`, `page-layout-destroy-bad-payload`): the
+core plane does NOT reuse `graphql_json_response` (grep: `query/entry/graphql.rs` imports only
+`GraphQlError`/parser items from `metadata::api`), and its writer declares
+`SERIALISED_JSON = "application/json; charset=utf-8"` at `query/entry/graphql.rs:93`, used at :483 and :626.
+Some core arms answer bare (probe measured), the five ledger cases reach charset arms. `query/entry/**`
+belongs to the core-introspection lane.
+
+Open tasks: the exempt-or-rework decision sits with the coordinator against rest-dispatch's unpushed tip;
+the five `op-extra` roots of #297 (currentWorkspace, recordPermissions, completeFileUpload, createFileUpload,
+search) each still need a live `/metadata` probe against the reference — `:3001` was down at capture time
+(no listener; sign-in fails), so both the 17-leg `hasLocations` capture and the root probes are queued for
+the reference's return.
+
+## Variable-mismatch validation errors carry the reference's definition+use locations, and a list variable at a scalar position is refused (#249, measured 2026-12-03, base `b6f6fe6b`)
+
+The port's variable-validation arm in `rust/crates/server/src/metadata/api/selection.rs` now reproduces the
+reference's two-location contract: a variable whose declared type does not fit the argument position produces
+`GRAPHQL_VALIDATION_FAILED` with locations `[(definition line, column), (use line, column)]` — the `$` of the
+variable DEFINITION and the `$` of its USE, 1-based. `query($id: UUID!){getPageLayout(id:$id){id}}` measures
+`[(1,7),(1,36)]` byte-identical on the reference (`:3001` `/metadata`) and the port (`:3051` `/metadata`, built
+from `23c887c6`), and the
+same holds for the null, absent, Int-at-String and list cases in the rerun artifact
+`rust/parity/meta-converge/uuid-var-264/probe-264-rerun-2026-12-03.json` — 7/7 matched, the four location rows
+byte-identical. The mechanics: `variable_argument`/`declared_type` return the byte offset of each `$`,
+`source_position` converts offset to (line, column), and the mismatch error attaches both.
+
+The second half closes #264's transport residual: a LIST-declared variable at a scalar position
+(`query($id: [String!]!){getPageLayout(id:$id){id}}` on `/metadata`) now answers `GRAPHQL_VALIDATION_FAILED` over
+HTTP 200 like
+the reference, where the port previously answered `BAD_USER_INPUT`/400. Root cause measured in source: the old
+`type_compatible` resolved both sides through `element_type`, which erases list-ness, so the list variable
+collapsed to a scalar-vs-scalar check, passed, and the array value then failed scalar coercion into a transport
+error. The new check rejects a list-declared variable at any non-list position before coercion is consulted.
+
+Non-vacuity: `rust/parity/meta-converge/flip-249.sh` — `FLIP_RED_RC[f1-locations-attachment]=101` names
+`variable_type_mismatches_carry_the_definition_and_use_locations`, `FLIP_RED_RC[f2-list-declared-rejection]=101`
+names `a_list_variable_at_a_scalar_position_carries_the_type_mismatch_refusal`, both GREEN 0 after restore with
+`RESTORED_DIFF_LINES=0`, `ALL_NEW_TESTS_RC=0` (`/tmp/mc-flip-249.log`, stamps 2026-12-03T12:11:59Z).
+
+Open residual for #249: locations on the OTHER validation error kinds — unknown-argument, missing-required and
+the scalar-coercion refusals still answer location-less while the reference attaches a root-field location; the
+command-menu family rows recorded near the top of this file (`root-field position locations`) need a fresh
+two-sided capture before that half can close.
+
+## Top-level validation errors carry the reference's token positions on /metadata (#249 residual, measured 2026-12-03, port `:3051` from the working tree)
+
+The eleven remaining measured kinds now answer the same 1-based (line, column) token as the reference, and the
+two-sided capture `rust/parity/meta-converge/loc-249/loc-capture-2026-12-03.json` shows 11 of 12 legs identical
+on http/code/message/locations/dataKey. The token rules measured off `:3001`: unknown-argument points at the
+argument NAME (1,38 for `bogusArg` on getPageLayout); missing-required at the FIELD name (1,7); scalar coercion
+("String cannot represent...") at the VALUE token (1,24 for `id:5`, `id:null`, and the list literal `id:["x"]`
+which is NOT recursed into); enum literals at the VALUE (1,24/1,29/1,30); unknown-field at the FIELD name
+(1,38); must-have-selection at the FIELD name (1,7); must-NOT-have-selection at the SELECTION-SET `{` (1,21 for
+`query{currentUser{id{x}}}` — graphql-js locates the selectionSet node, not the field name); variable-mismatch
+keeps its two-location definition+use form from the half landed at `23c887c6`. The unknown-fragment-spread leg
+is the neutral control (both sides answer a data error, both location-less) — its agreement voids the verdict
+if either side's fixture drifts.
+
+Mechanics: the parser already records every argument as an `ArgumentNode` (name, value, line, column,
+value_line, value_column — `metadata/api/graphql.rs`), so argument-level arms locate themselves; the
+selection-set position is NOT stored on `FieldSelection` because that struct is constructed in
+`query/entry/graphql.rs` (core-introspection's file) and adding fields would break their builds. Instead
+`validate_selection` threads the raw document and `selection_set_offset` (in `metadata/api/selection.rs`) scans
+from the field's recorded offset — skipping the alias/`:`, the argument group (string-aware, so `)` inside a
+literal cannot unbalance it), and directives — to the field's own `{`, converted back to a (line, column) via
+the existing `source_position`. A scan miss degrades to a location-less error rather than a wrong one. The
+`push` helper attaches a location only when it is not a variable-coercion transport (`BAD_USER_INPUT`), keeping
+the #249 variable-half contract intact.
+
+Non-vacuity: `rust/parity/meta-converge/flip-249.sh` grew three legs (log `/tmp/mc-flip-249.log`).
+`FLIP_RED_RC[f3-unknown-argument-position]=101` and `FLIP_RED_RC[f4-nested-unknown-field-position]=101` each
+name `validation_errors_carry_the_reference_positions`. The first F5 attempt
+(`FLIP_RED_RC[f5-must-not-selection-scan]=0`, stamp 12:57:47Z) flipped the ROOT-level must-not arm in
+`validate()` and went vacuous — a measured dead end, not a bug: `currentUser` does not resolve through
+`ROOT_TYPE_TEXTS` (selection.rs:4579), so the (1,21) pin is produced entirely by the nested must-not site in
+`validate_selection`. The corrected `FLIP_RED_RC[f5-nested-must-not-selection-scan]=101` (stamp 12:59:45Z)
+removes that site's scan and the test fails exactly on `query{currentUser{id{x}}}` — `left: Some([])` vs
+`right: Some([{"line":1,"column":21}])` — then restores with `RESTORED_DIFF_LINES=0` and GREEN 0. The dead-end
+leg and its correction are both in the log.
+
+Open divergence recorded, deliberately NOT changed in this batch: `mutation{trackAnalytics(type:5)}` — the
+reference answers TWO errors (must-have-selection at (1,10) for the Analytics object root + the enum refusal
+at (1,30)) while the port answers only the enum refusal at (1,30), because `trackAnalytics` is absent from
+`ROOT_TYPE_TEXTS` (`selection.rs:4579`). Adding it changes `root_declares_nullable_data` and
+`is_validated_root` semantics — a separate concern with its own flip. The capture row
+`enum-literal-int-track` is the 1 differing leg of 12.
 ## Core-plane introspection legs (#277, #278) — measured 2026-12-03, lane `feature/core-introspection`
 
 Instrument: `rust/parity/core-introspection/capture-core-schema.py` (new here; main's capture

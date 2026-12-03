@@ -1,0 +1,28 @@
+# captured 2026-12-03. Reference :3001 (Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001) vs port http://127.0.0.1:3051.
+# Read-only getPageLayout probes; every id is not-a-uuid, so no row can be written.
+== literal-not-a-uuid /metadata [MATCH]
+  ref  {"code": "NOT_FOUND", "dataKeyPresent": true, "dataValue": {"getPageLayout": null}, "extensionKeys": ["code", "userFriendlyMessage"], "firstMessage": "Page layout with ID \"not-a-uuid\" not found", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+  port {"code": "NOT_FOUND", "dataKeyPresent": true, "dataValue": {"getPageLayout": null}, "extensionKeys": ["code", "userFriendlyMessage"], "firstMessage": "Page layout with ID \"not-a-uuid\" not found", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+== string-var-not-a-uuid /metadata [MATCH]
+  ref  {"code": "NOT_FOUND", "dataKeyPresent": true, "dataValue": {"getPageLayout": null}, "extensionKeys": ["code", "userFriendlyMessage"], "firstMessage": "Page layout with ID \"not-a-uuid\" not found", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+  port {"code": "NOT_FOUND", "dataKeyPresent": true, "dataValue": {"getPageLayout": null}, "extensionKeys": ["code", "userFriendlyMessage"], "firstMessage": "Page layout with ID \"not-a-uuid\" not found", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+== uuid-var-not-a-uuid /metadata [MATCH-BUT-LOCATIONS]
+  ref  {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".", "http": 200, "locations": [{"column": 7, "line": 1}, {"column": 36, "line": 1}], "messageCount": 1, "subCode": null}
+  port {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+  locations differ: ref=[{'line': 1, 'column': 7}, {'line': 1, 'column': 36}] port=None
+== uuid-var-null /metadata [MATCH-BUT-LOCATIONS]
+  ref  {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".", "http": 200, "locations": [{"column": 7, "line": 1}, {"column": 36, "line": 1}], "messageCount": 1, "subCode": null}
+  port {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+  locations differ: ref=[{'line': 1, 'column': 7}, {'line': 1, 'column': 36}] port=None
+== uuid-var-absent /metadata [MATCH-BUT-LOCATIONS]
+  ref  {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".", "http": 200, "locations": [{"column": 7, "line": 1}, {"column": 36, "line": 1}], "messageCount": 1, "subCode": null}
+  port {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+  locations differ: ref=[{'line': 1, 'column': 7}, {'line': 1, 'column': 36}] port=None
+== int-var-at-string-position /metadata [MATCH-BUT-LOCATIONS]
+  ref  {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"Int!\" used in position expecting type \"String!\".", "http": 200, "locations": [{"column": 7, "line": 1}, {"column": 35, "line": 1}], "messageCount": 1, "subCode": null}
+  port {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"Int!\" used in position expecting type \"String!\".", "http": 200, "locations": null, "messageCount": 1, "subCode": null}
+  locations differ: ref=[{'line': 1, 'column': 7}, {'line': 1, 'column': 35}] port=None
+== list-var-at-scalar-position /metadata [DIFF]
+  ref  {"code": "GRAPHQL_VALIDATION_FAILED", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "Variable \"$id\" of type \"[String!]!\" used in position expecting type \"String!\".", "http": 200, "locations": [{"column": 7, "line": 1}, {"column": 41, "line": 1}], "messageCount": 1, "subCode": null}
+  port {"code": "BAD_USER_INPUT", "dataKeyPresent": false, "dataValue": null, "extensionKeys": ["code"], "firstMessage": "String cannot represent a non string value: [\"not-a-uuid\"]", "http": 400, "locations": null, "messageCount": 1, "subCode": null}
+  locations differ: ref=[{'line': 1, 'column': 7}, {'line': 1, 'column': 41}] port=None
