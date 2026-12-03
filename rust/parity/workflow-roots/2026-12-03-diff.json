@@ -1,0 +1,162 @@
+{
+  "note": "Reference is read-only and its workspace holds zero workflows, so only the empty branch is two-sided. The populated branch is port-only evidence.",
+  "emptyCaseTwoSided": {
+    "referenceKeys": [
+      "edges",
+      "pageInfo",
+      "totalCount",
+      "runSummaries",
+      "__typename"
+    ],
+    "portKeys": [
+      "edges",
+      "pageInfo",
+      "totalCount",
+      "runSummaries",
+      "__typename"
+    ],
+    "orderMatches": true,
+    "pageInfoReferenceKeys": [
+      "endCursor",
+      "hasNextPage",
+      "__typename"
+    ],
+    "pageInfoPortKeys": [
+      "endCursor",
+      "hasNextPage",
+      "__typename"
+    ],
+    "pageInfoOrderMatches": true,
+    "typenamesReference": {
+      "coreWorkflows": "CoreWorkflowConnection",
+      "coreWorkflows.pageInfo": "CoreWorkflowPageInfo"
+    },
+    "typenamesPort": {
+      "coreWorkflows": "CoreWorkflowConnection",
+      "coreWorkflows.pageInfo": "CoreWorkflowPageInfo"
+    },
+    "typenamesMatch": true,
+    "fieldTypesReference": {
+      "coreWorkflows.edges": "list",
+      "coreWorkflows.pageInfo.endCursor": "null",
+      "coreWorkflows.pageInfo.hasNextPage": "bool",
+      "coreWorkflows.totalCount": "int",
+      "coreWorkflows.runSummaries": "list"
+    },
+    "fieldTypesPort": {
+      "coreWorkflows.edges": "list",
+      "coreWorkflows.pageInfo.endCursor": "null",
+      "coreWorkflows.pageInfo.hasNextPage": "bool",
+      "coreWorkflows.totalCount": "int",
+      "coreWorkflows.runSummaries": "list"
+    },
+    "httpStatus": {
+      "reference": 200,
+      "port": 200
+    }
+  },
+  "populatedCasePortOnly": {
+    "visibleNames": {
+      "expected": [
+        "CW-PARITY Active",
+        "CW-PARITY Draft Only"
+      ],
+      "actual": [
+        "CW-PARITY Active",
+        "CW-PARITY Draft Only"
+      ],
+      "match": true
+    },
+    "hiddenPrivateForeignCreator": {
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    "hiddenBySystemFilter": {
+      "expected": true,
+      "actual": true,
+      "match": true
+    },
+    "nodeFieldOrder": {
+      "expected": [
+        "id",
+        "name",
+        "statuses",
+        "workspaceWorkflowId",
+        "isSystem",
+        "visibility",
+        "canChangeVisibility",
+        "updatedAt",
+        "__typename"
+      ],
+      "actual": [
+        "id",
+        "name",
+        "statuses",
+        "workspaceWorkflowId",
+        "isSystem",
+        "visibility",
+        "canChangeVisibility",
+        "updatedAt",
+        "__typename"
+      ],
+      "match": true
+    },
+    "runCountLast14Days": {
+      "expected": 9,
+      "actual": 9,
+      "match": true
+    },
+    "recentRunsCapped": {
+      "expected": 10,
+      "actual": 10,
+      "match": true
+    },
+    "allMatch": true
+  },
+  "paginationAndFilterCasesPortOnly": {
+    "page1-first-1": {
+      "totalCount": 2,
+      "edges": [
+        "CW-PARITY Active"
+      ],
+      "hasNextPage": true,
+      "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAzVDAwOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYSJ9"
+    },
+    "page2-after-1": {
+      "totalCount": 2,
+      "edges": [
+        "CW-PARITY Draft Only"
+      ],
+      "hasNextPage": false,
+      "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIzOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYiJ9"
+    },
+    "name-filter": {
+      "totalCount": 1,
+      "edges": [
+        "CW-PARITY Draft Only"
+      ],
+      "hasNextPage": false,
+      "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIzOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYiJ9"
+    },
+    "statuses-filter": {
+      "totalCount": 2,
+      "edges": [
+        "CW-PARITY Active",
+        "CW-PARITY System"
+      ],
+      "hasNextPage": false,
+      "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIxOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwZCJ9"
+    },
+    "asc-order": {
+      "totalCount": 3,
+      "edges": [
+        "CW-PARITY System",
+        "CW-PARITY Draft Only",
+        "CW-PARITY Active"
+      ],
+      "hasNextPage": false,
+      "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAzVDAwOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYSJ9"
+    }
+  }
+}

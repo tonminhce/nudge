@@ -1,0 +1,107 @@
+{
+  "value-as-object": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "String cannot represent a non string value: { a: 1 }",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "timezone-as-number": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "String cannot represent a non string value: 5",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "empty-rules-ok": {
+    "httpStatus": 200,
+    "errors": [],
+    "hasData": true
+  },
+  "NAME-IS_BEFORE": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Operand IS_BEFORE is not supported on field NAME",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "IS_SYSTEM-CONTAINS": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Operand CONTAINS is not supported on field IS_SYSTEM",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "STATUSES-IS_BEFORE": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Operand IS_BEFORE is not supported on field STATUSES",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "UPDATED_AT-CONTAINS": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Operand CONTAINS is not supported on field UPDATED_AT",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "first-201": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "first must not be greater than 200",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "first-negative": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "first must not be less than 1",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "first-float": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Int cannot represent non-integer value: 1.5",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  },
+  "orderBy-numeric": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5.",
+        "BAD_USER_INPUT"
+      ]
+    ],
+    "hasData": false
+  }
+}

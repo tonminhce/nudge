@@ -1,0 +1,54 @@
+{
+  "NAME": {
+    "IS": "Operand IS on field NAME requires a value",
+    "IS_NOT": "Operand IS_NOT on field NAME requires a value",
+    "CONTAINS": "Operand CONTAINS on field NAME requires a value",
+    "DOES_NOT_CONTAIN": "Operand DOES_NOT_CONTAIN on field NAME requires a value",
+    "IS_EMPTY": "OK",
+    "IS_NOT_EMPTY": "OK",
+    "IS_BEFORE": "Operand IS_BEFORE is not supported on field NAME",
+    "IS_AFTER": "Operand IS_AFTER is not supported on field NAME",
+    "IS_TODAY": "Operand IS_TODAY is not supported on field NAME",
+    "IS_IN_PAST": "Operand IS_IN_PAST is not supported on field NAME",
+    "IS_IN_FUTURE": "Operand IS_IN_FUTURE is not supported on field NAME"
+  },
+  "UPDATED_AT": {
+    "IS": "Operand IS on field UPDATED_AT requires a value",
+    "IS_NOT": "Operand IS_NOT is not supported on field UPDATED_AT",
+    "CONTAINS": "Operand CONTAINS is not supported on field UPDATED_AT",
+    "DOES_NOT_CONTAIN": "Operand DOES_NOT_CONTAIN is not supported on field UPDATED_AT",
+    "IS_EMPTY": "OK",
+    "IS_NOT_EMPTY": "OK",
+    "IS_BEFORE": "Operand IS_BEFORE on field UPDATED_AT requires a value",
+    "IS_AFTER": "Operand IS_AFTER on field UPDATED_AT requires a value",
+    "IS_TODAY": "OK",
+    "IS_IN_PAST": "OK",
+    "IS_IN_FUTURE": "OK"
+  },
+  "STATUSES": {
+    "IS": "Operand IS is not supported on field STATUSES",
+    "IS_NOT": "Operand IS_NOT is not supported on field STATUSES",
+    "CONTAINS": "Operand CONTAINS on field STATUSES requires a value",
+    "DOES_NOT_CONTAIN": "Operand DOES_NOT_CONTAIN on field STATUSES requires a value",
+    "IS_EMPTY": "OK",
+    "IS_NOT_EMPTY": "OK",
+    "IS_BEFORE": "Operand IS_BEFORE is not supported on field STATUSES",
+    "IS_AFTER": "Operand IS_AFTER is not supported on field STATUSES",
+    "IS_TODAY": "Operand IS_TODAY is not supported on field STATUSES",
+    "IS_IN_PAST": "Operand IS_IN_PAST is not supported on field STATUSES",
+    "IS_IN_FUTURE": "Operand IS_IN_FUTURE is not supported on field STATUSES"
+  },
+  "IS_SYSTEM": {
+    "IS": "Operand IS on field IS_SYSTEM requires a value",
+    "IS_NOT": "Operand IS_NOT is not supported on field IS_SYSTEM",
+    "CONTAINS": "Operand CONTAINS is not supported on field IS_SYSTEM",
+    "DOES_NOT_CONTAIN": "Operand DOES_NOT_CONTAIN is not supported on field IS_SYSTEM",
+    "IS_EMPTY": "Operand IS_EMPTY is not supported on field IS_SYSTEM",
+    "IS_NOT_EMPTY": "Operand IS_NOT_EMPTY is not supported on field IS_SYSTEM",
+    "IS_BEFORE": "Operand IS_BEFORE is not supported on field IS_SYSTEM",
+    "IS_AFTER": "Operand IS_AFTER is not supported on field IS_SYSTEM",
+    "IS_TODAY": "Operand IS_TODAY is not supported on field IS_SYSTEM",
+    "IS_IN_PAST": "Operand IS_IN_PAST is not supported on field IS_SYSTEM",
+    "IS_IN_FUTURE": "Operand IS_IN_FUTURE is not supported on field IS_SYSTEM"
+  }
+}

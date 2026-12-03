@@ -1,0 +1,84 @@
+{
+  "filter-unknown-key": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+        "BAD_USER_INPUT"
+      ]
+    ]
+  },
+  "rule-unknown-key": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"bogusRuleKey\" is not defined by type \"CoreWorkflowFilterRuleInput\".",
+        "BAD_USER_INPUT"
+      ]
+    ]
+  },
+  "bad-logical": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum.",
+        "BAD_USER_INPUT"
+      ]
+    ]
+  },
+  "bad-fieldkey": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Value \"NOT_A_KEY\" does not exist in \"CoreWorkflowFilterFieldKey\" enum.",
+        "BAD_USER_INPUT"
+      ]
+    ]
+  },
+  "bad-operand": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Value \"NOT_AN_OPERAND\" does not exist in \"CoreWorkflowFilterOperand\" enum.",
+        "BAD_USER_INPUT"
+      ]
+    ]
+  },
+  "rules-not-list": {
+    "httpStatus": 400,
+    "errors": [
+      [
+        "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided.",
+        "BAD_USER_INPUT"
+      ],
+      [
+        "Field \"a\" is not defined by type \"CoreWorkflowFilterRuleInput\".",
+        "BAD_USER_INPUT"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "literal-missing-logical": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Field \"CoreWorkflowFilterInput.logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "literal-unknown-key": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Field \"CoreWorkflowFilterInput.logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+        "GRAPHQL_VALIDATION_FAILED"
+      ],
+      [
+        "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "literal-bad-enum": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum.",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "literal-rule-missing-fieldkey": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Field \"CoreWorkflowFilterRuleInput.fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  },
+  "literal-first-string": {
+    "httpStatus": 200,
+    "errors": [
+      [
+        "Int cannot represent non-integer value: \"60\"",
+        "GRAPHQL_VALIDATION_FAILED"
+      ]
+    ]
+  }
+}

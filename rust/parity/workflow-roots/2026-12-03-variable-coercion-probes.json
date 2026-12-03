@@ -1,0 +1,56 @@
+{
+  "reference": {
+    "var-bad-enum": {
+      "httpStatus": 400,
+      "errors": [
+        [
+          "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum.",
+          "BAD_USER_INPUT"
+        ]
+      ],
+      "data": false
+    },
+    "var-string-literal-ok": {
+      "httpStatus": 200,
+      "errors": [],
+      "data": true
+    },
+    "var-bad-type": {
+      "httpStatus": 400,
+      "errors": [
+        [
+          "Int cannot represent non-integer value: \"60\"",
+          "BAD_USER_INPUT"
+        ]
+      ],
+      "data": false
+    }
+  },
+  "port": {
+    "var-bad-enum": {
+      "httpStatus": 200,
+      "errors": [
+        [
+          "Enum \"CoreWorkflowOrderByField\" cannot represent non-enum value: \"NOT_A_FIELD\".",
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      ],
+      "data": false
+    },
+    "var-string-literal-ok": {
+      "httpStatus": 200,
+      "errors": [],
+      "data": true
+    },
+    "var-bad-type": {
+      "httpStatus": 200,
+      "errors": [
+        [
+          "first must be a number",
+          "BAD_USER_INPUT"
+        ]
+      ],
+      "data": true
+    }
+  }
+}

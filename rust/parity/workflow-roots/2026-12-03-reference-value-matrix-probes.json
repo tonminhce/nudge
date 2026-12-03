@@ -1,0 +1,73 @@
+{
+  "NAME-IS-novalue": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS on field NAME requires a value"
+    ],
+    "total": null
+  },
+  "NAME-CONTAINS-empty": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand CONTAINS on field NAME requires a value"
+    ],
+    "total": null
+  },
+  "UPDATED_AT-IS_BEFORE-novalue": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS_BEFORE on field UPDATED_AT requires a value"
+    ],
+    "total": null
+  },
+  "STATUSES-CONTAINS-novalue": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand CONTAINS on field STATUSES requires a value"
+    ],
+    "total": null
+  },
+  "STATUSES-CONTAINS-badstatus": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand CONTAINS on field STATUSES requires workflow statuses among DRAFT, ACTIVE, DEACTIVATED"
+    ],
+    "total": null
+  },
+  "STATUSES-CONTAINS-arrayish": {
+    "httpStatus": 200,
+    "errors": [],
+    "total": 0
+  },
+  "IS_SYSTEM-IS-nonbool": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS on field IS_SYSTEM requires true or false"
+    ],
+    "total": null
+  },
+  "IS_SYSTEM-IS-nothing": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS on field IS_SYSTEM requires a value"
+    ],
+    "total": null
+  },
+  "NAME-IS_EMPTY": {
+    "httpStatus": 200,
+    "errors": [],
+    "total": 0
+  },
+  "UPDATED_AT-IS_TODAY": {
+    "httpStatus": 200,
+    "errors": [],
+    "total": 0
+  },
+  "UPDATED_AT-baddate": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS_BEFORE on field UPDATED_AT requires an ISO 8601 date value"
+    ],
+    "total": null
+  }
+}

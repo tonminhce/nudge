@@ -1,0 +1,20 @@
+{
+  "relative-plain-string": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+    ]
+  },
+  "relative-json": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+    ]
+  },
+  "relative-json-units": {
+    "httpStatus": 200,
+    "errors": [
+      "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+    ]
+  }
+}

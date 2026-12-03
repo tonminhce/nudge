@@ -1,0 +1,179 @@
+{
+  "origin": "http://127.0.0.1:3051",
+  "plane": "/graphql",
+  "httpStatus": 200,
+  "variables": {
+    "first": 60,
+    "orderBy": "UPDATED_AT",
+    "orderByDirection": "DESC",
+    "filter": {
+      "logicalOperator": "AND",
+      "rules": [
+        {
+          "fieldKey": "IS_SYSTEM",
+          "operand": "IS",
+          "value": "false",
+          "timezone": null
+        }
+      ]
+    }
+  },
+  "response": {
+    "data": {
+      "coreWorkflows": {
+        "edges": [
+          {
+            "node": {
+              "id": "7f1a0000-0000-4000-8000-00000000000a",
+              "name": "CW-PARITY Active",
+              "statuses": [
+                "DRAFT",
+                "ACTIVE"
+              ],
+              "workspaceWorkflowId": null,
+              "isSystem": false,
+              "visibility": "WORKSPACE",
+              "canChangeVisibility": true,
+              "updatedAt": "2026-12-03T00:09:14.493Z",
+              "__typename": "CoreWorkflowDTO"
+            },
+            "cursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAzVDAwOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYSJ9",
+            "__typename": "CoreWorkflowEdge"
+          },
+          {
+            "node": {
+              "id": "7f1a0000-0000-4000-8000-00000000000b",
+              "name": "CW-PARITY Draft Only",
+              "statuses": [
+                "DRAFT"
+              ],
+              "workspaceWorkflowId": null,
+              "isSystem": false,
+              "visibility": "WORKSPACE",
+              "canChangeVisibility": true,
+              "updatedAt": "2026-12-02T23:09:14.493Z",
+              "__typename": "CoreWorkflowDTO"
+            },
+            "cursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIzOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYiJ9",
+            "__typename": "CoreWorkflowEdge"
+          }
+        ],
+        "pageInfo": {
+          "endCursor": "eyJzb3J0VmFsdWUiOiIyMDI2LTEyLTAyVDIzOjA5OjE0LjQ5MzU3M1oiLCJpZCI6IjdmMWEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwYiJ9",
+          "hasNextPage": false,
+          "__typename": "CoreWorkflowPageInfo"
+        },
+        "totalCount": 2,
+        "runSummaries": [
+          {
+            "coreWorkflowId": "7f1a0000-0000-4000-8000-00000000000a",
+            "runCountLast14Days": 9,
+            "isRunCountLowerBound": false,
+            "recentRuns": [
+              {
+                "id": "b02e6967-f46d-4ede-98d1-f0091b3d9d0f",
+                "status": "COMPLETED",
+                "createdAt": "2026-12-03T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "2be4b0c7-1bb2-49e2-ac70-32408f2342b6",
+                "status": "FAILED",
+                "createdAt": "2026-12-02T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "9b62751a-2827-498f-81ad-0e2fab1c9630",
+                "status": "RUNNING",
+                "createdAt": "2026-12-01T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "9dfbc48f-3609-4cfb-994e-6864bf3f00f0",
+                "status": "COMPLETED",
+                "createdAt": "2026-11-30T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "337df630-97ac-4ec8-b7e6-bf50506b28c6",
+                "status": "STOPPED",
+                "createdAt": "2026-11-29T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "0a1df657-1ae7-4bfe-b5dc-5bffae8bd3ca",
+                "status": "COMPLETED",
+                "createdAt": "2026-11-28T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "b85c11e5-9475-424c-83d8-648161de6c62",
+                "status": "FAILED",
+                "createdAt": "2026-11-27T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "e51dcc9b-7b82-4189-ac25-cbf161456a52",
+                "status": "RUNNING",
+                "createdAt": "2026-11-26T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "b6454baf-3c56-4d0f-b832-1a56c4f505f7",
+                "status": "COMPLETED",
+                "createdAt": "2026-11-25T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              },
+              {
+                "id": "cbd62ffa-bc45-454d-87fc-fc285cdab204",
+                "status": "COMPLETED",
+                "createdAt": "2026-11-13T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              }
+            ],
+            "__typename": "CoreWorkflowRunSummary"
+          },
+          {
+            "coreWorkflowId": "7f1a0000-0000-4000-8000-00000000000b",
+            "runCountLast14Days": 1,
+            "isRunCountLowerBound": false,
+            "recentRuns": [
+              {
+                "id": "a063efd4-d078-49a2-bfeb-03ae17588b74",
+                "status": "FAILED",
+                "createdAt": "2026-12-02T01:09:14.557Z",
+                "__typename": "CoreWorkflowRecentRun"
+              }
+            ],
+            "__typename": "CoreWorkflowRunSummary"
+          }
+        ],
+        "__typename": "CoreWorkflowConnection"
+      }
+    }
+  },
+  "fieldTypes": {
+    "coreWorkflows.edges": "list",
+    "coreWorkflows.edges.node.id": "str",
+    "coreWorkflows.edges.node.name": "str",
+    "coreWorkflows.edges.node.statuses": "list",
+    "coreWorkflows.edges.node.workspaceWorkflowId": "null",
+    "coreWorkflows.edges.node.isSystem": "bool",
+    "coreWorkflows.edges.node.visibility": "str",
+    "coreWorkflows.edges.node.canChangeVisibility": "bool",
+    "coreWorkflows.edges.node.updatedAt": "str",
+    "coreWorkflows.edges.cursor": "str",
+    "coreWorkflows.pageInfo.endCursor": "str",
+    "coreWorkflows.pageInfo.hasNextPage": "bool",
+    "coreWorkflows.totalCount": "int",
+    "coreWorkflows.runSummaries": "list",
+    "coreWorkflows.runSummaries.coreWorkflowId": "str",
+    "coreWorkflows.runSummaries.runCountLast14Days": "int",
+    "coreWorkflows.runSummaries.isRunCountLowerBound": "bool",
+    "coreWorkflows.runSummaries.recentRuns": "list",
+    "coreWorkflows.runSummaries.recentRuns.id": "str",
+    "coreWorkflows.runSummaries.recentRuns.status": "str",
+    "coreWorkflows.runSummaries.recentRuns.createdAt": "str"
+  },
+  "errors": null
+}

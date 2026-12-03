@@ -1,0 +1,28 @@
+{
+  "reference": {
+    "httpStatus": 200,
+    "keys": [
+      "errors"
+    ],
+    "errors": [
+      [
+        "Authentication required",
+        "UNAUTHENTICATED"
+      ]
+    ],
+    "data": null
+  },
+  "port": {
+    "httpStatus": 200,
+    "keys": [
+      "errors"
+    ],
+    "errors": [
+      [
+        "Authentication required",
+        "UNAUTHENTICATED"
+      ]
+    ],
+    "data": null
+  }
+}
