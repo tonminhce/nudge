@@ -8422,6 +8422,18 @@ Measured, both themes (`rust/parity/frontend/onboarding/diff-onboarding-dark.txt
   except two rows that differ in *content*, not geometry: `toast message` (reference
   `There is an issue with your token. Please try again.` vs port `Invalid email verification token`) and
   `toast icon` (`tabler-icon-alert-triangle` vs `tabler-icon-circle-x`). Open rows 1 and 2.
+- **Superseded by a state-controlled re-capture (2026-12-03, `feature/auth-capture` `6a61cf50`, merged as
+  `1f2243e0`)**: the batch N numbers above came from a capture where 22 of 24 rows compared different pages
+  (invalid reference tokens bounced to `/objects/probes` and `/welcome`) and no computed-style leg ran.
+  `rust/parity/auth-flow/AUTH-CAPTURE-2.md` is the valid set: 24 rows, 0 match, 0 style-match,
+  20 routing-match, 2 delta, 2 unproven, against port build `12ebefb4942b02ec`. The 20 `routing-match` rows
+  prove the redirects empirically (`/reset-password-token`, `/workspace-activation`, `/create/profile`,
+  `/sync/emails` and the rest land on `/welcome` on BOTH sides) instead of assuming them. The 2 `delta` rows
+  are the `/verify-email` error card in both themes (18+3 element pairs, 0 text-delta-free pairs, 2 icon
+  glyph deltas, 19 structural residuals) — note the bundle they were captured against predates the toast-icon
+  and copy fixes now on main, so they are re-measure inputs, not the current behaviour. The 2 `unproven` rows
+  are `/invite-hash`: the reference renders its invite card while the port redirects to `/welcome`, and the
+  port's own hash selection (see below) has not been re-run yet.
 - Six of those rows were live deltas before the measurement loop and are identical now, each fixed from
   the capture: button `border-radius` `--t-border-radius-lg` → `--t-border-radius-md` (32px → the
   reference's 16px, `:179`), the missing label span (42 → 46 nodes, `:218`), the missing
@@ -8454,16 +8466,30 @@ was rebuilt and re-captured after the last change, so the frames above come from
 
 ### Open tasks (cluster 3)
 
-1. **The port cannot branch on an auth error code.** `decode_json_response`
-   (`rust/crates/front-core/src/client.rs:405-418`) turns a non-2xx into
-   `ClientError::Response { status, message }` from `messages[0]` and drops the `error` token, so
-   `/auth/verify-email`'s `INVALID_TOKEN` (`{"statusCode":403,"error":"INVALID_TOKEN","messages":
-   ["Invalid email verification token"]}`, measured live) collapses into the same string as every other
-   failure and the reference's `userFriendlyMessage` is unreachable. Upstream distinguishes them in
-   `twenty-server/.../email-verification.exception.ts:27`. Fixing the copy means changing the shared
-   transport and the server's message, both outside this lane.
-2. **Error-tone icon name** — `rust/crates/front-ui/src/components/toast.rs:36` maps the error tone to
-   `circle-x`; the reference's verification toast uses `alert-triangle`. Shared component, not this lane.
+1. **The port derives the auth copy client-side; the server never emits `userFriendlyMessage`.** The
+   original wording of this row claimed `decode_json_response` drops the `error` token — that mechanism is
+   stale on main: `ClientError::Response` carries `code: Option<String>`
+   (`rust/crates/front-core/src/client.rs:164-169`) and `response_code`
+   (`rust/crates/front-core/src/client.rs:522-538`) reads `extensions.code`, then falls back to the REST
+   body's `error` key, so `/auth/verify-email`'s `INVALID_TOKEN` reaches the caller as a code. What is still
+   missing is the reference's server-side copy: `AuthError::Body`
+   (`rust/crates/server/src/auth/error.rs:103-111`) serialises `statusCode`, `messages` and `error`, and no
+   `userFriendlyMessage` anywhere in the file, so
+   reference's `userFriendlyMessage` (`{id, message}`, derived in the server exception layer, upstream
+   `twenty-server/.../email-verification.exception.ts:27`) has no port counterpart — the port now derives
+   the equivalent text client-side from the 8-code table at
+   `rust/crates/front-app/src/pages/onboarding.rs:309` via `email_verification_friendly_message`
+   (`:335`, used by both the verify and the resend legs). Same rendered sentence, different owner of the
+   derivation: a contract difference that stays open, not a closed row.
+2. **Error-tone icon name — fix landed, closing capture outstanding.**
+   `rust/crates/front-ui/src/components/toast.rs:35-36` now maps both the warning and the error tone to
+   `alert-triangle`, pinned by `error_tone_renders_the_upstream_alert_triangle_glyph` (`:374`, which asserts
+   the `tabler-icon-alert-triangle` glyph is present AND `tabler-icon-circle-x` is absent). This row closes
+   only when a re-capture against a wasm built from this tree shows `alert-triangle` on the port side in both
+   themes; the `2 delta` rows in `rust/parity/auth-flow/AUTH-CAPTURE-2.md` were measured against port build
+   `12ebefb4942b02ec`, which predates the change, so they are not that evidence. Re-measure command:
+   `cd rust/crates/front-app && CARGO_TARGET_DIR=/tmp/nudge-target-auth-flow trunk build --release`, then
+   `DIST_SRC=$PWD/dist PORT=3026 sh rust/parity/auth-flow/run-port-legs.sh`.
 3. **Plane and operation-name divergence is real, not cosmetic** — the reference runs all three flows as
    `/metadata` GraphQL mutations (`VerifyEmailAndGetLoginToken`, `ValidatePasswordResetToken`,
    `GetWorkspaceFromInviteHash` — pinned by `the_rest_bodies_use_the_argument_names_captured_from_the_reference`,
