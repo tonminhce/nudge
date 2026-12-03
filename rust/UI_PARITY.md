@@ -9594,3 +9594,36 @@ Nothing in this section claims parity for an unmeasured row: `#227`, `#232`, `#2
 `#235` (`/chat/*rest`) and the `#220`/`#222` wake wiring all remain OPEN pending two-sided captures.
 
 
+
+### Batch M row movement, attributed (measured from the two JSON artifacts)
+
+Source of every number here: `totals.byFamily` and the `ledger[]` group keys of
+`rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4.json` vs
+`api-surface-diff-2026-12-03-batchM.json`.
+
+Rows 92 → 78 (−14), all of it in three families:
+
+| family | before | after | delta |
+| --- | --- | --- | --- |
+| `rest/rest-route-missing` | 15 | 4 | −11 |
+| `rest-framing/framing` | 14 | 12 | −2 |
+| `metadata/dto/union-field-without-leaf-pin` | 2 | 1 | −1 |
+
+Unmoved, so they cannot be reported as touched: `rest/rest-route-extra` 37, the whole
+`metadata/error` family 16 (error-message 4, error-extensionKeys 4, error-code 2, error-subCode 2,
+error-userFriendlyMessage 2, error-hasData 2), `core/Query/root-op-extra` 3 +
+`core/Mutation/root-op-extra` 3 (still #186/#214), and `port/metadata/introspection` 1.
+
+Groups 54 → 56 **while rows fell** — the ledger is keyed per (family, kind, example), so the count
+moved because three group keys appeared and one disappeared:
+
+- `+ rest-route-missing / missing-route:/file`
+- `+ error-extensionKeys / union-real-member-condition:CommandMenuItemPayload:metadata`
+- `+ error-message / union-real-member-condition:CommandMenuItemPayload:metadata`
+- `− rest-route-missing / missing-route:/application-registration-claim/github/callback`
+
+The two `CommandMenuItemPayload` groups are NOT a regression introduced by batch M: the union
+real-member-condition probe is the leg the differ-fidelity work added, so it *started seeing* an
+error-envelope difference that was previously invisible. Net effect on the honest reading of this
+run: 14 rows genuinely closed, 2 rows newly visible, 1 route-missing row re-pointed from a GitHub
+OAuth callback path to `/file`. Quoting "78" upward must carry that sentence.
