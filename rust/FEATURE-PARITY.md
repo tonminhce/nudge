@@ -4043,3 +4043,73 @@ Open rows, in dependency order:
    the core SDL. Note #140/#184 additionally needs the existing enum registry to reach the wire —
    `enum_values_view`/`enum_value_projection` are still reached only from `selection.rs` tests, per the
    residual recorded at `rust/UI_PARITY.md:6392`.
+
+### Live wire half of the same contract (measured 2026-12-03, main `af9f235d`)
+
+`rust/tools/measure-reference-deprecations.py` (added in this slice) asks both planes of each side for
+`__schema { types { fields(includeDeprecated:true){ … args(includeDeprecated:true){…} } inputFields(…)
+enumValues(…) } }` and buckets the hits. Artifacts: `rust/parity/deprecation/reference-live-2026-12-03.json`
+and `port-live-2026-12-03.json`. Reference `127.0.0.1:3001` read-only, token minted by
+`rust/tools/mint-reference-token.py`; port `127.0.0.1:3000`, token minted by
+`rust/tools/mint-port-token.py`, workspace `225e7928-…`.
+
+| side / plane | types introspected | objectFields | rootFields | arguments | inputFields | enumValues | total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| reference `/metadata` | 730 | 30 | 11 | 1 | 8 | 1 | **51** |
+| reference `/graphql` | 664 | 1 | 0 | 0 | 3 | 0 | **4** |
+| port `/metadata` | — | — | — | — | — | — | **unmeasurable** |
+| port `/graphql` | 629 | 0 | 0 | 0 | 2 | 0 | **2** |
+
+The port `/metadata` leg is blocked by a row already on the ledger, not by a new one: `selection.rs:12415`
+`introspection_disabled` is pushed unconditionally at `selection.rs:12469` and `:12520`, while the reference
+refuses `__schema`/`__type` only to a credential-less request — see `rust/UI_PARITY.md:6368` and
+`rust/FEATURE-PARITY.md:369`. Until that closes, the metadata-plane deprecation count has to come from the
+SDL the differ reads, and the port's own metadata declarations are 4 `deprecationReason` string literals in
+`metadata/api/selection.rs` (all inside the enum registry at `:7811` / its readers at `:11760`, `:14125`,
+which still have no production caller) and 0 `@deprecated` directives.
+
+The reference's 51 `/metadata` rows break down as 11 deprecated roots — `Query.listPlans`, and 10 mutations
+(`uploadWorkspaceLogo`, `uploadWorkspaceMemberProfilePicture`, `uploadAppTarball`,
+`uploadFilesFieldFileByUniversalIdentifier`, `enqueueJob`, `uploadNewWorkspaceLogo`, `installMarketplaceApp`,
+`triggerInstallApplicationJob`, `triggerUninstallApplicationJob`, `uploadApplicationFile`) — plus 30 object
+fields, 8 input fields, 1 argument (`uploadAppTarball.universalIdentifier`) and the single enum value
+`PageLayoutTabLayoutMode.CANVAS`.
+
+Reconciling the 63 census declarations against those 55 wire rows, joined on the reason text:
+
+- **32 reasons match on both sides.** The census under-counts distinct names (39 distinct reasons for 63
+  records) because several declarations share one string, e.g. `isOverridden is deprecated` covers
+  `ViewField`, `ViewFieldGroup`, `PageLayoutWidget`, `PageLayoutTab`.
+- **7 declarations are dead in the running reference.** `getTimelineCalendarEventsFromPersonId`,
+  `…FromCompanyId`, `…FromOpportunityId` (`engine/core-modules/calendar/timeline-calendar-event.resolver.ts:160/179/198`),
+  `getTimelineThreadsFromPersonId`, `…FromCompanyId`, `…FromOpportunityId`
+  (`engine/core-modules/messaging/timeline-messaging.resolver.ts:232/254/276`) and `updateCoreWorkflowVisibility`
+  (`engine/core-modules/workflow/resolvers/core-workflow.resolver.ts:140`) are absent from the live core schema
+  entirely — measured over the 116 Query + 418 Mutation roots of `/graphql`, which contain 14 `imeline*` roots,
+  all of them the `timelineActivit*` CRUD family, and 0 deprecated roots. `updateCoreWorkflow` is absent too, so
+  this is the same feature-gate ceiling that makes `coreWorkflows` unobservable (#186), not a deprecation the
+  port must publish. **Do not port these 7.**
+- **3 live groups have no literal in the census because the upstream decorators point at constants**:
+  `IS_CUSTOM_DEPRECATION_REASON` (6 live rows: `Agent.isCustom`, `View.isCustom`, `Index.isCustom`,
+  `Skill.isCustom`, `AgentChatChannel.isCustom`, `IndexFilter.isCustom`) and
+  `VIEW_OPEN_RECORD_IN_DEPRECATION` / `RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON` (`View.openRecordIn`,
+  `RichTextBody.blocknote`). The census records the identifier, so its "carrier" split is right but its
+  `field` column is wrong for those, and for the enum value it stored `field: "id"` where the live name is
+  `PageLayoutTabLayoutMode.CANVAS`. A field-level differ leg must key on the literal reason, not on the
+  census's name column.
+- **4 rows the port already publishes** are the core-plane `blocknote` family, of which the port has 2 of 4:
+  `RichTextCreateInput.blocknote` and `RichTextUpdateInput.blocknote` are deprecated on the port, while
+  `RichText` (object field) and `RichTextFilterInput.blocknote` are not — the only three-sided agreement in
+  this cluster is that the generator path (`engine/api/graphql/workspace-schema-builder/graphql-type-generators/…`,
+  4 census records reading `property.deprecationReason`) copies deprecation from field metadata onto the
+  generated input types, so the `*FilterInput` half is a metadata-driven write, not a hand-written SDL line.
+
+Open rows this replaces, with the corrected targets:
+
+1. **#229** unchanged: score `isDeprecated`/`deprecationReason` for object fields, root fields, arguments and
+   input fields as new differ kinds, additively, so `rowsEmitted` stays comparable across runs. The reference
+   baseline it must reproduce is now a number: 51 on `/metadata`, 4 on `/graphql`.
+2. **#230** re-scoped: the porting target is the **55 live wire rows** (51 + 4), not "62 declarations".
+   53 of them are `/metadata`-side and therefore sit behind #229's ability to read the port's metadata SDL;
+   2 core-side rows are already closed and 1 (`RichText.blocknote` object field) plus 1
+   (`RichTextFilterInput.blocknote`) remain. 7 declarations are excluded as dead.

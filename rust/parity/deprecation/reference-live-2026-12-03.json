@@ -1,0 +1,322 @@
+{
+ "referenceOrigin": "http://127.0.0.1:3001",
+ "virtualHost": "ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001",
+ "planes": {
+  "/metadata": {
+   "typesIntrospected": 730,
+   "deprecations": {
+    "objectFields": [
+     {
+      "type": "Agent",
+      "field": "isCustom",
+      "reason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+     },
+     {
+      "type": "FrontComponent",
+      "field": "applicationTokenPair",
+      "reason": "Use generateFrontComponentApplicationTokenPair"
+     },
+     {
+      "type": "ObjectMetadataCommandMenuItemPayload",
+      "field": "objectMetadataItemId",
+      "reason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."
+     },
+     {
+      "type": "Object",
+      "field": "isUIReadOnly",
+      "reason": "Use isUIEditable"
+     },
+     {
+      "type": "ObjectPermission",
+      "field": "restrictedFields",
+      "reason": "Use unreadableFields and uneditableFields"
+     },
+     {
+      "type": "Application",
+      "field": "defaultRoleId",
+      "reason": "Use requestedRoleId instead"
+     },
+     {
+      "type": "ObjectRecordsPermissions",
+      "field": "restrictedFields",
+      "reason": "Use unreadableFields and uneditableFields"
+     },
+     {
+      "type": "ViewField",
+      "field": "isOverridden",
+      "reason": "isOverridden is deprecated"
+     },
+     {
+      "type": "ViewFieldGroup",
+      "field": "isOverridden",
+      "reason": "isOverridden is deprecated"
+     },
+     {
+      "type": "View",
+      "field": "openRecordIn",
+      "reason": "Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."
+     },
+     {
+      "type": "View",
+      "field": "isCustom",
+      "reason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+     },
+     {
+      "type": "Workspace",
+      "field": "metadataVersion",
+      "reason": "No longer used for metadata cache invalidation, will be removed"
+     },
+     {
+      "type": "Workspace",
+      "field": "isInternalMessagesImportEnabled",
+      "reason": "Use isInternalImportEnabled"
+     },
+     {
+      "type": "MarketplaceAppDetail",
+      "field": "screenshots",
+      "reason": "Use galleryImages instead"
+     },
+     {
+      "type": "MarketplaceAppDetail",
+      "field": "manifest",
+      "reason": "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead"
+     },
+     {
+      "type": "ConnectedAccountPublicDTO",
+      "field": "visibility",
+      "reason": "Use scope instead."
+     },
+     {
+      "type": "ApplicationConnectedAccountDTO",
+      "field": "visibility",
+      "reason": "Use scope instead."
+     },
+     {
+      "type": "ApplicationConnectedAccountDTO",
+      "field": "isOwnedByCurrentUser",
+      "reason": "Ownership no longer gates connection actions, every application admin manages a workspace-shared connection"
+     },
+     {
+      "type": "Field",
+      "field": "isUIReadOnly",
+      "reason": "Use isUIEditable"
+     },
+     {
+      "type": "Index",
+      "field": "isCustom",
+      "reason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+     },
+     {
+      "type": "AppConnection",
+      "field": "visibility",
+      "reason": "Use scope instead."
+     },
+     {
+      "type": "NavigationMenuItem",
+      "field": "folderId",
+      "reason": "Use parentId instead."
+     },
+     {
+      "type": "Skill",
+      "field": "isCustom",
+      "reason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+     },
+     {
+      "type": "RichTextBody",
+      "field": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     },
+     {
+      "type": "PageLayoutWidget",
+      "field": "gridPosition",
+      "reason": "Use `position` instead."
+     },
+     {
+      "type": "PageLayoutWidget",
+      "field": "isOverridden",
+      "reason": "isOverridden is deprecated"
+     },
+     {
+      "type": "PageLayoutTab",
+      "field": "isOverridden",
+      "reason": "isOverridden is deprecated"
+     },
+     {
+      "type": "AgentChatChannel",
+      "field": "isCustom",
+      "reason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+     },
+     {
+      "type": "TimelineActivityType",
+      "field": "action",
+      "reason": "Use emit.on"
+     },
+     {
+      "type": "TimelineActivityType",
+      "field": "objectUniversalIdentifier",
+      "reason": "Use emit.objectUniversalIdentifier"
+     }
+    ],
+    "rootFields": [
+     {
+      "type": "Query",
+      "field": "listPlans",
+      "reason": "Use billingPlans instead."
+     },
+     {
+      "type": "Mutation",
+      "field": "uploadWorkspaceLogo",
+      "reason": "Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage."
+     },
+     {
+      "type": "Mutation",
+      "field": "uploadWorkspaceMemberProfilePicture",
+      "reason": "Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage."
+     },
+     {
+      "type": "Mutation",
+      "field": "uploadAppTarball",
+      "reason": "Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage."
+     },
+     {
+      "type": "Mutation",
+      "field": "uploadFilesFieldFileByUniversalIdentifier",
+      "reason": "Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage."
+     },
+     {
+      "type": "Mutation",
+      "field": "enqueueJob",
+      "reason": "Use enqueueJobs instead."
+     },
+     {
+      "type": "Mutation",
+      "field": "uploadNewWorkspaceLogo",
+      "reason": "Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage."
+     },
+     {
+      "type": "Mutation",
+      "field": "installMarketplaceApp",
+      "reason": "Use installApplication instead"
+     },
+     {
+      "type": "Mutation",
+      "field": "triggerInstallApplicationJob",
+      "reason": "Use triggerInstallApplication instead"
+     },
+     {
+      "type": "Mutation",
+      "field": "triggerUninstallApplicationJob",
+      "reason": "Use triggerUninstallApplication instead"
+     },
+     {
+      "type": "Mutation",
+      "field": "uploadApplicationFile",
+      "reason": "Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage."
+     }
+    ],
+    "arguments": [
+     {
+      "type": "Mutation",
+      "field": "uploadAppTarball",
+      "arg": "universalIdentifier",
+      "reason": "Ignored: the application universalIdentifier is read from the tarball manifest."
+     }
+    ],
+    "inputFields": [
+     {
+      "type": "IndexFilter",
+      "kind": "INPUT_OBJECT",
+      "inputField": "isCustom",
+      "reason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+     },
+     {
+      "type": "ListAppConnectionsInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "visibility",
+      "reason": "Use scope instead."
+     },
+     {
+      "type": "UpdateViewFieldGroupInputUpdates",
+      "kind": "INPUT_OBJECT",
+      "inputField": "deletedAt",
+      "reason": "Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead."
+     },
+     {
+      "type": "CreateNavigationMenuItemInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "folderId",
+      "reason": "Use parentId instead."
+     },
+     {
+      "type": "UpdateNavigationMenuItemInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "folderId",
+      "reason": "Use parentId instead."
+     },
+     {
+      "type": "RunAgentInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "prompt",
+      "reason": "Use input instead."
+     },
+     {
+      "type": "RunAgentInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "messages",
+      "reason": "Use input instead."
+     },
+     {
+      "type": "EnqueueJobsInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "payloads",
+      "reason": "Use jobs instead."
+     }
+    ],
+    "enumValues": [
+     {
+      "type": "PageLayoutTabLayoutMode",
+      "enumValue": "CANVAS",
+      "reason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+     }
+    ],
+    "total": 51
+   }
+  },
+  "/graphql": {
+   "typesIntrospected": 664,
+   "deprecations": {
+    "objectFields": [
+     {
+      "type": "RichText",
+      "field": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     }
+    ],
+    "rootFields": [],
+    "arguments": [],
+    "inputFields": [
+     {
+      "type": "RichTextCreateInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     },
+     {
+      "type": "RichTextUpdateInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     },
+     {
+      "type": "RichTextFilterInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     }
+    ],
+    "enumValues": [],
+    "total": 4
+   }
+  }
+ }
+}
