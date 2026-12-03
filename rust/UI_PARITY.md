@@ -9665,3 +9665,49 @@ Re-read as path pairs rather than bare node counts, most rows do not compare the
 - `styled` is empty in all 24 rows: no computed-style pairs were recorded, so the duration/easing/colour requirement is unmeasured for this block even where `animations` matches.
 
 **Open task — blocks any auth-page parity claim.** Re-capture both sides with session state controlled per pair: guest captures send no cookie or token on either side; authed captures use a freshly minted port token, and the reference must be asked in a state where it actually renders the auth page instead of redirecting. Add the computed-style leg. Evidence dir `rust/parity/auth-flow/`, generator `capture-auth-routes.mjs`, differ `diff-auth-routes.mjs`. Until then #227/#228 and the onboarding step screens stay OPEN: batch N is a code landing, not a parity verdict.
+
+
+## Batch N app-behavior capture audit (2026-12-03, tree `1fcbfcce`) — UI parity OPEN
+
+Audited the evidence behind task #216 (app behavior: modal, toast, side panel, command menu,
+drag, cursor/focus). Files: `rust/parity/app-behavior/captures/port-light.json` and
+`rust/parity/app-behavior/reference/2026-12-03/reference-2026-12-03.json` (branch
+`feature/app-behavior-captures`, tip `0f1b9a78`), produced by
+`rust/tools/capture-app-behavior-2.mjs`.
+
+**No behavior row is a two-sided pair.** `presentCount` is the number of reps (5) in which the
+target element was actually observed on that side:
+
+| behavior | port presentCount | ref presentCount | port timing/geometry | ref timing/geometry | verdict |
+| --- | --- | --- | --- | --- | --- |
+| command-menu | 5 | 0 | settle 82-138ms, w400/h900 | none | one-sided (port only) |
+| side-panel | 0 | 5 | none | settle 134-156ms, w400/h900 | one-sided (ref only) |
+| add-column-dialog | 0 | 5 | none | settle 239-278ms, w200/h256 | one-sided (ref only) |
+| toast-inapp | 0 | 0 | none | none | never triggered either side |
+| focus-cursor | 0 | 0 | 5 samples | 5 samples | samples only, no open/close pair |
+| drag-column | 0 | 0 | `drag: "no-header"` | headerCss + 1 ghost | port grid had no header |
+
+Root cause for 3 of the 6 rows is a fixture asymmetry recorded in the artifacts themselves:
+`meta.hasRecord` is `false` on the port side and `true` on the reference side
+(`port-light.json` meta vs `reference-2026-12-03.json` meta). With no record row on
+`http://127.0.0.1:3060/objects/people`, the port cannot open a side panel, and the column header
+that drag targets is absent (`drag: "no-header"`), so those steps measured nothing on one side.
+
+Root cause for the invalidity of the whole set is the same class as the auth-block defect above: the
+tool records only the **requested** route in `meta.authedUrl` and never the **landed** url, so a
+redirect or an empty grid is silently turned into a `presentCount: 0` on one side.
+`grep -c '"url"' rust/parity/app-behavior/captures/port-light.json` = 0 and the same for the
+reference file; `rust/parity/app-behavior-2/_recon/*.json` carry `meta`, `peopleRows`, `people`,
+`welcome` keys and no url either.
+
+### Open tasks
+
+- #216 (app behavior parity) stays OPEN: re-capture with `hasRecord: true` on both sides — serve the
+  port on a DB seeded by `rust/tools/seed-parity-fixture.py` — and require, in
+  `rust/tools/capture-app-behavior-2.mjs`, that `meta.landedUrl` equals the requested route per
+  behavior (write it next to `meta.authedUrl`, which the tool already sets) before a row counts.
+  Each of the 6 behaviors must show non-zero `presentCount` on BOTH sides, plus the computed-style
+  leg (`transition`/`animationName` already collected at capture-app-behavior-2.mjs:196, :291, :849,
+  :1165) in the same rep, otherwise emit the row as UNPROVEN.
+- The command-menu / side-panel / add-column-dialog timings that do exist are single-sided and may
+  not be quoted as parity numbers in any report until the opposite side is captured.
