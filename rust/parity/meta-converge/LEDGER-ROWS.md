@@ -41,6 +41,16 @@ and main's literal is back. Pinned by
 `project_skips_member_fragments_the_union_typename_does_not_match` and
 `configuration_typename_names_the_member_without_touching_the_node`.
 
+**#196 — route implemented AI roots out of the `/metadata` stub responder.** Closed by measurement,
+not by an edit. `ai/mod.rs:22-32` implements ten roots; `handlers.rs:253-265` routes nine of them to
+`crate::ai::dispatch` **ahead of** the stub catch-all (`handlers.rs:266`), so the nine are unreachable
+by the stub. The tenth, `answerToolCall`, has no `STUB_ROOTS` row and no metadata arm; the reference
+rejects it on `/metadata` too — measured
+`reference-captures-2026-12-03/mc-ref-signin-contract.json`:
+`Cannot query field "answerToolCall" on type "Mutation".` It is a core-plane root, which is where main
+already serves it. `onAgentChatEvent` keeps a `STUB_ROOTS` row (`service.rs:13567`) but stays out of
+dispatch by design, pinned at `service.rs:8881-8897`.
+
 ## Rows to ADD
 
 | # | row | plane | status |
@@ -49,7 +59,8 @@ and main's literal is back. Pinned by
 | 168-b | `ViewField` node missing `applicationId`, `universalIdentifier`, `workspaceId`, `isSystemSideEffect`, `isOverridden`, `aggregateOperation`, `createdAt`, `updatedAt`, `deletedAt` | GraphQL `/metadata` | fixed on this branch, port capture pending |
 | 168-c | `ViewField.isOverridden` / `ViewField.aggregateOperation` absent from `SCALAR_FIELD_TYPES`, so a sub-selection validates where the reference reports `must not have a selection … has no subfields` | GraphQL validation | fixed on this branch, unit-pinned |
 | 168-d | `View.overrides`, `View.applicationUniversalIdentifier` are port-only keys the reference **rejects by name** (`Cannot query field "overrides" on type "View".`) | GraphQL + REST passthrough | OPEN — not changed, would alter the REST row shape too |
-| new | `ViewField.overrides` is rejected by the reference with the suggestion `Did you mean "isOverridden"?`; the port has the column but must never expose the key on the GraphQL node | contract note | recorded, no change needed |
+| new | an unknown root on `/metadata` answers `Cannot query field "X" on type.` while the reference names the operation type (`on type "Mutation".`) | error envelope | OPEN — belongs to the error-transport rows, recorded here because #196's probe measured it |
+| new | reference `AuthTokenPair` has `refreshToken: AuthToken!` and **no** `accessToken` field; `getLoginTokenFromCredentials` requires `email`, `password`, `origin` | auth contract | reference-side only, handed to the auth-transport lane |
 
 ## Rows to CORRECT
 
