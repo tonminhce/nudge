@@ -7926,9 +7926,7 @@ mod db_tests {
         assert_eq!(view["isSystemSideEffect"], json!(false));
         assert_eq!(view["deletedAt"], Value::Null);
 
-        let fields = view["viewFields"]
-            .as_array()
-            .expect("viewFields is a list");
+        let fields = view["viewFields"].as_array().expect("viewFields is a list");
         assert_eq!(fields.len(), 1);
         let field = &fields[0];
         assert_eq!(field["workspaceId"], workspace_id.to_string());
