@@ -3,9 +3,9 @@ use chrono::{DateTime, Utc};
 use serde_json::json;
 use serde_json::Map;
 use serde_json::Value;
+use sqlx::postgres::PgRow;
 use sqlx::PgPool;
 use sqlx::Row;
-use sqlx::postgres::PgRow;
 use uuid::Uuid;
 
 use crate::auth::middleware::AuthContext;
@@ -83,11 +83,7 @@ enum Bind {
     UuidArray(Vec<Uuid>),
 }
 
-async fn fetch_rows(
-    pool: &PgPool,
-    sql: &str,
-    binds: &[Bind],
-) -> Result<Vec<PgRow>, GraphQlError> {
+async fn fetch_rows(pool: &PgPool, sql: &str, binds: &[Bind]) -> Result<Vec<PgRow>, GraphQlError> {
     let mut query = sqlx::query(sqlx::AssertSqlSafe(sql.to_string()));
     for bind in binds {
         query = match bind {
@@ -174,7 +170,9 @@ fn parse_first(field: &FieldSelection) -> Result<i64, GraphQlError> {
         return Err(GraphQlError::user_input("first must not be less than 1"));
     }
     if number > MAX_FIRST {
-        return Err(GraphQlError::user_input("first must not be greater than 200"));
+        return Err(GraphQlError::user_input(
+            "first must not be greater than 200",
+        ));
     }
     Ok(number)
 }
@@ -290,7 +288,8 @@ fn build_statuses_predicate(
             )));
         }
     }
-    let predicate = has_any_status_predicate(&statuses.iter().map(String::as_str).collect::<Vec<_>>());
+    let predicate =
+        has_any_status_predicate(&statuses.iter().map(String::as_str).collect::<Vec<_>>());
     Ok(if operand == "DOES_NOT_CONTAIN" {
         format!("(NOT {predicate})")
     } else {
@@ -317,7 +316,10 @@ fn utc_day_bounds(moment: DateTime<Utc>) -> (String, String) {
     let next_day = day_start
         .checked_add_signed(chrono::Duration::days(1))
         .expect("valid next day");
-    (iso_string(day_start.and_utc()), iso_string(next_day.and_utc()))
+    (
+        iso_string(day_start.and_utc()),
+        iso_string(next_day.and_utc()),
+    )
 }
 
 fn build_rule_predicate(
@@ -372,7 +374,9 @@ fn build_rule_predicate(
         ("STATUSES", "CONTAINS") | ("STATUSES", "DOES_NOT_CONTAIN") => {
             build_statuses_predicate(&operand, &field_key, &value)?
         }
-        ("STATUSES", "IS_EMPTY") => format!("(NOT {})", has_any_status_predicate(&WORKFLOW_STATUSES)),
+        ("STATUSES", "IS_EMPTY") => {
+            format!("(NOT {})", has_any_status_predicate(&WORKFLOW_STATUSES))
+        }
         ("STATUSES", "IS_NOT_EMPTY") => has_any_status_predicate(&WORKFLOW_STATUSES),
         ("IS_SYSTEM", "IS") => {
             let Some(flag) = is_system_value(&value) else {
@@ -417,7 +421,10 @@ struct FilterPlan {
     binds: Vec<Bind>,
 }
 
-fn parse_filter(field: &FieldSelection, first_parameter_index: usize) -> Result<FilterPlan, GraphQlError> {
+fn parse_filter(
+    field: &FieldSelection,
+    first_parameter_index: usize,
+) -> Result<FilterPlan, GraphQlError> {
     let empty = || FilterPlan {
         predicate: None,
         binds: Vec::new(),
@@ -425,7 +432,8 @@ fn parse_filter(field: &FieldSelection, first_parameter_index: usize) -> Result<
     let Some(filter) = arg_value(field, "filter").and_then(Value::as_object) else {
         return Ok(empty());
     };
-    let logical_operator = rule_string(filter, "logicalOperator").unwrap_or_else(|| String::from("AND"));
+    let logical_operator =
+        rule_string(filter, "logicalOperator").unwrap_or_else(|| String::from("AND"));
     if !FILTER_LOGICAL_OPERATORS.contains(&logical_operator.as_str()) {
         return Err(GraphQlError::validation(format!(
             "Value: {logical_operator} not found"
@@ -456,7 +464,11 @@ fn parse_filter(field: &FieldSelection, first_parameter_index: usize) -> Result<
     if predicates.is_empty() {
         return Ok(empty());
     }
-    let separator = if logical_operator == "OR" { " OR " } else { " AND " };
+    let separator = if logical_operator == "OR" {
+        " OR "
+    } else {
+        " AND "
+    };
     Ok(FilterPlan {
         predicate: Some(format!("({})", predicates.join(separator))),
         binds: accumulator.binds,
@@ -514,8 +526,16 @@ pub async fn core_workflows(
 
     reject_unknown_arguments(field)?;
     let first = parse_first(field)?;
-    let after = arg_value(field, "after").and_then(Value::as_str).map(String::from);
-    let order_by = resolve_enum(field, "orderBy", "CoreWorkflowOrderByField", &ORDER_BY_FIELDS, "UPDATED_AT")?;
+    let after = arg_value(field, "after")
+        .and_then(Value::as_str)
+        .map(String::from);
+    let order_by = resolve_enum(
+        field,
+        "orderBy",
+        "CoreWorkflowOrderByField",
+        &ORDER_BY_FIELDS,
+        "UPDATED_AT",
+    )?;
     let order_direction = resolve_enum(
         field,
         "orderByDirection",
@@ -523,7 +543,10 @@ pub async fn core_workflows(
         &ORDER_BY_DIRECTIONS,
         "DESC",
     )?;
-    let reader_application_id = auth.application.as_ref().map(|application| application.application_id);
+    let reader_application_id = auth
+        .application
+        .as_ref()
+        .map(|application| application.application_id);
 
     let sort = sort_plan(&order_by);
     let is_ascending = order_direction == "ASC";
@@ -612,16 +635,29 @@ pub async fn core_workflows(
 
     let rows = fetch_rows(&state.core_pool, &list_sql, &list_binds).await?;
 
-    let total = fetch_total_count(&state.core_pool, workspace_id, user_workspace_id, reader_application_id, &filter, &having).await?;
+    let total = fetch_total_count(
+        &state.core_pool,
+        workspace_id,
+        user_workspace_id,
+        reader_application_id,
+        &filter,
+        &having,
+    )
+    .await?;
 
     let has_next_page = (rows.len() as i64) > first;
-    let page_rows = if has_next_page { &rows[..first as usize] } else { &rows[..] };
+    let page_rows = if has_next_page {
+        &rows[..first as usize]
+    } else {
+        &rows[..]
+    };
 
     let mut edges = Vec::with_capacity(page_rows.len());
     let mut workflow_ids = Vec::with_capacity(page_rows.len());
     for row in page_rows {
         let id: Uuid = row.try_get("id").map_err(internal_error)?;
-        let cursor_sort_value: Option<String> = row.try_get("cursorSortValue").map_err(internal_error)?;
+        let cursor_sort_value: Option<String> =
+            row.try_get("cursorSortValue").map_err(internal_error)?;
         let mut cursor_data = CursorData::new();
         cursor_data.insert(
             String::from("sortValue"),
@@ -714,11 +750,16 @@ async fn fetch_total_count(
     };
 
     let rows = fetch_rows(pool, &sql, &binds).await?;
-    let row = rows.first().ok_or_else(|| GraphQlError::internal("missing count row"))?;
+    let row = rows
+        .first()
+        .ok_or_else(|| GraphQlError::internal("missing count row"))?;
     row.try_get::<i64, _>("totalCount").map_err(internal_error)
 }
 
-async fn ensure_workflows_permission(state: &AppState, auth: &AuthContext) -> Result<(), GraphQlError> {
+async fn ensure_workflows_permission(
+    state: &AppState,
+    auth: &AuthContext,
+) -> Result<(), GraphQlError> {
     let permissions = crate::permissions::user_workspace_permissions_for_auth(state, auth)
         .await
         .map_err(GraphQlError::from)?;
@@ -767,7 +808,10 @@ async fn load_run_summaries(
              AND \"createdAt\" >= now() - make_interval(days => $2::int) \
              GROUP BY \"coreWorkflowId\""
         );
-        let count_binds = vec![Bind::UuidArray(workflow_ids.to_vec()), Bind::Bigint(RUN_WINDOW_DAYS)];
+        let count_binds = vec![
+            Bind::UuidArray(workflow_ids.to_vec()),
+            Bind::Bigint(RUN_WINDOW_DAYS),
+        ];
         for row in fetch_rows(pool, &count_sql, &count_binds).await? {
             let id: Uuid = row.try_get("id").map_err(internal_error)?;
             let count: i64 = row.try_get("runCount").map_err(internal_error)?;
@@ -781,7 +825,10 @@ async fn load_run_summaries(
                 FROM {table} WHERE \"coreWorkflowId\" = ANY($1)) ranked WHERE rn <= $2 \
              ORDER BY id, rn"
         );
-        let recent_binds = vec![Bind::UuidArray(workflow_ids.to_vec()), Bind::Bigint(RECENT_RUNS_LIMIT)];
+        let recent_binds = vec![
+            Bind::UuidArray(workflow_ids.to_vec()),
+            Bind::Bigint(RECENT_RUNS_LIMIT),
+        ];
         for row in fetch_rows(pool, &recent_sql, &recent_binds).await? {
             let id: Uuid = row.try_get("id").map_err(internal_error)?;
             let run_id: Uuid = row.try_get("run_id").map_err(internal_error)?;
@@ -869,7 +916,10 @@ fn project_connection(connection: &Value, selections: &[FieldSelection]) -> Valu
             _ => {
                 output.insert(
                     key,
-                    connection.get(selection.name.as_str()).cloned().unwrap_or(Value::Null),
+                    connection
+                        .get(selection.name.as_str())
+                        .cloned()
+                        .unwrap_or(Value::Null),
                 );
             }
         }
@@ -924,7 +974,10 @@ fn project_page_info(page_info: Option<&Value>, selections: &[FieldSelection]) -
         } else {
             output.insert(
                 key,
-                page_info.get(&selection.name).cloned().unwrap_or(Value::Null),
+                page_info
+                    .get(&selection.name)
+                    .cloned()
+                    .unwrap_or(Value::Null),
             );
         }
     }
@@ -957,7 +1010,10 @@ fn project_run_summary(summary: &Value, selections: &[FieldSelection]) -> Value 
             _ => {
                 output.insert(
                     key,
-                    summary.get(selection.name.as_str()).cloned().unwrap_or(Value::Null),
+                    summary
+                        .get(selection.name.as_str())
+                        .cloned()
+                        .unwrap_or(Value::Null),
                 );
             }
         }
@@ -972,7 +1028,10 @@ fn project_recent_run(run: &Value, selections: &[FieldSelection]) -> Value {
         if selection.name == "__typename" {
             output.insert(key, Value::String(String::from("CoreWorkflowRecentRun")));
         } else {
-            output.insert(key, run.get(&selection.name).cloned().unwrap_or(Value::Null));
+            output.insert(
+                key,
+                run.get(&selection.name).cloned().unwrap_or(Value::Null),
+            );
         }
     }
     Value::Object(output)
@@ -1073,8 +1132,14 @@ mod tests {
     fn enum_arguments_validate_against_the_reference_values() {
         let valid = test_field(vec![("orderBy", json!("NAME"))], Vec::new());
         assert_eq!(
-            resolve_enum(&valid, "orderBy", "CoreWorkflowOrderByField", &ORDER_BY_FIELDS, "UPDATED_AT")
-                .unwrap(),
+            resolve_enum(
+                &valid,
+                "orderBy",
+                "CoreWorkflowOrderByField",
+                &ORDER_BY_FIELDS,
+                "UPDATED_AT"
+            )
+            .unwrap(),
             "NAME"
         );
         let invalid = test_field(vec![("orderBy", json!("CREATED_AT"))], Vec::new());
@@ -1089,8 +1154,14 @@ mod tests {
         assert!(error.message.contains("CoreWorkflowOrderByField"));
         let defaulted = test_field(vec![], Vec::new());
         assert_eq!(
-            resolve_enum(&defaulted, "orderBy", "CoreWorkflowOrderByField", &ORDER_BY_FIELDS, "UPDATED_AT")
-                .unwrap(),
+            resolve_enum(
+                &defaulted,
+                "orderBy",
+                "CoreWorkflowOrderByField",
+                &ORDER_BY_FIELDS,
+                "UPDATED_AT"
+            )
+            .unwrap(),
             "UPDATED_AT"
         );
     }
@@ -1102,7 +1173,10 @@ mod tests {
         assert_eq!(compute_statuses(false, true, true), vec!["ACTIVE"]);
         assert_eq!(compute_statuses(true, true, false), vec!["DRAFT", "ACTIVE"]);
         assert_eq!(compute_statuses(false, false, true), vec!["DEACTIVATED"]);
-        assert_eq!(compute_statuses(true, false, true), vec!["DRAFT", "DEACTIVATED"]);
+        assert_eq!(
+            compute_statuses(true, false, true),
+            vec!["DRAFT", "DEACTIVATED"]
+        );
     }
 
     #[test]
@@ -1112,8 +1186,9 @@ mod tests {
 
     #[test]
     fn gate_sql_carries_the_visibility_and_reader_application_predicates() {
-        assert!(VISIBILITY_AND_APPLICATION_WHERE
-            .contains("(c.\"visibility\" = 'WORKSPACE' OR c.\"createdByUserWorkspaceId\" = $2::uuid)"));
+        assert!(VISIBILITY_AND_APPLICATION_WHERE.contains(
+            "(c.\"visibility\" = 'WORKSPACE' OR c.\"createdByUserWorkspaceId\" = $2::uuid)"
+        ));
         assert!(VISIBILITY_AND_APPLICATION_WHERE
             .contains("($3::uuid IS NULL OR c.\"applicationId\" = $3::uuid)"));
         assert!(AGGREGATE_COLUMNS.contains(
@@ -1224,11 +1299,17 @@ mod tests {
     fn cursor_round_trips_sort_value_and_id() {
         let id = Uuid::new_v4();
         let mut data = CursorData::new();
-        data.insert(String::from("sortValue"), json!("2024-01-01T00:00:00.000000Z"));
+        data.insert(
+            String::from("sortValue"),
+            json!("2024-01-01T00:00:00.000000Z"),
+        );
         data.insert(String::from("id"), json!(id.to_string()));
         let encoded = encode_cursor_data(&data);
         let decoded = decode_cursor(&encoded).expect("decodes");
-        assert_eq!(decoded.get("id").and_then(Value::as_str).unwrap(), id.to_string());
+        assert_eq!(
+            decoded.get("id").and_then(Value::as_str).unwrap(),
+            id.to_string()
+        );
         assert_eq!(
             decoded.get("sortValue").and_then(Value::as_str).unwrap(),
             "2024-01-01T00:00:00.000000Z"
@@ -1262,17 +1343,17 @@ mod db_tests {
                 ],
             ),
             leaf("totalCount"),
-            sel(
-                "pageInfo",
-                vec![leaf("endCursor"), leaf("hasNextPage")],
-            ),
+            sel("pageInfo", vec![leaf("endCursor"), leaf("hasNextPage")]),
             sel(
                 "runSummaries",
                 vec![
                     leaf("coreWorkflowId"),
                     leaf("runCountLast14Days"),
                     leaf("isRunCountLowerBound"),
-                    sel("recentRuns", vec![leaf("id"), leaf("status"), leaf("createdAt")]),
+                    sel(
+                        "recentRuns",
+                        vec![leaf("id"), leaf("status"), leaf("createdAt")],
+                    ),
                 ],
             ),
         ]
@@ -1298,6 +1379,11 @@ mod db_tests {
         workspace: &crate::workflow::test_support::WorkflowWorkspace,
     ) -> AuthContext {
         let user_id = Uuid::new_v4();
+        sqlx::query("UPDATE core.\"workspace\" SET \"activationStatus\" = 'ACTIVE' WHERE id = $1")
+            .bind(workspace.workspace_id())
+            .execute(workspace.pool())
+            .await
+            .expect("activate the workspace so member role flags resolve");
         sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
             .bind(user_id)
             .bind(format!("core-workflows-{}@example.test", user_id.simple()))
@@ -1369,15 +1455,14 @@ mod db_tests {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
         let Some(workspace) = seeded_workflow_workspace(&url).await else {
             return;
         };
         let auth = member_with_workflows_access(&workspace).await;
-        let field = test_field(
-            vec![("first", json!(60))],
-            full_selection(),
-        );
+        let field = test_field(vec![("first", json!(60))], full_selection());
         let connection = core_workflows(&workspace.state, workspace.workspace_id(), &auth, &field)
             .await
             .expect("empty workspace answers");
@@ -1394,14 +1479,30 @@ mod db_tests {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
         let Some(workspace) = seeded_workflow_workspace(&url).await else {
             return;
         };
         let auth = member_with_workflows_access(&workspace).await;
         let base = Utc::now();
-        insert_workflow(&workspace, "Older", "WORKSPACE", None, base - chrono::Duration::days(2)).await;
-        insert_workflow(&workspace, "Middle", "WORKSPACE", None, base - chrono::Duration::days(1)).await;
+        insert_workflow(
+            &workspace,
+            "Older",
+            "WORKSPACE",
+            None,
+            base - chrono::Duration::days(2),
+        )
+        .await;
+        insert_workflow(
+            &workspace,
+            "Middle",
+            "WORKSPACE",
+            None,
+            base - chrono::Duration::days(1),
+        )
+        .await;
         insert_workflow(&workspace, "Newest", "WORKSPACE", None, base).await;
 
         let first_page = core_workflows(
@@ -1417,7 +1518,10 @@ mod db_tests {
         assert_eq!(first_page["pageInfo"]["hasNextPage"], json!(true));
         assert_eq!(first_page["edges"][0]["node"]["name"], json!("Newest"));
         assert_eq!(first_page["edges"][1]["node"]["name"], json!("Middle"));
-        let end_cursor = first_page["pageInfo"]["endCursor"].as_str().unwrap().to_string();
+        let end_cursor = first_page["pageInfo"]["endCursor"]
+            .as_str()
+            .unwrap()
+            .to_string();
 
         let second_page = core_workflows(
             &workspace.state,
@@ -1444,23 +1548,37 @@ mod db_tests {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;
         };
-        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
         let Some(workspace) = seeded_workflow_workspace(&url).await else {
             return;
         };
         let auth = member_with_workflows_access(&workspace).await;
         let own_uw = auth.user_workspace_id.unwrap();
+        let other_user_id = Uuid::new_v4();
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(other_user_id)
+            .bind(format!(
+                "core-workflows-other-{}@example.test",
+                other_user_id.simple()
+            ))
+            .execute(workspace.pool())
+            .await
+            .expect("other creator user");
+        let other_uw = sqlx::query_scalar::<_, Uuid>(
+            "INSERT INTO core.\"userWorkspace\" (\"userId\", \"workspaceId\") \
+             VALUES ($1, $2) RETURNING id",
+        )
+        .bind(other_user_id)
+        .bind(workspace.workspace_id())
+        .fetch_one(workspace.pool())
+        .await
+        .expect("other creator membership");
         let now = Utc::now();
         insert_workflow(&workspace, "Shared", "WORKSPACE", None, now).await;
         insert_workflow(&workspace, "MinePrivate", "PRIVATE", Some(own_uw), now).await;
-        insert_workflow(
-            &workspace,
-            "TheirsPrivate",
-            "PRIVATE",
-            Some(Uuid::new_v4()),
-            now,
-        )
-        .await;
+        insert_workflow(&workspace, "TheirsPrivate", "PRIVATE", Some(other_uw), now).await;
 
         let connection = core_workflows(
             &workspace.state,
@@ -1484,4 +1602,3 @@ mod db_tests {
         drop_workflow_workspace(&workspace).await;
     }
 }
-
