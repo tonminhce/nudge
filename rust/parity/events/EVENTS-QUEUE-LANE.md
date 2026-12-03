@@ -350,10 +350,12 @@ untouched by the reclaim.
 The whole-workspace harness (≈2,950 tests) was not run here — the batch runs one gate per merged
 batch, and a filtered lane run does not cover `db_tests`.
 
-**Merge note.** The unlanded work is every commit after `9a0db232` (4 commits, 13 files, all under
-`crates/server/src/events/**` and `parity/events/**`). The branch base predates main's 29 later
-commits, so a whole-tree `git diff main HEAD` renders those commits' content as deletions;
-`git diff --stat 9a0db232 HEAD` is the lane delta.
+**Merge note.** The unlanded work is every commit after `9a0db232` — 8 commits, 15 files, 4 of them
+under `crates/server/src/events/**` (`payload.rs`, `queue_job.rs`, `registry.rs`, and the leg-B guard in
+`gate.rs`) and the rest under `parity/events/**`. The branch base predates main's later commits, so a
+whole-tree `git diff main HEAD` renders that content as deletions;
+`git diff --stat 9a0db232 HEAD` is the lane delta. The branch touches no file the core-workflows lane
+owns (see "Batch boundary" above), so the merge needs no ordering constraint against it.
 
 ## Proposed `FEATURE-PARITY.md` pointer
 
@@ -366,8 +368,12 @@ See `rust/parity/events/EVENTS-QUEUE-LANE.md`. A claimed durable job now reaches
 another process and is captured over `text/event-stream` from a second binary
 (`port-queue-job-frames.json`); the `JobStatus` frame carries all eight declared keys with explicit
 nulls (`events/payload.rs`); the webhook delivery queue keys take a per-consumer namespace from
-`NUDGE_QUEUE_CONSUMER` (`queue/consumer.rs`), with `email`/`workflow` handed over as patches; and the
-metadata broadcast surface is measured at 10 of 43 names published, with 30 of the remaining 33
-blocked on their entity's mutation surface rather than on a missing publish call
-(`metadata-name-census.json`).
+`NUDGE_QUEUE_CONSUMER` (`queue/consumer.rs`); and the metadata broadcast surface is measured at 10 of
+43 names published, with 30 of the remaining 33 blocked on their entity's mutation surface rather than
+on a missing publish call (`metadata-name-census.json`). Four changes sit in files this lane does not
+own and are handed over as verified patches in `rust/parity/events/`: roles publish (`metadata/api/
+roles.rs`), the queue-key seam for `email`/`workflow`, the SSE decoder that dropped whole batches on a
+queue-job frame (`front-core/src/sse.rs`), and leg A of the metadata-properties null-key flip
+(`metadata/api/events.rs`) whose leg B — the guard that would otherwise swallow the computed diff — is
+on this branch.
 ```
