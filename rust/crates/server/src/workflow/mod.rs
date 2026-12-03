@@ -6,11 +6,13 @@ pub mod dispatcher;
 pub mod executor;
 pub mod expression;
 pub mod filter;
+pub mod pending_wake_up;
 pub mod queue;
 pub mod repository;
 pub mod runner;
 pub mod trigger;
 pub mod variable;
+pub mod wake;
 
 #[cfg(test)]
 pub(crate) mod test_support;
