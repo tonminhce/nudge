@@ -5076,3 +5076,36 @@ Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 group
   way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
   env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
   answers, so a port collision is self-evident instead of looking like a stale build.
+
+## `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`: the red is a shared-Redis collision, not a timing flake (measured 2026-12-03, lane `feature/core-introspection`, merged tree `629e694f`)
+
+The leg in `/tmp/ci2-283.log` ended with this test failing on a wait
+(`panicked at graphql.rs:9543`/`:9609` `waiting for bulk webhook delivery: Elapsed(())` and
+`:9759`/`:9825` `webhook receiver signal: RecvError(())`), and the coordinator read it as a timing
+event behind four concurrent builds. Reproducing it on the merged tree contradicts that reading, so
+neither the label nor a timeout change applies.
+
+| run | redis | foreign builds / load | result |
+| --- | --- | --- | --- |
+| `/tmp/ci283-flip.log` | shared `redis://127.0.0.1:6380/21` + `/22` | n/a | `BULK_RC=101`, FAILED |
+| `/tmp/ci283-bulk3.log` | shared `redis://127.0.0.1:6380/21` + `/22` | `foreign_builds=0`, load `6.14` | `test result: FAILED. 0 passed; 1 failed` |
+| `/tmp/ci283-bulk-priv.log` RUN=1 | private `redis://127.0.0.1:6411/0` + `/1` | `foreign_builds=3`, load `8.10` | `test result: ok. 1 passed` in `3.07s` |
+| `/tmp/ci283-bulk-priv.log` RUN=2 | private `redis://127.0.0.1:6411/0` + `/1` | `foreign_builds=4`, load `7.69` | `test result: ok. 1 passed` in `2.51s` |
+
+Both runs used the same binary (`/tmp/nudge-target-core-introspection/debug/deps/nudge_server-7a0bfcf78fe21c65`),
+the same `cargo -j 2`, the same merged tree containing batch V's `&["batch", "companies"]` call site, and
+`NUDGE_REQUIRE_REDIS_TESTS=1`. The receiver binds `TcpListener::bind("127.0.0.1:0")`, so the failing waits
+cannot be a port collision. What separates the two groups is the Redis instance, and it separates them in
+the opposite direction from the contention story: the private instance passed while three to four foreign
+cargo/rustc processes were running at load 8.1, the shared instance failed with zero foreign builds.
+
+Consequence: the test asserts through main's flipped batch argument and passes in 2.5-3.1 s whenever it
+owns its queue instance. `rust/tools/test-workspace.sh` already avoids this by starting a dedicated Redis
+and pointing `TEST_REDIS_URL` at it, and `crates/server/src/test_support.rs:1-21` returns `Some(url)` for
+any non-empty `TEST_REDIS_URL` — so any ad-hoc leg that reuses `:6380` shares the queue with every other
+consumer on that instance, including this lane's own parity server (`/tmp/ci-server.env` sets
+`REDIS_URL="redis://127.0.0.1:6380"`).
+
+Open, unmeasured: which consumer on `:6380` drains the pending webhook jobs. The legs used db indices 21/22
+while the lane server uses the default db, so the thief is not this lane's server and is not identified.
+Do not record this test as flaky; record it as needing an exclusive Redis instance.
