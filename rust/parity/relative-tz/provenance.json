@@ -100,5 +100,64 @@
       },
       "onlyWritesObserved": "13 rows added to core.userSession between 2026-12-03T11:47Z and 2026-12-03T12:13Z, one per sign-in (1152 for this user across all time); sign-in is the mutation the brief authorises"
     }
+  },
+  "bandRewrite": {
+    "measuredAt": "2026-12-03T13:05:00.000Z",
+    "branch": "feature/relative-tz-2",
+    "branchBase": "17e5b1cc (origin/main, batch U published)",
+    "branchTip": "stamped in the follow-up commit that writes this key",
+    "previousBranch": "feature/relative-tz tip 8648e5d3 - carries the e682bb29-reverted threading as history, git diff origin/main...8648e5d3 -- rust/crates is empty so nothing code-wise was unlanded there",
+    "scope": "make the label path reproduce the reference band table (re-scoped #271), plus the field-display 24h gate found by the same instrument",
+    "changedFiles": [
+      "rust/crates/front-core/src/date_format.rs",
+      "rust/parity/relative-tz/label-band-census.py",
+      "rust/parity/relative-tz/reference-band-table-extended.json",
+      "rust/parity/relative-tz/reference-band-table-edge-bases.json",
+      "rust/parity/relative-tz/port-band-table.json",
+      "rust/parity/relative-tz/label-band-census-main.json",
+      "rust/parity/relative-tz/README.md",
+      "rust/parity/relative-tz/provenance.json",
+      "rust/FEATURE-PARITY.md"
+    ],
+    "rustSurface": {
+      "relative_distance": "date_format.rs:252 - elapsed only, includeSeconds tiers, no pre-bucket, zone-free",
+      "relative_distance_in_zone": "date_format.rs:267 - pre-bucket requires local date difference AND |elapsed| >= MILLISECONDS_PER_DAY, no seconds tiers",
+      "relative_distance_days": "date_format.rs:295 - now takes the two dates for the calendar-month term",
+      "whole_months_between": "date_format.rs:309 - the differenceInMonths term behind the 2-month and year bands",
+      "format_distance": "date_format.rs:323 - date-fns 4.4.0 bands with include_seconds",
+      "constants": "date_format.rs:15-19 MILLISECONDS_PER_DAY, MINUTES_IN_DAY 1440, MINUTES_IN_ALMOST_TWO_DAYS 2520, MINUTES_IN_MONTH 43200"
+    },
+    "pins": {
+      "added": [
+        "the_relative_label_matches_every_moving_anchor_reference_band (date_format.rs:715, 37 rows)",
+        "the_relative_label_matches_every_fixed_base_reference_band (date_format.rs:737, 74 rows)",
+        "the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers (date_format.rs:761, 74 rows x 4 zones + no-tier assertion)"
+      ],
+      "instrument": "dumps_the_port_band_table_for_the_census (date_format.rs:814, #[ignore]) is the census port side",
+      "untouched": [
+        "the_relative_label_takes_no_viewer_timezone (main's replacement pin, :620 here, :533 on e682bb29)",
+        "the_viewer_timezone_moves_the_relative_day_boundary",
+        "a_date_cell_never_moves_with_the_viewer_timezone",
+        "the five formats_a_relative_date_time_* pins",
+        "record_fields.rs:1272 and record_aggregates.rs:851/:855 band assertions"
+      ]
+    },
+    "gateMarkers": {
+      "red": "RED_RC=101 /tmp/reltz-red-1.log - 17 passed / 3 failed against main's code, first failure left \"less than a minute ago\" right \"less than 10 seconds ago\" at 5s",
+      "green": "20 passed / 0 failed / 1 ignored in /tmp/reltz-green-3.log after the rewrite",
+      "coreTests": "CORE_RC=0 /tmp/reltz-legs.log - 163 passed / 0 failed / 1 ignored",
+      "clippyCore": "CLIPPY_RC=0 /tmp/reltz-legs.log",
+      "frontApp": "APPSRC_RC=0 /tmp/reltz-app-legs.log - 469 passed / 0 failed / 1 ignored",
+      "clippyApp": "APPCLIPPY_RC=0 /tmp/reltz-app-legs.log",
+      "wasmCore": "WASM_RC=0 /tmp/reltz-legs.log (cargo check -p nudge-front-core --target wasm32-unknown-unknown)",
+      "census": "CENSUS_RC=0 /tmp/reltz-census-4.log - compared 259, labelDivergent 0, fieldDivergent 0, fieldCellsScored 296, portDistinctLabels 42, portDistinctFieldCells 38, baselineLabelDivergent 68, baselineFieldDivergent 6",
+      "censusInstrumentRed": "CENSUS_RC=1 /tmp/reltz-census-2.log PORT_DUMP_RC=101 - the dump guard fired on a real defect (baseIso read from the legacy table) before it was fixed",
+      "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch gate mutex)"
+    },
+    "claimsThisBranchDoesNotMake": [
+      "no DOM pair exists for the label path: core_index.rs:1438/:1634 sit behind /workflow/:id and /agent/:id, which hold zero rows on both sides",
+      "the field-display gate change is node-side only - the six affected spans (5h, 12h, 20h, 22h, 23h, 23h59m) need a row created inside 24h and the reference holds none",
+      "no claim about the persisted workspace-member viewer zone: it is not readable over GraphQL and writing it is out of bounds"
+    ]
   }
 }

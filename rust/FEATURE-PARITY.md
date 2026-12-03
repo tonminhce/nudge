@@ -4774,3 +4774,85 @@ compile error.
    acceptance target and 43 is the ref-only count to plan against.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
+
+## #271 — the label path now reproduces the reference band table; the census scores the shipped Rust, not a mirror (measured 2026-12-03, lane `feature/relative-tz-2`, base `17e5b1cc`)
+
+Main's row above counts 15 divergent offsets of 37 and asks for a band rewrite. This section
+records that rewrite landing, and retires two claims in that row: that the lane branch is not
+mergeable, and that the census's port columns are a python transcription.
+
+**Instrument first.** `rust/parity/relative-tz/label-band-census.py` no longer models the port in
+python. It runs the ignored test `dumps_the_port_band_table_for_the_census`
+(`rust/crates/front-core/src/date_format.rs:814`) and scores the rows that test prints
+(`rust/parity/relative-tz/port-band-table.json`), so the port side is the product code. Guards:
+`PORT_DUMP_NO_CARGO`, `PORT_DUMP_RC`, `PORT_DUMP_INCOMPLETE`, `CENSUS_COVERAGE_REDUCED`,
+`CENSUS_BASELINE_MISMATCH`, `CENSUS_VACUOUS_PORT_DUMP`, and a printed `CENSUS_RED` while any row
+diverges. The `preRewrite*` columns are a transcription of the reverted state main@`e682bb29`
+(`relative_distance :249`, `relative_distance_in_zone :253`, `relative_distance_days :272`,
+`format_distance :281`) and reproduce that revision's own number exactly: **15 of the 37 legacy
+offsets**, which is how the new instrument was validated against main's run before it was trusted.
+
+**Denominator.** Three reference captures, all taken inside `twenty-ref` against its own date-fns
+4.4.0: `reference-band-table.json` (37 offsets, moving anchor), `reference-band-table-extended.json`
+(74 offsets, fixed base `2026-12-03T11:18:17.975Z`, four zones, and the reference's own
+`formatDateISOStringToRelativeDate` re-implemented with temporal-polyfill 0.3.0), and the new
+`reference-band-table-edge-bases.json` (148 offsets over bases `2027-01-31T09:00:00.000Z` and
+`2027-02-28T23:59:59.000Z`, chosen so every band crosses the late-January and February month-end
+edges that drive the `differenceInMonths` term; label column only, single zone).
+
+| column | rows scored | pre-rewrite (`e682bb29`) | shipped on this branch |
+| --- | --- | --- | --- |
+| label, all three tables | 259 | 110 divergent | **0 divergent** |
+| label, legacy 37 only | 37 | 15 divergent (main's count) | 0 |
+| field display × 4 zones | 74 rows / 296 cells | 19 rows divergent | **0 rows, 0 cells** |
+| distinct strings the port actually produced | 42 labels / 38 field cells | — | proves the dump is not constant |
+
+**Rust that changed** (`rust/crates/front-core/src/date_format.rs`, zero added comments):
+`relative_distance` `:252` now formats the elapsed span only, with the `includeSeconds` tiers, and
+never consults a calendar date, so it stays zone-free as main's pin requires;
+`relative_distance_in_zone` `:267` keeps the viewer zone and the tiers off, and gates its
+pre-bucket on a local date difference **and** `|elapsed| >= MILLISECONDS_PER_DAY`;
+`relative_distance_days` `:295` carries the two dates into the band function; the new
+`whole_months_between` `:309` is the calendar-month term behind the 2-month and year bands;
+`format_distance` `:323` takes `include_seconds` and reproduces date-fns 4.4.0's band selection,
+with `MINUTES_IN_DAY 1440` / `MINUTES_IN_ALMOST_TWO_DAYS 2520` / `MINUTES_IN_MONTH 43_200` at
+`:16-18`. Main's four groups (seconds tiers, the label pre-bucket, the `hours→days` carry, the
+`about` prefix) are each represented in the pinned rows and all four now score 0 divergent, which
+is what closes the row.
+
+**Pins.** Three tests were written first and measured RED against main's code:
+`the_relative_label_matches_every_moving_anchor_reference_band` `:715`,
+`the_relative_label_matches_every_fixed_base_reference_band` `:737`,
+`the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers` `:761` (74 rows × 4 zones
+plus an explicit assertion that the same sub-60 s span still renders `less than a minute ago` on
+the field path). Markers: `RED_RC=101` `/tmp/reltz-red-1.log` (17 passed / 3 failed, first failure
+left `"less than a minute ago"` right `"less than 10 seconds ago"` at `5s`); after the rewrite
+`/tmp/reltz-green-3.log` 20 passed / 0 failed, `CORE_RC=0` (163 passed / 0 failed / 1 ignored) and
+`CLIPPY_RC=0` / `WASM_RC=0` in `/tmp/reltz-legs.log`, `APPSRC_RC=0` (469 passed / 0 failed) and
+`APPCLIPPY_RC=0` in `/tmp/reltz-app-legs.log`, `CENSUS_RC=0` `/tmp/reltz-census-5.log`.
+`the_relative_label_takes_no_viewer_timezone` was not moved or relaxed; it is at `:620` here and
+passes. `the_viewer_timezone_moves_the_relative_day_boundary` `:586`,
+`a_date_cell_never_moves_with_the_viewer_timezone` `:600`, the five `formats_a_relative_date_time_*`
+pins, `record_fields.rs:1272` and `record_aggregates.rs:851`/`:855` all stay green. The census
+instrument also caught its own bug first: `CENSUS_RC=1` `PORT_DUMP_RC=101`
+`/tmp/reltz-census-2.log` when the dump read `baseIso` from the legacy table, before that was fixed.
+
+**Out of scope, and not claimed.** No DOM pair exists for the label path: `core_index.rs:1438` and
+`:1634` render `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:id`, and
+`grid-row-identity.json` holds `coreWorkflows totalCount 0` on both sides with reference
+`findManyAgents` answering `PERMISSION_DENIED`. The field-display gate change is node-side only for
+the same reason as before: the affected spans (5 h, 12 h, 20 h, 22 h, 23 h, 23 h 59 m) need a row
+created inside 24 h and the reference holds none. Nothing was written to the reference for this
+work; the band tables come from `date-fns`/`temporal-polyfill` running inside its container
+(`/tmp/reltz-bands-extended.mjs`, `docker cp`'d to `twenty-ref:/tmp/reltz-bands-extended.mjs`), and
+`rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex).
+
+**Still open after this lands.** #271b is a measurement ceiling rather than an unimplemented
+branch: `set_user_timezone` (`date_format.rs:187`) has no production caller, and the reference's
+persisted member zone cannot be read back over GraphQL (`User` rejects `timeZone` and
+`userPreferences`, `__type(name:"User")` returns an empty fieldList) without writing to a read-only
+system — `reference-write-audit.json` is the SELECT-only evidence. Separately, `format_date`
+(`:228`) still buckets `DATE` cells on the UTC `now_millis` date while
+`formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
+function it shares is now reference-exact, the bucket date is not. That is a new row for the
+coordinator to number.
