@@ -1,0 +1,14 @@
+HTTP/1.1 405 Method Not Allowed
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Allow: GET, POST
+content-length: 107
+Date: Thu, 03 Dec 2026 13:23:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"errors":[{"message":"GraphQL only supports GET and POST requests.","extensions":{"code":"BAD_REQUEST"}}]}

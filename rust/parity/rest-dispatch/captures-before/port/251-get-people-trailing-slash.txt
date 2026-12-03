@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+etag: W/"3bd-/KeQyExEUujvL4k3TYB8L9kp99A"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 957
+date: Thu, 03 Dec 2026 12:16:43 GMT
+
+{"data":{"people":[{"createdBy":{"source":"MANUAL","workspaceMemberId":null,"name":"","context":null},"avatarUrl":"","createdAt":"2026-11-28T16:44:12.635Z","position":0,"avatarFile":null,"jobTitle":"","deletedAt":null,"id":"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed","updatedAt":"2026-11-28T16:44:12.635Z","searchVector":"'bob':1 'diaz':2","linkedinLink":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"name":{"firstName":"Bob","lastName":"Diaz"},"updatedBy":{"source":"MANUAL","workspaceMemberId":null,"name":"System","context":null},"phones":{"primaryPhoneNumber":"","primaryPhoneCountryCode":"","primaryPhoneCallingCode":"","additionalPhones":[]},"emails":{"primaryEmail":"","additionalEmails":[]},"companyId":null}]},"totalCount":1,"pageInfo":{"startCursor":"eyJpZCI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9","endCursor":"eyJpZCI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9","hasNextPage":false,"hasPreviousPage":false}}

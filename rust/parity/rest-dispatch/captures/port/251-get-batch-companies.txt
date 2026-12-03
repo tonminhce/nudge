@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+etag: W/"748-KNG92hX9GEQhnQkyr71XLgSTP9w"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 1864
+date: Thu, 03 Dec 2026 12:24:05 GMT
+
+{"data":{"companies":[{"createdAt":"2026-11-28T16:44:12.635Z","updatedAt":"2026-11-28T16:44:12.635Z","deletedAt":null,"searchVector":"'initech':1","name":"Initech","id":"c071696c-102d-416e-8983-5b5bed694acc","position":0,"createdBy":{"source":"MANUAL","workspaceMemberId":"9f2dd53e-7ac4-4a1e-9c1b-3e6f5a8b2d40","name":"","context":null},"linkedinLink":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"domainName":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"annualRevenue":{"amountMicros":null,"currencyCode":null},"address":{"addressStreet1":"","addressStreet2":"","addressCity":"","addressPostcode":"","addressState":"","addressCountry":"","addressLat":null,"addressLng":null},"updatedBy":{"source":"MANUAL","workspaceMemberId":null,"name":"System","context":null},"accountOwnerId":null},{"createdAt":"2026-11-28T16:44:12.635Z","updatedAt":"2026-11-28T16:44:12.635Z","deletedAt":null,"searchVector":"'acme':1 'corp':2","name":"Acme Corp","id":"feec5bf5-a6cf-441c-acad-8d84d2c18f71","position":1,"createdBy":{"source":"MANUAL","workspaceMemberId":"9f2dd53e-7ac4-4a1e-9c1b-3e6f5a8b2d40","name":"","context":null},"linkedinLink":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"domainName":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"annualRevenue":{"amountMicros":null,"currencyCode":null},"address":{"addressStreet1":"","addressStreet2":"","addressCity":"","addressPostcode":"","addressState":"","addressCountry":"","addressLat":null,"addressLng":null},"updatedBy":{"source":"MANUAL","workspaceMemberId":null,"name":"System","context":null},"accountOwnerId":null}]},"totalCount":2,"pageInfo":{"startCursor":"eyJpZCI6ImMwNzE2OTZjLTEwMmQtNDE2ZS04OTgzLTViNWJlZDY5NGFjYyJ9","endCursor":"eyJpZCI6ImZlZWM1YmY1LWE2Y2YtNDQxYy1hY2FkLThkODRkMmMxOGY3MSJ9","hasNextPage":false,"hasPreviousPage":false}}

@@ -4774,3 +4774,174 @@ compile error.
    acceptance target and 43 is the ref-only count to plan against.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
+
+## The REST path parses its batch segment, its identifier and its export claim before it looks up an object (#251, #252, #280)
+
+Closed on `feature/rest-dispatch` as two commits: `be032844` (#251, #252) and `b211d6ff` (#280). Each
+leg is a RED/GREEN pair on the same test filter, markers in `/tmp/rd/flip-251.log`,
+`/tmp/rd/flip-252.log`, `/tmp/rd/flip-280.log`: `FLIP_RED_RC[251-core-path]=101` with 5 named
+failures then `FLIP_GREEN_RC[251-core-path]=0` / `test result: ok. 33 passed; 0 failed`;
+`FLIP_RED_RC[252-export-refusal]=101` with 4 named failures then `FLIP_GREEN_RC[252-export-refusal]=0`
+/ `test result: ok. 32 passed; 0 failed`; `FLIP_RED_RC[280-batch-order]=101` with 4 named failures
+then `FLIP_GREEN_RC[280-batch-order]=0` / `test result: ok. 39 passed; 0 failed`. Wire evidence is
+the two-sided capture pair in `rust/parity/rest-dispatch/` (`SUMMARY-before.json` measured
+2026-12-03T12:16:42Z against `055d0e53`, `SUMMARY.json` measured 2026-12-03T12:24:04Z against
+`b211d6ff`, both with `productFilesDirtyAtCapture: false` and the node-count guard held, raw
+request/response headers and bodies under `captures-before/` and `captures/`, reference side read-only).
+Batch U merged these two commits into `origin/main` as `a8b01ed1` (+ `fe50e964`, three needless-borrow
+clippy fixes on the batch-path tests), and the published ledger
+(`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`, 139 rows) carries the
+`rest-batch-route` / `rest-batch-segment-order` family `04b4f8d1` added for this divergence; that
+family is what the post-merge re-measure through `rust/tools/measure-batch-ledger.sh` has to drop.
+
+**#280 — the batch segment is the FIRST path segment, for every method.** `batch_prefix` at
+`rust/crates/server/src/query/entry/rest.rs:1655` matches the exact lowercase literal `batch` as
+`path[0]`, `core_segments` at `:1659` returns the tail after it, and the dispatch at `:376` reads the
+object name from that tail, so `POST /rest/batch` keeps the create-many contract (`:378`) while
+`GET /rest/batch/<object>/[duplicates|groupBy|merge]` and
+`DELETE /rest/batch/<object>` reach the batch handlers instead of resolving an object named `batch`.
+The literal is case-sensitive and exact: `Batch`, `batchs` and `/rest/x/batch` are ordinary object
+routes, asserted by `the_reserved_batch_word_matches_only_the_exact_lowercase_literal`.
+
+**#251 — the trailing identifier is validated before the object lookup.** The parse in
+`core_segments`/`:1676` applies the upstream UUID shape to the last segment first, so
+`GET /rest/people/not-a-uuid` answers the reference's identifier refusal rather than
+"object not found", and `PATCH .../restore` still allows its third segment. The rule is the upstream
+`isUuid` shape, not UUIDv4-only (`the_identifier_rule_is_the_upstream_uuid_shape_and_not_version_four_only`).
+
+**#252 — the record-export claim is checked where the route answers.**
+`record_export_request` (`rust/crates/server/src/file/mod.rs:368`) and `record_export_download`
+(`:429`) now reject a missing or malformed claim through `record_export_error` (`:646`) with the
+reference's envelope, and the object key is built at `:462` as `record-export/<file_id>.csv`, so the
+leg does not fall through to the avatar guard.
+
+The core-plane half of the same divergence was handed to the integrator because
+`rust/crates/server/src/query/entry/graphql.rs` belonged to another lane; batch V applied it on main as
+`&["batch", "companies"],` (`rust/crates/server/src/query/entry/graphql.rs:9506` in this merge), so the
+dispatch order and the REST parse now agree. Still open from this block:
+`/rest/open-api/core` differs in document size (port 5,038 bytes vs reference 894,909), the
+`updateMany`/`deleteMany` batch spellings were not probed because the reference answers them only
+with a credentialed mutation, and `GET /file/avatar/<uuid>` differs for a route reason (reference 403
+over 69 bytes, tagged; port 404 over 0 bytes), not a framing one.
+
+## #281 Causes 1 and 2: the method mismatch answers the not-found envelope, and the tag follows the charset
+
+Closed on `feature/rest-dispatch`, files `rust/crates/server/src/routes/mod.rs`,
+`rust/crates/server/src/routes/json_etag.rs` and `rust/crates/server/src/routes/json_charset.rs`. Evidence: RED pins on the pre-fix tree named in
+`/tmp/rd/red281-names.txt` (5 failures, `FLIP_RED_RC[281-method-and-etag]=101`,
+`test result: FAILED. 175 passed; 5 failed; 0 measured; 2316 filtered out`), GREEN in
+`/tmp/rd/flip-281.log` (`FLIP_GREEN_RC[281-method-and-etag]=0, test result: ok. 180 passed; 0 failed`). The first green attempt failed
+to compile (`error[E0433]: cannot find type HeaderName`, `/tmp/rd/flip-281.log:249`), which is not a
+verdict; the retry is the recorded GREEN leg. A second RED/GREEN pair (`/tmp/rd/flip-281-head.log`,
+`/tmp/rd/flip-281-head-green.log`, markers quoted below) closes the HEAD-tag regression that the first
+placement of the layers introduced. Two-sided raw captures live in
+`rust/parity/routes-framing-281/` (`SUMMARY-refonly.json`, `SUMMARY-before.json` captured
+2026-12-03T12:25:28Z against `b211d6ff`, `SUMMARY.json` captured 2026-12-03T13:23:01Z against
+`592f79dd` with `productFilesDirtyAtCapture: false`, each with the port git sha and
+`capturedAtUtc` inside, reference side read-only under `captures-refonly/` and `captures-before/ref/`).
+The intermediate capture that still carried the regression is kept at `/tmp/rd/SUMMARY-after-v1.json`.
+
+**Cause 1 — a matched path with the wrong method.** Axum answers a method mismatch inside the
+`MethodRouter`, and its `RouteFuture` adds the `Allow` header on the way out, so the router-level
+`.fallback(not_found_fallback)` never saw the request. Stripping the header from a layer cannot work
+either: the header is written by the outermost route future, after every router layer has already
+returned. `router()` (`routes/mod.rs:45`) is therefore split in two. `planes` (`:55-94`) keeps every
+route, nest, merge, the csrf layer (`:82`) and `not_found_fallback` (`:86`), and carries the framing
+trio *inside* it — `json_content_charset`, `json_entity_tag`, `json_body_framing` (`:91-93`). The
+outer router serves those planes with `Router::new().fallback_service(planes)` (`:96-97`) and wraps
+them with `method_mismatch_as_not_found` (`:98`), `cors_headers` (`:99`) and `powered_by_header`
+(`:100`), innermost-first. The guard belongs above the planes because it replaces an answer the plane
+already stamped; the trio belongs below it because Axum's route future empties a HEAD body on the way
+out, and a tag layer placed outside that point only ever sees zero bytes. So `cannot_route_response`
+(`routes/mod.rs:103`) builds the whole envelope itself — the reference's 404 JSON body, the shared
+`CHARSET_JSON` spelling (`json_charset.rs:8`) and `entity_tag` (`json_etag.rs:89`) over the exact
+serialized bytes — since no layer under the guard can reach a response the guard produces.
+`method_mismatch_as_not_found` (`:133`) replaces the answer only when it is the declaration-shaped
+refusal — 405, no `content-type`, an exact empty body (`answered_without_a_body`, `:127`). A handler
+that wrote its own refusal keeps it: `/mcp` answers `GET /mcp` with 405, `allow: POST` and a jsonrpc
+body (`rust/crates/server/src/routes/discovery/mcp.rs:56`), which the guard leaves alone — asserted by `a_handler_answered_refusal_keeps_its_own_status_and_declaration`.
+Moving `cors_headers` outside the planes is also what removes the spurious declaration from the
+preflight: pre-fix, `OPTIONS /healthz` short-circuited inside a `MethodRouter`-layered chain and the
+outer route future stamped `allow: GET,HEAD` on the 204 (measured in the RED failure message); now the
+preflight never reaches a `MethodRouter`, so `access-control-allow-methods` survives and `allow` does
+not appear.
+
+**The first placement cost the HEAD tag, and the pin that caught it.** The layer set above landed
+once with all four layers outside the planes, and the re-capture showed a divergence the pre-fix
+capture did not have: `HEAD /healthz` answered 200 with `content-length: 49` and no `etag`, while the
+reference tags the same leg `W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"`. That is `json_entity_tag`'s
+`size == 0` early return (`json_etag.rs:36`) acting on the body Axum had already emptied, so the trio
+moved back inside `planes`. `a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body` is RED on
+that tree — `FLIP_RED_RC[head-leg-tag]=101`, `test result: FAILED. 180 passed; 1 failed; 0 measured;
+2316 filtered out` (`/tmp/rd/flip-281-head.log`), the etag assertions the only failures — and GREEN
+after the move: `FMT_CHECK_RC=1` cleared by `FMT_APPLY_RC=0` (38 lines), `FLIP_GREEN_RC[head-leg-tag]=0`,
+`test result: ok. 181 passed; 0 failed`, `COMPILE_ERROR_LINES=0` (`/tmp/rd/flip-281-head-green.log`).
+The pin asserts the head leg's `etag` and `content-length` equal its GET leg's and that the head body
+is empty, so it cannot be satisfied by a tag the response does not carry.
+
+**A mismatch shape that must keep its own declaration.** The battery gained `c1-put-metadata`
+(`PUT /metadata`, bodyless) to test the guard against a raw-plane method refusal rather than a
+route-level one. Both sides answer 405 with `allow: GET, POST`,
+`content-type: application/json; charset=utf-8` and an exact 107-byte body, untagged, so that refusal
+comes from the metadata plane's own `MethodRouter`, never from `cannot_route_response`, and no
+`UNTAGGED_PREFIXES` case is needed in the hand-framed envelope.
+
+The re-pointed existing pin is `a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope`
+(formerly `a_write_method_outside_the_graphql_plane_is_still_refused`, which asserted 405). It now runs
+against the live `crate::routes::router(...)` instead of a one-route fixture and asserts 404, the
+absence of `allow`, and the exact 70-byte body, at the same strictness: the measured leg is
+`PUT /healthz` → reference 404 over 70 bytes, `content-type: application/json; charset=utf-8`,
+`etag: W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"`, port pre-fix 405 with `allow: GET,HEAD` and no body.
+`every_method_reaches_the_graphql_endpoint_without_a_method_declaration` is untouched: the guard
+narrows only 405-shaped answers, so the `/graphql` nest still carries POST/PUT/PATCH/DELETE into the
+endpoint.
+
+Live confirmation, from the port instance itself rather than a fixture
+(`rust/parity/routes-framing-281/captures/port/c1-*.txt`): `POST /healthz` 404 over 71 bytes tagged
+`W/"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs"`, `PUT /healthz` 404 over 70 bytes `W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"`,
+`DELETE /healthz` 404 over 73 bytes `W/"49-furdN0GoeaBuoJY/OlXCtphcq9M"`, `GET /oauth/introspect` 404 over
+79 bytes `W/"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8"`, `POST /auth/apps/authorize` 404 over 83 bytes
+`W/"53-y7Zqy9KZUw9MhlxIy9onsnJvoPY"` — each byte-identical to the reference capture of the same leg in
+`captures/ref/`, each with `content-type: application/json; charset=utf-8` and no `allow` line.
+`OPTIONS /healthz` answers 204 over 0 bytes with no `allow`. `GET /metadata` still answers 200 with
+`allow: GET, POST`, the declaration the reference itself sends.
+
+**Battery census after both legs.** `rust/parity/routes-framing-281/probe.py` now runs 29 legs (was
+28; the addition is `c1-put-metadata`), two-sided, every method-mismatch leg uncredentialed and
+bodyless, with the people/companies `totalCount` guard held on both sides before and after
+(`nodeCountGuardHeld: true`), so no leg can write. Divergences by axis, pre-fix → post-fix, over the
+fields the ledger's framing leg scores: status 7 → 2, content-type 7 → 2, entity tag 9 → 2 on the
+literal and 9 → 1 on presence, `allow` 8 → 0, declared length 9 → 4. The residuals are four legs, and
+each belongs to a different cause: `c1-post-metadata` (reference 415 over no body, port 200 over 117
+bytes) is Cause 3, the request content-type dispatch of #181; `c2-get-file-avatar` (reference 403 over
+69 tagged bytes, port 404 over 0) is route work; `c2-get-api-catalog` diverges on the tag literal and
+the length only because the two linkset documents differ in size (1745 vs 1513) — Cause 4, both sides
+tag it; `c2-get-frontend-nope` diverges on declared length alone (103,235 vs 6,433), the shell body.
+An axis the instrument never compares: `header_order` differs on all 29 legs, the reference answering
+with `connection`/`keep-alive` trailing and the port answering in hyper's order with neither. No
+framing row turns on header order, so it is recorded here as measured rather than claimed as parity.
+
+**Cause 2 — which legs get an entity tag.** `is_taggable` (`routes/json_etag.rs:58`) dropped the
+`application/json` MIME equality and now tags any response whose `content-type` carries a `charset=`
+parameter, while the streamed shell stays untagged because the reference serves it through the static
+handler that sets `CDN-Cache-Control`/`Cloudflare-CDN-Cache-Control` (`STREAMED_SHELL_MARKERS`,
+`routes/json_etag.rs:22`). `UNTAGGED_PREFIXES` (`/graphql`, `/metadata`) is unchanged — both sides
+emit no tag there. Measured legs, all reference-side reads: `GET /emailing/unsubscribe` → 400 over
+685 bytes tagged `W/"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g"` (text/html + charset, port pre-fix untagged);
+`GET /.well-known/api-catalog` → 200 over 1745 bytes tagged
+`W/"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI"` (application/linkset+json + charset, port untagged);
+`GET /nope-frontend-xyz` → 200 over 103235 bytes with the two CDN markers and no tag (the port's own shell leg carries `cdn-cache-control` and `cloudflare-cdn-cache-control` over an exact 6,433-byte `content-length`, so the marker rule — not the size guard — is what keeps it untagged); bare
+`application/json` writers (`/rest` refusals) stay untagged on both sides, which is why
+`a_leg_written_without_a_charset_parameter_carries_no_tag` stays. The tag FORM needed no change —
+`entity_tag` already reproduces the npm `etag` weak form byte-for-byte.
+
+Ceilings recorded with the row: `c2-problem-json-accept` in
+`rust/parity/routes-framing-281/captures-before/ref/` shows the reference answers an
+`Accept: application/problem+json` request with `application/json; charset=utf-8` over 49 bytes, tagged
+`W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"`, so no `problem+json` rule is needed; a taggable reference body
+above `MAX_TAGGED_BODY_BYTES` could not be reached on any shipped route, so that constant stays a
+port-side buffer guard rather than a parity claim. Cause 3
+(`POST /graphql` 400-vs-200, `POST /metadata` 415-vs-200, `GET /graphql` body length) is the
+request content-type dispatch of #181 and Cause 4 (api-catalog 1745 vs 1513 body bytes) is the
+discovery/linkset content family — neither moves with this commit. `GET /file/avatar/<uuid>`
+(reference 403 over 69 bytes, tagged; port 404 over 0 bytes) is still open as route-port work.

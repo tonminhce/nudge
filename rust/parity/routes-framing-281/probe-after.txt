@@ -1,0 +1,71 @@
+tool=rust/parity/routes-framing-281/probe.py
+measuredAt=2026-12-03T13:23:01Z
+branch=feature/rest-dispatch head=592f79dd productFilesDirty=false
+ref=127.0.0.1:3001 host=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+port=http://127.0.0.1:3093 binary=pid 83180 /tmp/nudge-target-rest-dispatch/debug/nudge-server
+  ref  POST    /healthz                           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   71 body=   71 msg='{"message":"Cannot POST /healthz","error":"Not Found","statusCod'
+  ref  PUT     /healthz                           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   70 body=   70 msg='{"message":"Cannot PUT /healthz","error":"Not Found","statusCode'
+  ref  DELETE  /healthz                           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   73 body=   73 msg='{"message":"Cannot DELETE /healthz","error":"Not Found","statusC'
+  ref  OPTIONS /healthz                           -> 204 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  ref  GET     /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=   49 msg='{"status":"ok","info":{},"error":{},"details":{}}'
+  ref  HEAD    /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=    0 msg=''
+  ref  POST    /auth/apps/authorize               -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   83 body=   83 msg='{"message":"Cannot POST /auth/apps/authorize","error":"Not Found'
+  ref  OPTIONS /auth/apps/authorize               -> 204 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  ref  GET     /oauth/introspect                  -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   79 body=   79 msg='{"message":"Cannot GET /oauth/introspect","error":"Not Found","s'
+  ref  OPTIONS /oauth/introspect                  -> 204 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  ref  POST    /oauth/introspect                  -> 400 ct=application/json; charset=utf-8      etag=YES allow=             len=  134 body=  134 msg='{"message":["token must be shorter than or equal to 4096 charact'
+  ref  POST    /emailing/unsubscribe              -> 400 ct=text/html; charset=utf-8             etag=YES allow=             len=  685 body=  685 msg='<!doctype html><html><head><meta charset="utf-8" /><meta name="v'
+  ref  GET     /emailing/unsubscribe              -> 400 ct=text/html; charset=utf-8             etag=YES allow=             len=  685 body=  685 msg='<!doctype html><html><head><meta charset="utf-8" /><meta name="v'
+  ref  POST    /.well-known/api-catalog           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   87 body=   87 msg='{"message":"Cannot POST /.well-known/api-catalog","error":"Not F'
+  ref  GET     /.well-known/api-catalog           -> 200 ct=application/linkset+json; profile="h etag=YES allow=             len= 1745 body= 1745 msg='{\n  "linkset": [\n    {\n      "anchor": "http://ws-17jjf9u2w16ju9'
+  ref  GET     /rest/open-api/core                -> 403 ct=application/json                     etag=no  allow=             len=    - body=   92 msg='{"statusCode":403,"messages":["Missing authentication token"],"e'
+  ref  POST    /graphql                           -> 200 ct=application/json                     etag=no  allow=             len=    - body=  218 msg='{"errors":[{"message":"Authentication required","extensions":{"s'
+  ref  DELETE  /graphql                           -> 200 ct=application/json                     etag=no  allow=             len=    - body=  218 msg='{"errors":[{"message":"Authentication required","extensions":{"s'
+  ref  GET     /graphql                           -> 200 ct=application/json                     etag=no  allow=             len=    - body=  218 msg='{"errors":[{"message":"Authentication required","extensions":{"s'
+  ref  GET     /metadata                          -> 200 ct=application/json; charset=utf-8      etag=no  allow=GET, POST    len=   89 body=   89 msg='{"errors":[{"message":"Must provide query string.","extensions":'
+  ref  POST    /metadata                          -> 415 ct=                                     etag=no  allow=             len=    - body=    0 msg=''
+  ref  PUT     /metadata                          -> 405 ct=application/json; charset=utf-8      etag=no  allow=GET, POST    len=  107 body=  107 msg='{"errors":[{"message":"GraphQL only supports GET and POST reques'
+  ref  GET     /file/avatar/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc -> 403 ct=application/json; charset=utf-8      etag=YES allow=             len=   69 body=   69 msg='{"message":"Forbidden resource","error":"Forbidden","statusCode"'
+  ref  GET     /file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc -> 403 ct=application/json; charset=utf-8      etag=YES allow=             len=   69 body=   69 msg='{"message":"Forbidden resource","error":"Forbidden","statusCode"'
+  ref  GET     /nope-frontend-xyz                 -> 200 ct=text/html; charset=utf-8             etag=no  allow=             len=103235 body=103235 msg='<!doctype html>\n<html lang="en" translate="no" class="light">\n  '
+  ref  GET     /rest/people                       -> 403 ct=application/json                     etag=no  allow=             len=    - body=   92 msg='{"statusCode":403,"messages":["Missing authentication token"],"e'
+  ref  GET     /healthz                           -> 304 ct=                                     etag=YES allow=             len=    - body=    0 msg=''
+  ref  GET     /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=   49 msg='{"status":"ok","info":{},"error":{},"details":{}}'
+  ref  GET     /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=   49 msg='{"status":"ok","info":{},"error":{},"details":{}}'
+  port POST    /healthz                           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   71 body=   71 msg='{"message":"Cannot POST /healthz","error":"Not Found","statusCod'
+  port PUT     /healthz                           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   70 body=   70 msg='{"message":"Cannot PUT /healthz","error":"Not Found","statusCode'
+  port DELETE  /healthz                           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   73 body=   73 msg='{"message":"Cannot DELETE /healthz","error":"Not Found","statusC'
+  port OPTIONS /healthz                           -> 204 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  port GET     /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=   49 msg='{"status":"ok","info":{},"error":{},"details":{}}'
+  port HEAD    /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=    0 msg=''
+  port POST    /auth/apps/authorize               -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   83 body=   83 msg='{"message":"Cannot POST /auth/apps/authorize","error":"Not Found'
+  port OPTIONS /auth/apps/authorize               -> 204 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  port GET     /oauth/introspect                  -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   79 body=   79 msg='{"message":"Cannot GET /oauth/introspect","error":"Not Found","s'
+  port OPTIONS /oauth/introspect                  -> 204 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  port POST    /oauth/introspect                  -> 400 ct=application/json; charset=utf-8      etag=YES allow=             len=  134 body=  134 msg='{"message":["token must be shorter than or equal to 4096 charact'
+  port POST    /emailing/unsubscribe              -> 400 ct=text/html; charset=utf-8             etag=YES allow=             len=  685 body=  685 msg='<!doctype html><html><head><meta charset="utf-8" /><meta name="v'
+  port GET     /emailing/unsubscribe              -> 400 ct=text/html; charset=utf-8             etag=YES allow=             len=  685 body=  685 msg='<!doctype html><html><head><meta charset="utf-8" /><meta name="v'
+  port POST    /.well-known/api-catalog           -> 404 ct=application/json; charset=utf-8      etag=YES allow=             len=   87 body=   87 msg='{"message":"Cannot POST /.well-known/api-catalog","error":"Not F'
+  port GET     /.well-known/api-catalog           -> 200 ct=application/linkset+json; profile="h etag=YES allow=             len= 1513 body= 1513 msg='{\n  "linkset": [\n    {\n      "anchor": "http://127.0.0.1:3093/re'
+  port GET     /rest/open-api/core                -> 403 ct=application/json                     etag=no  allow=             len=    - body=   92 msg='{"statusCode":403,"messages":["Missing authentication token"],"e'
+  port POST    /graphql                           -> 200 ct=application/json                     etag=no  allow=             len=    - body=  218 msg='{"errors":[{"message":"Authentication required","extensions":{"s'
+  port DELETE  /graphql                           -> 200 ct=application/json                     etag=no  allow=             len=    - body=  218 msg='{"errors":[{"message":"Authentication required","extensions":{"s'
+  port GET     /graphql                           -> 200 ct=application/json                     etag=no  allow=             len=    - body=  218 msg='{"errors":[{"message":"Authentication required","extensions":{"s'
+  port GET     /metadata                          -> 200 ct=application/json; charset=utf-8      etag=no  allow=GET, POST    len=   89 body=   89 msg='{"errors":[{"message":"Must provide query string.","extensions":'
+  port POST    /metadata                          -> 200 ct=application/json; charset=utf-8      etag=no  allow=             len=  117 body=  117 msg='{"errors":[{"message":"POST body missing, invalid, or not JSON."'
+  port PUT     /metadata                          -> 405 ct=application/json; charset=utf-8      etag=no  allow=GET, POST    len=  107 body=  107 msg='{"errors":[{"message":"GraphQL only supports GET and POST reques'
+  port GET     /file/avatar/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc -> 404 ct=                                     etag=no  allow=             len=    0 body=    0 msg=''
+  port GET     /file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc -> 403 ct=application/json; charset=utf-8      etag=YES allow=             len=   69 body=   69 msg='{"message":"Forbidden resource","error":"Forbidden","statusCode"'
+  port GET     /nope-frontend-xyz                 -> 200 ct=text/html; charset=utf-8             etag=no  allow=             len= 6433 body= 6433 msg='<!doctype html>\n<html lang="en" translate="no" class="light">\n  '
+  port GET     /rest/people                       -> 403 ct=application/json                     etag=no  allow=             len=    - body=   92 msg='{"statusCode":403,"messages":["Missing authentication token"],"e'
+  port GET     /healthz                           -> 304 ct=                                     etag=YES allow=             len=    - body=    0 msg=''
+  port GET     /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=   49 msg='{"status":"ok","info":{},"error":{},"details":{}}'
+  port GET     /healthz                           -> 200 ct=application/json; charset=utf-8      etag=YES allow=             len=   49 body=   49 msg='{"status":"ok","info":{},"error":{},"details":{}}'
+
+row-count guard (uncredentialed legs cannot resolve these, value must be a parsed int):
+  ref  /rest/people?limit=1       1 -> 1  OK
+  ref  /rest/companies?limit=1    2 -> 2  OK
+  port /rest/people?limit=1       1 -> 1  OK
+  port /rest/companies?limit=1    2 -> 2  OK
+
+WROTE routes-framing-281/SUMMARY.json

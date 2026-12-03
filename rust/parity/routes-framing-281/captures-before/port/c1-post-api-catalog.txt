@@ -1,0 +1,12 @@
+HTTP/1.1 404 Not Found
+content-type: application/json; charset=utf-8
+vary: Origin
+etag: W/"57-XdnVIGFtNNk7nV9ZCrDlmqjtMiQ"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+x-powered-by: Express
+content-length: 87
+date: Thu, 03 Dec 2026 12:26:32 GMT
+
+{"message":"Cannot POST /.well-known/api-catalog","error":"Not Found","statusCode":404}

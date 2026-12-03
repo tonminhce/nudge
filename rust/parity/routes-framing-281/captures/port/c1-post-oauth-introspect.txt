@@ -1,0 +1,12 @@
+HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+etag: W/"86-GM+FSCEe2FFCfLL5PJJT6o6R08s"
+content-length: 134
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+date: Thu, 03 Dec 2026 13:24:02 GMT
+
+{"message":["token must be shorter than or equal to 4096 characters","token must be a string"],"error":"Bad Request","statusCode":400}

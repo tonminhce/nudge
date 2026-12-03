@@ -1,0 +1,14 @@
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 70
+ETag: W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"
+Date: Thu, 03 Dec 2026 13:23:01 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"message":"Cannot PUT /healthz","error":"Not Found","statusCode":404}

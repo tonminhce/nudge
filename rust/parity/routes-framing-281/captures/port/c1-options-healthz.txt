@@ -1,0 +1,10 @@
+HTTP/1.1 204 No Content
+content-length: 0
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE
+access-control-expose-headers: WWW-Authenticate
+vary: Origin, Access-Control-Request-Headers
+x-powered-by: Express
+date: Thu, 03 Dec 2026 13:23:32 GMT
+
