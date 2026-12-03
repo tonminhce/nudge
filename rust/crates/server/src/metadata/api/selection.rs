@@ -11620,7 +11620,7 @@ pub fn argument_default(root: &str, arg: &str) -> Option<Value> {
     arg_default_text(root, arg).and_then(|text| serde_json::from_str(text).ok())
 }
 
-fn variable_argument(raw: &str, argument: &str) -> Option<String> {
+fn variable_argument(raw: &str, argument: &str) -> Option<(String, usize)> {
     let bytes = raw.as_bytes();
     let mut search = 0;
 
@@ -11641,12 +11641,13 @@ fn variable_argument(raw: &str, argument: &str) -> Option<String> {
                     cursor += 1;
                 }
                 if cursor < bytes.len() && bytes[cursor] == b'$' {
+                    let dollar = cursor;
                     cursor += 1;
                     let name_start = cursor;
                     while cursor < bytes.len() && is_identifier_byte(bytes[cursor]) {
                         cursor += 1;
                     }
-                    return Some(raw[name_start..cursor].to_string());
+                    return Some((raw[name_start..cursor].to_string(), dollar));
                 }
             }
         }
@@ -11661,7 +11662,7 @@ fn from_variable(raw: &str, argument: &str) -> bool {
     variable_argument(raw, argument).is_some()
 }
 
-fn declared_type(raw: &str, variable: &str) -> Option<String> {
+fn declared_type(raw: &str, variable: &str) -> Option<(String, usize)> {
     let mut search = 0;
 
     while let Some(offset) = raw[search..].find('$') {
@@ -11688,13 +11689,20 @@ fn declared_type(raw: &str, variable: &str) -> Option<String> {
                 cursor += 1;
             }
             if cursor > type_start {
-                return Some(raw[type_start..cursor].to_string());
+                return Some((raw[type_start..cursor].to_string(), start));
             }
         }
         search = end;
     }
 
     None
+}
+
+fn source_position(raw: &str, offset: usize) -> (usize, usize) {
+    let before = &raw[..offset];
+    let line = before.matches('\n').count() + 1;
+    let column = before.len() - before.rfind('\n').map(|index| index + 1).unwrap_or(0) + 1;
+    (line, column)
 }
 
 fn is_identifier_byte(byte: u8) -> bool {
@@ -11705,6 +11713,13 @@ fn type_compatible(declared: &str, expected: &str) -> bool {
     let declared = declared.trim();
     let expected = expected.trim();
 
+    if is_list_type(expected) {
+        return is_list_type(declared)
+            && type_compatible(element_type(declared), element_type(expected));
+    }
+    if is_list_type(declared) {
+        return false;
+    }
     if is_required(expected) {
         return is_required(declared)
             && type_compatible(element_type(declared), element_type(expected));
@@ -11712,11 +11727,7 @@ fn type_compatible(declared: &str, expected: &str) -> bool {
     if is_required(declared) {
         return type_compatible(bare_type(declared), expected);
     }
-    if is_list_type(expected) {
-        return is_list_type(declared)
-            && type_compatible(element_type(declared), element_type(expected));
-    }
-    !is_list_type(declared) && declared == expected
+    declared == expected
 }
 
 fn position_compatible(declared: &str, expected: &str, location_has_default: bool) -> bool {
@@ -12287,14 +12298,23 @@ fn validate_arguments(
                 .unwrap_or_else(|| lit_from_json(value))
         };
 
-        if let Some(name) = &variable {
-            if let Some(declared) = declared_type(raw, name) {
+        if let Some((name, use_offset)) = &variable {
+            if let Some((declared, definition_offset)) = declared_type(raw, name) {
                 let position_has_default = arg_default_text(&field.name, arg).is_some();
 
                 if !position_compatible(&declared, type_ref, position_has_default) {
-                    outcome.errors.push(GraphQlError::validation(format!(
-                        "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
-                    )));
+                    let (use_line, use_column) = source_position(raw, *use_offset);
+                    let (definition_line, definition_column) =
+                        source_position(raw, definition_offset);
+                    outcome.errors.push(
+                        GraphQlError::validation(format!(
+                            "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
+                        ))
+                        .with_locations(&[
+                            (definition_line, definition_column),
+                            (use_line, use_column),
+                        ]),
+                    );
                 }
             }
         }
@@ -12303,7 +12323,7 @@ fn validate_arguments(
             if !is_required(type_ref) {
                 continue;
             }
-            let Some(name) = &variable else {
+            let Some((name, _)) = &variable else {
                 outcome.errors.push(GraphQlError::validation(format!(
                     "Expected value of type \"{type_ref}\", found null."
                 )));
@@ -13025,6 +13045,52 @@ mod tests {
                 json!({ "id": "00000000-0000-0000-0000-000000000000" })
             ),
             vec!["Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\"."]
+        );
+    }
+
+    #[test]
+    fn a_list_variable_at_a_scalar_position_carries_the_type_mismatch_refusal() {
+        let (codes, coerce) = codes_and_coercion(
+            "mutation D($id: [String!]!){ deleteView(id:$id) }",
+            json!({ "id": ["x"] }),
+        );
+        assert_eq!(codes, vec!["GRAPHQL_VALIDATION_FAILED"]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(
+                "mutation D($id: [String!]!){ deleteView(id:$id) }",
+                json!({ "id": ["x"] })
+            ),
+            vec!["Variable \"$id\" of type \"[String!]!\" used in position expecting type \"String!\"."]
+        );
+    }
+
+    #[test]
+    fn variable_type_mismatches_carry_the_definition_and_use_locations() {
+        let outcome = outcome_of(
+            "query($id: UUID!){getPageLayout(id:$id){id}}",
+            json!({ "id": "not-a-uuid" }),
+        );
+        assert_eq!(outcome.errors.len(), 1);
+        assert_eq!(
+            outcome.errors[0].locations.as_deref(),
+            Some(&json!([
+                { "line": 1, "column": 7 },
+                { "line": 1, "column": 36 }
+            ]))
+        );
+
+        let outcome = outcome_of(
+            "query X(\n  $id: UUID!\n){getPageLayout(id:$id){id}}",
+            json!({ "id": "not-a-uuid" }),
+        );
+        assert_eq!(outcome.errors.len(), 1);
+        assert_eq!(
+            outcome.errors[0].locations.as_deref(),
+            Some(&json!([
+                { "line": 2, "column": 3 },
+                { "line": 3, "column": 20 }
+            ]))
         );
     }
 
