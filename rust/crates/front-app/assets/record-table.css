@@ -82,59 +82,84 @@ html {
 }
 
 .record-table-add-new-row {
-  display: grid;
-  grid-template-columns: 40px var(--record-add-new-width, 210px) minmax(0, 1fr);
-  align-items: stretch;
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
   height: 32px;
+  min-width: 0;
+  width: 100%;
+}
+
+.record-table-add-new-row > .cell-drag {
+  box-sizing: border-box;
+  flex: none;
+  height: 100%;
+  min-width: var(--record-table-drag-drop-width);
+  padding: 0;
+  width: var(--record-table-drag-drop-width);
+}
+
+.record-table-add-new-row > .record-table-add-new-icon {
+  align-items: center;
+  background: var(--t-background-primary);
+  box-sizing: border-box;
+  color: var(--t-font-color-tertiary);
+  display: flex;
+  flex: none;
+  height: 100%;
+  inset-inline-start: var(--record-table-drag-drop-width);
+  justify-content: center;
+  min-width: var(--record-table-checkbox-width);
+  padding: 0;
+  position: sticky;
+  width: var(--record-table-checkbox-width);
 }
 
 .record-table-add-new-row .record-table-add-new-cell {
-  grid-column: 2;
-  display: flex;
   align-items: center;
+  background: var(--t-background-primary);
+  border-bottom: 1px solid var(--t-border-color-light);
+  cursor: pointer;
+  display: flex;
   height: 100%;
+  inset-inline-start: var(--record-table-first-column-left);
+  justify-content: start;
+  position: sticky;
+  width: var(--record-add-new-width, 210px);
 }
 
 .record-table-add-new-row .record-table-add-new {
-  display: grid;
-  grid-template-columns: 12px 28px minmax(0, 1fr);
   align-items: center;
-  width: 100%;
+  background: transparent;
+  border: 0;
+  box-sizing: border-box;
+  color: var(--t-font-color-tertiary);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font: inherit;
   height: 100%;
   padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--t-font-color-tertiary);
-  font: inherit;
+  position: relative;
   text-align: left;
-  cursor: pointer;
+  width: 100%;
 }
 
 .record-table-add-new-row .record-table-add-new:hover {
   background: transparent;
 }
 
-.record-table-add-new-row .record-table-add-new > .record-table-add-new-icon {
-  grid-column: 2;
-  display: flex;
-  width: 14px;
-  justify-self: center;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
 .record-table-add-new-row .record-table-add-new > .record-table-add-new-label {
-  grid-column: 3;
-  display: flex;
-  align-items: center;
-  width: fit-content;
+  display: block;
   margin-left: 8px;
+  min-width: 0;
   padding: 0;
+  position: absolute;
   white-space: nowrap;
 }
 
-.record-table-add-new-row .record-table-add-new:hover > .record-table-add-new-icon,
+.record-table-add-new-row:hover > .record-table-add-new-icon,
 .record-table-add-new-row .record-table-add-new:hover > .record-table-add-new-label {
   background: var(--t-background-secondary);
 }
@@ -150,10 +175,6 @@ html {
 
 .record-table-row > .record-table-cell {
   border-right: 1px solid var(--t-border-color-light);
-}
-
-.record-table-aggregates {
-  grid-template-columns: 40px var(--record-field-tracks) 32px minmax(0, 1fr);
 }
 
 @media (min-width: 769px) {
@@ -770,6 +791,7 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   position: fixed;
   top: calc(100% - 1px);
   width: 1px;
+}
 
 html {
   scrollbar-color: #ebebeb transparent;
@@ -806,11 +828,11 @@ html.dark {
 
 .record-table-head > .record-header-cell {
   color: var(--t-font-color-tertiary);
+  display: block;
 }
 
 .record-table-head > .record-table-column-field-0 {
   background-color: var(--t-background-primary);
-  inset-inline-end: 0;
   inset-inline-start: var(--record-table-first-column-left);
   position: sticky;
   z-index: 14;
@@ -837,29 +859,6 @@ html.dark {
   z-index: 8;
 }
 
-.record-table-aggregates > .record-table-column-field-0 {
-  inset-inline-start: var(--record-table-first-column-left);
-  z-index: 9;
-}
-
-.record-table-head {
-  left: auto;
-  position: sticky;
-}
-
 .record-table-head > .cell-checkbox {
   display: block;
-}
-
-.record-table-add-new-row {
-  align-items: center;
-  cursor: pointer;
-}
-
-.record-table-add-new-row > .record-table-add-new-cell {
-  border-bottom: 1px solid var(--t-border-color-light);
-  inset-inline-start: var(--record-table-first-column-left);
-  justify-content: flex-start;
-  min-width: auto;
-  position: sticky;
 }

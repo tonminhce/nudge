@@ -296,9 +296,65 @@ try {
     const headingEl = isNudge ? q(RULES.titleHeading) : headingCandidates[0] ?? null;
     put('titleHeading', headingEl);
     put('titleIcon', headingEl?.parentElement?.querySelector('svg') ?? headingEl?.previousElementSibling?.querySelector?.('svg') ?? null);
-    put('toolbarRow', isNudge ? q(RULES.toolbarActions) : filterBtn?.parentElement ?? null);
+    const actionsScope = (btn) => {
+      let node = btn;
+      while (node) {
+        const labels = [...node.querySelectorAll('button')].map((b) => (b.textContent ?? '').trim().toLowerCase());
+        if (labels.filter((l) => /filter|sort|options|column/.test(l)).length >= 2) return node;
+        node = node.parentElement;
+      }
+      return btn?.parentElement ?? null;
+    };
+    put('toolbarRow', actionsScope(filterBtn) ?? (isNudge ? q(RULES.toolbarActions) : null));
     put('recordCount', isNudge ? q(RULES.recordCount) : null);
     put('emptyState', isNudge ? q(RULES.emptyState) : null);
+
+    const ruleHits = (el) => {
+      if (!el) return [];
+      const props = ['display', 'position', 'z-index', 'width', 'min-width', 'flex-direction', 'align-items', 'color'];
+      const hits = [];
+      for (const sheet of document.styleSheets) {
+        let rules = null;
+        try { rules = sheet.cssRules; } catch { continue; }
+        if (!rules) continue;
+        for (const rule of rules) {
+          if (!rule.selectorText || !rule.style) continue;
+          let matched = false;
+          for (const part of rule.selectorText.split(',')) {
+            try { if (el.matches(part.trim())) { matched = true; break; } } catch {}
+          }
+          if (!matched) continue;
+          const decl = {};
+          for (const prop of props) {
+            const value = rule.style.getPropertyValue(prop);
+            if (value) decl[prop] = value;
+          }
+          if (Object.keys(decl).length > 0) {
+            hits.push({ sheet: String(sheet.href || 'inline').split('/').pop(), sel: rule.selectorText.slice(0, 90), decl });
+          }
+        }
+      }
+      return hits;
+    };
+    const dumpNode = (key, el) => {
+      dump[key] = el
+        ? {
+            tag: el.tagName.toLowerCase(),
+            cls: String(el.getAttribute('class') || '').slice(0, 90),
+            inlineStyle: el.getAttribute('style'),
+            html: el.outerHTML.slice(0, 320),
+            rules: ruleHits(el),
+          }
+        : { found: false };
+    };
+    const dump = {};
+    dumpNode('filterButton', filterBtn);
+    dumpNode('toolbarRow', actionsScope(filterBtn));
+    dumpNode('nameChip', nameCell ? nameCell.querySelector('a[class*="_chip"], [class*="_chip"], .t-chip') : null);
+    dumpNode('nameCell', nameCell);
+    dumpNode('titleHeading', headingEl);
+    dumpNode('row0', row0);
+    dumpNode('headCellField0', headCellAt(0));
 
     const tokens = {};
     const themed = document.querySelector('.light, .dark, [class*="theme"]') ?? document.documentElement;
@@ -324,6 +380,7 @@ try {
       headSticky: (() => { const s = getComputedStyle(headRowEl ?? document.body); return { position: s.position, top: s.top, zIndex: s.zIndex }; })(),
       gridVersion: 'index',
       nodes,
+      dump,
       tokens,
       bodyText: (document.body.innerText ?? '').replace(/\\s+/g, ' ').trim().slice(0, 2500),
     });

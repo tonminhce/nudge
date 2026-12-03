@@ -1469,9 +1469,12 @@ fn record_table_rating(rating: CellRating) -> AnyView {
 fn record_table_add_new_row(on_add: UnsyncCallback<()>) -> AnyView {
     view! {
         <div class="record-table-add-new-row">
+            <div class="cell-drag record-table-column-drag-and-drop"></div>
+            <div class="cell-checkbox record-table-add-new-icon">
+                <IconPlus size=14 stroke=IconStroke::Sm />
+            </div>
             <div class="record-table-add-new-cell">
                 <button type="button" class="record-table-add-new" on:click=move |_| on_add.run(())>
-                    <span class="record-table-add-new-icon"><IconPlus size=14 stroke=IconStroke::Sm /></span>
                     <span class="record-table-add-new-label">"Add New"</span>
                 </button>
             </div>
@@ -5206,7 +5209,7 @@ mod tests {
         assert!(nodes.iter().any(|node| node.has_class("record-column-icon")
             && node.has_ancestor_class("record-header-cell")));
         let icon_at = html.find("tabler-icon-mail").expect("icon markup");
-        let label_at = html.find("emails").expect("column label");
+        let label_at = html.find(">emails<").expect("column label");
         assert!(icon_at < label_at, "the icon must precede the column label");
 
         let cell = nodes
@@ -5377,6 +5380,117 @@ mod tests {
         assert!(
             css.contains("body.record-column-dragging {\n  cursor: grabbing;"),
             "dragging cursor rule missing"
+        );
+    }
+
+    #[test]
+    fn the_frozen_column_rules_are_live_and_carry_the_measured_ladder() {
+        let css = include_str!("../assets/record-table.css");
+        let opened = css.chars().filter(|character| *character == '{').count();
+        let closed = css.chars().filter(|character| *character == '}').count();
+        assert_eq!(opened, closed, "an unbalanced brace nests every later rule");
+
+        let rule = |selector: &str| -> String {
+            css.split(selector)
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let head_drag = rule("\n.record-table-head > .cell-drag {");
+        for measured in [
+            "inset-inline-start: 0px",
+            "min-width: var(--record-table-drag-drop-width)",
+            "position: sticky",
+            "z-index: 14",
+            "border-bottom: 1px solid var(--t-background-primary)",
+            "cursor: pointer",
+        ] {
+            assert!(head_drag.contains(measured), "head drag rule missing {measured}");
+        }
+        let head_checkbox = rule("\n.record-table-head > .cell-checkbox {");
+        for measured in [
+            "inset-inline-start: var(--record-table-drag-drop-width)",
+            "min-width: var(--record-table-checkbox-width)",
+            "position: sticky",
+            "top: 0",
+            "z-index: 14",
+        ] {
+            assert!(
+                head_checkbox.contains(measured),
+                "head checkbox rule missing {measured}"
+            );
+        }
+        let head_first_field = rule("\n.record-table-head > .record-table-column-field-0 {");
+        for measured in [
+            "inset-inline-start: var(--record-table-first-column-left)",
+            "position: sticky",
+            "z-index: 14",
+        ] {
+            assert!(
+                head_first_field.contains(measured),
+                "head first column rule missing {measured}"
+            );
+        }
+        assert!(
+            !head_first_field.contains("inset-inline-end"),
+            "the reference leaves the first head column inset open: {head_first_field}"
+        );
+        let row_cell = rule("\n.record-table-row > .table-cell-0-0 {");
+        for measured in [
+            "inset-inline-start: var(--record-table-first-column-left)",
+            "position: sticky",
+            "z-index: 8",
+        ] {
+            assert!(row_cell.contains(measured), "row first column rule missing {measured}");
+        }
+        let add_new = rule("\n.record-table-add-new-row {");
+        for measured in [
+            "align-items: center",
+            "cursor: pointer",
+            "display: flex",
+            "min-width: 0",
+        ] {
+            assert!(add_new.contains(measured), "add new row rule missing {measured}");
+        }
+        let add_new_cell = rule(".record-table-add-new-row .record-table-add-new-cell {");
+        for measured in [
+            "justify-content: start",
+            "inset-inline-start: var(--record-table-first-column-left)",
+            "position: sticky",
+            "border-bottom: 1px solid var(--t-border-color-light)",
+        ] {
+            assert!(
+                add_new_cell.contains(measured),
+                "add new cell rule missing {measured}"
+            );
+        }
+        let add_new_label = rule(".record-table-add-new-row .record-table-add-new > .record-table-add-new-label {");
+        for measured in ["display: block", "position: absolute", "min-width: 0", "margin-left: 8px"] {
+            assert!(
+                add_new_label.contains(measured),
+                "add new label rule missing {measured}"
+            );
+        }
+
+        let shared = include_str!("../assets/style.css");
+        let shared_rule = |selector: &str| -> String {
+            shared
+                .split(selector)
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let shell = shared_rule(".record-index .record-table {");
+        assert!(
+            shell.contains("width: max-content"),
+            "the index shell sizes to its columns: {shell}"
+        );
+        let aggregate = shared_rule(".record-table-aggregates .record-aggregate-content {");
+        assert!(
+            !aggregate.contains("display: flex"),
+            "the reference aggregate content is a block: {aggregate}"
         );
     }
 
@@ -5688,7 +5802,7 @@ mod tests {
                         && node.has_ancestor_class("record-table-head")
                 })
                 .count(),
-            3
+            2
         );
         assert_eq!(
             nodes
@@ -5698,7 +5812,7 @@ mod tests {
                         && node.has_ancestor_class("record-row-link")
                 })
                 .count(),
-            3
+            2
         );
         let add_column_cell = nodes
             .iter()
