@@ -4139,10 +4139,10 @@
       }
     }
   },
-  "measuredAt": "2026-12-03T12:22:22.265394+00:00",
+  "measuredAt": "2026-12-03T12:36:13.875365+00:00",
   "portBase": "http://127.0.0.1:3091",
-  "portBuildLabel": "ci282-after",
-  "portGitSha": "da9d5494e329053d0380c45b4a41969b3f093a3c",
+  "portBuildLabel": "pm-8f10f267",
+  "portGitSha": "8f10f267c725e7c2bf578088b245bbe86515f304",
   "readsOnly": true,
   "referenceBase": "http://127.0.0.1:3001",
   "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"

@@ -4724,8 +4724,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         String::from("ActorContextInput"),
         vec![(String::from("provider"), String::from("String"))],
     ));
-    let relation_targets = super::schema::relation_target_names(schema);
-
     specs.push(json!({
         "kind": "INPUT_OBJECT",
         "name": "RecordTargetInput",
@@ -5305,20 +5303,18 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 super::schema::record_input_fields(schema, &object.name_singular, kind),
             ));
         }
-        if relation_targets.contains(&type_name) {
-            specs.push(input_object_spec(
-                format!("{type_name}RelationInput"),
-                super::schema::record_relation_input_fields(&object.name_singular),
-            ));
-            specs.push(input_object_spec(
-                format!("{type_name}ConnectInput"),
-                super::schema::record_connect_input_fields(&object.name_singular),
-            ));
-            specs.push(input_object_spec(
-                format!("{type_name}WhereUniqueInput"),
-                super::schema::record_where_unique_fields(schema, &object.name_singular),
-            ));
-        }
+        specs.push(input_object_spec(
+            format!("{type_name}RelationInput"),
+            super::schema::record_relation_input_fields(&object.name_singular),
+        ));
+        specs.push(input_object_spec(
+            format!("{type_name}ConnectInput"),
+            super::schema::record_connect_input_fields(&object.name_singular),
+        ));
+        specs.push(input_object_spec(
+            format!("{type_name}WhereUniqueInput"),
+            super::schema::record_where_unique_fields(schema, &object.name_singular),
+        ));
     }
 
     for scalar in ["String", "Boolean", "Int", "Float", "ID"] {
@@ -7398,6 +7394,36 @@ mod tests {
     }
 
     #[test]
+    fn every_record_object_publishes_the_relation_input_family() {
+        let names = |schema: &WorkspaceSchema| -> std::collections::HashSet<String> {
+            schema_type_specs(schema)
+                .iter()
+                .filter_map(|spec| spec["name"].as_str().map(str::to_string))
+                .collect()
+        };
+        let sibling = names(&relation_sibling_schema());
+
+        for suffix in ["RelationInput", "ConnectInput", "WhereUniqueInput"] {
+            assert!(
+                sibling.contains(&format!("Task{suffix}")),
+                "an object nothing points at still declares {suffix}"
+            );
+        }
+
+        let composite = names(&single_composite_field_schema(FieldMetadataType::RichText));
+        assert!(
+            composite.contains("NoteRelationInput"),
+            "the record object keeps its family"
+        );
+        for suffix in ["RelationInput", "ConnectInput", "WhereUniqueInput"] {
+            assert!(
+                !composite.contains(&format!("RichText{suffix}")),
+                "a composite value type declares no {suffix}"
+            );
+        }
+    }
+
+    #[test]
     fn introspection_declares_the_upload_mutation_contract() {
         let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
         let mutation = specs
@@ -8693,6 +8719,72 @@ mod tests {
             let error = validate_connection_arguments(&group_by_field(args)).expect_err("order");
             assert_eq!(error.message, winner);
         }
+    }
+
+    #[tokio::test]
+    async fn a_mis_shaped_connection_argument_answers_the_measured_response_tuple() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded connection-shape workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        for (root, argument, literal, shape) in [
+            ("people", "first", "[\"x\"]", "a number"),
+            ("people", "filter", "\"x\"", "an object"),
+            ("companies", "after", "[1]", "a string"),
+            ("people", "offset", "[1]", "a number"),
+        ] {
+            let (status, body) = live_graphql_body(
+                &seeded.state,
+                &auth,
+                &format!(
+                    "query {{ {root}({argument}: {literal}) {{ edges {{ node {{ id }} }} }} }}"
+                ),
+            )
+            .await;
+            let first = &body["errors"][0];
+            assert_eq!(
+                (
+                    status,
+                    first["extensions"]["code"].as_str().unwrap_or_default(),
+                    body.get("data").is_some(),
+                ),
+                (StatusCode::OK, "BAD_USER_INPUT", true),
+                "the live {root}({argument}) envelope diverged: {body}"
+            );
+            assert_eq!(
+                first["message"],
+                json!(format!("Invalid argument: \"{argument}\" must be {shape}")),
+                "{root} {argument} message"
+            );
+            assert_eq!(
+                first["extensions"]["subCode"],
+                json!("INVALID_QUERY_INPUT"),
+                "{root} {argument} subCode"
+            );
+            assert_eq!(
+                first["extensions"]["userFriendlyMessage"],
+                json!("An error occurred."),
+                "{root} {argument} userFriendlyMessage"
+            );
+            let data = body["data"]
+                .as_object()
+                .unwrap_or_else(|| panic!("{root} {argument} returned no data object: {body}"));
+            assert_eq!(
+                data.get(root),
+                Some(&Value::Null),
+                "{root} {argument} carried rows instead of a null root: {body}"
+            );
+        }
+
+        test_support::drop_workspace(&seeded).await;
     }
 
     #[test]
