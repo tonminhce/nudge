@@ -105,7 +105,8 @@ BULK_TYPES = (
     "query T{ __schema { types { kind name "
     "fields(includeDeprecated: true){ name isDeprecated %s } "
     "inputFields(includeDeprecated: true){ name defaultValue %s } "
-    "enumValues(includeDeprecated: true){ name } possibleTypes{ name } } } }"
+    "enumValues(includeDeprecated: true){ name isDeprecated deprecationReason } "
+    "possibleTypes{ name } } } }"
 ) % ((type_chain(3),) * 2)
 
 ROOT_ARGS = (
@@ -201,6 +202,11 @@ def fetch_live_surface(label, url, token, host):
             "fields": fields,
             "inputFields": inputs,
             "enumValues": [v["name"] for v in node.get("enumValues") or []],
+            # Deprecation is kept parallel to the name list, never folded into it, so the
+            # name/order diff reads the identical `enumValues` sequence as before this change.
+            "enumValueDeprecation": OrderedDict(
+                (v["name"], (bool(v.get("isDeprecated")), v.get("deprecationReason")))
+                for v in node.get("enumValues") or []),
             "possibleTypes": [v["name"] for v in node.get("possibleTypes") or []],
         }
     roots = OrderedDict()
@@ -820,6 +826,62 @@ def first_order_diff(ref_names, port_names):
     return min(len(ref_names), len(port_names))
 
 
+# The row kinds the name/order diff emits. The summary keeps counting exactly this set as
+# `rowsEmitted` so that figure stays identical to the batch G capture; deprecation rows are a
+# separate, additive dimension counted under `deprecationRows`.
+ENUM_NAME_ORDER_KINDS = ("enum-absent", "enum-value-missing", "enum-value-extra", "enum-value-order")
+ENUM_DEPRECATION_KINDS = ("enum-value-deprecated", "enum-value-deprecation-reason")
+
+
+def enum_deprecation_rows(add, plane, tname, ref_values, ref_depr, port_set, port_depr, line):
+    """Emit the additive deprecation rows for one reference ENUM type.
+
+    Each reference value flagged `isDeprecated` gets an `enum-value-deprecated` row and an
+    `enum-value-deprecation-reason` row, so a name-set `enum-value-missing` on a value the
+    reference hides from the default view stops reading as a live-value gap on its own. The
+    name/order rows are produced elsewhere and are untouched by this helper.
+
+    `port_depr` is the port's `{value: (isDeprecated, reason)}` map, or None where the port
+    cannot supply deprecation: the `/metadata` plane reads the port's `ENUM_VALUES` registry
+    (`&[(&str, &[&str])]`, names only), so there every reason row is reference-only evidence;
+    on the core plane both sides are introspected and the reasons are compared two-sided.
+    """
+    emitted = 0
+    for value in ref_values:
+        info = (ref_depr or {}).get(value)
+        if not info or not info[0]:
+            continue
+        reason = info[1]
+        present = value in port_set
+        if port_depr is None:
+            presence = "declares" if present else "omits"
+            port_text = ("port %s %s; its `/metadata` `ENUM_VALUES` registry is names-only "
+                         "(`selection.rs:7796`) so it carries no deprecation to compare"
+                         % (presence, value)) if plane == "metadata" else (
+                "port %s %s; port-side enum deprecation not captured in this run"
+                % (presence, value))
+            port_reason = "port side supplies no deprecationReason on this plane"
+        else:
+            pinfo = port_depr.get(value)
+            if not present:
+                port_text = "port omits the deprecated value %s" % value
+            elif not pinfo or not pinfo[0]:
+                port_text = "port declares %s but does NOT mark it deprecated" % value
+            else:
+                port_text = "port declares %s deprecated" % value
+            p_reason = (pinfo[1] if pinfo else None) or "(port gives none)"
+            port_reason = p_reason + (
+                "" if (pinfo or (None, None))[1] == reason else " [differs from reference]")
+        add("%s/enum" % plane, "%s/deprecated:%s" % (tname, value),
+            "reference deprecates %s%s" % (value, ": " + reason if reason else ""),
+            port_text, line, "enum-value-deprecated")
+        add("%s/enum" % plane, "%s/deprecation-reason:%s" % (tname, value),
+            reason or "(reference gives no deprecationReason)",
+            port_reason, line, "enum-value-deprecation-reason")
+        emitted += 2
+    return emitted
+
+
 def family_of(row):
     kind = row["kind"]
     surface = row["surface"]
@@ -1026,6 +1088,19 @@ def render_ledger(artifact, ledger):
                 plane, (enums.get(plane) or {}).get("valueOrderMatches", 0),
                 (enums.get(plane) or {}).get("compared", 0),
                 (enums.get(plane) or {}).get("rowsEmitted", 0))
+            for plane in ("metadata", "core") if enums.get(plane)),
+        "Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`"
+        "deprecationReason`, and every deprecated value is its own row pair (`enum-value-deprecated`, "
+        "`enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an "
+        "`enum-value-missing` on a value the reference hides from the default (non-deprecated) view no "
+        "longer reads as a live-value gap on its own. %s. The port side does NOT supply deprecation on "
+        "the `/metadata` plane: its `ENUM_VALUES` registry is `&[(&str, &[&str])]` (names only, "
+        "rust/crates/server/src/metadata/api/selection.rs:7796), so those reason rows are reference-only "
+        "evidence there and the port half is deferred to the schema work; on the core plane both sides "
+        "are introspected and the reasons compare two-sided." % ", ".join(
+            "`%s` plane: %d deprecated reference value(s), %d row(s)" % (
+                plane, (enums.get(plane) or {}).get("deprecatedReferenceValues", 0),
+                (enums.get(plane) or {}).get("deprecationRows", 0))
             for plane in ("metadata", "core") if enums.get(plane)),
         "",
         "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
@@ -1277,6 +1352,93 @@ def route_selftest():
     return 0
 
 
+def enum_selftest():
+    """Server-free check of the enum deprecation leg (defect 4).
+
+    The name/order rows are produced by the unchanged loop in `main`, so this test only
+    exercises the additive helper: it must emit one `enum-value-deprecated` plus one
+    `enum-value-deprecation-reason` row per reference-deprecated value, nothing for live
+    values, and it must never emit a name/order kind.
+    """
+    failures = []
+
+    def run(plane, ref_values, ref_depr, port_set, port_depr):
+        rows = []
+
+        def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
+            rows.append({"surface": surface, "case": case, "reference": ref, "port": port,
+                         "kind": kind})
+        enum_deprecation_rows(add, plane, "E", ref_values, ref_depr, port_set, port_depr, "f.rs:1")
+        return rows
+
+    # the query must actually ask for the two deprecation fields
+    if "enumValues(includeDeprecated: true){ name isDeprecated deprecationReason }" not in BULK_TYPES:
+        failures.append("BULK_TYPES does not request enumValue isDeprecated/deprecationReason")
+    # the deprecation kinds must be excluded from the name/order count
+    if set(ENUM_DEPRECATION_KINDS) & set(ENUM_NAME_ORDER_KINDS):
+        failures.append("a deprecation kind is double-listed as a name/order kind")
+
+    canvas_reason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+    # metadata plane: reference deprecates CANVAS, port omits it, port has no deprecation map
+    meta = run("metadata", ["GRID", "VERTICAL_LIST", "CANVAS"],
+               {"GRID": (False, None), "VERTICAL_LIST": (False, None),
+                "CANVAS": (True, canvas_reason)},
+               {"GRID", "VERTICAL_LIST"}, None)
+    kinds = [r["kind"] for r in meta]
+    if kinds != ["enum-value-deprecated", "enum-value-deprecation-reason"]:
+        failures.append("metadata deprecated value emitted %r, wanted the two deprecation kinds" % kinds)
+    if any(r["kind"] in ENUM_NAME_ORDER_KINDS for r in meta):
+        failures.append("the deprecation helper emitted a name/order kind")
+    dep = next((r for r in meta if r["kind"] == "enum-value-deprecated"), {})
+    rea = next((r for r in meta if r["kind"] == "enum-value-deprecation-reason"), {})
+    if canvas_reason not in str(dep.get("reference")):
+        failures.append("enum-value-deprecated did not carry the reason text: %r" % dep)
+    if "omits CANVAS" not in str(dep.get("port")):
+        failures.append("metadata deprecated row did not note the port omits the value: %r" % dep)
+    if canvas_reason not in str(rea.get("reference")):
+        failures.append("enum-value-deprecation-reason lost the reference reason: %r" % rea)
+    if "names-only" not in str(dep.get("port")) or "supplies no deprecationReason" not in str(rea.get("port")):
+        failures.append("metadata reason row must state the port supplies no deprecation: %r %r" % (dep, rea))
+
+    # vacuity guard: a value the reference does NOT deprecate emits nothing
+    live = run("metadata", ["GRID", "VERTICAL_LIST"],
+               {"GRID": (False, None), "VERTICAL_LIST": (False, None)},
+               {"GRID", "VERTICAL_LIST"}, None)
+    if live:
+        failures.append("non-deprecated values emitted rows: %r" % live)
+
+    # core plane, two-sided: reference deprecates X (R1); port marks X deprecated with R2 (differs)
+    core = run("core", ["A", "B", "X"],
+               {"A": (False, None), "B": (True, "R1"), "X": (True, "R1")},
+               {"A", "B", "X"}, {"B": (True, "R2"), "X": (False, None)})
+    core_dep = [r for r in core if r["kind"] == "enum-value-deprecated"]
+    core_rea = {(r["case"].split(":")[-1]): r for r in core if r["kind"] == "enum-value-deprecation-reason"}
+    if len(core_dep) != 2:
+        failures.append("core two-sided: expected 2 deprecated rows, got %d" % len(core_dep))
+    b_reason = core_rea.get("B", {})
+    if "[differs from reference]" not in str(b_reason.get("port")):
+        failures.append("core two-sided reason did not flag the differing port reason: %r" % b_reason)
+    x_dep = next((r for r in core_dep if "X" in str(r.get("case"))), {})
+    if "does NOT mark it deprecated" not in str(x_dep.get("port")):
+        failures.append("core two-sided missed port declaring the value live: %r" % x_dep)
+    # core plane, port omits the deprecated value entirely
+    omit = run("core", ["A", "Q"], {"A": (False, None), "Q": (True, "gone")},
+               {"A"}, {"A": (False, None)})
+    om_dep = next((r for r in omit if r["kind"] == "enum-value-deprecated"), {})
+    if "omits the deprecated value Q" not in str(om_dep.get("port")):
+        failures.append("core omit-of-deprecated value not classified: %r" % om_dep)
+
+    for line in failures:
+        log("FAIL %s" % line)
+    if failures:
+        log("enum-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("enum-selftest: metadata emits enum-value-deprecated + enum-value-deprecation-reason "
+        "(names-only port, reference-only reason); core is two-sided (differs/not-deprecated/"
+        "omits); live values emit nothing; deprecation kinds kept out of rowsEmitted")
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
@@ -1284,6 +1446,8 @@ def main():
         return determinism_check()
     if "--route-selftest" in sys.argv:
         return route_selftest()
+    if "--enum-selftest" in sys.argv:
+        return enum_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -1548,10 +1712,12 @@ def main():
     log("  rows so far %d; diffing enum value declarations ..." % len(rows))
     # ---- 2c. enum value sets and their declaration order --------------------
     enum_summary = {}
-    for plane, ref_types, port_values_of in (
-        ("metadata", ref_meta["types"], lambda n: port_meta["enumValues"].get(n)),
+    for plane, ref_types, port_values_of, port_depr_of in (
+        ("metadata", ref_meta["types"], lambda n: port_meta["enumValues"].get(n),
+         lambda n: None),  # the port's source `ENUM_VALUES` registry carries names only
         ("core", ref_core["types"],
-         lambda n: (port_core["types"].get(n) or {}).get("enumValues")),
+         lambda n: (port_core["types"].get(n) or {}).get("enumValues"),
+         lambda n: (port_core["types"].get(n) or {}).get("enumValueDeprecation")),
     ):
         compared = matched = 0
         for tname, tmeta in sorted(ref_types.items()):
@@ -1595,6 +1761,13 @@ def main():
                                  "enum-value-order", plane), "enum-value-order",
                         note="both sides declare the same %d value(s); order differs from index %d"
                              % (len(ref_values), first_order_diff(ref_values, port_values)))
+            # Additive: every reference-deprecated value is its own row pair, so the name/order
+            # rows above stay byte-identical and the batch G `rowsEmitted` figure is preserved.
+            enum_deprecation_rows(
+                add, plane, tname, ref_values, tmeta.get("enumValueDeprecation"), port_set,
+                port_depr_of(tname),
+                line_for((port_meta.get("enumLines") or {}).get(tname), tname,
+                         "enum-value-deprecated", plane))
         enum_summary[plane] = {
             "referenceDeclared": sum(
                 1 for t in ref_types.values() if t.get("kind") == "ENUM"),
@@ -1602,11 +1775,21 @@ def main():
             "valueOrderMatches": matched,
             "valueOrderDiffers": compared - matched,
             "rowsEmitted": sum(1 for r in rows
-                               if r["kind"].startswith("enum-")
+                               if r["kind"] in ENUM_NAME_ORDER_KINDS
                                and r["surface"].startswith(plane + "/")),
+            "deprecationRows": sum(1 for r in rows
+                                   if r["kind"] in ENUM_DEPRECATION_KINDS
+                                   and r["surface"].startswith(plane + "/")),
+            "deprecatedReferenceValues": sum(
+                1 for t in ref_types.values() if t.get("kind") == "ENUM"
+                for v in (t.get("enumValues") or [])
+                if (t.get("enumValueDeprecation") or {}).get(v, (False, None))[0]),
+            "portSuppliesDeprecation": plane != "metadata",
         }
-        log("  %s enums: %d/%d same order, %d rows" % (
-            plane, matched, compared, enum_summary[plane]["rowsEmitted"]))
+        log("  %s enums: %d/%d same order, %d rows (+%d deprecation rows on %d deprecated value(s))" % (
+            plane, matched, compared, enum_summary[plane]["rowsEmitted"],
+            enum_summary[plane]["deprecationRows"],
+            enum_summary[plane]["deprecatedReferenceValues"]))
 
     log("  rows so far %d; diffing core operation surface ..." % len(rows))
     # ---- 3. operation surface: core plane -----------------------------------
