@@ -267,6 +267,138 @@ breakdown query returns nothing. The same five names in the second column count 
 rows, 6 of them `company.updated` written twice — once by the nested upsert mutation and once by
 the create batch.
 
+## The relay's metadata audience and the process-wide queue slot, 2026-12-03
+
+Two harness lines blocked batch M; both are in `crates/server/src/events/outbox.rs` and the
+durable-queue fixture. The pre-fix failure list is `/tmp/bm-harness3.txt:3584-3601`, the lane's
+own reproduction of both on one tree is `/tmp/qr-repro-baseline.txt`
+(`test result: FAILED. 0 passed; 2 failed; ... finished in 25.78s`), and the isolation
+reproduction is `/tmp/qr-outbox-alone.txt`
+(`events::outbox::tests::the_relay_hands_a_recovered_metadata_batch_to_the_durable_webhook_queue`
+panicking at `crates/server/src/events/outbox.rs:1351:14: a frame reaches the subscriber:
+Elapsed(())`).
+
+### Half (a) was the fixture's missing audience state, not the relay
+
+`events::outbox.rs:1665` asserts both halves of a recovered metadata batch: the frame reaches the
+open event stream, and one `core."queueJob"` row named
+`crate::webhook::service::DURABLE_METADATA_BATCH_JOB` exists. Half (b) was already satisfied while
+half (a) timed out — an instrumented `deliver_metadata` on the scratch database printed the
+resolved audience as `QRPROBE resolved=[("view", <recordId>, Some([]), None)]`
+(`/tmp/qr-probe1.txt`), and the same run's queue rows read
+`webhook-metadata-event-batch | waiting | webhook-queue`.
+
+`Some([])` is the reason no frame arrived. The fixture's stored `after` image carried only
+`id` and `name`, so `view_recipient_user_workspace_ids`
+(`crates/server/src/events/gate.rs:448`) took the non-`WORKSPACE` branch and answered an empty
+recipient list; `MetadataBroadcastContext::may_reach` (`gate.rs:202-228`) then rejects the stream
+opened by `lane_auth(workspace_id)`, whose `user_workspace_id` is `None`. That is the port behaving
+as upstream does: `getViewRecipientUserWorkspaceIds` returns `undefined` only for
+`ViewVisibility.WORKSPACE`, otherwise the creator's `userWorkspaceId` for an `UNLISTED` view with a
+creator and `[]` for anything else
+(`packages/twenty-server/src/engine/subscriptions/metadata-event/metadata-event-publisher.ts:50-71`),
+the `view` case of `resolveRecipients` calls it at `:140-190`, and
+`workspace-event-broadcaster.service.ts:69-79` delivers a frame only when
+`authContext.userWorkspaceId` is in a present recipient list. A real view create therefore carries
+`visibility` in its `after` image, which the port's own live publisher already models
+(`crates/server/src/metadata/api/events.rs:413-425` emits `"visibility": "WORKSPACE"`, and the
+sibling fixture at `events/outbox.rs:1564` of
+`a_relayed_metadata_batch_carries_a_rotated_collection_hash` does the same).
+
+The change is therefore in the scenario's state, at `events/outbox.rs:1708`, and every assertion in
+the test is untouched. Non-vacuity: without the `visibility` key the test fails at `:1351` with
+`Elapsed(())` on the same tree (`/tmp/qr-outbox-alone.txt` pre-fix capture), and with it the test
+passes alone in 3.05 s.
+
+### Half (b) of the other test: the queue slot was pinned for the whole process
+
+`query::entry::graphql::tests::bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+passed alone and failed only inside the lib target
+(`graphql.rs:8468:9: waiting for bulk webhook delivery: Elapsed(())`,
+`:8684: webhook receiver signal: RecvError(())`). `static SHARED_WORKER: OnceLock<Arc<QueueWorker>>`
+(`crates/server/src/queue/mod.rs:24`, pre-fix) made the first `queue::install` call in the process
+permanent, and two tests called it: `events/outbox.rs:1688` and `metadata/api/events.rs:441`. The
+worker they got had no handlers registered and never ran `start` — registration and `start` live only
+in `consumers::register_producers`/`consumers::start` (`crates/server/src/consumers.rs:17,35`), which
+tests never call — so the slot stayed occupied by a queue that only drains. Later in the same binary,
+the bulk test's record batches reached
+`webhook::service::spawn_record_event_delivery` (`crates/server/src/webhook/service.rs:613-643`),
+whose first branch is `if enqueue_record_event_batch(&batch).await { return; }`; with the slot
+occupied the enqueue succeeded against the test database's `core."queueJob"` and the direct dispatch
+never ran, so no POST reached the test's listener. Measured: after a filtered run of the pair, the
+scratch database held `webhook-record-event-batch | waiting | 6` rows whose `workspaceId` was the
+bulk test's workspace `2a376d73-1e86-46e8-899c-b01a9686cb82`.
+
+Ruled out with the same runs: a `WEBHOOK_DISPATCHER` `OnceLock` collision — the bulk test asserts its
+own install succeeds (`query/entry/graphql.rs:8522`), so no earlier test had taken that slot; the
+shared `DB_TEST_LOCK` — both tests hold it, and each passes alone; and `queue::consumer::namespaced`
+pinning a namespace — nothing in the tree sets `NUDGE_QUEUE_CONSUMER`
+(`crates/server/src/queue/consumer.rs:5` is the only reference) and the webhook/email tests build
+their queues with explicit `with_prefix`.
+
+The fix replaces the `OnceLock` with a replaceable slot plus a scoped guard
+(`queue/mod.rs:25-77`): `install_scoped` swaps in a worker and returns a `QueueInstallGuard` whose
+`Drop` stops that worker and restores the previous occupant only if the slot still points at it
+(`Arc::ptr_eq`). The test leak sites take the guard (`events/outbox.rs:1688`, and
+`metadata::api::events::tests::lane_state` now returns it at `:427-447` so the two callers at
+`:493`/`:606` hold it for the life of the test); production keeps `install`, which still pins the
+process-wide worker at `consumers.rs:17,35`. `crates/server/src/query/entry/graphql.rs` was not
+touched — the cause is the queue layer, and the test's assertions stand.
+
+`crates/server/src/email/queue.rs:385-389` also carries the `email/queue.rs` hunk of
+`rust/parity/events/HANDOVER-queue-consumer-namespace.patch` (task #166), so `RedisEmailQueue::new`
+now routes through `queue::consumer::namespaced(EMAIL_QUEUE_PREFIX)`. It has one production caller
+(`email/worker.rs:64`); tests build with `with_prefix`, so the change is key-prefix only. The patch's
+`workflow/queue.rs` hunk was not applied — that file belongs to another lane and still has the
+pre-image (`crates/server/src/workflow/queue.rs:195-210` has no `prefix` field).
+
+### Relay-vs-live metadata webhook audience, still open
+
+The live publisher filters the webhook leg by workspace visibility
+(`metadata/api/events.rs:296`, helper at `:21-43`: only events whose resolved
+`recipient_user_workspace_ids` is `None` may produce webhook events for `view` and the
+`VIEW_CHILD_METADATA_NAMES`), while the relay builds `webhook_events` from the whole batch without
+that filter (`events/outbox.rs:664-675`, enqueued at `:688`). A recovered `UNLISTED` view batch
+therefore reaches webhooks on the relay path and not on the live path. Not changed in this lane: it
+needs a two-sided webhook capture, and the reference at `http://127.0.0.1:3001` is read-only, so no
+capture of a reference view-webhook delivery exists here.
+
+### Gate record, 2026-12-03, lane `feature/queue-relay`
+
+Harness: scratch database `nudge_probe_qr` on `127.0.0.1:5444` (created for this lane with
+`uuid-ossp`, `unaccent`, `citext`; the shared parity database was not used), redis
+`127.0.0.1:6379` db 0 and `127.0.0.1:6380` db 15, `NUDGE_REQUIRE_REDIS_TESTS=1`,
+`CARGO_TARGET_DIR=/tmp/nudge-target-queue-relay`, every cargo call with `-j 2`, run from
+`.worktrees/queue-relay/rust`. Environment exported from `/tmp/qr-env.sh` (values never printed).
+
+| command (`cargo test -j 2 -p nudge-server --lib -- …` unless noted) | result line | log |
+| --- | --- | --- |
+| `-- --test-threads=1 events::outbox::tests::the_relay_hands query::entry::graphql::tests::bulk_graphql`, tree before the guard and before the `visibility` key | `FAILED. 0 passed; 2 failed` (25.78 s) | `/tmp/qr-repro-baseline.txt` |
+| `-- --test-threads=1 events::outbox::tests::the_relay_hands`, tree before the fix | `1 failed`, `outbox.rs:1351: a frame reaches the subscriber: Elapsed(())` | `/tmp/qr-outbox-alone.txt` |
+| same pair, final tree | `ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2303 filtered out; finished in 6.03s`, `RC=0` | `/tmp/qr-final-combined.txt` |
+| `-- --test-threads=1 events::outbox::tests::the_relay_hands`, final tree | `ok. 1 passed; … 2304 filtered out; finished in 3.05s`, `RC=0` | `/tmp/qr-final-outbox-alone.txt` |
+| `-- --test-threads=1 query::entry::graphql::tests::bulk_graphql`, final tree | `ok. 1 passed; … 2304 filtered out; finished in 2.74s`, `RC=0` | `/tmp/qr-final-bulk-alone.txt` |
+| `-- --test-threads=1 queue webhook:: events::outbox` | `ok. 175 passed; 0 failed; … 2130 filtered out; finished in 26.69s`, `RC=0` | `/tmp/qr-final-legs.txt` |
+| `-- --nocapture --test-threads=1 metadata::api::events` | `ok. 8 passed; 0 failed; … 2297 filtered out; finished in 0.05s`, `RC=0` | `/tmp/qr-final-meta-leg.txt` |
+| whole lib target, `-- --test-threads=1` (2305 tests) | `ok. 2305 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 184.81s`, `RC=0` | `/tmp/qr-full-lib.txt` |
+| `cargo fmt --all --check` | `FMT_RC=0`, no diff | `/tmp/qr-fmt.txt` |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | see below | `/tmp/qr-clippy.txt` |
+
+The whole-lib-target run was compiled one formatting reflow of `lane_state`'s return type earlier;
+the reflow is whitespace only and the pair plus both filtered legs above ran on the committed tree.
+
+`events::outbox::tests::the_relay_hands_…` half (b) is visible in the database after the run: the
+last eight `core."queueJob"` rows read
+`webhook-metadata-event-batch|waiting|webhook-queue` (`/tmp/qr-outbox-db-final.txt`), and the frame
+wait at `events/outbox.rs:1351` returns in the same tick.
+
+The `metadata::api::events` leg is fast because `lane_state` reuses an already migrated schema; it
+is not vacuous — the same test binary, same filter, with `NUDGE_TEST_DATABASE_URL` pointed at a
+nonexistent database panics at `crates/server/src/metadata/api/events.rs:438` with
+`applying the core migrations: "… database \"qr_no_such_db\" does not exist"`
+(`/tmp/qr-meta-nonvacuous-bad.txt`, exit 101) while it passes in 0.13 s against `nudge_probe_qr`
+(`/tmp/qr-meta-nonvacuous-real.txt`).
+
 ## Repro
 
 ```sh

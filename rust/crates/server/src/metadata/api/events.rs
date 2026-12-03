@@ -424,7 +424,11 @@ mod tests {
         )
     }
 
-    async fn lane_state() -> Option<(crate::state::AppState, Uuid)> {
+    async fn lane_state() -> Option<(
+        crate::state::AppState,
+        Uuid,
+        crate::queue::QueueInstallGuard,
+    )> {
         let url = std::env::var("NUDGE_TEST_DATABASE_URL")
             .ok()
             .filter(|url| !url.trim().is_empty())?;
@@ -437,9 +441,9 @@ mod tests {
         let state = crate::state::AppState::connect(&config)
             .await
             .expect("connecting the metadata durability lane");
-        crate::queue::install(state.core_pool.clone());
+        let queue = crate::queue::install_scoped(state.core_pool.clone());
 
-        Some((state, Uuid::new_v4()))
+        Some((state, Uuid::new_v4(), queue))
     }
 
     async fn outbox_rows(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<OutboxRow> {
@@ -486,7 +490,7 @@ mod tests {
         let _guard = crate::query::runner::test_support::DB_TEST_LOCK
             .lock()
             .await;
-        let Some((state, workspace_id)) = lane_state().await else {
+        let Some((state, workspace_id, _queue)) = lane_state().await else {
             eprintln!(
                 "skipping the metadata write-order test: NUDGE_TEST_DATABASE_URL or TEST_REDIS_URL is unset"
             );
@@ -599,7 +603,7 @@ mod tests {
         let _guard = crate::query::runner::test_support::DB_TEST_LOCK
             .lock()
             .await;
-        let Some((state, workspace_id)) = lane_state().await else {
+        let Some((state, workspace_id, _queue)) = lane_state().await else {
             eprintln!(
                 "skipping the metadata queue test: NUDGE_TEST_DATABASE_URL or TEST_REDIS_URL is unset"
             );

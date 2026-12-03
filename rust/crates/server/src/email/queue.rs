@@ -382,7 +382,10 @@ pub struct RedisEmailQueue {
 
 impl RedisEmailQueue {
     pub fn new(client: Client) -> Self {
-        Self::with_prefix(client, EMAIL_QUEUE_PREFIX.to_string())
+        Self::with_prefix(
+            client,
+            crate::queue::consumer::namespaced(EMAIL_QUEUE_PREFIX),
+        )
     }
 
     pub fn with_prefix(client: Client, prefix: String) -> Self {
