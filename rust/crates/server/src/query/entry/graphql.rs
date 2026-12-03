@@ -5289,6 +5289,9 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         }
     }
 
+    for scalar in ["String", "Boolean", "Int", "Float", "ID"] {
+        specs.push(schema_type("SCALAR", scalar));
+    }
     specs.extend(introspection_meta_specs());
 
     specs
