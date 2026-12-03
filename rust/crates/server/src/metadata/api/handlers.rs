@@ -1979,7 +1979,7 @@ struct WorkspaceMemberListRow {
 
 #[derive(sqlx::FromRow)]
 struct MemberRoleOwnerRow {
-    user_workspace_id: Uuid,
+    user_workspace_id: Option<Uuid>,
     id: Uuid,
     label: String,
 }
@@ -2024,9 +2024,10 @@ async fn workspace_member_rows(
     let role_rows = sqlx::query_as::<_, MemberRoleOwnerRow>(
         "SELECT rt.\"userWorkspaceId\" AS user_workspace_id, r.id, r.label FROM core.\"roleTarget\" rt \
          JOIN core.\"role\" r ON r.id = rt.\"roleId\" \
-         WHERE rt.\"isSystemSideEffect\" = false \
+         WHERE rt.\"isSystemSideEffect\" = false AND rt.\"workspaceId\" = $1 \
          ORDER BY rt.\"createdAt\", rt.id",
     )
+    .bind(ctx.workspace_id)
     .fetch_all(&ctx.state.core_pool)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
@@ -2036,7 +2037,10 @@ async fn workspace_member_rows(
         .map(|row| {
             let roles = role_rows
                 .iter()
-                .filter(|role| Some(role.user_workspace_id) == row.user_workspace_id)
+                .filter(|role| {
+                    role.user_workspace_id.is_some()
+                        && role.user_workspace_id == row.user_workspace_id
+                })
                 .map(|role| json!({"__typename": "Role", "id": role.id, "label": role.label}))
                 .collect::<Vec<_>>();
             json!({

@@ -1,0 +1,48 @@
+{
+  "case": "nudge_ui_parity roleTarget shape",
+  "date": "2026-12-03",
+  "database": "nudge_ui_parity on 127.0.0.1:5444, read-only SELECT",
+  "ddl": [
+    "roleTarget.userWorkspaceId is_nullable=YES",
+    "roleTarget.workspaceId is_nullable=NO",
+    "roleTarget.applicationId is_nullable=NO",
+    "roleTarget.webhookId is_nullable=YES",
+    "roleTarget.apiKeyId is_nullable=YES",
+    "roleTarget.isSystemSideEffect is_nullable=NO"
+  ],
+  "census": [
+    "roleTarget rows total=22",
+    "roleTarget rows with isSystemSideEffect=false=22",
+    "rows with isSystemSideEffect=false and userWorkspaceId NULL=1",
+    "NULL-owner rows inside the probed workspace=0",
+    "distinct roleTarget workspaces=14"
+  ],
+  "poisonRow": {
+    "id": "31dbf99f-ee65-4b03-8653-a4d64270ec68",
+    "workspaceId": "7314bbe4-f513-487e-92d3-4f96202edb0d",
+    "roleId": "963921b8-fe81-49ee-be3c-30405549fec4",
+    "applicationId": "7ded4804-a8a3-4b62-b31f-7366eeea1f45",
+    "webhookId": "a08af5bd-387f-4bab-9c03-f663aedc62cc",
+    "userWorkspaceId": null
+  },
+  "poisonWorkspace": {
+    "activationStatus": "CREATED",
+    "deletedAt": "NULL",
+    "databaseSchema": "workspace_6t9qqu9ws4g1smrrwyo7o4lql",
+    "displayName": "Aggregate Parity"
+  },
+  "probedWorkspace": {
+    "id": "225e7928-607e-438c-b6c2-950a7b675206",
+    "activationStatus": "CREATED",
+    "deletedAt": "NULL"
+  },
+  "reading": [
+    "The NULL-owner row lives in a different workspace from the caller, so the unscoped fetch at handlers.rs:2024-2032 pulls another tenant's row and sqlx fails while decoding it: one tenant breaks every tenant's currentUser root.",
+    "The row's shape (webhookId + applicationId set, userWorkspaceId omitted, isSystemSideEffect false) is what handlers.rs::insert_webhook_role_target writes, so the NULL is a normal state the reference also stores, not fixture damage. It must not be deleted or updated; the resolver has to tolerate it.",
+    "displayName 'Aggregate Parity' is the label crate::query::runner::test_support::seeded_workspace inserts, so this particular row is residue from a harness run against the parity database - the same insert createWebhook performs in production."
+  ],
+  "conclusion": [
+    "Part (a): bind rt.\"workspaceId\" = the caller's workspace, the way events/acl.rs:110-118 and the sibling userWorkspace join at handlers.rs:2015 already do. This removes today's crash because no ownerless row exists in the probed workspace.",
+    "Part (b): scoping alone is not sufficient. create_webhook (handlers.rs:4366) and update_webhook (handlers.rs:4487) insert an ownerless roleTarget row into the CALLER's own workspace whenever the bound role is not a system-side-effect role, and workspace_member_rows filters on isSystemSideEffect only. So the caller's own workspace can legitimately hold a NULL userWorkspaceId row, which the non-Option decode would still reject. user_workspace_id becomes Option<Uuid>, matching the nullable column and the WorkspaceMemberListRow.user_workspace_id field at handlers.rs:1977 that the join compares against."
+  ]
+}
