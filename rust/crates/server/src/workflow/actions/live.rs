@@ -32,10 +32,11 @@ use super::exec::{
     build_http_request_step_log, calendar_account_not_found_message, calendar_action_output,
     calendar_event_input, calendar_event_plan, calendar_missing_channel_message,
     calendar_provider_error, calendar_scopes_error, chat_message_output, chat_message_records,
-    chat_thread_id, classify_input, classify_plan, delay_action_output, email_action_output,
-    email_plan, empty_action_output, find_records_output, form_action_output, http_action_output,
-    http_failure_error, http_request_plan, if_else_action_output, iterator_action_output,
-    least_loaded_index, order_records_by_id, parse_comma_separated_emails,
+    chat_thread_id, classify_input, classify_plan, code_step_plan, delay_action_output,
+    disabled_driver_message, email_action_output, email_plan, empty_action_output,
+    find_records_output, form_action_output, http_action_output, http_failure_error,
+    http_request_plan, if_else_action_output, iterator_action_output, least_loaded_index,
+    logic_function_step_plan, order_records_by_id, parse_comma_separated_emails,
     pick_default_calendar_account, pick_record_plan, recipients_error, record_id_text,
     record_mutation_output, record_request, round_robin_index, run_context, send_chat_message_plan,
     unsupported_action, wait_for_event_action_output, AiAgentPlan, CalendarChannelAccount,
@@ -907,6 +908,20 @@ impl LiveStepRunner {
             AiAgentPlan::Ready { .. } => ActionOutput::system_failure(AI_AGENT_RUN_UNAVAILABLE),
         }
     }
+
+    fn run_code(step: &Value, context: &Value) -> ActionOutput {
+        match code_step_plan(step, context) {
+            Err(error) => ActionOutput::user_failure(error.message),
+            Ok(call) => ActionOutput::system_failure(disabled_driver_message(&call)),
+        }
+    }
+
+    fn run_logic_function(step: &Value, context: &Value) -> ActionOutput {
+        match logic_function_step_plan(step, context) {
+            Err(error) => ActionOutput::user_failure(error.message),
+            Ok(call) => ActionOutput::system_failure(disabled_driver_message(&call)),
+        }
+    }
 }
 
 fn object_name_of(step: &Value, context: &Value) -> Option<String> {
@@ -1032,6 +1047,8 @@ impl StepActionRunner for LiveStepRunner {
                 }
                 WorkflowActionType::Classify => Self::run_classify(step, &context),
                 WorkflowActionType::AiAgent => Self::run_ai_agent(step, &context),
+                WorkflowActionType::Code => Self::run_code(step, &context),
+                WorkflowActionType::LogicFunction => Self::run_logic_function(step, &context),
                 other => ActionOutput::system_failure(format!(
                     "{} {WORKFLOW_ACTION_UNAVAILABLE}",
                     unsupported_action(other)
@@ -1057,7 +1074,8 @@ mod live_step_db_tests {
         AI_AGENT_RECIPIENT_MESSAGE, AI_AGENT_RUN_UNAVAILABLE, AI_AGENT_SCOPE_REPEATED_MESSAGE,
         CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
         CALENDAR_TITLE_REQUIRED_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
-        CLASSIFY_NO_QUESTION_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
+        CLASSIFY_NO_QUESTION_MESSAGE, CODE_WITHOUT_SOURCE_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
+        LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE, LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE,
         MICROSOFT_CALENDARS_READ_WRITE_SCOPE, PICK_INVALID_INPUT_MESSAGE,
         PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
     };
@@ -1568,10 +1586,16 @@ mod live_step_db_tests {
             .run_step(
                 &json!({
                     "id": STEP,
-                    "name": "Run some code",
-                    "type": "CODE",
+                    "name": "Call an mcp tool",
+                    "type": "MCP_TOOL",
                     "valid": true,
-                    "settings": { "input": { "sourceCode": "export const main = async () => 1;" } }
+                    "settings": {
+                        "input": {
+                            "mcpServerId": FIRST,
+                            "toolName": "search",
+                            "toolInput": {}
+                        }
+                    }
                 }),
                 &machine,
             )
@@ -1579,13 +1603,168 @@ mod live_step_db_tests {
 
         assert_eq!(
             output.error.as_deref(),
-            Some(format!("CODE {WORKFLOW_ACTION_UNAVAILABLE}").as_str())
+            Some(format!("MCP_TOOL {WORKFLOW_ACTION_UNAVAILABLE}").as_str())
         );
         assert_eq!(output.result, None);
         assert!(output.wait.is_none());
         assert!(
             !output.is_user_error,
             "the reference retries an unavailable action rather than failing the run"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_code_step_refuses_at_the_disabled_builder() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let built = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Run some code",
+                    "type": "CODE",
+                    "valid": true,
+                    "settings": {
+                        "input": {
+                            "code": "export const main = async () => 1;",
+                            "logicFunctionInput": { "record": "{{trigger.object.id}}" }
+                        }
+                    }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            built.error.as_deref(),
+            Some(LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE),
+            "the instance has no builder, so the step names transpilation"
+        );
+        assert_eq!(built.result, None);
+        assert!(built.wait.is_none());
+        assert!(
+            built.step_log.is_none(),
+            "nothing was built, so the step has no output to log"
+        );
+        assert!(
+            !built.is_user_error,
+            "a disabled builder is the instance rather than the author, so the run is retried"
+        );
+
+        let legacy = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Run a stored function",
+                    "type": "CODE",
+                    "valid": true,
+                    "settings": { "input": { "logicFunctionId": FIRST } }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            legacy.error.as_deref(),
+            Some(LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE),
+            "a run from before the inline-code sources is refused at execution"
+        );
+        assert!(!legacy.is_user_error);
+
+        let empty = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Run some code",
+                    "type": "CODE",
+                    "valid": true,
+                    "settings": { "input": {} }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(empty.error.as_deref(), Some(CODE_WITHOUT_SOURCE_MESSAGE));
+        assert!(
+            empty.is_user_error,
+            "a step with nothing to run is the author's mistake, so the run is not retried"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_logic_function_step_refuses_at_the_disabled_driver() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Run the helper",
+                    "type": "LOGIC_FUNCTION",
+                    "valid": true,
+                    "settings": {
+                        "input": {
+                            "logicFunctionId": FIRST,
+                            "logicFunctionInput": { "record": "{{trigger.object.id}}" }
+                        }
+                    }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE),
+            "the step reaches the driver and the driver is disabled"
+        );
+        assert_eq!(output.result, None);
+        assert!(output.wait.is_none());
+        assert!(
+            output.step_log.is_none(),
+            "an execution that never started leaves nothing to log"
+        );
+        assert!(
+            !output.is_user_error,
+            "a disabled driver is the instance, so the reference retries the step"
+        );
+
+        let missing = runner_of(&workspace)
+            .run_step(
+                &json!({
+                    "id": STEP,
+                    "name": "Run the helper",
+                    "type": "LOGIC_FUNCTION",
+                    "valid": true,
+                    "settings": { "input": {} }
+                }),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            missing.error.as_deref(),
+            Some("Logic function with id undefined not found")
+        );
+        assert!(
+            missing.is_user_error,
+            "the step names a function the workspace does not have"
         );
 
         drop_workflow_workspace(&workspace).await;

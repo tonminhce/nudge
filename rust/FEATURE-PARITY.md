@@ -4808,3 +4808,149 @@ Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 group
   way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
   env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
   answers, so a port collision is self-evident instead of looking like a stale build.
+## #270 — the CODE / LOGIC_FUNCTION steps refuse at a disabled driver, and the code never reaches the step envelope (measured 2026-12-03, lane `feature/wf-steps-2` at `20a683a6`, ledger text read at main `29de65da`)
+
+This closes the two step types #269 left in the live fall-through arm. Before this section the port
+answered a `CODE` or `LOGIC_FUNCTION` step with its own build-gap blob (`"<TYPE> <WORKFLOW_ACTION_UNAVAILABLE>"`);
+it now answers with the driver refusal the reference produces on an instance with no logic-function
+builder, and `MCP_TOOL` stays in the fall-through arm as a measured ceiling.
+
+**The refusal is a deployment property, not a code gap.** `LOGIC_FUNCTION_TYPE` defaults to `DISABLED`
+unless `NODE_ENV` is development — `packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts:811-814`
+— and the driver factory builds a `DisabledDriver` for that value at
+`engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory.ts:55-60`.
+The instance answers `NODE_ENV=production` with `LOGIC_FUNCTION_TYPE` unset
+(`rust/parity/workflow-steps-2/reference-config-270.json`, `driverEnv`), so on this reference every
+logic-function call lands on the disabled driver.
+
+**Two messages, because two driver methods are reached.** `CODE` with a source builds before it runs:
+`modules/workflow/workflow-executor/workflow-actions/code/code.workflow-action.ts:108-116` sends a defined
+`code` to `CodeStepRunnerService.run`, whose `getOrBuild` calls `logicFunctionExecutorService.transpile`
+(`.../code/services/code-step-runner.service.ts:117-124`) and the executor forwards it to
+`driver.transpile` (`logic-function-executor.service.ts:382-387`), which throws
+`Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`logic-function-drivers/drivers/disabled.driver.ts:34-39`). A `CODE` step without a source, and every
+`LOGIC_FUNCTION` step, reaches `driver.execute` instead (`logic-function-executor.service.ts:348`) and
+throws `Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`disabled.driver.ts:27-32`). The port models exactly that pair as `DisabledDriverCall::{Transpile, Execute}`
+with `disabled_driver_message` selecting the text — `crates/server/src/workflow/actions/exec.rs:3099-3115`.
+
+**What to grep on the port side is the pair of sentence constants, not the code name.** The literal
+`LOGIC_FUNCTION_DISABLED` appears nowhere under `rust/crates/server/src/workflow/` — on main and on this branch — because
+the reference keeps that string inside its exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`)
+and hands the runner only the message. The observable the port emits is `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE`
+(`crates/server/src/workflow/actions/exec.rs:3064`) and `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE` (`:3065`);
+`DisabledDriverCall::{Transpile, Execute}` (`:3099-3108`) decides which one, and `disabled_driver_message` (`:3110-3115`)
+is the single reader. `tests.rs:4039-4061` (`the_disabled_driver_refusal_text_matches_the_reference`) pins both sentences and
+the three guard texts against the literals byte for byte, so a rename on either side goes red. Anyone following the ledger title
+should search for `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE` / `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE`, or for the driver
+sentence text, rather than for `LOGIC_FUNCTION_DISABLED`.
+
+**`LOGIC_FUNCTION_DISABLED` is not part of the step output.** That string is a
+member of the exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`) with its
+own shortened friendly message (`:61-62`), and the exception is what the driver throws. The executor's
+`executeAdmitted` catch logs it and **rethrows** (`logic-function-executor.service.ts:357-368`), so it stays an
+exception until `executeStep` catches it and flattens it to `{ error: error.message ?? '…', isUserError }`
+(`modules/workflow/workflow-executor/workspace-services/workflow-executor.workspace-service.ts:635-653`).
+`WorkflowActionOutput` has no `code` field at all (`.../workflow-executor/types/workflow-action-output.type.ts:3-14`),
+and what is persisted for the failed step is `{ status: FAILED, error: <message string> }`
+(`workflow-executor.workspace-service.ts:512-517`; `:495-516` is the whole `stepInfo` assembly and no branch
+of it adds a code). So the observable contract is the message text plus one
+boolean, and the code string is an internal classification. This is a premise correction against the ledger row
+as written: #270 asked where the code sits in the envelope, and the measured answer is that it sits nowhere in it.
+
+**Where the code does ride is a different plane, and the port has no handler there.** The GraphQL API surface wraps
+the same exception as `ForbiddenError`, whose base constructor writes
+`extensions = { subCode: exception.code, userFriendlyMessage, code }` (`engine/core-modules/graphql/utils/graphql-errors.util.ts:70`,
+with `ErrorCode.FORBIDDEN` at `engine/core-modules/graphql/utils/graphql-errors.util.ts:164-173`); the logic-function handler routes `LOGIC_FUNCTION_DISABLED` to that class
+(`engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils.ts:41-44`), and the status map
+turns it into HTTP 403 (`engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-exception-http-status.util.ts:31-33`).
+So the string belongs to a **root** response, never to a step record. The port already uses that `subCode` convention
+(`crates/server/src/file/upload.rs:157`, `crates/server/src/api_rate_limit/error.rs:48`), but there is nothing to attach it to:
+`executeOneLogicFunction` is only a declared stub root (`crates/server/src/metadata/api/service.rs:12924-12928`,
+`kind: StubRootKind::Mutation`) with no handler anywhere in `query/entry/graphql.rs`. Putting the code on `ActionOutput` would add
+a field the reference does not have and change what the runner persists, so it was not done; the API half is recorded as a
+ceiling rather than ported.
+
+**The boolean is where the code does its work.** `isUserFacingWorkflowExecutorError` treats a
+`LogicFunctionException` as user-facing only for `LOGIC_FUNCTION_FORBIDDEN` and
+`LOGIC_FUNCTION_WORKSPACE_SUSPENDED`
+(`modules/workflow/workflow-executor/utils/is-user-facing-workflow-executor-error.util.ts:47-53`), so
+`LOGIC_FUNCTION_DISABLED` yields `isUserError: false`, and a defined error with `!isUserError` schedules a step
+retry rather than ending the run (`workflow-executor.workspace-service.ts:188-206`). The port reproduces this by
+mapping the driver call onto `ActionOutput::system_failure` — `crates/server/src/workflow/actions/live.rs:912-925`
+with the dispatch arms at `:1050-1051` — which is the same shape the CLASSIFY and AI_AGENT legs already use.
+
+**Author mistakes stay author mistakes.** Three refusals on these two types are `INVALID_STEP_TYPE` or
+`INVALID_STEP_INPUT`, both user-facing (`is-user-facing-workflow-executor-error.util.ts:15-20`), so they arrive
+as `isUserError: true` and the run is not retried: the type guard `Step is not a code action`
+(`code.workflow-action.ts:52-57`) and `Step is not a logic function action`
+(`.../logic-function/logic-function.workflow-action.ts:41-46`), `Code step has neither code nor a logic function`
+(`code.workflow-action.ts:141-146`), and `Logic function with id ${id} not found`
+(`logic-function.workflow-action.ts:63-73`). The last one is a template string, so the rendering of the
+missing id is part of the contract: `undefined` for an absent key, `null`, the empty string, `42`, `true`,
+`[object Object]` and the `Array.prototype.join` form `1,,a` for the shapes a workflow author can save. The port
+renders them through the same JS coercion helpers it already used for the AI_AGENT step-name message —
+`exec.rs:3090-3096` with the pinned table in `crates/server/src/workflow/actions/tests.rs:3960-3996`.
+
+Two resolution rules also come from the source rather than from what the port already does: `CODE` resolves **only**
+`logicFunctionInput`, because the inline source must reach the builder verbatim
+(`code.workflow-action.ts:59-63`, and `:71-72` reads `code` and `logicFunctionId` straight off
+`step.settings.input`), while `LOGIC_FUNCTION` resolves the **whole** `settings.input`
+(`logic-function.workflow-action.ts:48-51`). `exec.rs:3124-3171` and `:3173-3200` carry that split, and
+`tests.rs:3858-3880` pins it — a `{{trigger.object.id}}` inside `logicFunctionInput` becomes its value while the
+same token in `code` does not.
+
+**What is measured live versus what is anchored in source.** The read-only reference gives the type half and the
+deployment premise: `rust/parity/workflow-steps-2/reference-probe-270.json` (730 `/metadata` types, captured with
+`mutation: false`) shows that no step-input DTO exists on the wire at all — there is no `WorkflowCodeStep`,
+`WorkflowLogicFunctionStep` or `McpToolStepInput` type to introspect, because step settings are stored as
+arbitrary JSON; the types the step could be built from are `LogicFunction`, `ExecuteOneLogicFunctionInput`
+(`id`, `payload`) and `LogicFunctionExecutionResult` (`data`, `logs`, `duration`, `status`, `error`), and the MCP
+half is `McpServer` / `McpServerTool` plus their CRUD inputs. `reference-config-270.json` adds `NODE_ENV`,
+the absent `LOGIC_FUNCTION_TYPE`, and the two `publicFeatureFlags` this instance serves on `appVersion v2.61.0`.
+**The behavioural half is NOT measured**: producing a wire answer for a disabled `CODE` step requires creating
+and running a workflow on the reference, which the read-only rule forbids. Every claim about what the reference
+*answers* above is therefore anchored to the file:line of the code that produces it, and nothing in this section
+should be read as a live capture of the disabled response.
+
+**Deviation recorded: the existing fall-through pin moved type.**
+`a_live_step_of_a_type_held_for_a_user_decision_reports_the_build_gap` (`live.rs:1576`) was written against a
+`CODE` step because `CODE` was the type that demonstrated the build-gap arm. Porting `CODE` makes that
+fixture a contract this section voids, so the pin now runs a `MCP_TOOL` step and asserts
+`"MCP_TOOL {WORKFLOW_ACTION_UNAVAILABLE}"` with the same strictness — full literal, `result == None`,
+`wait.is_none()`, `!is_user_error`. Nothing was relaxed; the assertion moved to the type that still falls through.
+Its input fixture uses the measured field names `mcpServerId` / `toolName` / `toolInput`
+(`live.rs:1591-1596`), which are the three keys the reference declares for the step and the same three
+the port's own validator checks at `crates/server/src/workflow/actions/settings.rs:1861-1869`. The
+placeholder the old fixture carried (`serverId`) is gone.
+
+**MCP_TOOL stays open, with the reason measured.** The step is not missing a dispatch arm only — the port has no
+outbound MCP client to dispatch onto. Upstream needs four things this repo does not ship: the server lookup and
+call (`.../mcp-tool/services/mcp-tool-call.service.ts:21` `findServerTool`, `:67-90` `callTool`), which delegates
+to `engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service.ts:40,65`, which in turn needs
+`mcp-server-client.service.ts` — the JSON-RPC client. `grep -rn "tools/call\|McpClient\|call_tool" rust/crates/server/src`
+returns nothing; the only MCP file in the port is `crates/server/src/routes/discovery/mcp.rs`, an **inbound**
+well-known-endpoint responder, and the `McpServer` surface elsewhere is metadata CRUD roots. Per the instruction
+to record a ceiling instead of inventing a responder, no `McpToolCall` path was fabricated and `MCP_TOOL` keeps
+the build-gap arm.
+
+One adjacent refusal is knowable but was deliberately not ported here: `MCP_TOOL` is one of only two feature-flag
+gated step types (`twenty-shared/src/workflow/constants/WorkflowActionFeatureFlags.ts:4-10`, gated on
+`IS_MCP_SERVERS_ENABLED`), and `assertActionTypeEnabled` raises `WorkflowActionType 'MCP_TOOL' is not enabled`
+as `INVALID_STEP_TYPE` — a user error, so a run on this instance would stop rather than retry
+(`workflow-executor.workspace-service.ts:391-411`, and the capture shows `IS_MCP_SERVERS_ENABLED` absent from the
+flags this instance serves). The port already carries the mapping —
+`crates/server/src/workflow/actions/action_type.rs:118-124` returns `IS_MCP_SERVERS_ENABLED` for `McpTool` and
+`IS_AI_CHAT_INBOX_ENABLED` for `SendChatMessage`, exactly the two entries the reference declares, and
+`tests.rs:233-248` pins that table — but nothing consults it: `feature_flag_key` appears in the crate only at its
+definition and inside that test, so no dispatch site asks whether the workspace has the flag. Wiring the refusal
+would mean inventing the gate's consumer (which feature-flag source it reads, per workspace or per run) rather than
+porting one, so it stays in this row.
+
+Ledger: #159's residue is now down to one type (`MCP_TOOL`) with a measured reason; #270 is closed as a
+source-anchored contract with the envelope question corrected above. Measured on the dispatch block itself
+(`live.rs:1024-1056` against the 23 names declared in `action_type.rs`): **22 of the 23 step types dispatch**, and
+`MCP_TOOL` is the only one left in the build-gap arm. The two types #269 held for a user decision were
+`CODE` and `LOGIC_FUNCTION`, and both are now ported, so #269's carve-out and #159's residual collapse into the
+single `MCP_TOOL` row above.

@@ -3057,3 +3057,148 @@ pub fn ai_agent_plan(input: &AiAgentInput) -> AiAgentPlan {
         prompt: input.prompt.clone(),
     }
 }
+
+pub const CODE_NOT_A_CODE_ACTION: &str = "Step is not a code action";
+pub const CODE_WITHOUT_SOURCE_MESSAGE: &str = "Code step has neither code nor a logic function";
+pub const LOGIC_FUNCTION_NOT_A_LOGIC_FUNCTION_ACTION: &str = "Step is not a logic function action";
+pub const LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE: &str = "Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.";
+pub const LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE: &str =
+    "Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.";
+
+fn js_text(value: &Value) -> String {
+    match value {
+        Value::Null => String::from("null"),
+        Value::String(text) => text.clone(),
+        Value::Number(number) => number.to_string(),
+        Value::Bool(flag) => flag.to_string(),
+        Value::Array(items) => items
+            .iter()
+            .map(js_array_item_text)
+            .collect::<Vec<String>>()
+            .join(","),
+        Value::Object(_) => String::from("[object Object]"),
+    }
+}
+
+fn js_array_item_text(value: &Value) -> String {
+    match value {
+        Value::Null => String::new(),
+        other => js_text(other),
+    }
+}
+
+pub fn logic_function_not_found_message(logic_function_id: Option<&Value>) -> String {
+    let rendered = match logic_function_id {
+        Some(value) => js_text(value),
+        None => String::from("undefined"),
+    };
+
+    format!("Logic function with id {rendered} not found")
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum DisabledDriverCall {
+    Transpile {
+        payload: Option<Value>,
+    },
+    Execute {
+        logic_function_id: String,
+        payload: Option<Value>,
+    },
+}
+
+pub fn disabled_driver_message(call: &DisabledDriverCall) -> &'static str {
+    match call {
+        DisabledDriverCall::Transpile { .. } => LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE,
+        DisabledDriverCall::Execute { .. } => LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE,
+    }
+}
+
+fn logic_function_payload(input: &Value) -> Option<Value> {
+    input
+        .get("logicFunctionInput")
+        .filter(|value| !value.is_null())
+        .cloned()
+}
+
+pub fn code_step_plan(
+    step: &Value,
+    context: &Value,
+) -> Result<DisabledDriverCall, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::Code {
+        return Err(WorkflowStepExecutorError::new(
+            CODE_NOT_A_CODE_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let raw = step_settings_input(step).cloned().unwrap_or(Value::Null);
+    let payload = resolve_input(
+        &raw.get("logicFunctionInput")
+            .cloned()
+            .unwrap_or(Value::Null),
+        context,
+    )
+    .unwrap_or_null();
+    let payload = (!payload.is_null()).then_some(payload);
+    let source = raw.get("code");
+    let logic_function_id = raw.get("logicFunctionId");
+
+    if source.is_some_and(|value| !value.is_null()) {
+        return Ok(DisabledDriverCall::Transpile { payload });
+    }
+
+    let Some(logic_function_id) = logic_function_id
+        .and_then(Value::as_str)
+        .filter(|text| !text.is_empty())
+    else {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            CODE_WITHOUT_SOURCE_MESSAGE,
+        ));
+    };
+
+    Ok(DisabledDriverCall::Execute {
+        logic_function_id: logic_function_id.to_string(),
+        payload,
+    })
+}
+
+pub fn logic_function_step_plan(
+    step: &Value,
+    context: &Value,
+) -> Result<DisabledDriverCall, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::LogicFunction {
+        return Err(WorkflowStepExecutorError::new(
+            LOGIC_FUNCTION_NOT_A_LOGIC_FUNCTION_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let raw = step_settings_input(step).cloned().unwrap_or(Value::Null);
+    let input = resolve_input(&raw, context).unwrap_or_null();
+
+    match input.get("logicFunctionId") {
+        Some(Value::String(text)) if !text.is_empty() => Ok(DisabledDriverCall::Execute {
+            logic_function_id: text.clone(),
+            payload: logic_function_payload(&input),
+        }),
+        other => Err(WorkflowStepExecutorError::new(
+            logic_function_not_found_message(other),
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )),
+    }
+}
