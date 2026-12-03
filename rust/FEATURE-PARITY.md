@@ -4996,6 +4996,13 @@ edges that drive the `differenceInMonths` term; label column only, single zone).
 | field display × 4 zones | 74 rows / 296 cells | 19 rows divergent | **0 rows, 0 cells** |
 | distinct strings the port actually produced | 42 labels / 38 field cells | — | proves the dump is not constant |
 
+The `preRewrite*` column above is what the committed artifact writes. Two earlier logs
+(`/tmp/reltz-census-3.log`, `/tmp/reltz-census-4.log`) printed `baselineLabelDivergent 68` and
+`baselineFieldDivergent 6` from a python model of the reference algorithm rather than of main's
+shipped code, and `/tmp/reltz-census-run.log` printed `labelCurrentByCause {13, 4, 10, 6}` when the
+port column was still a python transcription; those keys are not in the committed JSON and the two
+readings should not be averaged together.
+
 **Rust that changed** (`rust/crates/front-core/src/date_format.rs`, zero added comments):
 `relative_distance` `:252` now formats the elapsed span only, with the `includeSeconds` tiers, and
 never consults a calendar date, so it stays zone-free as main's pin requires;
@@ -5046,15 +5053,15 @@ system — `reference-write-audit.json` is the SELECT-only evidence. Separately,
 function it shares is now reference-exact, the bucket date is not. That is a new row for the
 coordinator to number.
 
-**Field-side row, open on its own.** The shipped field path gates its calendar pre-bucket on a 24 h
-span, so six spans that the reverted state bucketed as `1 day ago` now render an hour band: 5 h,
-12 h, 20 h, 22 h, 23 h and 23 h 59 m (`sub-day-date-diff-prebucket` in the earlier instrument
-reading, `baselineFieldDivergent 6`). Those six are proven node-side by
-`the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers` and by the four-zone
-`reference-band-table-extended.json` column `relativeFieldDateByZone`; they have no live twin because
-the reference holds no person row created inside the last 24 h, and creating one is out of bounds.
-The measured DOM pair covers a 4 d 19 h span (`grid-zone-comparison.json`, 4/4 zones agreeing), which
-is outside that band. So the gate change itself stays an open row until a sub-24 h pair exists.
+**Field-side scope note, not a separate row.** The shipped field path gates its calendar pre-bucket on
+a 24 h span, so six spans that the reverted state bucketed as `1 day ago` now render an hour band:
+5 h, 12 h, 20 h, 22 h, 23 h and 23 h 59 m (the `sub-day-date-diff-prebucket` group,
+`baselineFieldDivergent 6` in `/tmp/reltz-census-3.log`). All six are inside the 74 rows × 4 zones the
+committed artifact scores to `fieldDivergent 0`, against the reference's own
+`formatDateISOStringToRelativeDate` output (`relativeFieldDateByZone`), so the gate change is measured
+rather than argued. What is not measured is a live paint of those six: the reference holds no person
+row created inside the last 24 h, and the captured DOM pair sits at 4 d 19 h
+(`grid-zone-comparison.json`, 4/4 zones agreeing).
 
 ## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
 
