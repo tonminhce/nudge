@@ -9163,3 +9163,17 @@ the batch L gate does not cover that `selection.rs` region, and the branch is th
 candidate for batch M rather than something to re-port. The `service.rs` `project()`
 type_condition pruning it hands off is still owned by the core-workflows lane, which is
 running with 5 unmerged commits of its own.
+
+### What the `rest_app/` slice actually contains, so its loss would be measurable
+
+`.worktrees/rest-app-routes/rust/crates/server/src/routes/rest_app/` is untracked and holds
+five modules - `mod.rs` (the `.route(...)` table), `front_components.rs`,
+`ai_front_components.rs`, `application_registration_claim.rs`, `sdk_client.rs` - plus the
+two wiring lines that mount it, `routes/mod.rs:12` `pub mod rest_app;` and
+`routes/mod.rs:86` `.merge(rest_app::routes())`. None of it is reachable from any commit, so
+the `feature/rest-app-routes` ancestry check that reads "merged" is exactly the wrong signal
+for task #215.
+
+The lane owning it is running, so it was deliberately not committed from here: a snapshot
+taken mid-edit would freeze a half-written module onto the branch. The row stays open until
+the slice is committed on its own branch and passes a gate leg.
