@@ -1,0 +1,115 @@
+=== /auth/api-keys  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:46:    "/auth/api-keys": "createApiKey",
+=== /auth/api-keys/revoke  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:48:    "/auth/api-keys/revoke": "revokeApiKey",
+=== /auth/api-keys/token  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:47:    "/auth/api-keys/token": "generateApiKeyToken",
+=== /auth/check-user  (consumers_outside_auth_module=3)
+    rust/crates/front-app/src/auth.rs:359:        .post_json(&server_url(), "/auth/check-user", json!({ "email": email }))
+    rust/tools/build-rest-route-artifact.py:39:    "/auth/check-user": "checkUserExists",
+    rust/tools/build-rest-route-artifact.py:325:        if row["route"] == "/auth/check-user":
+=== /auth/email-password-reset-link  (consumers_outside_auth_module=3)
+    rust/crates/front-app/src/auth.rs:399:            "/auth/email-password-reset-link",
+    rust/tools/email-flow-e2e.py:162:status, body = request("/auth/email-password-reset-link", {"email": email})
+    rust/tools/build-rest-route-artifact.py:63:    "/auth/email-password-reset-link": "emailPasswordResetLink",
+=== /auth/impersonate  (consumers_outside_auth_module=2)
+    rust/tools/api-surface-diff.py:3885:    known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    rust/tools/build-rest-route-artifact.py:67:    "/auth/impersonate": "impersonate",
+=== /auth/impersonation/tokens  (consumers_outside_auth_module=2)
+    rust/tools/api-surface-diff.py:3885:    known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    rust/tools/build-rest-route-artifact.py:68:    "/auth/impersonation/tokens": "getAuthTokensFromLoginToken",
+=== /auth/login-token  (consumers_outside_auth_module=10)
+    rust/tools/user-shape-probe.py:56:        "/auth/login-token",
+    rust/tools/api-surface-diff.py:3578:            PORT_ORIGIN + "/auth/login-token",
+    rust/tools/seed-parity-fixture.py:88:    login = post(origin, "/auth/login-token", body)
+    rust/tools/email-flow-e2e.py:130:        status, body = request("/auth/login-token", {
+    rust/tools/email-flow-e2e.py:149:status, body = request("/auth/login-token", {
+    rust/tools/email-flow-e2e.py:196:    status, body = request("/auth/login-token", {
+    rust/tools/access-group-parity.py:122:            "/auth/login-token",
+=== /auth/me  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:45:    "/auth/me": "currentUser",
+=== /auth/otp/backup-codes/status  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:55:    "/auth/otp/backup-codes/status": "twoFactorAuthenticationBackupCodeStatus",
+=== /auth/otp/backup-codes  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:54:    "/auth/otp/backup-codes": "generateTwoFactorAuthenticationBackupCodes",
+=== /auth/otp/method/delete  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:56:    "/auth/otp/method/delete": "deleteTwoFactorAuthenticationMethod",
+=== /auth/otp/provision-user  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:50:    "/auth/otp/provision-user": "initiateOTPProvisioningForAuthenticatedUser",
+=== /auth/otp/provision  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:49:    "/auth/otp/provision": "initiateOTPProvisioning",
+=== /auth/otp/recovery/generate  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:57:    "/auth/otp/recovery/generate": "generateTwoFactorAuthenticationRecoveryCode",
+=== /auth/otp/recovery/tokens  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:53:    "/auth/otp/recovery/tokens": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+=== /auth/otp/tokens  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:52:    "/auth/otp/tokens": "getAuthTokensFromOTP",
+=== /auth/otp/verify  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:51:    "/auth/otp/verify": "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+=== /auth/resend-email-verification-token  (consumers_outside_auth_module=4)
+    rust/crates/front-app/src/pages/onboarding.rs:76:pub const RESEND_VERIFICATION_REST_PATH: &str = "/auth/resend-email-verification-token";
+    rust/crates/front-app/src/pages/onboarding.rs:1074:            "/auth/resend-email-verification-token"
+    rust/tools/email-flow-e2e.py:143:    status, body = request("/auth/resend-email-verification-token", {"email": email})
+    rust/tools/build-rest-route-artifact.py:66:    "/auth/resend-email-verification-token": "resendEmailVerificationToken",
+=== /auth/roles  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:80:    "/auth/roles": "the reference has no REST roles route and no root roles operation for this payload",
+=== /auth/sign-out  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:44:    "/auth/sign-out": "signOut",
+=== /auth/sign-up  (consumers_outside_auth_module=12)
+    rust/crates/front-app/src/auth.rs:371:            "/auth/sign-up",
+    rust/tools/parity-compare.py:294:        RUST_BASE, "POST", "/auth/sign-up", json.dumps({"email": email, "password": password}),
+    rust/tools/parity-compare.py:511:            "/auth/sign-up",
+    rust/tools/api-surface-diff.py:1798:    if under_catch_all("/auth/sign-up", mounts) is not None:
+    rust/tools/seed-parity-fixture.py:290:            "/auth/sign-up",
+    rust/tools/email-flow-e2e.py:100:status, body = request("/auth/sign-up", {
+    rust/tools/access-group-parity.py:160:        "/auth/sign-up",
+=== /auth/sso/exchange-token  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:60:    "/auth/sso/exchange-token": "getAuthTokensFromSSOExchangeToken",
+=== /auth/stop-impersonation  (consumers_outside_auth_module=2)
+    rust/tools/api-surface-diff.py:3885:    known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
+    rust/tools/build-rest-route-artifact.py:69:    "/auth/stop-impersonation": "stopImpersonation",
+=== /auth/token  (consumers_outside_auth_module=2)
+    rust/tools/reference-command-menu-items-probe.py:81:        status, text = post(origin + "/auth/token", {"refreshToken": refresh}, None, headers)
+    rust/tools/build-rest-route-artifact.py:43:    "/auth/token": "renewToken",
+=== /auth/tokens  (consumers_outside_auth_module=6)
+    rust/tools/user-shape-probe.py:68:        "/auth/tokens",
+    rust/tools/email-flow-e2e.py:156:    status, body = request("/auth/tokens", {
+    rust/tools/email-flow-e2e.py:201:        status, body = request("/auth/tokens", {
+    rust/tools/access-group-parity.py:146:        "/auth/tokens",
+    rust/tools/build-rest-route-artifact.py:42:    "/auth/tokens": "getAuthTokensFromLoginToken",
+    rust/tools/nudge-token.py:39:    "/auth/tokens",
+=== /auth/update-password-via-reset-token  (consumers_outside_auth_module=5)
+    rust/crates/front-app/src/pages/onboarding.rs:78:pub const UPDATE_PASSWORD_REST_PATH: &str = "/auth/update-password-via-reset-token";
+    rust/crates/front-app/src/pages/onboarding.rs:1082:            "/auth/update-password-via-reset-token"
+    rust/tools/email-flow-e2e.py:181:    status, body = request("/auth/update-password-via-reset-token", {
+    rust/tools/email-flow-e2e.py:191:    status, _ = request("/auth/update-password-via-reset-token", {
+    rust/tools/build-rest-route-artifact.py:65:    "/auth/update-password-via-reset-token": "updatePasswordViaResetToken",
+=== /auth/validate-password-reset-token  (consumers_outside_auth_module=4)
+    rust/crates/front-app/src/pages/onboarding.rs:77:pub const VALIDATE_RESET_REST_PATH: &str = "/auth/validate-password-reset-token";
+    rust/crates/front-app/src/pages/onboarding.rs:1078:            "/auth/validate-password-reset-token"
+    rust/tools/email-flow-e2e.py:189:    status, _ = request("/auth/validate-password-reset-token", {"passwordResetToken": reset_token})
+    rust/tools/build-rest-route-artifact.py:64:    "/auth/validate-password-reset-token": "validatePasswordResetToken",
+=== /auth/verify-email  (consumers_outside_auth_module=4)
+    rust/crates/front-app/src/pages/onboarding.rs:75:pub const VERIFY_EMAIL_REST_PATH: &str = "/auth/verify-email";
+    rust/crates/front-app/src/pages/onboarding.rs:1071:        assert_eq!(VERIFY_EMAIL_REST_PATH, "/auth/verify-email");
+    rust/tools/email-flow-e2e.py:136:        status, body = request("/auth/verify-email", {
+    rust/tools/build-rest-route-artifact.py:61:    "/auth/verify-email": "verifyEmailAndGetLoginToken",
+=== /auth/workspace-from-invite-hash  (consumers_outside_auth_module=3)
+    rust/crates/front-app/src/pages/onboarding.rs:79:pub const WORKSPACE_FROM_INVITE_REST_PATH: &str = "/auth/workspace-from-invite-hash";
+    rust/crates/front-app/src/pages/onboarding.rs:1086:            "/auth/workspace-from-invite-hash"
+    rust/tools/build-rest-route-artifact.py:70:    "/auth/workspace-from-invite-hash": "findWorkspaceFromInviteHash",
+=== /auth/workspace-invitations/accept  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:75:    "/auth/workspace-invitations/accept": "signUpInWorkspace",
+=== /auth/workspace-invitations/delete  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:74:    "/auth/workspace-invitations/delete": "deleteWorkspaceInvitation",
+=== /auth/workspace-invitations/resend  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:73:    "/auth/workspace-invitations/resend": "resendWorkspaceInvitation",
+=== /auth/workspace-invitations  (consumers_outside_auth_module=2)
+    rust/tools/email-flow-e2e.py:211:    status, body = request("/auth/workspace-invitations", {"emails": [guest]}, access)
+    rust/tools/build-rest-route-artifact.py:72:    "/auth/workspace-invitations": "sendInvitations",
+=== /auth/workspace-invite-hash-valid  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:71:    "/auth/workspace-invite-hash-valid": "checkWorkspaceInviteHashIsValid",
+=== /auth/workspace/activate  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:76:    "/auth/workspace/activate": "activateWorkspace",
+=== /auth/workspace  (consumers_outside_auth_module=1)
+    rust/tools/build-rest-route-artifact.py:81:    "/auth/workspace": "the reference creates a workspace through signUp, not a standalone workspace route",

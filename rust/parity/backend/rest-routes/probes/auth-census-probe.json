@@ -1,0 +1,446 @@
+{
+ "/auth/api-keys": {
+  "GET": [
+   404,
+   "Not Found",
+   76
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/api-keys/revoke": {
+  "GET": [
+   404,
+   "Not Found",
+   83
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/api-keys/token": {
+  "GET": [
+   404,
+   "Not Found",
+   82
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/check-user": {
+  "GET": [
+   404,
+   "Not Found",
+   78
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/email-password-reset-link": {
+  "GET": [
+   404,
+   "Not Found",
+   93
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/impersonate": {
+  "GET": [
+   404,
+   "Not Found",
+   79
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/impersonation/tokens": {
+  "GET": [
+   404,
+   "Not Found",
+   88
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/login-token": {
+  "GET": [
+   404,
+   "Not Found",
+   79
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/me": {
+  "GET": [
+   404,
+   "Not Found",
+   70
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/backup-codes": {
+  "GET": [
+   404,
+   "Not Found",
+   84
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/backup-codes/status": {
+  "GET": [
+   404,
+   "Not Found",
+   91
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/method/delete": {
+  "GET": [
+   404,
+   "Not Found",
+   85
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/provision": {
+  "GET": [
+   404,
+   "Not Found",
+   81
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/provision-user": {
+  "GET": [
+   404,
+   "Not Found",
+   86
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/recovery/generate": {
+  "GET": [
+   404,
+   "Not Found",
+   89
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/recovery/tokens": {
+  "GET": [
+   404,
+   "Not Found",
+   87
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/tokens": {
+  "GET": [
+   404,
+   "Not Found",
+   78
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/otp/verify": {
+  "GET": [
+   404,
+   "Not Found",
+   78
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/resend-email-verification-token": {
+  "GET": [
+   404,
+   "Not Found",
+   99
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/roles": {
+  "GET": [
+   404,
+   "Not Found",
+   73
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/sign-out": {
+  "GET": [
+   404,
+   "Not Found",
+   76
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/sign-up": {
+  "GET": [
+   404,
+   "Not Found",
+   75
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/sso/exchange-token": {
+  "GET": [
+   404,
+   "Not Found",
+   86
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/stop-impersonation": {
+  "GET": [
+   404,
+   "Not Found",
+   86
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/token": {
+  "GET": [
+   404,
+   "Not Found",
+   73
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/tokens": {
+  "GET": [
+   404,
+   "Not Found",
+   74
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/update-password-via-reset-token": {
+  "GET": [
+   404,
+   "Not Found",
+   99
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/validate-password-reset-token": {
+  "GET": [
+   404,
+   "Not Found",
+   97
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/verify-email": {
+  "GET": [
+   404,
+   "Not Found",
+   80
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace": {
+  "GET": [
+   404,
+   "Not Found",
+   77
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace-from-invite-hash": {
+  "GET": [
+   404,
+   "Not Found",
+   94
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace-invitations": {
+  "GET": [
+   404,
+   "Not Found",
+   89
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace-invitations/accept": {
+  "GET": [
+   404,
+   "Not Found",
+   96
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace-invitations/delete": {
+  "GET": [
+   404,
+   "Not Found",
+   96
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace-invitations/resend": {
+  "GET": [
+   404,
+   "Not Found",
+   96
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace-invite-hash-valid": {
+  "GET": [
+   404,
+   "Not Found",
+   95
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ },
+ "/auth/workspace/activate": {
+  "GET": [
+   404,
+   "Not Found",
+   86
+  ],
+  "HEAD": [
+   404,
+   "",
+   0
+  ]
+ }
+}
