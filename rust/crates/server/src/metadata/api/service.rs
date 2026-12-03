@@ -6526,7 +6526,7 @@ mod db_tests {
         .expect("reading the name field id");
 
         let label_rows = count_bound(
-            &state,
+            state,
             "SELECT count(*)::bigint FROM core.\"searchFieldMetadata\" \
              WHERE \"objectMetadataId\" = $1 AND \"fieldMetadataId\" = $2",
             gadget_id,
