@@ -1,8 +1,8 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T13:13:08.000Z",
+  "updatedAt": "2026-12-03T13:45:00.000Z",
   "lane": "feature/relative-tz-2",
-  "laneTipSha": "b4f947fe48da306c07ccad091bf8741712228dd (the tree every bandRewrite leg ran on; the census artifact carries this portSha)",
+  "laneTipSha": "65a03cc7e7eb6776e22445b4da08d2d2e3e22b19 (feature/tz-source-wiring after merging origin/main 8cfadf7a; the census artifact now carries this portSha)",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
   "laneBaseSha": "17e5b1cc (origin/main when the branch was cut)",
   "originMainAtWrite": "21d21b5afefd1b64b22b5991df339b2b540a64b9 (batch V; merged into this branch as 8935035e)",
@@ -35,6 +35,17 @@
       "/tmp/reltz/ref-Asia_Tokyo.log REF_Asia_Tokyo_RC=0",
       "/tmp/reltz/ref-Asia_Ho_Chi_Minh.log REF_Asia_Ho_Chi_Minh_RC=0",
       "/tmp/reltz/ref-America_Los_Angeles.log REF_America_Los_Angeles_RC=0"
+    ],
+    "mergedPreGate": [
+      "MERGED_TIP=65a03cc7 /tmp/tz285-merged-gate.log",
+      "FMT_RC=0 /tmp/tz285-merged-fmt.log",
+      "WASM_CLIPPY_RC[nudge-front-core --lib]=0 checked=1 /tmp/tz285-merged-wasm-nudge-front-core.log",
+      "WASM_CLIPPY_RC[nudge-front-ui --lib]=0 checked=1 /tmp/tz285-merged-wasm-nudge-front-ui.log",
+      "WASM_CLIPPY_RC[nudge-front-app --bins]=0 checked=1 /tmp/tz285-merged-wasm-nudge-front-app.log",
+      "CORE_TESTS_RC=0 163 passed 0 failed /tmp/tz285-merged-core-tests.log",
+      "APP_TESTS_RC=0 474 passed 0 failed /tmp/tz285-merged-app-tests.log",
+      "CENSUS_RC=0 /tmp/tz285-merged-census.log",
+      "TRUNK_RC=0 /tmp/tz285-trunk-merged.log (bundle nudge-front-app-81f29a1de3da8a6e_bg.wasm)"
     ]
   },
   "upstreamAnchors": {
@@ -260,5 +271,36 @@
     "updatedAt": "2026-12-03T12:24:06.000Z",
     "note": "the DOM-leg era of this evidence set, before the band rewrite"
   },
-  "stampedByCommit": "eeeb08cdff76d7811d47ec0bb32fbfb5801da74c plus the follow-up commit that writes this file"
+  "stampedByCommit": "eeeb08cdff76d7811d47ec0bb32fbfb5801da74c plus the follow-up commit that writes this file",
+  "originMainAtMerge": "8cfadf7a",
+  "deliverableBranch": {
+    "branch": "feature/tz-source-wiring",
+    "supersedes": "feature/relative-tz-2 at 760d0219",
+    "why": "every Rust change that branch carried is already shipped: date_format.rs is the same blob (3e8f50a4) at origin/main 8cfadf7a, at relative-tz-2 and here, and `git cherry` marks its rustfmt commit b4f947fe patch-equivalent to main. Comparing the trees directly (`git diff --stat origin/main..feature/relative-tz-2`) shows 40,185 deleted lines, all in other lanes' parity artifacts, because that branch sits on the batch V base - folding it would remove them",
+    "carriedForward": "e7cae04a / 061902bc / ba91769d / 7872e6fe are the cherry-picks of e9fd1713 / 6f38ebe4 / eeeb08cd / 760d0219"
+  },
+  "bandReachability": {
+    "question": "is relative_distance_in_zone reachable from a shipped caller, or dead port code",
+    "answer": "reachable on the shipped tree; the dead-code reading was true only of the pre-rewrite base",
+    "lineNumbers": {
+      "shipped origin/main 8cfadf7a": "relative_distance :252, relative_distance_in_zone :267, its call inside format_date_time_at :216, format_date_time_at :203",
+      "the :253 in the brief": "relative_distance_in_zone :253 is its position on 7e378b07, the pre-change base README.md:13 already records; on the shipped tree :252-253 is inside relative_distance"
+    },
+    "thread": [
+      "front-app/src/records.rs:621, record_views.rs:147/150, record_merge.rs:350/1274, record_aggregates.rs:291, record_field_editor.rs:300 -> record_fields.rs:292 display_field_value",
+      "record_fields.rs:293 -> display_field_value_at :312 -> display_field_value_in :316 with GridTimezone::viewer() (:313)",
+      "record_fields.rs:341 DATE_TIME arm -> display_date_time :351 -> date_format.rs:203 format_date_time_at",
+      "date_format.rs:215-216 is_relative(settings) -> relative_distance_in_zone (:267)"
+    ],
+    "viewerResolution": "date_format.rs:163-170 GridTimezone::viewer() takes user_timezone() (the member zone the #285 commit stores) and otherwise the browser zone",
+    "otherLiveEntry": "date_format.rs:199-200 format_date_time, used by record_aggregates.rs:284 and :430, threads the same viewer zone into the same function",
+    "feedCallSites": "core_index.rs:1438 and :1634 call relative_distance (no zone), which is the behaviour the reference label path pins"
+  },
+  "staleStampCorrection": {
+    "whatWasStale": "the ledger band block in main is stamped to 7b520042, and this file said the census carried b4f947fe",
+    "reMeasuredAt": "65a03cc7 (origin/main 8cfadf7a merged with the #285 wiring commit)",
+    "result": "comparedOffsets 259, labelRowsScored 259, labelDivergent 0, fieldRowsScored 74, 296 field cells, fieldDivergent 0, portDistinctLabels 42, portDistinctFieldCells 38, labelZoneDependentOffsets 2, preRewriteLabelDivergent 110, preRewriteFieldDivergent 19, preRewriteLegacyLabelDivergent 15, labelByCause {} and fieldByCause {}",
+    "coverage": "none of CENSUS_COVERAGE_REDUCED, CENSUS_BASELINE_MISMATCH, CENSUS_VACUOUS_PORT_DUMP, PORT_DUMP_RC, PORT_DUMP_INCOMPLETE, PORT_DUMP_NO_CARGO fired",
+    "threeRowCensus": "the moving-anchor leg the 0/37 claim rests on is the_relative_label_matches_every_moving_anchor_reference_band (date_format.rs:715, 37 rows); it ran inside CORE_TESTS_RC=0 (163 passed, 0 failed) on the merged tree, and the census scores the same 37 offsets x 2 option sets from reference-band-table.json with 0 divergent"
+  }
 }
