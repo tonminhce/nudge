@@ -470,18 +470,22 @@ pub async fn load_workflow_run(
             Option<chrono::DateTime<chrono::Utc>>,
             Option<chrono::DateTime<chrono::Utc>>,
             Option<Uuid>,
+            Option<Uuid>,
         ),
     >(sqlx::AssertSqlSafe(format!(
-        "SELECT id, status::text, state, \"stepLogs\", \"startedAt\", \"endedAt\", \
-                    \"coreWorkflowVersionId\" \
-             FROM {table} WHERE id = $1"
+        "SELECT r.id, r.status::text, r.state, r.\"stepLogs\", r.\"startedAt\", r.\"endedAt\", \
+                    r.\"coreWorkflowVersionId\", v.\"applicationId\" \
+             FROM {table} r \
+             LEFT JOIN core.\"workflowVersion\" v ON v.id = r.\"coreWorkflowVersionId\" \
+             WHERE r.id = $1"
     )))
     .bind(workflow_run_id)
     .fetch_optional(pool)
     .await
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
 
-    let Some((id, status, state, step_logs, started_at, ended_at, version_id)) = row else {
+    let Some((id, status, state, step_logs, started_at, ended_at, version_id, application_id)) = row
+    else {
         return Ok(None);
     };
 
@@ -493,7 +497,7 @@ pub async fn load_workflow_run(
         has_started_at: started_at.is_some(),
         has_ended_at: ended_at.is_some(),
         core_workflow_version_id: version_id,
-        application_id: None,
+        application_id,
     }))
 }
 

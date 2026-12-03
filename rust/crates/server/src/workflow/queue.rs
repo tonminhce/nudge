@@ -5,6 +5,8 @@ use redis::Client;
 use redis::Script;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
+use uuid::Uuid;
 
 pub const WORKFLOW_RUN_QUEUE_PREFIX: &str = "nudge:workflow:run:v1";
 pub const WORKFLOW_RUN_QUEUE_LEASE_MS: u64 = 30_000;
@@ -108,14 +110,31 @@ impl std::error::Error for WorkflowQueueError {}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct AwaitedStepOutput {
+    pub step_id: String,
+    pub wake_up_id: String,
+    pub action_output: Value,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WorkflowRunJobData {
     pub workspace_id: String,
     pub workflow_run_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub awaited_step_output: Option<AwaitedStepOutput>,
 }
 
 impl WorkflowRunJobData {
     pub fn job_id(&self) -> &str {
         self.workflow_run_id.as_str()
+    }
+
+    pub fn queue_job_id(&self) -> String {
+        match self.awaited_step_output.as_ref() {
+            Some(awaited) => format!("{}:wake:{}", self.workflow_run_id, awaited.wake_up_id),
+            None => self.workflow_run_id.clone(),
+        }
     }
 }
 
@@ -137,6 +156,8 @@ pub struct QueuedWorkflowRunJob {
     pub attempts: u32,
     #[serde(default)]
     pub state: QueuedWorkflowRunState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub awaited_step_output: Option<AwaitedStepOutput>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -201,6 +222,14 @@ impl WorkflowRunQueue {
         Self { redis }
     }
 
+    pub fn redis_client(&self) -> Client {
+        self.redis.clone()
+    }
+
+    pub fn wake_queue(&self) -> WorkflowWakeQueue {
+        WorkflowWakeQueue::new(self.redis.clone())
+    }
+
     fn jobs_key(&self) -> String {
         format!("{WORKFLOW_RUN_QUEUE_PREFIX}:jobs")
     }
@@ -243,8 +272,8 @@ impl WorkflowRunQueue {
             .key(self.jobs_key())
             .key(self.due_key())
             .key(self.attempts_key())
-            .key(self.receipt_key(job.job_id()))
-            .arg(job.job_id())
+            .key(self.receipt_key(job.queue_job_id().as_str()))
+            .arg(job.queue_job_id())
             .arg(payload)
             .arg(now_ms)
             .invoke_async(connection)
@@ -303,6 +332,7 @@ impl WorkflowRunQueue {
                 workflow_run_id: job.workflow_run_id,
                 attempts: attempts as u32,
                 state: QueuedWorkflowRunState::Active,
+                awaited_step_output: job.awaited_step_output,
             },
             lease_token: lease_token.to_string(),
         }))
@@ -419,6 +449,272 @@ impl WorkflowRunQueue {
             .arg(delay_ms)
             .arg("release")
             .invoke_async(connection)
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
+
+        Ok(released == 1)
+    }
+
+    pub async fn connection(&self) -> Result<MultiplexedConnection, WorkflowQueueError> {
+        self.redis
+            .get_multiplexed_async_connection()
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))
+    }
+}
+
+pub const WORKFLOW_WAKE_QUEUE_PREFIX: &str = "nudge:workflow:wake:v1";
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkflowWakeJobData {
+    pub workspace_id: String,
+    pub wake_up_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer: Option<Value>,
+    #[serde(default)]
+    pub attempt: u32,
+    #[serde(default)]
+    pub record_read_attempt: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dedup_id: Option<String>,
+}
+
+impl WorkflowWakeJobData {
+    pub fn new(workspace_id: Uuid, wake_up_id: Uuid) -> Self {
+        Self {
+            workspace_id: workspace_id.to_string(),
+            wake_up_id: wake_up_id.to_string(),
+            event: None,
+            answer: None,
+            attempt: 0,
+            record_read_attempt: 0,
+            dedup_id: None,
+        }
+    }
+
+    pub fn job_id(&self) -> String {
+        match self.dedup_id.as_ref() {
+            Some(dedup_id) => dedup_id.clone(),
+            None => format!(
+                "{}:{}:{}",
+                self.wake_up_id, self.attempt, self.record_read_attempt
+            ),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClaimedWorkflowWakeJob {
+    pub job: WorkflowWakeJobData,
+    pub id: String,
+    pub attempts: u32,
+    pub lease_token: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum WorkflowWakeClaim {
+    Empty,
+    Job(ClaimedWorkflowWakeJob),
+    Exhausted { wake_up_id: String, attempts: u32 },
+}
+
+impl WorkflowWakeClaim {
+    pub fn into_job(self) -> Option<ClaimedWorkflowWakeJob> {
+        match self {
+            Self::Job(claimed) => Some(claimed),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct WorkflowWakeQueue {
+    redis: Client,
+}
+
+impl WorkflowWakeQueue {
+    pub fn new(redis: Client) -> Self {
+        Self { redis }
+    }
+
+    fn jobs_key(&self) -> String {
+        format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:jobs")
+    }
+
+    fn due_key(&self) -> String {
+        format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:due")
+    }
+
+    fn attempts_key(&self) -> String {
+        format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:attempts")
+    }
+
+    fn leases_key(&self) -> String {
+        format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:leases")
+    }
+
+    fn receipt_key(&self, job_id: &str) -> String {
+        format!("{WORKFLOW_WAKE_QUEUE_PREFIX}:receipt:{job_id}")
+    }
+
+    pub async fn enqueue(&self, job: &WorkflowWakeJobData) -> Result<bool, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+
+        self.enqueue_with_connection(&mut connection, job, unix_millis())
+            .await
+    }
+
+    pub async fn enqueue_delayed(
+        &self,
+        job: &WorkflowWakeJobData,
+        delay_ms: u64,
+    ) -> Result<bool, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+
+        self.enqueue_with_connection(&mut connection, job, unix_millis().saturating_add(delay_ms))
+            .await
+    }
+
+    pub async fn enqueue_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        job: &WorkflowWakeJobData,
+        now_ms: u64,
+    ) -> Result<bool, WorkflowQueueError> {
+        let payload = serde_json::to_string(job).map_err(|error| {
+            WorkflowQueueError::Redis(format!("serializing the wake job failed: {error}"))
+        })?;
+        let script = Script::new(ENQUEUE_SCRIPT);
+        let enqueued: i64 = script
+            .key(self.jobs_key())
+            .key(self.due_key())
+            .key(self.attempts_key())
+            .key(self.receipt_key(job.job_id().as_str()))
+            .arg(job.job_id())
+            .arg(payload)
+            .arg(now_ms)
+            .invoke_async(connection)
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
+
+        Ok(enqueued > 0)
+    }
+
+    pub async fn claim(&self, lease_token: &str) -> Result<WorkflowWakeClaim, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+
+        self.claim_with_connection(&mut connection, unix_millis(), lease_token)
+            .await
+    }
+
+    pub async fn claim_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        now_ms: u64,
+        lease_token: &str,
+    ) -> Result<WorkflowWakeClaim, WorkflowQueueError> {
+        let script = Script::new(CLAIM_SCRIPT);
+        let claimed: Option<(String, String, String, u64)> = script
+            .key(self.jobs_key())
+            .key(self.due_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .arg(now_ms)
+            .arg(WORKFLOW_RUN_QUEUE_LEASE_MS)
+            .arg(lease_token)
+            .arg(WORKFLOW_RUN_MAX_ATTEMPTS)
+            .invoke_async(connection)
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
+
+        let Some((status, id, payload, attempts)) = claimed else {
+            return Ok(WorkflowWakeClaim::Empty);
+        };
+
+        if status == "exhausted" {
+            return Ok(WorkflowWakeClaim::Exhausted {
+                wake_up_id: id,
+                attempts: attempts as u32,
+            });
+        }
+
+        let job: WorkflowWakeJobData =
+            serde_json::from_str(payload.as_str()).map_err(|error| {
+                WorkflowQueueError::Redis(format!("reading the wake job payload failed: {error}"))
+            })?;
+
+        Ok(WorkflowWakeClaim::Job(ClaimedWorkflowWakeJob {
+            id,
+            attempts: attempts as u32,
+            job,
+            lease_token: lease_token.to_string(),
+        }))
+    }
+
+    pub async fn finish(
+        &self,
+        claimed: &ClaimedWorkflowWakeJob,
+        outcome: &str,
+    ) -> Result<bool, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+
+        self.finish_with_connection(&mut connection, claimed, outcome)
+            .await
+    }
+
+    pub async fn finish_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+        claimed: &ClaimedWorkflowWakeJob,
+        outcome: &str,
+    ) -> Result<bool, WorkflowQueueError> {
+        let script = Script::new(FINISH_SCRIPT);
+        let finished: i64 = script
+            .key(self.jobs_key())
+            .key(self.due_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .key(self.receipt_key(claimed.id.as_str()))
+            .arg(claimed.id.as_str())
+            .arg(claimed.lease_token.as_str())
+            .arg(outcome)
+            .arg(WORKFLOW_RUN_QUEUE_RECEIPT_TTL_MS)
+            .invoke_async(connection)
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
+
+        Ok(finished > 0)
+    }
+
+    pub async fn release(
+        &self,
+        claimed: &ClaimedWorkflowWakeJob,
+        retry: bool,
+    ) -> Result<bool, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+        let attempts = claimed.attempts.saturating_add(1);
+        let mode = if !retry {
+            "release"
+        } else if workflow_run_should_retry(attempts) {
+            "retry"
+        } else {
+            "exhausted"
+        };
+        let script = Script::new(RELEASE_SCRIPT);
+        let released: i64 = script
+            .key(self.jobs_key())
+            .key(self.due_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .arg(claimed.id.as_str())
+            .arg(claimed.lease_token.as_str())
+            .arg(unix_millis())
+            .arg(workflow_run_retry_delay_ms(attempts))
+            .arg(mode)
+            .invoke_async(&mut connection)
             .await
             .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
 
