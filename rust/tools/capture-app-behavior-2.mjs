@@ -183,6 +183,13 @@ function installHelpers() {
     return {
       tag: a.tagName.toLowerCase(),
       attrs: attrs(a),
+      // The whitelisted attrs carry no field identity for a bare <input>, and class names cannot be
+      // compared across a hashed build, so the focused control has to describe itself.
+      kind: (() => {
+        const ph = (a.getAttribute && a.getAttribute('placeholder')) || '';
+        const ty = a.tagName === 'INPUT' ? a.type || 'text' : '';
+        return `${a.tagName.toLowerCase()}${ty ? `[type=${ty}]` : ''}${ph ? `[placeholder=${ph.slice(0, 40)}]` : ''}`;
+      })(),
       cls: (a.getAttribute('class') || '').toString().slice(0, 90),
       text: textOf(a).slice(0, 40),
       insideOverlay: null,
@@ -1029,9 +1036,11 @@ async function waitForSel(sel, ms = 6000) {
 }
 // Geometry has to be sampled once the enter transition has finished, otherwise a width animation
 // (the side panel runs transition: width 0.3s) is reported as a size delta between the two sides.
-// Returns the ms spent waiting and whether the box actually stopped moving.
-async function waitSettled(sel, ms = 2000) {
-  const read = () => ev(`(() => { const el = window.__Q.pickOne(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.x * 2) / 2, Math.round(r.y * 2) / 2, Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2]; })()`);
+// The subtree count is part of the same wait: an overlay whose content is still arriving reports a
+// node count that depends on how busy the server was, not on what the app renders.
+// Returns the ms spent waiting and whether both the box and the content stopped changing.
+async function waitSettled(sel, ms = 4000) {
+  const read = () => ev(`(() => { const el = window.__Q.pickOne(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.x * 2) / 2, Math.round(r.y * 2) / 2, Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2, el.querySelectorAll('*').length]; })()`);
   const t0 = Date.now();
   let prev = await read();
   let stable = 0;
@@ -1041,13 +1050,13 @@ async function waitSettled(sel, ms = 2000) {
     if (!now || !prev) { prev = now; continue; }
     if (now.join(',') === prev.join(',')) {
       stable += 1;
-      if (stable >= 2) return { settledMs: Date.now() - t0, stable: true };
+      if (stable >= 2) return { settledMs: Date.now() - t0, stable: true, nodes: now[4] };
     } else {
       stable = 0;
     }
     prev = now;
   }
-  return { settledMs: Date.now() - t0, stable: false };
+  return { settledMs: Date.now() - t0, stable: false, nodes: prev ? prev[4] : null };
 }
 
 async function waitForGone(sel, ms = 6000) {
@@ -1319,7 +1328,7 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
     // The ghost tracks the pointer by design, so waiting for a stable box would only burn the timeout.
     await delay(120);
   } else {
-    r.settle = await waitSettled(capSel, 2000);
+    r.settle = await waitSettled(capSel, 4000);
   }
   const opened = await grabStep(capSel, 'opened');
   if (rep === 0) await shoot(dir, `${prefix}--${name}`, opened);

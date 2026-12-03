@@ -276,21 +276,27 @@ function linesForFocus(scenario, theme) {
     return { L, json: { scenario, theme, kind: 'focus', ref: Boolean(ref), port: Boolean(port) } };
   }
   const n = Math.max(ref.steps.length, port.steps.length);
-  let same = 0;
+  let sameTag = 0;
+  let sameExact = 0;
   const rows = [];
   for (let i = 0; i < n; i += 1) {
     const a = ref.steps[i];
     const b = port.steps[i];
     const an = a ? `${a.step || `tab${i + 1}`}:${a.tag}${a.cls ? '.' + a.cls : ''}` : '-';
     const bn = b ? `${b.step || `tab${i + 1}`}:${b.tag}${b.cls ? '.' + b.cls : ''}` : '-';
-    if (an === bn) same += 1;
-    rows.push({ hop: i + 1, ref: an, port: bn, match: an === bn });
-    L.push(`${i + 1}. ref=${an} | port=${bn}${an === bn ? '' : '   <-- DIFFERENT FOCUS TARGET'}`);
+    // Equality on the whole string can never hold: the reference build hashes its class names.
+    // Same tag at the same hop is the claim the evidence can actually support.
+    const tagMatch = Boolean(a && b && a.tag === b.tag && (a.step || `tab${i + 1}`) === (b.step || `tab${i + 1}`));
+    if (tagMatch) sameTag += 1;
+    if (an === bn) sameExact += 1;
+    rows.push({ hop: i + 1, ref: an, port: bn, tagMatch, exactMatch: an === bn });
+    L.push(`${i + 1}. ref=${an} | port=${bn}${tagMatch ? '' : '   <-- DIFFERENT ELEMENT TYPE AT THIS HOP'}`);
   }
   L.push('');
   L.push(`initial focus: ref=${ref.initial} port=${port.initial}`);
   L.push(`trail length: ref=${ref.steps.length} port=${port.steps.length} delta=${port.steps.length - ref.steps.length}`);
-  L.push(`matching hops: ${same}/${n}`);
+  L.push(`same element type at the same hop: ${sameTag}/${n}`);
+  L.push(`identical tag+class at the same hop: ${sameExact}/${n} (0 is expected: the reference classes are hashed)`);
   L.push('');
   L.push('table contract (what each side exposes to keyboard a11y):');
   const tc = ['roleRows', 'roleCells', 'grid', 'tabbable', 'tabbableMinus1', 'dragHandles', 'rows', 'cells'];
@@ -322,7 +328,7 @@ function linesForFocus(scenario, theme) {
       theme,
       kind: 'focus',
       trailLength: { ref: ref.steps.length, port: port.steps.length },
-      matchingHops: same,
+      matchingHops: { tagMatch: sameTag, exact: sameExact, total: n },
       totalHops: n,
       initial: { ref: ref.initial, port: port.initial },
       rows,
@@ -387,7 +393,7 @@ function linesFor(scenario, theme) {
     const b = po && po.rect ? po.rect[key] : null;
     L.push(`rect.${key}: ref=${a ?? '-'} port=${b ?? '-'} delta=${a !== null && b !== null ? r2(b - a) : '-'}px ${a !== null && b !== null ? worse(a, b, 'px') : ''}`.trim());
   }
-  if (ref.settle || port.settle) L.push(`geometry sampled after the box stopped moving: ref=${ref.settle ? `${ref.settle.settledMs}ms stable=${ref.settle.stable}` : '-'} port=${port.settle ? `${port.settle.settledMs}ms stable=${port.settle.stable}` : '-'}`);
+  if (ref.settle || port.settle) L.push(`snapshot taken once the box and its subtree stopped changing: ref=${ref.settle ? `${ref.settle.settledMs}ms stable=${ref.settle.stable} nodes=${ref.settle.nodes ?? '-'}` : '-'} port=${port.settle ? `${port.settle.settledMs}ms stable=${port.settle.stable} nodes=${port.settle.nodes ?? '-'}` : '-'}`);
   if (ref.topNode || port.topNode) {
     L.push(`drag ghost: ref=${ref.topNode ? `${ref.topNode.tag}.${ref.topNode.cls} ${ref.topNode.rect.w}x${ref.topNode.rect.h} @${ref.topNode.rect.x},${ref.topNode.rect.y} z=${ref.topNode.z} op=${ref.topNode.op}` : '-'} port=${port.topNode ? `${port.topNode.tag}.${port.topNode.cls} ${port.topNode.rect.w}x${port.topNode.rect.h} @${port.topNode.rect.x},${port.topNode.rect.y} z=${port.topNode.z} op=${port.topNode.op}` : '-'}`);
     // The mechanism is the finding: a newly inserted portal clone and an in-place restyle are different implementations.
@@ -444,10 +450,13 @@ function linesFor(scenario, theme) {
   L.push(`style events: ref=${JSON.stringify((rt.open || {}).styleEventNames || [])} port=${JSON.stringify((pt.open || {}).styleEventNames || [])}`);
   L.push('');
   L.push('## Focus on open');
-  const fdesc = (o) => (o && o.focus ? `${o.focus.tag}.${o.focus.cls || ''} (insideOverlay=${JSON.stringify(o.focus.insideOverlay)}, outline=${o.focus.ring ? o.focus.ring.outlineWidth + ' ' + o.focus.ring.outlineStyle : '-'})` : '-');
+  const fdesc = (o) => (o && o.focus ? `${o.focus.tag}.${o.focus.cls || ''}${o.focus.kind ? ` <${o.focus.kind}>` : ''} (insideOverlay=${JSON.stringify(o.focus.insideOverlay)}, outline=${o.focus.ring ? o.focus.ring.outlineWidth + ' ' + o.focus.ring.outlineStyle : '-'})` : '-');
   L.push(`ref focus target: ${fdesc(ro)}`);
   L.push(`port focus target: ${fdesc(po)}`);
-  L.push(`same focus target: ${ro && ro.focus && po && po.focus ? (ro.focus.tag === po.focus.tag && ro.focus.cls === po.focus.cls ? 'YES' : 'NO') : 'unknown'}`);
+  const kind = (o) => (o && o.focus ? o.focus.kind || o.focus.tag : null);
+  const sameKind = ro && ro.focus && po && po.focus ? (kind(ro) === kind(po) ? 'YES' : 'NO') : 'unknown';
+  L.push(`same focused control kind: ${sameKind}${kind(ro) ? ` (ref=${kind(ro)} port=${kind(po)})` : ''}`);
+  if (kind(ro) && kind(ro) === kind(po)) L.push('  note: class strings differ because the reference build is hashed; not a parity signal');
   L.push('');
   L.push('## Wire');
   L.push(`ref requests=${ref.wireCount} ops=${JSON.stringify(ref.wireOps.slice(0, 12))}`);
