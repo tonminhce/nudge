@@ -148,6 +148,10 @@ def documents():
     docs = {
         "core-schema-types": "{ __schema { types { kind name } } }",
         "core-schema-directives": "{ __schema { directives { name } } }",
+        "core-schema-directive-shapes": (
+            "{ __schema { directives { name description isRepeatable locations args { name "
+            "description defaultValue isDeprecated deprecationReason %s } } } }" % TYPE_REF
+        ),
         "core-schema-root-types": (
             "{ __schema { queryType { name } mutationType { name } subscriptionType { name } } }"
         ),

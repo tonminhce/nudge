@@ -5283,8 +5283,21 @@ No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/
 **The row does not reproduce, measured rather than argued.** Six legs against the merged build
 (`SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`, label `pm-2596bd37`, raw `/tmp/ci264-probe.json`;
 reference side read-only on `:3001`). The row asks that a `UUID!` variable in a `String!` position be
-*refused*, which presumes the port accepts it. It does not: on every leg where the reference refuses, the
-port refuses with the same `code` and the same `subCode`, over HTTP 200 with `data` present.
+*refused*, which presumes the port accepts it. It does not: on the two `UUID!` legs in this battery
+(`scalar-at-uuid-bang-in-after`, `list-at-uuid-bang-in-after`) the port refuses with the same `code`, the
+same `subCode` and the same message, over HTTP 200 with `data` present.
+
+**Battery scope, restated from the same artifact after a re-read.** That sentence covers the `UUID!`
+legs only. The battery is 26 legs and it is not unanimous: scored on
+`(code, subCode, message, status, hasDataKey, locations)` it is **23 exact / 3 diverging**
+(`/tmp` scoring over `var-coercion-2026-12-03-pm.json`). Note the artifact stores each leg FLATTENED, so
+a comparison written against `errors[]` reads `None` on both sides and reports a false 26/26. The three:
+
+| leg | what it actually is |
+| --- | --- |
+| `float-at-first` | a real divergence in this family, filed as **#288** — see the next section |
+| `list-at-string-bang-in-file-folder` | not coercion: the reference answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` while the port publishes that root and answers `Argument "fileFolder" is required` — the `extra-op:createFileUpload` row (#240/#232 family) |
+| `string-var-at-composite-name-position` | wording only (`Sub field "0" not found for composite type: FULL_NAME…` vs `Filter for field "name" must have exactly one operator`) — the #246 family, as written below |
 
 | leg | reference | port |
 | --- | --- | --- |
@@ -5306,6 +5319,7 @@ of the composite `name`, not a top-level field, so both sides reach the same con
 filterable field) and only the wording differs. That belongs to the error-contract family (#246 and the
 `INVALID_ARGS_FILTER` wording tracked there), not to this lane's connection-argument work. Recorded here
 so the ledger does not count #264 as an open coercion row.
+
 ## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
 
 Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
@@ -5377,3 +5391,51 @@ The full `query::entry::graphql::tests` module on the same merged tree and the s
 (`/tmp/ci283-modpriv.log`, tip `629e694f`) is `test result: ok. 67 passed; 0 failed; ... finished in
 66.65s`, `MODULE_RC=0`, `DROPDB_RC=0`. That replaces the `MODULE_RC=101` in `/tmp/ci2-283.log`, which was
 this same collision rather than a code failure.
+
+## #288 — a non-integral value at an integer connection position (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The hole is the position, not the argument name and not the literal syntax.** `validate_connection_arguments`
+(`graphql.rs:1608`) checked `value.is_number()` for `first` / `last` / `offset`, so `1.5` conformed and
+`optional_usize` (`graphql.rs:3633`, `Value::as_u64`) returned `None` — the port dropped the argument and
+answered a default page. Nine legs against the live reference on `:3001` and the lane server on `:3091`
+(`/tmp/ci288-probe.json`, raw text `/tmp/ci288-probe.txt`; the first pass ran with the port instance down
+so the port column of that file is void — `/tmp/ci288-probe2.txt` is the both-sides pair) give:
+
+| position | reference | port before |
+| --- | --- | --- |
+| `first: 1.5` / `2.5` / `1.25` / `0.5` | HTTP 200, `BAD_USER_INPUT`, **no `subCode`**, `userFriendlyMessage: "Invalid input provided."`, message `invalid input syntax for type bigint: "<value + 1>"`, `data.people: null` | no error, one row returned |
+| `last: 0.5` / `1.5` | same family, same `<value + 1>` derivation | no error, rows |
+| `offset: 1.5` / `9.75` | same family, message carries the value **verbatim** (no `+ 1`) | no error, rows |
+| `first: 2.0` / `1e20` / `1e21`, `offset: 2.0`, `first: 0` | accepted, rows | accepted, rows — so the rule is about the fractional part, not about the `Float` type |
+| `query($n: Float!){ people(first: $n) }` with `n = 1.5` | same `bigint` family | no error, rows — so the rule is about the value, not the literal |
+| `after: "1.5"` | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 1.5` | identical already (this is the #282 shape family) |
+| `companies` / `opportunities` `first: 1.5` | same text as `people` | no error — one rule, not one object |
+
+The `+ 1` is the reference's own `take + 1` lookahead: `1.5 → "2.5"`, `2.5 → "3.5"`, `1.25 → "2.25"`,
+`0.5 → "1.5"`, while `offset` reaches the SQL untouched. The reference reaches this text through
+PostgreSQL (its `LIMIT` is interpolated, not bound); the port interpolates the same way
+(`runner/find_many.rs:275` builds `LIMIT {page_size + 1}`), so the message is reproduced from the same
+derivation rather than invented: `first`/`last` render `value + 1.0`, `offset` renders the value, and
+`user_input` without `with_sub_code` is what omits the key (`metadata/api/errors.rs:35` starts with empty
+extensions).
+
+**Precedence is measured, not assumed.** Two probes fix the order the checks must run in
+(`/tmp/ci288-probe.txt` last block): with `first: 1.5` and a mis-shaped `filter`/`after` in the same
+selection the reference answers the **shape** error (`Invalid argument: "filter" must be an object`), and
+with `first: 1.5, last: 1` it answers `BAD_USER_INPUT` / `ARGS_CONFLICT` / `Cannot provide both first and
+last`. So the shape pass runs over all six arguments first, the both-present case is left to the existing
+`ARGS_CONFLICT` path, and only then does the integer pass run. `first: 2.5` with `offset: 1.5` answers
+`"3.5"`, so `first` precedes `offset` inside that pass.
+
+**Two neighbours found by the same probe set, NOT fixed here.** Negative values are a different family and
+the port is open on them too: `first: -1` / `first: -0.5` → reference `BAD_USER_INPUT` /
+`INVALID_ARGS_FIRST` / `First argument must be non-negative` (port: rows), `last: -1` / `last: -1.5` →
+`INVALID_ARGS_LAST` / `Last argument must be non-negative` (port: rows), and `offset: -1` → reference
+`INTERNAL_SERVER_ERROR` / `Data validation error.` with no `subCode` while the port leaks
+`error returned from database: OFFSET must not be negative at line 373` plus a `subCode`. The negative
+check runs before the integer one in the reference (`first: -1.5` answers `INVALID_ARGS_FIRST`, not the
+`bigint` text). These need their own rows; #288 is the fractional case.
+
+**Fix and proof.** `validate_connection_integer_arguments` (`graphql.rs:1630`) plus the unit pin
+`a_fractional_integer_connection_argument_answers_the_measured_database_text` and the live envelope pin
+`a_fractional_connection_limit_answers_the_measured_database_envelope`. Markers:
