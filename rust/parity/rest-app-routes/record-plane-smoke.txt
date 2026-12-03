@@ -1,0 +1,32 @@
+/rest/companies?limit=2
+  ref  200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['companies']
+  port 200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['companies']
+  same=True
+/rest/people?limit=2
+  ref  200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['people']
+  port 200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['people']
+  same=True
+/rest/tasks?limit=2
+  ref  200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['tasks']
+  port 200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['tasks']
+  same=True
+/rest/opportunities?limit=2
+  ref  200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['opportunities']
+  port 200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['opportunities']
+  same=True
+/rest/companies
+  ref  200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['companies']
+  port 200 application/json; charset=utf-8 ['data', 'pageInfo', 'totalCount'] data=['companies']
+  same=True
+/rest/nope
+  ref  400 application/json; charset=utf-8 ['error', 'messages', 'statusCode']
+  port 400 application/json; charset=utf-8 ['error', 'messages', 'statusCode']
+  same=True
+/metadata/objects?limit=1
+  ref  404 None non-json
+  port 404 None non-json
+  same=True
+/rest/workspaces
+  ref  400 application/json; charset=utf-8 ['error', 'messages', 'statusCode']
+  port 400 application/json; charset=utf-8 ['error', 'messages', 'statusCode']
+  same=True

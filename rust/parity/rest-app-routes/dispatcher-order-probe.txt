@@ -1,0 +1,36 @@
+/rest/nope/not-a-uuid
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'not-a-uuid' is not a valid UUID"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+/rest/nope/00000000-0000-0000-0000-000000000000
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'00000000-0000-0000-0000-000000000000' is not a valid UUID"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+/rest/nope/1/2
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/nope/1/2' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+/rest/nope
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=True
+GET /rest/nope/groupBy
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=True
+GET /rest/companies/groupBy
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["Invalid group_by query parameter - should be a valid array of objects - ex: [{\"firstField\": true}, {\"secondField\": {\"subField\": true}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["group_by is mandatory for the groupBy endpoint"]}
+  same=False
+PATCH /rest/nope/x/restore
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'x' is not a valid UUID"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+GET /rest/nope/batch
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'batch' is not a valid UUID"]}
+  port 405 {"statusCode":405,"error":"MethodNotAllowedException","messages":["Method not supported."]}
+  same=False
+POST /rest/nope
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=True

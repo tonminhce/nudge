@@ -1,0 +1,12 @@
+url http://127.0.0.1:3001/rest/sdk-client/8f0ee64d-19bd-4909-b673-653649978652/core
+fetch1 200 len= 1015827 sha256= 2dad2fdaee5c3774193b1f4f14eb95c7dc9d36bc2a419e42bb0e8cd8262aefe3
+   ct= application/javascript cc= private, no-store etag= W/"f8013-BOlRwRfeajnRQ6xWp2wJnJ6zwyQ" xcto= nosniff
+   first_line= // ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4/source/twenty-client-sdk/dist/core/generated/runtime/error.ts
+   lambda_build_dirs= ['lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4']
+fetch2 200 len= 1015827 sha256= 2dad2fdaee5c3774193b1f4f14eb95c7dc9d36bc2a419e42bb0e8cd8262aefe3
+   ct= application/javascript cc= private, no-store etag= W/"f8013-BOlRwRfeajnRQ6xWp2wJnJ6zwyQ" xcto= nosniff
+   first_line= // ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4/source/twenty-client-sdk/dist/core/generated/runtime/error.ts
+   lambda_build_dirs= ['lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4']
+bytes_identical_across_two_fetches= True
+Custom 200 1040939 37e09f2c167eb6f87b480ea11c16f8fc1ff6916b124499b6605c7fd0fbc290c5
+Standard 200 1015827 2dad2fdaee5c3774193b1f4f14eb95c7dc9d36bc2a419e42bb0e8cd8262aefe3

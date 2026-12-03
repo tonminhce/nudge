@@ -1,0 +1,30 @@
+legs compared: 26
+mismatches: 1
+ - GET /rest/ai-front-components/preview-error (no draft) [authed] BODY: ref='{"statusCode":400,"error":"BadRequestException","messages":["\'drafts\' is not a valid UUID"]}' port='{"statusCode":400,"error":"BadRequestException","messages":["object \'ai-front-components\' not found. eg: companies"]}'
+verdicts:
+  GET /application-registration-claim/github/callback                    authed=identical credentialLess=identical
+  GET /application-registration-claim/github/callback?code&state         authed=identical credentialLess=identical
+  GET /application-registration-claim/github/callback?error=access_denied authed=identical credentialLess=identical
+  GET /rest/ai-front-components/drafts/{id}                              authed=identical credentialLess=identical
+  GET /rest/ai-front-components/drafts/{id} (non-uuid)                   authed=identical credentialLess=identical
+  GET /rest/ai-front-components/preview-error (no draft)                 authed=DIFFERS credentialLess=identical
+  GET /rest/front-component-shared-dependencies/{applicationId}          authed=identical credentialLess=identical
+  GET /rest/front-component-shared-dependencies/{applicationId}/{cacheKey} authed=identical credentialLess=identical
+  GET /rest/front-components/{id}                                        authed=identical credentialLess=identical
+  GET /rest/front-components/{id}/{cacheKey}                             authed=identical credentialLess=identical
+  GET /rest/sdk-client/metadata                                          authed=identical credentialLess=identical
+  GET /rest/sdk-client/metadata/{checksum}                               authed=identical credentialLess=identical
+  GET /rest/sdk-client/{applicationId}/{bogusModule}                     authed=identical credentialLess=identical
+  GET /rest/sdk-client/{applicationId}/{moduleName}                      authed=identical credentialLess=identical
+  GET /rest/sdk-client/{applicationId}/{moduleName}/{checksum}           authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{id}/preview-error (invalid message) authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{id}/preview-error (no body field) authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{id}/preview-error (plain ctype) authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{id}/preview-error (valid message) authed=identical credentialLess=identical
+  REGRESSION GET /apps/connections/get                                   authed=identical credentialLess=identical
+  REGRESSION GET /apps/connections/list                                  authed=identical credentialLess=identical
+  REGRESSION GET /cloudflare/custom-hostname-webhooks                    authed=identical credentialLess=identical
+  REGRESSION GET /emailing/o/{token}                                     authed=identical credentialLess=identical
+  REGRESSION GET /emailing/unsubscribe                                   authed=identical credentialLess=identical
+  REGRESSION GET /emailing/unsubscribe/all                               authed=identical credentialLess=identical
+  REGRESSION GET /emailing/unsubscribe/preferences                       authed=identical credentialLess=identical
