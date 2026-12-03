@@ -18,27 +18,15 @@ pub fn position_node(position: &Option<Value>) -> Option<Value> {
     Some(Value::Object(resolved))
 }
 
-pub fn configuration_node(configuration: &Value) -> Value {
-    let Some(object) = configuration.as_object() else {
-        return configuration.clone();
-    };
-    let Some(type_name) = object
+pub fn configuration_typename(configuration: &Value) -> Option<&str> {
+    configuration
         .get("configurationType")
         .and_then(Value::as_str)
         .and_then(super::selection::widget_configuration_typename)
-    else {
-        return configuration.clone();
-    };
-    let mut resolved = serde_json::Map::new();
-    resolved.insert("__typename".to_string(), json!(type_name));
-    for (key, value) in object {
-        resolved.insert(key.clone(), value.clone());
-    }
-    Value::Object(resolved)
 }
 #[cfg(test)]
 mod tests {
-    use super::{configuration_node, position_node};
+    use super::{configuration_typename, position_node};
     use serde_json::{json, Value};
 
     #[test]
@@ -73,36 +61,26 @@ mod tests {
     }
 
     #[test]
-    fn configuration_node_names_the_union_member_the_type_selects() {
+    fn configuration_typename_names_the_member_without_touching_the_node() {
         assert_eq!(
-            configuration_node(&json!({
+            configuration_typename(&json!({
                 "configurationType": "BAR_CHART",
                 "layout": "VERTICAL",
                 "url": "https://leaked.invalid"
             })),
-            json!({
-                "__typename": "BarChartConfiguration",
-                "configurationType": "BAR_CHART",
-                "layout": "VERTICAL",
-                "url": "https://leaked.invalid"
-            }),
-            "the node is tagged; sibling pruning happens in project()"
+            Some("BarChartConfiguration")
         );
         assert_eq!(
-            configuration_node(&json!({ "configurationType": "VIEW" })),
-            json!({ "__typename": "ViewConfiguration", "configurationType": "VIEW" })
+            configuration_typename(&json!({ "configurationType": "VIEW" })),
+            Some("ViewConfiguration")
         );
+        assert_eq!(configuration_typename(&json!({ "body": "text" })), None);
         assert_eq!(
-            configuration_node(&json!({ "body": "text" })),
-            json!({ "body": "text" }),
-            "a configuration with no union discriminator is served unchanged"
-        );
-        assert_eq!(
-            configuration_node(&json!({ "configurationType": "NOPE" })),
-            json!({ "configurationType": "NOPE" }),
+            configuration_typename(&json!({ "configurationType": "NOPE" })),
+            None,
             "a discriminator with no registered member invents no __typename"
         );
-        assert_eq!(configuration_node(&Value::Null), Value::Null);
-        assert_eq!(configuration_node(&json!(4.0)), json!(4.0));
+        assert_eq!(configuration_typename(&Value::Null), None);
+        assert_eq!(configuration_typename(&json!(4.0)), None);
     }
 }

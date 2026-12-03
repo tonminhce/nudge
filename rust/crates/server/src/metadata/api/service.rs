@@ -18,8 +18,7 @@ use super::input::require_string;
 use super::input::require_uuid;
 use super::input::sanitize_select_options;
 use super::input::sanitize_string_fields;
-use super::page_layout_position::configuration_node;
-use super::page_layout_position::position_node;
+use super::page_layout_position::{configuration_typename, position_node};
 use crate::metadata::actions::comparable_properties;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -1721,7 +1720,7 @@ pub fn page_layout_widget_dto(widget: &PageLayoutWidgetRow) -> Value {
         "conditionalAvailabilityExpression": widget.conditional_availability_expression,
         "gridPosition": widget.grid_position,
         "position": position_node(&widget.position),
-        "configuration": configuration_node(&widget.configuration),
+        "configuration": widget.configuration,
         "pageLayoutTabId": widget.page_layout_tab_id.to_string(),
     })
 }
@@ -2217,13 +2216,15 @@ pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
     }
 
     let mut result = Map::new();
+    let member_typename = base
+        .get("__typename")
+        .and_then(Value::as_str)
+        .or_else(|| configuration_typename(base));
 
     for field in selection {
         if let Some(condition) = field.type_condition.as_deref() {
-            if let Some(actual) = base.get("__typename").and_then(Value::as_str) {
-                if actual != condition {
-                    continue;
-                }
+            if member_typename.is_some_and(|name| name != condition) {
+                continue;
             }
         }
 
@@ -2240,6 +2241,9 @@ pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
                 Value::Object(_) if !field.selection.is_empty() => project(child, &field.selection),
                 other => js_json(other),
             },
+            None if field.name == "__typename" => {
+                member_typename.map_or(Value::Null, |name| json!(name))
+            }
             None => Value::Null,
         };
 
@@ -3808,7 +3812,6 @@ mod db_tests {
             ..leaf(name)
         };
         let base = json!({
-            "__typename": "BarChartConfiguration",
             "configurationType": "BAR_CHART",
             "layout": "VERTICAL",
             "url": "https://leaked.invalid"
@@ -3830,20 +3833,22 @@ mod db_tests {
                 "__typename": "BarChartConfiguration",
                 "configurationType": "BAR_CHART",
                 "layout": "VERTICAL"
-            })
+            }),
+            "the member name comes from the discriminator, so the stored node keeps no __typename"
         );
 
-        let untagged = project(
-            &json!({ "configurationType": "BAR_CHART", "url": "x" }),
+        let unknown = project(
+            &json!({ "body": "text" }),
             &[
-                member("configurationType", "BarChartConfiguration"),
-                member("url", "IframeConfiguration"),
+                leaf("__typename"),
+                member("body", "ViewConfiguration"),
+                leaf("other"),
             ],
         );
         assert_eq!(
-            untagged,
-            json!({ "configurationType": "BAR_CHART", "url": "x" }),
-            "a node with no __typename keeps every selected field so object fragments stay inert"
+            unknown,
+            json!({ "__typename": null, "body": "text", "other": null }),
+            "a node with no union discriminator keeps every selected field"
         );
     }
 

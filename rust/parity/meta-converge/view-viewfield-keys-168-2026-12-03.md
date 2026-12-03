@@ -82,8 +82,8 @@ reference reports `must not have a selection … has no subfields`.
   fail `FromRow` at runtime, not at compile time.
 * `metadata/api/selection.rs` `SCALAR_FIELD_TYPES` — two new `ViewField` rows with the types the
   reference itself reported.
-* `metadata/api/page_layout_position.rs` — `configuration_node`, which is the #207 half and is
-  unrelated to this task; listed here only because it shares the commit.
+* `metadata/api/page_layout_position.rs` — `configuration_typename`, the union-member resolver for the
+  #207 half. Unrelated to this task; listed here only because it shares the commits.
 
 All eight viewField columns and all three view columns were checked against the live fixture
 database before being added to a `SELECT` (`/tmp/mc-168-cols.txt`, `/tmp/mc-168-cols2.txt`): every

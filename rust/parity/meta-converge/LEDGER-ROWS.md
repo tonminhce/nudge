@@ -28,10 +28,18 @@ return data with both keys, `__typename(x: 1)` reports `Unknown argument "x" on 
 `__typename { bogus }` reports the `String!` no-subfields message, and core `/graphql` rejects the
 multi-root query. The port leg is pending a server build (see below).
 
-**#207 server half — `PageLayoutWidget.configuration` union projection.** Landed in `9c58e48e`
-(`service.rs:1708` + `project()` `type_condition` guard + `page_layout_position.rs::configuration_node`),
-keeping the union-types lane's naming. Pinned by `project_skips_member_fragments_the_union_typename_does_not_match`
-and `configuration_node_names_the_union_member_the_type_selects`.
+**#207 server half — `PageLayoutWidget.configuration` union projection.** `project()` now resolves a
+union member from the stored discriminator (`page_layout_position.rs::configuration_typename`, built
+on the union-types lane's `widget_configuration_typename`), so a member fragment whose type condition
+does not match is pruned **and** `configuration { __typename }` answers the member name — while the
+node itself keeps emitting the raw JSONB. That asymmetry is not mine: main pins `position` WITH an
+injected `__typename` (`collections.rs:1163-1167`) and `configuration` WITHOUT one
+(`collections.rs:1167-1170`), and my first attempt (tagging the node in
+`page_layout_widget_dto`) turned that second assertion red. I also edited
+`handlers.rs:5821-5822` to match my code at `9c58e48e`, which the brief forbids; that edit is reverted
+and main's literal is back. Pinned by
+`project_skips_member_fragments_the_union_typename_does_not_match` and
+`configuration_typename_names_the_member_without_touching_the_node`.
 
 ## Rows to ADD
 

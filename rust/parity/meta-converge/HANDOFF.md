@@ -32,19 +32,26 @@ Two caveats for whoever takes this:
   re-measure after merging will move in the good direction.
 - `VIEW_SEL:235` similarly asks `workspaceId` / `isSystemSideEffect`, fixed by `views.rs:75`/`:178`.
 
-## 2. `rest_metadata` — the #207 `__typename` leak on plain-leaf union values
+## 2. `rest_metadata` — the `position` / `configuration` asymmetry is real, not a leak
 
-`entities.rs:144-145` selects `position` and `configuration` as **leaf** fields. For those,
-`metadata/api/service.rs::project()` has no named sibling to compare against, so the object that
-`position_node` / `configuration_node` build passes through the leaf branch and keeps the injected
-`__typename` (`selection.rs:5519`, `:5606`, and the existing note at
-`parity/union-types/widget-configuration.md:117-121`). On the GraphQL plane that is invisible (the
-reference declares `__typename` on both union types, so asking is legal). On the REST plane it becomes
-a port-only key inside the row.
+`entities.rs:144-145` selects `position` and `configuration` as **leaf** fields. After this branch the
+GraphQL node answers:
 
-Two possible fixes, both outside this lane: the REST metadata projection can strip a top-level
-`__typename` from leaf object values, or it can request the union through an inline fragment like the
-frontend does. This lane left `configuration_node` tagged because the GraphQL plane is where #207 lives.
+- `position` → `position_node` injects `__typename` (`page_layout_position.rs:12-14`), so a REST row
+  carries `position.__typename`. Main pins that shape at `collections.rs:1163-1167`.
+- `configuration` → the stored JSONB **verbatim**, no `__typename` (`service.rs:1723`). The member name
+  is only produced when a selection asks for it, inside `project()`
+  (`service.rs:2219-2231`), so REST rows are unaffected.
+
+That means the REST projection now differs from the reference for `position` only, and this lane
+cannot say which way the reference answers a *leaf* `position` over REST — no two-sided capture exists
+for that path (the reference's fixture workspace has no dashboards). If the rest-metadata owner finds
+the reference omitting `position.__typename` on the REST row, the fix is in the REST projection, not
+in `position_node`, because `position_node` is what main's GraphQL tests pin.
+
+Also note for the differ: a `Source::Metadata` row for a page-layout widget can contain a nested
+`__typename` inside `position` and none inside `configuration`. If the ledger treats those two the same
+way it will report a false row.
 
 ## 3. `metadata/api.rs` (not in this lane's enumerated set, no change needed)
 
