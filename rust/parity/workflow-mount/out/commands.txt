@@ -1,0 +1,11 @@
+createdb --maintenance-db=postgres://postgres:postgres@127.0.0.1:5444/postgres nudge_wf_mount_50812
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_mount_50812 -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_mount_50812 -c 'CREATE EXTENSION IF NOT EXISTS "unaccent"'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_mount_50812 -c 'CREATE EXTENSION IF NOT EXISTS "citext"'
+redis-cli -u redis://127.0.0.1:6379/14 FLUSHDB  (dedicated index only)
+APP_SECRET generated into /tmp/nudge_wf_mount_50812.secret (0600), never echoed
+cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker
+/tmp/nudge-target-wf-mount/debug/nudge-worker > out/worker.log 2>&1 &
+/tmp/nudge-target-wf-mount/debug/nudge-server > out/server.log 2>&1 &
+psql count pendingWakeUp for workspace 14ee3901-cdd8-4423-8a2b-6c357a6bb482
+redis-cli HKEYS nudge:workflow:wake:v1:jobs

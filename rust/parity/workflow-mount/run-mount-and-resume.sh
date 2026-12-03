@@ -90,7 +90,7 @@ export NODE_PORT="$port" NUDGE_META_PORT="$port" SERVER_URL="$server_url" \
 printf 'building nudge-server + nudge-worker (-j 2, CARGO_TARGET_DIR=%s)\n' "$target"
 record "cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker"
 build_rc=0
-( cd "$here/../../.." && CARGO_TARGET_DIR="$target" cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker ) > "$out/build.log" 2>&1 || build_rc=$?
+( cd "$here/../.." && CARGO_TARGET_DIR="$target" cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker ) > "$out/build.log" 2>&1 || build_rc=$?
 printf 'build_rc=%s\n' "$build_rc" >> "$out/rc.txt"
 if [ "$build_rc" -ne 0 ]; then
   printf 'build failed, see out/build.log\n' | tee "$out/error.txt"

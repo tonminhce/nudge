@@ -1,0 +1,5 @@
+legA_RC=SKIPPED
+legB_RC=SKIPPED
+build_rc=0
+legA_RC=0
+legB_RC=CAPTURED
