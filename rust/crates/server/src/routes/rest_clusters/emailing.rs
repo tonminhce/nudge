@@ -2695,6 +2695,34 @@ mod db_tests {
         Some((seeded, state))
     }
 
+    async fn finish(seeded: &SeededWorkspace) {
+        let pool = &seeded.state.core_pool;
+        let workspace_id = seeded.workspace_id;
+
+        sqlx::query("DELETE FROM core.\"messageView\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("clean the messageView rows");
+        sqlx::query("DELETE FROM core.\"shortLinkClick\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("clean the shortLinkClick rows");
+        sqlx::query("DELETE FROM core.\"unsubscribeTopic\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("clean the topic rows");
+        sqlx::query("DELETE FROM core.\"workspace\" WHERE id = $1")
+            .bind(workspace_id)
+            .execute(pool)
+            .await
+            .expect("clean the workspace row");
+
+        drop_workspace(seeded).await;
+    }
+
     async fn insert_delivery(
         state: &AppState,
         workspace_id: Uuid,
@@ -2904,7 +2932,7 @@ mod db_tests {
             "eventId is part of the dedup key, so a new event is a new row"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -2965,7 +2993,7 @@ mod db_tests {
             "shortLinkId is part of the dedup key, so another link is another row"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3010,7 +3038,7 @@ mod db_tests {
             "the row is keyed to the shortLink the route resolved"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3054,7 +3082,7 @@ mod db_tests {
             "the pixel route records the open it answers"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3094,7 +3122,7 @@ mod db_tests {
             "the open leg only records while the workspace enables it"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3127,7 +3155,7 @@ mod db_tests {
             "the TRACKING suppression wins before the engagement row"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3175,7 +3203,7 @@ mod db_tests {
             "a late open from a privacy proxy keeps its class, not the window"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3201,7 +3229,7 @@ mod db_tests {
              IDX_UNIQUE_14866214efbeb5ae8a79feac12d"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3266,7 +3294,7 @@ mod db_tests {
             "the unchecked topic is re-suppressed even without a resubscribe"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3335,7 +3363,7 @@ mod db_tests {
             "a topic scoped row leaves the other topics subscribed"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3575,7 +3603,7 @@ mod db_tests {
             "the expired one-shot POST still wrote the global row"
         );
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 
     #[tokio::test]
@@ -3650,6 +3678,6 @@ mod db_tests {
             .await
             .expect("dropping the bucket");
 
-        drop_workspace(&seeded).await;
+        finish(&seeded).await;
     }
 }
