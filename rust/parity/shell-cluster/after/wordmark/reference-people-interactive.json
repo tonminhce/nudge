@@ -1,0 +1,557 @@
+[
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 154,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 68.7,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 78.7,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "People",
+  "href": "/objects/people?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 186,
+   "y": 168,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Probes",
+  "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 196,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Command Menu",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1404,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "All People· 1",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 55.5,
+   "width": 128.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Filter",
+  "visible": true,
+  "box": {
+   "x": 1270.1,
+   "y": 55.5,
+   "width": 48.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1270.1,
+   "y": 55.5,
+   "width": 48.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1320.9,
+   "y": 55.5,
+   "width": 43.5,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Options",
+  "visible": true,
+  "box": {
+   "x": 1366.4,
+   "y": 55.5,
+   "width": 65.6,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Options",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1366.4,
+   "y": 55.5,
+   "width": 65.6,
+   "height": 24
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "NameContact's name",
+  "visible": true,
+  "box": {
+   "x": 261,
+   "y": 88,
+   "width": 209,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "EmailsContact's Emails",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 471,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "EmailsContact's Emails",
+  "visible": true,
+  "box": {
+   "x": 471,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Created byThe creator of the record",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Created byThe creator of the record",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "CompanyContact's company",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 771,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "CompanyContact's company",
+  "visible": true,
+  "box": {
+   "x": 771,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "PhonesContact's phone numbers",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 921,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "PhonesContact's phone numbers",
+  "visible": true,
+  "box": {
+   "x": 921,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Creation dateCreation date",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 1071,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Creation dateCreation date",
+  "visible": true,
+  "box": {
+   "x": 1071,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Job TitleContact's job title",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 1221,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Job TitleContact's job title",
+  "visible": true,
+  "box": {
+   "x": 1221,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "LinkedinContact's Linkedin account",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 1371,
+   "y": 88,
+   "width": 149,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "LinkedinContact's Linkedin account",
+  "visible": true,
+  "box": {
+   "x": 1371,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "aria": "Add column",
+  "visible": true,
+  "box": {
+   "x": 1521,
+   "y": 88,
+   "width": 32,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 221,
+   "y": 121,
+   "width": 12,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1
+  }
+ },
+ {
+  "tag": "a",
+  "text": "BBob Diaz",
+  "href": "/object/person/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e",
+  "visible": true,
+  "box": {
+   "x": 269,
+   "y": 127,
+   "width": 80.9,
+   "height": 20
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Calculate",
+  "visible": true,
+  "box": {
+   "x": 261,
+   "y": 186,
+   "width": 209,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Unique of Emails0",
+  "visible": true,
+  "box": {
+   "x": 471,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 771,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Empty of Phones100%",
+  "visible": true,
+  "box": {
+   "x": 921,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Earliest of Creation date5 days ago",
+  "visible": true,
+  "box": {
+   "x": 1071,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 1221,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 1371,
+   "y": 186,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "file",
+  "text": "",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

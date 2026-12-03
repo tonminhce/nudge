@@ -1,0 +1,754 @@
+{
+  "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+  "hasInput": true,
+  "overlayCls": "s1ur235h",
+  "overlayTag": "div",
+  "panelRect": {
+    "x": 1041,
+    "y": 0,
+    "w": 399,
+    "h": 700
+  },
+  "panelStyle": {
+    "position": "static",
+    "width": "399px",
+    "maxWidth": "none",
+    "minWidth": "auto",
+    "height": "700px",
+    "maxHeight": "100%",
+    "top": "auto",
+    "left": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "margin": "0px",
+    "padding": "0px",
+    "borderRadius": "0px",
+    "border": "0px none color(display-p3 0.2 0.2 0.2)",
+    "boxShadow": "none",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "color": "color(display-p3 0.2 0.2 0.2)",
+    "zIndex": "auto",
+    "transform": "none",
+    "transition": "all",
+    "transitionDuration": "0s",
+    "transitionTimingFunction": "ease",
+    "overflow": "visible",
+    "display": "flex",
+    "flexDirection": "column"
+  },
+  "panelAnimations": [],
+  "backdrop": null,
+  "input": {
+    "placeholder": "Type anything...",
+    "value": "acme",
+    "testid": "side-panel-focus",
+    "ariaLabel": "Search",
+    "role": null,
+    "rect": {
+      "x": 1049,
+      "y": 15.5,
+      "w": 311,
+      "h": 16
+    },
+    "style": {
+      "fontSize": "13px",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "border": "0px none color(display-p3 0.2 0.2 0.2)",
+      "padding": "0px",
+      "height": "16px"
+    }
+  },
+  "headerBar": {
+    "rect": {
+      "x": 1041,
+      "y": 0,
+      "w": 399,
+      "h": 48
+    },
+    "style": {
+      "height": "48px",
+      "backgroundColor": "color(display-p3 0.988 0.988 0.988)",
+      "padding": "0px 8px",
+      "gap": "16px",
+      "borderBottom": "1px solid color(display-p3 0.922 0.922 0.922)",
+      "display": "flex",
+      "alignItems": "center",
+      "borderRadius": "0px"
+    }
+  },
+  "headerButtons": [
+    {
+      "tag": "button",
+      "aria": "Filter by object type",
+      "title": "",
+      "rect": {
+        "x": 1380,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "style": {
+        "width": "24px",
+        "height": "24px",
+        "padding": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "svg": {
+        "rect": {
+          "x": 1384,
+          "y": 15.5,
+          "w": 16,
+          "h": 16
+        },
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeWidth": "2",
+        "width": "24",
+        "height": "24"
+      }
+    },
+    {
+      "tag": "button",
+      "aria": "Close side panel",
+      "title": "",
+      "rect": {
+        "x": 1408,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      },
+      "style": {
+        "width": "24px",
+        "height": "24px",
+        "padding": "0px",
+        "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+        "border": "1px solid color(display-p3 0 0 0 / 0.039)",
+        "borderRadius": "16px",
+        "color": "color(display-p3 0.4 0.4 0.4)"
+      },
+      "svg": {
+        "rect": {
+          "x": 1412,
+          "y": 15.5,
+          "w": 16,
+          "h": 16
+        },
+        "stroke": "color(display-p3 0.4 0.4 0.4)",
+        "strokeWidth": "2",
+        "width": "24",
+        "height": "24"
+      }
+    }
+  ],
+  "dock": {
+    "tag": "aside",
+    "cls": "s1kdkk32",
+    "rect": {
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 700
+    },
+    "style": {
+      "position": "relative",
+      "width": "400px",
+      "borderLeft": "1px solid color(display-p3 0.922 0.922 0.922)",
+      "borderRight": "0px none color(display-p3 0.2 0.2 0.2)",
+      "boxShadow": "none",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "zIndex": "auto",
+      "transition": "all",
+      "transitionDuration": "0s",
+      "transform": "none"
+    }
+  },
+  "activeTag": "INPUT",
+  "items": [
+    {
+      "tag": "div",
+      "role": null,
+      "cls": "s1mq7auv",
+      "text": "Results",
+      "rect": {
+        "x": 1049,
+        "y": 56,
+        "w": 383,
+        "h": 26
+      },
+      "style": {
+        "display": "block",
+        "alignItems": "center",
+        "gap": "normal",
+        "height": "26px",
+        "minHeight": "0px",
+        "padding": "8px 4px 4px",
+        "borderRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "fontSize": "13px",
+        "cursor": "auto"
+      },
+      "highlight": null,
+      "descendants": [
+        {
+          "tag": "div",
+          "cls": "_typography_qms7s_1",
+          "rect": {
+            "x": 1053,
+            "y": 64,
+            "w": 375,
+            "h": 14
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "11.05px",
+          "fw": "600",
+          "color": "color(display-p3 0.702 0.702 0",
+          "pos": "static",
+          "pad": "0px"
+        }
+      ],
+      "html": "<div class=\"s1mq7auv\"><div data-size=\"xs\" data-weight=\"semibold\" data-color=\"light\" class=\"_typography_qms7s_1\">Results</div></div>",
+      "avatar": {
+        "kind": "none",
+        "letter": null,
+        "rect": null,
+        "style": null,
+        "glyphStyle": null,
+        "svg": null
+      },
+      "leafs": [
+        {
+          "t": "Results",
+          "rect": {
+            "x": 1053,
+            "y": 64,
+            "w": 375,
+            "h": 14
+          },
+          "fs": "11.05px",
+          "fw": "600",
+          "color": "color(display-p3 0.702 0.7"
+        }
+      ],
+      "hotkey": null
+    },
+    {
+      "tag": "div",
+      "role": null,
+      "cls": "s1a5hded",
+      "text": "A Acme Corp Company",
+      "rect": {
+        "x": 1049,
+        "y": 82,
+        "w": 383,
+        "h": 32
+      },
+      "style": {
+        "display": "flex",
+        "alignItems": "normal",
+        "gap": "2px",
+        "height": "32px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "borderRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "color(display-p3 0.2 0.2 0.2)",
+        "fontSize": "13px",
+        "cursor": "auto"
+      },
+      "highlight": null,
+      "descendants": [
+        {
+          "tag": "div",
+          "cls": "sir3bn7",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "button",
+          "cls": "_root_fylp5_2",
+          "rect": {
+            "x": 1049,
+            "y": 82,
+            "w": 383,
+            "h": 32
+          },
+          "bg": "color(display-p3 0 0 0 / 0.039)",
+          "radius": "12px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "relative",
+          "pad": "0px 4px"
+        },
+        {
+          "tag": "span",
+          "cls": "_startIcon_fylp5_59",
+          "rect": {
+            "x": 1053,
+            "y": 90,
+            "w": 16,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_root_1bbob_1",
+          "rect": {
+            "x": 1053,
+            "y": 90,
+            "w": 16,
+            "h": 16
+          },
+          "bg": "color(display-p3 0.989 0.937 0.65)",
+          "radius": "4px",
+          "fs": "12px",
+          "fw": "400",
+          "color": "color(display-p3 0.294 0.208 0",
+          "pos": "relative",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_fallback_1bbob_107",
+          "rect": {
+            "x": 1056.73,
+            "y": 90.5,
+            "w": 8.52,
+            "h": 15
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "12px",
+          "fw": "500",
+          "color": "color(display-p3 0.294 0.208 0",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_label_fylp5_76",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 351,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_text_fylp5_86",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 69.38,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "div",
+          "cls": "_typography_qms7s_1._truncate_qms7s_44",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 69.38,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_description_fylp5_94._inlineDescription_fylp5_102",
+          "rect": {
+            "x": 1150.38,
+            "y": 90,
+            "w": 66.63,
+            "h": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.702 0.702 0",
+          "pos": "static",
+          "pad": "0px"
+        },
+        {
+          "tag": "span",
+          "cls": "_endIcon_fylp5_60",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "radius": "0px",
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "pos": "static",
+          "pad": "0px"
+        }
+      ],
+      "html": "<div class=\"s1a5hded\"><div class=\"sir3bn7\"><div><button type=\"button\" tabindex=\"0\" aria-disabled=\"false\" data-color=\"neutral\" data-indicator=\"none\" data-actions-visibility=\"hover\" data-actions-placement=\"auto\" data-description-placement=\"inline\" data-selection-appearance=\"default\" class=\"_root_fylp5_2\" data-highlighted=\"\"><span class=\"_startIcon_fylp5_59\"><span data-size=\"md\" data-shape=\"square\" class=\"_root_1bbob_1\" style=\"--tw-avatar-color: color(display-p3 .294 .208 .145); --tw-avatar-background: color(display-p3 .989 .937 .65); --tw-avatar-border: none;\"><span aria-hidden=\"true\" class=\"_fallback_1bbob_107\">A</span></span></span><span class=\"_label_fylp5_76\"><span class=\"_text_fylp5_86\"><div dir=\"auto\" id=\"base-ui-_r_dh_\" class=\"_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24\" data-trigger-disabled=\"\">Acme Corp</div></span><span class=\"_description_fylp5_94 _inlineDes",
+      "avatar": {
+        "kind": "letter",
+        "letter": "A",
+        "rect": {
+          "x": 1053,
+          "y": 90,
+          "w": 16,
+          "h": 16
+        },
+        "style": {
+          "width": "16px",
+          "height": "16px",
+          "borderRadius": "4px",
+          "backgroundColor": "color(display-p3 0.989 0.937 0.65)",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "color": "color(display-p3 0.294 0.208 0.145)",
+          "padding": "0px",
+          "margin": "0px",
+          "textAlign": "start",
+          "lineHeight": "normal"
+        },
+        "glyphStyle": {
+          "fs": "12px",
+          "fw": "500",
+          "color": "color(display-p3 0.294 0.2"
+        },
+        "svg": null
+      },
+      "leafs": [
+        {
+          "t": "A",
+          "rect": {
+            "x": 1056.73,
+            "y": 90.5,
+            "w": 8.52,
+            "h": 15
+          },
+          "fs": "12px",
+          "fw": "500",
+          "color": "color(display-p3 0.294 0.2"
+        },
+        {
+          "t": "Acme Corp",
+          "rect": {
+            "x": 1077,
+            "y": 90,
+            "w": 69.38,
+            "h": 16
+          },
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.4 0.4 0"
+        },
+        {
+          "t": "Company",
+          "rect": {
+            "x": 1150.38,
+            "y": 90,
+            "w": 66.63,
+            "h": 16
+          },
+          "fs": "13px",
+          "fw": "400",
+          "color": "color(display-p3 0.702 0.7"
+        }
+      ],
+      "hotkey": null
+    }
+  ],
+  "headers": [
+    {
+      "text": "Results",
+      "cls": "_typography_qms7s_1",
+      "rect": {
+        "x": 1053,
+        "y": 64,
+        "w": 375,
+        "h": 14
+      },
+      "style": {
+        "fontSize": "11.05px",
+        "fontWeight": "600",
+        "color": "color(display-p3 0.702 0.702 0.702)",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "14px",
+        "padding": "0px",
+        "margin": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "text": "Acme Corp",
+      "cls": "_typography_qms7s_1",
+      "rect": {
+        "x": 1077,
+        "y": 90,
+        "w": 69.38,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.4 0.4 0.4)",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px",
+        "padding": "0px",
+        "margin": "0px",
+        "opacity": "1"
+      }
+    },
+    {
+      "text": "Company",
+      "cls": "_description_fylp5_94",
+      "rect": {
+        "x": 1150.38,
+        "y": 90,
+        "w": 66.63,
+        "h": 16
+      },
+      "style": {
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "color": "color(display-p3 0.702 0.702 0.702)",
+        "textTransform": "none",
+        "letterSpacing": "normal",
+        "height": "16px",
+        "padding": "0px",
+        "margin": "0px",
+        "opacity": "1"
+      }
+    }
+  ],
+  "footer": null,
+  "tokens": {
+    "--t-font-size-md": "1rem",
+    "--t-font-size-sm": ".92rem",
+    "--t-font-weight-medium": "500",
+    "--t-background-primary": "color(display-p3 1 1 1)",
+    "--t-background-tertiary": "color(display-p3 .945 .945 .945)",
+    "--t-background-quaternary": "color(display-p3 .922 .922 .922)",
+    "--t-font-color-primary": "color(display-p3 .2 .2 .2)",
+    "--t-font-color-tertiary": "color(display-p3 .6 .6 .6)",
+    "--t-border-radius-md": "16px",
+    "--t-border-radius-lg": "32px",
+    "--t-animation-duration-fast": ".15",
+    "--t-animation-duration-normal": ".3",
+    "--t-spacing-1": "4px",
+    "--t-spacing-2": "8px",
+    "--t-spacing-4": "16px",
+    "--t-icon-size-md": "16"
+  },
+  "panelChain": [
+    {
+      "d": 0,
+      "tag": "input",
+      "cls": "_input_9s89k_1._sm_9s89k_64",
+      "role": null,
+      "pos": "static",
+      "x": 1049,
+      "y": 16,
+      "w": 311,
+      "h": 16,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 1,
+      "tag": "div",
+      "cls": "spyay0b",
+      "role": null,
+      "pos": "static",
+      "x": 1049,
+      "y": 16,
+      "w": 311,
+      "h": 16,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 2,
+      "tag": "div",
+      "cls": "sg7cuz1",
+      "role": null,
+      "pos": "relative",
+      "x": 1041,
+      "y": 0,
+      "w": 399,
+      "h": 48,
+      "z": "auto",
+      "bg": "color(display-p3 0.988 0.9"
+    },
+    {
+      "d": 3,
+      "tag": "div",
+      "cls": "",
+      "role": null,
+      "pos": "static",
+      "x": 1041,
+      "y": 0,
+      "w": 399,
+      "h": 48,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 4,
+      "tag": "div",
+      "cls": "s1ur235h",
+      "role": null,
+      "pos": "static",
+      "x": 1041,
+      "y": 0,
+      "w": 399,
+      "h": 700,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 5,
+      "tag": "aside",
+      "cls": "s1kdkk32",
+      "role": null,
+      "pos": "relative",
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 700,
+      "z": "auto",
+      "bg": "color(display-p3 1 1 1)"
+    },
+    {
+      "d": 6,
+      "tag": "div",
+      "cls": "sobflnn",
+      "role": null,
+      "pos": "static",
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 700,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 7,
+      "tag": "div",
+      "cls": "s1v80ks3",
+      "role": null,
+      "pos": "static",
+      "x": 220,
+      "y": 0,
+      "w": 1220,
+      "h": 700,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 8,
+      "tag": "div",
+      "cls": "s1yw1b4p",
+      "role": null,
+      "pos": "static",
+      "x": 220,
+      "y": 0,
+      "w": 1220,
+      "h": 700,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "d": 9,
+      "tag": "div",
+      "cls": "scyij79",
+      "role": null,
+      "pos": "static",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 700,
+      "z": "auto",
+      "bg": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "innerW": 1440,
+  "innerH": 700,
+  "wireRequests": [
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "method": "POST",
+      "postData": "{\"operationName\":\"Search\",\"variables\":{\"searchInput\":\"acme\",\"limit\":30,\"filter\":{},\"includedObjectNameSingulars\":[\"messageCampaign\",\"company\",\"dashboard\",\"messageList\",\"note\",\"opportunity\",\"person\",\"probe\",\"task\",\"workspaceMember\"]},\"query\":\"query Search($searchInput: String!, $limit: Int!, $after: String, $excludedObjectNameSingulars: [String!], $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) {\\n  search(\\n    searchInput: $searchInput\\n    limit: $limit\\n    after: $after\\n    excludedObjectNameSingulars: $excludedObjectNameSingulars\\n    includedObjectNameSingulars: $includedObjectNameSingulars\\n    filter: $filter\\n  ) {\\n    edges {\\n      node {\\n        recordId\\n        objectNameSingular\\n        objectLabelSingular\\n        label\\n        imageUrl\\n        tsRankCD\\n        tsRank\\n        __typename\\n      }\\n      cursor\\n      __typename\\n    }\\n    pageInfo {\\n      hasNextPage\\n      endCursor\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}"
+    },
+    {
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "method": "POST",
+      "postData": "{\"operationName\":\"FindOneCompany\",\"variables\":{\"objectRecordId\":\"f9f99349-5a48-4c52-8482-b64b8a501b0a\"},\"query\":\"query FindOneCompany($objectRecordId: UUID!) {\\n  company(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwner {\\n      __typename\\n      avatarUrl\\n      id\\n      name {\\n        firstName\\n        lastName\\n        __typename\\n      }\\n    }\\n    accountOwnerId\\n    address {\\n      addressStreet1\\n      addressStreet2\\n      addressCity\\n      addressState\\n      addressCountry\\n      addressPostcode\\n      addressLat\\n      addressLng\\n      __typename\\n    }\\n    agentChatThreadTargets {\\n      edges {\\n        node {\\n          __typename\\n          id\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    annualRevenue {\\n      amountMicros\\n      currencyCode\\n      __typename\\n    }\\n    attachments {\\n      edges {\\n        node {\\n          __typename\\n          id\\n          name\\n        }\\n        __typename\\n      }\\n      __typename\\n    }\\n    createdAt\\n    createdBy {\\n      source\\n      workspaceMemberId\\n      name\\n      context {\\n        provider\\n        applicationId\\n        __typename\\n      }\\n      __type"
+    }
+  ]
+}

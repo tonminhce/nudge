@@ -264,7 +264,7 @@ fn board_card_chip(record: &Value, label: &FieldMetadata) -> CellChip {
     let name = display_record_field(record, label);
     match record_cell_content(label, &record[label.name.as_str()].clone(), record, true) {
         CellContent::Chip(chip) => chip,
-        CellContent::Text(_) => CellChip {
+        CellContent::Text(_) | CellContent::Rating(_) => CellChip {
             name: name.clone(),
             avatar_url: String::new(),
             shape: CellAvatarShape::Circle,

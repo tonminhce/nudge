@@ -1,0 +1,18 @@
+[
+ {
+  "route": "/settings/profile",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/profile",
+  "nodes": 12574,
+  "interactive": 200,
+  "requests": 12,
+  "title": "Profile - Settings"
+ },
+ {
+  "route": "/",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 14,
+  "title": "All Probes - Probes"
+ }
+]

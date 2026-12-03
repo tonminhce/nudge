@@ -1,0 +1,4 @@
+[
+ {"name":"profile","path":"/settings/profile","group":"regression"},
+ {"name":"home","path":"/","group":"regression"}
+]

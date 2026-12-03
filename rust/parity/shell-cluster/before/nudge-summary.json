@@ -1,0 +1,34 @@
+[
+ {
+  "route": "/not-found",
+  "url": "http://127.0.0.1:3023/not-found",
+  "nodes": 149,
+  "interactive": 20,
+  "requests": 9,
+  "title": "Page Not Found | Nudge"
+ },
+ {
+  "route": "/workflows",
+  "url": "http://127.0.0.1:3023/workflows",
+  "nodes": 176,
+  "interactive": 21,
+  "requests": 10,
+  "title": "Workflows"
+ },
+ {
+  "route": "/agents",
+  "url": "http://127.0.0.1:3023/agents",
+  "nodes": 191,
+  "interactive": 23,
+  "requests": 10,
+  "title": "Agents"
+ },
+ {
+  "route": "/objects/people",
+  "url": "http://127.0.0.1:3023/objects/people",
+  "nodes": 917,
+  "interactive": 113,
+  "requests": 15,
+  "title": "People"
+ }
+]

@@ -1,0 +1,515 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "light",
+    "origin": "http://127.0.0.1:3060",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "capturedAt": "2026-12-03T02:00:25.473Z",
+    "chrome": "Chrome for Testing (CDP)",
+    "scheme": "light|rgb(252, 252, 252)",
+    "authedUrl": "http://127.0.0.1:3060/objects/people",
+    "hasRecord": true
+  },
+  "behaviors": {
+    "side-panel": {
+      "reps": [
+        {
+          "open": {
+            "settleMs": 792,
+            "timeline": [
+              {
+                "dt": 659,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 736,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 766,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 792,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              }
+            ]
+          },
+          "facet": {
+            "found": true,
+            "sel": ".record-side-panel,[data-side-panel],aside[role=\"dialog\"]",
+            "root": {
+              "tag": "aside",
+              "role": "dialog",
+              "aria": "Record details",
+              "cls": "record-side-panel routed-record-side-panel",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "style": {
+                "position": "relative",
+                "z-index": "auto",
+                "border-radius": "0px",
+                "border-top-width": "0px",
+                "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+                "border-left-width": "1px",
+                "background-color": "color(display-p3 1 1 1)",
+                "box-shadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+                "backdrop-filter": "none",
+                "padding": "0px",
+                "gap": "normal",
+                "width": "400px",
+                "height": "900px",
+                "max-height": "none",
+                "transform": "none",
+                "transition-property": "all",
+                "transition-duration": "0s",
+                "transition-timing-function": "ease",
+                "animation-name": "none",
+                "animation-duration": "0s",
+                "animation-timing-function": "ease",
+                "opacity": "1",
+                "overflow": "hidden",
+                "overflow-y": "hidden",
+                "display": "flex",
+                "flex-direction": "column",
+                "top": "0px",
+                "left": "0px",
+                "right": "0px",
+                "bottom": "0px",
+                "cursor": "auto",
+                "outline-width": "3px",
+                "outline-color": "color(display-p3 0.2 0.2 0.2)",
+                "outline-style": "none",
+                "outline-offset": "0px",
+                "color": "color(display-p3 0.2 0.2 0.2)",
+                "font-size": "13px",
+                "font-weight": "400",
+                "font-family": "Inter, sans-serif"
+              },
+              "anims": []
+            },
+            "panelStyleKeys": {
+              "radius": "0px",
+              "shadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px ",
+              "bg": "color(display-p3 1 1 1)",
+              "transition": "all / 0s / ease",
+              "transform": "none",
+              "position": "relative",
+              "zIndex": "auto",
+              "width": "400px",
+              "height": "900px"
+            },
+            "areaFrac": 0.278,
+            "backdrop": null,
+            "itemCount": 1,
+            "items": [],
+            "focus": {
+              "tag": "button",
+              "cls": "side-panel-icon-button side-panel-icon-b",
+              "testid": null,
+              "inside": true,
+              "style": {
+                "outline-width": "3px",
+                "outline-color": "color(display-p3 0.4 0.4 0.4)",
+                "outline-style": "none",
+                "outline-offset": "0px",
+                "box-shadow": "none"
+              }
+            },
+            "animsAll": [],
+            "viewport": {
+              "w": 1440,
+              "h": 900,
+              "dpr": 2,
+              "scheme": "light",
+              "bodyBg": "rgb(252, 252, 252)"
+            },
+            "inertCount": 13,
+            "bodyOverflow": "hidden"
+          },
+          "close": {
+            "removedMs": 318,
+            "gone": true,
+            "timeline": [
+              {
+                "dt": 11,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 38,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1128.47,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 73,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1227.48,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 104,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1306.7,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 153,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1361.06,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 199,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1409.98,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 231,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1433.42,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 270,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1437.19,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 318,
+                "mounted": false
+              }
+            ]
+          },
+          "toast": {
+            "viewport": 0,
+            "items": 0,
+            "sample": []
+          }
+        },
+        {
+          "open": {
+            "settleMs": 158,
+            "timeline": [
+              {
+                "dt": 70,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 104,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 131,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              },
+              {
+                "dt": 158,
+                "mounted": true,
+                "w": 400,
+                "h": 900,
+                "x": 1040,
+                "opacity": "1",
+                "transform": "none",
+                "vis": "visible",
+                "disp": "flex"
+              }
+            ]
+          },
+          "facet": {
+            "found": true,
+            "sel": ".record-side-panel,[data-side-panel],aside[role=\"dialog\"]",
+            "root": {
+              "tag": "aside",
+              "role": "dialog",
+              "aria": "Record details",
+              "cls": "record-side-panel routed-record-side-panel",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "style": {
+                "position": "relative",
+                "z-index": "auto",
+                "border-radius": "0px",
+                "border-top-width": "0px",
+                "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+                "border-left-width": "1px",
+                "background-color": "color(display-p3 1 1 1)",
+                "box-shadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px 4px 0px",
+                "backdrop-filter": "none",
+                "padding": "0px",
+                "gap": "normal",
+                "width": "400px",
+                "height": "900px",
+                "max-height": "none",
+                "transform": "none",
+                "transition-property": "all",
+                "transition-duration": "0s",
+                "transition-timing-function": "ease",
+                "animation-name": "none",
+                "animation-duration": "0s",
+                "animation-timing-function": "ease",
+                "opacity": "1",
+                "overflow": "hidden",
+                "overflow-y": "hidden",
+                "display": "flex",
+                "flex-direction": "column",
+                "top": "0px",
+                "left": "0px",
+                "right": "0px",
+                "bottom": "0px",
+                "cursor": "auto",
+                "outline-width": "3px",
+                "outline-color": "color(display-p3 0.2 0.2 0.2)",
+                "outline-style": "none",
+                "outline-offset": "0px",
+                "color": "color(display-p3 0.2 0.2 0.2)",
+                "font-size": "13px",
+                "font-weight": "400",
+                "font-family": "Inter, sans-serif"
+              },
+              "anims": []
+            },
+            "panelStyleKeys": {
+              "radius": "0px",
+              "shadow": "color(display-p3 0 0 0 / 0.161) 2px 4px 16px 0px, color(display-p3 0 0 0 / 0.078) 0px 2px ",
+              "bg": "color(display-p3 1 1 1)",
+              "transition": "all / 0s / ease",
+              "transform": "none",
+              "position": "relative",
+              "zIndex": "auto",
+              "width": "400px",
+              "height": "900px"
+            },
+            "areaFrac": 0.278,
+            "backdrop": null,
+            "itemCount": 0,
+            "items": [],
+            "focus": {
+              "tag": "button",
+              "cls": "side-panel-icon-button side-panel-icon-b",
+              "testid": null,
+              "inside": true,
+              "style": {
+                "outline-width": "3px",
+                "outline-color": "color(display-p3 0.4 0.4 0.4)",
+                "outline-style": "none",
+                "outline-offset": "0px",
+                "box-shadow": "none"
+              }
+            },
+            "animsAll": [],
+            "viewport": {
+              "w": 1440,
+              "h": 900,
+              "dpr": 2,
+              "scheme": "light",
+              "bodyBg": "rgb(252, 252, 252)"
+            },
+            "inertCount": 5,
+            "bodyOverflow": "hidden"
+          },
+          "close": {
+            "removedMs": 51,
+            "gone": true,
+            "timeline": [
+              {
+                "dt": 51,
+                "mounted": false
+              }
+            ]
+          },
+          "toast": {
+            "viewport": 0,
+            "items": 0,
+            "sample": []
+          }
+        }
+      ],
+      "settleMs": {
+        "min": 158,
+        "median": 158,
+        "max": 792,
+        "mean": 475,
+        "sd": 317,
+        "n": 2
+      },
+      "removedMs": {
+        "min": 51,
+        "median": 51,
+        "max": 318,
+        "mean": 184.5,
+        "sd": 133.5,
+        "n": 2
+      },
+      "rect": {
+        "w": {
+          "min": 400,
+          "median": 400,
+          "max": 400,
+          "mean": 400,
+          "sd": 0,
+          "n": 2
+        },
+        "h": {
+          "min": 900,
+          "median": 900,
+          "max": 900,
+          "mean": 900,
+          "sd": 0,
+          "n": 2
+        },
+        "x": {
+          "min": 1040,
+          "median": 1040,
+          "max": 1040,
+          "mean": 1040,
+          "sd": 0,
+          "n": 2
+        },
+        "y": {
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "mean": 0,
+          "sd": 0,
+          "n": 2
+        }
+      },
+      "presentCount": 2
+    },
+    "toast-inapp": {
+      "reps": [
+        {
+          "open": {
+            "settleMs": null
+          },
+          "facet": null,
+          "close": null,
+          "toast": null
+        },
+        {
+          "open": {
+            "settleMs": null
+          },
+          "facet": null,
+          "close": null,
+          "toast": null
+        }
+      ],
+      "settleMs": null,
+      "removedMs": null,
+      "rect": null,
+      "presentCount": 0
+    }
+  }
+}

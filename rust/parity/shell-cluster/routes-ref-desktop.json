@@ -1,0 +1,7 @@
+[
+ {"name":"notfound","path":"/not-found","group":"notfound"},
+ {"name":"workflows","path":"/workflows","group":"band"},
+ {"name":"agents","path":"/agents","group":"band"},
+ {"name":"people","path":"/objects/people","group":"wordmark"},
+ {"name":"probes","path":"/objects/probes","group":"wordmark"}
+]
