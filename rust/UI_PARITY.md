@@ -10532,3 +10532,11 @@ one. The deciding call site is unmeasured — that is the task, not the message 
 batch Q leg replayed the cache in 1.22 s and its green measured nothing), and the script writes only
 `/tmp/gate-<batch>-legs-green` — the `-done` marker that parked lanes release on belongs to the caller, after
 the verdict commit and a `PUSH_RC=0`. Nothing in it commits or pushes.
+
+### Batch R gate verdict (2026-12-03, tip cfb9abb9)
+
+Canonical legs on this tree, each rc echoed into `/tmp/batchR-gate.log` by the leg itself:
+`cargo fmt --all --check` rc=0, `cargo clippy -j 2 --workspace --all-targets -- -D warnings`
+rc=0, `bash rust/tools/test-workspace.sh` rc=0 with passed=3254 failed=0. Starting tip was `fdf7d9de`
+(origin/main was `9d3e430f`). Differ re-measure deferred to the #257 hand leg because the tool writes
+the ledger block from the artifact in `OUT_DIR`.
