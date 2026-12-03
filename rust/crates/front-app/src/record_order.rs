@@ -854,9 +854,18 @@ mod tests {
 
     #[test]
     fn a_drop_resolves_the_target_row_from_the_gap_index() {
-        assert_eq!(compute_dropped_record_position(&positions(), 1, "d"), Some(1.5));
-        assert_eq!(compute_dropped_record_position(&positions(), 4, "a"), Some(5.0));
-        assert_eq!(compute_dropped_record_position(&positions(), 0, "c"), Some(0.0));
+        assert_eq!(
+            compute_dropped_record_position(&positions(), 1, "d"),
+            Some(1.5)
+        );
+        assert_eq!(
+            compute_dropped_record_position(&positions(), 4, "a"),
+            Some(5.0)
+        );
+        assert_eq!(
+            compute_dropped_record_position(&positions(), 0, "c"),
+            Some(0.0)
+        );
         assert_eq!(compute_dropped_record_position(&[], 2, "a"), Some(1.0));
     }
 
