@@ -67,8 +67,8 @@ mod tests {
     }
 
     fn test_state() -> AppState {
-        let url =
-            "postgres://postgres:postgres@127.0.0.1:5444/nudge_rest_open_api_alias_test".to_string();
+        let url = "postgres://postgres:postgres@127.0.0.1:5444/nudge_rest_open_api_alias_test"
+            .to_string();
         let mut config = crate::query::runner::test_support::test_config(url.clone());
         config.redis_url = "redis://127.0.0.1:6399".to_string();
 
