@@ -75,8 +75,13 @@ one line in `service.rs`, already equivalent to `4a37d1fb`).
   added), `workflow/actions/exec.rs:1173` (`i64::try_from(f64)`), plus an unused `Duration` import and
   unused `workspace_id`/`object_metadata` bindings that `clippy -D warnings` rejects. Coordinates sent
   back to the lane.
-- §2 row for `feature/app-billing` stays excluded (rc=1, five modify/delete conflicts against the
-  `3c848de8` revert), and §4's prediction table is un-scored until round 5 re-measures this tree.
+- §2 row for `feature/app-billing`: landed after a hand resolve, not excluded. The conflicts came from
+  the `3c848de8` revert deleting `app_billing/` while leaving the flattened
+  `routes/discovery/billing.rs` mount, so both mounts had to be reconciled by hand (one module
+  declaration in `lib.rs`, one `merge(app_billing::routes())`, the flattened file removed). Scratch
+  legs on the merged tree: `FMT_RC=0`, `CHECK_RC=0`. Ledger rows and the ten remaining divergences are
+  in the `/app/billing (task #204)` section of `rust/FEATURE-PARITY.md`; merge commit `2af7a22b`,
+  ledger commit `e5703cde`. §4's prediction table stays un-scored until round 5 re-measures this tree.
 
 ## 5. Rows still without an owner after batch M lands
 
