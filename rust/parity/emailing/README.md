@@ -82,3 +82,37 @@ TypeScript sources, which are vendored at
 6. **`isAvailable()` always true** for the engagement store, and the
    `messageCampaignService` statistics refresh plus the ClickHouse-backed counters
    after a recorded event are not ported.
+
+## What the port's own suite pins
+
+`rust/crates/server/src/routes/rest_clusters/emailing.rs` carries two test modules.
+`mod tests` needs no services; `mod db_tests` needs `NUDGE_TEST_DATABASE_URL`,
+`TEST_REDIS_URL` and `TEST_METADATA_REDIS_URL` and returns early without them, so a
+filtered run with no env proves nothing about the row shapes.
+
+| behaviour | test |
+| --- | --- |
+| one OPEN row per event, the PK absorbing the replay | `an_open_writes_one_message_view_row_and_the_dedup_key_absorbs_the_replay` |
+| `shortLinkId` inside the click dedup key | `a_click_writes_its_short_link_row` |
+| the click route writes before it redirects | `the_click_route_records_before_it_redirects` |
+| the pixel route answers the 42-byte GIF and writes | `the_pixel_route_answers_the_gif_after_writing_the_row` |
+| delivery-missing / leg-disabled / TRACKING-suppressed gates | `an_unknown_delivery_and_a_disabled_leg_record_nothing`, `a_tracking_opt_out_drops_the_capture` |
+| the 10 s prefetch window only for UNCLASSIFIED opens, privacy proxy keeps its class | `an_open_inside_the_prefetch_window_lands_in_the_automation_class` |
+| one global suppression row under the normalized address | `unsubscribing_from_everything_writes_one_global_suppression_row` |
+| `setTopicOptOuts` suppress/lift plus the `canResubscribe=false` asymmetry | `set_topic_opt_outs_suppresses_dropped_topics_and_lifts_kept_ones` |
+| public-only topic state, hidden topic excluded | `a_global_suppression_opts_out_every_public_topic_in_the_state` |
+| preferences page, preview page, one-click empty body, expired branches | `a_sealed_token_renders_the_preferences_page_over_the_seeded_workspace` |
+| requester bucket exhausted | `an_exhausted_requester_bucket_answers_the_rate_limited_page` |
+
+Two defects in the code this lane added surfaced only because these tests ran against
+a real database, and both were fixed in the product code rather than in the assertions:
+
+- `insert_open` / `insert_click` spelled the last column `activityClass` without
+  quotes, so Postgres folded it to `activityclass` and every engagement INSERT
+  failed with `42703`; `capture_within_budget` swallows the error the way upstream
+  swallows a job-enqueue failure, so both routes kept answering 302 and the GIF
+  while writing nothing.
+- the first `find_suppression` took a `topic_id` argument but never bound it, so a
+  topic-scoped row and the global row were indistinguishable to the caller; it is now
+  two queries — the `TRACKING` probe on the address alone, and the topic probe with
+  `"unsubscribeTopicId" IS NOT DISTINCT FROM $2` so the global row is still reachable.
