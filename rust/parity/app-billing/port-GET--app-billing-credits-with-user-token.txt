@@ -1,0 +1,15 @@
+REQUEST: GET http://127.0.0.1:3021/app/billing/credits
+AUTHORIZATION: Bearer <redacted fresh user access token>
+SIDE: port (nudge-server dev branch feature/app-billing commit 2d866498)
+HTTP/1.1 403 Forbidden
+content-type: application/json; charset=utf-8
+vary: Origin
+etag: W/"60-HU/LLQ5DS++/LOgNVykLDMerLCM"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+x-powered-by: Express
+content-length: 96
+date: Thu, 03 Dec 2026 02:52:04 GMT
+
+{"message":"This endpoint is not available to this caller","error":"Forbidden","statusCode":403}
