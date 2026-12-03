@@ -104,7 +104,7 @@ html {
   align-items: center;
   background: var(--t-background-primary);
   box-sizing: border-box;
-  color: var(--t-font-color-tertiary);
+  color: var(--t-font-color-secondary);
   display: flex;
   flex: none;
   height: 100%;
@@ -118,7 +118,6 @@ html {
 
 .record-table-add-new-row .record-table-add-new-cell {
   align-items: center;
-  background: var(--t-background-primary);
   border-bottom: 1px solid var(--t-border-color-light);
   cursor: pointer;
   display: flex;
@@ -402,6 +401,7 @@ body.record-column-dragging .record-header-title[data-dnd-sortable-handle] {
   height: 32px;
   max-height: 32px;
   padding: 0;
+  color: var(--t-font-color-tertiary);
   background: var(--t-background-primary);
   border-bottom: 1px solid var(--t-border-color-light);
   cursor: pointer;
@@ -861,4 +861,29 @@ html.dark {
 
 .record-table-head > .cell-checkbox {
   display: block;
+}
+
+.record-table-aggregates > .cell-checkbox {
+  background-color: var(--t-background-primary);
+  flex: 0 0 var(--record-table-first-column-left);
+  inset-inline-start: 0px;
+  min-width: var(--record-table-first-column-left);
+  padding: 0;
+  position: sticky;
+  width: var(--record-table-first-column-left);
+  z-index: 9;
+}
+
+.record-table-aggregates > .record-table-column-add-column-placeholder {
+  background-color: var(--t-background-primary);
+  flex: 0 0 32px;
+  min-width: 32px;
+  position: sticky;
+  width: 32px;
+}
+
+.record-table-aggregates > .record-table-column-last-empty-column {
+  flex: 0 0 0px;
+  padding: 0;
+  width: 0px;
 }

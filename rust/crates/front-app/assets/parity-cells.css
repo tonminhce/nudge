@@ -19,7 +19,6 @@
 
 .record-index-toolbar-actions {
   display: flex;
-  align-items: center;
   gap: 2px;
   font-weight: var(--t-font-weight-regular);
 }
@@ -359,6 +358,11 @@
   gap: 4px;
   height: 24px;
   padding: 4px 8px 4px 4px;
+}
+
+.view-picker-name {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .view-picker-count {

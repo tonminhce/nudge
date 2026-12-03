@@ -526,6 +526,7 @@ pub fn record_table_aggregates(state: AggregateFooterState) -> AnyView {
                         })
                         .collect::<Vec<_>>()
                 }}
+                <div class="table-cell record-table-column-add-column-placeholder"></div>
                 <div class="table-cell record-table-column-last-empty-column"></div>
             </div>
         </Show>

@@ -1972,6 +1972,8 @@ fn record_table_row(
                     state.label_field_id.get().as_deref() == Some(field.id.as_str()),
                 )}
             </For>
+            <div class="table-cell record-table-column-add-column-button"></div>
+            <div class="table-cell record-table-column-last-empty-column"></div>
         </div>
     }
     .into_any()
@@ -4217,7 +4219,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 <div class="view-picker">
                     <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
-                    <span>{move || selected_view_label.get()}</span>
+                    <span class="view-picker-name"><span>{move || selected_view_label.get()}</span></span>
                     <span class="view-picker-count">{move || view_picker_count_label(total_count.get())}</span>
                     <IconChevronDown size=14 color=GRAY8 />
                 </button>
@@ -5472,6 +5474,21 @@ mod tests {
                 "add new label rule missing {measured}"
             );
         }
+        assert!(
+            !add_new_cell.contains("background"),
+            "the reference add-new cell is transparent: {add_new_cell}"
+        );
+        let add_new_icon = rule("\n.record-table-add-new-row > .record-table-add-new-icon {");
+        assert!(
+            add_new_icon.contains("color: var(--t-font-color-secondary)"),
+            "the reference add-new icon uses the secondary font colour: {add_new_icon}"
+        );
+        let head_tail_cells =
+            rule("\n.record-table-head .header-cell.record-table-column-add-column-button,");
+        assert!(
+            head_tail_cells.contains("color: var(--t-font-color-tertiary)"),
+            "the reference colours the trailing head cells tertiary: {head_tail_cells}"
+        );
 
         let shared = include_str!("../assets/style.css");
         let shared_rule = |selector: &str| -> String {
@@ -5484,13 +5501,73 @@ mod tests {
         };
         let shell = shared_rule(".record-index .record-table {");
         assert!(
-            shell.contains("width: max-content"),
-            "the index shell sizes to its columns: {shell}"
+            shell.contains("min-width: var(--record-min-width)") && shell.contains("width: 100%"),
+            "the index shell fills its track and floors at the column sum: {shell}"
         );
+        let rows = shared_rule(
+            ".record-index .record-table:not(.record-table-skeleton) > .record-table-head,",
+        );
+        for measured in [
+            "display: flex",
+            "flex-direction: row",
+            "grid-template-columns: none",
+            "align-items: normal",
+        ] {
+            assert!(rows.contains(measured), "index row rule missing {measured}: {rows}");
+        }
         let aggregate = shared_rule(".record-table-aggregates .record-aggregate-content {");
         assert!(
             !aggregate.contains("display: flex"),
             "the reference aggregate content is a block: {aggregate}"
+        );
+
+        let title = shared_rule(".record-title {");
+        for measured in [
+            "display: flex",
+            "align-items: center",
+            "gap: 4px",
+            "min-width: 0",
+            "font-weight: 600",
+        ] {
+            assert!(
+                title.contains(measured),
+                "title wrapper rule missing the measured PageCardHeader value {measured}: {title}"
+            );
+        }
+
+        let parity = include_str!("../assets/parity-cells.css");
+        let parity_rule = |selector: &str| -> String {
+            parity
+                .split(selector)
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let toolbar_actions = parity_rule(".record-index-toolbar-actions {");
+        assert!(
+            !toolbar_actions.contains("align-items"),
+            "the reference toolbar actions row leaves align-items at normal: {toolbar_actions}"
+        );
+        let view_name = parity_rule(".view-picker-name {");
+        for measured in ["min-width: 0", "overflow: hidden"] {
+            assert!(
+                view_name.contains(measured),
+                "view name wrapper rule missing {measured}: {view_name}"
+            );
+        }
+
+        let footer_lead = rule("\n.record-table-aggregates > .cell-checkbox {");
+        assert!(
+            footer_lead.contains("width: var(--record-table-first-column-left)"),
+            "the footer leading cell spans the drag and checkbox columns: {footer_lead}"
+        );
+        let footer_add = rule(
+            "\n.record-table-aggregates > .record-table-column-add-column-placeholder {",
+        );
+        assert!(
+            footer_add.contains("width: 32px"),
+            "the footer carries the add-column placeholder width: {footer_add}"
         );
     }
 
