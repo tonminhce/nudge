@@ -6159,81 +6159,92 @@ mod ai_root_routing_tests {
         )
     }
 
+    fn stub_answer(root: &str, fields: &str) -> Option<Value> {
+        let entry = crate::metadata::api::service::stub_root(root)?;
+        match crate::metadata::api::service::stub_root_value(entry.return_type) {
+            Value::Object(typename) => {
+                let mut body = serde_json::Map::new();
+                for field in fields.split_whitespace() {
+                    let value = if field == "__typename" {
+                        typename.get("__typename").cloned().unwrap_or(Value::Null)
+                    } else {
+                        Value::Null
+                    };
+                    body.insert(field.to_string(), value);
+                }
+                Some(Value::Object(body))
+            }
+            scalar => Some(scalar),
+        }
+    }
+
     #[tokio::test]
     async fn implemented_ai_roots_reach_the_ai_resolvers_instead_of_the_stub_responder() {
         let Some(fx) = fixture().await else {
             return;
         };
 
-        let probes: [(&str, &str, &str, &str, Value); 9] = [
-            (
-                "query",
-                "chatThread",
-                "id: $id",
-                "__typename",
-                json!({ "__typename": "AgentChatThread" }),
-            ),
+        let probes: [(&str, &str, &str, &str); 9] = [
+            ("query", "chatThread", "id: $id", "__typename id"),
             (
                 "mutation",
                 "createChatThread",
                 "channelId: $id",
-                "__typename",
-                json!({ "__typename": "AgentChatThread" }),
+                "__typename id",
             ),
             (
                 "mutation",
                 "openDirectMessage",
                 "workspaceMemberId: $memberId",
                 "",
-                json!(""),
             ),
             (
                 "mutation",
                 "sendChatMessage",
                 "threadId: $id, messageId: $memberId, text: \"ping\"",
-                "__typename",
-                json!({ "__typename": "SendChatMessageResult" }),
+                "__typename messageId queued streamId",
             ),
             (
                 "mutation",
                 "retryChatMessage",
                 "threadId: $id",
-                "__typename",
-                json!({ "__typename": "SendChatMessageResult" }),
+                "__typename messageId queued streamId",
             ),
             (
                 "mutation",
                 "stopAgentChatStream",
                 "threadId: $id",
                 "",
-                json!(false),
             ),
             (
                 "mutation",
                 "runAgent",
                 "input: { agentUniversalIdentifier: \"00000000-0000-4000-8000-000000000000\", messages: [{ role: user, content: \"x\" }] }",
-                "__typename",
-                json!({ "__typename": "RunAgentResult" }),
+                "__typename runId status success threadId",
             ),
             (
                 "mutation",
                 "generate",
                 "input: { input: [{ role: user, content: \"x\" }] }",
-                "__typename",
-                json!({ "__typename": "GenerateResult" }),
+                "__typename runId success error text",
             ),
-            (
-                "mutation",
-                "stopGenerate",
-                "input: { runId: $id }",
-                "",
-                json!(false),
-            ),
+            ("mutation", "stopGenerate", "input: { runId: $id }", ""),
         ];
 
         let mut failures: Vec<String> = Vec::new();
         let mut observed: Vec<String> = Vec::new();
-        for (operation, root, args, fields, stub) in &probes {
+        for (operation, root, args, fields) in &probes {
+            let Some(stub) = stub_answer(root, fields) else {
+                failures.push(format!(
+                    "{root} is not declared in STUB_ROOTS, so this pin no longer proves a routing gap"
+                ));
+                continue;
+            };
+            if stub.is_object() && !fields.split_whitespace().any(|field| field != "__typename") {
+                failures.push(format!(
+                    "{root} probe selects no field beyond __typename, so a resolver answer cannot be told from the stub body"
+                ));
+            }
             let (query, variables) = probe(operation, root, args, fields);
             let (data, codes) = run(&fx, &query, variables).await;
             observed.push(format!("{root}: codes={codes:?} data={data}"));
@@ -6242,7 +6253,7 @@ mod ai_root_routing_tests {
                     "{root} was rejected before execution, so the probe proves nothing: {codes:?}"
                 ));
             }
-            if codes.is_empty() && data.get(*root) == Some(stub) {
+            if codes.is_empty() && data.get(*root) == Some(&stub) {
                 failures.push(format!(
                     "{root} answered the stub body {stub} instead of the ai/** resolver"
                 ));

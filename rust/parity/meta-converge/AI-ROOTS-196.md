@@ -43,9 +43,11 @@ so on this workspace no reference success-path body is obtainable — the reacha
 gate answer, not the resolver output. The same nine roots on reference core `/graphql` return
 `Cannot query field "<root>" on type "Query|Mutation".` (`publishedOnPlane=false`), matching the port.
 
-The port's own `ai/errors.rs:105` (`permission_flag_denied`) builds exactly that body, and the AI roots
-that pass the flag first fail `ai/errors.rs:114` (`thread_not_found`) — a sub-code the reference never
-reaches on this workspace.
+The port's own `ai/errors.rs:105` (`permission_flag_denied`) builds exactly that body. Whether the port
+reaches it depends on the fixture: the chat-family roots fail earlier on their own lookup, measured as
+`THREAD_NOT_FOUND`, and the three run roots fail their own gates, measured as `AGENT_NOT_FOUND`,
+`API_KEY_NOT_CONFIGURED` and `INVALID_AGENT_INPUT` (§3). None of them was observed returning
+`PERMISSION_DENIED` on the port, so the flag check is a code path here, not a measured answer.
 
 One additional measured difference in the same documents, `reference-quoted-enum.json` versus
 `pre-fix-port-full.json`, for `role: "user"` (enum as string):
@@ -161,6 +163,11 @@ the arguments: every id is a freshly generated UUID that cannot exist in the fix
 No root answers a stub body any more, and each message above is one only the `ai/**` resolvers can emit.
 The error envelope also matches the reference exactly: `extensions` keys
 `["code", "subCode", "userFriendlyMessage"]` on both sides.
+
+The in-process pin (`§6`) sees different sub-codes for `sendChatMessage` and `retryChatMessage`
+(`INTERNAL_SERVER_ERROR` rather than `THREAD_NOT_FOUND`) because it runs on the isolated harness database,
+which has no AI collections at all, while `:3110` ran against the parity database. Both are resolver
+answers rather than stub bodies; the difference is fixture depth, not routing.
 
 ## 4. Verdicts
 
@@ -284,40 +291,94 @@ either of two conditions:
    real input shapes (`RunAgentInput.agentUniversalIdentifier`, `RunAgentMessageInput` with a bare
    `role: user` enum literal, `StopGenerateInput.runId`), and every id is a UUID that cannot exist.
 
+Two further guards the first harness run forced into the test:
+
+- The expected stub body is not a literal. It is rebuilt inside the test from the same table the
+  responder uses — `service::stub_root(root)` then `service::stub_root_value(return_type)` — projected
+  over the probe's own selection (`__typename` keeps the declared type name, every other selected field
+  is `null`), and a root missing from `STUB_ROOTS` fails with a message saying the pin no longer proves a
+  routing gap. Hand-written bodies were wrong: `stub_root_value` returns `{"__typename": X}` but the
+  response is projected over the selection, so the stub's real answer for
+  `createChatThread { __typename id }` is `{"__typename":"AgentChatThread","id":null}`
+  (`/tmp/pin-flip4.log`).
+- An object root whose probe selects nothing beyond `__typename` fails on its own, because the
+  projection of such a selection is byte-identical for the stub and for a resolver that returns a
+  body with all-null fields. That is exactly how the first harness run went red: `generate` selected
+  only `__typename`, the resolver ran, and the projection coincided with the stub default. The
+  selection was widened to `__typename runId success error text` (the live capture distinguishes it:
+  `INTERNAL_SERVER_ERROR` / `API_KEY_NOT_CONFIGURED`); no comparison was loosened.
+
 ```
-cargo test -j 2 -p nudge-server --lib ai_root_routing_tests -- --test-threads=1 --nocapture
-  -> test result: ok. 1 passed; 0 failed; 2214 filtered out (TEST_RC=0, /tmp/mc196-test4.log)
+cargo test -j 2 -p nudge-server --lib ai_root_routing_tests -- --test-threads=1
+  -> test result: ok. 1 passed; 0 failed; 2214 filtered out (TEST_RC=0, /tmp/pin-green6.log)
 ```
 
-Flip proof, the same command with only the routing arm reverted to `main`'s single
-`"chatThread" if ctx.is_query =>` arm (`/tmp/mc196-flip.log`, `FLIP_RC=101`, assertion at
-`handlers.rs:6244`):
+Both legs need `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL` and `TEST_METADATA_REDIS_URL` exported: with
+the database URL unset `fixture()` returns `None` and the test passes in 0.00s without probing anything.
+That silent skip produced two invalid legs (`/tmp/pin-green3.log`, `/tmp/pin-flip2.log`, both `rc=0` at
+`finished in 0.00s`) before the env was restored.
+
+Flip proof, the same command with the routing arm narrowed back to `main`'s single `"chatThread" =>`
+name — no alternation, so the other eight fall through to the stub catch-all; `ai/mod.rs:22` still carries
+the `ctx.is_query` guard for the query root (`/tmp/pin-flip5.log`, `FLIP_RC=101`, assertion at
+`handlers.rs:6255`):
 
 ```
 test result: FAILED. 0 passed; 1 failed; 2214 filtered out
 AI roots must dispatch to the ai/** resolvers, not the metadata stub responder:
-  createChatThread answered the stub body {"__typename":"AgentChatThread"}
+  createChatThread answered the stub body {"__typename":"AgentChatThread","id":null}
   openDirectMessage answered the stub body ""
-  sendChatMessage answered the stub body {"__typename":"SendChatMessageResult"}
-  retryChatMessage answered the stub body {"__typename":"SendChatMessageResult"}
+  sendChatMessage answered the stub body {"__typename":"SendChatMessageResult","messageId":null,"queued":null,"streamId":null}
+  retryChatMessage answered the stub body {"__typename":"SendChatMessageResult","messageId":null,"queued":null,"streamId":null}
   stopAgentChatStream answered the stub body false
-  runAgent answered the stub body {"__typename":"RunAgentResult"}
-  generate answered the stub body {"__typename":"GenerateResult"}
+  runAgent answered the stub body {"__typename":"RunAgentResult","runId":null,"status":null,"success":null,"threadId":null}
+  generate answered the stub body {"__typename":"GenerateResult","runId":null,"success":null,"error":null,"text":null}
   stopGenerate answered the stub body false
 ```
 
 Eight roots named, exactly the eight the tracker said were stubbed, and no ninth false alarm — the
-vacuity guard stayed silent, so every one of those documents did reach a handler. With the arm restored
-the same test passes (`/tmp/mc196-test5.log`).
+vacuity guard stayed silent, so every one of those documents did reach a handler, and `chatThread`
+still answered `NOT_FOUND` through its own arm. With the arm restored the same test passes
+(`/tmp/pin-green6.log`), and the `git diff` between the two legs is only the match arm.
+
+What the fixed routing produces in-process, from the measurement run that shaped the field lists
+(`/tmp/pin-measure.log`, widened selections, arm in place):
+
+```
+chatThread codes=["NOT_FOUND"]          data=null
+createChatThread codes=["NOT_FOUND"]    data=null
+openDirectMessage codes=["NOT_FOUND"]   data=null
+sendChatMessage codes=["INTERNAL_SERVER_ERROR"] data=null
+retryChatMessage codes=["INTERNAL_SERVER_ERROR"] data=null
+stopAgentChatStream codes=["NOT_FOUND"] data=null
+runAgent codes=["NOT_FOUND"]            data=null
+generate codes=["INTERNAL_SERVER_ERROR"] data=null
+stopGenerate codes=[]                   data={"stopGenerate":true}
+```
+
+Eight of the nine fail with a code the stub responder cannot produce; `stopGenerate` returns the literal
+`true`, which `stub_root_value("Boolean!")` cannot produce either.
 
 Gate legs, run from `<worktree>/rust` with `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`:
 
 ```
-cargo fmt --all --check                                      -> FMT_RC=0     (/tmp/mc196-fmt.log)
-cargo test -j 2 -p nudge-server --lib ai_root_routing_tests   -> TEST_RC=0    (/tmp/mc196-test5.log)
-cargo clippy -j 2 -p nudge-server --lib --tests -- -D warnings -> CLIPPY_RC=0 (/tmp/mc196-clippy.log)
-bash rust/tools/test-workspace.sh                            -> /tmp/mc196-harness.log (verdict below)
+cargo fmt --all --check                                      -> FMT_RC=0     (/tmp/fmt-write.log)
+cargo test -j 2 -p nudge-server --lib ai_root_routing_tests   -> TEST_RC=0    (/tmp/pin-green6.log)
+cargo clippy -j 2 -p nudge-server --lib --tests -- -D warnings -> CLIPPY_RC=0 (/tmp/clippy-final.log)
+bash rust/tools/test-workspace.sh                            -> /tmp/harness-meta-final.log (verdict below)
 ```
+
+```
+HARNESS_RC=0
+test result: ok. 2950 passed; 0 failed; 1 ignored        (summed over the 11 suite lines)
+test metadata::api::handlers::ai_root_routing_tests::implemented_ai_roots_reach_the_ai_resolvers_instead_of_the_stub_responder ... ok
+```
+
+Isolated database `nudge_workspace_test_7945`, harness redis on port 6386, metadata redis
+`redis://127.0.0.1:6380/15`; the pin appears at `/tmp/harness-meta-final.log:1487`, so the suite did not
+skip it. An earlier run of this same gate on the pre-widening test was RED (`HARNESS_RC=101`, one failure,
+the `generate` coincidence described above); that red is what forced the field selection and the derived
+stub bodies, and no assertion was relaxed to clear it.
 
 Capture commands (both planes unless noted; `wroteRows` is reported by the instrument itself):
 

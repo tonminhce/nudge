@@ -264,3 +264,16 @@ The routing arm follows the file's existing idiom: the sibling domain dispatcher
 at `:224`, `roles::dispatch` at `:237`, `collections::dispatch` at `:243`, `chart_data::dispatch` at `:245`)
 are all multi-name alternation arms placed ahead of the same `stub_root` catch-all. There is exactly one
 catch-all in the file, so `/rest/metadata` inherits this fix through its `/metadata` facade.
+
+The pin test in `handlers.rs` reads `STUB_ROOTS` itself, so it constrains two things the next editor of
+this file may otherwise undo:
+
+- Every one of the nine names must stay declared in `STUB_ROOTS`. The test rebuilds the expected stub body
+  from `service::stub_root(root)` and `service::stub_root_value(return_type)` and fails with "is not
+  declared in `STUB_ROOTS`, so this pin no longer proves a routing gap" if an entry is deleted. Deletion is
+  the wrong convergence move anyway: `metadata/api.rs:608` and `operation_kind.rs:161`/`:189` take the
+  declaration and the operation kind from that same table, so removing an entry undeclares the root.
+- The field selection on each object root must keep at least one field beyond `__typename`. The stub's
+  answer is projected over the selection, and a `__typename`-only projection is byte-identical for the stub
+  and for a resolver that reports a failed generation, so such a probe passes without proving anything.
+  The test states that as its own failure condition.
