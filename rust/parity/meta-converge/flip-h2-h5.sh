@@ -66,6 +66,8 @@ else
   echo "PATCH_FAIL[$name]=1" >> "$log"
 fi
 cp "$tmp/handlers.rs" "$api/handlers.rs"
+RESTORED_DIFF=$(diff -u "$tmp/handlers.rs" "$api/handlers.rs" | wc -l | tr -d ' ')
+echo "RESTORED_DIFF_LINES[$name]=$RESTORED_DIFF" >> "$log"
 check "FLIP_GREEN_RC[$name]" metadata::api::service::db_tests::page_layout_roots
 
 # ------------------------------------------------------- F2: REST-only subCode removal
@@ -85,6 +87,8 @@ else
   echo "PATCH_FAIL[$name]=1" >> "$log"
 fi
 cp "$tmp/errors.rs" "$api/errors.rs"
+RESTORED_DIFF=$(diff -u "$tmp/errors.rs" "$api/errors.rs" | wc -l | tr -d ' ')
+echo "RESTORED_DIFF_LINES[$name]=$RESTORED_DIFF" >> "$log"
 check "FLIP_GREEN_RC[$name]" metadata::api::page_layouts::tests::read_root_not_found_errors
 
 # --------------------------------------------------------- F3: the friendly-message literal
@@ -104,6 +108,8 @@ else
   echo "PATCH_FAIL[$name]=1" >> "$log"
 fi
 cp "$tmp/page_layouts.rs" "$api/page_layouts.rs"
+RESTORED_DIFF=$(diff -u "$tmp/page_layouts.rs" "$api/page_layouts.rs" | wc -l | tr -d ' ')
+echo "RESTORED_DIFF_LINES[$name]=$RESTORED_DIFF" >> "$log"
 check "FLIP_GREEN_RC[$name]" metadata::api::page_layouts::tests::read_root_not_found_errors
 
 # ------------------------------------------------------- F4: the echoed-id message
@@ -125,6 +131,8 @@ else
   echo "PATCH_FAIL[$name]=1" >> "$log"
 fi
 cp "$tmp/page_layouts.rs" "$api/page_layouts.rs"
+RESTORED_DIFF=$(diff -u "$tmp/page_layouts.rs" "$api/page_layouts.rs" | wc -l | tr -d ' ')
+echo "RESTORED_DIFF_LINES[$name]=$RESTORED_DIFF" >> "$log"
 check "FLIP_GREEN_RC[$name]" metadata::api::page_layouts::tests::read_root_not_found_errors
 
 # -------------------------------------------------------- F5: the position leaf triple
@@ -145,6 +153,8 @@ else
   echo "PATCH_FAIL[$name]=1" >> "$log"
 fi
 cp "$tmp/selection.rs" "$api/selection.rs"
+RESTORED_DIFF=$(diff -u "$tmp/selection.rs" "$api/selection.rs" | wc -l | tr -d ' ')
+echo "RESTORED_DIFF_LINES[$name]=$RESTORED_DIFF" >> "$log"
 check "FLIP_GREEN_RC[$name]" metadata::api::selection::tests::position_requires_a_member_selection
 
 # ------------------------------------------------------------- final all-green confirmation
