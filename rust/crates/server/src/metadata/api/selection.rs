@@ -3580,6 +3580,7 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "String",
     ),
     ("PageLayoutWidget", "conditionalDisplay", "JSON"),
+    ("PageLayoutWidget", "configuration", "WidgetConfiguration!"),
     ("PageLayoutWidget", "createdAt", "DateTime!"),
     ("PageLayoutWidget", "deletedAt", "DateTime"),
     ("PageLayoutWidget", "id", "UUID!"),
@@ -11455,6 +11456,30 @@ fn union_members(type_name: &str) -> Option<&'static [UnionMember]> {
         .map(|(_, members)| *members)
 }
 
+/// Name the `WidgetConfiguration` member a stored `configurationType` resolves
+/// to, the same way the reference's `resolveType` reads the discriminator. The
+/// candidate is checked against the union registry so a configuration type the
+/// reference does not expose as a member answers with no `__typename` instead
+/// of inventing a type.
+pub fn widget_configuration_typename(configuration_type: &str) -> Option<&'static str> {
+    let mut candidate = String::with_capacity(configuration_type.len() + "Configuration".len());
+    for segment in configuration_type.split('_') {
+        let mut chars = segment.chars();
+        match chars.next() {
+            Some(first) => {
+                candidate.extend(first.to_uppercase());
+                candidate.extend(chars.flat_map(|char| char.to_lowercase()));
+            }
+            None => continue,
+        }
+    }
+    candidate.push_str("Configuration");
+    union_members("WidgetConfiguration")?
+        .iter()
+        .find(|(name, _)| *name == candidate)
+        .map(|(name, _)| *name)
+}
+
 fn known_type(name: &str) -> bool {
     !PORT_ONLY_TYPE_NAMES.contains(&name)
         && (TYPE_REGISTRY
@@ -15782,6 +15807,77 @@ mod tests {
                 json!({})
             ),
             vec!["Unknown type \"Nope\". Did you mean \"Role\"?"]
+        );
+    }
+
+    #[test]
+    fn configuration_requires_a_member_selection() {
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration } } }",
+                json!({})
+            ),
+            vec!["Field \"configuration\" of type \"WidgetConfiguration!\" must have a selection of subfields. Did you mean \"configuration { ... }\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ url } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"url\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"IframeConfiguration\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ __typename } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ ... on BarChartConfiguration{ configurationType layout } } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ ... on NopeConfiguration{ bar } } } } }",
+                json!({})
+            ),
+            vec!["Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration{ ... on PageLayoutWidget{ id } } } } }",
+                json!({})
+            ),
+            vec!["Fragment cannot be spread here as objects of type \"WidgetConfiguration\" can never be of type \"PageLayoutWidget\"."]
+        );
+    }
+
+    #[test]
+    fn widget_configuration_typename_tracks_the_reference_discriminator() {
+        assert_eq!(
+            widget_configuration_typename("BAR_CHART"),
+            Some("BarChartConfiguration")
+        );
+        assert_eq!(
+            widget_configuration_typename("STANDALONE_RICH_TEXT"),
+            Some("StandaloneRichTextConfiguration")
+        );
+        assert_eq!(
+            widget_configuration_typename("AGGREGATE_CHART"),
+            Some("AggregateChartConfiguration")
+        );
+        assert_eq!(
+            widget_configuration_typename("VIEW"),
+            Some("ViewConfiguration")
+        );
+        assert_eq!(
+            widget_configuration_typename("NOPE"),
+            None,
+            "a discriminator with no union member answers without a __typename"
         );
     }
 
