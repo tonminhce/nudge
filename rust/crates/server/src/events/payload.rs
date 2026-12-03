@@ -40,6 +40,19 @@ impl QueueJobState {
             _ => None,
         }
     }
+
+    pub fn from_tag(raw: &str) -> Option<Self> {
+        match raw {
+            "COMPLETED" => Some(Self::Completed),
+            "FAILED" => Some(Self::Failed),
+            "ACTIVE" => Some(Self::Active),
+            "WAITING" => Some(Self::Waiting),
+            "DELAYED" => Some(Self::Delayed),
+            "PRIORITIZED" => Some(Self::Prioritized),
+            "WAITING_CHILDREN" => Some(Self::WaitingChildren),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -74,6 +87,23 @@ impl QueueJobEvent {
             event.insert(String::from("finishedAt"), json!(finished_at));
         }
         Value::Object(event)
+    }
+
+    pub fn from_json(value: &Value) -> Option<Self> {
+        let text = |field: &str| value.get(field).and_then(Value::as_str).map(str::to_string);
+        let number = |field: &str| value.get(field).and_then(Value::as_i64);
+        let state = QueueJobState::from_tag(&text("state")?)?;
+
+        Some(Self {
+            job_id: text("jobId")?,
+            state,
+            attempts_made: number("attemptsMade")?,
+            failed_reason: text("failedReason"),
+            progress: number("progress"),
+            enqueued_at: number("enqueuedAt")?,
+            started_at: number("startedAt"),
+            finished_at: number("finishedAt"),
+        })
     }
 }
 
