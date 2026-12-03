@@ -97,9 +97,10 @@ Database names were measured off `pg_database` rather than off a report: there i
 set is `nudge_cw_test_main`, `nudge_cw_fresh`, `nudge_cw_203_wf`, `nudge_cw_203_rerun`,
 `nudge_cw_gate_fresh`, `nudge_cw_wf_fresh`.
 
-For the record, the same accumulation the test guards is visible at the server level: 140+
-`nudge_workspace_test_<pid>` databases from past harness runs sit on 5444 alongside the lane scratch DBs,
-and they are what a retained database turns into over a batch chain. This lane drops none of them.
+For the record, the same accumulation the test guards is visible at the server level: the 5444 instance
+holds 164 databases, 161 of them `nudge%` and 83 named `nudge_workspace_test_<pid>` from past harness
+runs — 35 GB of database bytes. That is what a retained test universe turns into across a batch chain.
+This lane drops none of them.
 
 ## The reference sweep, counted off the upstream tree
 
