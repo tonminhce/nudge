@@ -396,7 +396,7 @@ Ranked by rows closed, with the file each patch belongs in:
    (`Parser.used_variables: Vec<String>` at `metadata/api/graphql.rs:664` stores
    names only). `FieldSelection.line/column` (`:32-33`) is the one field coordinate
    already available, which is what the `[1:9]` rows need.
-4. **9 rows - `/graphql` core-plane decisions on a valid token**
+4. **8 rows - `/graphql` core-plane decisions on a valid token**
    (`query/entry/graphql.rs`, off-limits to this lane):
    - `bad-variable`, `bad-variable-value`, `unknown-arg`: the reference rejects
      with `{"subCode":"INVALID_QUERY_INPUT","userFriendlyMessage":"An error
