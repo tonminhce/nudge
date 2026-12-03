@@ -90,6 +90,8 @@ pub struct VariableDefinition {
     pub type_ref: String,
     pub has_default: bool,
     pub used: bool,
+    pub line: usize,
+    pub column: usize,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -98,6 +100,16 @@ pub struct ParsedOperation {
     pub name: Option<String>,
     pub fields: Vec<FieldSelection>,
     pub variables: Vec<VariableDefinition>,
+    pub line: usize,
+    pub column: usize,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct UnresolvedVariable {
+    pub name: String,
+    pub line: usize,
+    pub column: usize,
+    pub operation: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -112,7 +124,7 @@ pub struct ParsedDocument {
     pub operations: Vec<ParsedOperation>,
     pub fragments: HashMap<String, FragmentDefinition>,
     pub root_arg_lits: Vec<(String, Vec<(String, Lit)>)>,
-    pub unresolved_variables: Vec<String>,
+    pub unresolved_variables: Vec<UnresolvedVariable>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -439,22 +451,67 @@ pub fn variable_validation_errors(request: &ExecutionRequest) -> Vec<GraphQlErro
     let Ok(operation) = matched_operation(document, request.operation_name.as_deref()) else {
         return Vec::new();
     };
-    let mut errors = document
-        .unresolved_variables
-        .iter()
-        .map(|name| GraphQlError::validation(format!("Variable \"${name}\" is not defined.")))
-        .collect::<Vec<_>>();
+    let matched = matched_operation_index(document, request.operation_name.as_deref());
+    let mut errors = Vec::new();
+
+    for use_site in &document.unresolved_variables {
+        let Some(owner) = use_site.operation.or(matched) else {
+            continue;
+        };
+        let Some(owner_op) = document.operations.get(owner) else {
+            continue;
+        };
+        let suffix = match owner_op.name.as_deref() {
+            Some(name) => format!(" by operation \"{name}\""),
+            None => String::new(),
+        };
+
+        errors.push(
+            GraphQlError::validation(format!(
+                "Variable \"${}\" is not defined{suffix}.",
+                use_site.name
+            ))
+            .with_locations(&[
+                (use_site.line, use_site.column),
+                (owner_op.line, owner_op.column),
+            ]),
+        );
+    }
 
     for definition in &operation.variables {
-        if !definition.used {
-            errors.push(GraphQlError::validation(format!(
-                "Variable \"${}\" is never used.",
-                definition.name
-            )));
+        if definition.used {
+            continue;
         }
+
+        let suffix = match operation.name.as_deref() {
+            Some(name) => format!(" in operation \"{name}\""),
+            None => String::new(),
+        };
+
+        errors.push(
+            GraphQlError::validation(format!(
+                "Variable \"${}\" is never used{suffix}.",
+                definition.name
+            ))
+            .with_locations(&[(definition.line, definition.column)]),
+        );
     }
 
     errors
+}
+
+fn matched_operation_index(
+    document: &ParsedDocument,
+    operation_name: Option<&str>,
+) -> Option<usize> {
+    match operation_name {
+        Some(name) => document
+            .operations
+            .iter()
+            .position(|operation| operation.name.as_deref() == Some(name)),
+        None if document.operations.len() == 1 => Some(0),
+        None => None,
+    }
 }
 
 fn variable_coercion_errors(request: &ExecutionRequest) -> Vec<GraphQlError> {
@@ -603,8 +660,9 @@ struct Parser<'a> {
     position: usize,
     field_lits: Vec<(String, Vec<(String, Lit)>)>,
     lenient_variables: bool,
-    unresolved_variables: Vec<String>,
+    unresolved_variables: Vec<UnresolvedVariable>,
     used_variables: Vec<String>,
+    operation: Option<usize>,
 }
 
 impl<'a> Parser<'a> {
@@ -616,7 +674,38 @@ impl<'a> Parser<'a> {
             lenient_variables,
             unresolved_variables: Vec::new(),
             used_variables: Vec::new(),
+            operation: None,
         }
+    }
+
+    fn line_column(&self, at: usize) -> (usize, usize) {
+        let before = &self.input[..at.min(self.input.len())];
+        let line = before.iter().filter(|byte| **byte == b'\n').count() + 1;
+        let column = before
+            .iter()
+            .rev()
+            .take_while(|byte| **byte != b'\n')
+            .count()
+            + 1;
+
+        (line, column)
+    }
+
+    fn parse_error_at(&self, message: String, at: usize) -> GraphQlError {
+        let (line, column) = self.line_column(at);
+
+        GraphQlError::parse(message).with_location(line, column)
+    }
+
+    fn parse_error(&self, message: String) -> GraphQlError {
+        self.parse_error_at(message, self.position)
+    }
+
+    fn unexpected(&self) -> GraphQlError {
+        self.parse_error(format!(
+            "Syntax Error: Unexpected {}.",
+            self.describe_current()
+        ))
     }
 
     fn peek_byte(&self) -> Option<u8> {
@@ -656,11 +745,10 @@ impl<'a> Parser<'a> {
             return Ok(());
         }
 
-        Err(GraphQlError::parse(format!(
-            "Syntax Error: Expected \"{}\", found {} at position {}.",
+        Err(self.parse_error(format!(
+            "Syntax Error: Expected \"{}\", found {}.",
             byte as char,
-            self.describe_current(),
-            self.position
+            self.describe_current()
         )))
     }
 
@@ -673,6 +761,21 @@ impl<'a> Parser<'a> {
     fn describe_current(&self) -> String {
         match self.peek_byte() {
             None => "<EOF>".to_string(),
+            Some(byte) if NAME_START.contains(&byte) => {
+                let mut end = self.position + 1;
+
+                while self
+                    .input
+                    .get(end)
+                    .is_some_and(|rest| Self::is_word_char(*rest))
+                {
+                    end += 1;
+                }
+
+                let word = String::from_utf8_lossy(&self.input[self.position..end]);
+
+                format!("Name \"{word}\"")
+            }
             Some(byte) => format!("\"{}\"", byte as char),
         }
     }
@@ -693,10 +796,13 @@ impl<'a> Parser<'a> {
         match self.peek_byte() {
             Some(byte) if NAME_START.contains(&byte) => self.advance(),
             _ => {
-                return Err(GraphQlError::parse(format!(
-                    "Syntax Error: Expected Name, found {} at position {start}.",
-                    self.describe_current()
-                )))
+                return Err(self.parse_error_at(
+                    format!(
+                        "Syntax Error: Expected Name, found {}.",
+                        self.describe_current()
+                    ),
+                    start,
+                ));
             }
         }
 
@@ -721,42 +827,54 @@ impl<'a> Parser<'a> {
         loop {
             self.skip_insignificant();
 
-            if self.peek_byte().is_none() {
-                break;
-            }
+            let byte = match self.peek_byte() {
+                Some(byte) => byte,
+                None => break,
+            };
 
             if self.starts_with("fragment")
                 && self
                     .input
                     .get(self.position + "fragment".len())
-                    .is_none_or(|byte| !Self::is_word_char(*byte))
+                    .is_none_or(|rest| !Self::is_word_char(*rest))
             {
+                self.operation = None;
                 self.parse_fragment_definition(&mut fragments, variables)?;
                 continue;
             }
 
-            let operation = if self.peek_byte() == Some(b'{') {
+            if byte != b'{' && !NAME_START.contains(&byte) {
+                return Err(self.unexpected());
+            }
+
+            let start = self.position;
+            let index = operations.len();
+            self.operation = Some(index);
+
+            let operation = if byte == b'{' {
                 let mut scope = Scope::default();
 
                 self.selection_set(&mut scope, variables)?;
+
+                let (line, column) = self.line_column(start);
 
                 ParsedOperation {
                     kind: OperationKind::Query,
                     name: None,
                     fields: scope.fields,
                     variables: Vec::new(),
+                    line,
+                    column,
                 }
             } else {
-                self.parse_operation_definition(variables)?
+                self.parse_operation_definition(variables, start)?
             };
 
             operations.push(operation);
         }
 
         if operations.is_empty() && fragments.is_empty() {
-            return Err(GraphQlError::parse(
-                "Syntax Error: Expected Name, found <EOF>.",
-            ));
+            return Err(self.unexpected());
         }
 
         if operations.is_empty() {
@@ -834,6 +952,7 @@ impl<'a> Parser<'a> {
     fn parse_operation_definition(
         &mut self,
         variables: &Value,
+        start: usize,
     ) -> Result<ParsedOperation, GraphQlError> {
         let keyword = self.read_name()?;
 
@@ -842,10 +961,10 @@ impl<'a> Parser<'a> {
             "mutation" => OperationKind::Mutation,
             "subscription" => OperationKind::Subscription,
             _ => {
-                return Err(GraphQlError::parse(format!(
-                    "Syntax Error: Unexpected {keyword} at position {}.",
-                    self.position
-                )))
+                return Err(self.parse_error_at(
+                    format!("Syntax Error: Unexpected Name \"{keyword}\"."),
+                    start,
+                ));
             }
         };
 
@@ -869,11 +988,15 @@ impl<'a> Parser<'a> {
 
         self.selection_set(&mut scope, variables)?;
 
+        let (line, column) = self.line_column(start);
+
         Ok(ParsedOperation {
             variables: scope.definitions,
             kind,
             name,
             fields: scope.fields,
+            line,
+            column,
         })
     }
 
@@ -888,6 +1011,8 @@ impl<'a> Parser<'a> {
 
                 return Ok(());
             }
+
+            let start = self.position;
 
             self.expect_byte(b'$')?;
 
@@ -906,6 +1031,8 @@ impl<'a> Parser<'a> {
                 default = Some(self.parse_lit(variables, true, &scope.variables)?.value);
             }
 
+            let (line, column) = self.line_column(start);
+
             scope
                 .variables
                 .push((name.clone(), default.clone().unwrap_or(Value::Null)));
@@ -914,6 +1041,8 @@ impl<'a> Parser<'a> {
                 used: false,
                 name,
                 type_ref,
+                line,
+                column,
             });
         }
     }
@@ -966,7 +1095,6 @@ impl<'a> Parser<'a> {
 
                     return Ok(());
                 }
-                None => return Err(GraphQlError::parse("Syntax Error: Unexpected <EOF>.")),
                 Some(b'.') => {
                     self.expect_byte(b'.')?;
                     self.expect_byte(b'.')?;
@@ -1106,14 +1234,10 @@ impl<'a> Parser<'a> {
         loop {
             self.skip_insignificant();
 
-            match self.peek_byte() {
-                Some(b')') => {
-                    self.advance();
+            if self.peek_byte() == Some(b')') {
+                self.advance();
 
-                    return Ok(arguments);
-                }
-                None => return Err(GraphQlError::parse("Syntax Error: Unexpected <EOF>.")),
-                _ => {}
+                return Ok(arguments);
             }
 
             let name = self.read_name()?;
@@ -1143,6 +1267,8 @@ impl<'a> Parser<'a> {
 
         match self.peek_byte() {
             Some(b'$') => {
+                let use_start = self.position;
+
                 self.advance();
 
                 let name = self.read_name()?;
@@ -1164,17 +1290,23 @@ impl<'a> Parser<'a> {
                     return Ok(scalar(Value::Null, false));
                 }
 
+                let (line, column) = self.line_column(use_start);
+
                 if self.lenient_variables {
-                    if !self.unresolved_variables.contains(&name) {
-                        self.unresolved_variables.push(name);
-                    }
+                    self.unresolved_variables.push(UnresolvedVariable {
+                        operation: self.operation,
+                        column,
+                        line,
+                        name,
+                    });
 
                     return Ok(scalar(Value::Null, false));
                 }
 
-                Err(GraphQlError::validation(format!(
-                    "Variable \"${name}\" is not defined."
-                )))
+                Err(
+                    GraphQlError::validation(format!("Variable \"${name}\" is not defined."))
+                        .with_location(line, column),
+                )
             }
             Some(b'[') => {
                 self.advance();
@@ -1251,11 +1383,7 @@ impl<'a> Parser<'a> {
 
                 Ok(scalar(value, false))
             }
-            _ => Err(GraphQlError::parse(format!(
-                "Syntax Error: Unexpected {} at position {}.",
-                self.describe_current(),
-                self.position
-            ))),
+            _ => Err(self.unexpected()),
         }
     }
 
@@ -1267,7 +1395,9 @@ impl<'a> Parser<'a> {
         loop {
             let byte = match self.peek_byte() {
                 Some(byte) => byte,
-                None => return Err(GraphQlError::parse("Syntax Error: Unterminated string.")),
+                None => {
+                    return Err(self.parse_error("Syntax Error: Unterminated string.".to_string()));
+                }
             };
 
             self.advance();
@@ -1830,6 +1960,174 @@ mod tests {
         keys.join(",")
     }
 
+    fn error_locations(error: &GraphQlError) -> Value {
+        error.to_json()["locations"].clone()
+    }
+
+    #[test]
+    fn a_truncated_argument_list_reports_the_reference_end_of_input_rule() {
+        let query = "query { getView(id:";
+
+        let error = parse(query, json!({})).expect_err("a value is required after the colon");
+
+        assert_eq!(error.code, "GRAPHQL_PARSE_FAILED");
+        assert_eq!(error.message, "Syntax Error: Unexpected <EOF>.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_truncated_object_literal_expects_a_field_name() {
+        let query = "query { objects(paging: { first: 1";
+
+        let error = parse(query, json!({})).expect_err("an object literal needs a next field");
+
+        assert_eq!(error.message, "Syntax Error: Expected Name, found <EOF>.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_truncated_selection_set_expects_a_field_name() {
+        let query = "query { currentUser {";
+
+        let error =
+            parse(query, json!({})).expect_err("a selection set cannot end at end of input");
+
+        assert_eq!(error.message, "Syntax Error: Expected Name, found <EOF>.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_truncated_document_reports_the_missing_selection_brace() {
+        let query = "query";
+
+        let error = parse(query, json!({})).expect_err("an operation needs a selection set");
+
+        assert_eq!(error.message, "Syntax Error: Expected \"{\", found <EOF>.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_truncated_variable_list_reports_the_missing_sigil() {
+        let query = "query Two($a: String,";
+
+        let error = parse(query, json!({})).expect_err("a comma demands another definition");
+
+        assert_eq!(error.message, "Syntax Error: Expected \"$\", found <EOF>.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_truncated_variable_type_expects_a_name() {
+        let query = "query Two($a: ";
+
+        let error = parse(query, json!({})).expect_err("a type reference cannot be empty");
+
+        assert_eq!(error.message, "Syntax Error: Expected Name, found <EOF>.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_pending_name_is_named_by_the_token_that_stands_in_its_place() {
+        let query = "query { getView(id: $) { id } }";
+
+        let error = parse(query, json!({})).expect_err("a sigil needs a name");
+
+        assert_eq!(error.message, "Syntax Error: Expected Name, found \")\".");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.find('$').expect("sigil") + 2 }])
+        );
+    }
+
+    #[test]
+    fn a_multi_line_truncation_reports_line_and_column() {
+        let error = parse("query {\n  currentUser {\n    id", json!({}))
+            .expect_err("the document ends inside a nested selection");
+
+        assert_eq!(error.message, "Syntax Error: Expected Name, found <EOF>.");
+        assert_eq!(error_locations(&error), json!([{ "line": 3, "column": 7 }]));
+    }
+
+    #[test]
+    fn a_pending_value_reports_the_token_that_blocks_it() {
+        let query = "query { getView(id: ) { id } }";
+
+        let error = parse(query, json!({})).expect_err("a colon demands a value");
+
+        assert_eq!(error.message, "Syntax Error: Unexpected \")\".");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.find(')').expect("paren") + 1 }])
+        );
+    }
+
+    #[test]
+    fn a_leading_word_that_is_not_a_definition_is_named_in_the_error() {
+        let error = parse("banana", json!({})).expect_err("a bare word cannot start a document");
+
+        assert_eq!(error.message, "Syntax Error: Unexpected Name \"banana\".");
+        assert_eq!(error_locations(&error), json!([{ "line": 1, "column": 1 }]));
+    }
+
+    #[test]
+    fn a_pending_selection_brace_names_the_word_in_its_place() {
+        let error = parse("query foo bar { currentUser { id } }", json!({}))
+            .expect_err("a second word cannot follow an operation name");
+
+        assert_eq!(
+            error.message,
+            "Syntax Error: Expected \"{\", found Name \"bar\"."
+        );
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": 11 }])
+        );
+    }
+
+    #[test]
+    fn a_stray_closing_brace_at_the_document_level_is_unexpected() {
+        let query = "query { currentUser { id } } }";
+
+        let error = parse(query, json!({})).expect_err("no definition starts with a closing brace");
+
+        assert_eq!(error.message, "Syntax Error: Unexpected \"}\".");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.rfind('}').expect("brace") + 1 }])
+        );
+    }
+
+    #[test]
+    fn an_unterminated_string_is_located_at_the_end_of_input() {
+        let query = "query { getView(id: \"abc) { id } }";
+
+        let error = parse(query, json!({})).expect_err("the string never closes");
+
+        assert_eq!(error.message, "Syntax Error: Unterminated string.");
+        assert_eq!(
+            error_locations(&error),
+            json!([{ "line": 1, "column": query.len() + 1 }])
+        );
+    }
+
     #[test]
     fn an_unused_variable_definition_is_a_validation_error() {
         let request = request(
@@ -1845,6 +2143,10 @@ mod tests {
         assert_eq!(errors[0].message, "Variable \"$n\" is never used.");
         assert_eq!(errors[0].code, "GRAPHQL_VALIDATION_FAILED");
         assert_eq!(extension_keys(&errors[0]), "code");
+        assert_eq!(
+            error_locations(&errors[0]),
+            json!([{ "line": 1, "column": 7 }])
+        );
     }
 
     #[test]
@@ -1927,19 +2229,20 @@ mod tests {
 
     #[test]
     fn a_lenient_parse_defers_undefined_variables_to_the_validation_list() {
-        let request = deferred_request(
-            "query{ objects(paging:{ first: $undeclaredN }){ edges{ node{ id } } } }",
-            json!({}),
-        );
+        let query = "query{ objects(paging:{ first: $undeclaredN }){ edges{ node{ id } } } }";
+        let request = deferred_request(query, json!({}));
 
-        assert_eq!(
-            request
-                .document
-                .as_ref()
-                .expect("document")
-                .unresolved_variables,
-            vec!["undeclaredN".to_string()]
-        );
+        let unresolved = &request
+            .document
+            .as_ref()
+            .expect("document")
+            .unresolved_variables;
+
+        assert_eq!(unresolved.len(), 1);
+        assert_eq!(unresolved[0].name, "undeclaredN");
+        assert_eq!(unresolved[0].line, 1);
+        assert_eq!(unresolved[0].column, query.find('$').expect("sigil") + 1);
+        assert_eq!(unresolved[0].operation, Some(0));
 
         let errors = variable_validation_errors(&request);
 
@@ -1949,6 +2252,148 @@ mod tests {
             "Variable \"$undeclaredN\" is not defined."
         );
         assert_eq!(errors[0].code, "GRAPHQL_VALIDATION_FAILED");
+        assert_eq!(
+            error_locations(&errors[0]),
+            json!([
+                { "line": 1, "column": query.find('$').expect("sigil") + 1 },
+                { "line": 1, "column": 1 }
+            ])
+        );
+    }
+
+    #[test]
+    fn a_named_operation_names_itself_in_the_unused_variable_rule() {
+        let request = request(
+            "query Two($a: String, $b: Int) { currentUser { id } }",
+            json!({}),
+        );
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("two unused definitions are reported by validation")
+        };
+
+        assert_eq!(
+            errors
+                .iter()
+                .map(|error| error.message.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "Variable \"$a\" is never used in operation \"Two\".",
+                "Variable \"$b\" is never used in operation \"Two\".",
+            ]
+        );
+        assert_eq!(
+            errors.iter().map(error_locations).collect::<Vec<_>>(),
+            vec![
+                json!([{ "line": 1, "column": 11 }]),
+                json!([{ "line": 1, "column": 23 }]),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_anonymous_operation_drops_the_operation_from_the_unused_variable_rule() {
+        let request = request("query ($id: String) { currentUser { id } }", json!({}));
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("an unused definition is reported by validation")
+        };
+
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].message, "Variable \"$id\" is never used.");
+        assert_eq!(
+            error_locations(&errors[0]),
+            json!([{ "line": 1, "column": 8 }])
+        );
+    }
+
+    #[test]
+    fn an_unused_definition_on_a_later_line_carries_that_line() {
+        let request = request(
+            "query Two($a: String,\n  $b: Int) {\n  currentUser { id }\n}",
+            json!({}),
+        );
+
+        let VariableRules::Validation(errors) = variable_rules(&request) else {
+            panic!("both definitions are unused")
+        };
+
+        assert_eq!(errors.len(), 2);
+        assert_eq!(
+            error_locations(&errors[0]),
+            json!([{ "line": 1, "column": 11 }])
+        );
+        assert_eq!(
+            error_locations(&errors[1]),
+            json!([{ "line": 2, "column": 3 }])
+        );
+    }
+
+    #[test]
+    fn an_undeclared_variable_points_at_its_use_then_the_operation_head() {
+        let request = deferred_request(
+            "query Named($unused: Int) { getView(id: $missing) { id } }",
+            json!({}),
+        );
+
+        let errors = variable_validation_errors(&request);
+
+        assert_eq!(
+            errors
+                .iter()
+                .map(|error| error.message.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "Variable \"$missing\" is not defined by operation \"Named\".",
+                "Variable \"$unused\" is never used in operation \"Named\".",
+            ]
+        );
+        assert_eq!(
+            error_locations(&errors[0]),
+            json!([
+                { "line": 1, "column": 41 },
+                { "line": 1, "column": 1 }
+            ])
+        );
+        assert_eq!(
+            error_locations(&errors[1]),
+            json!([{ "line": 1, "column": 13 }])
+        );
+    }
+
+    #[test]
+    fn an_undeclared_variable_is_reported_once_for_every_use() {
+        let query = "query N($x: Int) { objects(paging: { first: $a, after: $a }) { edges { node { id } } } }";
+        let request = deferred_request(query, json!({}));
+
+        let errors = variable_validation_errors(&request);
+
+        let uses = query
+            .match_indices("$a")
+            .map(|(index, _)| index + 1)
+            .collect::<Vec<_>>();
+
+        assert_eq!(uses.len(), 2);
+        assert_eq!(errors.len(), 3);
+        assert_eq!(
+            errors
+                .iter()
+                .map(|error| error.message.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "Variable \"$a\" is not defined by operation \"N\".",
+                "Variable \"$a\" is not defined by operation \"N\".",
+                "Variable \"$x\" is never used in operation \"N\".",
+            ]
+        );
+        assert_eq!(
+            error_locations(&errors[0]),
+            json!([{ "line": 1, "column": uses[0] }, { "line": 1, "column": 1 }])
+        );
+        assert_eq!(
+            error_locations(&errors[1]),
+            json!([{ "line": 1, "column": uses[1] }, { "line": 1, "column": 1 }])
+        );
     }
 
     #[test]
