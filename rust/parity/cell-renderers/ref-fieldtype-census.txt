@@ -1,0 +1,41 @@
+objects scanned: 10
+published FieldMetadataType values seen: 16
+  DATE_TIME: 42
+  TEXT: 31
+  UUID: 24
+  RELATION: 21
+  ACTOR: 14
+  RAW_JSON: 8
+  POSITION: 7  <-- task #209
+  TS_VECTOR: 7  <-- task #209
+  NUMBER: 5
+  BOOLEAN: 4
+  NUMERIC: 4  <-- task #209
+  SELECT: 3
+  MORPH_RELATION: 2
+  ARRAY: 1
+  FILES: 1
+  LINKS: 1
+
+NUMERIC: 4 field(s), 0 non-system
+    agentChatThread.totalCacheCreationTokens isSystem=True
+    agentChatThread.totalCacheReadTokens isSystem=True
+    agentChatThread.totalInputCredits isSystem=True
+    agentChatThread.totalOutputCredits isSystem=True
+POSITION: 7 field(s), 0 non-system
+    attachment.position isSystem=True
+    calendarChannelEventAssociation.position isSystem=True
+    calendarEvent.position isSystem=True
+    messageChannelMessageAssociationMessageFolder.position isSystem=True
+    messageThread.position isSystem=True
+    timelineActivity.position isSystem=True
+    workflowRun.position isSystem=True
+RATING: 0 field(s), 0 non-system
+TS_VECTOR: 7 field(s), 0 non-system
+    attachment.searchVector isSystem=True
+    calendarChannelEventAssociation.searchVector isSystem=True
+    calendarEvent.searchVector isSystem=True
+    messageChannelMessageAssociationMessageFolder.searchVector isSystem=True
+    messageThread.searchVector isSystem=True
+    timelineActivity.searchVector isSystem=True
+    workflowRun.searchVector isSystem=True

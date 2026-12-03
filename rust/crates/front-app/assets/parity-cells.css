@@ -327,6 +327,20 @@
   height: 32px;
 }
 
+.record-table-rating {
+  align-items: center;
+  display: flex;
+}
+
+.record-table-rating-star {
+  display: inline-flex;
+  color: var(--t-background-quaternary);
+}
+
+.record-table-rating-star[data-active="true"] {
+  color: var(--t-font-color-secondary);
+}
+
 @media (min-width: 769px) {
   .record-table-row {
     border-bottom: 0;
