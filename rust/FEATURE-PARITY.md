@@ -3898,3 +3898,67 @@ Open rows, in the order they can be closed:
 3. **Framing residual**: header order and the reference's `Connection`/`Keep-Alive: timeout=65`
    differ on the captured legs; body, status, content-type, length and ETag match. Same class as the
    header-order rows in the envelope ledger (50/55) and subject to the same limit.
+
+## Port-only `/auth` REST surface — the sign-in transport itself diverges (measured 2026-12-03, main `b3aecfac`)
+
+The round-4 differ block records 37 `rest`/`route-extra` rows for `/auth/*`
+(`rust/UI_PARITY.md:6463`), which reads as dead extra surface. It is not dead, and the premise was
+checked before this section was written:
+
+Two-sided capture: `rust/parity/auth-transport/verb-matrix.txt` (reference `:3001` vs port `:3000`,
+both `/metadata` and `/graphql`, replay with `python3 rust/parity/auth-transport/probe.py`). It
+changed the shape of this cluster, so the earlier speculation in this section is superseded:
+
+- **The plane assignment is already correct.** The reference serves the auth roots on `/metadata`,
+  not on its core plane: `query{checkUserExists(...)}` answers `{"exists":false}` there
+  anonymously, and `mutation{signUp{...}}` reaches `AvailableWorkspacesAndAccessTokens` — the same
+  DTO name the port declares at `selection.rs:4461`. Over `/graphql` the reference answers
+  "Authentication required" for all six probes, so the roots are not core-plane.
+- **Verb and argument errors agree byte-for-byte on 4 of the 6 probes** (`checkUserExists` as a
+  mutation, `validatePasswordResetToken` as a mutation, its `token` argument rejected as unknown on
+  the Query field, `signUp` missing `password`). `validatePasswordResetToken` is a **Query**
+  upstream, not a Mutation, and the port matches.
+- **The real divergence is the public allowlist.** Upstream decorates 19 roots with
+  `PublicEndpointGuard` (`twenty-server/src/engine/core-modules/auth/auth.resolver.ts`, grep
+  `-A3 PublicEndpointGuard`: checkUserExists, checkWorkspaceInviteHashIsValid, emailPasswordResetLink,
+  findWorkspaceFromInviteHash, getAuthTokensFromLoginToken, getAuthTokensFromOTP,
+  getAuthTokensFromSSOExchangeToken, getAuthTokensFromTwoFactorAuthenticationRecoveryCode,
+  getAuthorizationUrlForSSO, getLoginTokenFromCredentials, renewToken, signIn, signOut, signUp,
+  signUpInWorkspace, updatePasswordViaResetToken, validatePasswordResetToken,
+  verifyEmailAndGetLoginToken, verifyEmailAndGetWorkspaceAgnosticToken). The port has the same
+  mechanism — `is_public_metadata_root_field` at
+  `rust/crates/server/src/metadata/api/handlers.rs:1381`, pinned for `signIn` and
+  `getAuthTokensFromLoginToken` by the assertions at `handlers.rs:5133-5134` — but a smaller set.
+  Measured consequence: `findWorkspaceFromInviteHash` gives the reference's real answers
+  ("inviteHash must be longer than or equal to 10 characters", then "Workspace does not exist")
+  while the port answers "Missing authentication token" for both payloads, and a complete `signUp`
+  gives the reference's "New workspace setup is disabled" against the port's auth error.
+- **That gap is why the frontend uses REST.** The 8 `POST /auth/...` calls at
+  `rust/crates/front-app/src/auth.rs:359, 371, 399` and
+  `rust/crates/front-app/src/pages/onboarding.rs:75-79` exist because the GraphQL root answers an
+  auth error before a browser can sign in. Upstream's frontend has no REST auth calls at all —
+  `twenty-front/src/modules/auth/graphql/mutations/signUp.ts`, `…/signUpInWorkspace.ts`,
+  `…/signUpInNewWorkspace.ts`, `…/queries/checkUserExists.ts`, `…/queries/validatePasswordResetToken.ts`,
+  consumed by `modules/auth/hooks/useAuth.ts` and `pages/auth/PasswordReset.tsx`.
+- **Consumer census (code only, capture files excluded)**: of the 51 distinct `/auth/*` paths the
+  port registers, 50 are referenced by tooling (`build-rest-route-artifact.py`,
+  `rest-route-census.py`, `api-surface-diff.py`, `email-flow-e2e.py`, `user-shape-probe.py`,
+  `e2e/sso.inc.sh`); `/auth/microsoft/redirect` has none.
+
+Open rows, in dependency order:
+
+1. **Extend `is_public_metadata_root_field` to upstream's 19 names** and answer each anonymously the
+   way the reference does — file:line above. This is metadata-plane guard work, so it belongs to the
+   live `feature/md-error-envelope` lane (sole writer of `metadata/api/**` this batch), not a new lane.
+2. **Four of those roots are stub-backed**: `findWorkspaceFromInviteHash` (`service.rs:11936`),
+   `checkWorkspaceInviteHashIsValid` (`:11801`), `checkWorkspaceSubdomainAvailability` (`:11806`),
+   `getWorkspaceCreationDefaults` (`:12041`). Un-gating a stub only changes which canned answer the
+   client gets, so row 1 cannot close these without the implementation work in #154/#196.
+3. **Repoint the 8 frontend calls to GraphQL** once rows 1-2 make the roots answer, then retire the
+   REST paths the app no longer uses and re-run the differ's REST leg to confirm the `route-extra`
+   count drops. Ownership: `front-app/src/auth.rs`, `front-app/src/pages/onboarding.rs`,
+   `front-core/src/**` — disjoint from `feature/auth-flow-pages`, which only touches
+   `auth_pages.rs`/`auth_pages/steps.rs`/`app.rs`.
+4. **The remaining tooling-only paths stay registered** and are deliberately port-only surface (the
+   harness mints tokens through them). `/auth/microsoft/redirect` — registered, zero consumers, while
+   upstream's Google leg uses `/auth/google/redirect` — is the one removal candidate.
