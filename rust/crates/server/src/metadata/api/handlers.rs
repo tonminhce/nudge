@@ -5802,7 +5802,7 @@ mod tests {
         );
         assert_eq!(
             widget["configuration"],
-            json!({ "configurationType": "VIEW" })
+            json!({ "__typename": "ViewConfiguration", "configurationType": "VIEW" })
         );
         assert_eq!(
             widget["conditionalDisplay"],

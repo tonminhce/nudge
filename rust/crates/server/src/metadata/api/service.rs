@@ -18,6 +18,7 @@ use super::input::require_string;
 use super::input::require_uuid;
 use super::input::sanitize_select_options;
 use super::input::sanitize_string_fields;
+use super::page_layout_position::configuration_node;
 use super::page_layout_position::position_node;
 use crate::metadata::actions::comparable_properties;
 use crate::metadata::actions::MetadataName;
@@ -1704,7 +1705,7 @@ pub fn page_layout_widget_dto(widget: &PageLayoutWidgetRow) -> Value {
         "conditionalAvailabilityExpression": widget.conditional_availability_expression,
         "gridPosition": widget.grid_position,
         "position": position_node(&widget.position),
-        "configuration": widget.configuration,
+        "configuration": configuration_node(&widget.configuration),
         "pageLayoutTabId": widget.page_layout_tab_id.to_string(),
     })
 }
@@ -2202,6 +2203,14 @@ pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
     let mut result = Map::new();
 
     for field in selection {
+        if let Some(condition) = field.type_condition.as_deref() {
+            if let Some(actual) = base.get("__typename").and_then(Value::as_str) {
+                if actual != condition {
+                    continue;
+                }
+            }
+        }
+
         let key = field.response_key().to_string();
 
         let value = match base.get(field.name.as_str()) {
@@ -3764,6 +3773,62 @@ mod db_tests {
         assert_eq!(projected["count"], json!(3));
         assert_eq!(projected["indexFieldMetadataList"][0]["order"], json!(1));
         assert_eq!(projected["absent"], Value::Null);
+    }
+
+    #[test]
+    fn project_skips_member_fragments_the_union_typename_does_not_match() {
+        let leaf = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+            type_condition: None,
+        };
+        let member = |name: &str, condition: &str| FieldSelection {
+            type_condition: Some(condition.to_string()),
+            ..leaf(name)
+        };
+        let base = json!({
+            "__typename": "BarChartConfiguration",
+            "configurationType": "BAR_CHART",
+            "layout": "VERTICAL",
+            "url": "https://leaked.invalid"
+        });
+
+        let projected = project(
+            &base,
+            &[
+                leaf("__typename"),
+                member("configurationType", "BarChartConfiguration"),
+                member("layout", "BarChartConfiguration"),
+                member("url", "IframeConfiguration"),
+            ],
+        );
+
+        assert_eq!(
+            projected,
+            json!({
+                "__typename": "BarChartConfiguration",
+                "configurationType": "BAR_CHART",
+                "layout": "VERTICAL"
+            })
+        );
+
+        let untagged = project(
+            &json!({ "configurationType": "BAR_CHART", "url": "x" }),
+            &[
+                member("configurationType", "BarChartConfiguration"),
+                member("url", "IframeConfiguration"),
+            ],
+        );
+        assert_eq!(
+            untagged,
+            json!({ "configurationType": "BAR_CHART", "url": "x" }),
+            "a node with no __typename keeps every selected field so object fragments stay inert"
+        );
     }
 
     async fn run_operation(
