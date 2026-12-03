@@ -63,7 +63,8 @@ reference's (application / front component / draft / workspace / checksum — fr
 Artifacts: `reference-leg-{1,3}.json` and `port-leg-before.json` / `port-leg-after.json` (main
 battery), `reference-leg-{2,4}.json` and `port-extra-before.json` / `port-extra-after.json`
 (extra battery), `diff-main-after.{json,txt}`, `diff-extra-after.{json,txt}`,
-`verdict-table-after.md`, `dispatcher-order-probe.txt`.
+`verdict-table-after.md`, `dispatcher-order-probe.txt`, `record-plane-smoke.txt`,
+`core-sdk-bundle-per-app.txt`.
 
 Before → after on the authed legs: the main battery went from SPA-shell 200 / dispatcher-only
 answers to 25 of 26 legs clean; the extra battery from 12 clean to 27 of 32 clean. The 6 remaining
@@ -107,6 +108,15 @@ Credential-less legs: all 58 match on both sides (the auth middleware's
 `{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}`
 with the bare `application/json` content type is reproduced unchanged, per the framing rules).
 
+## Record plane still reaches the dispatcher
+
+Registering eleven routes under `/rest` could shadow the record paths, so the same authed token was
+used to compare envelope shapes on both sides — `record-plane-smoke.txt`. `GET /rest/companies`,
+`/rest/companies?limit=2`, `/rest/people?limit=2`, `/rest/tasks?limit=2`, `/rest/opportunities?limit=2`
+all return 200 `application/json; charset=utf-8` with `["data","pageInfo","totalCount"]` and the
+plural data key on both sides; `/rest/nope` and `/rest/workspaces` keep the
+`["error","messages","statusCode"]` 400 envelope; `/metadata/objects?limit=1` 404s identically.
+
 ## Residuals
 
 **Class 1 — record-dispatcher validation order (5 legs).** `rust/crates/server/src/query/entry/rest.rs:440`
@@ -124,13 +134,17 @@ object. This is not specific to this route family — proven on neutral paths in
 branch to hide these legs. **Owner: the lane that owns `query/entry/rest.rs`** — the change is to
 run the `path.len()` shape guard and the `path[1]` UUID guard ahead of `rest_object(schema, object)?`.
 
-**Class 2 — the generated core SDK module (1 leg).** `GET /rest/sdk-client/{app}/core` serves the
-reference's build-time bundle: 1 015 827 B whose first line embeds a deployment tmpdir and a random
-lambda build id (`// ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-…/source/twenty-client-sdk/dist/core/generated/runtime/error.ts`),
-`application/javascript`, `private, no-store`, `x-content-type-options: nosniff`. Vendoring it would
-pin another deployment's build path and uuid into this repo, and the bytes are not reproducible from
-the reference (they are produced per logic-function build), so `sdk_client.rs:109` answers 501 with
-the measured module framing left out. Open until the port builds its own SDK bundle.
+**Class 2 — the generated core SDK module (1 leg).** `GET /rest/sdk-client/{app}/core` serves a
+bundle that is generated **per installed application**, so it cannot be vendored the way the metadata
+module was. Measured on the reference (`core-sdk-bundle-per-app.txt`): the two installed apps return
+different bytes — `Standard` (`8f0ee64d-19bd-4909-b673-653649978652`) 1 015 827 B sha256 `2dad2fda…2aefe3`,
+`Custom` (`a9a498ba-1890-4c8f-9899-fcbd305fe99d`) 1 040 939 B sha256 `37e09f2c…bc290c5` — and the
+first line embeds that build's executor path and random lambda id
+(`// ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4/source/twenty-client-sdk/dist/core/generated/runtime/error.ts`).
+The same url re-fetched returns identical bytes (cached per build), framed `application/javascript`,
+`private, no-store`, weak etag `W/"f8013-BOlRwRfeajnRQ6xWp2wJnJ6zwyQ"`, `x-content-type-options: nosniff`.
+`sdk_client.rs:109` therefore answers 501 for the `core` module instead of pinning another
+deployment's generated archive. Closing this leg needs a per-application SDK build on the port side.
 
 **Unreachable here (not claimed either way).** The built front-component bundle
 (`front_components.rs:58`) and the shared-dependencies bundle (`:96`) answer 501 because the asset

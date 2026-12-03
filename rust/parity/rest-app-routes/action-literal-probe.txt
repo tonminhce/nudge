@@ -1,0 +1,36 @@
+POST /rest/nope/duplicates
+  ref  400 {"statusCode":400,"error":"TypeError","messages":["Cannot read properties of undefined (reading 'data')"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+PATCH /rest/nope/merge
+  ref  400 {"statusCode":400,"error":"TypeError","messages":["Cannot read properties of undefined (reading 'conflictPriorityIndex')"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+GET /rest/nope/duplicates
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=True
+GET /rest/nope/merge
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=True
+PATCH /rest/nope/x/restore
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'x' is not a valid UUID"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+POST /rest/nope/batch
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'batch' is not a valid UUID"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
+POST /rest/batch/nope body={}
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'batch' not found. eg: companies"]}
+  same=False
+GET /rest/batch/nope body={}
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'batch' not found. eg: companies"]}
+  same=False
+POST /rest/nope/batch body={}
+  ref  400 {"statusCode":400,"error":"BadRequestException","messages":["'batch' is not a valid UUID"]}
+  port 400 {"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}
+  same=False
