@@ -9804,3 +9804,25 @@ the artifact is 2026-12-02, tree `da1faacb`-era), so the first step is a re-run 
   historical. Until then the people-index section may not be quoted as parity evidence.
 - Land the grid-shell layout delta (`display`/`flexDirection`/`minWidth`) and the `role="table"`
   aria delta as one lane task against the record-table shell; both are node-pair measured here.
+
+## Batch N gate verdict (2026-12-03, tip 7c03b237)
+
+Measured from the canonical gate log; each rc was echoed into the log by the leg itself. The fmt and
+clippy legs ran on the batch N merge tree `450375f3`; the crates have not moved since, only parity
+documents and the harness's own EXIT trap. The harness leg ran on `7c03b237`.
+
+- `cargo fmt --all --check` -> `FMT_RC=0`
+- `cargo clippy -j 2 --workspace --all-targets -- -D warnings` -> `CLIPPY_RC=0`
+- `bash rust/tools/test-workspace.sh` -> `HARNESS_RC=0` (passed=3174 failed=0)
+- `origin/main` after the fast-forward push: e603131e
+
+Two earlier harness markers on this batch are NOT results and are recorded here so nobody reads them
+as one: the first attempt was stopped by the supervising wrapper's wall-clock cap while it was still
+compiling the test target (`Finished dev profile in 5m 08s` then no `test result:` line at all), and
+the second attempt exited 1 in the database pre-flight because its wrapper exported a PATH without
+`/usr/local/bin` and `/opt/homebrew/bin`. Both runs tested nothing.
+
+Evidence blocks invalidated in this batch and therefore still OPEN: the app-auth DOM pair set
+(22 of 24 pairs compare different pages and the computed-style leg is empty) and the app-behavior
+set (0 of 6 behaviors have a two-sided pair; the port fixture has no record row and no landed URL is
+captured). The app-behavior artifacts merged in this batch are pilot captures, not parity evidence.
