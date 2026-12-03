@@ -35,6 +35,15 @@ tokio::spawn(run_overdue_wake_up_sweeper(wake_state));
 rust/crates/server/src/events rust/crates/server/src/queue` → empty. The events-queue owner
 has nothing to do.
 
+## For task #242 / lane `845557c3` (wf-mount): the mount already exists
+
+`MOUNT-PROOF-2026-12-03.md` gives the measured chain: `lib.rs:85` → `consumers::start` →
+`consumers.rs:73` `install_workflow_trigger_dispatcher(state, true)` → `dispatcher.rs:699`
+`if consume` → the four `tokio::spawn`s at `:703-706`. No new registration hunk is needed, and
+the `"workflow trigger dispatcher installed"` line has been emitted by 162 server starts
+captured under `/tmp`, so that branch executes in the running binary. What remains unproven is
+a live `pendingWakeUp` row resuming a live run end to end.
+
 ## What this lane therefore contributes
 
 1. The evidence directory `rust/parity/workflow-wake/` (captures, scripts, README,
