@@ -1,0 +1,3245 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "probes": {
+  "agentChatChannelRoles": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatChannelSummaries": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatChannelThreadIds": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentChatChannelThreadIds\" argument \"channelId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatChannels": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentChatOpenThreadsSummary": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentRunInsights": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRunInsights\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRunInsights\" argument \"timeZone\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "agentRunSummaries": {
+   "body": {
+    "data": {
+     "agentRunSummaries": []
+    }
+   },
+   "http": 200
+  },
+  "agentRuns": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "aiChatUsage": {
+   "body": {
+    "data": {
+     "aiChatUsage": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "aiChatUserCreditsUsage": {
+   "body": {
+    "data": {
+     "aiChatUserCreditsUsage": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "apiKey": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"apiKey\" argument \"input\" of type \"GetApiKeyInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "apiKeys": {
+   "body": {
+    "data": {
+     "apiKeys": []
+    }
+   },
+   "http": 200
+  },
+  "appConnection": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"appConnection\" argument \"id\" of type \"ID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "appConnections": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "You do not have permission to perform this action."
+      },
+      "message": "This endpoint is not available to this caller"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "appKeyValue": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"appKeyValue\" argument \"key\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "appMessageChannels": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "You do not have permission to perform this action."
+      },
+      "message": "This endpoint is not available to this caller"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "appMessageFolders": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "You do not have permission to perform this action."
+      },
+      "message": "This endpoint is not available to this caller"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "applicationConnectedAccounts": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationConnectedAccounts\" argument \"applicationId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "applicationConnectionProviders": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationConnectionProviders\" argument \"applicationId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "applicationCoreGraphqlSchema": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 38,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationCoreGraphqlSchema\" must not have a selection since type \"String!\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationCoreGraphqlSchema\" argument \"applicationUniversalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "applicationRegistrationTarballUrl": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 43,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationRegistrationTarballUrl\" must not have a selection since type \"String\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationRegistrationTarballUrl\" argument \"id\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "applicationSdkClientChecksums": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"applicationSdkClientChecksums\" argument \"applicationId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "billingPartnerCode": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "No metadata for \"BillingCustomerEntity\" was found."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "billingPlans": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "No metadata for \"BillingProductEntity\" was found."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "billingPortalSession": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "No metadata for \"BillingSubscriptionEntity\" was found."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "calendarChannels": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "You do not have permission to perform this action."
+      },
+      "message": "This endpoint is not available to this caller"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "callRecordingIdForCalendarEvent": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 41,
+        "line": 1
+       }
+      ],
+      "message": "Field \"callRecordingIdForCalendarEvent\" must not have a selection since type \"UUID\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"callRecordingIdForCalendarEvent\" argument \"calendarEventId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "chatMessages": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "chatStreamCatchupChunks": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "chatThread": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"chatThread\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "checkWorkspaceInviteHashIsValid": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"checkWorkspaceInviteHashIsValid\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "checkWorkspaceSubdomainAvailability": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"checkWorkspaceSubdomainAvailability\" argument \"subdomain\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "currentUserApplicationAuthorizations": {
+   "body": {
+    "data": {
+     "currentUserApplicationAuthorizations": []
+    }
+   },
+   "http": 200
+  },
+  "enterpriseCheckoutSession": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 35,
+        "line": 1
+       }
+      ],
+      "message": "Field \"enterpriseCheckoutSession\" must not have a selection since type \"String\" has no subfields."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "enterprisePortalSession": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 33,
+        "line": 1
+       }
+      ],
+      "message": "Field \"enterprisePortalSession\" must not have a selection since type \"String\" has no subfields."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "enterpriseSubscriptionStatus": {
+   "body": {
+    "data": {
+     "enterpriseSubscriptionStatus": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Forbidden resource"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "eventLogs": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"eventLogs\" argument \"input\" of type \"EventLogQueryInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "exportApplication": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"exportApplication\" argument \"universalIdentifier\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findApplicationRegistrationByClientId": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findApplicationRegistrationByClientId\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findApplicationRegistrationByUniversalIdentifier": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findApplicationRegistrationByUniversalIdentifier\" argument \"universalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findApplicationRegistrationMonitoring": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findApplicationRegistrationMonitoring\" argument \"id\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findApplicationRegistrationStats": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findApplicationRegistrationStats\" argument \"id\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findApplicationRegistrationVariables": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findApplicationRegistrationVariables\" argument \"applicationRegistrationId\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findClaimableApplicationRegistration": {
+   "body": {
+    "data": {
+     "findClaimableApplicationRegistration": null
+    },
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "subCode": "INVALID_INPUT",
+       "userFriendlyMessage": "Invalid input for application registration."
+      },
+      "message": "Provide exactly one of sourcePackage or universalIdentifier"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findInstallApplicationJobStatus": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findInstallApplicationJobStatus\" argument \"universalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findManyAgents": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findManyApplicationRegistrations": {
+   "body": {
+    "data": {
+     "findManyApplicationRegistrations": []
+    }
+   },
+   "http": 200
+  },
+  "findManyMarketplaceApps": {
+   "body": {
+    "data": {
+     "findManyMarketplaceApps": [
+      {
+       "__typename": "MarketplaceApp"
+      },
+      {
+       "__typename": "MarketplaceApp"
+      },
+      {
+       "__typename": "MarketplaceApp"
+      }
+     ]
+    }
+   },
+   "http": 200
+  },
+  "findManyPublicDomains": {
+   "body": {
+    "data": {
+     "findManyPublicDomains": []
+    }
+   },
+   "http": 200
+  },
+  "findMarketplaceAppDetail": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findMarketplaceAppDetail\" argument \"universalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findOneAgent": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findOneApplication": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "subCode": "INVALID_INPUT",
+       "userFriendlyMessage": "Invalid input provided."
+      },
+      "message": "applicationId or applicationUniversalIdentifier is required unless the caller is an application"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findOneApplicationRegistration": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findOneApplicationRegistration\" argument \"id\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findOneLogicFunction": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findOneLogicFunction\" argument \"input\" of type \"LogicFunctionIdInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findUninstallApplicationJobStatus": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findUninstallApplicationJobStatus\" argument \"universalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findUpgradeApplicationJobStatus": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findUpgradeApplicationJobStatus\" argument \"universalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findWorkspaceAiStats": {
+   "body": {
+    "data": {
+     "findWorkspaceAiStats": {
+      "__typename": "WorkspaceAiStats"
+     }
+    }
+   },
+   "http": 200
+  },
+  "findWorkspaceFromInviteHash": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"findWorkspaceFromInviteHash\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "findWorkspaceInvitations": {
+   "body": {
+    "data": {
+     "findWorkspaceInvitations": []
+    }
+   },
+   "http": 200
+  },
+  "frontComponent": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"frontComponent\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getAddressDetails": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getAddressDetails\" argument \"placeId\" of type \"String!\" is required, but it was not provided."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getAddressDetails\" argument \"token\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getAiSystemPromptPreview": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getApiKeyRoles": {
+   "body": {
+    "data": {
+     "getApiKeyRoles": [
+      {
+       "__typename": "Role"
+      },
+      {
+       "__typename": "Role"
+      }
+     ]
+    }
+   },
+   "http": 200
+  },
+  "getApprovedAccessDomains": {
+   "body": {
+    "data": {
+     "getApprovedAccessDomains": []
+    }
+   },
+   "http": 200
+  },
+  "getAutoCompleteAddress": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getAutoCompleteAddress\" argument \"address\" of type \"String!\" is required, but it was not provided."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getAutoCompleteAddress\" argument \"token\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getAvailablePackages": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 30,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getAvailablePackages\" must not have a selection since type \"JSON!\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getAvailablePackages\" argument \"input\" of type \"LogicFunctionIdInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getConnectedImapSmtpCaldavAccount": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getConnectedImapSmtpCaldavAccount\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getEmailingDomains": {
+   "body": {
+    "data": {
+     "getEmailingDomains": []
+    }
+   },
+   "http": 200
+  },
+  "getInviteSuggestions": {
+   "body": {
+    "data": {
+     "getInviteSuggestions": []
+    }
+   },
+   "http": 200
+  },
+  "getJobs": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getJobs\" argument \"jobIds\" of type \"[String!]!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getLogicFunctionSourceCode": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 36,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getLogicFunctionSourceCode\" must not have a selection since type \"String\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getLogicFunctionSourceCode\" argument \"input\" of type \"LogicFunctionIdInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getPublicWorkspaceDataByDomain": {
+   "body": {
+    "data": {
+     "getPublicWorkspaceDataByDomain": {
+      "__typename": "PublicWorkspaceData"
+     }
+    }
+   },
+   "http": 200
+  },
+  "getPublicWorkspaceDataById": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getPublicWorkspaceDataById\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getResourceCreditUsage": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "No metadata for \"BillingSubscriptionEntity\" was found."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getSSOIdentityProviders": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Cannot read properties of undefined (reading 'headers')"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getToolIndex": {
+   "body": {
+    "data": {
+     "getToolIndex": [
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      },
+      {
+       "__typename": "ToolIndexEntry"
+      }
+     ]
+    }
+   },
+   "http": 200
+  },
+  "getToolInputSchema": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 28,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getToolInputSchema\" must not have a selection since type \"JSON\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"getToolInputSchema\" argument \"toolName\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "getUsageAnalytics": {
+   "body": {
+    "data": {
+     "getUsageAnalytics": {
+      "__typename": "UsageAnalytics"
+     }
+    }
+   },
+   "http": 200
+  },
+  "getWorkspaceCreationDefaults": {
+   "body": {
+    "data": {
+     "getWorkspaceCreationDefaults": {
+      "__typename": "WorkspaceCreationDefaultsDTO"
+     }
+    }
+   },
+   "http": 200
+  },
+  "gettingStartedProgress": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_GETTING_STARTED_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "gettingStartedWorkflowPreviews": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_GETTING_STARTED_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "githubClaimAuthorizationUrl": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 37,
+        "line": 1
+       }
+      ],
+      "message": "Field \"githubClaimAuthorizationUrl\" must not have a selection since type \"String!\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"githubClaimAuthorizationUrl\" argument \"applicationRegistrationId\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "isApplicationStopped": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 30,
+        "line": 1
+       }
+      ],
+      "message": "Field \"isApplicationStopped\" must not have a selection since type \"Boolean!\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"isApplicationStopped\" argument \"applicationUniversalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "listPlans": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "No metadata for \"BillingProductEntity\" was found."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "mcpServer": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"mcpServer\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "mcpServers": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "messageSuppressions": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"messageSuppressions\" argument \"input\" of type \"FindMessageSuppressionsInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "metadataTranslations": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"metadataTranslations\" argument \"input\" of type \"MetadataTranslationsInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "mostlyEmptyFieldMetadataIds": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 37,
+        "line": 1
+       }
+      ],
+      "message": "Field \"mostlyEmptyFieldMetadataIds\" must not have a selection since type \"[UUID!]!\" has no subfields."
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"mostlyEmptyFieldMetadataIds\" argument \"objectMetadataId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "myApplicationPreferences": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "myCalendarChannels": {
+   "body": {
+    "data": {
+     "myCalendarChannels": []
+    }
+   },
+   "http": 200
+  },
+  "myMessageChannels": {
+   "body": {
+    "data": {
+     "myMessageChannels": []
+    }
+   },
+   "http": 200
+  },
+  "myMessageFolders": {
+   "body": {
+    "data": {
+     "myMessageFolders": []
+    }
+   },
+   "http": 200
+  },
+  "myUserApplicationVariables": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "This endpoint requires an APPLICATION_ACCESS token."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "objectRecordCounts": {
+   "body": {
+    "data": {
+     "objectRecordCounts": [
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      },
+      {
+       "__typename": "ObjectRecordCount"
+      }
+     ]
+    }
+   },
+   "http": 200
+  },
+  "previewMessageCampaignAudience": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"previewMessageCampaignAudience\" argument \"input\" of type \"PreviewMessageCampaignAudienceInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "previewMessageCampaignSend": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"previewMessageCampaignSend\" argument \"input\" of type \"PreviewMessageCampaignSendInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "publicMarketplaceAppDetail": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"publicMarketplaceAppDetail\" argument \"universalIdentifier\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "publicMarketplaceApps": {
+   "body": {
+    "data": {
+     "publicMarketplaceApps": []
+    }
+   },
+   "http": 200
+  },
+  "recordPermissions": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "recordSharing": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"recordSharing\" argument \"target\" of type \"RecordTargetInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "relatedRecordPaths": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      },
+      "message": "Feature flag \"IS_RELATED_RECORD_PATHS_ENABLED\" is not enabled for this workspace"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "skill": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"skill\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "skills": {
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "extensions": {
+       "code": "FORBIDDEN",
+       "subCode": "PERMISSION_DENIED",
+       "userFriendlyMessage": "User does not have permission."
+      },
+      "message": "Entity performing the request does not have permission"
+     }
+    ]
+   },
+   "http": 200
+  },
+  "timelineActivityTypes": {
+   "body": {
+    "data": {
+     "timelineActivityTypes": []
+    }
+   },
+   "http": 200
+  },
+  "twoFactorAuthenticationBackupCodeStatus": {
+   "body": {
+    "data": {
+     "twoFactorAuthenticationBackupCodeStatus": {
+      "__typename": "TwoFactorAuthenticationBackupCodeStatus"
+     }
+    }
+   },
+   "http": 200
+  },
+  "twoFactorAuthenticationRecoveryStatus": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"twoFactorAuthenticationRecoveryStatus\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "unsubscribeTopics": {
+   "body": {
+    "data": {
+     "unsubscribeTopics": []
+    }
+   },
+   "http": 200
+  },
+  "usageLimits": {
+   "body": {
+    "data": {
+     "usageLimits": []
+    }
+   },
+   "http": 200
+  },
+  "usageQuotaDefinitions": {
+   "body": {
+    "data": {
+     "usageQuotaDefinitions": {
+      "__typename": "UsageQuotaDefinitions"
+     }
+    }
+   },
+   "http": 200
+  },
+  "usageQuotaScopeConsumption": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"usageQuotaScopeConsumption\" argument \"input\" of type \"UsageQuotaScopeInput!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "usageQuotasWithConsumption": {
+   "body": {
+    "data": {
+     "usageQuotasWithConsumption": []
+    }
+   },
+   "http": 200
+  },
+  "validatePasswordResetToken": {
+   "body": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Field \"validatePasswordResetToken\" argument \"passwordResetToken\" of type \"String!\" is required, but it was not provided."
+     }
+    ]
+   },
+   "http": 200
+  },
+  "workspaceApplicationAuthorizations": {
+   "body": {
+    "data": {
+     "workspaceApplicationAuthorizations": []
+    }
+   },
+   "http": 200
+  },
+  "workspaceApplicationConnectedMemberCounts": {
+   "body": {
+    "data": {
+     "workspaceApplicationConnectedMemberCounts": []
+    }
+   },
+   "http": 200
+  }
+ },
+ "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+}

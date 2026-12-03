@@ -1,0 +1,449 @@
+{
+ "creds": "/tmp/ref-token-creds.json",
+ "mode": "full",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "planes": {
+  "/metadata": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentChatThreads\" on type \"Query\". Did you mean \"agentChatChannels\" or \"chatThread\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 41,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentMessages\" on type \"Query\". Did you mean \"chatMessages\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 70,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentTurns\" on type \"Query\". Did you mean \"agentRuns\"?"
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 9,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentChatThreads\" on type \"Query\". Did you mean \"agentChatChannels\" or \"chatThread\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 41,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentMessages\" on type \"Query\". Did you mean \"chatMessages\"?"
+     },
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "locations": [
+       {
+        "column": 70,
+        "line": 1
+       }
+      ],
+      "message": "Cannot query field \"agentTurns\" on type \"Query\". Did you mean \"agentRuns\"?"
+     }
+    ]
+   },
+   "roots": {
+    "chatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "query { chatThread(id: \"e0000000-0000-4000-8000-000000000000\") { __typename id } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "createChatThread": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { createChatThread(channelId: \"41f918ea-8f9d-4ea8-ba5d-b2d6e57115b8\") { __typename id } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "AgentChatThread"
+     }
+    },
+    "generate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { generate(input: { input: [{ role: user, content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "openDirectMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { openDirectMessage(workspaceMemberId: \"e0000000-0000-4000-8000-000000000000\") }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": ""
+    },
+    "retryChatMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { retryChatMessage(threadId: \"57f0f578-c947-43a7-ab6c-3c1913cd7fd8\") { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"584f3b57-07b8-4985-9cda-7c63b2f13e79\", messages: [{ role: user, content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    },
+    "sendChatMessage": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { sendChatMessage(threadId: \"21dbae75-f930-4a88-a960-d4879a189fe7\", messageId: \"e27e693e-bd15-4fa6-a501-d24d2d88a9e4\", text: \"probe\") { __typename } }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "SendChatMessageResult"
+     }
+    },
+    "stopAgentChatStream": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopAgentChatStream(threadId: \"c59991bd-356b-4989-99b7-72afe13c7898\") }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": false
+    },
+    "stopGenerate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "FORBIDDEN",
+       "keys": [
+        "code",
+        "subCode",
+        "userFriendlyMessage"
+       ],
+       "message": "Entity performing the request does not have permission",
+       "subCode": "PERMISSION_DENIED"
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "data",
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { stopGenerate(input: { runId: \"30c4c286-f124-44ae-a1a9-25bf543492bc\" }) }",
+     "raw": {
+      "data": null,
+      "errors": [
+       {
+        "extensions": {
+         "code": "FORBIDDEN",
+         "subCode": "PERMISSION_DENIED",
+         "userFriendlyMessage": "User does not have permission."
+        },
+        "message": "Entity performing the request does not have permission"
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": false
+    }
+   },
+   "wroteRows": false
+  }
+ },
+ "roots": [
+  "chatThread",
+  "createChatThread",
+  "openDirectMessage",
+  "sendChatMessage",
+  "retryChatMessage",
+  "stopAgentChatStream",
+  "runAgent",
+  "generate",
+  "stopGenerate"
+ ],
+ "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+}
