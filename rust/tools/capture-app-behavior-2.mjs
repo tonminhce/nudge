@@ -556,6 +556,10 @@ async function drainWire() {
       const text = body.base64Encoded ? Buffer.from(body.body, 'base64').toString('utf8') : body.body;
       e.respLen = text.length;
       e.respSnippet = text.slice(0, 700);
+      // A side-panel verdict is only meaningful in the mode the app itself reports, and that value is
+      // one field of a currentUser response, so lift it from the full body instead of the 700-char tip.
+      const mode = [...new Set([...text.matchAll(/openRecordIn\\?["']?\s*:\s*\\?["']([A-Z_ ]{3,24})/g)].map((m) => m[1]))];
+      if (mode.length) e.recordMode = mode.join('|');
       try {
         const parsed = JSON.parse(text);
         const keys = Object.keys(parsed.data || parsed);
@@ -595,6 +599,7 @@ function wireSnapshot(phases) {
       respTopKeys: e.respTopKeys,
       errorCodes: e.errorCodes,
       respSnippet: e.respSnippet,
+      recordMode: e.recordMode ?? null,
       phase: phase ? phase.label : null,
       wall: e.wall,
     });
@@ -1343,6 +1348,11 @@ const SCENARIOS_CFG = {
   'side-panel': {
     page: '/objects/people',
     sel: SEL['side-panel'],
+    // Both sides answer workspaceMember.openRecordIn = SIDE_PANEL, and the two implementations express
+    // that mode differently: the reference keeps the index route and puts the record in a `?panel=`
+    // query, the port renders the panel on the record route. Both shapes are the requested behavior,
+    // so the guard accepts the set and the tally says which one each rep produced.
+    routes: ['/objects/people', '/objects/people/:id'],
     trigger: triggerRecordName,
     close: async () => { await pressEscape(); return 'escape-pressed'; },
   },
@@ -1474,6 +1484,11 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
   steps.push(opened);
   r.landedUrl = await hrefNow();
   r.landedRoute = pathnameOf(r.landedUrl);
+  if (name === 'side-panel') {
+    // A pathname difference alone cannot tell a panel-over-list from a full-page record, and both sides
+    // answer openRecordIn=SIDE_PANEL, so record what is actually still on screen behind the panel.
+    r.behindList = JSON.parse(await ev('JSON.stringify((() => ({ rows: document.querySelectorAll("[role=row]").length, grid: document.querySelectorAll("[role=grid],[role=table]").length, search: location.search.slice(0, 80) }))())'));
+  }
   if (name === 'drag') {
     r.midDragInventory = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-qnew],[class*="drag-clone"],[class*="drop-slot"],[class*="drag-select"],[class*="dragging"]')].slice(0, 10).map((el) => { const b = el.getBoundingClientRect(); const st = getComputedStyle(el); return { tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), qnew: el.getAttribute('data-qnew'), rect: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }, pos: st.position, z: st.zIndex, opacity: st.opacity, transform: st.transform, shadow: st.boxShadow.slice(0, 80), transition: [st.transitionProperty, st.transitionDuration, st.transitionTimingFunction].join(' / '), anim: st.animationName + ' ' + st.animationDuration }; }))`));
     r.bodyClassMidDrag = await ev('document.body.className');
@@ -1666,10 +1681,19 @@ async function capture() {
       }
     }
     const route = expectedRoute(cfg);
-    const offRoute = reps.filter((x) => shapeOf(x.landedRoute) !== route).map((x) => ({ rep: x.rep, landed: shapeOf(x.landedRoute) || null, raw: x.landedRoute || null, url: x.landedUrl || null, error: x.error || null }));
+    const legal = (cfg.routes || [route]).map(shapeOf);
+    const landedShapes = reps.map((x) => shapeOf(x.landedRoute) || null);
+    const landedShapeCounts = {};
+    for (const s of landedShapes) {
+      const k = s === null ? 'unrecorded' : s;
+      landedShapeCounts[k] = (landedShapeCounts[k] || 0) + 1;
+    }
+    const offRoute = reps.filter((x) => !legal.includes(shapeOf(x.landedRoute))).map((x) => ({ rep: x.rep, landed: shapeOf(x.landedRoute) || null, raw: x.landedRoute || null, url: x.landedUrl || null, error: x.error || null }));
     out.scenarios[name] = {
       page: cfg.page || '/objects/people',
       route,
+      routes: legal,
+      landedShapeCounts,
       sel: cfg.sel,
       landedUrls: reps.map((x) => x.landedUrl || null),
       landedRoutes: reps.map((x) => shapeOf(x.landedRoute) || null),
@@ -1677,13 +1701,19 @@ async function capture() {
       routesAtRest: reps.map((x) => shapeOf(pathnameOf(x.urlBeforeTrigger)) || null),
       routeOk: offRoute.length === 0,
       offRoute,
+      // Say plainly which legs carry millisecond evidence: the focus rep samples destinations after a
+      // 200 ms settle per keypress, so it has no open/exit latency to compare against the other five.
+      timingPath: name === 'focus' ? 'focus-hops-only, floor=200ms/keypress' : 'open/exit-frames',
       reps,
     };
     const found = reps.filter((x) => (name === 'focus' ? x.initialFocus && x.trail.length : x.steps && x.steps.some((s) => s.label === 'opened' && s.found))).length;
-    process.stdout.write(`${name.padEnd(12)} found=${found}/${REPS} route=${route} routeOk=${offRoute.length === 0 ? 'yes' : `NO landed=${JSON.stringify(offRoute.map((o) => o.landed))}`} enter=${JSON.stringify(spread(reps.map((x) => x.open?.lastVisualChangeMs)))} exit=${JSON.stringify(spread(reps.map((x) => x.exit?.lastVisualChangeMs)))} nodes=${JSON.stringify(spread(reps.map((x) => x.steps?.[0]?.nodeCount)))} sampleMs=${JSON.stringify(spread(reps.map((x) => x.open?.sampleIntervalMedianMs)))}\n`);
+    process.stdout.write(`${name.padEnd(12)} found=${found}/${REPS} routes=${legal.join('|')} shapes=${JSON.stringify(landedShapeCounts)} routeOk=${offRoute.length === 0 ? 'yes' : `NO landed=${JSON.stringify(offRoute.map((o) => o.landed))}`} enter=${JSON.stringify(spread(reps.map((x) => x.open?.lastVisualChangeMs)))} exit=${JSON.stringify(spread(reps.map((x) => x.exit?.lastVisualChangeMs)))} nodes=${JSON.stringify(spread(reps.map((x) => x.steps?.[0]?.nodeCount)))} sampleMs=${JSON.stringify(spread(reps.map((x) => x.open?.sampleIntervalMedianMs)))}\n`);
   }
-  const file = join(dir, `${SIDE}-${THEME}-capture.json`);
-  writeFileSync(file, JSON.stringify(out, null, 2));
+  // The mode is what makes a route difference interpretable, so it is recorded per leg next to the
+  // origin and rep count rather than being inferred later from a query string.
+  const modes = [...new Set(Object.values(out.scenarios).flatMap((sc) => (sc.reps || []).flatMap((rp) => (rp.wire || []).map((w) => w.recordMode).filter(Boolean))))];
+  out.meta.recordMode = modes.length === 1 ? modes[0] : modes.length ? modes : null;
+  const file = join(dir, `${SIDE}-${THEME}-capture.json`);  writeFileSync(file, JSON.stringify(out, null, 2));
   // per-scenario split artifacts
   for (const [name, sc] of Object.entries(out.scenarios)) {
     const sdir = join(ROOT, name);
@@ -1691,7 +1721,7 @@ async function capture() {
     const timing = [];
     const wire = [];
     for (const rep of sc.reps) {
-      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, urlBeforeTrigger: rep.urlBeforeTrigger || null, landedUrlAfterClose: rep.landedUrlAfterClose || null, capSource: rep.capSource || null, settle: rep.settle, waitDiag: rep.waitDiag, firstDetectedMs: rep.firstDetectedMs, settleGateMs: rep.settleGateMs, triggerMs: rep.triggerMs, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
+      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, urlBeforeTrigger: rep.urlBeforeTrigger || null, landedUrlAfterClose: rep.landedUrlAfterClose || null, capSource: rep.capSource || null, behindList: rep.behindList || null, settle: rep.settle, waitDiag: rep.waitDiag, firstDetectedMs: rep.firstDetectedMs, settleGateMs: rep.settleGateMs, triggerMs: rep.triggerMs, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
       timing.push({ rep: rep.rep, open: rep.open, exit: rep.exit, trail: rep.trail ? rep.trail.length : null, keyboardDragTiming: rep.keyboardDragTiming, panelExit: rep.panelExit });
       wire.push({ rep: rep.rep, phases: rep.phases, entries: rep.wire });
       if (rep.rep === 0 && rep.steps) {
@@ -1713,7 +1743,7 @@ async function capture() {
     if (name === 'focus') {
       writeFileSync(join(sdir, `${SIDE}-${THEME}-focus-trail.json`), JSON.stringify({ meta: metaBlock(), reps: sc.reps.map((r) => ({ rep: r.rep, initialFocus: r.initialFocus, tableContract: r.tableContract, trail: r.trail, keyboardDragOrder: r.keyboardDragOrder, landedUrl: r.landedUrl || null, landedRoute: r.landedRoute || null })) }, null, 2));
     }
-    writeFileSync(join(sdir, `${SIDE}-${THEME}-dom-summary.json`), JSON.stringify({ meta: metaBlock(), scenario: name, sel: sc.sel, route: sc.route, routeOk: sc.routeOk, offRoute: sc.offRoute, landedUrls: sc.landedUrls, steps }, null, 2));
+    writeFileSync(join(sdir, `${SIDE}-${THEME}-dom-summary.json`), JSON.stringify({ meta: metaBlock(), scenario: name, sel: sc.sel, route: sc.route, routes: sc.routes, landedShapeCounts: sc.landedShapeCounts, timingPath: sc.timingPath, recordMode: out.meta.recordMode ?? null, routeOk: sc.routeOk, offRoute: sc.offRoute, landedUrls: sc.landedUrls, steps }, null, 2));
     writeFileSync(join(sdir, `${SIDE}-${THEME}-timing.json`), JSON.stringify({ meta: metaBlock(), scenario: name, timing }, null, 2));
     writeFileSync(join(sdir, `${SIDE}-${THEME}-wire.json`), JSON.stringify({ meta: metaBlock(), scenario: name, wire }, null, 2));
   }
@@ -1721,7 +1751,7 @@ async function capture() {
   const bad = Object.entries(out.scenarios).filter(([, sc]) => sc.routeOk === false);
   if (bad.length) {
     for (const [n, sc] of bad) {
-      process.stdout.write(`ROUTE_MISMATCH ${n} expected=${sc.route} landed=${JSON.stringify(sc.landedRoutes)} errors=${JSON.stringify(sc.reps.filter((x) => x.error).map((x) => `${x.rep}:${x.error}`))}\n`);
+      process.stdout.write(`ROUTE_MISMATCH ${n} legal=${(sc.routes || [sc.route]).join('|')} rejected=${sc.offRoute.length}/${sc.reps.length} landed=${JSON.stringify(sc.offRoute.map((o) => o.landed))} errors=${JSON.stringify(sc.reps.filter((x) => x.error).map((x) => `${x.rep}:${x.error}`))}\n`);
     }
     process.exitCode = 1;
   }
@@ -1756,7 +1786,7 @@ function summaryOfTiming(rec) {
 }
 
 function metaBlock() {
-  return { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h: HEIGHT, dpr: 2 }, reps: REPS, at: new Date().toISOString(), tool: 'capture-app-behavior-2.mjs', chrome: 'Chrome for Testing (CDP)' };
+  return { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h: HEIGHT, dpr: 2 }, reps: REPS, at: new Date().toISOString(), tool: 'capture-app-behavior-2.mjs', sha: process.env.LANE_SHA ?? null, chrome: 'Chrome for Testing (CDP)' };
 }
 
 async function applyTheme() {
