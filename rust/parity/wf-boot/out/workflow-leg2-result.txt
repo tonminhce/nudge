@@ -1,0 +1,4 @@
+283
+test result: ok. 269 passed; 0 failed; 0 ignored; 0 measured; 2120 filtered out; finished in 272.59s
+WORKFLOW_LEG2_RC=0
+env: NUDGE_TEST_DATABASE_URL=…nudge_wf_boot_tests TEST_REDIS_URL=redis://127.0.0.1:6380/15 TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15

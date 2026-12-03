@@ -43,10 +43,33 @@ per `rust/parity/RESUME-2026-12-03.md:140`.
 
 ## What is still not proven
 
-- The four pins have no rc markers yet (cargo frozen while the batch N gate runs). `flip-mount.sh` prints
-  `BASELINE_RC`, `FLIP1_RC`, `FLIP2_RC`, `FLIP3_RC`, `RESTORED_DIFF_LINES`, `FLIP_RC` when it can run.
+- The flips have since run (after `/tmp/gate-batchO5-done` appeared): `BASELINE_RC=0`,
+  `FLIP1_RED_RC=101` (red test `the_api_process_mounts_the_dispatcher_without_consuming`),
+  `FLIP2_RED_RC=101` (`the_consumer_mount_spawns_the_run_and_wake_loops`),
+  `FLIP3_RED_RC=101` (`a_shipped_process_launches_the_worker_binary`), `RESTORED_DIFF_LINES=0`,
+  `FLIP_GREEN_RC=0`. Non-vacuity is proven: each pin's removal is what turns the run red.
 - The live proof is port-side only. The reference has 0 `workflowRun` rows in all 63 workspace schemas and
   0 rows in `core."pendingWakeUp"`, and its introspection is disabled, so a WAIT cannot be captured
   two-sided read-only.
 - The canonical harness and CI still boot only `nudge-server`, so the loops run in no automated test;
   those hunks are in `HANDOFF.md` for the harness owner.
+- The #240 REST census maps every differ route row to its declaring controller but proves nothing
+  behavioural; the open-api rows' live evidence is the rest-routes lane's captures, the ai row's
+  success path is entitlement-gated, and the #225 billing legs remain blocked on an unmintable
+  APPLICATION token (see `REST-CENSUS-240-225.md`).
+
+## Later additions to this lane
+
+- The `workflow::` unit-test leg runs 269 tests / 0 failed on this branch — but only with
+  `TEST_REDIS_URL` exported. The workflow fixture's `test_redis_url()`
+  (`rust/crates/server/src/test_support.rs:1`) reads `TEST_REDIS_URL` only, not
+  `TEST_METADATA_REDIS_URL`; without it `seeded_workflow_workspace` returns `None` and all 44
+  `workflow::actions::live::live_step_db_tests` panic `.expect("workflow workspace")`. An env red, not
+  a product regression.
+- The 3040-literal hazard the coordinator asked about survived batch O: `node_port: 3040` and
+  `server_url: "http://127.0.0.1:3040"` now sit in the test-local `auth_config()` at
+  `rust/crates/server/src/metadata/api/handlers.rs:5879-5880` (was `:5840-5841` pre-merge), with four
+  more origin literals at `:6073/:6089/:6120/:6152`, verified on pushed origin/main `61a9e22d`.
+- The REST-surface census (`REST-CENSUS-240-225.md` + `rest-surface-census-2026-12-03.json`): 45
+  controllers / 141 method routes / 151 concrete instances / 4 Enterprise files, with the 41 REST
+  differ rows mapped three ways (see `LEDGER.md`).
