@@ -7,10 +7,13 @@ while a batch chain is in flight: `/tmp/batchO3.sh:66-73` appends its own batch 
 then runs `git apply --index /tmp/billing-ledger.patch` against it, so a lane insert shifts the staged
 patch's context lines and the billing rows are lost silently.
 
-Splice status: the block below was inserted on this branch at `16ac1bfc` (anchors re-measured on main
-`4996db01`: 9272 and 9321, pure insertion of 110 lines, end anchor now 9431). The lane-legs paragraph
-changed after that commit, so the copy living in `rust/UI_PARITY.md` is stale — refresh it from this file
-once `/tmp/gate-batchO6-done` exists, or re-splice from here if the earlier commit is dropped.
+Splice status: the block below is inserted on this branch between `### Workflow action types, counted
+off the dispatcher on main` and `### Ledger state written during the batch L gate`, which sit at lines
+9272 and 9435 of `rust/UI_PARITY.md` on the tip this branch now carries. The first splice commit was
+rewritten by the rebase onto main `4996db01` and is `7ba26fa7`; after `/tmp/gate-batchO6-done` landed the
+copy in `rust/UI_PARITY.md` was refreshed from this file so it carries the measured leg table and the
+flip output rather than the pre-leg plan. Anchors were re-grepped before and after the refresh, and the
+insertion remains pure relative to main — the block is byte-equal to the text below it.
 
 ---
 

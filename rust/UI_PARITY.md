@@ -9341,12 +9341,16 @@ cursor advancing, and restores byte-exact by `cmp`; the script exits `FLIP_NOT_A
 reporting a false green. Markers `FLIP_RED_RC` / `ARM_RESTORED` /
 `FLIP_GREEN_RC`, contract in `rust/parity/core-workflows/WF-RECOVERY-UNIVERSE-2026-12-03.md`.
 
-Lane legs on this tree (`/tmp/wf-fix-legs.log`, one log per leg under `/tmp/wf-leg-*.log`):
-`FMT_RC=0`. These legs run with `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0` against
+Lane legs on this tree (`/tmp/wf-fix-legs.log`, one log per leg under `/tmp/wf-leg-*.log`), run after the
+branch was rebased onto main `4996db01`: `FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC_used_1=0`, `TEST_RC_used_2=0`,
+`TEST_RC_workflow_used=0` (269 tests), `TEST_RC_fresh_1=0`, `TEST_RC_fresh_2=0`, `TEST_RC_203wf=0`,
+`TEST_RC_wf_fresh_1=0`, `TEST_RC_wf_fresh_2=0`, `FLIP_LEG=0` carrying `FLIP_RED_RC=101` then
+`FLIP_GREEN_RC=0`. All of them run with `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0` against
 `CARGO_TARGET_DIR=/tmp/nudge-target-core-workflows`, so they are **lane legs, not gate evidence** — the
-artifact profile differs from the canonical gate build. The clippy leg, the recovery-test legs, the
-`workflow::` slice and the flip are held until the batch N gate releases the volume; the batch verdict
-for this branch belongs to the batch P gate run.
+artifact profile differs from the canonical gate build. The retained-database case passed twice at 2,197
+and 2,198 provisioned rows, and the `workflow::` slice pushed that database to 2,246 in a single run, which
+is the accumulation the fix now absorbs. The canonical `test-workspace.sh` leg for this branch belongs to
+the batch P gate run.
 
 Vacuity caveat for anyone re-running these legs: `seeded_workflow_workspace` bails with `?` on
 `test_redis_url()` (`rust/crates/server/src/workflow/test_support.rs:33`), which returns `None` for an
