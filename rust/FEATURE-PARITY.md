@@ -4266,3 +4266,65 @@ Also fixed while merging: the batchM 78-row set that seven tracked documents cit
 (`rust/UI_PARITY.md`, `REST-AUTH-CENSUS.md`, `rest-routes/LEDGER-ROWS.md`, `rest-routes/MEASUREMENTS.md`,
 the wf-boot ledger and census, and the census JSON) was **untracked** — 121,322 B of working-tree-only
 proof. Committed as `d2e8a650`.
+
+## #269 — the three step types #159 deliberately leaves in the fall-through arm (measured 2026-12-03, main `43ef363b`)
+
+`action_type.rs:5-32` declares 23 variants and `live.rs:767-784` dispatches 16 of them, so 7 reach the
+fall-through arm at `live.rs:785-788` (`ActionOutput::system_failure`, message built by
+`unsupported_action` at `exec.rs:1269-1271`). Batch T (`feature/wf-step-types`) takes four of the seven —
+`SendChatMessage`, `CreateCalendarEvent`, `AiAgent`, `Classify`. These three stay open, each with a
+different kind of blocker, and the census for the reason is below rather than a guess.
+
+**CODE and LOGIC_FUNCTION are one blocker, and it is smaller than it looked.** Both reach the same
+subsystem upstream: `code/services/code-step-runner.service.ts:49` calls
+`LogicFunctionExecutorService.executeBuiltCode` (and `:117 transpile`, `:126 uploadBuiltFile`, wrapped in
+`cacheLockService.withLock` at `:107`), and `logic-function.workflow-action.ts:93` calls
+`logicFunctionExecutorService.execute`. The engine behind them is
+`src/engine/core-modules/logic-function/` — six sub-modules: `logic-function-drivers`,
+`logic-function-executor`, `logic-function-resource`, `logic-function-trigger`,
+`logic-function-execution-throttle`, `logic-function-prebuilt-warm-up`.
+
+But the driver is chosen by config, and the deployment being compared against has it switched off:
+`config-variables.ts:811-814` makes `LOGIC_FUNCTION_TYPE` = `LOCAL` only when `NODE_ENV === development`,
+otherwise `DISABLED`. The `twenty-ref` container sets no `LOGIC_FUNCTION_TYPE` at all and runs
+`NODE_ENV=production` (read from `docker inspect -f '{{range .Config.Env}}…'`, key names and these two
+values only). So on :3001 the driver is `DisabledDriver`, whose `execute()` throws
+`LogicFunctionException('Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA
+to enable.', LOGIC_FUNCTION_DISABLED)` at `drivers/disabled.driver.ts:27-31` (message `:29`, code `:30`) and
+whose `transpile()` throws the same code at `:34-38`; `buildDependencies` `:41-45` and
+`installPrebuiltBundle` `:48-52` do too. The same class keeps `executeHttpRequest()` working in-process
+(`:60`, delegating to `executeHttpEgressRequest` at `:63`, imported `:5`), pinned by
+`disabled.driver.spec.ts:17` "still runs HTTP requests, in-process, when logic functions are disabled" —
+that is the HTTP_REQUEST path, already dispatched at `live.rs:773`.
+
+So the parity target for CODE / LOGIC_FUNCTION is **not** "embed a JS engine" (no Rust workspace crate
+provides one: the dependency scan over `Cargo.toml` and `crates/*/Cargo.toml` found no deno_core, boa_engine,
+rquickjs or rusty_v8 — only `serde_json`). It is: emit the reference's own disabled-driver contract, i.e. a
+step failure carrying `LOGIC_FUNCTION_DISABLED` and that sentence, instead of the generic
+`<TYPE> action execution is not available in this build` that `live.rs:785-788` produces today. What is
+already ported is the storage half only: `file/folder.rs:8/:84/:175` models the `built-logic-function`
+folder and `secure_http/error.rs:34/:46` names a `logic-function` egress origin. The only `transpile_*`
+symbols in the port (`metadata/api/handlers.rs:482/:786`) are metadata object/field transpilation — unrelated.
+This leg is source-derived and stays that way: the reference's step-test roots write rows, so under the
+read-only rule there will be no two-sided capture of a CODE step actually running.
+
+**MCP_TOOL needs an outbound MCP client, which the port does not have in any form.** Upstream
+`mcp-tool/services/mcp-tool-call.service.ts:90` calls `McpServerToolCallService.callTool`, resolving the
+server from flat metadata via `WorkspaceManyOrAllFlatEntityMapsCacheService` (`:31`) and
+`flat-mcp-server/types/flat-mcp-server.type.ts`; the module is
+`src/engine/metadata-modules/mcp-server/` (`mcp-server-client.module.ts`, `mcp-server.service.ts`,
+`services/`, `types/`, `dtos/`, `entities/`). The port has the *declaration* half of that plane —
+`mcpServer` / `mcpServers` roots at `metadata/api/service.rs:12320` and `:12325`, the
+`("mcpServers", "ApplicationContentItem")` selection pair at `metadata/api/selection.rs:126` and `:148`, the
+`mcpServerId` settings validator at `workflow/actions/settings.rs:1866`, and the fixture steps in
+`workflow/actions/tests.rs:277` and `:1580` — plus `routes/discovery/mcp.rs` (114 lines), which is the
+OAuth-protected-resource 401 surface that advertises this server *as* an MCP endpoint. A grep for
+`tools/call`, `mcp_client`, `McpClient`, `callTool` and `call_tool` across `crates/` returned 0 files, so
+there is no client to call. The open work is therefore: a JSON-RPC MCP client (initialize → tools/list →
+tools/call) honouring the existing secure-HTTP egress policy, a per-workspace `mcpServer` row store with
+credentials, and the `remove-null-tool-arguments` step (`mcp-tool/utils/remove-null-tool-arguments.util.ts`)
+before dispatch.
+
+Both carve-outs are recorded so #159 cannot be read as "7 types left to port" once batch T lands: after it,
+the fall-through arm carries exactly these three, and the `live.rs:1284-1318` pin must be re-pointed at one
+of them (not deleted) by whoever closes this row.
