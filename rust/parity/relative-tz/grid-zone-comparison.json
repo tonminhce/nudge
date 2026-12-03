@@ -1,0 +1,259 @@
+{
+  "surface": "People record index grid cell for the Creation date column",
+  "row": "Bob Diaz",
+  "instant": "2026-11-28T16:44:12.635Z",
+  "codePathPort": "record_fields.rs display_date_time -> date_format.rs format_date_time_at:212-213 -> relative_distance_in_zone:259-276",
+  "codePathReference": "formatDateTimeString.ts:31-37 -> formatDateISOStringToRelativeDate.ts:6-61 (Temporal.Now.zonedDateTimeISO(timeZone))",
+  "zones": [
+    {
+      "slug": "UTC",
+      "port": {
+        "zone": "UTC",
+        "resolvedZone": "UTC",
+        "browserOffsetMinutes": 0,
+        "label": "5 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 129,
+          "w": 67.34,
+          "h": 16
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://127.0.0.1:3121/objects/people",
+        "capturedAt": "2026-12-03T12:09:21.525Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "5 days ago"
+        ]
+      },
+      "reference": {
+        "zone": "UTC",
+        "resolvedZone": "UTC",
+        "browserOffsetMinutes": 0,
+        "label": "5 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 127,
+          "w": 141,
+          "h": 20
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "capturedAt": "2026-12-03T12:10:38.230Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "5 days ago"
+        ]
+      },
+      "agree": true
+    },
+    {
+      "slug": "Asia_Tokyo",
+      "port": {
+        "zone": "Asia/Tokyo",
+        "resolvedZone": "Asia/Tokyo",
+        "browserOffsetMinutes": 540,
+        "label": "4 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 129,
+          "w": 68.02,
+          "h": 16
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://127.0.0.1:3121/objects/people",
+        "capturedAt": "2026-12-03T12:09:33.644Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "4 days ago"
+        ]
+      },
+      "reference": {
+        "zone": "Asia/Tokyo",
+        "resolvedZone": "Asia/Tokyo",
+        "browserOffsetMinutes": 540,
+        "label": "4 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 127,
+          "w": 141,
+          "h": 20
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "capturedAt": "2026-12-03T12:11:07.838Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "4 days ago"
+        ]
+      },
+      "agree": true
+    },
+    {
+      "slug": "Asia_Ho_Chi_Minh",
+      "port": {
+        "zone": "Asia/Ho_Chi_Minh",
+        "resolvedZone": "Asia/Saigon",
+        "browserOffsetMinutes": 420,
+        "label": "5 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 129,
+          "w": 67.34,
+          "h": 16
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://127.0.0.1:3121/objects/people",
+        "capturedAt": "2026-12-03T12:09:42.830Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "5 days ago"
+        ]
+      },
+      "reference": {
+        "zone": "Asia/Ho_Chi_Minh",
+        "resolvedZone": "Asia/Saigon",
+        "browserOffsetMinutes": 420,
+        "label": "5 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 127,
+          "w": 141,
+          "h": 20
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "capturedAt": "2026-12-03T12:11:34.827Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "5 days ago"
+        ]
+      },
+      "agree": true
+    },
+    {
+      "slug": "America_Los_Angeles",
+      "port": {
+        "zone": "America/Los_Angeles",
+        "resolvedZone": "America/Los_Angeles",
+        "browserOffsetMinutes": -480,
+        "label": "5 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 129,
+          "w": 67.34,
+          "h": 16
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://127.0.0.1:3121/objects/people",
+        "capturedAt": "2026-12-03T12:09:53.083Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "5 days ago"
+        ]
+      },
+      "reference": {
+        "zone": "America/Los_Angeles",
+        "resolvedZone": "America/Los_Angeles",
+        "browserOffsetMinutes": -480,
+        "label": "5 days ago",
+        "cellRect": {
+          "x": 1079,
+          "y": 127,
+          "w": 141,
+          "h": 20
+        },
+        "headerText": {
+          "x": 1099,
+          "y": 96,
+          "w": 83.66,
+          "h": 16
+        },
+        "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "capturedAt": "2026-12-03T12:12:02.437Z",
+        "loaded": true,
+        "rowCells": [
+          "People",
+          "B",
+          "Bob Diaz",
+          "-",
+          "5 days ago"
+        ]
+      },
+      "agree": true
+    }
+  ],
+  "distinctPortLabels": [
+    "4 days ago",
+    "5 days ago"
+  ],
+  "distinctReferenceLabels": [
+    "4 days ago",
+    "5 days ago"
+  ],
+  "zonePortMovement": true,
+  "zoneReferenceMovement": true
+}
