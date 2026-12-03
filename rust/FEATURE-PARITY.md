@@ -5598,3 +5598,50 @@ rust/tools/api-surface-diff.py` returns only the `includeDeprecated` machinery).
 is present and non-null on both planes, so no row is expected — and the instrument cannot see the
 difference this work removed. That blind spot is a differ-fidelity item, recorded here rather than
 scored.
+
+## #289 — `createFileUpload` is a metadata-plane root in the reference and a core-plane root here, and the port's metadata copy is a stub (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
+
+The `list-at-string-bang-in-file-folder` divergence in the #264 battery is plane placement, not coercion.
+Three independent readings:
+
+- **Reference wire.** Core `Mutation` refuses the field outright: `GRAPHQL_VALIDATION_FAILED` /
+  `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and
+  `hasDataKey: false` (leg `list-at-string-bang-in-file-folder` in the 13:02:27Z capture, label
+  `pm-2596bd37`). The port answers `BAD_USER_INPUT` / `Argument "fileFolder" is required`, i.e. it found
+  the root and got as far as argument processing.
+- **Reference source.** `engine/core-modules/file/file-upload/resolvers/file-upload.resolver.ts:28` is
+  `@MetadataResolver()`, with `createFileUpload` at `:50` and `completeFileUpload` at `:95` — one resolver,
+  mounted on the metadata plane. The port's own vendored SDK asset agrees:
+  `routes/rest_app/assets/twenty-client-sdk-metadata.mjs:8915` issues `createFileUpload` through the
+  metadata client.
+- **Port wire, both planes.** `POST /graphql mutation{ createFileUpload{ fileId } }` reaches the real
+  handler (`BAD_USER_INPUT` / `Argument "fileFolder" is required`), and `POST /metadata` for the same root
+  reaches a *different* implementation: `completeFileUpload(fileId: 00000000-…)` answers
+  `{"data":{"completeFileUpload":{"id":null,"url":null}}}` with no `errors` key, while the same mutation
+  on `/graphql` answers `PERMISSION_DENIED` / `Entity performing the request does not have permission`.
+  The null-with-no-error shape is the stub: `metadata/api/handlers.rs:267` routes any name in
+  `STUB_ROOTS` to `stub_root` (`:295`), which returns `stub_root_value(root.return_type)` (`:315`) without
+  touching storage, and `createFileUpload` is declared there as a `StubRoot` in
+  `metadata/api/service.rs:12665`.
+
+So the port carries the root twice: the working implementation on core (`query/entry/graphql.rs:3659` in
+the root-name list, `:3713` the dispatch arm, `:5037` the `Mutation` `field_entry`, plus
+`query/entry/schema.rs:523` and its SDL pin at `:1469`) and a placeholder on metadata. The sibling is
+worse: `abortFileUpload` exists on core and is refused on `/metadata`
+(`Cannot query field "abortFileUpload" on type "Mutation".`), so two of the three file roots sit on the
+plane the reference does not use. The 2026-12-01 probe recorded in `rust/UI_PARITY.md:9655-9663` already
+accepted these as port-only core surface; #289 is that decision revisited with the reference's own
+decorator as evidence.
+
+**Why nothing was changed here.** Deleting the core declaration is not a rename — it moves uploads onto
+the stub. `front-core/src/file_upload.rs:246`, `:258`, `:265` build their requests with
+`RequestOptions::new(Endpoint::Core)`, and `front-core/src/client.rs:16-20` maps `Endpoint::Core` to
+`/graphql` (`Endpoint::Metadata` → `/metadata`, already used by `front-app/src/auth_pages.rs:368`). A
+core-side removal alone would make every files-field upload receive a null `FileUploadTarget` instead of
+an `uploadUrl`. The order that keeps the feature working is: (1) implement the three roots in the
+metadata plane (`metadata/api/handlers.rs`, `metadata/api/service.rs` — meta-converge's files, and
+`STUB_ROOTS` must stop claiming them); (2) drop the core `field_entry`, the dispatch arm, the root-name
+entry, the SDL line and the two pins here; (3) repoint the three `RequestOptions::new` calls; (4) verify
+the upload flow in a browser plus `build-frontend.sh` and a wasm-clippy leg, since step 3 is
+`cfg(target_arch = "wasm32")` code the host lint cannot see. Steps 2 and 3 are this lane's and the
+frontend's; step 1 is not, so #289 stays open pending the metadata handlers rather than being half-landed.
