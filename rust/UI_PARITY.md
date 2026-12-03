@@ -9538,4 +9538,52 @@ open after that merge.
 Batch M's merge order, per-lane owners and the predicted row movement are in
 `rust/parity/RESUME-2026-12-03-M.md`.
 
+## Batch M gate verdict (2026-12-03, tree `1441a87b`)
+
+Canonical gate legs, each read from the rc marker written into its own log rather than from the wrapper's
+exit status:
+
+| leg | command | verdict |
+|---|---|---|
+| format | `cargo fmt --all --check` | `FMT_RC=0` (`/tmp/batchM-fmt.log`) |
+| lint | `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0`, finished in 51.51 s (`/tmp/batchM-clippy.log`) |
+| tests | `bash rust/tools/test-workspace.sh` | `HARNESS_RC=0` at `/tmp/batchM-gate.log:3211` — 3,133 `test … ok`, zero `test result: FAILED`, isolated DB `nudge_workspace_test_86082`, redis 6387, metadata redis `redis://127.0.0.1:6380/15` |
+
+Merge composition (no source file in the batch came from a lane whose gate was never run — the
+core-workflows slice landed as evidence only, `git diff --name-only` on its merge range carried 0 `.rs`):
+`1412de5c` + `b5d73ba1` + `1441a87b` (the `#203` answer-core seam pinned on main's
+`core_operation(&…, selected: &SelectedOperation, variables)` at
+`rust/crates/server/src/query/entry/graphql.rs:3617`; non-vacuity proved by
+`bash rust/parity/core-workflows/flip-203.sh` → `FLIP_RED_RC=101` / `ARM_RESTORED=1` / `FLIP_GREEN_RC=0`).
+Two lane hunks were REJECTED because main already moved past them: the `query/entry/schema.rs` SDL
+registration (it would publish `answerToolCall` into `schema_type_specs`, which the reference hides from
+introspection on both planes) and a `core_operation(field, variables, is_query)` signature.
+
+Ownership rulings recorded so the next batch cannot re-create the collision:
+
+- `crates/server/src/workflow/**` has ONE landing path: branch `feature/workflow-wake` (`301041dd`).
+  `git diff feature/workflow-wake feature/auth-flow-pages -- rust/crates/server/src/workflow` measured
+  EMPTY, so the two branches carry identical committed content; only `.worktrees/auth-flow-pages` holds
+  newer UNCOMMITTED edits (`pending_wake_up.rs` 1,168 lines vs the committed 1,244, `wake.rs` 967), and
+  that worktree is read-only source material for the wake lane.
+- `metadata/api/**` belongs to the meta-converge lane, which also carries the salvaged `#227` public-auth
+  slice as `8618cab7` (from `feature/md-error-envelope@17c93cc7`). That slice has never been compiled:
+  the visibility of `service::stub_root` / `stub_root_value` is unverified, so `#227` stays OPEN.
+- `#233` (front-app command-menu read → `Application.commandMenuItems`, `records.rs:62` + `:251-256`) is a
+  merge BLOCKER for `feature/md-error-envelope`, not a follow-up: the port's current request shape is
+  rejected by the reference (`Unknown argument "paging" on field "Query.commandMenuItems"`) and the harness
+  cannot see it because `metadata/api/test_support.rs:160` bypasses `validate()`.
+
+Frontend state measured on this tree, so the stub-page count stops being quoted from a stale round:
+`crates/front-app/src/app.rs` has 4 `StubPage` arms left — `:301` `/workspace-activation`, `:302`
+`/create/profile`, `:316` `/getting-started`, `:321` `/chat/*rest`. `/chat/*rest` is the only one whose
+upstream counterpart is a real surface (thread list, composer, agent-run stream over
+`onAgentChatEvent`), so it is the next frontend dispatch. `feature/auth-flow-pages` replaces the
+`/workspace-activation` and `/create/profile` era with `auth_pages/steps.rs` and its four onboarding
+routes (`app.rs:308-311` on that branch); the branch's `-88` in `pages/utility.rs` is that relocation, and
+its redirect is pinned by `steps.rs:1332-1347`, not by a deleted assertion.
+
+Nothing in this section claims parity for an unmeasured row: `#227`, `#232`, `#233`, `#164`, `#230`,
+`#235` (`/chat/*rest`) and the `#220`/`#222` wake wiring all remain OPEN pending two-sided captures.
+
 
