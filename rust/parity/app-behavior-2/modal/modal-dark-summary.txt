@@ -1,0 +1,4 @@
+# modal / dark
+selector: ref=MISSING | port=[role=dialog]
+
+Two-sided: BLOCKED: reference leg missing (modal/ref-dark-dom-summary.json) / port captured

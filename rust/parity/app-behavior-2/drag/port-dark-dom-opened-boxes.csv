@@ -1,0 +1,43 @@
+i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
+0,-1,0,div,"record-column-drag-clone","",,"",483,88,150,33
+1,0,1,span,"record-header-cell","columnheader",,"",483,88,150,32
+2,1,2,div,"record-header-title","button",0,"",483,88,149,32
+3,2,3,span,"record-column-icon","",,"",491,96,16,16
+4,3,4,svg,"tabler-icon tabler-icon-mail","",,"",491,96,16,16
+5,4,5,path,"","",,"",493,99.33,12,9.33
+6,4,5,path,"","",,"",493,100.67,12,4
+7,2,3,div,"t-tooltip-trigger","",,"",511,96,40.33,16
+8,7,4,span,"record-header-label","",,"",511,96,40.33,16
+9,2,3,span,"","",,"",0,0,0,0
+10,1,2,div,"t-menu-root record-column-menu","menu",,"Column options",0,0,0,0
+11,10,3,div,"t-menu-content","",,"",0,0,0,0
+12,11,4,button,"t-menu-item","menuitem",0,"",0,0,0,0
+13,12,5,span,"t-menu-itemStartIcon","",,"",0,0,0,0
+14,13,6,svg,"tabler-icon tabler-icon-filter","",,"",0,0,0,0
+15,14,7,path,"","",,"",0,0,0,0
+16,12,5,span,"t-menu-itemLabel","",,"",0,0,0,0
+17,12,5,span,"t-menu-itemEnd","",,"",0,0,0,0
+18,11,4,button,"t-menu-item","menuitem",-1,"",0,0,0,0
+19,18,5,span,"t-menu-itemStartIcon","",,"",0,0,0,0
+20,19,6,svg,"tabler-icon tabler-icon-arrows-sort","",,"",0,0,0,0
+21,20,7,path,"","",,"",0,0,0,0
+22,20,7,path,"","",,"",0,0,0,0
+23,18,5,span,"t-menu-itemLabel","",,"",0,0,0,0
+24,18,5,span,"t-menu-itemEnd","",,"",0,0,0,0
+25,11,4,button,"t-menu-item","menuitem",-1,"",0,0,0,0
+26,25,5,span,"t-menu-itemStartIcon","",,"",0,0,0,0
+27,26,6,svg,"tabler-icon tabler-icon-arrow-right","",,"",0,0,0,0
+28,27,7,path,"","",,"",0,0,0,0
+29,27,7,path,"","",,"",0,0,0,0
+30,27,7,path,"","",,"",0,0,0,0
+31,25,5,span,"t-menu-itemLabel","",,"",0,0,0,0
+32,25,5,span,"t-menu-itemEnd","",,"",0,0,0,0
+33,11,4,button,"t-menu-item","menuitem",-1,"",0,0,0,0
+34,33,5,span,"t-menu-itemStartIcon","",,"",0,0,0,0
+35,34,6,svg,"tabler-icon tabler-icon-eye-off","",,"",0,0,0,0
+36,35,7,path,"","",,"",0,0,0,0
+37,35,7,path,"","",,"",0,0,0,0
+38,35,7,path,"","",,"",0,0,0,0
+39,33,5,span,"t-menu-itemLabel","",,"",0,0,0,0
+40,33,5,span,"t-menu-itemEnd","",,"",0,0,0,0
+41,10,3,div,"t-menu-separator","separator",,"",0,0,0,0

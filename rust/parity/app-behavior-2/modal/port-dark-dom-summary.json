@@ -1,0 +1,706 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "dark",
+    "origin": "http://127.0.0.1:3000",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T05:30:15.554Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "modal",
+  "sel": "[role=dialog]",
+  "steps": [
+    {
+      "rep": 0,
+      "appearedMs": 76,
+      "trigger": "Add column",
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 157,
+          "rect": {
+            "x": 1232,
+            "y": 127,
+            "w": 200,
+            "h": 256
+          },
+          "attrs": {
+            "id": "t-popover-5-content",
+            "class": "t-popover-content record-column-add-popover",
+            "role": "dialog",
+            "tabindex": "-1",
+            "aria-labelledby": "t-popover-5-trigger",
+            "data-state": "open",
+            "data-align": "end"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "record-column-add-search-input",
+              "aria-label": "Search fields",
+              "placeholder": "Search fields",
+              "type": "search"
+            },
+            "cls": "record-column-add-search-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "record-column-add-search-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-column-add-search",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "t-popover-content",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "opacity / 0.15s / ease-out",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "127px 8px 517px 1232px",
+            "top": "127px",
+            "right": "8px",
+            "bottom": "517px",
+            "left": "1232px",
+            "width": "200px",
+            "height": "256px",
+            "max-width": "1430px",
+            "max-height": "none",
+            "min-width": "200px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "0px",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "16px",
+            "border-top-width": "1px",
+            "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-top-style": "solid",
+            "border-left-width": "1px",
+            "border-left-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-left-style": "solid",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+            "background-color": "color(display-p3 0 0 0 / 0.5)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "100px 128px",
+            "filter": "none",
+            "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "auto",
+            "transition-property": "opacity",
+            "transition-duration": "0.15s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease-out",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 157,
+          "rect": {
+            "x": 1232,
+            "y": 127,
+            "w": 200,
+            "h": 256
+          },
+          "attrs": {
+            "id": "t-popover-5-content",
+            "class": "t-popover-content record-column-add-popover",
+            "role": "dialog",
+            "tabindex": "-1",
+            "aria-labelledby": "t-popover-5-trigger",
+            "data-state": "closed",
+            "data-align": "end",
+            "inert": ""
+          },
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "t-popover-5-trigger",
+              "class": "t-popover-trigger",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog",
+              "data-state": "closed",
+              "type": "button"
+            },
+            "cls": "t-popover-trigger",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(153, 200, 255)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "t-popover-trigger",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "t-popover",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table-head",
+                "role": "row",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table",
+                "role": "table",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-index",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "opacity / 0.15s / ease-in",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "127px 8px 517px 1232px",
+            "top": "127px",
+            "right": "8px",
+            "bottom": "517px",
+            "left": "1232px",
+            "width": "200px",
+            "height": "256px",
+            "max-width": "1430px",
+            "max-height": "none",
+            "min-width": "200px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "0px",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "16px",
+            "border-top-width": "1px",
+            "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-top-style": "solid",
+            "border-left-width": "1px",
+            "border-left-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-left-style": "solid",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+            "background-color": "color(display-p3 0 0 0 / 0.5)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "0.924798",
+            "transform": "none",
+            "transform-origin": "100px 128px",
+            "filter": "none",
+            "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "opacity",
+            "transition-duration": "0.15s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease-in",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "t-popover-5-trigger",
+              "class": "t-popover-trigger",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog",
+              "data-state": "closed",
+              "type": "button"
+            },
+            "cls": "t-popover-trigger",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(153, 200, 255)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "t-popover-trigger",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "t-popover",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table-head",
+                "role": "row",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table",
+                "role": "table",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-index",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rep": 1,
+      "appearedMs": 4,
+      "trigger": "Add column",
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 157,
+          "rect": {
+            "x": 1232,
+            "y": 127,
+            "w": 200,
+            "h": 256
+          },
+          "attrs": {
+            "id": "t-popover-5-content",
+            "class": "t-popover-content record-column-add-popover",
+            "role": "dialog",
+            "tabindex": "-1",
+            "aria-labelledby": "t-popover-5-trigger",
+            "data-state": "open",
+            "data-align": "end"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "record-column-add-search-input",
+              "aria-label": "Search fields",
+              "placeholder": "Search fields",
+              "type": "search"
+            },
+            "cls": "record-column-add-search-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "record-column-add-search-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-column-add-search",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "t-popover-content",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "opacity / 0.15s / ease-out",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "127px 8px 517px 1232px",
+            "top": "127px",
+            "right": "8px",
+            "bottom": "517px",
+            "left": "1232px",
+            "width": "200px",
+            "height": "256px",
+            "max-width": "1430px",
+            "max-height": "none",
+            "min-width": "200px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "0px",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "16px",
+            "border-top-width": "1px",
+            "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-top-style": "solid",
+            "border-left-width": "1px",
+            "border-left-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-left-style": "solid",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+            "background-color": "color(display-p3 0 0 0 / 0.5)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "0.979233",
+            "transform": "none",
+            "transform-origin": "100px 128px",
+            "filter": "none",
+            "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "auto",
+            "transition-property": "opacity",
+            "transition-duration": "0.15s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease-out",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 157,
+          "rect": {
+            "x": 1232,
+            "y": 127,
+            "w": 200,
+            "h": 256
+          },
+          "attrs": {
+            "id": "t-popover-5-content",
+            "class": "t-popover-content record-column-add-popover",
+            "role": "dialog",
+            "tabindex": "-1",
+            "aria-labelledby": "t-popover-5-trigger",
+            "data-state": "closed",
+            "data-align": "end",
+            "inert": ""
+          },
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "t-popover-5-trigger",
+              "class": "t-popover-trigger",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog",
+              "data-state": "closed",
+              "type": "button"
+            },
+            "cls": "t-popover-trigger",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(153, 200, 255)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "t-popover-trigger",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "t-popover",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table-head",
+                "role": "row",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table",
+                "role": "table",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-index",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "opacity / 0.15s / ease-in",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "127px 8px 517px 1232px",
+            "top": "127px",
+            "right": "8px",
+            "bottom": "517px",
+            "left": "1232px",
+            "width": "200px",
+            "height": "256px",
+            "max-width": "1430px",
+            "max-height": "none",
+            "min-width": "200px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "0px",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "16px",
+            "border-top-width": "1px",
+            "border-top-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-top-style": "solid",
+            "border-left-width": "1px",
+            "border-left-color": "color(display-p3 0.133 0.133 0.133)",
+            "border-left-style": "solid",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "rgba(0, 0, 0, 0.16) 2px 4px 16px 0px, rgba(0, 0, 0, 0.08) 0px 2px 4px 0px",
+            "background-color": "color(display-p3 0 0 0 / 0.5)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "0.924225",
+            "transform": "none",
+            "transform-origin": "100px 128px",
+            "filter": "none",
+            "backdrop-filter": "blur(12px) saturate(2) contrast(1) brightness(1.3)",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "opacity",
+            "transition-duration": "0.15s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease-in",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "t-popover-5-trigger",
+              "class": "t-popover-trigger",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog",
+              "data-state": "closed",
+              "type": "button"
+            },
+            "cls": "t-popover-trigger",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(153, 200, 255)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "t-popover-trigger",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "t-popover",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table-head",
+                "role": "row",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-table",
+                "role": "table",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "record-index",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

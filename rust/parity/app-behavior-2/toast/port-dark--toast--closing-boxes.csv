@@ -1,0 +1,20 @@
+i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
+0,-1,0,div,"t-toast-viewport","region",-1,"Notifications",1132,836.16,296,51.84
+1,0,1,div,"t-toast-item","",,"",1132,837.75,296,51.84
+2,1,2,div,"t-toast-item-content","",,"",1132,837.75,296,49.77
+3,2,3,div,"t-toast","status",,"",1132,845.75,296,46
+4,3,4,div,"t-toast-progress","",,"",1132,845.75,296,46
+5,4,5,div,"t-toast-countdown","",,"",1132,845.75,271.33,46
+6,3,4,div,"t-toast-header","",,"",1140,853.75,280,30
+7,6,5,div,"t-toast-icon","",,"",1140,860.75,16,16
+8,7,6,svg,"tabler-icon tabler-icon-square-rounded-check","",,"Success",1140,860.75,16,16
+9,8,7,path,"","",,"",1146,867.42,4,2.67
+10,8,7,path,"","",,"",1142,862.75,12,12
+11,6,5,div,"t-toast-message","",,"",1164,853.75,224,30
+12,6,5,div,"t-toast-actions","",,"",1396,856.75,24,24
+13,12,6,button,"t-toast-dismiss","",0,"Close",1396,856.75,24,24
+14,13,7,span,"t-toast-dismiss-content","",,"",1401,861.75,14,14
+15,14,8,span,"t-toast-dismiss-icon","",,"",1401,861.75,14,14
+16,15,9,svg,"tabler-icon tabler-icon-x","",,"",1401,861.75,14,14
+17,16,10,path,"","",,"",1404.5,865.25,7,7
+18,16,10,path,"","",,"",1404.5,865.25,7,7

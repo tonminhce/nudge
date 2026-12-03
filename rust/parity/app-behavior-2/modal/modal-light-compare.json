@@ -1,0 +1,10 @@
+{
+  "scenario": "modal",
+  "theme": "light",
+  "ref": {
+    "present": false
+  },
+  "port": {
+    "present": true
+  }
+}

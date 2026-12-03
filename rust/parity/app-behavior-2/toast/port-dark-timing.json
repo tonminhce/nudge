@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "dark",
+    "origin": "http://127.0.0.1:3000",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T05:30:17.350Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "toast",
+  "timing": [
+    {
+      "rep": 0,
+      "open": {
+        "appearedMs": 174,
+        "firstDomMutationMs": 758.3,
+        "lastDomMutationMs": 3151.2,
+        "firstStyleEventMs": 3176.6,
+        "lastStyleEventMs": 3180.4,
+        "firstVisualChangeMs": 3176.8,
+        "lastVisualChangeMs": 3580.2,
+        "enterWindowMs": 403.4,
+        "sampleCount": 644,
+        "sampleIntervalMedianMs": 6.1,
+        "sampleIntervalMaxMs": 45.4,
+        "mutationCount": 14,
+        "styleEventCount": 4,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity",
+          "animationstart:_toastCountdown_1vuo8_1"
+        ]
+      },
+      "exit": {
+        "goneMs": 292,
+        "closingState": {
+          "m": true,
+          "w": 296,
+          "op": "1",
+          "disp": "flex",
+          "anim": 4
+        },
+        "firstDomMutationMs": 4.1,
+        "lastDomMutationMs": 513.2,
+        "firstStyleEventMs": 10.7,
+        "lastStyleEventMs": 509.5,
+        "firstVisualChangeMs": 10.5,
+        "lastVisualChangeMs": 520.7,
+        "enterWindowMs": 510.2,
+        "sampleCount": 95,
+        "sampleIntervalMedianMs": 5.8,
+        "sampleIntervalMaxMs": 32.1,
+        "mutationCount": 4,
+        "styleEventCount": 9,
+        "styleEventNames": [
+          "transitioncancel:transform",
+          "transitioncancel:grid-template-rows",
+          "transitioncancel:opacity",
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity",
+          "transitionend:grid-template-rows",
+          "transitionend:opacity",
+          "transitionend:transform"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 1,
+      "open": {
+        "appearedMs": null,
+        "firstDomMutationMs": 657.1,
+        "lastDomMutationMs": 3040,
+        "firstStyleEventMs": null,
+        "lastStyleEventMs": null,
+        "firstVisualChangeMs": null,
+        "lastVisualChangeMs": null,
+        "enterWindowMs": null,
+        "sampleCount": 2198,
+        "sampleIntervalMedianMs": 6.2,
+        "sampleIntervalMaxMs": 65.6,
+        "mutationCount": 13,
+        "styleEventCount": 0,
+        "styleEventNames": []
+      },
+      "exit": {
+        "goneMs": 0,
+        "closingState": null,
+        "firstDomMutationMs": null,
+        "lastDomMutationMs": null,
+        "firstStyleEventMs": null,
+        "lastStyleEventMs": null,
+        "firstVisualChangeMs": null,
+        "lastVisualChangeMs": null,
+        "enterWindowMs": null,
+        "sampleCount": 6,
+        "sampleIntervalMedianMs": 5.3,
+        "sampleIntervalMaxMs": 8.7,
+        "mutationCount": 0,
+        "styleEventCount": 0,
+        "styleEventNames": []
+      },
+      "trail": null
+    }
+  ]
+}

@@ -44,7 +44,7 @@ const CDP_PORT = Number(args.port ?? 9700 + (process.pid % 90));
 const ROOT = args.out ?? join(HERE, '..', 'parity', 'app-behavior-2');
 const REF_CREDS = args.creds ?? '/tmp/nudge-ref-creds.json';
 const PORT_TOKEN = args.token ?? '/tmp/beh-port-token.json';
-const SCENARIOS = (args.scenarios ?? 'modal,toast,side-panel,drag,focus')
+const SCENARIOS = (args.scenarios ?? 'modal,side-panel,drag,focus,toast')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -631,6 +631,8 @@ async function waitFor(predicate, ms = 15000, stepMs = 60) {
 }
 
 const READY_PRED = 'Boolean(document.querySelector("table,[role=grid],[class*=record],input"))';
+// Both sides stamp this on the sortable column header, so it is the shared "table hydrated" signal.
+const TABLE_READY = '[aria-roledescription="draggable"]';
 
 // ---- auth / seeding ---------------------------------------------------------------
 async function gotoPeople() {
@@ -866,18 +868,33 @@ async function probe() {
 // ---- capture: two-sided legs per scenario -----------------------------------------
 const INSTALL_MARK = `(() => {
   window.__Q.markPre = () => { let i = 0; for (const el of document.querySelectorAll('*')) el.setAttribute('data-qpre', String(i++)); return i; };
-  window.__Q.tagNew = () => {
+  window.__Q.tagNew = (hintArg) => {
+    const needle = String(hintArg || '').trim();
     const out = [];
     for (const el of document.querySelectorAll('body *')) {
       if (el.hasAttribute('data-qpre')) continue;
       const s = getComputedStyle(el);
       const r = el.getBoundingClientRect();
-      if ((s.position === 'fixed' || s.position === 'absolute') && r.width >= 20 && r.height >= 10) {
-        el.setAttribute('data-qnew', '1');
-        out.push({ tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, pos: s.position, z: s.zIndex, op: s.opacity, shadow: s.boxShadow.slice(0, 60) });
+      if ((s.position === 'fixed' || s.position === 'absolute') && (r.width >= 20 || el.children.length > 0)) {
+        const znum = parseInt(s.zIndex, 10);
+        out.push({ el, tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), text: (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40), role: el.getAttribute('role'), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, pos: s.position, z: s.zIndex, op: s.opacity, shadow: s.boxShadow.slice(0, 60), area: r.width * r.height, znum: Number.isFinite(znum) ? znum : 0, kids: el.querySelectorAll('*').length });
       }
     }
-    return out;
+    const dragCls = /drag|clone|ghost|placeholder|drop/i;
+    out.forEach((o) => {
+      o.dragish = dragCls.test(o.cls) ? 1 : 0;
+      o.hintHit = needle && o.text && o.text.indexOf(needle) >= 0 ? 1 : 0;
+    });
+    // rank: the innermost new node that both carries the dragged header's label and looks drag-ish.
+    const tier = (o) => (o.hintHit && o.dragish ? 3 : o.hintHit ? 2 : o.dragish ? 1 : 0);
+    out.forEach((o) => { o.tier = tier(o); });
+    out.sort((a, b) => (b.tier - a.tier) || (a.area - b.area) || (b.znum - a.znum) || (b.kids - a.kids));
+    const plain = [];
+    out.forEach((o, idx) => {
+      o.el.setAttribute('data-qnew', idx === 0 ? 'top' : 'other');
+      plain.push({ tag: o.tag, cls: o.cls, role: o.role, text: o.text, rect: o.rect, pos: o.pos, z: o.z, op: o.op, shadow: o.shadow, area: Math.round(o.area), kids: o.kids, dragish: o.dragish, hintHit: o.hintHit, tier: o.tier, rank: idx === 0 ? 'top' : 'other' });
+    });
+    return plain;
   };
   window.__Q.clearMarks = () => { document.querySelectorAll('[data-qnew],[data-qpre]').forEach((el) => { el.removeAttribute('data-qnew'); el.removeAttribute('data-qpre'); }); return 'cleared'; };
   return 'mark-ok';
@@ -887,7 +904,7 @@ const SEL = {
   modal: '[role=dialog]',
   'side-panel': '[data-side-panel]',
   toast: '[role=region][aria-label="Notifications"]',
-  drag: '[data-qnew="1"]',
+  drag: '[data-qnew="top"]',
 };
 
 const STYLE_CSV_PROPS = [
@@ -980,16 +997,33 @@ async function waitForGone(sel, ms = 6000) {
   return { goneMs: null, closing, capped: true };
 }
 
-async function resetTo(page) {
+async function resetTo(page, readySel) {
   await pressEscape();
   await delay(100);
   await pressEscape();
   await delay(100);
   await session.goto(`${ORIGIN}${page}`);
   await waitFor(READY_PRED, 45000);
+  // The toast leg deliberately signs out, so a later scenario can bounce to /welcome; re-seed instead of capturing the sign-in page.
+  let reauth = 'none';
+  if (await ev('location.pathname === "/welcome" || /Continue|Sign in|Log in/i.test((document.body.innerText || "").slice(0, 400))')) {
+    reauth = SIDE;
+    if (SIDE === 'port') await authPort();
+    else await authRef();
+    await session.goto(`${ORIGIN}${page}`);
+    await waitFor(READY_PRED, 45000);
+  }
+  await ev(INSTALL);
+  await ev(INSTALL_MARK);
+  // The table hydrates after first paint; triggering before the column handles exist loses the rep.
+  const readyMs = readySel ? await waitForSel(readySel, 25000) : 0;
   await delay(1500);
   await ev(INSTALL);
   await ev(INSTALL_MARK);
+  // An expired session renders "Something went wrong", which would otherwise pass for an empty overlay.
+  const banner = await ev('(() => { const t = (document.body.innerText || "").replace(/\\s+/g, " "); const m = t.match(/Token has expired|Something went wrong|Unauthorized|Please log in/i); return m ? m[0] : null; })()');
+  if (banner) throw new Error(`SESSION_INVALID:${banner} — re-mint the token before this leg`);
+  return { readySel: readySel || null, readyMs, reauth };
 }
 
 async function gotoAuthFresh() {
@@ -1003,11 +1037,20 @@ async function gotoAuthFresh() {
 }
 
 // -- trigger implementations --------------------------------------------------------
+const ADD_COLUMN_SEL = '[aria-label="Add column"],.record-table-column-add-column-button,[data-testid*=add-column],[class*=add-column]';
 async function triggerAddColumn() {
-  return clickSel('[aria-label="Add column"],.record-table-column-add-column-button,button:has(*)');
+  const up = await waitForSel(ADD_COLUMN_SEL, 15000);
+  if (up === null) return { error: 'NO_ADD_COLUMN_BUTTON' };
+  return clickSel(ADD_COLUMN_SEL);
 }
 async function triggerRecordName() {
-  return clickRecordName('Bob Diaz');
+  // The name cell is virtualised: retry until a row carrying the seeded record is actually painted.
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const hit = await clickRecordName('Bob Diaz');
+    if (hit) return hit;
+    await delay(500);
+  }
+  return { error: 'NO_RECORD_NAME_CELL' };
 }
 async function triggerToastPath() {
   const mark = await ev(`(() => {
@@ -1026,7 +1069,16 @@ async function triggerToastPath() {
   await ev('(() => { const b = [...document.querySelectorAll("button,a")].find((x) => /forgot/i.test(x.textContent || "")); if (b) b.click(); return b ? "forgot" : null; })()');
   return 'email+continue+forgot';
 }
+// Column order read from the real header row (the drag clone is excluded so a mid-drag sample stays honest).
+async function headerOrder() {
+  const raw = await ev(`JSON.stringify([...document.querySelectorAll('[aria-roledescription="draggable"]')]
+    .filter((el) => !el.closest('.record-column-drag-clone') && getComputedStyle(el).position !== 'fixed')
+    .map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 18)))`);
+  return JSON.parse(raw);
+}
+let lastDrag = null;
 async function triggerDrag() {
+  const up = await waitForSel(TABLE_READY, 20000);
   const handle = await ev(`(() => {
     const el = document.querySelector('[aria-roledescription="draggable"]');
     if (!el) return null;
@@ -1034,9 +1086,26 @@ async function triggerDrag() {
     const r = el.getBoundingClientRect();
     return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, cursor: getComputedStyle(el).cursor });
   })()`);
-  if (!handle) return { error: 'NO_DRAGGABLE_HANDLE' };
+  if (!handle) {
+    const diag = JSON.parse(await ev(`JSON.stringify((() => {
+      const q = (s) => [...document.querySelectorAll(s)];
+      return {
+        url: location.pathname,
+        roleDesc: q('[aria-roledescription]').slice(0, 6).map((e) => e.getAttribute('aria-roledescription') + ':' + (e.getAttribute('class') || '').toString().slice(0, 30)),
+        draggableAttr: q('[draggable]').length,
+        headerCells: q('[class*=header-cell],[class*=headerCell],th,[role=columnheader]').length,
+        table: q('[class*=record-table],[role=grid],table').length,
+        rows: q('[role=row],[class*=record-table-row],[data-testid^="row-id-"]').length,
+        bodyText: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 160),
+      };
+    })())`));
+    return { error: 'NO_DRAGGABLE_HANDLE', up, diag };
+  }
   const h = JSON.parse(handle);
+  const hint = await ev(`(() => { const el = document.querySelector('[aria-roledescription="draggable"]'); return el ? (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 24) : ''; })()`);
   await ev('window.__Q.markPre()');
+  lastDrag = h;
+  lastDrag.hint = hint || '';
   await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: h.x, y: h.y });
   await delay(80);
   await session.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: h.x, y: h.y, button: 'left', clickCount: 1, buttons: 1 });
@@ -1044,7 +1113,13 @@ async function triggerDrag() {
     await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: h.x + i * 26, y: h.y + 4, buttons: 1 });
     await delay(40);
   }
-  return { ok: true, point: h, target: { x: h.x + 6 * 26, y: h.y + 4 } };
+  return {
+    ok: true,
+    point: h,
+    target: { x: h.x + 6 * 26, y: h.y + 4 },
+    up,
+    handleCount: await ev(`document.querySelectorAll('[aria-roledescription="draggable"]').length`),
+  };
 }
 async function releaseDrag(point, backToOrigin) {
   if (!point) return;
@@ -1092,7 +1167,17 @@ const SCENARIOS_CFG = {
     page: '/objects/people',
     sel: SEL.drag,
     trigger: triggerDrag,
-    close: null,
+    close: async () => {
+      if (!lastDrag) return 'no-drag-anchor';
+      // Escape cancels the drag before the drop, so no view write is committed on the read-only reference.
+      await pressEscape();
+      await delay(120);
+      await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: lastDrag.x, y: lastDrag.y + 4, buttons: 1 });
+      await delay(80);
+      await session.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: lastDrag.x, y: lastDrag.y + 4, button: 'left', buttons: 0 });
+      await delay(120);
+      return 'escape-cancel-then-release-at-origin';
+    },
   },
   focus: {
     page: '/objects/people',
@@ -1104,26 +1189,51 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
   const phases = [];
   const steps = [];
   const r = { rep, phases, steps };
-  await resetTo(cfg.page || '/objects/people');
+  const ready = await resetTo(cfg.page || '/objects/people', cfg.fresh ? null : TABLE_READY);
+  r.ready = ready;
   if (cfg.fresh) await gotoAuthFresh();
   if (name === 'drag') await ev('window.__Q.markPre()');
   await recordOpen(cfg.sel, phases);
   const from = Date.now();
+  if (name === 'drag') r.headerOrderBefore = await headerOrder();
   const trig = await cfg.trigger();
   r.trigger = trig;
-  const appearedMs = await waitForSel(cfg.sel, name === 'toast' ? 9000 : 6000);
-  r.appearedMs = appearedMs;
-  const tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagCapture(${JSON.stringify(cfg.sel)}))`));
-  r.tagged = tagged;
-  const capSel = tagged.tagged ? '[data-qcapture="1"]' : cfg.sel;
-  r.capSel = capSel;
+  let appearedMs = null;
+  let capSel = cfg.sel;
   if (name === 'drag') {
-    r.newNodes = JSON.parse(await ev('JSON.stringify(window.__Q.tagNew())'));
+    const t0 = Date.now();
+    let tagged = [];
+    let k = 0;
+    // Keep the pointer jittering: both drag layers only publish the ghost on a live drag event.
+    while (Date.now() - t0 < 2500) {
+      k += 1;
+      const bx = lastDrag ? lastDrag.x + (k % 2 ? 12 : -12) : 0;
+      await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: bx, y: (lastDrag ? lastDrag.y : 0) + 4, buttons: 1 }).catch(() => {});
+      tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagNew(${JSON.stringify((lastDrag && lastDrag.hint) || '')}))`));
+      const top = tagged[0];
+      if (top && (top.tier === 3 || top.tier === 2)) break;
+      await delay(16);
+    }
+    r.newNodes = tagged;
+    r.topNode = tagged[0] || null;
+    appearedMs = Date.now() - t0;
+    capSel = tagged.length ? SEL.drag : cfg.sel;
+  } else {
+    appearedMs = await waitForSel(cfg.sel, name === 'toast' ? 9000 : 6000);
+    const tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagCapture(${JSON.stringify(cfg.sel)}))`));
+    r.tagged = tagged;
+    capSel = tagged.tagged ? '[data-qcapture="1"]' : cfg.sel;
   }
+  r.appearedMs = appearedMs;
+  r.capSel = capSel;
   await delay(120);
   const opened = await grabStep(capSel, 'opened');
   if (rep === 0) await shoot(dir, `${prefix}--${name}`, opened);
   steps.push(opened);
+  if (name === 'drag') {
+    r.midDragInventory = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-qnew],[class*="drag-clone"],[class*="drop-slot"],[class*="drag-select"],[class*="dragging"]')].slice(0, 10).map((el) => { const b = el.getBoundingClientRect(); const st = getComputedStyle(el); return { tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), qnew: el.getAttribute('data-qnew'), rect: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }, pos: st.position, z: st.zIndex, opacity: st.opacity, transform: st.transform, shadow: st.boxShadow.slice(0, 80), transition: [st.transitionProperty, st.transitionDuration, st.transitionTimingFunction].join(' / '), anim: st.animationName + ' ' + st.animationDuration }; }))`));
+    r.bodyClassMidDrag = await ev('document.body.className');
+  }
   const openRec = await recordStop(capSel, phases, 'open');
   r.open = { appearedMs, ...summaryOfTiming(openRec) };
   r.rawOpenFrames = openRec.frames;
@@ -1155,10 +1265,7 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
     }
   }
   if (name === 'drag') {
-    await releaseDrag(r.trigger && r.trigger.point, true);
-    await delay(300);
-    await pressEscape();
-    r.headerOrderAfter = await ev(`JSON.stringify([...document.querySelectorAll('[aria-roledescription="draggable"]')].map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 18)))`);
+    r.headerOrderAfter = await headerOrder();
     r.midDragStyle = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-qnew="1"],[class*=drag-clone],[class*=drop-slot]')].slice(0, 8).map((el) => {
       const b = el.getBoundingClientRect();
       const s = getComputedStyle(el);
@@ -1176,7 +1283,7 @@ async function runFocusRep(dir, prefix, rep) {
   const phases = [];
   const trail = [];
   const r = { rep, phases, trail };
-  await resetTo('/objects/people');
+  r.ready = await resetTo('/objects/people', TABLE_READY);
   r.initialFocus = JSON.parse(await ev('JSON.stringify(window.__Q.focusInfo())'));
   r.tableContract = JSON.parse(await ev(`(() => {
     const q = (s) => [...document.querySelectorAll(s)];
@@ -1319,7 +1426,7 @@ async function capture() {
     const timing = [];
     const wire = [];
     for (const rep of sc.reps) {
-      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, trigger: rep.trigger, closeHow: rep.closeHow, headerOrderAfter: rep.headerOrderAfter, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
+      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
       timing.push({ rep: rep.rep, open: rep.open, exit: rep.exit, trail: rep.trail ? rep.trail.length : null, keyboardDragTiming: rep.keyboardDragTiming, panelExit: rep.panelExit });
       wire.push({ rep: rep.rep, phases: rep.phases, entries: rep.wire });
       if (rep.rep === 0 && rep.steps) {
