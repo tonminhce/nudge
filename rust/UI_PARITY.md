@@ -10265,3 +10265,29 @@ Consequences to carry into other lanes:
   the measured universe are different claims — the second is the one that survives a retained DB.
 - The batch Q/P harness legs report `passed=3239 failed=0` on their own retained DBs; those numbers are
   reproducible on a fresh DB, but a per-test row assertion inside them is not necessarily.
+
+## The landed-URL guard is merged but its first certified run rejected all four legs — three distinct causes, only one is a port finding (2026-12-03, tool `3432d47d`, log `/tmp/recap-master.log`)
+
+The recapture lane did the merge the increment-only way, and that is measured, not taken on faith: main's
+instrument is 88,841 bytes and the branch's is 97,878, so main's selectors (the toast e-mail + Continue +
+Forgot-password trigger, the `[aria-roledescription="draggable"]` handle, the 15-hop Tab trail) survived;
+`landedUrl` appears 0 times on main and 11 times on the branch; 0 `rust/crates` paths on the branch; the
+pre-rebase ref `2fb28ead` is kept. The lane also dropped its own `tagDelta`/synthetic-`DragEvent` transports
+as dead code rather than merging them, which is the right call given main's `snapPre` + tiered `tagNew`
+already sees in-place restyles.
+
+Then the matrix ran with the guard enforcing: `end 08:04:19 tool=3432d47d` after `leg port/light rc=1`,
+`ref/light rc=1`, `port/dark rc=1`, `ref/dark rc=1`. Reading the leg bodies rather than the rc:
+
+| cause | what the log says | whose problem |
+| --- | --- | --- |
+| **candidate port divergence** | port `side-panel found=5/5 … landed=["/objects/people/:id" ×5]` while the reference's same scenario reports `routeOk=yes` on `/objects/people` — i.e. the port changes the route to the record page where the reference keeps the index route and renders the panel in place (`nodes` 124 vs 60) | **port-side, OPEN.** Do NOT record it as a defect yet: the two sides may have been driven with different side-panel state. Settle it by reading the reference's side-panel setting for that workspace and re-running with both sides in the same mode; only then is it a divergence or a match. |
+| reference command-menu is still unmeasured | `command-menu found=0/5 landed=[null ×5]` with `errors=["0:\"[object Object]\" is not valid JSON" …]` on all five reps | **instrument-side.** The trigger's eval result is an object being fed to `JSON.parse`. So #216's missing command-menu pair has a named cause now — it is not the reference refusing, it is the tool. |
+| reference modal lost a rep | `modal found=4/5`, rep 4 died in `walk()` at `<anonymous>:95:20` with `Cannot read properties of null (reading 'getBoundingClientRect')` | **instrument-side** — the DOM serializer is not null-safe; a partially-resolved overlay costs a rep. |
+| focus scenario measures nothing | `focus found=5/5` but `enter=null exit=null nodes=null sampleMs=null` on BOTH sides | **instrument-side** — the focus legs have no timing path at all, so the keyboard-trail parity claim cannot come from this tool as written. |
+
+Consequence to carry: a guard that rejects a *correct* reference navigation is worse than no guard, because
+it discards the whole leg's artifacts. The per-scenario expectation must be a set of legal routes (opening a
+record into `/objects/people/:id` is legal for side-panel), not the single requested route. Until that is
+fixed, **none of the six scenarios is route-certified**, and the five two-sided scenarios landed earlier via
+`758ed690` keep their "two-sided but not route-proved" wording.
