@@ -2258,7 +2258,14 @@ Owner: ai-agents lane produced the instrument, artifacts, `src/ai/` module and
 Lane `feature/ai-runtime` (branched from `main` at `1b7acb6f`). The lane's first
 commit, `16786b8b` "Capture the live reference AI wire contract and the 22-case
 read-only runtime probe battery", is already on `main` (it is the merge-base), so
-13 commits are pending integration: `b5ebcd4b`→`a81bac77`.
+13 commits `b5ebcd4b`→`a81bac77` were pending integration; they are merged on
+`main` as `b50ad379` (+20,734 lines, 14 `src/ai/**` modules). The merged tree
+loses no `main` file — the two-dot `git diff main feature/ai-runtime` shows
+~38,881 deletions only because the merge-base predates those files, which the
+`git merge-tree` file-set comparison disproves. `metadata/api.rs` was resolved as
+a union (both the pre-existing methods test and the lane's subscription-framing
+test retained). fmt rc=0 and clippy rc=0 measured on the merged tree; the harness
+leg is held for the single batch-K gate.
 `git diff --name-only main...HEAD` touches only
 `rust/crates/server/src/ai/**` (14 files), `rust/parity/ai/**` (9 files: the four
 upstream contract digests, the answer probes, the instrument re-run artifacts and
@@ -2275,26 +2282,30 @@ lines captured by `rust/tools/ai-agent-parity.py` into
 | root | plane | port | reference | verdict |
 |---|---|---|---|---|
 | `chatThread` | Query `/metadata` | `ai/thread.rs:172` | `ai-chat/resolvers/agent-chat.resolver.ts:86` | **CLOSED** |
-| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502` | `agent-chat.resolver.ts:114` | **CLOSED** (registration pending) |
-| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517` | `agent-chat.resolver.ts:100` | **CLOSED** (registration pending) |
-| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122` | `agent-chat.resolver.ts:128` | **CLOSED** (registration pending) |
-| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528` | `agent-chat.resolver.ts:205` | **CLOSED** (registration pending) |
-| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567` | `agent-chat.resolver.ts:244` | **CLOSED** (registration pending) |
-| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **CLOSED** (registration pending) |
-| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969` | `agent-run.resolver.ts:86` | **CLOSED** (registration pending) |
-| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080` | `agent-run.resolver.ts:108` | **CLOSED** (registration pending) |
+| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502` | `agent-chat.resolver.ts:114` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517` | `agent-chat.resolver.ts:100` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122` | `agent-chat.resolver.ts:128` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528` | `agent-chat.resolver.ts:205` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567` | `agent-chat.resolver.ts:244` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969` | `agent-run.resolver.ts:86` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080` | `agent-run.resolver.ts:108` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
 | `onAgentChatEvent` | Subscription `/metadata` SSE | `ai/subscription.rs:488`, transport `metadata/api.rs:297` | `ai-chat/resolvers/agent-chat-subscription.resolver.ts:67` | **CLOSED** |
 | `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — body ported and live-tested, root not reachable**: `@CoreResolver`, so it must be registered in `query/entry/graphql.rs` + `query/entry/schema.rs`, both forbidden to this lane. Handover: `rust/parity/ai/registration-patch-2.txt`, "Core-plane seam" section. |
 
-"Registration pending" means the resolver is complete on this branch but
-`/metadata` still answers it through `metadata/api/handlers.rs:253`'s stub
-fall-through, because that file is forbidden here. The eight mutation arms are
-delivered as `rust/parity/ai/registration-patch-2.txt`, re-checked twice on
-`a81bac77`: `git apply --check` against this branch's `handlers.rs` answers rc=0,
-and `patch -p1 --dry-run` against **current** `main`'s `handlers.rs`
-(`main`@`5d7ad215`, 6131 lines, the same `chatThread`/stub-fall-through context
-block) also answers rc=0 — so the seam has not drifted while `main` advanced.
-`ai/mod.rs:20` already dispatches all ten names.
+The eight unreachable mutation rows are one routing gap, not eight missing
+resolvers. `metadata/api/handlers.rs:253` sends only the `chatThread` query to
+`crate::ai::dispatch`, and `:254` matches every name listed in `STUB_ROOTS`
+(`metadata/api/service.rs:10755`, all eight mutations present) before the
+fall-through can reach the AI arms that `ai/mod.rs:23-32` already declares. So
+`/metadata` answers the stub shape — a live `sendChatMessage` returns
+`{"data":{"sendChatMessage":{"__typename":"SendChatMessageResult"}}}` instead of
+running `ai/chat.rs:1122`. `chatThread` and `onAgentChatEvent` are the two roots
+with a real leg: the query arm above, and `metadata/api.rs:379` →
+`subscription::open_stream` (`:903`) for the SSE. The remaining nine names
+(`registration-patch-2.txt`, plus the core-plane seam for `answerToolCall`) are
+tracked as one task: #196, owned by the lane that holds `handlers.rs` and
+`service.rs` in this batch.
 
 **The grant model replaced the owner-or-participant approximation.**
 `ai/access.rs::thread_grant_verdict` is the reference's
