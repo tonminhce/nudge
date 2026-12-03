@@ -1,0 +1,30 @@
+fetching reference /metadata introspection ...
+  types=730 roots={'Query': 163, 'Mutation': 309, 'Subscription': 5}
+fetching reference core /graphql introspection ...
+parsing port /metadata registries ...
+  port registry ops=477, live-accepted=477
+contract: /tmp/ai-parity-rerun/upstream-contract-2026-12-03.json (49 ops)
+surface: /tmp/ai-parity-rerun/port-surface-2026-12-03.json
+COUNTS {"opsConsidered": 48, "referenceDeclared": 48, "portDeclared": 48, "portResolvedLive": 48, "argsExact": 48, "dtoFieldsExact": 48, "readOpsNoArg": 19, "readOpsResolveOnPort": 13, "readOpsResolveOnReference": 3}
+reference-declared but port does NOT resolve (0): 
+live no-arg read probes (port vs reference __typename resolution):
+  chatThread                 port=err:GRAPHQL_VALIDATION_FAILED ref=err:GRAPHQL_VALIDATION_FAILED
+  getAiSystemPromptPreview   port=AiSystemPromptPreview ref=err:FORBIDDEN   
+  agentChatChannelThreadIds  port=err:GRAPHQL_VALIDATION_FAILED ref=err:GRAPHQL_VALIDATION_FAILED
+  agentChatChannelSummaries  port=err:             ref=err:FORBIDDEN   
+  agentChatChannels          port=err:             ref=err:FORBIDDEN   
+  agentChatChannelRoles      port=err:             ref=err:FORBIDDEN   
+  findManyAgents             port=err:             ref=err:FORBIDDEN   
+  findOneAgent               port=err:GRAPHQL_VALIDATION_FAILED ref=err:GRAPHQL_VALIDATION_FAILED
+  agentRuns                  port=err:GRAPHQL_VALIDATION_FAILED ref=err:GRAPHQL_VALIDATION_FAILED
+  agentRunSummaries          port=err:             ref=err:            
+  agentRunInsights           port=err:GRAPHQL_VALIDATION_FAILED ref=err:GRAPHQL_VALIDATION_FAILED
+  chatMessages               port=err:             ref=err:FORBIDDEN   
+  chatStreamCatchupChunks    port=ChatStreamCatchupChunks ref=err:FORBIDDEN   
+  agentChatOpenThreadsSummary port=AgentChatOpenThreadsSummary ref=err:FORBIDDEN   
+  aiChatUsage                port=err:             ref=err:FORBIDDEN   
+  aiChatUserCreditsUsage     port=err:             ref=err:FORBIDDEN   
+  findWorkspaceAiStats       port=WorkspaceAiStats ref=WorkspaceAiStats
+  getToolIndex               port=err:             ref=ToolIndexEntry  
+  getToolInputSchema         port=err:GRAPHQL_VALIDATION_FAILED ref=err:GRAPHQL_VALIDATION_FAILED
+rc=0

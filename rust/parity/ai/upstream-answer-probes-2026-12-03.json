@@ -1,0 +1,490 @@
+{
+ "after": {
+  "data": {
+   "agentChatThreads": {
+    "totalCount": 0
+   },
+   "agentMessages": {
+    "totalCount": 0
+   },
+   "agentTurns": {
+    "totalCount": 0
+   }
+  }
+ },
+ "before": {
+  "data": {
+   "agentChatThreads": {
+    "totalCount": 0
+   },
+   "agentMessages": {
+    "totalCount": 0
+   },
+   "agentTurns": {
+    "totalCount": 0
+   }
+  }
+ },
+ "capturedAt": "2026-12-03",
+ "cases": {
+  "answerToolCall-array-response": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "response must be an object",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-bad-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "threadId must be a UUID",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-empty-model-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "The tool call to answer could not be found",
+     "subCode": "TOOL_CALL_NOT_FOUND",
+     "userFriendlyMessage": "This request for input could not be found."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-empty-thread-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "threadId must be a UUID",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-empty-tool-call-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "toolCallId should not be empty",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-extra-top-level-field": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Cannot query field \"bogus\" on type \"AnswerToolCallResult\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-flat-args": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Unknown argument \"threadId\" on field \"Mutation.answerToolCall\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Unknown argument \"toolCallId\" on field \"Mutation.answerToolCall\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Unknown argument \"response\" on field \"Mutation.answerToolCall\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"answerToolCall\" argument \"input\" of type \"AnswerToolCallInput!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-input-shape": {
+   "data": {
+    "in": null,
+    "res": null
+   },
+   "errors": [],
+   "http": 200
+  },
+  "answerToolCall-missing-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"answerToolCall\" argument \"input\" of type \"AnswerToolCallInput!\" is required, but it was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-non-object-response": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "response must be an object",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-non-object-result": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"answerToolCall\" of type \"AnswerToolCallResult!\" must have a selection of subfields. Did you mean \"answerToolCall { ... }\"?",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-null-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Expected value of type \"AnswerToolCallInput!\", found null.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-null-response": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Expected value of type \"JSON!\", found null.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-null-thread-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Expected value of type \"UUID!\", found null.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-null-tool-call-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Expected value of type \"String!\", found null.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-number-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Expected value of type \"AnswerToolCallInput!\", found 5.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-number-model-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "String cannot represent a non string value: 5",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-number-thread-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "UUID must be a string",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-number-tool-call-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "String cannot represent a non string value: 5",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-object-model-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "String cannot represent a non string value: {}",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-only-threadId": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"AnswerToolCallInput.toolCallId\" of required type \"String!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"AnswerToolCallInput.response\" of required type \"JSON!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-string-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Expected value of type \"AnswerToolCallInput!\", found \"x\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-two-violations": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "message": "threadId must be a UUID, toolCallId should not be empty, response must be an object",
+     "subCode": null,
+     "userFriendlyMessage": "An error occurred."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-unknown-input-field": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"AnswerToolCallInput.threadId\" of required type \"UUID!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"AnswerToolCallInput.toolCallId\" of required type \"String!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"AnswerToolCallInput.response\" of required type \"JSON!\" was not provided.",
+     "subCode": null,
+     "userFriendlyMessage": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "message": "Field \"bogus\" is not defined by type \"AnswerToolCallInput\".",
+     "subCode": null,
+     "userFriendlyMessage": null
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "The tool call to answer could not be found",
+     "subCode": "TOOL_CALL_NOT_FOUND",
+     "userFriendlyMessage": "This request for input could not be found."
+    }
+   ],
+   "http": 200
+  },
+  "answerToolCall-uppercase-uuid": {
+   "data": null,
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "message": "The tool call to answer could not be found",
+     "subCode": "TOOL_CALL_NOT_FOUND",
+     "userFriendlyMessage": "This request for input could not be found."
+    }
+   ],
+   "http": 200
+  }
+ },
+ "plane": "core /graphql"
+}

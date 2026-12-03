@@ -2253,6 +2253,197 @@ Open rows (all still declared-stub, with the blocking reason):
 Owner: ai-agents lane produced the instrument, artifacts, `src/ai/` module and
 `registration-patch.txt`; main integration applies the patch and runs the gate.
 
+### AI runtime roots and the grant model (2026-12-03)
+
+Lane `feature/ai-runtime` (branched from `main` at `1b7acb6f`). The lane's first
+commit, `16786b8b` "Capture the live reference AI wire contract and the 22-case
+read-only runtime probe battery", is already on `main` (it is the merge-base), so
+13 commits are pending integration: `b5ebcd4b`→`a81bac77`.
+`git diff --name-only main...HEAD` touches only
+`rust/crates/server/src/ai/**` (14 files), `rust/parity/ai/**` (9 files: the four
+upstream contract digests, the answer probes, the instrument re-run artifacts and
+the handover patch), `rust/FEATURE-PARITY.md` (this section, append-only) and
+`rust/crates/server/src/metadata/api.rs` — the last one is outside the owned
+paths and is recorded as a deviation below. `metadata/api/handlers.rs`,
+`main.rs`, `query/**`, `workflow/**`, `routes/**`, `front-**` and
+`UI_PARITY.md` are untouched (`grep -E` over that file list answers 0).
+
+Reference pins are `packages/twenty-server/src/engine/metadata-modules/ai/…`
+lines captured by `rust/tools/ai-agent-parity.py` into
+`rust/parity/ai/upstream-contract-2026-12-03.json`; port pins are this branch.
+
+| root | plane | port | reference | verdict |
+|---|---|---|---|---|
+| `chatThread` | Query `/metadata` | `ai/thread.rs:172` | `ai-chat/resolvers/agent-chat.resolver.ts:86` | **CLOSED** |
+| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502` | `agent-chat.resolver.ts:114` | **CLOSED** (registration pending) |
+| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517` | `agent-chat.resolver.ts:100` | **CLOSED** (registration pending) |
+| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122` | `agent-chat.resolver.ts:128` | **CLOSED** (registration pending) |
+| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528` | `agent-chat.resolver.ts:205` | **CLOSED** (registration pending) |
+| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567` | `agent-chat.resolver.ts:244` | **CLOSED** (registration pending) |
+| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **CLOSED** (registration pending) |
+| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969` | `agent-run.resolver.ts:86` | **CLOSED** (registration pending) |
+| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080` | `agent-run.resolver.ts:108` | **CLOSED** (registration pending) |
+| `onAgentChatEvent` | Subscription `/metadata` SSE | `ai/subscription.rs:488`, transport `metadata/api.rs:297` | `ai-chat/resolvers/agent-chat-subscription.resolver.ts:67` | **CLOSED** |
+| `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — body ported and live-tested, root not reachable**: `@CoreResolver`, so it must be registered in `query/entry/graphql.rs` + `query/entry/schema.rs`, both forbidden to this lane. Handover: `rust/parity/ai/registration-patch-2.txt`, "Core-plane seam" section. |
+
+"Registration pending" means the resolver is complete on this branch but
+`/metadata` still answers it through `metadata/api/handlers.rs:253`'s stub
+fall-through, because that file is forbidden here. The eight mutation arms are
+delivered as `rust/parity/ai/registration-patch-2.txt`, re-checked twice on
+`a81bac77`: `git apply --check` against this branch's `handlers.rs` answers rc=0,
+and `patch -p1 --dry-run` against **current** `main`'s `handlers.rs`
+(`main`@`5d7ad215`, 6131 lines, the same `chatThread`/stub-fall-through context
+block) also answers rc=0 — so the seam has not drifted while `main` advanced.
+`ai/mod.rs:20` already dispatches all ten names.
+
+**The grant model replaced the owner-or-participant approximation.**
+`ai/access.rs::thread_grant_verdict` is the reference's
+`assertOperationAllowedForCallerOrThrow` (`ai-chat/services/agent-chat-sharing.service.ts:167,173`):
+the role leg (the caller's role must carry `PermissionFlagType.AI`, and private
+threads drop out unless the caller owns the share) unioned with the share leg
+(`recordShare` levels read per operation), and a missing grant is laundered into
+`THREAD_NOT_FOUND`/`NOT_FOUND` because the reference's exception mapper sends
+that code down the `NotFoundError` leg
+(`ai/utils/ai-graphql-api-exception-handler.util.ts:25`). It reuses the port's
+existing permissions engine (`crates/server/src/permissions`) and the
+`recordShare` table; no new predicate was introduced. Proofs:
+`access.rs:691` (flag leg + private-thread skip), `access.rs:778` (a record share
+reaches a thread the role cannot see), `access.rs:864` (an owner of a private
+thread still needs the OWNER share), `thread.rs:492` (a READ share answers the
+query root while a NONE level is refused with all three share rows present —
+this is the assertion that goes red if the code reverts to owner-or-participant),
+`chat.rs:2720` (no AI flag → laundered before any row lands), `chat.rs:3354`
+(READ+WRITE share on a foreign thread answers a send), `subscription.rs:1045` and
+`subscription.rs:1120` (channel visibility, application tokens never read a
+thread by id).
+
+**The roots are real paths, not echo stubs.** The step loop is
+`ai/step_loop.rs:291` `Loop` / `:488` `run` (multi-step, tool calls, pause on a
+pending `ask_questions` output, settle in `ai/turns.rs`). The provider is a trait
+object from `ai/llm.rs:665` `provider_from_env` — the HTTP driver is the
+production shape, the offline mock driver is only what the env-less test path
+selects; model resolution honours the `workspace-default-model` auto-select
+sentinel (`ai/llm.rs:718`, filtered at `:728`). Redis stream state is
+`ai/stream.rs`: `publish_event` `:128`, `publish` `:143`, claim `:242`,
+claim-where-pending `:270`, release `:290`, cancel `:212`, keyed/channels and TTLs
+pinned to the reference (`STREAM_CHUNKS_TTL_SECONDS` `:11`,
+`CLAIM_TTL_SECONDS` `:12`, `RUNNING_TTL_SECONDS` `:13`). Credit deduction runs
+per step: `ai/credits.rs:899` `decrement_and_check_available_credits` called from
+`ai/step_loop.rs:520`, with thread totals written by `ai/turns.rs:514`
+`record_turn_usage` and display conversion at `ai/credits.rs:305`. The stop
+channel mirrors `ai-chat/services/agent-run-stop.service.ts:39-45` exactly —
+`agent-run-stop-request:{workspaceId}:{channelId}` set to `'1'` with
+`STOP_REQUEST_TTL_SECONDS = 3600` (`:6`) plus a `stop` publish, port side
+`ai/agent_run.rs:466/:474/:501` and `ai/step_loop.rs:13,15`; the settled wording
+`"The run was stopped"` is pinned to
+`ai-agent-execution/constants/agent-run-stopped-error.constant.ts:1`.
+
+**Live harness probes (rows + envelope, not `is_err()`).** `chat.rs:2659` (dto
+keys + the owner share row written), `chat.rs:2804` (a defined `channelId` that
+does not exist answers `CHAT_CHANNEL_NOT_FOUND` **and** leaves the thread table
+count unchanged), `chat.rs:2866` (a send with a reply completes the turn and
+prices it against the thread totals), `chat.rs:2962` (a thread another stream
+claims stays `QUEUED`), `chat.rs:3031`/`chat.rs:3056` (stop answers `true` when
+nothing holds the thread; ends a held claim as a `cancelled` turn),
+`chat.rs:3128`/`chat.rs:3170` (retry conflicts name `NO_FAILED_TURN_TO_RETRY` and
+the live-stream case), `chat.rs:3235`/`chat.rs:3295` (both chat feature flags, and
+create-once pair reuse), `answer.rs:1664` (two paused `ask_question` parts
+answered through the root in order, against real part rows), `answer.rs:1846`
+(thread claimed by a live stream → `CHAT_CHANNEL_BUSY`-class refusal),
+`answer.rs:1928` (the root reads only the `input` object), `thread.rs:428` (14-key
+DTO, credits in display units, timestamps as strings, stranger laundered),
+`agent_run.rs:1848` (7-key `RunAgentResult`, thread totals 10/5 tokens, turn
+`completed` with `endedAt` and `modelId`, assistant message id derived from the
+run id, both message parts), `agent_run.rs:1958` (archived agent → `FORBIDDEN` +
+`AGENT_IS_INACTIVE` + `"Agent {uid} is archived"` + extension key order + zero
+rows landed), `agent_run.rs:2017` (`generate` without `runId` → raw usage, only a
+turn row, thread/message tables untouched), `agent_run.rs:2075` (reused `runId` →
+`INVALID_AGENT_INPUT` wording, earlier turn still `RUNNING`), `agent_run.rs:2137`
+(stop marker value + TTL window, followed generate settles `cancelled` with
+`"The run was stopped"` and 0/0 usage), `agent_run.rs:2229`
+(`waitForCompletion: false`).
+
+**Two product bugs the probes caught** (both fixed in `2e49f3f3`, both
+revert-sensitive): a `runAgent` thread never received its usage/credit totals
+because `step_loop` read the thread id off `ChatSink`, which is `None` on the run
+path — `TurnSink` (`ai/step_loop.rs:285`) now carries `thread_id` and
+`turns::record_turn_usage` writes the ledger; and `stopGenerate` left a followed
+`generate` reporting success because the stop marker's `is_aborted` never reached
+the `RunSpec` — `run_and_report_generate` (`ai/agent_run.rs:1050`) takes the
+`Arc<AtomicBool>` and both call sites pass it.
+
+**Deleted with their un-ported reference paths** (`5d27c99d`, the census that
+removed `#![allow(dead_code)]` from `ai/access.rs`/`ai/errors.rs`): the channel-
+leave builder (`ai.exception.ts:24`, mapper leg `ai-graphql-api-exception-handler.util.ts:39`),
+the workspace-wide chat-upgrade gate (`ai.exception.ts:27`, `:49`), the
+context-window overflow builder (`ai.exception.ts:18`, `:29`),
+`RUN_AS_WORKSPACE_MEMBER_NOT_FOUND` (`ai.exception.ts:43`, `:25`) and both
+data-policy refusals (`ai.exception.ts:53`, ForbiddenError leg `:62`), plus
+`AGENT_IS_INACTIVE`-adjacent actor-context paths
+(`ai-agent-execution/services/agent-actor-context.service.ts:181,195,244`), the
+workspace-member id resolver
+(`ai-chat/utils/resolve-agent-chat-message-workspace-member-id-or-throw.util.ts:26,36`),
+the model-registry disabled path (`ai-models/services/ai-model-registry.service.ts:630,813`)
+and the filter's passthrough leg (`filters/ai-api-exception.filter.ts:43`). Three
+codes the port had were measured to have **no upstream counterpart at all**:
+`grep -rn` for `TOOL_CALL_NOT_READY`, `ANSWER_REQUIRES_SIGNED_IN` and
+`ANSWER_REQUIRES_ROLE` over `packages/twenty-server/src` returns 0 lines, so they
+were port inventions (the reference raises `TOOL_CALL_NOT_FOUND` /
+`TOOL_CALL_NOT_PENDING` / `THREAD_AWAITING_ANSWER` for those conditions) and are
+gone.
+
+**Deviations and open rows.**
+1. `metadata/api.rs` (+136 lines, 0 deletions: the `onAgentChatEvent` arm in
+   `execute_metadata_request`, `agent_chat_event_response`,
+   `projected_subscription_payload`, `agent_chat_error_response` and one unit test
+   pinning the projected frame) is outside `src/ai/**`. It is not in the forbidden
+   list and the subscription cannot be served without an SSE arm, but it is a
+   cross-ownership edit — flagged for the integrator; the arm is additive and
+   self-contained.
+2. The turn runs **inline** in the request (the reference enqueues a stream job);
+   no queue/bullmq semantics, so a client disconnect mid-turn is not resumable
+   beyond the catchup chunks.
+3. `answerToolCall` core-plane registration (see table).
+4. `runAgent` with `waitForCompletion: false` answers `RUNNING` after the port has
+   already written its rows to `COMPLETED` — asserted as-is by
+   `agent_run.rs:2229` so the divergence is visible, not hidden.
+5. Provider breadth: one OpenAI-compatible HTTP driver, no per-vendor adapters, so
+   vendor-specific tool-call encoding is unproven; the offline mock driver keeps
+   the harness path deterministic.
+6. Entitlement-blocked reads still cannot be captured two-sided: of the 19 arg-less
+   `Query` roots, 13 "resolve" on the port and only **3** on the reference with the
+   parity credential (`PermissionFlagType.AI`), so the gated behaviour stays unproven.
+7. The 11 `agentChatChannel*` / inbox / reaction / history / usage / stats /
+   tool-provider roots from the 2026-12-02 section remain declared-stub for the same
+   entitlement reason and are out of scope for this lane.
+
+**Re-measured instrument** (`python3 rust/tools/ai-agent-parity.py`, artifacts
+`rust/parity/ai/upstream-contract-2026-12-03.json`,
+`port-surface-2026-12-03.json`, `parity-rerun-2026-12-03.log`; reference traffic
+introspection + arg-less reads only, nothing that persists):
+`referenceDeclared 48/48`, `portDeclared 48/48`, `argsExact 48/48`,
+`dtoFieldsExact 48/48`, `readOpsNoArg 19`, `readOpsResolveOnPort 13`,
+`readOpsResolveOnReference 3`. Caveat recorded with the artifact: the instrument's
+port leg probes the server on `:3000`, which is `/tmp/nudge-target-envelope/debug/nudge-server`
+(a `main` build the lane must not restart), so those 48 rows measure main's
+registered `/metadata` surface — the eight roots in the handover patch and the
+core-plane `answerToolCall` arm are not reachable there. Their contract is pinned
+by upstream source and by the harness tests above.
+
+Gates run from `.worktrees/ai-runtime/rust` on the tree at `a81bac77` (Rust sources
+identical to `2e49f3f3`; only the ledger and the patch note moved afterwards) with
+`CARGO_TARGET_DIR=/tmp/nudge-ai-runtime-target`,
+`NUDGE_TEST_DATABASE_URL=postgres://tonminh-mac@127.0.0.1:5444/nudge_ai_lane_test`,
+`TEST_REDIS_URL=redis://127.0.0.1:6397/9`,
+`TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15`:
+`cargo fmt --all --check` rc=0;
+`cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` rc=0;
+`cargo test -j 2 -p nudge-server --bins -- ai:: --test-threads=1` → "193 passed;
+0 failed; 0 ignored; 0 measured; 1641 filtered out; finished in 18.71s", rc=0
+(`--bins`, not the brief's `--lib`: `nudge-server` has no lib target).
+`git status --short` is empty and `rust/target` is left in place; no other
+worktree was touched.
+
 ## F. Platform and operations
 
 | Feature | Status | Wave | Notes |
