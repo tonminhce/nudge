@@ -3906,13 +3906,35 @@ The integration differs from the branch as handed over, in three places:
 
 Open rows, in the order they can be closed:
 
-1. **G1–G10 in README.md are divergences, not TODOs.** The ones that change an answer: G4
-   (`resourceType = 'ALL'` limit rows are filtered out at `credits.rs:295`, so a write-everything
-   limit never refuses), G5 (nothing in the port can produce `no-subscription` — the stage takes
-   `has_billing_subscription` as an argument, `credits.rs:125`, and every route passes `None` at
-   `credits.rs:88`), G8 (the port adds `"deletedAt" IS NULL` to the member lookup at `charge.rs:379`
-   where upstream filters on `{ id, workspaceId }` only), G9 (`IS_BILLING_ENABLED` is read from the
-   process env at `mod.rs:55`, not through the config service, so a DB-backed flip is invisible).
+1. **G4, G5, G8, G9, G1 and G2 were worked on `feature/billing-divergences` (2026-12-03); the four
+   answer-changing rows are no longer open prose.** G4 is ported — the SELECT now takes
+   `resourceType IN ('APP','ALL')` ordered so the request bucket precedes the `ALL` bucket
+   (`credits.rs:294`) and each limit builds its counter under its own `resourceType`
+   (`counters_for`, `credits.rs:246`), matching `usage-limit/utils/find-limits-for-resource.util.ts:8-13`
+   and `build-limit-quota-counter.util.ts:15-24`. G9 is ported for this route family —
+   `billing_enabled` (`mod.rs:104`) layers a `core."keyValuePair"` row of type `CONFIG_VARIABLE` over
+   the environment the way `twenty-config.service.ts:57-71` does, with the reference's boolean
+   transformer and the `IS_CONFIG_VARIABLES_IN_DB_ENABLED` gate; **still open**: `client_config.rs:142`
+   reads `IS_BILLING_ENABLED` from the environment only, which moves three fields of `/client-config`
+   (`:148`, `:224`, `:269`) — that file belongs to another lane, patch and pin in
+   [rust/parity/app-billing/HANDOFF-g9-client-config.md](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/app-billing/HANDOFF-g9-client-config.md).
+   G5 is closed as a deliberate non-port with the unreachable shape named: nothing in the port can
+   answer `200 {"hasAvailableCredits":false,"reason":"no-subscription"}` because the stage's only
+   input is `has_billing_subscription` (`credits.rs:126`) and the route passes `None` (`credits.rs:89`)
+   — the port stores no subscription and the reference's `core` schema has none either
+   (`ref-db-probe.md`). G8 is closed as not-a-divergence: `UserWorkspaceEntity.deletedAt` is a
+   `@DeleteDateColumn`, and typeorm 0.3.31 appends `"deletedAt" IS NULL` to every select of such an
+   entity (`query-builder/QueryBuilder.js:560-575`, read from inside the reference container), so the
+   port's extra clause at `charge.rs:377` is what the reference's own ORM emits. G1 is closed with the
+   sink named (upstream's audit trail is the ClickHouse `usageEvent` table behind
+   `eventLogEmitterService.isEnabled()`; a charge in the port moves redis counters only, and the
+   column list a real port would need is in README). G2 is closed as a premise correction — upstream's
+   credits leg passes `spenders: { applicationId: request.application.id }` and nothing else
+   (`app-billing.controller.ts:86-93`), so the port already matched. **Evidence ceiling for all six**:
+   every pin is a one-sided, port-only measurement. The reference legs cannot be captured on the
+   read-only container — it holds 0 `usageLimit` rows, 0 `CONFIG_VARIABLE` rows and 0 soft-deleted
+   members (`ref-db-probe.md`), and reaching either handler needs an `APPLICATION_ACCESS token`, which
+   is a write. Row 2 below is the same blocker.
 2. **The five reference-side legs that need an APPLICATION_ACCESS token** (`200` credits, `204`
    charge, the 96-byte principal refusal, the 109-byte binding refusal, the throttle `500`) are
    blocked by the read-only container: obtaining any of them writes. They need the writable-reference

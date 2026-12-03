@@ -87,7 +87,7 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
     let (principal, charge) = match charge_admission(
         guard(&state, &mut parts).await,
         &document,
-        billing_enabled(),
+        billing_enabled(&state).await,
     ) {
         Admission::Denied(denial) => return denial,
         Admission::Accepted(principal, charge) => (principal, charge),
@@ -827,10 +827,14 @@ mod tests {
 #[cfg(test)]
 mod db_tests {
     use super::*;
+    use crate::app_billing::credits::read_consumed;
+    use crate::app_billing::credits::SPENDER_TYPE_APPLICATION;
+    use crate::app_billing::test_support::insert_app_limit;
     use crate::app_billing::test_support::insert_user_workspace;
     use crate::app_billing::test_support::seeded_billing;
     use crate::app_billing::test_support::seeded_principal;
     use crate::app_billing::test_support::set_billing_operations;
+    use crate::app_billing::test_support::soft_delete_user_workspace;
     use crate::app_billing::test_support::test_database_url;
     use crate::app_billing::test_support::test_redis_url;
     use crate::app_billing::test_support::SeededBilling;
@@ -976,6 +980,123 @@ mod db_tests {
             .await,
             Some(bound),
             "the token binding is read before the body key"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_soft_deleted_user_workspace_is_never_attributed() {
+        if test_database_url().is_none() {
+            return;
+        }
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let own = insert_user_workspace(&seeded, "retired").await;
+        let principal = seeded_principal(&seeded);
+        let state = seeded.state();
+        let text = own.to_string();
+
+        assert_eq!(
+            attributed_user_workspace_id(state, &principal, &charge(None, Some(&text))).await,
+            Some(own),
+            "the row attributes while it is live"
+        );
+
+        soft_delete_user_workspace(&seeded, own).await;
+
+        let still_stored = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.\"userWorkspace\" WHERE id = $1 AND \"deletedAt\" IS NOT NULL",
+        )
+        .bind(own)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("count the retired row");
+
+        assert_eq!(still_stored, 1, "the row is soft-deleted, not removed");
+        assert_eq!(
+            attributed_user_workspace_id(state, &principal, &charge(None, Some(&text))).await,
+            None,
+            "typeorm adds deletedAt IS NULL to every select of a @DeleteDateColumn entity, so the reference excludes it"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_charge_moves_only_the_redis_counters_the_quota_service_owns() {
+        if test_database_url().is_none() {
+            return;
+        }
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        let state = seeded.state();
+        set_billing_operations(
+            &seeded,
+            seeded.application_id,
+            r#"{"operations":{"greet":{"operationType":"APP_OPERATION"}}}"#,
+        )
+        .await;
+        insert_app_limit(
+            &seeded,
+            "APP_OPERATION",
+            SPENDER_TYPE_APPLICATION,
+            &seeded.application_id.to_string(),
+            "INVOCATION",
+            "day",
+            10,
+        )
+        .await;
+        let counters = counters_for(
+            principal.workspace_id,
+            &matching_limits(
+                &app_limits(&state.core_pool, principal.workspace_id).await,
+                &usage_spenders(&principal, None),
+                "APP_OPERATION",
+            ),
+            Utc::now(),
+        );
+
+        assert_eq!(counters.len(), 1);
+
+        let usage_relations = sqlx::query_scalar::<_, String>(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'core' AND tablename ILIKE '%usage%' ORDER BY tablename",
+        )
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("list the usage relations");
+
+        assert_eq!(
+            usage_relations,
+            vec!["usageLimit".to_string()],
+            "the port has no usage-event or usage-consumption table to write a charge into"
+        );
+
+        let limits_before = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.\"usageLimit\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(principal.workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("count the limit rows");
+
+        let debits: Vec<(AppCounter, i64)> = counters
+            .iter()
+            .map(|counter| (counter.clone(), 1_000_000))
+            .collect();
+
+        debit_counters(state, &debits).await;
+
+        let limits_after = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM core.\"usageLimit\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(principal.workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("count the limit rows again");
+
+        assert_eq!(limits_before, limits_after);
+        assert_eq!(
+            read_consumed(state, &counters).await,
+            vec![Some(1_000_000)],
+            "the debit lands on the counter and nowhere else"
         );
     }
 }
