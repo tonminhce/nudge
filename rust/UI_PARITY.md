@@ -8931,3 +8931,30 @@ Still-open real divergences after this run, per §9.6: 1 GitHub application-regi
 `[RecordPermissionsResult!]!`, `SearchResultConnection!`), 3 unions without validated members,
 39 port-only REST routes (3 of them `/auth/impersonate*`), and the `/metadata` introspection design
 difference.
+
+### Largest loss risk right now: the unmounted WAIT/wake-up pipeline in the wf-actions worktree (2026-12-03 ~08:52 +0700)
+
+`feature/wf-actions` reads **0 commits over main** (its tip `59ab276e` is an ancestor, a docs commit that
+already landed) — which is exactly why an ancestry-based sweep would call this lane finished. It is not:
+`.worktrees/wf-actions` carries 7 uncommitted paths, +433/−43 across 5 modified files plus **2,036 lines in
+two brand-new modules**, and 0 live processes on `/tmp/nudge-target-wf-actions`.
+
+- Modified: `workflow/queue.rs` (+299), `workflow/actions/exec.rs` (+118), `workflow/actions/live.rs` (−30/+),
+  `workflow/repository.rs` (+14), `workflow/runner/execute.rs` (+15).
+- New and **not mounted**: `rust/crates/server/src/workflow/pending_wake_up.rs` (1,244 lines) and
+  `rust/crates/server/src/workflow/wake.rs` (792 lines). `grep -n "mod pending_wake_up\|mod wake"
+  rust/crates/server/src/workflow/mod.rs` = no match, and the diff adds no such declaration either, so the
+  crate does not compile these files at all — nothing about them is verified, not even that they build.
+
+What they are for (read from the public surface): the WAIT step's resume path —
+`arm_run_wait`, `build_event_wake_job`, `schedule_event_wake_ups`, `resolve_answer_wake_ups`,
+`readable_wake_event`, `resumed_step_output` / `event_not_found_output`, plus a `PendingWakeUpRow` store
+with `compute_pending_wake_up_retry_delay_ms`, `pending_wake_up_delay_ms`, `parse_js_date_ms` and
+`iso_from_millis`. That is the mechanism #159 needs for the step types that currently fall through to
+`system_failure`, and it is also the missing half of the queue cluster (#151/#166).
+
+Salvaged to `/tmp` before this note: `salvage-wf-actions-code.patch` (20,919 bytes, 606 lines) and
+`salvage-wf-actions-untracked/workflow/{pending_wake_up.rs,wake.rs}`. This worktree must NOT be cleaned
+despite showing an idle target and a "merged" tip; if the disk squeeze forces a decision, the patch and
+copies are the recovery point. Landing it is not a merge — it needs the module declarations, a compile, and
+its own test leg, so it enters batch L only as a wired slice or stays with its lane.
