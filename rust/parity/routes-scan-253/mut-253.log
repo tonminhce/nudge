@@ -1,0 +1,41 @@
+=== M1 ===
+M1_RC=1
+M1_FAILS:
+FAIL unresolvable-template-contributes-nothing: got ['file'] want []
+FAIL unresolvable-verb-path-recorded: got [] want [('probe.ts', 'verb-path')]
+=== M2 ===
+M2_RC=1
+M2_FAILS:
+FAIL enum-qualified-second-file: got None want 'record-export'
+FAIL enum-ambiguous-qualified-kept: got None want 'ACTIVE'
+FAIL two-enum-template-not-truncated: got [] want ['file/record-export/:id']
+FAIL record-export-harvested: got False want True
+FAIL reference-decorators-all-resolved: got [{'file': 'src/engine/core-modules/file/controllers/file.controller.ts', 'kind': 'verb-path', 'argument': '`${ApiPath.File}/${FileFolder.RecordExport}/:id`'}] want []
+=== M3 ===
+M3_RC=1
+M3_FAILS:
+FAIL enum-api-path-keeps-bare-spelling: got None want 'admin-panel'
+=== M4 ===
+M4_RC=1
+M4_FAILS:
+FAIL unresolvable-verb-path-recorded: got [] want [('probe.ts', 'verb-path')]
+=== M5 ===
+M5_RC=0
+M5_FAILS:
+=== M6 ===
+M6_RC=1
+M6_FAILS:
+FAIL enum-qualified-second-file: got None want 'record-export'
+FAIL enum-ambiguous-qualified-kept: got None want 'ACTIVE'
+FAIL two-enum-template-not-truncated: got ['file'] want ['file/record-export/:id']
+FAIL unresolvable-template-contributes-nothing: got ['file'] want []
+FAIL unresolvable-verb-path-recorded: got [] want [('probe.ts', 'verb-path')]
+FAIL phantom-base-absent: got True want False
+FAIL record-export-harvested: got False want True
+RESTORED_IDENTICAL=1
+FINAL_ROUTE_SELFTEST_RC=0
+dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta and a truncated error head), 5 pairs clear (a 200 payload difference, a nested payload difference, two same-shaped 400 refusals and the published /rest/companies control heads), the truth table releases nothing without the control, and the anchor resolves to rust/crates/server/src/routes/mod.rs:45
+FINAL_DISPATCH_RC=0
+batch-route-selftest: a status delta or a differing http 400 body on either order emits exactly one row while the plain-object control agrees, agreement in either direction, a 200-vs-200 body difference and any diverging control emit none, and the anchor resolves to rust/crates/server/src/query/entry/rest.rs:1656
+FINAL_BATCH_RC=0
+BATTERY_DONE=1
