@@ -1,0 +1,72 @@
+{
+  "acceptedCreateViewInput": {
+    "clientMintedId": "ae0f35e9-e442-4b16-bd71-aa4c24ce74eb",
+    "echo": {
+      "icon": "List",
+      "id": "ae0f35e9-e442-4b16-bd71-aa4c24ce74eb",
+      "key": null,
+      "mainGroupByFieldMetadataId": null,
+      "name": "vc-visibility-probe",
+      "objectMetadataId": "b2353247-8982-4fc3-a260-fb841242259c",
+      "position": 0,
+      "shouldHideEmptyGroups": false,
+      "type": "TABLE",
+      "visibility": "UNLISTED"
+    },
+    "echoedIdEqualsClientMintedId": true,
+    "errors": []
+  },
+  "capturedAt": 1796247082,
+  "cleanup": {
+    "countsReadableAfter": true,
+    "countsReadableBefore": true,
+    "destroyFilterErrors": [],
+    "destroyFilterGroupErrors": [],
+    "destroyViewErrors": [],
+    "probeViewRemoved": true,
+    "tableViewCountAfter": 25,
+    "tableViewCountBefore": 25
+  },
+  "clientDocumentSource": "rust/crates/front-app/src/records.rs:741-752",
+  "createViewFilter": {
+    "echo": {
+      "createdAt": null,
+      "fieldMetadataId": "14b9a4b1-a457-4e3c-8313-c840dd01162d",
+      "id": "a639def0-2ed6-4028-b213-c81050c8fa8f",
+      "operand": "CONTAINS",
+      "positionInViewFilterGroup": 0,
+      "relationTargetFieldMetadataId": null,
+      "subFieldName": null,
+      "updatedAt": null,
+      "value": "probe",
+      "viewFilterGroupId": "d2eaf433-acf3-4238-958e-18f3e8275d8e",
+      "viewId": "ae0f35e9-e442-4b16-bd71-aa4c24ce74eb"
+    },
+    "echoedIdEqualsClientMintedId": true,
+    "errors": []
+  },
+  "createViewFilterGroup": {
+    "echo": {
+      "id": "d2eaf433-acf3-4238-958e-18f3e8275d8e",
+      "logicalOperator": "AND",
+      "parentViewFilterGroupId": null,
+      "positionInViewFilterGroup": 0,
+      "viewId": "ae0f35e9-e442-4b16-bd71-aa4c24ce74eb"
+    },
+    "echoedIdEqualsClientMintedId": true,
+    "errors": []
+  },
+  "generatedBy": "rust/tools/capture-view-copy-port-contract.py",
+  "rejectedVisibility": {
+    "errors": [
+      "Value \"PRIVATE\" does not exist in \"ViewVisibility\" enum."
+    ],
+    "sent": "PRIVATE",
+    "tableViewCountAfterRejection": 25
+  },
+  "source": "http://127.0.0.1:3000/metadata",
+  "unreadable": {
+    "afterErrors": [],
+    "beforeErrors": []
+  }
+}

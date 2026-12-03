@@ -1,0 +1,182 @@
+{
+  "checks": {
+    "CreateViewFilterInput_has_positionInViewFilterGroup": true,
+    "CreateViewFilterInput_has_relationTargetFieldMetadataId": true,
+    "CreateViewFilterInput_has_viewFilterGroupId": true,
+    "CreateViewInput_has_anyFieldFilterValue": true,
+    "CreateViewInput_has_calendarLayout": true,
+    "CreateViewInput_has_isPrivate": false,
+    "CreateViewInput_has_key": true,
+    "CreateViewInput_has_visibility": true
+  },
+  "enums": {
+    "AggregateOperations": [
+      "MIN",
+      "MAX",
+      "AVG",
+      "SUM",
+      "COUNT",
+      "COUNT_UNIQUE_VALUES",
+      "COUNT_EMPTY",
+      "COUNT_NOT_EMPTY",
+      "COUNT_TRUE",
+      "COUNT_FALSE",
+      "PERCENTAGE_EMPTY",
+      "PERCENTAGE_NOT_EMPTY"
+    ],
+    "ViewCalendarLayout": [
+      "DAY",
+      "WEEK",
+      "MONTH"
+    ],
+    "ViewFilterGroupLogicalOperator": [
+      "AND",
+      "OR",
+      "NOT"
+    ],
+    "ViewFilterOperand": [
+      "IS",
+      "IS_NOT_NULL",
+      "IS_NOT",
+      "LESS_THAN_OR_EQUAL",
+      "GREATER_THAN_OR_EQUAL",
+      "IS_BEFORE",
+      "IS_AFTER",
+      "CONTAINS",
+      "DOES_NOT_CONTAIN",
+      "IS_EMPTY",
+      "IS_NOT_EMPTY",
+      "IS_RELATIVE",
+      "IS_IN_PAST",
+      "IS_IN_FUTURE",
+      "IS_TODAY",
+      "VECTOR_SEARCH"
+    ],
+    "ViewKey": [
+      "INDEX"
+    ],
+    "ViewType": [
+      "TABLE",
+      "KANBAN",
+      "CALENDAR",
+      "LIST",
+      "FIELDS_WIDGET",
+      "TABLE_WIDGET",
+      "KANBAN_WIDGET",
+      "LIST_WIDGET",
+      "CALENDAR_WIDGET"
+    ],
+    "ViewVisibility": [
+      "WORKSPACE",
+      "UNLISTED"
+    ]
+  },
+  "inputs": {
+    "CreateViewFieldInput": {
+      "aggregateOperation": "AggregateOperations",
+      "fieldMetadataId": "UUID!",
+      "id": "UUID",
+      "isCanonical": "Boolean",
+      "isVisible": "Boolean",
+      "position": "Float",
+      "relationTargetFieldMetadataId": "UUID",
+      "size": "Float",
+      "viewFieldGroupId": "UUID",
+      "viewId": "UUID!"
+    },
+    "CreateViewFilterGroupInput": {
+      "id": "UUID",
+      "logicalOperator": "ViewFilterGroupLogicalOperator",
+      "parentViewFilterGroupId": "UUID",
+      "positionInViewFilterGroup": "Float",
+      "viewId": "UUID!"
+    },
+    "CreateViewFilterInput": {
+      "fieldMetadataId": "UUID!",
+      "id": "UUID",
+      "operand": "ViewFilterOperand",
+      "positionInViewFilterGroup": "Float",
+      "relationTargetFieldMetadataId": "UUID",
+      "subFieldName": "String",
+      "value": "JSON!",
+      "viewFilterGroupId": "UUID",
+      "viewId": "UUID!"
+    },
+    "CreateViewInput": {
+      "anyFieldFilterValue": "String",
+      "calendarEndFieldMetadataId": "UUID",
+      "calendarFieldMetadataId": "UUID",
+      "calendarLayout": "ViewCalendarLayout",
+      "groupLoadLimit": "Int",
+      "icon": "String!",
+      "id": "UUID",
+      "isCompact": "Boolean",
+      "kanbanAggregateOperation": "AggregateOperations",
+      "kanbanAggregateOperationFieldMetadataId": "UUID",
+      "kanbanColumnWidth": "Int",
+      "key": "ViewKey",
+      "mainGroupByFieldMetadataId": "UUID",
+      "name": "String!",
+      "objectMetadataId": "UUID!",
+      "openRecordIn": "ViewOpenRecordIn",
+      "position": "Float",
+      "shouldDisplayGroupsAsTabs": "Boolean",
+      "shouldHideEmptyGroups": "Boolean",
+      "type": "ViewType",
+      "visibility": "ViewVisibility"
+    },
+    "CreateViewSortInput": {
+      "direction": "ViewSortDirection",
+      "fieldMetadataId": "UUID!",
+      "id": "UUID",
+      "relationTargetFieldMetadataId": "UUID",
+      "subFieldName": "String",
+      "viewId": "UUID!"
+    }
+  },
+  "mutations": {
+    "createManyViewFields": {
+      "args": {
+        "inputs": "[CreateViewFieldInput!]!"
+      },
+      "returns": "[ViewField!]!"
+    },
+    "createView": {
+      "args": {
+        "input": "CreateViewInput!"
+      },
+      "returns": "View!"
+    },
+    "createViewFilter": {
+      "args": {
+        "input": "CreateViewFilterInput!"
+      },
+      "returns": "ViewFilter!"
+    },
+    "createViewFilterGroup": {
+      "args": {
+        "input": "CreateViewFilterGroupInput!"
+      },
+      "returns": "ViewFilterGroup!"
+    },
+    "createViewSort": {
+      "args": {
+        "input": "CreateViewSortInput!"
+      },
+      "returns": "ViewSort!"
+    }
+  },
+  "source": {
+    "credentialsFile": "/tmp/ref-token-creds.json",
+    "endpoint": "/metadata",
+    "method": "authenticated graphql introspection (read-only)",
+    "origin": "http://127.0.0.1:3001",
+    "reference": "Twenty 2.61.0"
+  },
+  "viewFilterGroupMutationRoots": [
+    "createViewFilterGroup",
+    "deleteViewFilterGroup",
+    "destroyViewFilterGroup",
+    "updateViewFilterGroup"
+  ]
+}
