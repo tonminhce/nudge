@@ -1,0 +1,2 @@
+create root="data" input=CompanyCreateInput
+create response (token-free): {"data":{"createCompany":{"id":"aa41d7ca-da74-4e6d-b014-1d3a46cc1333","name":"Wake Me"}}}

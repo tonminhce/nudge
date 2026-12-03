@@ -38,6 +38,29 @@ services:
       STORAGE_LOCAL_PATH: /var/lib/nudge-storage
       AUTH_COOKIE_ALLOWED_ORIGINS: ${AUTH_COOKIE_ALLOWED_ORIGINS:-}
 
+  worker:
+    build:
+      context: ../..
+      dockerfile: rust/infra/Dockerfile
+    entrypoint: ["nudge-worker"]
+    volumes: [file-storage:/var/lib/nudge-storage]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      SERVER_URL: ${SERVER_URL:?set SERVER_URL}
+      FRONTEND_URL: ${FRONTEND_URL:?set FRONTEND_URL}
+      PG_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/default
+      REDIS_URL: redis://redis:6379
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      FILE_TOKEN_EXPIRES_IN: ${FILE_TOKEN_EXPIRES_IN:-1d}
+      STORAGE_LOCAL_PATH: /var/lib/nudge-storage
+      AUTH_COOKIE_ALLOWED_ORIGINS: ${AUTH_COOKIE_ALLOWED_ORIGINS:-}
+
 volumes:
   db-data:
   file-storage:

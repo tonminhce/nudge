@@ -112,3 +112,102 @@ pub async fn shutdown(running: RunningConsumers) {
 
     crate::events::outbox::shutdown_relay().await;
 }
+
+#[cfg(test)]
+mod tests {
+    fn read(path: &str) -> String {
+        let full = format!("{}/{}", env!("CARGO_MANIFEST_DIR"), path);
+
+        std::fs::read_to_string(&full).unwrap_or_else(|error| panic!("reading {full}: {error}"))
+    }
+
+    fn between(source: &str, start: &str, end: &str) -> String {
+        let from = source
+            .find(start)
+            .unwrap_or_else(|| panic!("the source has no {start}"));
+        let rest = &source[from..];
+        let to = rest.find(end).unwrap_or(rest.len());
+
+        rest[..to].to_string()
+    }
+
+    fn block(source: &str, marker: &str) -> String {
+        let from = source
+            .find(marker)
+            .unwrap_or_else(|| panic!("the source has no {marker}"));
+        let bytes = source.as_bytes();
+        let mut depth = 0usize;
+        let mut index = from + marker.len() - 1;
+
+        while index < bytes.len() {
+            match bytes[index] {
+                b'{' => depth += 1,
+                b'}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return source[from..=index].to_string();
+                    }
+                }
+                _ => {}
+            }
+            index += 1;
+        }
+
+        panic!("the {marker} block never closes");
+    }
+
+    #[test]
+    fn the_api_process_mounts_the_dispatcher_without_consuming() {
+        let source = read("src/consumers.rs");
+        let boot = between(&source, "pub fn register_producers", "pub async fn start");
+
+        assert!(
+            boot.contains("install_workflow_trigger_dispatcher(state.clone(), false)"),
+            "register_producers must mount the workflow dispatcher so record events open runs"
+        );
+        assert!(
+            !boot.contains("install_workflow_trigger_dispatcher(state.clone(), true)"),
+            "the api process must not drain the workflow queues, only the worker may"
+        );
+    }
+
+    #[test]
+    fn the_worker_process_mounts_the_dispatcher_as_a_consumer() {
+        let source = read("src/consumers.rs");
+        let boot = between(&source, "pub async fn start", "pub async fn shutdown");
+
+        assert!(
+            boot.contains("install_workflow_trigger_dispatcher(state.clone(), true)"),
+            "the worker boot list must mount the workflow dispatcher as a consumer"
+        );
+    }
+
+    #[test]
+    fn the_consumer_mount_spawns_the_run_and_wake_loops() {
+        let spawned = block(&read("src/workflow/dispatcher.rs"), "if consume {");
+
+        for name in [
+            "run_stale_run_reconciler(",
+            "run_workflow_job_consumer(",
+            "run_workflow_wake_job_consumer(",
+            "run_overdue_wake_up_sweeper(",
+        ] {
+            assert!(
+                spawned.contains(name),
+                "the consume mount must spawn {name} or a waiting step never resumes"
+            );
+        }
+    }
+
+    #[test]
+    fn a_shipped_process_launches_the_worker_binary() {
+        assert!(
+            read("../../infra/Dockerfile").contains("/nudge-worker /usr/local/bin/nudge-worker"),
+            "the image must carry nudge-worker, the only binary that spawns the wake loops"
+        );
+        assert!(
+            read("../../infra/docker-compose.prod.yml").contains("entrypoint: [\"nudge-worker\"]"),
+            "a shipped process must run the worker, else nothing mounts as a consumer"
+        );
+    }
+}
