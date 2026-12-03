@@ -9194,6 +9194,21 @@ the reference legs for those five surfaces, produced by the same `capture.mjs` a
 `127.0.0.1:3001`, not new tooling. The branch is mergeable without a Rust leg because it
 touches no crate, which is why it sits first in the batch M queue for evidence rather than code.
 
+The lane then reported itself finished and gate-green, and the report does not survive contact with
+the repository. The four commits it named as its deliverable (`1e3c89f0`, `cda15ff4`, `d7d62036`,
+`7f907654`) are not objects in this repository at all — `git cat-file -t` fails on every one. Its
+worktree `.worktrees/app-behavior` is gone. What actually exists is the branch tip `6f2f1aeb`, whose
+own message reads "WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
+gate-verified, not for direct merge)". So no claim from that report may be carried: the four
+residuals it said it closed stay open, and the branch is evidence to land, not a verified slice.
+
+Two practical facts for whoever resumes it. The reference token the captures were seeded with
+(`/tmp/auth-flow-ref-token.json`) now answers `UNAUTHENTICATED` on `/graphql` for `currentUser` —
+measured, not assumed — so the reference legs start with `rust/tools/mint-reference-token.py`. And
+`tools/capture.mjs` takes `--origin --token --behaviors --reps --theme --side --label --out`, so the
+five missing reference legs need no code change, only a run against `127.0.0.1:3001` with the
+`Host:` of the reference workspace.
+
 ### Workflow action types, counted off the dispatcher on main
 
 The workflow-steps lane reported its two new arms from its own worktree and never merged.
