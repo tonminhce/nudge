@@ -1,0 +1,4409 @@
+{
+ "coverage": {
+  "core": {
+   "argOrder": {
+    "pct": 100.0,
+    "portMatches": 268,
+    "referenceDeclared": 268
+   },
+   "args": {
+    "pct": 100.0,
+    "portMatches": 1296,
+    "referenceDeclared": 1296
+   },
+   "deprecation": {
+    "classes": {
+     "argument": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 0,
+      "referenceDeprecated": 0,
+      "rows": 0,
+      "scored": 0
+     },
+     "field": {
+      "declaredOnOneSideOnly": 1,
+      "portDeprecated": 0,
+      "referenceDeprecated": 1,
+      "rows": 0,
+      "scored": 0
+     },
+     "inputField": {
+      "declaredOnOneSideOnly": 1,
+      "portDeprecated": 2,
+      "referenceDeprecated": 3,
+      "rows": 0,
+      "scored": 2
+     },
+     "rootField": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 0,
+      "referenceDeprecated": 0,
+      "rows": 0,
+      "scored": 0
+     }
+    },
+    "markerRows": 2,
+    "portSideFromSource": false,
+    "rowsByKind": {
+     "argument-deprecated": 0,
+     "field-deprecated": 0,
+     "input-field-deprecated": 0,
+     "root-field-deprecated": 0
+    },
+    "uncoveredTypeRows": 2,
+    "uncoveredTypes": [
+     "RichText",
+     "RichTextFilterInput"
+    ]
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 15226,
+    "referenceDeclared": 15226
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 534,
+    "referenceDeclared": 534
+   },
+   "enumValues": {
+    "compared": 21,
+    "deprecatedReferenceValues": 0,
+    "deprecationRows": 0,
+    "portSuppliesDeprecation": true,
+    "referenceDeclared": 21,
+    "rowsEmitted": 0,
+    "valueOrderDiffers": 0,
+    "valueOrderMatches": 21
+   },
+   "mismatched": {
+    "argOrder": 0,
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 534,
+    "referenceDeclared": 534
+   }
+  },
+  "errorBattery": {
+   "byField": {
+    "code": 0,
+    "contentType": 8,
+    "extensionKeys": 0,
+    "hasData": 0,
+    "hasLocations": 17,
+    "http": 0,
+    "httpExtension": 0,
+    "message": 0,
+    "subCode": 0,
+    "userFriendlyMessage": 0
+   },
+   "casesExecuted": 47,
+   "casesWithAnyDifference": 25,
+   "expiredProof": {
+    "core": {
+     "port": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "portReachedExpiry": true,
+     "portTokenExpired": true,
+     "reference": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "referenceReachedExpiry": true,
+     "referenceTokenExpired": true
+    },
+    "metadata": {
+     "port": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json; charset=utf-8",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "portReachedExpiry": true,
+     "portTokenExpired": true,
+     "reference": {
+      "code": "UNAUTHENTICATED",
+      "contentType": "application/json",
+      "hasLocations": false,
+      "http": 200,
+      "message": "Token has expired.",
+      "subCode": "UNAUTHENTICATED"
+     },
+     "referenceReachedExpiry": true,
+     "referenceTokenExpired": true
+    }
+   },
+   "unionNameConditions": {
+    "CommandMenuItemPayload": {
+     "portHttp": 200,
+     "portMessage": "",
+     "portUnknownTypeName": false,
+     "query": "query{ commandMenuItems{ payload { __typename } } }",
+     "referenceHttp": 200,
+     "referenceMessage": "",
+     "referenceUnknownTypeName": false
+    },
+    "PageLayoutWidgetPosition": {
+     "portHttp": 200,
+     "portMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "portUnknownTypeName": false,
+     "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ position { __typename } } }",
+     "referenceHttp": 200,
+     "referenceMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "referenceUnknownTypeName": false
+    },
+    "WidgetConfiguration": {
+     "portHttp": 200,
+     "portMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "portUnknownTypeName": false,
+     "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ configuration { __typename } } }",
+     "referenceHttp": 200,
+     "referenceMessage": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+     "referenceUnknownTypeName": false
+    }
+   },
+   "writeGuard": {
+    "portAfter": 1,
+    "portBefore": 1,
+    "referenceAfter": 1,
+    "referenceBefore": 1
+   }
+  },
+  "metadata": {
+   "argOrder": {
+    "pct": 100.0,
+    "portMatches": 92,
+    "referenceDeclared": 92
+   },
+   "args": {
+    "pct": 100.0,
+    "portMatches": 569,
+    "referenceDeclared": 569
+   },
+   "deprecation": {
+    "classes": {
+     "argument": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 0,
+      "referenceDeprecated": 1,
+      "rows": 1,
+      "scored": 1
+     },
+     "field": {
+      "declaredOnOneSideOnly": 2,
+      "portDeprecated": 0,
+      "referenceDeprecated": 30,
+      "rows": 28,
+      "scored": 28
+     },
+     "inputField": {
+      "declaredOnOneSideOnly": 1,
+      "portDeprecated": 0,
+      "referenceDeprecated": 8,
+      "rows": 7,
+      "scored": 7
+     },
+     "rootField": {
+      "declaredOnOneSideOnly": 0,
+      "portDeprecated": 0,
+      "referenceDeprecated": 11,
+      "rows": 11,
+      "scored": 11
+     }
+    },
+    "markerRows": 7,
+    "portSideFromSource": true,
+    "rowsByKind": {
+     "argument-deprecated": 1,
+     "field-deprecated": 28,
+     "input-field-deprecated": 7,
+     "root-field-deprecated": 11
+    },
+    "uncoveredTypeRows": 3,
+    "uncoveredTypes": [
+     "IndexFilter",
+     "ObjectMetadataCommandMenuItemPayload",
+     "RichTextBody"
+    ]
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 3802,
+    "referenceDeclared": 3802
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 357,
+    "referenceDeclared": 357
+   },
+   "enumValues": {
+    "compared": 110,
+    "deprecatedReferenceValues": 1,
+    "deprecationRows": 0,
+    "portSuppliesDeprecation": false,
+    "referenceDeclared": 110,
+    "rowsEmitted": 0,
+    "valueOrderDiffers": 0,
+    "valueOrderMatches": 110
+   },
+   "mismatched": {
+    "argOrder": 0,
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 477,
+    "referenceDeclared": 477
+   },
+   "unionLeg": {
+    "CommandMenuItemPayload": {
+     "declaredMembers": 2,
+     "referenceMembers": 2,
+     "rootsReachingUnion": [
+      "commandMenuItem",
+      "commandMenuItems",
+      "createCommandMenuItem",
+      "deleteCommandMenuItem",
+      "resetCommandMenuItem",
+      "updateCommandMenuItem"
+     ],
+     "table": "UNION_REGISTRY",
+     "unionTypedFields": [
+      "CommandMenuItem.payload"
+     ],
+     "unvalidatedRoots": [],
+     "withoutLeafPin": []
+    },
+    "PageLayoutWidgetPosition": {
+     "declaredMembers": 3,
+     "referenceMembers": 3,
+     "rootsReachingUnion": [
+      "createPageLayoutWidget",
+      "getPageLayoutWidget",
+      "getPageLayoutWidgets",
+      "resetPageLayoutWidgetToDefault",
+      "updatePageLayoutWidget"
+     ],
+     "table": "UNION_REGISTRY",
+     "unionTypedFields": [
+      "PageLayoutWidget.position"
+     ],
+     "unvalidatedRoots": [],
+     "withoutLeafPin": []
+    },
+    "WidgetConfiguration": {
+     "declaredMembers": 29,
+     "referenceMembers": 29,
+     "rootsReachingUnion": [
+      "createPageLayoutWidget",
+      "getPageLayoutWidget",
+      "getPageLayoutWidgets",
+      "resetPageLayoutWidgetToDefault",
+      "updatePageLayoutWidget"
+     ],
+     "table": "UNION_REGISTRY",
+     "unionTypedFields": [
+      "PageLayoutWidget.configuration"
+     ],
+     "unvalidatedRoots": [],
+     "withoutLeafPin": []
+    }
+   },
+   "unionTypesInReference": 3,
+   "unionTypesValidated": 3
+  }
+ },
+ "ledger": [
+  {
+   "count": 17,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "anonymous-subscription-introspection:metadata/hasLocations",
+   "examples": [
+    "anonymous-subscription-introspection:metadata/hasLocations",
+    "chart-data-missing-input:metadata/hasLocations",
+    "chart-data-non-numeric-aggregate:metadata/hasLocations"
+   ],
+   "family": "error-hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "note": null,
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 12,
+   "dataDerived": false,
+   "distinctPortCount": 5,
+   "distinctReferenceCount": 8,
+   "example": "framing:GET /.well-known/api-catalog",
+   "examples": [
+    "framing:GET /.well-known/api-catalog",
+    "framing:GET /emailing/unsubscribe",
+    "framing:GET /graphql"
+   ],
+   "family": "framing",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "note": null,
+   "port": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor. (5 distinct)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor. (8 distinct)",
+   "surface": "rest-framing"
+  },
+  {
+   "count": 5,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-required-argument:core/contentType",
+   "examples": [
+    "missing-required-argument:core/contentType",
+    "page-layout-create-bad-payload:core/contentType",
+    "page-layout-destroy-bad-payload:core/contentType"
+   ],
+   "family": "error-contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "note": null,
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "core/error"
+  },
+  {
+   "count": 4,
+   "dataDerived": false,
+   "distinctPortCount": 4,
+   "distinctReferenceCount": 4,
+   "example": "port-side-source:argument",
+   "examples": [
+    "port-side-source:argument",
+    "port-side-source:field",
+    "port-side-source:inputField"
+   ],
+   "family": "deprecation-unmeasurable",
+   "kind": "deprecation-unmeasurable",
+   "known": null,
+   "note": "measurement gap: unmeasurable on the wire; the port's `metadata` leg reads TYPE_REGISTRY/ROOT_FIELDS/ARG_SPECS/INPUT_TYPES, where only `ENUM_VALUE_DEPRECATIONS` carries a deprecation at all",
+   "port": "port `/metadata` rejects introspection, so the port half of these rows (4 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "reference `/metadata` answers isDeprecated/deprecationReason for argum (4 distinct)",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "count": 3,
+   "dataDerived": false,
+   "distinctPortCount": 3,
+   "distinctReferenceCount": 3,
+   "example": "type-absent:IndexFilter",
+   "examples": [
+    "type-absent:IndexFilter",
+    "type-absent:ObjectMetadataCommandMenuItemPayload",
+    "type-absent:RichTextBody"
+   ],
+   "family": "deprecation-unmeasurable",
+   "kind": "deprecation-unmeasurable",
+   "known": null,
+   "note": "measurement gap: unmeasurable, the reference's type IndexFilter is absent from the port's `metadata` surface and unfilled by any other leg",
+   "port": "no row in this run names IndexFilter, so neither the deprecation pair  (3 distinct)",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference `/metadata` deprecates IndexFilter.isCustom, members of a ty (3 distinct)",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "count": 3,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/contentType",
+   "examples": [
+    "expired-token:metadata/contentType",
+    "malformed-bearer:metadata/contentType",
+    "wrong-token-type:metadata/contentType"
+   ],
+   "family": "error-contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "note": null,
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 2,
+   "example": "type-absent:RichText",
+   "examples": [
+    "type-absent:RichText",
+    "type-absent:RichTextFilterInput"
+   ],
+   "family": "deprecation-unmeasurable",
+   "kind": "deprecation-unmeasurable",
+   "known": null,
+   "note": "measurement gap: unmeasurable, the reference's type RichText is absent from the port's `core` surface and unfilled by any other leg",
+   "port": "no row in this run names RichText, so neither the deprecation pair nor (2 distinct)",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:1170",
+   "reference": "reference core `/graphql` deprecates RichText.blocknote, members of a  (2 distinct)",
+   "surface": "core/deprecation"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "Workspace.isInternalMessagesImportEnabled",
+   "examples": [
+    "Workspace.isInternalMessagesImportEnabled",
+    "Workspace.metadataVersion"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1218",
+   "reference": "reference deprecates it: Use isInternalImportEnabled (2 distinct)",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "ApplicationConnectedAccountDTO.isOwnedByCurrentUser",
+   "examples": [
+    "ApplicationConnectedAccountDTO.isOwnedByCurrentUser",
+    "ApplicationConnectedAccountDTO.visibility"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1589",
+   "reference": "reference deprecates it: Ownership no longer gates connection actions, (2 distinct)",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "MarketplaceAppDetail.manifest",
+   "examples": [
+    "MarketplaceAppDetail.manifest",
+    "MarketplaceAppDetail.screenshots"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2108",
+   "reference": "reference deprecates it: Use the explicit MarketplaceAppDetail fields  (2 distinct)",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "TimelineActivityType.action",
+   "examples": [
+    "TimelineActivityType.action",
+    "TimelineActivityType.objectUniversalIdentifier"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2408",
+   "reference": "reference deprecates it: Use emit.on (2 distinct)",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "PageLayoutWidget.gridPosition",
+   "examples": [
+    "PageLayoutWidget.gridPosition",
+    "PageLayoutWidget.isOverridden"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:664",
+   "reference": "reference deprecates it: Use `position` instead. (2 distinct)",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 2,
+   "example": "View.isCustom",
+   "examples": [
+    "View.isCustom",
+    "View.openRecordIn"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:727",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.5 (2 distinct)",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "RunAgentInput.messages",
+   "examples": [
+    "RunAgentInput.messages",
+    "RunAgentInput.prompt"
+   ],
+   "family": "input-field-deprecated",
+   "kind": "input-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation col",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10352",
+   "reference": "reference deprecates it: Use input instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:completeFileUpload",
+   "examples": [
+    "extra-op:completeFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves FileWithSignedUrl!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4279",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:createFileUpload",
+   "examples": [
+    "extra-op:createFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves FileUploadTarget!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4308",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:abortFileUpload",
+   "examples": [
+    "extra-op:abortFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3622",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:currentWorkspace",
+   "examples": [
+    "extra-op:currentWorkspace"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Workspace!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:251",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:recordPermissions",
+   "examples": [
+    "extra-op:recordPermissions"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves [RecordPermissionsResult!]!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4224",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:search",
+   "examples": [
+    "extra-op:search"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves SearchResultConnection!",
+   "portFileLine": "rust/crates/server/src/metadata/builders.rs:96",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadAppTarball/arg:universalIdentifier",
+   "examples": [
+    "Mutation.uploadAppTarball/arg:universalIdentifier"
+   ],
+   "family": "argument-deprecated",
+   "kind": "argument-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7316",
+   "reference": "reference deprecates it: Ignored: the application universalIdentifier is read from the tarball manifest.",
+   "surface": "metadata/argument"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "ObjectRecordsPermissions.restrictedFields",
+   "examples": [
+    "ObjectRecordsPermissions.restrictedFields"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1177",
+   "reference": "reference deprecates it: Use unreadableFields and uneditableFields",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "AgentChatChannel.isCustom",
+   "examples": [
+    "AgentChatChannel.isCustom"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1353",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "AppConnection.visibility",
+   "examples": [
+    "AppConnection.visibility"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1546",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "ConnectedAccountPublicDTO.visibility",
+   "examples": [
+    "ConnectedAccountPublicDTO.visibility"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:233",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Skill.isCustom",
+   "examples": [
+    "Skill.isCustom"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2378",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "FrontComponent.applicationTokenPair",
+   "examples": [
+    "FrontComponent.applicationTokenPair"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:280",
+   "reference": "reference deprecates it: Use generateFrontComponentApplicationTokenPair",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Agent.isCustom",
+   "examples": [
+    "Agent.isCustom"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:35",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "NavigationMenuItem.folderId",
+   "examples": [
+    "NavigationMenuItem.folderId"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:377",
+   "reference": "reference deprecates it: Use parentId instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Object.isUIReadOnly",
+   "examples": [
+    "Object.isUIReadOnly"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:407",
+   "reference": "reference deprecates it: Use isUIEditable",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "PageLayoutTab.isOverridden",
+   "examples": [
+    "PageLayoutTab.isOverridden"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:481",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Field.isUIReadOnly",
+   "examples": [
+    "Field.isUIReadOnly"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:579",
+   "reference": "reference deprecates it: Use isUIEditable",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Application.defaultRoleId",
+   "examples": [
+    "Application.defaultRoleId"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:62",
+   "reference": "reference deprecates it: Use requestedRoleId instead",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Index.isCustom",
+   "examples": [
+    "Index.isCustom"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:624",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "ViewField.isOverridden",
+   "examples": [
+    "ViewField.isOverridden"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:777",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "ViewFieldGroup.isOverridden",
+   "examples": [
+    "ViewFieldGroup.isOverridden"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:802",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "ObjectPermission.restrictedFields",
+   "examples": [
+    "ObjectPermission.restrictedFields"
+   ],
+   "family": "field-deprecated",
+   "kind": "field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:964",
+   "reference": "reference deprecates it: Use unreadableFields and uneditableFields",
+   "surface": "metadata/field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "EnqueueJobsInput.payloads",
+   "examples": [
+    "EnqueueJobsInput.payloads"
+   ],
+   "family": "input-field-deprecated",
+   "kind": "input-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10035",
+   "reference": "reference deprecates it: Use jobs instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "ListAppConnectionsInput.visibility",
+   "examples": [
+    "ListAppConnectionsInput.visibility"
+   ],
+   "family": "input-field-deprecated",
+   "kind": "input-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10193",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "UpdateNavigationMenuItemInput.folderId",
+   "examples": [
+    "UpdateNavigationMenuItemInput.folderId"
+   ],
+   "family": "input-field-deprecated",
+   "kind": "input-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10938",
+   "reference": "reference deprecates it: Use parentId instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "UpdateViewFieldGroupInputUpdates.deletedAt",
+   "examples": [
+    "UpdateViewFieldGroupInputUpdates.deletedAt"
+   ],
+   "family": "input-field-deprecated",
+   "kind": "input-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:11054",
+   "reference": "reference deprecates it: Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "CreateNavigationMenuItemInput.folderId",
+   "examples": [
+    "CreateNavigationMenuItemInput.folderId"
+   ],
+   "family": "input-field-deprecated",
+   "kind": "input-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:9814",
+   "reference": "reference deprecates it: Use parentId instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Query.listPlans",
+   "examples": [
+    "Query.listPlans"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5905",
+   "reference": "reference deprecates it: Use billingPlans instead.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.enqueueJob",
+   "examples": [
+    "Mutation.enqueueJob"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6483",
+   "reference": "reference deprecates it: Use enqueueJobs instead.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.installMarketplaceApp",
+   "examples": [
+    "Mutation.installMarketplaceApp"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6616",
+   "reference": "reference deprecates it: Use installApplication instead",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.triggerInstallApplicationJob",
+   "examples": [
+    "Mutation.triggerInstallApplicationJob"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6999",
+   "reference": "reference deprecates it: Use triggerInstallApplication instead",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.triggerUninstallApplicationJob",
+   "examples": [
+    "Mutation.triggerUninstallApplicationJob"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7017",
+   "reference": "reference deprecates it: Use triggerUninstallApplication instead",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadAppTarball",
+   "examples": [
+    "Mutation.uploadAppTarball"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7316",
+   "reference": "reference deprecates it: Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadApplicationFile",
+   "examples": [
+    "Mutation.uploadApplicationFile"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7323",
+   "reference": "reference deprecates it: Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadFilesFieldFileByUniversalIdentifier",
+   "examples": [
+    "Mutation.uploadFilesFieldFileByUniversalIdentifier"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7332",
+   "reference": "reference deprecates it: Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadNewWorkspaceLogo",
+   "examples": [
+    "Mutation.uploadNewWorkspaceLogo"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7339",
+   "reference": "reference deprecates it: Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadWorkspaceLogo",
+   "examples": [
+    "Mutation.uploadWorkspaceLogo"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7346",
+   "reference": "reference deprecates it: Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "Mutation.uploadWorkspaceMemberProfilePicture",
+   "examples": [
+    "Mutation.uploadWorkspaceMemberProfilePicture"
+   ],
+   "family": "root-field-deprecated",
+   "kind": "root-field-deprecated",
+   "known": null,
+   "note": null,
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7347",
+   "reference": "reference deprecates it: Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "introspection-surface",
+   "examples": [
+    "introspection-surface"
+   ],
+   "family": "introspection",
+   "kind": "introspection",
+   "known": null,
+   "note": "the port models META_TYPES for validation only and never serves an introspection result",
+   "port": "__schema and __type rejected as unknown root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "__schema + __type available to an authenticated caller",
+   "surface": "port/metadata"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/verify-email",
+   "examples": [
+    "extra-route:/auth/verify-email"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
+   "reference": "reference cannot route /auth/verify-email for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/resend-email-verification-token",
+   "examples": [
+    "extra-route:/auth/resend-email-verification-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
+   "reference": "reference cannot route /auth/resend-email-verification-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/email-password-reset-link",
+   "examples": [
+    "extra-route:/auth/email-password-reset-link"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/email-password-reset-link (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
+   "reference": "reference cannot route /auth/email-password-reset-link for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/validate-password-reset-token",
+   "examples": [
+    "extra-route:/auth/validate-password-reset-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
+   "reference": "reference cannot route /auth/validate-password-reset-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/update-password-via-reset-token",
+   "examples": [
+    "extra-route:/auth/update-password-via-reset-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
+   "reference": "reference cannot route /auth/update-password-via-reset-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations",
+   "examples": [
+    "extra-route:/auth/workspace-invitations"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
+   "reference": "reference cannot route /auth/workspace-invitations for any method the port registers (get:404 cannot-route; post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/resend",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/resend"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
+   "reference": "reference cannot route /auth/workspace-invitations/resend for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/delete",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/delete"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
+   "reference": "reference cannot route /auth/workspace-invitations/delete for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/accept",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/accept"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
+   "reference": "reference cannot route /auth/workspace-invitations/accept for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invite-hash-valid",
+   "examples": [
+    "extra-route:/auth/workspace-invite-hash-valid"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
+   "reference": "reference cannot route /auth/workspace-invite-hash-valid for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-from-invite-hash",
+   "examples": [
+    "extra-route:/auth/workspace-from-invite-hash"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
+   "reference": "reference cannot route /auth/workspace-from-invite-hash for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/check-user",
+   "examples": [
+    "extra-route:/auth/check-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "reference cannot route /auth/check-user for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-up",
+   "examples": [
+    "extra-route:/auth/sign-up"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
+   "reference": "reference cannot route /auth/sign-up for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/login-token",
+   "examples": [
+    "extra-route:/auth/login-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/login-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
+   "reference": "reference cannot route /auth/login-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/tokens",
+   "examples": [
+    "extra-route:/auth/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "reference cannot route /auth/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/token",
+   "examples": [
+    "extra-route:/auth/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "reference cannot route /auth/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-out",
+   "examples": [
+    "extra-route:/auth/sign-out"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "reference cannot route /auth/sign-out for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/me",
+   "examples": [
+    "extra-route:/auth/me"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/me (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "reference cannot route /auth/me for any method the port registers (get:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/roles",
+   "examples": [
+    "extra-route:/auth/roles"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "reference cannot route /auth/roles for any method the port registers (get:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys",
+   "examples": [
+    "extra-route:/auth/api-keys"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "reference cannot route /auth/api-keys for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/token",
+   "examples": [
+    "extra-route:/auth/api-keys/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "reference cannot route /auth/api-keys/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/revoke",
+   "examples": [
+    "extra-route:/auth/api-keys/revoke"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "reference cannot route /auth/api-keys/revoke for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sso/exchange-token",
+   "examples": [
+    "extra-route:/auth/sso/exchange-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "reference cannot route /auth/sso/exchange-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision",
+   "examples": [
+    "extra-route:/auth/otp/provision"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
+   "reference": "reference cannot route /auth/otp/provision for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision-user",
+   "examples": [
+    "extra-route:/auth/otp/provision-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
+   "reference": "reference cannot route /auth/otp/provision-user for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/verify",
+   "examples": [
+    "extra-route:/auth/otp/verify"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
+   "reference": "reference cannot route /auth/otp/verify for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/tokens",
+   "examples": [
+    "extra-route:/auth/otp/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
+   "reference": "reference cannot route /auth/otp/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/tokens",
+   "examples": [
+    "extra-route:/auth/otp/recovery/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
+   "reference": "reference cannot route /auth/otp/recovery/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
+   "reference": "reference cannot route /auth/otp/backup-codes for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes/status",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes/status"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
+   "reference": "reference cannot route /auth/otp/backup-codes/status for any method the port registers (get:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/method/delete",
+   "examples": [
+    "extra-route:/auth/otp/method/delete"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/method/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
+   "reference": "reference cannot route /auth/otp/method/delete for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/generate",
+   "examples": [
+    "extra-route:/auth/otp/recovery/generate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
+   "reference": "reference cannot route /auth/otp/recovery/generate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace",
+   "examples": [
+    "extra-route:/auth/workspace"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
+   "reference": "reference cannot route /auth/workspace for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace/activate",
+   "examples": [
+    "extra-route:/auth/workspace/activate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "note": null,
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
+   "reference": "reference cannot route /auth/workspace/activate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonate",
+   "examples": [
+    "extra-route:/auth/impersonate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "reference cannot route /auth/impersonate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonation/tokens",
+   "examples": [
+    "extra-route:/auth/impersonation/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "reference cannot route /auth/impersonation/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/stop-impersonation",
+   "examples": [
+    "extra-route:/auth/stop-impersonation"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
+   "reference": "reference cannot route /auth/stop-impersonation for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "missing-route:/file",
+   "examples": [
+    "missing-route:/file"
+   ],
+   "family": "rest-route-missing",
+   "kind": "route-missing",
+   "known": null,
+   "note": null,
+   "port": "port answers http 404 via cannot-route: {\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "reference declares /file (src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)",
+   "surface": "rest"
+  }
+ ],
+ "measuredAt": "2026-12-03-dcaf4d79-seeded",
+ "port": {
+  "core": "http://127.0.0.1:3021/graphql",
+  "metadata": "http://127.0.0.1:3021/metadata"
+ },
+ "portMetadataRegistries": {
+  "ARG_DEFAULTS": 10,
+  "ENUM_VALUES": 110,
+  "INPUT_TYPES": 225,
+  "ROOT_FIELDS": 477,
+  "TYPE_REGISTRY": 246,
+  "dispatchArms": 134
+ },
+ "reference": {
+  "core": "http://127.0.0.1:3001/graphql",
+  "metadata": "http://127.0.0.1:3001/metadata"
+ },
+ "rest": {
+  "catchAllCoveredMissing": [],
+  "catchAllHarvested": [
+   {
+    "declared": "/{*path}",
+    "file": "rust/crates/server/src/query/entry/rest.rs",
+    "line": "rust/crates/server/src/query/entry/rest.rs:77",
+    "methods": [
+     "delete",
+     "get",
+     "head",
+     "options",
+     "patch",
+     "post",
+     "put",
+     "trace"
+    ],
+    "path": "/{}"
+   }
+  ],
+  "catchAllMounts": [
+   "/rest"
+  ],
+  "dispatchCoveredMissing": [
+   {
+    "declared": "/rest/ai/generate-text",
+    "evidence": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}",
+    "handler": "handler http 400",
+    "path": "/rest/ai/generate-text",
+    "portHttp": 400,
+    "staticDispatcher": false
+   },
+   {
+    "declared": "/rest/apiKeys",
+    "evidence": "[]",
+    "handler": "handler http 200",
+    "path": "/rest/apiKeys",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/apiKeys/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/apiKeys/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/dashboards/:id/duplicate",
+    "evidence": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111",
+    "handler": "handler http 400",
+    "path": "/rest/dashboards/{}/duplicate",
+    "portHttp": 400,
+    "staticDispatcher": false
+   },
+   {
+    "declared": "/rest/metadata/apiKeys",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/apiKeys",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/apiKeys/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/metadata/apiKeys/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/fields",
+    "evidence": "{\"data\":{\"fields\":[{\"id\":\"fffd18fd-1492-466a-9eb8-70fd5510ebf8\",\"universalIdentifier\":\"2a0e0b57-e55b-5432-9ec1-04a43f4cd",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/fields",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/fields/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Field metadata not found\"],\"code\":\"FIELD_METADATA_NOT_FOUND\"}",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/fields/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/objects",
+    "evidence": "{\"data\":{\"objects\":[{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"universalIdentifier\":\"41410724-723c-48ab-8312-9b85131b",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/objects",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/objects/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Object metadata not found\"],\"code\":\"OBJECT_METADATA_NOT_FOUND\"}",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/objects/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/pageLayoutTabs",
+    "evidence": "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Page layout ID is required\"],\"code\":\"INVALID_PAGE_LAYOUT_TAB_DATA\"}",
+    "handler": "handler http 400",
+    "path": "/rest/metadata/pageLayoutTabs",
+    "portHttp": 400,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/pageLayoutTabs/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout tab with ID \\\"11111111-1111-1111-1111-111111111111\\\" not foun",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/pageLayoutTabs/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/pageLayoutWidgets",
+    "evidence": "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Page layout tab ID is required\"],\"code\":\"INVALID_PAGE_LAYOUT_WIDGET_DATA\"",
+    "handler": "handler http 400",
+    "path": "/rest/metadata/pageLayoutWidgets",
+    "portHttp": 400,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/pageLayoutWidgets/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout widget with ID \\\"11111111-1111-1111-1111-111111111111\\\" not f",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/pageLayoutWidgets/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/pageLayouts",
+    "evidence": "{\"data\":[{\"id\":\"7b7b0000-0000-4000-8000-000000000001\",\"name\":\"Union Parity Board\",\"type\":\"DASHBOARD\",\"objectMetadataId\":",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/pageLayouts",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/pageLayouts/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Page layout with ID \\\"11111111-1111-1111-1111-111111111111\\\" not found\"],",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/pageLayouts/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewFields",
+    "evidence": "{\"data\":[{\"id\":\"ec42cac5-8919-50d4-a7ab-a11d3db723e3\",\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"applicationI",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewFields",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewFields/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View field (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewFields/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewFilterGroups",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewFilterGroups",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewFilterGroups/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View filter group (id: 11111111-1111-1111-1111-111111111111) not found\"],",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewFilterGroups/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewFilters",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewFilters",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewFilters/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View filter (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\"",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewFilters/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewGroups",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewGroups",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewGroups/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View group (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewGroups/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewSorts",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/viewSorts",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/viewSorts/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View sort (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":\"",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/viewSorts/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/views",
+    "evidence": "{\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":\"01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4\",\"endCursor",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/views",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/views/:id",
+    "evidence": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":\"VIEW_",
+    "handler": "handler http 404",
+    "path": "/rest/metadata/views/{}",
+    "portHttp": 404,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/webhooks",
+    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "handler": "handler http 200",
+    "path": "/rest/metadata/webhooks",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/metadata/webhooks/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/metadata/webhooks/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/webhooks",
+    "evidence": "[]",
+    "handler": "handler http 200",
+    "path": "/rest/webhooks",
+    "portHttp": 200,
+    "staticDispatcher": true
+   },
+   {
+    "declared": "/rest/webhooks/:id",
+    "evidence": "",
+    "handler": "bodyless-no-evidence",
+    "path": "/rest/webhooks/{}",
+    "portHttp": 200,
+    "staticDispatcher": true
+   }
+  ],
+  "inconclusive": [],
+  "pairedCount": 68,
+  "pairedTemplated": [
+   "/auth/oidc/login/{}",
+   "/auth/saml/callback/{}",
+   "/auth/saml/login/{}",
+   "/auth/saml/metadata/{}",
+   "/emailing/c/{}",
+   "/emailing/o/{}",
+   "/file-upload/{}",
+   "/file/{}/{}",
+   "/oauth/register/{}",
+   "/rest/ai-front-components/drafts/{}",
+   "/rest/ai-front-components/drafts/{}/preview-error",
+   "/rest/front-component-shared-dependencies/{}",
+   "/rest/front-component-shared-dependencies/{}/{}",
+   "/rest/front-components/{}",
+   "/rest/front-components/{}/{}",
+   "/rest/sdk-client/metadata/{}",
+   "/rest/sdk-client/{}/{}",
+   "/rest/sdk-client/{}/{}/{}",
+   "/webhooks/workflows/{}/{}"
+  ],
+  "portAuth": "token",
+  "portDeclared": 107,
+  "portHasCatchAll": true,
+  "portOnlyCount": 38,
+  "portTemplated": 20,
+  "portTokenFile": "/tmp/nudge-token-differ.json",
+  "probed": 71,
+  "referenceAuth": "token",
+  "referenceDeclared": 101,
+  "referenceOnlyCount": 33,
+  "referencePrefixes": [
+   ".well-known",
+   "app",
+   "application-registration-claim",
+   "apps",
+   "auth",
+   "cloudflare",
+   "emailing",
+   "file",
+   "file-upload",
+   "oauth",
+   "open-api",
+   "rest"
+  ],
+  "referenceReachedExtra": [],
+  "referenceServesOutsideControllers": [],
+  "referenceTemplated": 35,
+  "referenceTokenFile": "/tmp/ref-token-creds.json",
+  "referenceWildcardMounts": [
+   {
+    "declared": "/files/application-registrations/:applicationRegistrationId/*path",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "method": "get",
+    "path": "/files/application-registrations/{}/{}path"
+   },
+   {
+    "declared": "/public-assets/:workspaceId/:applicationId/*path",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "method": "get",
+    "path": "/public-assets/{}/{}/{}path"
+   },
+   {
+    "declared": "/rest/batch/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/batch/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "delete",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "get",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "put",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path/duplicates",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/{}path/duplicates"
+   },
+   {
+    "declared": "/rest/*path/groupBy",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "get",
+    "path": "/rest/{}path/groupBy"
+   },
+   {
+    "declared": "/rest/*path/merge",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path/merge"
+   },
+   {
+    "declared": "/rest/*path/restore",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path/restore"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "delete",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "get",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "patch",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "post",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "put",
+    "path": "/s/{}path"
+   }
+  ],
+  "restMetadataAnchor": "rust/crates/server/src/rest_metadata/mod.rs:54",
+  "restMetadataRoutes": [
+   "/rest/apiKeys",
+   "/rest/apiKeys/{}",
+   "/rest/metadata/apiKeys",
+   "/rest/metadata/apiKeys/{}",
+   "/rest/metadata/fields",
+   "/rest/metadata/fields/{}",
+   "/rest/metadata/objects",
+   "/rest/metadata/objects/{}",
+   "/rest/metadata/pageLayoutTabs",
+   "/rest/metadata/pageLayoutTabs/{}",
+   "/rest/metadata/pageLayoutWidgets",
+   "/rest/metadata/pageLayoutWidgets/{}",
+   "/rest/metadata/pageLayouts",
+   "/rest/metadata/pageLayouts/{}",
+   "/rest/metadata/viewFields",
+   "/rest/metadata/viewFields/{}",
+   "/rest/metadata/viewFilterGroups",
+   "/rest/metadata/viewFilterGroups/{}",
+   "/rest/metadata/viewFilters",
+   "/rest/metadata/viewFilters/{}",
+   "/rest/metadata/viewGroups",
+   "/rest/metadata/viewGroups/{}",
+   "/rest/metadata/viewSorts",
+   "/rest/metadata/viewSorts/{}",
+   "/rest/metadata/views",
+   "/rest/metadata/views/{}",
+   "/rest/metadata/webhooks",
+   "/rest/metadata/webhooks/{}",
+   "/rest/webhooks",
+   "/rest/webhooks/{}"
+  ],
+  "routeCountTrust": {
+   "inconclusivePaths": [],
+   "portCatchAllMounts": [
+    "/rest"
+   ],
+   "referenceAliasPathsRecovered": [
+    "/rest/front-component-shared-dependencies/{}/{}",
+    "/rest/front-components/{}/{}",
+    "/rest/open-api/core",
+    "/rest/open-api/metadata",
+    "/rest/sdk-client/metadata/{}",
+    "/rest/sdk-client/{}/{}/{}",
+    "/webhooks/cloudflare"
+   ],
+   "referenceDeclaredUnderItsOwnWildcard": [
+    "/rest/ai/generate-text",
+    "/rest/apiKeys",
+    "/rest/metadata/apiKeys",
+    "/rest/metadata/fields",
+    "/rest/metadata/objects",
+    "/rest/metadata/pageLayoutTabs",
+    "/rest/metadata/pageLayoutWidgets",
+    "/rest/metadata/pageLayouts",
+    "/rest/metadata/viewFields",
+    "/rest/metadata/viewFilterGroups",
+    "/rest/metadata/viewFilters",
+    "/rest/metadata/viewGroups",
+    "/rest/metadata/viewSorts",
+    "/rest/metadata/views",
+    "/rest/metadata/webhooks",
+    "/rest/open-api/core",
+    "/rest/open-api/metadata",
+    "/rest/sdk-client/metadata",
+    "/rest/webhooks"
+   ],
+   "referenceNamedRoutesScanned": 101,
+   "referenceScanMissesProvedLive": [],
+   "referenceWildcardPrefixes": [
+    "/files/application-registrations",
+    "/public-assets",
+    "/rest",
+    "/rest/batch",
+    "/s"
+   ],
+   "routeExtraRows": 37,
+   "routeMissingRows": 1,
+   "trustworthy": {
+    "routeExtra": "a row is emitted only when every method the port registers answers the reference with a cannot-route or bodyless response, so a POST-only controller can no longer masquerade as absent",
+    "routeMissing": "trustworthy for named controller paths only; 19 reference paths live under its own Express wildcard mounts, and both sides' record dispatchers answer unregistered paths, so a missing row there means the port's dispatcher refused, not that the route is absent",
+    "unusable": "paths where every method answered with no body are counted in inconclusivePaths and never as a divergence"
+   }
+  },
+  "testRegionFiles": [
+   {
+    "file": "rust/crates/server/src/api_rate_limit/middleware.rs",
+    "markerLine": 115,
+    "parsed": 2,
+    "sites": 2
+   },
+   {
+    "file": "rust/crates/server/src/routes/connection_provider.rs",
+    "markerLine": 103,
+    "parsed": 8,
+    "sites": 8
+   },
+   {
+    "file": "rust/crates/server/src/routes/cors.rs",
+    "markerLine": 106,
+    "parsed": 5,
+    "sites": 5
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_charset.rs",
+    "markerLine": 39,
+    "parsed": 9,
+    "sites": 9
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_etag.rs",
+    "markerLine": 117,
+    "parsed": 5,
+    "sites": 5
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_framing.rs",
+    "markerLine": 94,
+    "parsed": 7,
+    "sites": 7
+   },
+   {
+    "file": "rust/crates/server/src/routes/mod.rs",
+    "markerLine": 143,
+    "parsed": 2,
+    "sites": 2
+   },
+   {
+    "file": "rust/crates/server/src/routes/oauth_server.rs",
+    "markerLine": 204,
+    "parsed": 10,
+    "sites": 10
+   },
+   {
+    "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+    "markerLine": 157,
+    "parsed": 8,
+    "sites": 9
+   },
+   {
+    "file": "rust/crates/server/src/routes/rest_app/mod.rs",
+    "markerLine": 133,
+    "parsed": 3,
+    "sites": 3
+   },
+   {
+    "file": "rust/crates/server/src/routes/server_signature.rs",
+    "markerLine": 19,
+    "parsed": 3,
+    "sites": 3
+   }
+  ],
+  "testRegionParsedExcluded": 62,
+  "testRegionRoutesExcluded": 63,
+  "unauthenticatedSwitch": false,
+  "unparsedRouteCalls": [
+   {
+    "argForms": {
+     "format": 1,
+     "identifier": 4,
+     "literal": 0,
+     "other": 1
+    },
+    "file": "rust/crates/server/src/rest_metadata/mod.rs",
+    "parsed": 0,
+    "resolvedBy": "30 templated paths parsed from entities::SPECS at rust/crates/server/src/rest_metadata/mod.rs:54",
+    "sites": 6
+   }
+  ]
+ },
+ "restBatchRoute": {
+  "anchor": "rust/crates/server/src/query/entry/rest.rs:1656",
+  "comparisons": 2,
+  "control": {
+   "axis": null,
+   "path": "/rest/companies",
+   "port": {
+    "bodyLen": 1864,
+    "message": "body={\"data\":{\"companies\":[{\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"searchVector\":\"'initech':1\"",
+    "status": 200
+   },
+   "reference": {
+    "bodyLen": 1917,
+    "message": "body={\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"",
+    "status": 200
+   }
+  },
+  "credentialed": true,
+  "details": [
+   {
+    "axis": null,
+    "path": "/rest/batch/companies",
+    "port": {
+     "bodyLen": 1864,
+     "message": "body={\"data\":{\"companies\":[{\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"searchVector\":\"'initech':1\"",
+     "status": 200
+    },
+    "reference": {
+     "bodyLen": 1917,
+     "message": "body={\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"",
+     "status": 200
+    }
+   },
+   {
+    "axis": null,
+    "path": "/rest/companies/batch",
+    "port": {
+     "bodyLen": 91,
+     "message": "messages='batch' is not a valid UUID error=BadRequestException",
+     "status": 400
+    },
+    "reference": {
+     "bodyLen": 91,
+     "message": "messages='batch' is not a valid UUID error=BadRequestException",
+     "status": 400
+    }
+   }
+  ],
+  "divergentComparisons": 0,
+  "parserRule": "twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts:38",
+  "paths": [
+   "/rest/batch/companies",
+   "/rest/companies/batch"
+  ],
+  "rowsEmitted": 0,
+  "usable": true
+ },
+ "restFraming": {
+  "anchor": "rust/crates/server/src/routes/cors.rs:44",
+  "axes": {
+   "content-type": 3,
+   "header": 10,
+   "status": 5
+  },
+  "causes": {
+   "caching-header": 3,
+   "empty-body-acceptance": 2,
+   "header-set": 4,
+   "method-dispatch": 3
+  },
+  "cleanComparisons": 39,
+  "comparisons": 51,
+  "corsCoverage": {
+   "get": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     3
+    ],
+    "referenceHeaders": [
+     3
+    ],
+    "valueDivergences": 0
+   },
+   "options": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-headers",
+     "access-control-allow-methods",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-headers",
+     "access-control-allow-methods",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     5
+    ],
+    "referenceHeaders": [
+     5
+    ],
+    "valueDivergences": 0
+   },
+   "post": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     3
+    ],
+    "referenceHeaders": [
+     3
+    ],
+    "valueDivergences": 0
+   }
+  },
+  "corsHeaderTotals": {
+   "portOnly": [],
+   "referenceOnly": []
+  },
+  "corsValueRows": [],
+  "credentialed": true,
+  "divergentComparisons": 12,
+  "divergentDetails": [
+   {
+    "cause": "caching-header",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['etag'] port-only=[]"
+    ],
+    "method": "get",
+    "path": "/.well-known/api-catalog",
+    "port": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1513/1513 te=-",
+    "reference": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1745/1745 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=[] port-only=['allow']"
+    ],
+    "method": "options",
+    "path": "/auth/apps/authorize",
+    "port": "http 204 ct=None len=0/0 te=-",
+    "reference": "http 204 ct=None len=0/0 te=-"
+   },
+   {
+    "cause": "method-dispatch",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=404 port=405",
+     "content-type ref='application/json; charset=utf-8' port=None",
+     "header names ref-only=['content-type', 'etag'] port-only=['allow']"
+    ],
+    "method": "post",
+    "path": "/auth/apps/authorize",
+    "port": "http 405 ct=None len=0/0 te=-",
+    "reference": "http 404 ct=application/json; charset=utf-8 len=83/83 te=-"
+   },
+   {
+    "cause": "caching-header",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['etag'] port-only=[]"
+    ],
+    "method": "get",
+    "path": "/emailing/unsubscribe",
+    "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-",
+    "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-"
+   },
+   {
+    "cause": "caching-header",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['etag'] port-only=[]"
+    ],
+    "method": "post",
+    "path": "/emailing/unsubscribe",
+    "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-",
+    "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['allow'] port-only=[]"
+    ],
+    "method": "get",
+    "path": "/graphql",
+    "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=-",
+    "reference": "http 200 ct=application/json; charset=utf-8 len=89/89 te=-"
+   },
+   {
+    "cause": "empty-body-acceptance",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=400 port=200"
+    ],
+    "method": "post",
+    "path": "/graphql",
+    "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=-",
+    "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=[] port-only=['allow']"
+    ],
+    "method": "options",
+    "path": "/healthz",
+    "port": "http 204 ct=None len=0/0 te=-",
+    "reference": "http 204 ct=None len=0/0 te=-"
+   },
+   {
+    "cause": "method-dispatch",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=404 port=405",
+     "content-type ref='application/json; charset=utf-8' port=None",
+     "header names ref-only=['content-type', 'etag'] port-only=['allow']"
+    ],
+    "method": "post",
+    "path": "/healthz",
+    "port": "http 405 ct=None len=0/0 te=-",
+    "reference": "http 404 ct=application/json; charset=utf-8 len=71/71 te=-"
+   },
+   {
+    "cause": "empty-body-acceptance",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=400 port=200"
+    ],
+    "method": "post",
+    "path": "/metadata",
+    "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=-",
+    "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-"
+   },
+   {
+    "cause": "method-dispatch",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=404 port=405",
+     "content-type ref='application/json; charset=utf-8' port=None",
+     "header names ref-only=['content-type', 'etag'] port-only=['allow']"
+    ],
+    "method": "get",
+    "path": "/oauth/introspect",
+    "port": "http 405 ct=None len=0/0 te=-",
+    "reference": "http 404 ct=application/json; charset=utf-8 len=79/79 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=[] port-only=['allow']"
+    ],
+    "method": "options",
+    "path": "/oauth/introspect",
+    "port": "http 204 ct=None len=0/0 te=-",
+    "reference": "http 204 ct=None len=0/0 te=-"
+   }
+  ],
+  "handCaptureCrosscheck": {
+   "capture": "auth-framing-probe-2026-12-03-envelope-tip.json",
+   "counts": {
+    "exact": 4,
+    "invariants": 2
+   },
+   "legs": [
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "match": "exact",
+     "measured": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "method": "POST",
+     "path": "/apps/connections/list"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "match": "exact",
+     "measured": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "method": "POST",
+     "path": "/apps/connections/get"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 500 ct=application/json; charset=utf-8 len=106/106 te=-",
+     "match": "exact",
+     "measured": "http 500 ct=application/json; charset=utf-8 len=106/106 te=-",
+     "method": "POST",
+     "path": "/cloudflare/custom-hostname-webhooks"
+    },
+    {
+     "bodyDependent": true,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": false,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=166/166 te=-",
+     "match": "invariants",
+     "measured": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-",
+     "method": "POST",
+     "path": "/graphql"
+    },
+    {
+     "bodyDependent": true,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": false,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=87/87 te=-",
+     "match": "invariants",
+     "measured": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-",
+     "method": "POST",
+     "path": "/metadata"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=49/49 te=-",
+     "match": "exact",
+     "measured": "http 200 ct=application/json; charset=utf-8 len=49/49 te=-",
+     "method": "GET",
+     "path": "/healthz"
+    }
+   ]
+  },
+  "invariants": {
+   "comparisons": 51,
+   "port": {
+    "bodylessNon204": 3,
+    "lengthMatchesBody": 34,
+    "of": 34,
+    "withTransferEncoding": 0
+   },
+   "reference": {
+    "bodylessNon204": 0,
+    "lengthMatchesBody": 34,
+    "of": 34,
+    "withTransferEncoding": 0
+   }
+  },
+  "methods": [
+   "get",
+   "post",
+   "options"
+  ],
+  "sampleCap": 12,
+  "sampledPaths": [
+   "/.well-known/api-catalog",
+   "/.well-known/mcp/server-card.json",
+   "/app/billing/charge",
+   "/application-registration-claim/github/callback",
+   "/apps/connections/get",
+   "/apps/connections/list",
+   "/auth/apps/authorize",
+   "/cloudflare/custom-hostname-webhooks",
+   "/emailing/unsubscribe",
+   "/graphql",
+   "/healthz",
+   "/metadata",
+   "/oauth/introspect",
+   "/open-api/core",
+   "/rest/open-api/core",
+   "/totally-made-up-xyz",
+   "/webhooks/cloudflare"
+  ],
+  "transportFailures": [],
+  "wildcardNote": "204 preflight and unroutable HEAD carry no bytes on either side, so a bodyless response is never counted as evidence of presence or absence"
+ },
+ "rows": [
+  {
+   "case": "introspection-surface",
+   "kind": "introspection",
+   "note": "the port models META_TYPES for validation only and never serves an introspection result",
+   "port": "__schema and __type rejected as unknown root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "__schema + __type available to an authenticated caller",
+   "surface": "port/metadata"
+  },
+  {
+   "case": "extra-op:currentWorkspace",
+   "kind": "op-extra",
+   "port": "port serves Workspace!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:251",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:recordPermissions",
+   "kind": "op-extra",
+   "port": "port serves [RecordPermissionsResult!]!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4224",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:search",
+   "kind": "op-extra",
+   "port": "port serves SearchResultConnection!",
+   "portFileLine": "rust/crates/server/src/metadata/builders.rs:96",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:abortFileUpload",
+   "kind": "op-extra",
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3622",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:completeFileUpload",
+   "kind": "op-extra",
+   "port": "port serves FileWithSignedUrl!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4279",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:createFileUpload",
+   "kind": "op-extra",
+   "port": "port serves FileUploadTarget!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4308",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "Agent.isCustom",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:35",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "AgentChatChannel.isCustom",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1353",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "AppConnection.visibility",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1546",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "Application.defaultRoleId",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:62",
+   "reference": "reference deprecates it: Use requestedRoleId instead",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ApplicationConnectedAccountDTO.isOwnedByCurrentUser",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1589",
+   "reference": "reference deprecates it: Ownership no longer gates connection actions, every application admin manages a workspace-shared connection",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ApplicationConnectedAccountDTO.visibility",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1589",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ConnectedAccountPublicDTO.visibility",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:233",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "CreateNavigationMenuItemInput.folderId",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:9814",
+   "reference": "reference deprecates it: Use parentId instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "EnqueueJobsInput.payloads",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10035",
+   "reference": "reference deprecates it: Use jobs instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "Field.isUIReadOnly",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:579",
+   "reference": "reference deprecates it: Use isUIEditable",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "FrontComponent.applicationTokenPair",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:280",
+   "reference": "reference deprecates it: Use generateFrontComponentApplicationTokenPair",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "Index.isCustom",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:624",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ListAppConnectionsInput.visibility",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10193",
+   "reference": "reference deprecates it: Use scope instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "MarketplaceAppDetail.manifest",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2108",
+   "reference": "reference deprecates it: Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "MarketplaceAppDetail.screenshots",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2108",
+   "reference": "reference deprecates it: Use galleryImages instead",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "NavigationMenuItem.folderId",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:377",
+   "reference": "reference deprecates it: Use parentId instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "Object.isUIReadOnly",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:407",
+   "reference": "reference deprecates it: Use isUIEditable",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ObjectPermission.restrictedFields",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:964",
+   "reference": "reference deprecates it: Use unreadableFields and uneditableFields",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ObjectRecordsPermissions.restrictedFields",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1177",
+   "reference": "reference deprecates it: Use unreadableFields and uneditableFields",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "PageLayoutTab.isOverridden",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:481",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "PageLayoutWidget.gridPosition",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:664",
+   "reference": "reference deprecates it: Use `position` instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "PageLayoutWidget.isOverridden",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:664",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "RunAgentInput.messages",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10352",
+   "reference": "reference deprecates it: Use input instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "RunAgentInput.prompt",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10352",
+   "reference": "reference deprecates it: Use input instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "Skill.isCustom",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2378",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "TimelineActivityType.action",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2408",
+   "reference": "reference deprecates it: Use emit.on",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "TimelineActivityType.objectUniversalIdentifier",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2408",
+   "reference": "reference deprecates it: Use emit.objectUniversalIdentifier",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "UpdateNavigationMenuItemInput.folderId",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10938",
+   "reference": "reference deprecates it: Use parentId instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "UpdateViewFieldGroupInputUpdates.deletedAt",
+   "kind": "input-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:11054",
+   "reference": "reference deprecates it: Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead.",
+   "surface": "metadata/input-field"
+  },
+  {
+   "case": "View.isCustom",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:727",
+   "reference": "reference deprecates it: Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "View.openRecordIn",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:727",
+   "reference": "reference deprecates it: Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend.",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ViewField.isOverridden",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:777",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "ViewFieldGroup.isOverridden",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:802",
+   "reference": "reference deprecates it: isOverridden is deprecated",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "Workspace.isInternalMessagesImportEnabled",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1218",
+   "reference": "reference deprecates it: Use isInternalImportEnabled",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "Workspace.metadataVersion",
+   "kind": "field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1218",
+   "reference": "reference deprecates it: No longer used for metadata cache invalidation, will be removed",
+   "surface": "metadata/field"
+  },
+  {
+   "case": "Query.listPlans",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5905",
+   "reference": "reference deprecates it: Use billingPlans instead.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.enqueueJob",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6483",
+   "reference": "reference deprecates it: Use enqueueJobs instead.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.installMarketplaceApp",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6616",
+   "reference": "reference deprecates it: Use installApplication instead",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.triggerInstallApplicationJob",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6999",
+   "reference": "reference deprecates it: Use triggerInstallApplication instead",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.triggerUninstallApplicationJob",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7017",
+   "reference": "reference deprecates it: Use triggerUninstallApplication instead",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadAppTarball",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7316",
+   "reference": "reference deprecates it: Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadApplicationFile",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7323",
+   "reference": "reference deprecates it: Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadFilesFieldFileByUniversalIdentifier",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7332",
+   "reference": "reference deprecates it: Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadNewWorkspaceLogo",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7339",
+   "reference": "reference deprecates it: Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadWorkspaceLogo",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7346",
+   "reference": "reference deprecates it: Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadWorkspaceMemberProfilePicture",
+   "kind": "root-field-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7347",
+   "reference": "reference deprecates it: Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage.",
+   "surface": "metadata/root-field"
+  },
+  {
+   "case": "Mutation.uploadAppTarball/arg:universalIdentifier",
+   "kind": "argument-deprecated",
+   "port": "port declares the member in a registry that carries no deprecation column",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7316",
+   "reference": "reference deprecates it: Ignored: the application universalIdentifier is read from the tarball manifest.",
+   "surface": "metadata/argument"
+  },
+  {
+   "case": "port-side-source:field",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable on the wire; the port's `metadata` leg reads TYPE_REGISTRY/ROOT_FIELDS/ARG_SPECS/INPUT_TYPES, where only `ENUM_VALUE_DEPRECATIONS` carries a deprecation at all",
+   "port": "port `/metadata` rejects introspection, so the port half of these rows is its source registry, which has no deprecation column for object fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "reference `/metadata` answers isDeprecated/deprecationReason for object fields",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "port-side-source:rootField",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable on the wire; the port's `metadata` leg reads TYPE_REGISTRY/ROOT_FIELDS/ARG_SPECS/INPUT_TYPES, where only `ENUM_VALUE_DEPRECATIONS` carries a deprecation at all",
+   "port": "port `/metadata` rejects introspection, so the port half of these rows is its source registry, which has no deprecation column for root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "reference `/metadata` answers isDeprecated/deprecationReason for root fields",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "port-side-source:argument",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable on the wire; the port's `metadata` leg reads TYPE_REGISTRY/ROOT_FIELDS/ARG_SPECS/INPUT_TYPES, where only `ENUM_VALUE_DEPRECATIONS` carries a deprecation at all",
+   "port": "port `/metadata` rejects introspection, so the port half of these rows is its source registry, which has no deprecation column for arguments",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "reference `/metadata` answers isDeprecated/deprecationReason for arguments",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "port-side-source:inputField",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable on the wire; the port's `metadata` leg reads TYPE_REGISTRY/ROOT_FIELDS/ARG_SPECS/INPUT_TYPES, where only `ENUM_VALUE_DEPRECATIONS` carries a deprecation at all",
+   "port": "port `/metadata` rejects introspection, so the port half of these rows is its source registry, which has no deprecation column for input fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12325",
+   "reference": "reference `/metadata` answers isDeprecated/deprecationReason for input fields",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "type-absent:IndexFilter",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable, the reference's type IndexFilter is absent from the port's `metadata` surface and unfilled by any other leg",
+   "port": "no row in this run names IndexFilter, so neither the deprecation pair nor a name-set diff is measured for it",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference `/metadata` deprecates IndexFilter.isCustom, members of a type the port's `/metadata` surface does not declare",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "type-absent:ObjectMetadataCommandMenuItemPayload",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable, the reference's type ObjectMetadataCommandMenuItemPayload is absent from the port's `metadata` surface and unfilled by any other leg",
+   "port": "no row in this run names ObjectMetadataCommandMenuItemPayload, so neither the deprecation pair nor a name-set diff is measured for it",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference `/metadata` deprecates ObjectMetadataCommandMenuItemPayload.objectMetadataItemId, members of a type the port's `/metadata` surface does not declare",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "type-absent:RichTextBody",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable, the reference's type RichTextBody is absent from the port's `metadata` surface and unfilled by any other leg",
+   "port": "no row in this run names RichTextBody, so neither the deprecation pair nor a name-set diff is measured for it",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference `/metadata` deprecates RichTextBody.blocknote, members of a type the port's `/metadata` surface does not declare",
+   "surface": "metadata/deprecation"
+  },
+  {
+   "case": "type-absent:RichText",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable, the reference's type RichText is absent from the port's `core` surface and unfilled by any other leg",
+   "port": "no row in this run names RichText, so neither the deprecation pair nor a name-set diff is measured for it",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:1170",
+   "reference": "reference core `/graphql` deprecates RichText.blocknote, members of a type the port's core `/graphql` surface does not declare",
+   "surface": "core/deprecation"
+  },
+  {
+   "case": "type-absent:RichTextFilterInput",
+   "kind": "deprecation-unmeasurable",
+   "note": "measurement gap: unmeasurable, the reference's type RichTextFilterInput is absent from the port's `core` surface and unfilled by any other leg",
+   "port": "no row in this run names RichTextFilterInput, so neither the deprecation pair nor a name-set diff is measured for it",
+   "portFileLine": "rust/crates/server/src/query/entry/schema.rs:1170",
+   "reference": "reference core `/graphql` deprecates RichTextFilterInput.blocknote, members of a type the port's core `/graphql` surface does not declare",
+   "surface": "core/deprecation"
+  },
+  {
+   "case": "malformed-bearer:metadata/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:metadata/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "wrong-token-type:metadata/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "unknown-field:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "unknown-argument:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "wrong-argument-type:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "missing-required-argument:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "selection-under-scalar:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "anonymous-subscription-introspection:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "chart-data-missing-input:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "chart-data: the measured HTTP status matches, the error code and payload presence do not",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "chart-data-non-numeric-aggregate:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "chart-data: the measured HTTP status matches, the error code and payload presence do not",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "union-unknown-type-condition:CommandMenuItemPayload:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "union-real-member-condition:CommandMenuItemPayload:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "union-unknown-type-condition:PageLayoutWidgetPosition:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "union-real-member-condition:PageLayoutWidgetPosition:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "union-unknown-type-condition:WidgetConfiguration:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "union-real-member-condition:WidgetConfiguration:metadata/hasLocations",
+   "kind": "error-hasLocations",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:189",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "unknown-field-under-connection-node:core/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "core/error"
+  },
+  {
+   "case": "missing-required-argument:core/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "core/error"
+  },
+  {
+   "case": "typename-alongside-root-field:core/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-create-bad-payload:core/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "core/error"
+  },
+  {
+   "case": "page-layout-destroy-bad-payload:core/contentType",
+   "kind": "error-contentType",
+   "known": "the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8",
+   "port": "application/json; charset=utf-8",
+   "portFileLine": "rust/crates/server/src/metadata/api.rs:949",
+   "reference": "application/json",
+   "surface": "core/error"
+  },
+  {
+   "case": "extra-route:/auth/api-keys",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "reference cannot route /auth/api-keys for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/revoke",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "reference cannot route /auth/api-keys/revoke for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "reference cannot route /auth/api-keys/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/check-user",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "reference cannot route /auth/check-user for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/email-password-reset-link",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/email-password-reset-link (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
+   "reference": "reference cannot route /auth/email-password-reset-link for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonate",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "reference cannot route /auth/impersonate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonation/tokens",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "reference cannot route /auth/impersonation/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/login-token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/login-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
+   "reference": "reference cannot route /auth/login-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/me",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/me (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "reference cannot route /auth/me for any method the port registers (get:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
+   "reference": "reference cannot route /auth/otp/backup-codes for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes/status",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
+   "reference": "reference cannot route /auth/otp/backup-codes/status for any method the port registers (get:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/method/delete",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/method/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
+   "reference": "reference cannot route /auth/otp/method/delete for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
+   "reference": "reference cannot route /auth/otp/provision for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision-user",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
+   "reference": "reference cannot route /auth/otp/provision-user for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/generate",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
+   "reference": "reference cannot route /auth/otp/recovery/generate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/tokens",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
+   "reference": "reference cannot route /auth/otp/recovery/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/tokens",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
+   "reference": "reference cannot route /auth/otp/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/verify",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
+   "reference": "reference cannot route /auth/otp/verify for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/resend-email-verification-token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
+   "reference": "reference cannot route /auth/resend-email-verification-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/roles",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "reference cannot route /auth/roles for any method the port registers (get:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-out",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "reference cannot route /auth/sign-out for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-up",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
+   "reference": "reference cannot route /auth/sign-up for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sso/exchange-token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "reference cannot route /auth/sso/exchange-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/stop-impersonation",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
+   "reference": "reference cannot route /auth/stop-impersonation for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "reference cannot route /auth/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/tokens",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "reference cannot route /auth/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/update-password-via-reset-token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
+   "reference": "reference cannot route /auth/update-password-via-reset-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/validate-password-reset-token",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
+   "reference": "reference cannot route /auth/validate-password-reset-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/verify-email",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
+   "reference": "reference cannot route /auth/verify-email for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
+   "reference": "reference cannot route /auth/workspace for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-from-invite-hash",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
+   "reference": "reference cannot route /auth/workspace-from-invite-hash for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
+   "reference": "reference cannot route /auth/workspace-invitations for any method the port registers (get:404 cannot-route; post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/accept",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
+   "reference": "reference cannot route /auth/workspace-invitations/accept for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/delete",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
+   "reference": "reference cannot route /auth/workspace-invitations/delete for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/resend",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
+   "reference": "reference cannot route /auth/workspace-invitations/resend for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invite-hash-valid",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
+   "reference": "reference cannot route /auth/workspace-invite-hash-valid for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace/activate",
+   "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
+   "reference": "reference cannot route /auth/workspace/activate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/file",
+   "kind": "route-missing",
+   "port": "port answers http 404 via cannot-route: {\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "reference declares /file (src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)",
+   "surface": "rest"
+  },
+  {
+   "case": "framing:GET /.well-known/api-catalog",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "port": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1513/1513 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1745/1745 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /auth/apps/authorize",
+   "kind": "framing",
+   "known": "axum answers a registered path with an unregistered method as 405 with no body, while the reference falls through to its 404 cannot-route JSON envelope",
+   "port": "http 405 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 404 ct=application/json; charset=utf-8 len=83/83 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:OPTIONS /auth/apps/authorize",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:GET /emailing/unsubscribe",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /emailing/unsubscribe",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:GET /graphql",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 200 ct=application/json; charset=utf-8 len=89/89 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,content-type,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /graphql",
+   "kind": "framing",
+   "known": "the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload",
+   "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /healthz",
+   "kind": "framing",
+   "known": "axum answers a registered path with an unregistered method as 405 with no body, while the reference falls through to its 404 cannot-route JSON envelope",
+   "port": "http 405 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 404 ct=application/json; charset=utf-8 len=71/71 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:OPTIONS /healthz",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /metadata",
+   "kind": "framing",
+   "known": "the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload",
+   "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:GET /oauth/introspect",
+   "kind": "framing",
+   "known": "axum answers a registered path with an unregistered method as 405 with no body, while the reference falls through to its 404 cannot-route JSON envelope",
+   "port": "http 405 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 404 ct=application/json; charset=utf-8 len=79/79 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:OPTIONS /oauth/introspect",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
+   "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  }
+ ],
+ "totals": {
+  "apiDivergences": 129,
+  "argOrder": {
+   "core": {
+    "argumentsShapeMatched": 1296,
+    "argumentsShapeTotal": 1296,
+    "declarationOrderDiffers": 0,
+    "declarationOrderMatches": 268,
+    "orderRowsEmitted": 0,
+    "rootsWithTwoOrMoreArgs": 268
+   },
+   "metadata": {
+    "argumentsShapeMatched": 569,
+    "argumentsShapeTotal": 569,
+    "declarationOrderDiffers": 0,
+    "declarationOrderMatches": 92,
+    "orderRowsEmitted": 0,
+    "rootsWithTwoOrMoreArgs": 92
+   }
+  },
+  "byFamily": {
+   "core/Mutation/root-op-extra": 3,
+   "core/Query/root-op-extra": 3,
+   "core/deprecation/deprecation-unmeasurable": 2,
+   "core/error/error-contentType": 5,
+   "metadata/argument/argument-deprecated": 1,
+   "metadata/deprecation/deprecation-unmeasurable": 7,
+   "metadata/error/error-contentType": 3,
+   "metadata/error/error-hasLocations": 17,
+   "metadata/field/field-deprecated": 28,
+   "metadata/input-field/input-field-deprecated": 7,
+   "metadata/root-field/root-field-deprecated": 11,
+   "port/metadata/introspection": 1,
+   "rest-framing/framing": 12,
+   "rest/rest-route-extra": 37,
+   "rest/rest-route-missing": 1
+  },
+  "byKind": {
+   "argument-deprecated": 1,
+   "deprecation-unmeasurable": 9,
+   "error-contentType": 8,
+   "error-hasLocations": 17,
+   "field-deprecated": 28,
+   "framing": 12,
+   "input-field-deprecated": 7,
+   "introspection": 1,
+   "op-extra": 6,
+   "root-field-deprecated": 11,
+   "route-extra": 37,
+   "route-missing": 1
+  },
+  "bySurface": {
+   "core/Mutation": 3,
+   "core/Query": 3,
+   "core/deprecation": 2,
+   "core/error": 5,
+   "metadata/argument": 1,
+   "metadata/deprecation": 7,
+   "metadata/error": 20,
+   "metadata/field": 28,
+   "metadata/input-field": 7,
+   "metadata/root-field": 11,
+   "port/metadata": 1,
+   "rest": 38,
+   "rest-framing": 12
+  },
+  "dataDerived": 0,
+  "groups": 92,
+  "measurementGaps": 9,
+  "metaFieldsExcluded": {
+   "portCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   },
+   "portMetadataSource": {
+    "args": 0,
+    "ops": 0,
+    "registryFields": 0,
+    "registryTypes": 0
+   },
+   "referenceCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   },
+   "referenceMetadata": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   }
+  },
+  "oneSidedUserObjects": {
+   "port": [],
+   "reference": []
+  },
+  "portCoreRoots": {
+   "Mutation": 421,
+   "Query": 119
+  },
+  "portMetadataOpsServed": 477,
+  "rawCountsBeforeMetaExclusion": {
+   "portCoreRootFields": 540,
+   "portCoreTypes": 646,
+   "portMetadataOps": 477,
+   "referenceCoreRootFields": 534,
+   "referenceCoreTypes": 664,
+   "referenceMetadataRootFields": 477,
+   "referenceMetadataTypes": 730
+  },
+  "referenceCoreRoots": {
+   "Mutation": 418,
+   "Query": 116
+  },
+  "referenceRoots": {
+   "Mutation": 309,
+   "Query": 163,
+   "Subscription": 5
+  },
+  "rows": 138,
+  "workspaceDataRows": 0
+ }
+}
