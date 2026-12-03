@@ -84,6 +84,11 @@ matters for the merge: `cargo fmt --all --check` measured against `main` at `fbb
 `crates/server/src/workflow/{actions/exec,pending_wake_up,queue,repository,wake}.rs` — files this
 branch edits. Nothing was inherited.
 
+The stronger form of the same check, against `main` at `1441a87b`: `workflow/wake.rs` and
+`workflow/pending_wake_up.rs` do not exist on main at all, main's `workflow/queue.rs` has no
+`awaited_step_output` field, and main's `actions/exec.rs` has no `i64::try_from`. Every error the
+merged tree reported therefore came from code that only this branch adds.
+
 The RESUME plan described `feature/auth-flow-pages` as front-end only. It is not: the branch
 carries the workflow wake/pending-wake-up server code (`crates/server/src/workflow/wake.rs`,
 `crates/server/src/workflow/pending_wake_up.rs`, the wake half of
@@ -110,6 +115,13 @@ carries the workflow wake/pending-wake-up server code (`crates/server/src/workfl
 
 Open, unchanged by all of the above: the `currentUser` status read still needs a
 post-`e9de35a6` lane binary before the step rows can be re-captured two-sided.
+
+For whoever integrates: `feature/workflow-wake` (tip `301041dd`) carries the same
+`pending_wake_up.rs`, `wake.rs` and wake half of `queue.rs` from this branch, moved onto main
+without these fixes. Its `workflow/queue.rs` declares `awaited_step_output` while its
+`dispatcher.rs` initializers still omit it, its `actions/exec.rs` still uses the unstable
+`i64::try_from(f64)`, and its `wake.rs` has no tests. That branch cannot build; this one is the
+version that does, so the two must not both land.
 
 ## The wake pipeline on this branch, and what it does not yet cover
 
