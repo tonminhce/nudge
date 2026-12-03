@@ -1,0 +1,67 @@
+{
+ "anchors": {
+  "port_dispatcher": "rust/crates/server/src/query/entry/rest.rs:376-383 reserved = path.get(1); if reserved == 'batch' { object = path[0] }",
+  "port_message_already_correct": "rust/crates/server/src/query/entry/rest.rs:450 and :630 advertise /rest/batch/companies",
+  "port_route_mount": "rust/crates/server/src/query/entry/rest.rs:76-78 Router::new().route(\"/{*path}\", any(rest_endpoint))",
+  "reference_controller": "packages/twenty-server/src/engine/api/rest/core/controllers/rest-api-core.controller.ts:55 @Post('batch/*path')",
+  "reference_path_parser": "packages/twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts:38 queryAction[0] === 'batch'"
+ },
+ "case": "rest-batch-segment-order",
+ "instrument_gap": "rust/tools/api-surface-diff.py has no batch-route leg: grep -n batch over the tool returns only comment prose, and 0 rows in api-surface-diff-2026-12-03-batchU-seeded.json mention batch",
+ "measuredAt": "2026-12-03T11:58Z",
+ "method": "read-only GET legs on both sides, no request body, company row count untouched",
+ "port": {
+  "build": "rust/target/debug/nudge-server mtime 2026-12-03 17:54, tree main@29ae882d, last rest.rs change 54ca52c3",
+  "origin": "http://localhost:3023",
+  "results": {
+   "GET /rest/batch/companies?limit=1": {
+    "body": {
+     "error": "BadRequestException",
+     "messages": [
+      "object 'batch' not found. eg: companies"
+     ],
+     "statusCode": 400
+    },
+    "status": 400
+   },
+   "GET /rest/companies/batch?limit=1": {
+    "body": {
+     "error": "MethodNotAllowedException",
+     "messages": [
+      "Method not supported."
+     ],
+     "statusCode": 405
+    },
+    "status": 405
+   },
+   "GET /rest/companies?limit=1": {
+    "body": "control, list",
+    "status": 200
+   }
+  }
+ },
+ "reference": {
+  "build": "twenty 2.61.0 container, port 3001",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "results": {
+   "GET /rest/batch/companies?limit=1": {
+    "body": "data.companies list (same first row id 5ce57075-dffa-4c86-9703-1b6cf6c5fdf7 as GET /rest/companies?limit=1)",
+    "status": 200
+   },
+   "GET /rest/companies/batch?limit=1": {
+    "body": {
+     "error": "BadRequestException",
+     "messages": [
+      "'batch' is not a valid UUID"
+     ],
+     "statusCode": 400
+    },
+    "status": 400
+   },
+   "GET /rest/companies?limit=1": {
+    "body": "control, list",
+    "status": 200
+   }
+  }
+ }
+}

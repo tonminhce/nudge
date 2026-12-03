@@ -8,15 +8,33 @@ use super::email_document::{
 };
 use super::error::WorkflowStepExecutorErrorCode;
 use super::exec::{
-    build_step_execution_key, chat_message_id, chat_message_output, chat_message_records,
-    chat_thread_id, compute_workflow_duration_in_ms, is_wait_event_name, iso_from_epoch_ms,
-    least_loaded_index, order_records_by_id, pick_record_plan, record_id_text,
+    ai_agent_input, ai_agent_no_prompt_message, ai_agent_plan,
+    build_create_calendar_event_step_log, build_step_execution_key, calendar_event_input,
+    calendar_event_plan, calendar_invalid_attendees_message, calendar_missing_scopes_message,
+    calendar_scopes_error, calendar_time_zone_message, chat_message_id, chat_message_output,
+    chat_message_records, chat_thread_id, classify_duplicate_option_message,
+    classify_duplicate_question_message, classify_input, classify_missing_instructions_message,
+    classify_no_options_message, classify_plan, classify_question_type_message,
+    classify_score_levels_message, compute_workflow_duration_in_ms, is_iso_calendar_date,
+    is_iso_offset_date_time, is_valid_calendar_time_zone, is_wait_event_name, iso_from_epoch_ms,
+    least_loaded_index, missing_create_event_scopes, order_records_by_id,
+    pick_default_calendar_account, pick_record_plan, record_id_text,
     resolve_conversation_thread_key, round_robin_index, send_chat_message_plan,
-    wait_for_event_action_output, PickRecordPlan, CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE,
-    CHAT_NOT_A_CHAT_ACTION, CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE,
-    CONVERSATION_SCOPE_RUN, DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE,
-    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, PICK_INVALID_INPUT_MESSAGE, PICK_NOT_A_PICK_ACTION,
-    PICK_NO_CANDIDATES_MESSAGE, ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION,
+    wait_for_event_action_output, AiAgentPersona, AiAgentPlan, CalendarChannelAccount,
+    CalendarEventPlan, CalendarToolOutput, ClassifyEvaluationQuestion, ClassifyPlan,
+    PickRecordPlan, AI_AGENT_AUTO_MODEL_ID, AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+    AI_AGENT_INLINE_CONFIG_MESSAGE, AI_AGENT_NOT_AN_AGENT_ACTION, AI_AGENT_RECIPIENT_MESSAGE,
+    AI_AGENT_SCOPE_REPEATED_MESSAGE, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
+    CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE, CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE,
+    CALENDAR_DATE_TIME_ORDER_MESSAGE, CALENDAR_DATE_TIME_SHAPE_MESSAGE, CALENDAR_DEFAULT_TIME_ZONE,
+    CALENDAR_NOT_A_CALENDAR_ACTION, CALENDAR_TITLE_REQUIRED_MESSAGE,
+    CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE, CHAT_NOT_A_CHAT_ACTION,
+    CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE, CLASSIFY_NOT_A_CLASSIFY_ACTION,
+    CLASSIFY_NO_QUESTION_MESSAGE, CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE, CONVERSATION_SCOPE_RUN,
+    DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
+    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, MICROSOFT_CALENDARS_READ_WRITE_SCOPE,
+    PICK_INVALID_INPUT_MESSAGE, PICK_NOT_A_PICK_ACTION, PICK_NO_CANDIDATES_MESSAGE,
+    ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION,
     WAIT_UNRESOLVED_RECORD_MESSAGE,
 };
 use super::settings::*;
@@ -2542,5 +2560,1238 @@ fn an_awaited_tool_call_is_not_delivered_as_a_plain_message() {
     assert_eq!(
         request.tool_call,
         Some(json!({ "toolName": "approve", "arguments": { "recordId": "r-1" } }))
+    );
+}
+
+const CAL_ACCOUNT: &str = "07777777-7777-4777-8777-777777777777";
+const CAL_TIMED_START: &str = "2026-07-01T09:00:00Z";
+const CAL_TIMED_END: &str = "2026-07-01T10:00:00Z";
+
+fn calendar_step(input: Value) -> Value {
+    json!({
+        "id": "calendar-1",
+        "name": "Create a calendar event",
+        "type": "CREATE_CALENDAR_EVENT",
+        "valid": true,
+        "settings": { "input": input }
+    })
+}
+
+fn calendar_input_of(input: Value) -> super::exec::CalendarEventInput {
+    calendar_event_input(&calendar_step(input), &trigger_context()).expect("the step is runnable")
+}
+
+fn calendar_refusal(input: Value) -> String {
+    match calendar_event_plan(&calendar_input_of(input)) {
+        CalendarEventPlan::Refused(message) => message,
+        CalendarEventPlan::Ready(request) => panic!("the composer accepted {request:?}"),
+    }
+}
+
+fn calendar_request(input: Value) -> super::exec::CalendarEventRequest {
+    match calendar_event_plan(&calendar_input_of(input)) {
+        CalendarEventPlan::Ready(request) => request,
+        CalendarEventPlan::Refused(message) => panic!("the composer refused with {message}"),
+    }
+}
+
+fn calendar_base() -> Value {
+    json!({
+        "connectedAccountId": "",
+        "title": "Deal kick-off",
+        "startsAt": CAL_TIMED_START,
+        "endsAt": CAL_TIMED_END,
+        "isFullDay": false,
+        "sendInvitations": false,
+        "addConferencing": false
+    })
+}
+
+fn calendar_log(input: Value, output: CalendarToolOutput) -> Value {
+    build_create_calendar_event_step_log(&calendar_input_of(input), &output, 12)
+}
+
+#[test]
+fn a_calendar_step_reads_the_event_the_composer_is_asked_to_build() {
+    let mut input = calendar_base();
+    input["connectedAccountId"] = json!(CAL_ACCOUNT);
+    input["title"] = json!("  Deal kick-off  ");
+    input["description"] = json!("Agenda for the deal");
+    input["location"] = json!("Room 1");
+    input["timeZone"] = json!("Asia/Ho_Chi_Minh");
+    input["attendees"] = json!("lead@nudge.test, coach@nudge.test");
+    input["sendInvitations"] = json!(true);
+    input["addConferencing"] = json!(true);
+    let request = calendar_request(input);
+
+    assert_eq!(
+        request.title, "Deal kick-off",
+        "the composer trims the title before it reaches the provider"
+    );
+    assert_eq!(request.connected_account_id.as_deref(), Some(CAL_ACCOUNT));
+    assert_eq!(request.description.as_deref(), Some("Agenda for the deal"));
+    assert_eq!(request.location.as_deref(), Some("Room 1"));
+    assert_eq!(request.starts_at, CAL_TIMED_START);
+    assert_eq!(request.ends_at, CAL_TIMED_END);
+    assert_eq!(request.time_zone, "Asia/Ho_Chi_Minh");
+    assert_eq!(
+        request.attendees,
+        vec![
+            String::from("lead@nudge.test"),
+            String::from("coach@nudge.test")
+        ]
+    );
+    assert!(request.send_invitations);
+    assert!(request.add_conferencing);
+    assert!(
+        !request.is_full_day,
+        "the reference default for isFullDay is false"
+    );
+}
+
+#[test]
+fn a_calendar_step_refuses_a_title_the_composer_could_not_use() {
+    let mut without_title = calendar_base();
+    without_title["title"] = json!(null);
+
+    assert_eq!(
+        calendar_refusal(without_title.clone()),
+        CALENDAR_TITLE_REQUIRED_MESSAGE,
+        "a missing title is refused before any account is looked up"
+    );
+
+    without_title["title"] = json!("   ");
+
+    assert_eq!(
+        calendar_refusal(without_title),
+        CALENDAR_TITLE_REQUIRED_MESSAGE,
+        "a blank title is not a title"
+    );
+}
+
+#[test]
+fn a_calendar_step_refuses_timed_boundaries_without_an_offset() {
+    let mut no_offset = calendar_base();
+    no_offset["startsAt"] = json!("2026-07-01T09:00:00");
+
+    assert_eq!(
+        calendar_refusal(no_offset),
+        CALENDAR_DATE_TIME_SHAPE_MESSAGE,
+        "a timed event needs the offset so the provider cannot guess the instant"
+    );
+
+    let mut date_only = calendar_base();
+    date_only["startsAt"] = json!("2026-07-01");
+
+    assert_eq!(
+        calendar_refusal(date_only),
+        CALENDAR_DATE_TIME_SHAPE_MESSAGE,
+        "a bare date is not a timed boundary"
+    );
+
+    let mut backwards = calendar_base();
+    backwards["endsAt"] = json!("2026-07-01T09:00:00Z");
+
+    assert_eq!(
+        calendar_refusal(backwards),
+        CALENDAR_DATE_TIME_ORDER_MESSAGE,
+        "an endsAt equal to startsAt does not advance the event"
+    );
+
+    let mut earlier = calendar_base();
+    earlier["endsAt"] = json!("2026-07-01T08:00:00Z");
+
+    assert_eq!(
+        calendar_refusal(earlier),
+        CALENDAR_DATE_TIME_ORDER_MESSAGE,
+        "an endsAt before startsAt does not advance the event"
+    );
+
+    let mut across_offsets = calendar_base();
+    across_offsets["startsAt"] = json!("2026-07-01T16:00:00+08:00");
+    across_offsets["endsAt"] = json!("2026-07-01T09:30:00Z");
+
+    assert_eq!(
+        calendar_request(across_offsets).starts_at,
+        "2026-07-01T16:00:00+08:00",
+        "the order is measured on the instants, not on the text"
+    );
+}
+
+#[test]
+fn a_calendar_step_refuses_all_day_boundaries_that_do_not_advance_a_day() {
+    let mut same_day = calendar_base();
+    same_day["isFullDay"] = json!(true);
+    same_day["startsAt"] = json!("2026-07-01");
+    same_day["endsAt"] = json!("2026-07-01");
+
+    assert_eq!(
+        calendar_refusal(same_day),
+        CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE,
+        "the exclusive end must fall on a later day"
+    );
+
+    let mut impossible = calendar_base();
+    impossible["isFullDay"] = json!(true);
+    impossible["startsAt"] = json!("2026-02-30");
+    impossible["endsAt"] = json!("2026-03-02");
+
+    assert_eq!(
+        calendar_refusal(impossible),
+        CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE,
+        "a day the calendar does not have is not a date"
+    );
+
+    let mut text_date = calendar_base();
+    text_date["isFullDay"] = json!(true);
+    text_date["startsAt"] = json!("1 July 2026");
+    text_date["endsAt"] = json!("2026-07-02");
+
+    assert_eq!(
+        calendar_refusal(text_date),
+        CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE,
+        "an all-day boundary is a date, not free text"
+    );
+
+    let mut timed_text = calendar_base();
+    timed_text["isFullDay"] = json!(true);
+    timed_text["startsAt"] = json!("2026-07-01T09:00:00Z");
+    timed_text["endsAt"] = json!("2026-07-02T09:00:00Z");
+
+    let request = calendar_request(timed_text);
+
+    assert!(request.is_full_day);
+    assert_eq!(
+        request.starts_at, "2026-07-01T09:00:00Z",
+        "the composer keeps the raw boundary and only validates the day it collapses to"
+    );
+}
+
+#[test]
+fn a_calendar_step_answers_utc_when_no_time_zone_is_picked() {
+    let request = calendar_request(calendar_base());
+
+    assert_eq!(
+        request.time_zone, CALENDAR_DEFAULT_TIME_ZONE,
+        "an empty zone means the event is scheduled in UTC"
+    );
+
+    let mut empty = calendar_base();
+    empty["timeZone"] = json!("");
+
+    assert_eq!(
+        calendar_request(empty).time_zone,
+        CALENDAR_DEFAULT_TIME_ZONE
+    );
+
+    let mut bogus = calendar_base();
+    bogus["timeZone"] = json!("Mars/Olympus_Mons");
+
+    assert_eq!(
+        calendar_refusal(bogus),
+        calendar_time_zone_message("Mars/Olympus_Mons"),
+        "a zone the platform does not know is named back in the refusal"
+    );
+    assert!(is_valid_calendar_time_zone("Asia/Ho_Chi_Minh"));
+    assert!(!is_valid_calendar_time_zone("Ho_Chi_Minh"));
+}
+
+#[test]
+fn a_calendar_step_only_turns_attendees_into_invitations_when_asked() {
+    let mut untouched = calendar_base();
+    untouched["attendees"] = json!("not-an-email, also-not-an-email");
+
+    assert!(
+        calendar_request(untouched).attendees.is_empty(),
+        "sendInvitations false never reads the attendee list"
+    );
+
+    let mut too_many = calendar_base();
+    too_many["sendInvitations"] = json!(true);
+    too_many["attendees"] = json!((0..101)
+        .map(|index| format!("person{index}@nudge.test"))
+        .collect::<Vec<String>>()
+        .join(","));
+
+    assert_eq!(
+        calendar_refusal(too_many),
+        "Too many attendees: 101. Maximum allowed is 100.",
+        "the cap is counted before any address is validated"
+    );
+
+    let mut invalid = calendar_base();
+    invalid["sendInvitations"] = json!(true);
+    invalid["attendees"] = json!("lead@nudge.test,  broken , coach@nudge.test");
+
+    assert_eq!(
+        calendar_refusal(invalid),
+        calendar_invalid_attendees_message(&[String::from("broken")]),
+        "the refusal lists only the addresses the reference rejects"
+    );
+}
+
+#[test]
+fn a_calendar_step_refuses_a_connected_account_that_is_not_a_uuid() {
+    let mut not_uuid = calendar_base();
+    not_uuid["connectedAccountId"] = json!("work-calendar");
+
+    assert_eq!(
+        calendar_refusal(not_uuid),
+        CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
+        "a name is not an account id"
+    );
+
+    let blank = calendar_request(calendar_base());
+
+    assert_eq!(
+        blank.connected_account_id, None,
+        "the blank node default asks for the workspace default account instead"
+    );
+}
+
+#[test]
+fn a_calendar_step_refuses_a_step_of_another_type() {
+    let error = calendar_event_input(
+        &pick_step(json!({ "objectName": "person" })),
+        &trigger_context(),
+    )
+    .expect_err("a pick-record step is not a calendar step");
+
+    assert_eq!(error.message, CALENDAR_NOT_A_CALENDAR_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+}
+
+#[test]
+fn the_calendar_date_helpers_match_the_reference_formats() {
+    assert!(is_iso_calendar_date("2026-07-01"));
+    assert!(is_iso_calendar_date("0001-01-01"));
+    assert!(!is_iso_calendar_date("2026-7-1"));
+    assert!(!is_iso_calendar_date("26-07-01"));
+    assert!(!is_iso_calendar_date("2026-07-01T00:00:00Z"));
+    assert!(!is_iso_calendar_date("2026-00-10"));
+    assert!(!is_iso_calendar_date("2026-07-32"));
+
+    assert!(is_iso_offset_date_time("2026-07-01T09:00:00Z"));
+    assert!(is_iso_offset_date_time("2026-07-01T09:00:00.500+07:00"));
+    assert!(is_iso_offset_date_time("2026-07-01T09:00:00-05:30"));
+    assert!(!is_iso_offset_date_time("2026-07-01T09:00:00"));
+    assert!(!is_iso_offset_date_time("2026-07-01T09:00:00+0700"));
+    assert!(!is_iso_offset_date_time("2026-07-01T09:00:00+07:00:00"));
+    assert!(!is_iso_offset_date_time("2026-07-01T24:00:00Z"));
+    assert!(!is_iso_offset_date_time("2026-07-01T09:61:00Z"));
+    assert!(!is_iso_offset_date_time("2026-07-01T09:00Z"));
+    assert!(!is_iso_offset_date_time("2026-07-01T09:00:00.Z"));
+}
+
+#[test]
+fn the_calendar_scope_helper_matches_the_reference_providers() {
+    assert_eq!(
+        missing_create_event_scopes("google", &[]),
+        vec![GOOGLE_CALENDAR_EVENTS_SCOPE]
+    );
+    assert_eq!(
+        missing_create_event_scopes(
+            "google",
+            &[
+                String::from(GOOGLE_CALENDAR_EVENTS_SCOPE),
+                String::from("email")
+            ]
+        ),
+        Vec::<&str>::new()
+    );
+    assert_eq!(
+        missing_create_event_scopes("microsoft", &[]),
+        vec![MICROSOFT_CALENDARS_READ_WRITE_SCOPE]
+    );
+    assert_eq!(
+        missing_create_event_scopes("imap_smtp_caldav", &[]),
+        Vec::<&str>::new(),
+        "a non-oauth provider does not gate on scopes"
+    );
+    assert_eq!(
+        calendar_missing_scopes_message("google", &[GOOGLE_CALENDAR_EVENTS_SCOPE]),
+        "The connected google account is missing calendar permissions (https://www.googleapis.com/auth/calendar.events). Please reconnect the account to grant calendar access."
+    );
+}
+
+fn calendar_account(provider: &str, scopes: &[&str], archived: bool) -> CalendarChannelAccount {
+    CalendarChannelAccount {
+        connected_account_id: String::from(CAL_ACCOUNT),
+        provider: String::from(provider),
+        scopes: scopes.iter().map(|scope| String::from(*scope)).collect(),
+        archived,
+    }
+}
+
+#[test]
+fn the_default_calendar_account_skips_archived_and_unsupported_providers() {
+    let rows = vec![
+        calendar_account("app", &[], false),
+        calendar_account("google", &[GOOGLE_CALENDAR_EVENTS_SCOPE], true),
+        calendar_account("microsoft", &[], false),
+    ];
+    let picked =
+        pick_default_calendar_account(&rows).expect("one channel carries a usable account");
+
+    assert_eq!(
+        picked.provider, "microsoft",
+        "the oldest eligible channel wins, so an archived or unsupported account is passed over"
+    );
+    assert_eq!(
+        pick_default_calendar_account(&rows[..2]),
+        None,
+        "a workspace whose only accounts are archived or unsupported has no default"
+    );
+    assert_eq!(
+        calendar_scopes_error(&rows[2]),
+        Some(calendar_missing_scopes_message(
+            "microsoft",
+            &[MICROSOFT_CALENDARS_READ_WRITE_SCOPE]
+        )),
+        "a chosen account without the write scope is refused before the provider is called"
+    );
+    assert_eq!(
+        calendar_scopes_error(&calendar_account("imap_smtp_caldav", &[], false)),
+        None
+    );
+}
+
+#[test]
+fn a_calendar_step_log_reports_the_refusal_without_a_provider_write() {
+    let output = CalendarToolOutput {
+        success: false,
+        result: None,
+        error: Some(String::from(CALENDAR_TITLE_REQUIRED_MESSAGE)),
+    };
+    let log = calendar_log(json!({ "startsAt": CAL_TIMED_START }), output);
+    let details = log["details"].as_object().expect("the log carries details");
+
+    assert_eq!(details["type"], json!("CREATE_CALENDAR_EVENT"));
+    assert_eq!(details["status"], json!("ERROR"));
+    assert_eq!(
+        details.keys().cloned().collect::<Vec<String>>(),
+        vec![
+            String::from("type"),
+            String::from("status"),
+            String::from("startsAt"),
+            String::from("error"),
+            String::from("durationMs")
+        ],
+        "only the keys the reference can fill are present, in the order it writes them"
+    );
+    assert_eq!(details["startsAt"], json!(CAL_TIMED_START));
+    assert_eq!(details["error"], json!(CALENDAR_TITLE_REQUIRED_MESSAGE));
+    assert_eq!(details["durationMs"], json!(12));
+    assert_eq!(log["entries"], json!([]));
+    assert_eq!(log["sizeBytes"], json!(0));
+}
+
+#[test]
+fn a_calendar_step_log_prefers_the_values_the_provider_returned() {
+    let output = CalendarToolOutput {
+        success: true,
+        result: Some(json!({
+            "iCalUid": "abc123@nudge",
+            "title": "Deal kick-off",
+            "startsAt": "2026-07-01T09:00:00.000Z",
+            "endsAt": "2026-07-01T10:00:00.000Z",
+            "conferenceLink": "https://meet.google.com/x",
+            "attendeeCount": 2,
+            "connectedAccountId": CAL_ACCOUNT,
+        })),
+        error: None,
+    };
+    let log = calendar_log(calendar_base(), output);
+    let details = log["details"].as_object().expect("the log carries details");
+
+    assert_eq!(details["status"], json!("SUCCESS"));
+    assert_eq!(details["startsAt"], json!("2026-07-01T09:00:00.000Z"));
+    assert_eq!(details["iCalUid"], json!("abc123@nudge"));
+    assert_eq!(details["attendeeCount"], json!(2));
+    assert_eq!(
+        details["conferenceLink"],
+        json!("https://meet.google.com/x")
+    );
+    assert_eq!(details["connectedAccountId"], json!(CAL_ACCOUNT));
+    assert!(
+        !details.contains_key("error"),
+        "a delivered event has no error key in the log"
+    );
+}
+
+fn classify_step(input: Value) -> Value {
+    json!({
+        "id": "classify-1",
+        "name": "Classify a message",
+        "type": "CLASSIFY",
+        "valid": true,
+        "settings": { "input": input }
+    })
+}
+
+fn classify_question_of(name: Value, kind: Value, instructions: Value, criteria: Value) -> Value {
+    json!({
+        "id": "0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f",
+        "name": name,
+        "type": kind,
+        "instructions": instructions,
+        "criteria": criteria
+    })
+}
+
+fn classify_input_of(input: Value) -> super::exec::ClassifyInput {
+    classify_input(&classify_step(input), &trigger_context()).expect("the step is a classify step")
+}
+
+fn classify_refusal(input: Value) -> String {
+    match classify_plan(&classify_input_of(input)) {
+        ClassifyPlan::Refused(message) => message,
+        ClassifyPlan::Ready { questions, .. } => panic!("the composer accepted {questions:?}"),
+    }
+}
+
+fn classify_ready(input: Value) -> (Option<String>, Vec<(String, ClassifyEvaluationQuestion)>) {
+    match classify_plan(&classify_input_of(input)) {
+        ClassifyPlan::Ready { state, questions } => (state, questions),
+        ClassifyPlan::Refused(message) => panic!("the composer refused with {message}"),
+    }
+}
+
+fn classify_state_and_rows(rows: Vec<Value>) -> Value {
+    json!({ "state": "An inbound support email.", "questions": rows })
+}
+
+fn option(name: &str, description: Option<&str>) -> Value {
+    match description {
+        Some(text) => {
+            json!({ "id": "11111111-1111-4111-8111-111111111111", "name": name, "description": text })
+        }
+        None => json!({ "id": "11111111-1111-4111-8111-111111111111", "name": name }),
+    }
+}
+
+#[test]
+fn a_classify_step_reads_the_questions_the_composer_is_asked_to_build() {
+    let (state, questions) = classify_ready(classify_state_and_rows(vec![
+        classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([option("polite", Some("Courteous")), option("blunt", None)]),
+        ),
+        classify_question_of(
+            json!("quality"),
+            json!("score"),
+            json!("Score the thread"),
+            json!([option("", Some("Needs work")), option("good", Some(""))]),
+        ),
+        classify_question_of(
+            json!("angry"),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([]),
+        ),
+    ]));
+
+    assert_eq!(state.as_deref(), Some("An inbound support email."));
+    assert_eq!(
+        questions
+            .iter()
+            .map(|(key, _)| key.clone())
+            .collect::<Vec<String>>(),
+        vec![
+            String::from("tone"),
+            String::from("quality"),
+            String::from("angry")
+        ],
+        "the answer keys are the question names in editor order"
+    );
+
+    let ClassifyEvaluationQuestion::Choice {
+        instructions,
+        criteria,
+    } = &questions[0].1
+    else {
+        panic!("the first question is a choice question")
+    };
+
+    assert_eq!(instructions.as_deref(), Some("How was it?"));
+    assert_eq!(
+        criteria.keys().cloned().collect::<Vec<String>>(),
+        vec![String::from("polite"), String::from("blunt")],
+        "options key an object in the order the author listed them"
+    );
+    assert_eq!(criteria["polite"], json!("Courteous"));
+    assert_eq!(
+        criteria["blunt"],
+        json!(null),
+        "an absent description stays a null criterion"
+    );
+
+    let ClassifyEvaluationQuestion::Score { levels, .. } = &questions[1].1 else {
+        panic!("the second question is a score question")
+    };
+
+    assert_eq!(
+        *levels,
+        vec![
+            Value::String("Needs work".into()),
+            Value::String("good".into())
+        ],
+        "a level reads its description, falling back to the name the editor seeds"
+    );
+
+    let ClassifyEvaluationQuestion::Boolean { instructions } = &questions[2].1 else {
+        panic!("the third question is a boolean question")
+    };
+
+    assert_eq!(instructions.as_deref(), Some("Is it angry?"));
+}
+
+#[test]
+fn a_classify_step_answers_a_question_it_cannot_describe() {
+    let (_, questions) = classify_ready(classify_state_and_rows(vec![classify_question_of(
+        json!("tone"),
+        json!("choice"),
+        json!(null),
+        json!([option("polite", None)]),
+    )]));
+
+    let ClassifyEvaluationQuestion::Choice { instructions, .. } = &questions[0].1 else {
+        panic!("the question is a choice question")
+    };
+
+    assert_eq!(
+        instructions.as_ref(),
+        None,
+        "instructions the author never typed are absent, not empty"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_question_without_a_name() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!(""),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([])
+        )])),
+        CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE
+    );
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!(null),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([])
+        )])),
+        CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_two_questions_sharing_a_name() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![
+            classify_question_of(
+                json!("tone"),
+                json!("boolean"),
+                json!("Is it angry?"),
+                json!([])
+            ),
+            classify_question_of(
+                json!("tone"),
+                json!("boolean"),
+                json!("Is it calm?"),
+                json!([])
+            ),
+        ])),
+        classify_duplicate_question_message("tone")
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_repeated_choice_option() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([option("polite", None), option("polite", Some("twice"))]),
+        )])),
+        classify_duplicate_option_message("tone", "polite")
+    );
+}
+
+#[test]
+fn a_classify_step_keys_an_unnamed_option_and_refuses_its_repeat() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([
+                { "id": "11111111-1111-4111-8111-111111111111" },
+                { "id": "22222222-2222-4222-8222-222222222222" }
+            ]),
+        )])),
+        classify_duplicate_option_message("tone", "undefined"),
+        "a missing option name becomes the undefined key, and a repeat would drop one option"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_question_without_instructions() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!(""),
+            json!([option("polite", None)])
+        )])),
+        classify_missing_instructions_message("tone")
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_choice_without_options() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([])
+        )])),
+        classify_no_options_message("tone")
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_score_rubric_below_two_levels() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("quality"),
+            json!("score"),
+            json!("Score the thread"),
+            json!([option("good", None)])
+        )])),
+        classify_score_levels_message("quality")
+    );
+
+    let (_, questions) = classify_ready(classify_state_and_rows(vec![classify_question_of(
+        json!("quality"),
+        json!("score"),
+        json!("Score the thread"),
+        json!([option("good", None), option("great", None)]),
+    )]));
+
+    let ClassifyEvaluationQuestion::Score { levels, .. } = &questions[0].1 else {
+        panic!("the question is a score question")
+    };
+
+    assert_eq!(
+        levels.len(),
+        2,
+        "two levels is the floor the reference accepts"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_type_it_cannot_build() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("quality"),
+            json!("sentiment"),
+            json!("How did it read?"),
+            json!([])
+        )])),
+        classify_question_type_message("quality", Some("sentiment"))
+    );
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![classify_question_of(
+            json!("quality"),
+            json!(null),
+            json!("How did it read?"),
+            json!([])
+        )])),
+        classify_question_type_message("quality", None)
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_an_empty_question_list() {
+    assert_eq!(
+        classify_refusal(classify_state_and_rows(vec![])),
+        CLASSIFY_NO_QUESTION_MESSAGE
+    );
+    assert_eq!(
+        classify_refusal(json!({ "state": "An inbound support email." })),
+        CLASSIFY_NO_QUESTION_MESSAGE
+    );
+}
+
+#[test]
+fn a_classify_step_builds_every_question_before_asserting_their_shape() {
+    let refusal = classify_refusal(classify_state_and_rows(vec![
+        classify_question_of(json!("tone"), json!("choice"), json!(""), json!([])),
+        classify_question_of(
+            json!(""),
+            json!("boolean"),
+            json!("Is it angry?"),
+            json!([]),
+        ),
+    ]));
+
+    assert_eq!(
+        refusal, CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE,
+        "the reference names every question before it checks what they ask"
+    );
+
+    let second = classify_refusal(classify_state_and_rows(vec![
+        classify_question_of(
+            json!("tone"),
+            json!("choice"),
+            json!("How was it?"),
+            json!([]),
+        ),
+        classify_question_of(
+            json!("quality"),
+            json!("score"),
+            json!("Score it"),
+            json!([option("good", None)]),
+        ),
+    ]));
+
+    assert_eq!(
+        second,
+        classify_no_options_message("tone"),
+        "shape assertions walk the questions in the order the author wrote them"
+    );
+}
+
+#[test]
+fn a_classify_step_refuses_a_step_of_another_type() {
+    let error = classify_input(&calendar_step(calendar_base()), &trigger_context())
+        .expect_err("a calendar step is not a classify step");
+
+    assert_eq!(error.message, CLASSIFY_NOT_A_CLASSIFY_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+
+    let missing_type = classify_input(
+        &json!({ "id": "classify-1", "name": "Classify", "settings": { "input": {} } }),
+        &trigger_context(),
+    )
+    .expect_err("a step without an action type cannot run");
+
+    assert_eq!(missing_type.message, "Step has no action type");
+    assert_eq!(
+        missing_type.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
+    );
+}
+
+const AGENT_MEMBER: &str = "0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a";
+const AGENT_ID: &str = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b";
+
+fn agent_step_of(input: Value) -> Value {
+    step("AI_AGENT", "Summarise the thread", input)
+}
+
+fn agent_input_of(input: Value) -> super::exec::AiAgentInput {
+    ai_agent_input(&agent_step_of(input), &trigger_context()).expect("the step is an agent step")
+}
+
+fn agent_refusal(input: Value) -> String {
+    match ai_agent_plan(&agent_input_of(input)) {
+        AiAgentPlan::Refused(message) => message,
+        AiAgentPlan::Ready {
+            persona,
+            prompt,
+            can_ask_humans,
+        } => panic!("the step accepted {persona:?} with {prompt:?} and {can_ask_humans}"),
+    }
+}
+
+fn agent_ready(input: Value) -> (AiAgentPersona, Option<Value>, bool) {
+    match ai_agent_plan(&agent_input_of(input)) {
+        AiAgentPlan::Ready {
+            persona,
+            prompt,
+            can_ask_humans,
+        } => (persona, prompt, can_ask_humans),
+        AiAgentPlan::Refused(message) => panic!("the step refused with {message}"),
+    }
+}
+
+fn scope(object_ids: &[&str], field_ids: &[&str]) -> Value {
+    json!({
+        "objectPermissions": object_ids
+            .iter()
+            .map(|id| json!({ "objectUniversalIdentifier": id, "canRead": true }))
+            .collect::<Vec<Value>>(),
+        "fieldPermissions": field_ids
+            .iter()
+            .map(|id| json!({ "fieldUniversalIdentifier": id, "canRead": true }))
+            .collect::<Vec<Value>>()
+    })
+}
+
+#[test]
+fn an_agent_step_names_the_step_with_nothing_to_answer() {
+    assert_eq!(
+        agent_refusal(json!({})),
+        ai_agent_no_prompt_message("Summarise the thread"),
+        "a step without an agent has nothing for the model to answer"
+    );
+
+    let blank = agent_step_of(json!({ "prompt": "   " }));
+    let error = ai_agent_input(&blank, &trigger_context()).expect("the step is an agent step");
+
+    assert_eq!(
+        ai_agent_plan(&error),
+        AiAgentPlan::Refused(ai_agent_no_prompt_message("Summarise the thread")),
+        "a prompt of spaces renders as nothing to answer"
+    );
+
+    let unnamed = json!({
+        "id": STEP_ID,
+        "type": "AI_AGENT",
+        "valid": true,
+        "settings": { "input": {} }
+    });
+    let input = ai_agent_input(&unnamed, &trigger_context()).expect("the step is an agent step");
+
+    assert_eq!(
+        ai_agent_plan(&input),
+        AiAgentPlan::Refused(ai_agent_no_prompt_message("undefined")),
+        "a step without a name is named the way the template string reads it"
+    );
+}
+
+#[test]
+fn a_generate_step_refuses_a_conversation_it_cannot_keep() {
+    assert_eq!(
+        agent_refusal(json!({ "prompt": "Summarise", "humanInputInstructions": "Ask the owner" })),
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+        "only a step with an agent can stop for a person"
+    );
+
+    assert_eq!(
+        agent_refusal(json!({
+            "prompt": "Summarise",
+            "conversation": { "scope": "RUN" }
+        })),
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+        "a conversation setting needs an agent to keep it"
+    );
+
+    let (persona, prompt, can_ask_humans) = agent_ready(json!({
+        "prompt": "Summarise",
+        "humanInputInstructions": "   ",
+        "conversation": null
+    }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Inline {
+            instructions: String::new(),
+            model_id: String::from(AI_AGENT_AUTO_MODEL_ID)
+        },
+        "the step runs on the workspace default model with no instructions of its own"
+    );
+    assert_eq!(prompt, Some(json!("Summarise")));
+    assert!(
+        !can_ask_humans,
+        "blank strings are what the builder stores for an unset field, so they configure nothing"
+    );
+}
+
+#[test]
+fn a_generate_step_refuses_a_scope_that_names_an_object_twice() {
+    assert_eq!(
+        agent_refusal(json!({
+            "prompt": "Summarise",
+            "scope": scope(&["Person", "Person"], &[])
+        })),
+        AI_AGENT_SCOPE_REPEATED_MESSAGE,
+        "a repeated entry leaves the permission that applies ambiguous"
+    );
+
+    assert_eq!(
+        agent_refusal(json!({
+            "prompt": "Summarise",
+            "scope": scope(&[], &["name", "name"])
+        })),
+        AI_AGENT_SCOPE_REPEATED_MESSAGE,
+        "fields are named once too"
+    );
+
+    assert_eq!(
+        agent_refusal(json!({
+            "humanInputInstructions": "Ask the owner",
+            "scope": scope(&["Person", "Person"], &[])
+        })),
+        AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
+        "the conversation setting is checked before the permissions"
+    );
+
+    let (persona, _, _) = agent_ready(json!({
+        "prompt": "Summarise",
+        "scope": scope(&["Person", "Company"], &["name", "email"])
+    }));
+
+    assert!(
+        matches!(persona, AiAgentPersona::Inline { .. }),
+        "a scope naming each entry once is a usable permission list"
+    );
+}
+
+#[test]
+fn an_agent_step_refuses_instructions_set_on_the_step() {
+    for (key, value) in [
+        ("instructions", json!("Be brief")),
+        ("modelId", json!("gpt")),
+        ("modelConfiguration", json!({ "temperature": 0.2 })),
+        ("scope", scope(&["Person"], &[])),
+    ] {
+        let mut input = json!({ "agentId": AGENT_ID, "prompt": "Summarise" });
+
+        input
+            .as_object_mut()
+            .expect("an object fixture")
+            .insert(String::from(key), value);
+
+        assert_eq!(
+            agent_refusal(input),
+            AI_AGENT_INLINE_CONFIG_MESSAGE,
+            "the agent supplies {key}, so a step cannot also set it"
+        );
+    }
+
+    assert_eq!(
+        agent_refusal(json!({ "agentId": " ", "instructions": "Be brief" })),
+        AI_AGENT_INLINE_CONFIG_MESSAGE,
+        "an agent id of spaces still names an agent, so the inline check applies"
+    );
+
+    let (persona, prompt, _) = agent_ready(json!({ "agentId": AGENT_ID, "prompt": "Summarise" }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Agent {
+            agent_id: String::from(AGENT_ID)
+        }
+    );
+    assert_eq!(prompt, Some(json!("Summarise")));
+}
+
+#[test]
+fn an_agent_step_answers_a_human_only_when_told_how() {
+    let (persona, prompt, can_ask_humans) = agent_ready(json!({
+        "agentId": AGENT_ID,
+        "humanInputInstructions": "Ask the owner before sending"
+    }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Agent {
+            agent_id: String::from(AGENT_ID)
+        }
+    );
+    assert!(
+        can_ask_humans,
+        "an agent step keeps the human-input instructions of the conversation"
+    );
+    assert_eq!(
+        prompt, None,
+        "an agent step opens its conversation without a first message"
+    );
+}
+
+#[test]
+fn an_agent_step_refuses_a_recipient_that_is_not_a_workspace_member() {
+    for recipient in [
+        json!("the-ops-room"),
+        json!(5),
+        json!({ "id": AGENT_MEMBER }),
+    ] {
+        let error = ai_agent_input(
+            &agent_step_of(json!({
+                "agentId": AGENT_ID,
+                "prompt": "Summarise",
+                "workspaceMemberId": recipient
+            })),
+            &trigger_context(),
+        )
+        .expect_err("a recipient that is not a member id is refused");
+
+        assert_eq!(error.message, AI_AGENT_RECIPIENT_MESSAGE);
+        assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepInput);
+    }
+
+    let version_seven = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "workspaceMemberId": "0a0a0a0a-0a0a-7a0a-8a0a-0a0a0a0a0a0a"
+        })),
+        &trigger_context(),
+    )
+    .expect_err("the reference accepts only the uuid versions it can store");
+
+    assert_eq!(version_seven.message, AI_AGENT_RECIPIENT_MESSAGE);
+
+    let (persona, _, _) = agent_ready(json!({
+        "agentId": AGENT_ID,
+        "prompt": "Summarise",
+        "workspaceMemberId": ""
+    }));
+
+    assert!(
+        matches!(persona, AiAgentPersona::Agent { .. }),
+        "an empty recipient is the workflow creator, which needs no member id"
+    );
+
+    let both = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "instructions": "Be brief",
+            "workspaceMemberId": "the-ops-room"
+        })),
+        &trigger_context(),
+    )
+    .expect_err("the recipient is read before the step configuration");
+
+    assert_eq!(
+        both.message, AI_AGENT_RECIPIENT_MESSAGE,
+        "a bad recipient is reported before the inline config it hides"
+    );
+}
+
+#[test]
+fn an_agent_step_hands_the_runner_what_the_author_configured() {
+    let (persona, prompt, can_ask_humans) = agent_ready(json!({
+        "prompt": "Summarise",
+        "instructions": "Be brief",
+        "modelId": "gemini-2.5-flash"
+    }));
+
+    assert_eq!(
+        persona,
+        AiAgentPersona::Inline {
+            instructions: String::from("Be brief"),
+            model_id: String::from("gemini-2.5-flash")
+        },
+        "a step without an agent runs with the instructions and model set on the step"
+    );
+    assert_eq!(prompt, Some(json!("Summarise")));
+    assert!(!can_ask_humans);
+}
+
+#[test]
+fn an_agent_step_reads_a_recipient_and_prompt_a_previous_step_rendered() {
+    let rendered = json!({
+        "boot": {
+            "member": AGENT_MEMBER,
+            "brief": "Summarise this thread",
+            "blank": "   "
+        }
+    });
+    let input = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "{{boot.brief}}",
+            "workspaceMemberId": "{{boot.member}}"
+        })),
+        &rendered,
+    )
+    .expect("the step is an agent step");
+
+    assert_eq!(
+        ai_agent_plan(&input),
+        AiAgentPlan::Ready {
+            persona: AiAgentPersona::Agent {
+                agent_id: String::from(AGENT_ID)
+            },
+            can_ask_humans: false,
+            prompt: Some(json!("Summarise this thread"))
+        },
+        "the rendered member id is the recipient the step is checked against"
+    );
+
+    let unrendered = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": "{{boot.member}}",
+            "prompt": "Summarise"
+        })),
+        &rendered,
+    )
+    .expect("the step is an agent step");
+
+    assert_eq!(
+        unrendered.agent_id.as_deref(),
+        Some("{{boot.member}}"),
+        "only the recipient, its conversation and the prompt are rendered for an agent step"
+    );
+
+    let blank_prompt = ai_agent_input(
+        &agent_step_of(json!({ "prompt": "{{boot.blank}}" })),
+        &rendered,
+    )
+    .expect("the step is an agent step");
+
+    assert!(
+        blank_prompt.is_prompt_empty(),
+        "a prompt that renders to spaces leaves nothing for the step to answer"
+    );
+
+    let absent = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "workspaceMemberId": "{{boot.nobody}}"
+        })),
+        &rendered,
+    )
+    .expect("a recipient that renders to nothing is the workflow creator");
+
+    assert_eq!(absent.prompt, Some(json!("Summarise")));
+
+    let wrong_recipient = ai_agent_input(
+        &agent_step_of(json!({
+            "agentId": AGENT_ID,
+            "prompt": "Summarise",
+            "workspaceMemberId": "{{boot.brief}}"
+        })),
+        &rendered,
+    )
+    .expect_err("a rendered value is checked as if the author had typed it");
+
+    assert_eq!(wrong_recipient.message, AI_AGENT_RECIPIENT_MESSAGE);
+}
+
+#[test]
+fn an_agent_step_refuses_a_step_of_another_type() {
+    let error = ai_agent_input(
+        &classify_step(classify_state_and_rows(vec![])),
+        &trigger_context(),
+    )
+    .expect_err("a classify step is not an agent step");
+
+    assert_eq!(error.message, AI_AGENT_NOT_AN_AGENT_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+
+    let missing_type = ai_agent_input(
+        &json!({ "id": STEP_ID, "name": "Summarise", "settings": { "input": {} } }),
+        &trigger_context(),
+    )
+    .expect_err("a step without an action type cannot run");
+
+    assert_eq!(missing_type.message, "Step has no action type");
+    assert_eq!(
+        missing_type.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
     );
 }

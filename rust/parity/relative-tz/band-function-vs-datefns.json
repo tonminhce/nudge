@@ -1,0 +1,96 @@
+{
+  "measuredAt": "2026-12-03T11:18:17.978Z",
+  "purpose": "what the band function alone gives once the UTC calendar pre-bucket is removed, versus the measured reference",
+  "portColumnSource": "transcription of date_format.rs:281-320 format_distance",
+  "comparedOffsets": 37,
+  "divergentOffsets": [
+    {
+      "offset": "5s",
+      "elapsedMillis": 5000,
+      "reference_labelPath": "less than 10 seconds ago",
+      "port_noPreBucket_labelPath": "less than a minute ago",
+      "reference_fieldPath": "less than a minute ago",
+      "port_noPreBucket_fieldPath": "less than a minute ago"
+    },
+    {
+      "offset": "10s",
+      "elapsedMillis": 10000,
+      "reference_labelPath": "less than 20 seconds ago",
+      "port_noPreBucket_labelPath": "less than a minute ago",
+      "reference_fieldPath": "less than a minute ago",
+      "port_noPreBucket_fieldPath": "less than a minute ago"
+    },
+    {
+      "offset": "20s",
+      "elapsedMillis": 20000,
+      "reference_labelPath": "half a minute ago",
+      "port_noPreBucket_labelPath": "less than a minute ago",
+      "reference_fieldPath": "less than a minute ago",
+      "port_noPreBucket_fieldPath": "less than a minute ago"
+    },
+    {
+      "offset": "40s",
+      "elapsedMillis": 40000,
+      "reference_labelPath": "less than a minute ago",
+      "port_noPreBucket_labelPath": "1 minute ago",
+      "reference_fieldPath": "1 minute ago",
+      "port_noPreBucket_fieldPath": "1 minute ago"
+    },
+    {
+      "offset": "59s",
+      "elapsedMillis": 59000,
+      "reference_labelPath": "less than a minute ago",
+      "port_noPreBucket_labelPath": "1 minute ago",
+      "reference_fieldPath": "1 minute ago",
+      "port_noPreBucket_fieldPath": "1 minute ago"
+    },
+    {
+      "offset": "23h59m",
+      "elapsedMillis": 86340000,
+      "reference_labelPath": "about 24 hours ago",
+      "port_noPreBucket_labelPath": "1 day ago",
+      "reference_fieldPath": "about 24 hours ago",
+      "port_noPreBucket_fieldPath": "1 day ago"
+    },
+    {
+      "offset": "36h",
+      "elapsedMillis": 129600000,
+      "reference_labelPath": "1 day ago",
+      "port_noPreBucket_labelPath": "2 days ago",
+      "reference_fieldPath": "1 day ago",
+      "port_noPreBucket_fieldPath": "2 days ago"
+    },
+    {
+      "offset": "41h",
+      "elapsedMillis": 147600000,
+      "reference_labelPath": "1 day ago",
+      "port_noPreBucket_labelPath": "2 days ago",
+      "reference_fieldPath": "1 day ago",
+      "port_noPreBucket_fieldPath": "2 days ago"
+    },
+    {
+      "offset": "41h59m",
+      "elapsedMillis": 151140000,
+      "reference_labelPath": "1 day ago",
+      "port_noPreBucket_labelPath": "2 days ago",
+      "reference_fieldPath": "1 day ago",
+      "port_noPreBucket_fieldPath": "2 days ago"
+    },
+    {
+      "offset": "60d",
+      "elapsedMillis": 5184000000,
+      "reference_labelPath": "2 months ago",
+      "port_noPreBucket_labelPath": "about 2 months ago",
+      "reference_fieldPath": "2 months ago",
+      "port_noPreBucket_fieldPath": "about 2 months ago"
+    },
+    {
+      "offset": "300d",
+      "elapsedMillis": 25920000000,
+      "reference_labelPath": "10 months ago",
+      "port_noPreBucket_labelPath": "about 10 months ago",
+      "reference_fieldPath": "10 months ago",
+      "port_noPreBucket_fieldPath": "about 10 months ago"
+    }
+  ]
+}
