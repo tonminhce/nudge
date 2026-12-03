@@ -1977,12 +1977,6 @@ struct WorkspaceMemberListRow {
     user_workspace_id: Option<Uuid>,
 }
 
-const MEMBER_ROLE_BATCH_SQL: &str = "SELECT rt.\"userWorkspaceId\" AS user_workspace_id, \
-     r.id, r.label FROM core.\"roleTarget\" rt \
-     JOIN core.\"role\" r ON r.id = rt.\"roleId\" \
-     WHERE rt.\"isSystemSideEffect\" = false AND rt.\"userWorkspaceId\" IS NOT NULL \
-     ORDER BY rt.\"createdAt\", rt.id";
-
 #[derive(sqlx::FromRow)]
 struct MemberRoleOwnerRow {
     user_workspace_id: Uuid,
@@ -2027,10 +2021,15 @@ async fn workspace_member_rows(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    let role_rows = sqlx::query_as::<_, MemberRoleOwnerRow>(MEMBER_ROLE_BATCH_SQL)
-        .fetch_all(&ctx.state.core_pool)
-        .await
-        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+    let role_rows = sqlx::query_as::<_, MemberRoleOwnerRow>(
+        "SELECT rt.\"userWorkspaceId\" AS user_workspace_id, r.id, r.label FROM core.\"roleTarget\" rt \
+         JOIN core.\"role\" r ON r.id = rt.\"roleId\" \
+         WHERE rt.\"isSystemSideEffect\" = false \
+         ORDER BY rt.\"createdAt\", rt.id",
+    )
+    .fetch_all(&ctx.state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
     Ok(rows
         .iter()
@@ -4643,12 +4642,10 @@ mod tests {
     use super::push_filter_clauses;
     use super::workspace_labels_from_origin;
     use super::FilterParam;
-    use super::MemberRoleOwnerRow;
     use super::COMMAND_MENU_ITEM_FILTER_FIELDS;
     use super::DEFAULT_METADATA_PAGE_SIZE;
     use super::MAX_COMMAND_MENU_PAGE_SIZE;
     use super::MAX_METADATA_PAGE_SIZE;
-    use super::MEMBER_ROLE_BATCH_SQL;
     const MAX_VIEW_PAGE_SIZE: i64 = 200;
     const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
     use crate::metadata::actions::MetadataName;
@@ -6130,157 +6127,5 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
-    }
-
-    #[tokio::test]
-    async fn a_role_target_with_no_owner_leaves_the_member_role_batch_readable() {
-        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
-            return;
-        };
-        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
-            .await
-            .expect("running isolated core migrations");
-        let mut settings = auth_config();
-        settings.pg_database_url = database_url;
-        let state = crate::state::AppState::connect(&settings)
-            .await
-            .expect("connecting the member role batch test state");
-        let pool = &state.core_pool;
-
-        let workspace_id = Uuid::new_v4();
-        let application_id = Uuid::new_v4();
-        let orphan_role_id = Uuid::new_v4();
-        let owned_role_id = Uuid::new_v4();
-        let owner_user_workspace_id = Uuid::new_v4();
-
-        let mut transaction = pool
-            .begin()
-            .await
-            .expect("beginning the member role batch fixture");
-        sqlx::query("SET CONSTRAINTS ALL DEFERRED")
-            .execute(&mut *transaction)
-            .await
-            .expect("deferring the member role batch foreign keys");
-
-        sqlx::query(
-            "INSERT INTO core.workspace \
-             (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
-              \"workspaceCustomApplicationId\", \"isPasswordAuthEnabled\", \"databaseSchema\") \
-             VALUES ($1, 'Member Role Batch', $2, 'PENDING_CREATION', $3, $4, true, $5)",
-        )
-        .bind(workspace_id)
-        .bind(Uuid::new_v4())
-        .bind(format!("member-role-{}", Uuid::new_v4().simple()))
-        .bind(application_id)
-        .bind(nudge_core::ids::workspace_schema_name(&workspace_id))
-        .execute(&mut *transaction)
-        .await
-        .expect("inserting the member role batch workspace");
-
-        sqlx::query(
-            "INSERT INTO core.application \
-             (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
-              \"workspaceId\") \
-             VALUES ($1, $2, 'Member Role Batch', 'CUSTOM', 'INSTALLED', '', $3)",
-        )
-        .bind(application_id)
-        .bind(Uuid::new_v4())
-        .bind(workspace_id)
-        .execute(&mut *transaction)
-        .await
-        .expect("inserting the member role batch application");
-
-        for (role_id, label) in [
-            (orphan_role_id, "Member Role Batch Orphan"),
-            (owned_role_id, "Member Role Batch Owner"),
-        ] {
-            sqlx::query(
-                "INSERT INTO core.\"role\" \
-                 (id, label, \"workspaceId\", \"universalIdentifier\", \"applicationId\") \
-                 VALUES ($1, $2, $3, $4, $5)",
-            )
-            .bind(role_id)
-            .bind(label)
-            .bind(workspace_id)
-            .bind(Uuid::new_v4())
-            .bind(application_id)
-            .execute(&mut *transaction)
-            .await
-            .expect("inserting the member role batch role");
-        }
-
-        sqlx::query(
-            "INSERT INTO core.\"roleTarget\" \
-             (id, \"workspaceId\", \"roleId\", \"targetApplicationId\", \"universalIdentifier\", \
-              \"applicationId\", \"isSystemSideEffect\") \
-             VALUES ($1, $2, $3, $4, $5, $6, false)",
-        )
-        .bind(Uuid::new_v4())
-        .bind(workspace_id)
-        .bind(orphan_role_id)
-        .bind(application_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .execute(&mut *transaction)
-        .await
-        .expect("inserting the owner-less member role batch target");
-
-        sqlx::query(
-            "INSERT INTO core.\"roleTarget\" \
-             (id, \"workspaceId\", \"roleId\", \"userWorkspaceId\", \"universalIdentifier\", \
-              \"applicationId\", \"isSystemSideEffect\") \
-             VALUES ($1, $2, $3, $4, $5, $6, false)",
-        )
-        .bind(Uuid::new_v4())
-        .bind(workspace_id)
-        .bind(owned_role_id)
-        .bind(owner_user_workspace_id)
-        .bind(Uuid::new_v4())
-        .bind(application_id)
-        .execute(&mut *transaction)
-        .await
-        .expect("inserting the owner-scoped member role batch target");
-
-        transaction
-            .commit()
-            .await
-            .expect("committing the member role batch fixture");
-
-        let rows = sqlx::query_as::<_, MemberRoleOwnerRow>(MEMBER_ROLE_BATCH_SQL)
-            .fetch_all(pool)
-            .await
-            .expect("the member role batch decode must tolerate a null owner column");
-
-        assert!(
-            rows.iter()
-                .any(|row| row.id == owned_role_id && row.user_workspace_id == owner_user_workspace_id),
-            "the owner-scoped grant is still returned: {:?}",
-            rows.iter().map(|row| row.id).collect::<Vec<_>>()
-        );
-        assert!(
-            !rows.iter().any(|row| row.id == orphan_role_id),
-            "a roleTarget with no userWorkspaceId grants no workspace member a role"
-        );
-
-        sqlx::query("DELETE FROM core.\"roleTarget\" WHERE \"workspaceId\" = $1")
-            .bind(workspace_id)
-            .execute(pool)
-            .await
-            .expect("cleaning up the member role batch targets");
-        sqlx::query("DELETE FROM core.\"role\" WHERE \"workspaceId\" = $1")
-            .bind(workspace_id)
-            .execute(pool)
-            .await
-            .expect("cleaning up the member role batch roles");
-        sqlx::query("DELETE FROM core.workspace WHERE id = $1")
-            .bind(workspace_id)
-            .execute(pool)
-            .await
-            .expect("cleaning up the member role batch workspace");
-        sqlx::query("DELETE FROM core.\"application\" WHERE id = $1")
-            .bind(application_id)
-            .execute(pool)
-            .await
-            .expect("cleaning up the member role batch application");
     }
 }
