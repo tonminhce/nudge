@@ -1,0 +1,18 @@
+### GET /app/billing/charge
+status: 404
+--- headers
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 81
+ETag: W/"51-lQ8vAG8GPGpnySyHKhmQZVcPOEI"
+Date: Thu, 03 Dec 2026 02:05:57 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+--- body
+{"message":"Cannot GET /app/billing/charge","error":"Not Found","statusCode":404}
