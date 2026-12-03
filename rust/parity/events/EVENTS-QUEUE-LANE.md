@@ -191,13 +191,77 @@ the "an `updated` event whose principal lost access gets a synthesised `deleted`
 (`metadata-event-publisher.ts:159-232`), which is why an unpublished name is invisible to a subscriber
 rather than rejected — a pure metadata-frame capture cannot see the difference, only the census can.
 
+### The properties null-key flip is a two-leg change
+
+`reference-properties-type-2026-12-02.json` (introspection **with** an access token) gives the
+declared shape the frame must satisfy: `ObjectRecordEventProperties` = `updatedFields: [String!]`,
+`before: JSON`, `after: JSON`, `diff: JSON` — all four nullable, and the same DTO backs both the
+metadata frames and the record events (`metadata-event.dto.ts:17-18`). The live port capture in
+`port-metadata-event-frames.json` (`propertyKeyOrder`) shows what it emits today:
+
+| event type | keys on the wire today |
+| --- | --- |
+| `created` | `after` |
+| `updated` | `updatedFields`, `diff`, `before`, `after` |
+| `deleted` | `before` |
+
+So a `created`/`deleted` frame omits three of the four declared keys, which the reference answers with
+`null`. Making that change is **two legs, not one**, and the second leg is a landmine:
+
+- **Leg A — `metadata/api/events.rs:151-158`** (core-workflows owns this file). Insert the four
+  declared keys unconditionally, null in the unset slots, in the port's existing order. Handed over as
+  `HANDOVER-metadata-properties-null-keys.patch`; `git apply --check` rc 0 (verified while main was
+  `ef2dcd36`, and every patch target file is byte-identical between this tip and main, so the check does
+  not age with the batch).
+- **Leg B — `events/gate.rs:100`** (this lane owns it, landed on this branch). The enrichment guard was
+  `properties.contains_key("diff")`, which a placeholder `diff: null` satisfies — applied alone, leg A
+  would have silently stopped computing `updatedFields`/`diff` for **every** `*.updated` metadata frame.
+  The guard now tests for a *non-null* diff, pinned by
+  `a_null_diff_placeholder_does_not_block_the_computed_diff`. Behaviour-preserving on main: no producer
+  emits an explicit null diff today (`grep` for `"diff": null` / `diff: Value::Null` across
+  `crates/server/src` returns nothing), so leg B changes nothing until leg A lands.
+
+What leg A then produces: on **ungated** entities all four keys arrive, null where unset. On the two
+**gated** entities (`workflow`, `workflowVersion` — `events/constants.rs:17-20`) `updatedFields: null`
+comes through `events/gate.rs:375-377` but a null `before`/`after` is still skipped at
+`events/gate.rs:378-381`, so gated frames stay incomplete. That half belongs to the selection-aware
+projection row, not to this flip: the reference's key set and order follow the client's *selection*,
+which the port approximates with the static picker-key table.
+
+One more unset-vs-empty case the flip does not decide: `metadata_update_diff` (`events/gate.rs:66-94`)
+returns an empty vec when only bookkeeping keys changed, so the port emits `updatedFields: []` where the
+reference's resolver — which never received an `updatedFields` at all for that payload — would emit
+`null`. Untested either way; a reference frame needs a mutation on the read-only instance.
+
+## Batch boundary — `main.rs` and `metadata/api/**`
+
+Checked against main `ef2dcd36` (each `git rev-parse --short main` in this section is a timestamp, not a
+merge instruction) because this lane shares the tree with two live lanes:
+
+- `git diff --name-only 6027a0b7..HEAD | grep -E "main\.rs|metadata/api/(handlers|service|selection)\.rs|metadata/api\.rs"`
+  → empty. Neither the unlanded range nor the landed range of this branch touches a file the
+  core-workflows lane owns, so there is no hunk to shrink and no reformat to revert.
+- `rust/crates/server/src/main.rs` is a 4-line shim on both sides; the queue bootstrap the batch is
+  protecting lives in `crates/server/src/consumers.rs:17-91` (`queue::install` at `:17`/`:35`,
+  `register_durable` at `:47`/`:61`, `start()` at `:65`) and `crates/server/src/lib.rs:46`/`:83`. Both
+  files are byte-identical between this tip and main, so the #166/#151 wiring needs no registration
+  edit anywhere. The only registration this branch adds is one line in its own module file:
+  `pub mod queue_job;` in `crates/server/src/events.rs`.
+- `git diff main..HEAD -- rust/crates/server/src/metadata/api/selection.rs` shows 75 deletions, which is
+  main-side growth after this branch's base, not a revert: this branch never modified that file, so a
+  normal merge keeps main's version. Verified with
+  `git log --oneline 6027a0b7..HEAD -- rust/crates/server/src/metadata` → empty.
+- The `fmt` leg here is `cargo fmt --all --check` (read-only) rather than a bare `cargo fmt`, so no
+  unrelated line in anyone else's file gets rewritten by this lane.
+
 ## Handover patches
 
 | patch | content | verification (throwaway worktree at this branch tip) |
 | --- | --- | --- |
 | `HANDOVER-metadata-roles-publish.patch` | `metadata/api/roles.rs`: `createOneRole`/`updateOneRole`/`deleteOneRole` publish `role` metadata events — created, updated with the `updatedFields`/`diff`/`before`/`after` shape, deleted — closing the `role` row of the census | `cargo fmt --all --check` 0, `cargo check -j 2 -p nudge-server --lib` 0, `cargo clippy -j 2 --all-targets -- -D warnings` 0, `cargo test -j 2 -p nudge-server --lib -- metadata::api::roles --test-threads=1` 0 (8 passed, 0 failed) |
 | `HANDOVER-queue-consumer-namespace.patch` | `email/queue.rs` (whose `with_prefix` existed but whose `new()` hardcoded the prefix) and `workflow/queue.rs` (five key builders over a constant prefix) take their prefix from `queue::consumer::namespaced`, the seam `webhook/queue.rs` uses | fmt 0, clippy 0, `cargo test -j 2 -p nudge-server --lib -- email::queue workflow::queue --test-threads=1` 0 (17 passed, 0 failed) |
-| `HANDOVER-sse-queue-job-frame-types.patch` | `crates/front-core/src/sse.rs:130-134`: `QueueJobEvent.enqueued_at`/`started_at`/`finished_at` become `Option<i64>` (the struct derives `Eq`, so `Option<f64>` is not available and both sides emit whole milliseconds) and two decoder tests are added | verified on a throwaway worktree at `main` `004c0d0e`. Pre-fix runtime probe, unmodified code: `decode_frames` on the server-shaped frame returns `Err(Json("invalid type: integer \`1764748800000\`, expected a string at line 1 column 163"))`, and on a frame carrying an `objectRecordEventsWithQueryIds` entry **plus** the queue-job entry it returns the same `Err` — the record event is lost with it. Post-fix: `cargo test -j 2 -p nudge-front-core --lib -- sse --test-threads=1` 0 (10 passed, 0 failed), `cargo clippy -j 2 -p nudge-front-core --all-targets -- -D warnings` 0, `cargo fmt -p nudge-front-core` clean, `git apply --check` in this lane rc 0 |
+| `HANDOVER-sse-queue-job-frame-types.patch` | `crates/front-core/src/sse.rs:130-134`: `QueueJobEvent.enqueued_at`/`started_at`/`finished_at` become `Option<i64>` (the struct derives `Eq`, so `Option<f64>` is not available and both sides emit whole milliseconds) and two decoder tests are added. Caveat for the owner: the reference declares `enqueuedAt: Float!`, `startedAt: Float`, `finishedAt: Float` (`reference-properties-type-2026-12-02.json`), so an integer field is *stricter* than the contract — a fractional value would fail to decode. If they want the declared type, `Eq` has to go or the timestamps need a millis newtype. | verified on a throwaway worktree at `main` `004c0d0e`. Pre-fix runtime probe, unmodified code: `decode_frames` on the server-shaped frame returns `Err(Json("invalid type: integer \`1764748800000\`, expected a string at line 1 column 163"))`, and on a frame carrying an `objectRecordEventsWithQueryIds` entry **plus** the queue-job entry it returns the same `Err` — the record event is lost with it. Post-fix: `cargo test -j 2 -p nudge-front-core --lib -- sse --test-threads=1` 0 (10 passed, 0 failed), `cargo clippy -j 2 -p nudge-front-core --all-targets -- -D warnings` 0, `cargo fmt -p nudge-front-core` clean, `git apply --check` in this lane rc 0 |
+| `HANDOVER-metadata-properties-null-keys.patch` | `metadata/api/events.rs:151-158`: the four declared `ObjectRecordEventProperties` keys are inserted unconditionally, null in the unset slots, so a `created` frame stops omitting `updatedFields`/`diff`/`before` | `git apply --check` rc 0, and every handover target (`metadata/api/roles.rs`, `metadata/api/events.rs`, `email/queue.rs`, `workflow/queue.rs`, `queue/consumer.rs`) is identical between this tip and main, so all four checks are main-independent; `--3way` reports "repository lacks the necessary blob … Falling back to direct application" for the prose-prefixed header, then applies. **No compile leg run here on purpose** — the file belongs to the core-workflows lane and two lanes are compiling right now, so the batch's merge gate is the verification. Depends on leg B (`events/gate.rs:100`), which is on this branch; the hunk also states the gated-entity residual |
 
 `git apply --check` for both server-side patches was re-run against the current tree after main advanced
 29 commits to `004c0d0e`: each returned exit 0 with no diagnostic, and
@@ -216,21 +280,26 @@ corrections to the first are mine to report, not to land:
    source value is null or undefined (`:854-855`), and `executeFields` (`:646`) writes the key unless
    the value is `undefined` (`:661-662`). A reference `created` frame carries `updatedFields`, `before`,
    `after`, `diff` with `null` in the unset slots. The queue-job family is converged on this branch
-   (`events/payload.rs`); the metadata-properties family needs the same change in
-   `metadata/api/events.rs`, which is outside this lane.
+   (`events/payload.rs`); the metadata-properties family is delivered as
+   `HANDOVER-metadata-properties-null-keys.patch` for `metadata/api/events.rs` (their file), and it only
+   works because this branch lands the guard change at `events/gate.rs:100` first.
 2. **§10 evidence ledger.** Four rows are now measurable on this branch: "a claimed durable job reaches
    a subscriber in another process" → closed for the port side (`port-queue-job-frames.json`);
    "reference frame of a queue-job event" → **open, no two-sided capture**, shape from
    `job-status.dto.ts` + `queue-job-event.listener.ts`; "width of the metadata broadcast surface" →
    measured, 10 of 43 (`metadata-name-census.json`); "reference writes null for an unset nullable
-   subscription field" → queue-job family closed, metadata-properties family open.
+   subscription field" → queue-job family closed; metadata-properties family = leg B landed here, leg A
+   handed over.
 
 ## Open rows
 
 - A reference metadata frame whose `properties.diff` is non-empty needs a mutation on the read-only
   instance, so the reference's emitted key *order* is unmeasured. The port order
   (`updatedFields`, `diff`, `before`, `after`) is confirmed live (`port-metadata-event-frames.json`).
-- `MetadataEvent.properties` null keys — see correction 1; lands in `metadata/api/events.rs`.
+- `MetadataEvent.properties` null keys — leg A (`metadata/api/events.rs`) is a handover patch, leg B
+  (`events/gate.rs:100`) is on this branch. Neither leg is compiled here; the batch merge gate covers it.
+- After leg A, `updatedFields: []` vs `null` for an update whose only changes are bookkeeping keys
+  (`events/gate.rs:66-94` returns an empty vec) is still undecided — needs a reference mutation.
 - The reference projects the subscription payload to the fields the client selected; the port wraps
   the batch payload verbatim (`crates/server/src/metadata/api.rs:854-856`), and only its initial frame
   is the fixed four-key object (`crates/server/src/metadata/api.rs:834-843`). A selection-aware
@@ -263,6 +332,20 @@ Measured on this tree (`feature/events-queue`, tip `9a0db232` plus the shape fli
 | live two-process capture | `bash parity/events/run-port-queue-job-capture.sh` (builds both bins, starts server + worker, deletes the fixture rows in its exit path) | rc 0, artifact above |
 | handover patches | `git apply --check` for the three patches in this directory | rc 0 each, no diagnostic |
 | branch drift | `git merge-base --is-ancestor 761b6914 main`, `… 9a0db232 main`, `git diff --stat main HEAD -- src/events src/queue src/consumers.rs` | both lane commits are already in `main`; the diff is empty, so the only unlanded source change is the flip |
+| leg B, format | `cargo fmt --all --check` (read-only, run from the `rust/` cargo root) | rc 0 (`/tmp/evq-legB3.log`) |
+| leg B, guard | `cargo test -j 2 -p nudge-server --lib -- events::gate --test-threads=1` | rc 0 — **19 passed, 0 failed**, 2,175 filtered, including `a_null_diff_placeholder_does_not_block_the_computed_diff` |
+| leg B, non-vacuity | same guard reverted to `properties.contains_key("diff")` in the working tree, one-test run, then restored from a copy | rc 101, `assertion left == right failed`, `left: {updatedFields: Null, diff: Null, …}` — the old guard swallows the enrichment, which is the regression leg A would have caused silently; restored tree is rc 0 at 19 passed (`/tmp/evq-neg.log`, `/tmp/evq-restore.log`) |
+| leg B, whole events suite | `cargo test -j 2 -p nudge-server --lib -- events queue::job --test-threads=1` | rc 0 — **120 passed, 0 failed** (119 before the new test) |
+| leg B, lint | `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` | rc 0 |
+| leg B, handover | `git apply --check` for all four patches | rc 0 each; every patch target file is byte-identical between this tip and main `ef2dcd36`, so the checks do not age with the batch |
+
+**A gate run in this window was killed from outside the lane.** While the leg-B run was compiling, the
+supervising session reclaimed build caches with an over-broad filter and SIGTERM'd compiler processes,
+including this lane's. That run's output was discarded rather than read: it had `FMT_RC=0` and then a
+bare `Compiling nudge-server` line with no test marker, and a killed compile leaves a misleading red (or
+a stale fingerprint) behind. The numbers above come from a fresh run after the wrappers under this
+worktree were stopped and swept; the worktree, the commits and `/tmp/nudge-target-events-queue` were
+untouched by the reclaim.
 
 The whole-workspace harness (≈2,950 tests) was not run here — the batch runs one gate per merged
 batch, and a filtered lane run does not cover `db_tests`.

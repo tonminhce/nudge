@@ -39,7 +39,7 @@ bumped `updatedAt` between the two DTOs. Transcribed in `rust/research/metadata-
 | --- | --- |
 | `metadata-name-census.py` / `metadata-name-census.json` | both-sides census of the metadata broadcast surface, plus per-name crud evidence |
 | `capture-port-queue-job-frames.py` / `run-port-queue-job-capture.sh` / `port-queue-job-frames.json` | live two-process capture: `nudge-server` + `nudge-worker`, one addressed durable job and one unaddressed control |
-| `HANDOVER-metadata-roles-publish.patch` / `HANDOVER-queue-consumer-namespace.patch` | changes that land in files outside this lane's ownership |
+| `HANDOVER-metadata-roles-publish.patch` / `HANDOVER-queue-consumer-namespace.patch` / `HANDOVER-sse-queue-job-frame-types.patch` / `HANDOVER-metadata-properties-null-keys.patch` | changes that land in files outside this lane's ownership; the last one is leg A and depends on the `events/gate.rs:100` guard change this branch carries as leg B |
 
 The narrative, the measured tables, the corrections owed to `rust/research/metadata-events.md` and the
 open rows are in `EVENTS-QUEUE-LANE.md`.
