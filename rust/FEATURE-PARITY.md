@@ -5252,6 +5252,13 @@ never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather t
 `an object nothing points at still declares RelationInput`. After `RESTORED_DIFF_LINES=0`,
 `FLIP_GREEN_RC[#283]=0`.
 
+Re-proven on the merged tree `4a80b5ad`, where the recipe above no longer applies: the
+`{type_name}WhereUniqueInput` push has an extra argument line now, so an end anchor computed as
+`+2` from the format string lands inside the call and wraps unbalanced parentheses. Deleting the
+whole three-push range instead (`/tmp/ci283-red2.log`: `DELETED_RELATION_PUSHES lines=5345..5356`)
+gives `RED_283_RC=101`, `test result: FAILED. 0 passed; 1 failed`, the same
+`an object nothing points at still declares RelationInput` assertion, and `SRC_RESTORED_RC=0`.
+
 **Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
 -- --test-threads=1` on a throwaway database: `test result: FAILED. 65 passed; 1 failed`, up from 64
 passed with the same single failure `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
@@ -5392,6 +5399,12 @@ The full `query::entry::graphql::tests` module on the same merged tree and the s
 66.65s`, `MODULE_RC=0`, `DROPDB_RC=0`. That replaces the `MODULE_RC=101` in `/tmp/ci2-283.log`, which was
 this same collision rather than a code failure.
 
+One further clean run on the merged tree `4a80b5ad` (`/tmp/ci288-w.log`, `cargo test -j 2
+-p nudge-server --lib bulk_graphql_and_rest_mutations_publish`, private `redis://127.0.0.1:6411`):
+`GREEN_BULK_RC=0` with `test result: ok. 1 passed; 0 failed; ... finished in 3.77s`. No `Elapsed(())`
+and no assertion fired, and the timing sits in the same 2.51-3.77 s band as the earlier private
+passes, so the `:6380` classification is unchanged by this run.
+
 ## #288 — a non-integral value at an integer connection position (measured 2026-12-03, lane `feature/core-introspection`)
 
 **The hole is the position, not the argument name and not the literal syntax.** `validate_connection_arguments`
@@ -5438,4 +5451,120 @@ check runs before the integer one in the reference (`first: -1.5` answers `INVAL
 
 **Fix and proof.** `validate_connection_integer_arguments` (`graphql.rs:1630`) plus the unit pin
 `a_fractional_integer_connection_argument_answers_the_measured_database_text` and the live envelope pin
-`a_fractional_connection_limit_answers_the_measured_database_envelope`. Markers:
+`a_fractional_connection_limit_answers_the_measured_database_envelope`. Markers: `/tmp/ci288-w.log`
+on the merged tree `4a80b5ad` (which contains `cd88fb8b`, `FMT_RC=0`) -
+`GREEN_288_UNIT_RC=0` with `test result: ok. 1 passed; 0 failed` and
+`GREEN_288_LIVE_RC=0` with `test result: ok. 1 passed; 0 failed; ... finished in 1.88s`. The RED pair
+drops the guard's result (`let _ = validate_connection_integer_arguments(field); Ok(())`):
+`RED_288_UNIT_RC=101` and `RED_288_LIVE_RC=101`, each `test result: FAILED. 0 passed; 1 failed`, so
+both pins bite on the guard rather than on a compile event. The #282/#283 legs re-ran on the same
+tree: `GREEN_282_UNIT_RC=0` (1 passed), `GREEN_282_LIVE_RC=0` (1 passed, 2.36s), `GREEN_283_RC=0`
+(1 passed); with `NEUTERED_282` (`if !conforms && false`) the pair reads `RED_282_UNIT_RC=101` and
+`RED_282_LIVE_RC=101` (0 passed / 1 failed each). #283's flip needed a correction: the original
+recipe in `/tmp/ci283-w.sh` computed its end anchor two lines short because the
+`{type_name}WhereUniqueInput` push gained an argument line on the merged tree, so its own
+`AssertionError` fired (`/tmp/ci288-w.log`) and `run RED_283` executed the *unflipped* source and
+returned `RED_283_RC=0` - a false green, not a verdict. Deleting the three relation-input pushes
+wholesale (`/tmp/ci283-red2.log`, `DELETED_RELATION_PUSHES lines=5345..5356`) gives
+`RED_283_RC=101` with `test result: FAILED. 0 passed; 1 failed` and the assertion
+`an object nothing points at still declares RelationInput` at `graphql.rs:7561`;
+`SRC_RESTORED_RC=0` after each flip. Crate legs on the same tree: `MODULE_RC=0`
+(`graphql::` - 138 passed / 0 failed / 23.60s) and `CLIPPY_RC=0`.
+
+## #230 — the 47 metadata `@deprecated` rows have no port-side responder to feed (measured 2026-12-03, lane `feature/core-introspection`, merged tree `4a80b5ad`)
+
+**Ledger state.** `rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json` (138 rows,
+129 api divergences) carries 47 `*-deprecated` rows plus 9 `deprecation-unmeasurable` markers. The
+47 split as the brief said: `field-deprecated` 28, `root-field-deprecated` 11,
+`input-field-deprecated` 7, `argument-deprecated` 1. Every one of the 47 pairs against a reference
+`/metadata` deprecation in `rust/parity/deprecation/reference-live-2026-12-03.json`
+(30 object fields, 11 root fields, 8 input fields, 1 argument, 1 enum value = 51), so the reason
+text is wire-derived, not invented. Three of those 51 produce no row: `IndexFilter.isCustom`,
+`ObjectMetadataCommandMenuItemPayload.objectMetadataItemId` and `RichTextBody.blocknote` are
+reference types the port does not declare, and the leg routes them to `type-absent:*` markers
+instead of counting the same gap twice.
+
+**Why a table alone moves no row.** `deprecation_divergence()` (`rust/tools/api-surface-diff.py:1356`)
+returns early when `port_has_column` is False, and the metadata plane is called with exactly that
+(`api-surface-diff.py:3669` passes `None, False` for `port_arg_depr`/`has_column`), emitting the fixed
+literal `"port declares the member in a registry that carries no deprecation column"`
+(`api-surface-diff.py:1369`). The instrument never compares a port value for these four classes, so
+whatever `selection.rs` declares is unread to it. The four `port-side-source:*` marker rows already
+say this in their own words. `ENUM_VALUE_DEPRECATIONS` closes enum rows only because the differ
+parses that constant by name (`api-surface-diff.py:667`); there is no equivalent reader for fields,
+root fields, input fields or arguments.
+
+**Why the responders named in the brief are not there.** On this tree the field-level core emitter
+`field_entry` (`query/entry/graphql.rs:4159`) emits `name`/`type`/`args` and no `isDeprecated` key at
+all; `input_object_spec` (`:4193`) already consults `schema::input_field_deprecation` for the
+`RichText*blocknote` family, which is the only deprecation the port publishes anywhere; and the
+metadata plane has no introspection responder to project onto — `introspection_disabled`
+(`metadata/api/selection.rs:12421`) refuses `__schema`/`__type` outright. Measured against the
+running port (`:3091`, binary `ece5ef2ca8a2`): `POST /metadata` with `__type(name:"Agent")` answers
+`GRAPHQL_VALIDATION_FAILED` / `GraphQL introspection has been disabled, but the requested query
+contained the field "__type".`, and on `POST /graphql` all 20 probed metadata types (`Agent`,
+`View`, `Object`, `Field`, `Index`, `Workspace`, `MarketplaceAppDetail`, `EnqueueJobsInput`,
+`ListAppConnectionsInput`, `RunAgentInput`, `NavigationMenuItem`, `PageLayoutWidget`,
+`TimelineActivityType`, `AppConnection`, `ConnectedAccountPublicDTO`, …) return `__type: null`, while
+the core roots (116 Query, 410 Mutation) contain none of `uploadAppTarball`, `listPlans`,
+`enqueueJob`, `installMarketplaceApp`. Zero of the 47 members are reachable from
+`query/entry/graphql.rs`, so #230 cannot be landed there in any form that shows on the wire.
+Evidence: `rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json`.
+
+**What would actually close them, in dependency order.** (1) Instrument: add source readers for
+`FIELD_DEPRECATIONS` / `ROOT_FIELD_DEPRECATIONS` / `INPUT_FIELD_DEPRECATIONS` /
+`ARGUMENT_DEPRECATIONS` mirroring `api-surface-diff.py:667`, pass those maps plus
+`port_has_column=True` at the metadata call site `:3669`, and extend `DEPRECATION_SELECTIONS`
+(`:262`) and the selftest that guards it. Owned by the differ-fidelity/rest-dispatch lane, not this
+one. (2) Product: the tables in `metadata/api/selection.rs` (granted for this task only) become a
+production read, not a declaration, once the `/metadata` plane serves introspection — the
+`introspection-surface` row, whose responder sits in `metadata/api/graphql.rs` (meta-converge's
+file). Doing (1) without (2) yields a registry with no caller, which is the residual the differ
+already criticises for enum values at `api-surface-diff.py:1753-1757`.
+
+**Provenance caveat.** `127.0.0.1:3001` refused connections while this ran (`referenceReachableNow`
+in the artifact), so the reason strings come from the 18:27 live capture of the reference rather than
+a fresh read of my own. Re-verify the 51 pairs against a live reference before landing the tables.
+
+## Merged-tree re-run of every leg, plus the `__schema.directives` wire check (measured 2026-12-03, lane `feature/core-introspection`, merged tree `4a80b5ad`)
+
+All legs were re-run against the tree after `3ff8cfd0` was merged in, so the numbers above are not
+from the pre-merge bases. Each rc marker is echoed into the log the leg wrote; `MODULE_RC` is the
+whole `metadata::api::selection` plus `query::entry::graphql` filter, `CLIPPY_RC` the host clippy leg.
+
+| leg | green rc | red rc | red evidence |
+| --- | --- | --- | --- |
+| `#282` unit | 0 | `RED_282_UNIT_RC=101` | 1 failed — the shape pin |
+| `#282` live | 0 | `RED_282_LIVE_RC=101` | 1 failed, `test result: 1 measured` |
+| `#283` | 0 | `RED_283_RC=101` | `0 passed; 1 failed` — `an object nothing points at still declares RelationInput` at `graphql.rs:7561` |
+| `#288` unit | 0 | `RED_288_UNIT_RC=101` | 1 failed — the non-integer pin |
+| `#288` live | 0 | `RED_288_LIVE_RC=101` | 1 failed |
+| directives | 0 (`GREEN_DIR`, 2 passed) | `RED_DIR_RC=101` | the `__schema.directives` pins refuse when the arm is emptied |
+
+`FMT_RC=0`, `MODULE_RC=0` (138 passed, 0 failed, 23.60 s), `CLIPPY_RC=0`, `SRC_RESTORED_RC=0`, and the
+bulk test green `ok. 1 passed; 0 failed; … finished in 3.77s`.
+
+**The stale #283 flip recipe produced a false green and was rewritten.** `ci283-red.sh` deletes the
+relation-input pushes from the line `grep` reports through the first line ending `));`. On the merged
+tree the `WhereUniqueInput` push gained an argument line, so the end-marker test failed, the script
+would have run the suite against *unflipped* source, and the earlier `RED_283_RC=0` was that vacuity —
+not a missing failure. The corrected flip deletes the whole three-push range (`5345..5356`), reports
+`DELETED_RELATION_PUSHES lines=…`, and returns 101 with the assertion named above. Do not reuse the
+old recipe.
+
+**Directives, wire-verified against the reference's own answer.** The port's `__schema.directives` now
+matches the live reference capture field by field: same 5 directives in the same order
+(`include, skip, deprecated, specifiedBy, oneOf`), and for each — `description`, `isRepeatable`,
+`locations` (order included) and the full arg list with `defaultValue` / `isDeprecated` /
+`deprecationReason` / nested `type`. `DIR_MATCH_RC=0`.
+`rust/parity/core-introspection/core-schema-2026-12-03-leg9.json` records the sides; the port side was
+read fresh against the rebuilt `:3091` binary (`BUILD_RC=0`), the reference side is reused from the
+13:14:11Z capture under `provenanceSplit` because `:3001` refused connections during this run — the
+artifact does not pretend both sides were read at the same minute.
+
+**No ledger row moves for the directives fix.** The differ parses the reference's `__schema` only for
+`types` and root fields; nothing anchors a `directives` selection (`grep -n directives
+rust/tools/api-surface-diff.py` returns only the `includeDeprecated` machinery). `__Schema.directives`
+is present and non-null on both planes, so no row is expected — and the instrument cannot see the
+difference this work removed. That blind spot is a differ-fidelity item, recorded here rather than
+scored.

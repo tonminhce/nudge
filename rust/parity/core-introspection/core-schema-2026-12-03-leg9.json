@@ -1,0 +1,301 @@
+{
+  "measuredAt": "2026-12-03T13:46:40.181047+00:00",
+  "portBase": "http://127.0.0.1:3091",
+  "portBuildLabel": "dir-4a80b5ad",
+  "portGitSha": "4a80b5ad67b269f41791fa8447dd626b9c5f1db6",
+  "provenanceSplit": {
+    "port": "fresh read against the rebuilt :3091 binary",
+    "reference": "reused from /tmp/ci283-directives-args.json captured at 2026-12-03T13:14:11.356391+00:00; 127.0.0.1:3001 refused connections during this run",
+    "referenceBase": "http://127.0.0.1:3001",
+    "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+  },
+  "readsOnly": true,
+  "sides": {
+    "port": {
+      "core-schema-directive-shapes": {
+        "body": {
+          "data": {
+            "__schema": {
+              "directives": [
+                {
+                  "args": [
+                    {
+                      "defaultValue": null,
+                      "deprecationReason": null,
+                      "description": "Included when true.",
+                      "isDeprecated": false,
+                      "name": "if",
+                      "type": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "Boolean",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Directs the executor to include this field or fragment only when the `if` argument is true.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "FIELD",
+                    "FRAGMENT_SPREAD",
+                    "INLINE_FRAGMENT"
+                  ],
+                  "name": "include"
+                },
+                {
+                  "args": [
+                    {
+                      "defaultValue": null,
+                      "deprecationReason": null,
+                      "description": "Skipped when true.",
+                      "isDeprecated": false,
+                      "name": "if",
+                      "type": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "Boolean",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Directs the executor to skip this field or fragment when the `if` argument is true.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "FIELD",
+                    "FRAGMENT_SPREAD",
+                    "INLINE_FRAGMENT"
+                  ],
+                  "name": "skip"
+                },
+                {
+                  "args": [
+                    {
+                      "defaultValue": "\"No longer supported\"",
+                      "deprecationReason": null,
+                      "description": "Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/).",
+                      "isDeprecated": false,
+                      "name": "reason",
+                      "type": {
+                        "kind": "SCALAR",
+                        "name": "String",
+                        "ofType": null
+                      }
+                    }
+                  ],
+                  "description": "Marks an element of a GraphQL schema as no longer supported.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "FIELD_DEFINITION",
+                    "ARGUMENT_DEFINITION",
+                    "INPUT_FIELD_DEFINITION",
+                    "ENUM_VALUE",
+                    "DIRECTIVE_DEFINITION"
+                  ],
+                  "name": "deprecated"
+                },
+                {
+                  "args": [
+                    {
+                      "defaultValue": null,
+                      "deprecationReason": null,
+                      "description": "The URL that specifies the behavior of this scalar.",
+                      "isDeprecated": false,
+                      "name": "url",
+                      "type": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "String",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Exposes a URL that specifies the behavior of this scalar.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "SCALAR"
+                  ],
+                  "name": "specifiedBy"
+                },
+                {
+                  "args": [],
+                  "description": "Indicates exactly one field must be supplied and this field must not be `null`.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "INPUT_OBJECT"
+                  ],
+                  "name": "oneOf"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "core-schema-directives": {
+        "body": {
+          "data": {
+            "__schema": {
+              "directives": [
+                {
+                  "name": "include"
+                },
+                {
+                  "name": "skip"
+                },
+                {
+                  "name": "deprecated"
+                },
+                {
+                  "name": "specifiedBy"
+                },
+                {
+                  "name": "oneOf"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    "reference": {
+      "core-schema-directive-shapes": {
+        "body": {
+          "data": {
+            "__schema": {
+              "directives": [
+                {
+                  "args": [
+                    {
+                      "defaultValue": null,
+                      "deprecationReason": null,
+                      "description": "Included when true.",
+                      "isDeprecated": false,
+                      "name": "if",
+                      "type": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "Boolean",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Directs the executor to include this field or fragment only when the `if` argument is true.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "FIELD",
+                    "FRAGMENT_SPREAD",
+                    "INLINE_FRAGMENT"
+                  ],
+                  "name": "include"
+                },
+                {
+                  "args": [
+                    {
+                      "defaultValue": null,
+                      "deprecationReason": null,
+                      "description": "Skipped when true.",
+                      "isDeprecated": false,
+                      "name": "if",
+                      "type": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "Boolean",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Directs the executor to skip this field or fragment when the `if` argument is true.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "FIELD",
+                    "FRAGMENT_SPREAD",
+                    "INLINE_FRAGMENT"
+                  ],
+                  "name": "skip"
+                },
+                {
+                  "args": [
+                    {
+                      "defaultValue": "\"No longer supported\"",
+                      "deprecationReason": null,
+                      "description": "Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/).",
+                      "isDeprecated": false,
+                      "name": "reason",
+                      "type": {
+                        "kind": "SCALAR",
+                        "name": "String",
+                        "ofType": null
+                      }
+                    }
+                  ],
+                  "description": "Marks an element of a GraphQL schema as no longer supported.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "FIELD_DEFINITION",
+                    "ARGUMENT_DEFINITION",
+                    "INPUT_FIELD_DEFINITION",
+                    "ENUM_VALUE",
+                    "DIRECTIVE_DEFINITION"
+                  ],
+                  "name": "deprecated"
+                },
+                {
+                  "args": [
+                    {
+                      "defaultValue": null,
+                      "deprecationReason": null,
+                      "description": "The URL that specifies the behavior of this scalar.",
+                      "isDeprecated": false,
+                      "name": "url",
+                      "type": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "String",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Exposes a URL that specifies the behavior of this scalar.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "SCALAR"
+                  ],
+                  "name": "specifiedBy"
+                },
+                {
+                  "args": [],
+                  "description": "Indicates exactly one field must be supplied and this field must not be `null`.",
+                  "isRepeatable": false,
+                  "locations": [
+                    "INPUT_OBJECT"
+                  ],
+                  "name": "oneOf"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    }
+  }
+}
