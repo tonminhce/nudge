@@ -1,12 +1,22 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T12:20:00.000Z",
+  "updatedAt": "2026-12-03T12:24:06.000Z",
   "lane": "feature/relative-tz",
-  "laneTipSha": "a152e6ff",
+  "laneTipSha": "631c7e8c",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
   "laneBaseSha": "7e378b07",
   "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
   "originMainAtDomLeg": "c1ff5f85",
+  "mainStateAtHandoff": {
+    "localMain": "e682bb29",
+    "threadingMergedIn": "d0450d94 (batch U)",
+    "threadingRevertedIn": "e682bb29",
+    "replacementPin": "main rust/crates/front-core/src/date_format.rs:533 the_relative_label_takes_no_viewer_timezone",
+    "branchAddsNoRust": true,
+    "branchStillUnlanded": ["a152e6ff (DOM-leg evidence)", "631c7e8c (write audit + ledger section)"],
+    "mergeTreeVsMain": "conflict in rust/FEATURE-PARITY.md only (both sides append at EOF); keep main's #276/#280/#281 sections and this lane's #271 section",
+    "branchLineMap": "on main: relative_distance :249 (2 args), relative_distance_in_zone :253, its call in format_date_time_at :213, format_distance :281, format_date :225, set_user_timezone :184, core_index.rs :1438 and :1634; record_fields.rs :316 and :349 identical on both"
+  },
   "gateMarkers": {
     "flipRed": "/tmp/relative-tz-flip.log FLIP_RED_RC[...]=101 x3",
     "flipGreen": "FLIP_GREEN_RC=0 (162 passed) /tmp/flip-green-relative-tz.log",

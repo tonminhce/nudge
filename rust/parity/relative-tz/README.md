@@ -1,11 +1,12 @@
 # relative-tz (#271)
 
 Evidence set for the delegation "thread the viewer timezone through
-`relative_distance`". The threading is on the branch as a probe commit and is
-**held**: the measured reference contract for the two call sites has no timezone
-input. The two-sided DOM leg is complete (`dom-leg.md`) and covers the
-field-display path, not those call sites. See `provenance.json` for shas and gate
-markers.
+`relative_distance`". The threading rode the branch as a probe commit, reached `main` in batch U's
+`d0450d94` and was reverted there by `e682bb29`, which pins the label as zone-free with
+`the_relative_label_takes_no_viewer_timezone` (`rust/crates/front-core/src/date_format.rs:533`);
+this branch adds no Rust. The reason it was held is that the measured reference contract for the
+two call sites has no timezone input. The two-sided DOM leg is complete (`dom-leg.md`) and covers
+the field-display path, not those call sites. See `provenance.json` for shas and gate markers.
 
 Line numbers are the probe commit `cb9e30f0`, which is where the Rust surface
 last moved. On the pre-change base `7e378b07` `relative_distance_in_zone` is at
@@ -25,6 +26,7 @@ last moved. On the pre-change base `7e378b07` `relative_distance_in_zone` is at
 | `reference-grid-<same four>.json` + `.png` | signed-in reference at `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, same override, same instant | the reference's paint for the same row, zone by zone |
 | `grid-zone-comparison.json` | derived from those eight captures | 4/4 zone agreement, including the `Asia/Tokyo` case where both sides shorten `4 d 19 h` to `4 days ago` |
 | `grid-row-identity.json` | read-only `POST /graphql` `people` / `coreWorkflows` and `POST /metadata` `findManyAgents` on both sides | both sides hold one person row at `2026-11-28T16:44:12.635Z`; zero workflow rows on either side and reference agents are `PERMISSION_DENIED`, which is why the `Created <label>` surfaces have no DOM twin |
+| `reference-write-audit.json` | SELECT-only psql in the container: `docker exec -i twenty-ref sh -lc 'psql "$PG_DATABASE_URL" -A -F" | "' -f <file>` | the leg wrote nothing beyond `core.userSession` sign-in rows — `workspaceMember.timeZone` still `'system'` with `updatedAt 2026-12-02T10:16.240Z`, the person row's `updatedAt` equals its `createdAt`, `deletedAt` null, `count = 1` |
 
 ## Upstream anchors
 

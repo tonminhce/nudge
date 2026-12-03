@@ -4413,6 +4413,23 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
 
 ## #271 — the live pair exists now, and it says the threading belongs on neither call site (measured 2026-12-03, lane `feature/relative-tz`, base `7e378b07`)
 
+Line numbers in this section are the branch's (probe `cb9e30f0`). On `main` `e682bb29` the same
+surface reads: `relative_distance` `date_format.rs:249` (two args, unthreaded),
+`relative_distance_in_zone` `:253`, its call inside `format_date_time_at` at `:213`,
+`format_distance` `:281`, `format_date` `:225`, `set_user_timezone` `:184`, and the two callers at
+`core_index.rs:1438` and `:1634`. `record_fields.rs:316` and `:349` are identical on both sides.
+
+`main` has since reached the conclusion this section argues for on its own: batch U merged the
+threading in `d0450d94`, and `e682bb29` reverted both Rust files and replaced the three threaded
+pins with `the_relative_label_takes_no_viewer_timezone` (`date_format.rs:533`, five
+reference-band rows: 5 h, 1 d, 2 d, 7 d, about 1 month — no zone input). What `main` does not
+have is this branch's evidence half: `a152e6ff` and `631c7e8c` add `dom-leg.md` plus the eight
+captures, `grid-zone-comparison.json`, `grid-row-identity.json` and
+`reference-write-audit.json`, while `main` still carries the retired `browser-capture-blocked.md`.
+`git merge-tree --write-tree main HEAD` conflicts in `rust/FEATURE-PARITY.md` only, and only
+because both sides append at end of file; the resolution is to keep `main`'s `#276`/`#280`/`#281`
+sections and this one.
+
 The row above asked for "a live cell-text pair captured within a day of local midnight on
 both sides, not a source reading". That pair is in `rust/parity/relative-tz/`: eight
 captures (four viewer zones x two sides) of the People record-index `Creation date` cell for
@@ -4455,7 +4472,8 @@ three instants where that change moves the port *away* from the reference, and
 `label-zone-{UTC,Asia_Tokyo,America_Los_Angeles,Asia_Saigon}.json` show the reference label is
 zone-invariant (`7 days ago` in all four) while only the `format()` tooltip moves.
 
-The probe commit `cb9e30f0` therefore stays **held** on `feature/relative-tz`, not merge-ready.
+The probe commit `cb9e30f0` therefore lands nothing: it is inside `main` as `d0450d94` and out of
+it again as `e682bb29`, and this branch adds no Rust on top of that.
 Its legs were stamped before the conclusion changed: `FLIP_RED_RC[...]=101` x3
 (`/tmp/relative-tz-flip.log`), `FLIP_GREEN_RC=0` with 162 passed
 (`/tmp/flip-green-relative-tz.log`), `FMT_RC=0`, `CLIPPY_RC=0`, `WASM_RC=0`
