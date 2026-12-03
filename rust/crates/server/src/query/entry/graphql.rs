@@ -4036,6 +4036,15 @@ fn declared_object_type(field: &crate::metadata::flat::FlatFieldMetadata, name: 
     }
 }
 
+fn declared_enum_type(field: &crate::metadata::flat::FlatFieldMetadata, name: &str) -> Value {
+    let spec = schema_type("ENUM", name);
+    if field.is_nullable {
+        spec
+    } else {
+        non_null(spec)
+    }
+}
+
 fn field_entry(name: &str, type_value: Value) -> Value {
     json!({
         "name": name,
@@ -4885,6 +4894,10 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                     list(non_null(scalar_type("String")))
                 }
                 FieldMetadataType::Files => list(named_type("FileObject")),
+                FieldMetadataType::Select => declared_enum_type(
+                    field,
+                    &super::schema::record_enum_type_name(&object.name_singular, &field.name),
+                ),
                 _ => scalar_type(graphql_scalar_name(field.field_type)),
             };
 
@@ -9936,6 +9949,197 @@ mod tests {
         assert_eq!(
             first["extensions"]["userFriendlyMessage"],
             json!("An error occurred.")
+        );
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    async fn live_declared_field_type(
+        state: &AppState,
+        auth: &AuthContext,
+        type_name: &str,
+        field_name: &str,
+    ) -> Value {
+        let (status, body) = live_graphql_body(
+            state,
+            auth,
+            &format!(
+                "query {{ __type(name: \"{type_name}\") {{ fields {{ name type {{ kind name \
+                 ofType {{ kind name ofType {{ kind name }} }} }} }} }} }}"
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "introspecting {type_name}: {body}");
+        assert_eq!(
+            body["errors"].as_array().map(Vec::len).unwrap_or_default(),
+            0,
+            "introspecting {type_name} answered errors: {body}"
+        );
+        body["data"]["__type"]["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("no fields published for {type_name}: {body}"))
+            .iter()
+            .find(|entry| entry["name"] == json!(field_name))
+            .unwrap_or_else(|| panic!("{type_name} does not publish {field_name}: {body}"))
+            .get("type")
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    fn leaf_type(declared: &Value) -> Value {
+        let mut current = declared.clone();
+        while current["ofType"] != Value::Null && current["ofType"].is_object() {
+            current = current["ofType"].clone();
+        }
+        current
+    }
+
+    async fn seeded_task_statuses(
+        seeded: &crate::query::runner::test_support::SeededWorkspace,
+        statuses: &[&str],
+    ) -> Vec<Uuid> {
+        let schema = runner_schema(seeded).await;
+        let shape = schema.object("task").expect("task model").shape.clone();
+        let records = statuses
+            .iter()
+            .map(|status| {
+                test_support::record(
+                    &serde_json::to_string(&json!({
+                        "title": format!("Enum lane task {status}"),
+                        "status": status
+                    }))
+                    .expect("task record json"),
+                )
+            })
+            .collect::<Vec<_>>();
+        let rows = crate::query::repository::build_insert_rows(&shape, &records)
+            .expect("building task rows");
+        let execution = crate::query::repository::build_insert_execution(
+            &shape,
+            &rows,
+            &["id".to_string()],
+            false,
+        )
+        .expect("building the task insert execution");
+        let inserted = test_support::insert_rows(
+            &seeded.state,
+            &shape,
+            &execution.sql,
+            &rows.parameters,
+            &execution.columns,
+        )
+        .await;
+        assert_eq!(inserted.len(), statuses.len());
+        inserted
+    }
+
+    #[tokio::test]
+    async fn a_select_field_is_declared_as_its_enum_and_still_reads_and_filters() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded select enum workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        let status_field = live_declared_field_type(&seeded.state, &auth, "Task", "status").await;
+        assert_eq!(
+            leaf_type(&status_field),
+            json!({"kind": "ENUM", "name": "TaskStatusEnum", "ofType": Value::Null}),
+            "Task.status must reference the enum the same function publishes: {status_field}"
+        );
+        assert!(
+            status_field["kind"] != json!("NON_NULL"),
+            "the reference leaves Task.status nullable: {status_field}"
+        );
+
+        let stage_field =
+            live_declared_field_type(&seeded.state, &auth, "Opportunity", "stage").await;
+        assert_eq!(
+            stage_field["kind"],
+            json!("NON_NULL"),
+            "the reference publishes OpportunityStageEnum! : {stage_field}"
+        );
+        assert_eq!(
+            leaf_type(&stage_field),
+            json!({"kind": "ENUM", "name": "OpportunityStageEnum", "ofType": Value::Null})
+        );
+
+        seeded_task_statuses(&seeded, &["IN_PROGRESS", "DONE"]).await;
+
+        let (status, body) = live_graphql_body(
+            &seeded.state,
+            &auth,
+            "query { tasks { totalCount edges { node { status } } } }",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "reading tasks: {body}");
+        assert_eq!(
+            body["errors"].as_array().map(Vec::len).unwrap_or_default(),
+            0,
+            "reading a Select field back failed: {body}"
+        );
+        assert_eq!(body["data"]["tasks"]["totalCount"], json!(2));
+        let mut read_back = body["data"]["tasks"]["edges"]
+            .as_array()
+            .expect("task edges")
+            .iter()
+            .map(|edge| {
+                edge["node"]["status"]
+                    .as_str()
+                    .unwrap_or_else(|| panic!("task status was not read back: {edge}"))
+                    .to_string()
+            })
+            .collect::<Vec<_>>();
+        read_back.sort();
+        assert_eq!(
+            read_back,
+            vec!["DONE".to_string(), "IN_PROGRESS".to_string()]
+        );
+
+        let (status, body) = live_graphql_body(
+            &seeded.state,
+            &auth,
+            "query { tasks(filter: { status: { eq: IN_PROGRESS } }) { totalCount \
+             edges { node { status } } } }",
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::OK,
+            "filtering on an enum literal: {body}"
+        );
+        assert_eq!(
+            body["errors"].as_array().map(Vec::len).unwrap_or_default(),
+            0,
+            "filtering a Select field by enum literal failed: {body}"
+        );
+        assert_eq!(body["data"]["tasks"]["totalCount"], json!(1));
+        assert_eq!(
+            body["data"]["tasks"]["edges"][0]["node"]["status"],
+            json!("IN_PROGRESS")
+        );
+
+        let (_, body) = live_graphql_body(
+            &seeded.state,
+            &auth,
+            "query { tasks(filter: { status: { eq: TODO } }) { totalCount } }",
+        )
+        .await;
+        assert_eq!(
+            body["errors"].as_array().map(Vec::len).unwrap_or_default(),
+            0,
+            "filtering on an unmatched enum literal failed: {body}"
+        );
+        assert_eq!(
+            body["data"]["tasks"]["totalCount"],
+            json!(0),
+            "the enum filter is not discriminating between rows: {body}"
         );
 
         test_support::drop_workspace(&seeded).await;

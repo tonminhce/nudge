@@ -1,0 +1,269 @@
+# Enum output type for Select fields — two-sided verdict (2026-12-03)
+
+Branch `feature/enum-select`, rebased onto `be22d2d9` (commits `1e6e7997` code + test, `c52d6f83`
+evidence). Original base was `be3c3e7b`. One product file touched:
+`rust/crates/server/src/query/entry/graphql.rs` (+204/−0, of which 12 are the arm and helper, the
+rest is the `mod tests` round trip).
+
+## Post-rebase re-measurement
+
+Main moved four code-bearing/docs commits past `be3c3e7b` while this lane worked. `git diff
+--name-only be3c3e7b..main -- '*.rs'` answers with exactly one file,
+`rust/crates/server/src/metadata/api/service.rs` (the `ccad256d` id-reserved-field seed, which is
+not a file this lane owns and which this lane never edited), and `git log be3c3e7b..main --
+rust/crates/server/src/query/entry/graphql.rs` is empty. So the rebase was a no-op for the product
+hunk: no conflict existed, and no side of a conflict was taken. Verified after the rebase rather
+than trusting that:
+
+- `git diff --numstat main..HEAD -- rust/crates/server/src/query/entry/graphql.rs` → `204  0`
+  (zero deletions, so no hunk of main's was dropped or reversed);
+- `git log --oneline main..HEAD` → exactly `1e6e7997`, `c52d6f83` (no duplicated merged commits);
+- the arm is present at `graphql.rs:4865` on the rebased tip.
+
+Everything below was then re-measured against the rebased build, not carried over:
+
+| leg | artifact | result |
+| --- | --- | --- |
+| reference, re-minted token | `reference-types-rebased.json` | 15/15 full chains byte-identical to the first reference capture |
+| port before, :3000 pre-fix build | `port-before-types-2.json` | all 15 answer `String` |
+| port after, rebased branch build on :3140 | `port-after-types-rebased.json` | all 15 answer their enum with the reference's wrapper |
+| joined table | `verdict-table.md` (regenerated) | 15 of 15 chain matches |
+
+Module run on the rebased tree (`cargo test -j 2 -p nudge-server --lib query::entry::graphql`,
+`CARGO_TARGET_DIR=/tmp/nudge-target-enum-select`, `NUDGE_TEST_DATABASE_URL` on
+`nudge_enum_select_test_01`):
+
+```
+test query::entry::graphql::tests::a_select_field_is_declared_as_its_enum_and_still_reads_and_filters ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 1877 filtered out; finished in 52.42s
+```
+
+### Family closure sweep (not just the 15 named rows)
+
+`sweep-all-select-fields.py` takes the field list from the port's own metadata instead of from the
+ledger: `select distinct o."nameSingular", f.name from core."fieldMetadata" f join
+core."objectMetadata" o on o.id = f."objectMetadataId" where f.type = 'SELECT'` over the 15
+workspaces of `nudge_ui_parity` yields **exactly 15** distinct `object.field` paths, and no system
+or custom object adds one. Each is then compared chain-for-chain between the live reference and the
+rebased port build (`select-field-sweep-rebased.json`):
+
+```
+select fields swept: 15, full-chain matches: 15
+```
+
+So the `core/dto dto-field-type` family `enum-flattened-to-string` has no remaining member that this
+root cause produces; the arm covers every `SELECT` field the port can declare.
+
+### Method note
+
+The sweep initially batched all objects into one aliased query (`t0: __type … t14: __type …`). The
+reference answered; the port answered `{"message": "Operation \"query\" has more than one root
+field.", "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}`. The script therefore issues one
+`__type` per request, which both sides answer. That asymmetry is recorded as an observation only —
+this lane did not investigate whether it is a ledger row, and it is not part of the 15.
+
+## Measurement environment
+
+| leg | where | provenance |
+| --- | --- | --- |
+| reference | `http://127.0.0.1:3001/graphql` core API | live Twenty 2.61.0, read-only, token minted with `rust/tools/mint-reference-token.py` |
+| port before | `http://127.0.0.1:3000/graphql` core API | the running main-tip build against database `nudge_ui_parity` |
+| port after | `http://127.0.0.1:3140/graphql` core API | this branch, `CARGO_TARGET_DIR=/tmp/nudge-target-enum-select`, served from a `pg_dump` copy of the parity database (`nudge_enum_after`) so nothing was written to the shared fixture |
+
+Both legs captured with the same script
+(`capture-enum-field-types.py`), which asks
+`__type(name: <Object>) { fields(includeDeprecated: true) { name type { kind name ofType ... } } }`
+and records the full wrapper chain, not just the leaf name.
+
+The reference is the source of truth for the kind: every one of the 15 fields resolves to a
+leaf `{"kind": "ENUM"}` and 14 of the 15 sit inside a `NON_NULL` wrapper. Only `Task.status`
+is bare (`TaskStatusEnum`). That matches `core."fieldMetadata"."isNullable"` in the port's own
+metadata (15 workspaces, `task.status` true, the other 14 false), so the nullability wrapper
+comes for free from `declared_enum_type` reading `field.is_nullable` — verified, not assumed.
+
+## 15-field verdict
+
+See `verdict-table.md` (generated by `build-verdict-table.py` from the three captures).
+
+| field | reference type | port type before | port type after | match |
+| --- | --- | --- | --- | --- |
+| Task.status | TaskStatusEnum | String | TaskStatusEnum | YES |
+| CallRecording.status | CallRecordingStatusEnum! | String | CallRecordingStatusEnum! | YES |
+| CallRecording.recordingRequestStatus | CallRecordingRecordingRequestStatusEnum! | String | CallRecordingRecordingRequestStatusEnum! | YES |
+| WorkflowRun.status | WorkflowRunStatusEnum! | String | WorkflowRunStatusEnum! | YES |
+| MessageCampaign.status | MessageCampaignStatusEnum! | String | MessageCampaignStatusEnum! | YES |
+| WorkspaceMember.dateFormat | WorkspaceMemberDateFormatEnum! | String | WorkspaceMemberDateFormatEnum! | YES |
+| WorkspaceMember.timeFormat | WorkspaceMemberTimeFormatEnum! | String | WorkspaceMemberTimeFormatEnum! | YES |
+| WorkspaceMember.numberFormat | WorkspaceMemberNumberFormatEnum! | String | WorkspaceMemberNumberFormatEnum! | YES |
+| Blocklist.scope | BlocklistScopeEnum! | String | BlocklistScopeEnum! | YES |
+| MessageParticipant.role | MessageParticipantRoleEnum! | String | MessageParticipantRoleEnum! | YES |
+| Attachment.fileCategory | AttachmentFileCategoryEnum! | String | AttachmentFileCategoryEnum! | YES |
+| AgentChatThread.conversationType | AgentChatThreadConversationTypeEnum! | String | AgentChatThreadConversationTypeEnum! | YES |
+| CalendarEventParticipant.responseStatus | CalendarEventParticipantResponseStatusEnum! | String | CalendarEventParticipantResponseStatusEnum! | YES |
+| MessageChannelMessageAssociation.direction | MessageChannelMessageAssociationDirectionEnum! | String | MessageChannelMessageAssociationDirectionEnum! | YES |
+| Opportunity.stage | OpportunityStageEnum! | String | OpportunityStageEnum! | YES |
+
+`match` is a full chain comparison (wrapper + leaf kind + leaf name): 15 of 15.
+Reference enum value sets for all 15 types are in `reference-enum-values.json`; the port
+emits the same values for the field it declares (`task.status` → `TODO/IN_PROGRESS/DONE`,
+from `standard_objects/definitions.rs:12814`).
+
+## Runner round trip (the hazard)
+
+`query::entry::graphql::tests::a_select_field_is_declared_as_its_enum_and_still_reads_and_filters`
+runs the real pipeline against a provisioned test workspace and asserts, in order:
+
+1. live introspection of `Task.status` is `{"kind":"ENUM","name":"TaskStatusEnum","ofType":null}`
+   and is **not** wrapped in `NON_NULL`;
+2. live introspection of `Opportunity.stage` is `NON_NULL` over
+   `{"kind":"ENUM","name":"OpportunityStageEnum"}`;
+3. a task row is written with `status = IN_PROGRESS` through
+   `query::repository::build_insert_execution` (the production insert builder, which is the
+   path that applies the `::schema.task_status_enum` cast for enum-backed columns);
+4. `query { tasks { totalCount edges { node { status } } } }` reads both enum values back as
+   strings;
+5. `query { tasks(filter: { status: { eq: IN_PROGRESS } }) … }` returns exactly the one row
+   with that status;
+6. `query { tasks(filter: { status: { eq: TODO } }) { totalCount } }` returns `0`, which is what
+   stops the filter assertion being satisfied by a filter the engine ignored.
+
+```
+running 1 test
+test query::entry::graphql::tests::a_select_field_is_declared_as_its_enum_and_still_reads_and_filters ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1932 filtered out; finished in 1.51s
+```
+
+Whole module, no regressions:
+
+```
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 1877 filtered out; finished in 26.88s
+```
+
+Local lint legs (`CARGO_TARGET_DIR=/tmp/nudge-target-enum-select`, both `-j 2`):
+`rustfmt --edition 2021 --check` on `graphql.rs` reports no diff, and
+`cargo clippy -p nudge-server --all-targets` finishes with zero warnings. No test or lint was
+weakened, deleted, or `#[allow]`-ed to get there.
+
+Control (non-vacuity): with the `FieldMetadataType::Select` arm removed from the same test, the
+run fails at `graphql.rs:10015` with
+`left: {"kind":"SCALAR","name":"String","ofType":null}` vs
+`right: {"kind":"ENUM","name":"TaskStatusEnum","ofType":null}`.
+
+The read and filter legs already understood Select before this change
+(`query/filter/model.rs:781` and `query/repository/table_shape.rs:104` give Select a `::text`
+read cast, `query/filter/arg_processor.rs:87` gives it the enum operator set). The change is in
+the introspection document only, so it cannot reach the SQL builder — the test proves that
+rather than trusting it.
+
+## Deviation from the brief, with the reason
+
+The brief specified `declared_object_type(field, …)`. That helper builds
+`{"kind": "OBJECT", …}` via `named_type` (`graphql.rs:3967`), and the reference reports the leaf
+as `kind: ENUM` (see `reference-types.json`). Emitting OBJECT would have matched the name while
+contradicting the type the same function already publishes as an ENUM spec at `graphql.rs:4987`.
+So a sibling `declared_enum_type` (`graphql.rs:4007`) wraps `schema_type("ENUM", name)` with the
+identical `is_nullable` rule. `record_enum_type_name` is unchanged at `schema.rs:990`.
+
+## Open rows this lane did NOT close (all input-leg, not the 15 dto rows)
+
+Measured `port-input-leg-types.json` against `reference-input-leg-types.json`:
+
+- `TaskCreateInput.status` / `TaskUpdateInput.status`: reference `{"kind":"ENUM",
+  "name":"TaskStatusEnum"}`, port `{"kind":"OBJECT","name":"TaskStatusEnum"}`. Root cause is
+  `input_type_ref` at `graphql.rs:4033`, which maps every non-scalar name to `named_type`
+  (kind OBJECT). Same class on `TaskOrderByInput.status` (reference `OrderByDirection` is ENUM,
+  port OBJECT) — it needs a name→kind classifier, so it is a bigger change than this lane's brief.
+- `TaskFilterInput.status`: reference `{"kind":"INPUT_OBJECT","name":"TaskStatusEnumFilter"}`,
+  port `{"kind":"SCALAR","name":"JSON"}`. Declared from `schema.rs` (the where-input builder),
+  which this lane is not allowed to edit.
+
+## Line-number drift
+
+Three sets of anchors exist for the same code. Re-derived on this branch tip (`1e6e7997`, and the
+product hunks are identical on the pre-rebase `be3c3e7b` tree apart from offsets):
+
+| anchor | enum-rich findings doc | batch F note (`5352a360`) | this branch tip |
+| --- | --- | --- | --- |
+| record-object field loop | — | — | `graphql.rs:4805` (`for field in schema.fields(...)`) |
+| `output_type` match | `4751-4806` | `4802-4855` | `4811-4870` |
+| catch-all `_ => scalar_type(graphql_scalar_name(...))` | inside that range | `4855` | `4869` |
+| `graphql_scalar_name` fn | `4990-5003` | `5052` (the `_ => "String"` arm) | fn at `5054`, `_ => "String"` at `5065` |
+| ENUM spec emission block | `4922-4935` | — | `4986-4996` (`if field.field_type == FieldMetadataType::Select` at `4987`) |
+| `named_type` | — | — | `3967` |
+| `declared_object_type` | — | `3999` | `3999` |
+| `declared_enum_type` (new) | — | — | `4007` |
+| `input_type_ref` | — | — | `4033` |
+| `schema_type_specs` | — | — | `4076` |
+| the new `Select` arm | — | — | `4865` |
+| the new round-trip test | — | — | `10005` |
+| `record_enum_type_name` | `schema.rs:990` | `schema.rs:990` | `schema.rs:990` (unchanged, not edited) |
+| Select input arm | `schema.rs:1043-1046` | — | `schema.rs:1043` (unchanged, not edited) |
+
+The batch F note's `4802/4855/5052` are the base-tree positions; on the branch tip they sit +9/+14/+2
+because this lane's own inserted helper and arm shift everything below them. The findings doc's
+`4751-4806`/`4990-5003` were ~50 lines stale, as the batch F note already said.
+
+## Correction to the ledger note on the `Probe` rows
+
+`rust/FEATURE-PARITY.md` ("enum-rich-types lane") groups 6 `core/dto dto-field-missing
+object-field` rows (`Probe.updatedAt`, `.deletedAt`, `.position`, `.taskTargets`,
+`.timelineActivities`, `.agentChatThreadTargets`) with the 15 enum rows and records them as
+"NOT provable on the live reference". That part is wrong: `reference-probe-object-rows.json` is a
+read-only core-`/graphql` `__type(name: "Probe")` capture from :3001 that resolves and lists 14
+fields, including all six of interest with their reference types (`updatedAt DateTime!`,
+`deletedAt DateTime`, `position Position!`, `taskTargets TaskTargetConnection`,
+`timelineActivities TimelineActivityConnection`,
+`agentChatThreadTargets AgentChatThreadTargetConnection`). The reference legs are capturable; those
+rows stay open only because their fix sites are outside this lane's ownership
+(`metadata/api/service.rs:522`, `metadata/api/service.rs:820`, `query/entry/schema.rs:1231-1236` and
+its pin at `:1713`), which this lane did not touch.
+
+Cross-check: every field this lane shares with the enum-rich lane's own reference captures agrees.
+`enumrich-ref-types.json` overlaps on 8 of the 15 fields and `enumrich-ref-types2.json` on a further
+5 — **13 of 13** identical once both are rendered as `Name`/`Name!` strings (the comparison is
+`Object.field` → rendered type name against `reference-types-rebased.json`; the two files use nested
+`{object: {field: "Type!"}}` values, not chain objects, so the renderer must not re-wrap them).
+
+## Artifacts
+
+- `capture-enum-field-types.py` — the two-leg field chain capture (takes token json, base url, Host header).
+- `reference-types.json` — reference leg: chain + `non_null` per field, plus the raw `__type` payload.
+- `port-before-types.json` / `port-after-types.json` — the same capture against the unfixed and fixed port.
+- `reference-enum-values.json` — all 15 reference enum types with their value lists.
+- `reference-input-leg-types.json` / `port-input-leg-types.json` — the create/update/filter/orderBy leg used for the open rows above.
+- `build-verdict-table.py` / `verdict-table.md` — generated join of the three captures.
+- `reference-types-rebased.json` — the reference leg re-captured after the rebase; chains identical to
+  `reference-types.json`.
+- `port-before-types-2.json` / `port-after-types-rebased.json` — the pre-fix (:3000) and rebased
+  branch (:3140) legs used for the current `verdict-table.md`.
+- `sweep-all-select-fields.py` / `select-field-sweep-rebased.json` — the family-closure sweep whose
+  field list comes from `core."fieldMetadata"`, not from the ledger.
+- `reference-probe-object-rows.json` — the read-only reference capture that resolves
+  `__type(name: "Probe")` and answers the 6 `dto-field-missing` rows above.
+
+Reproduction: the test needs an isolated database; `bash rust/tools/test-workspace.sh` provisions one.
+This lane used `nudge_enum_select_test_01` (created with `createdb` on the local 5444 server) and
+`nudge_enum_after` (a `pg_dump` copy of `nudge_ui_parity`) — both left in place, neither is the
+shared fixture. The reference database was never written: every reference call in this lane is a
+`__type` introspection query.
+
+```
+python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/enum-select-ref-token.json
+NUDGE_PARITY_DB=nudge_enum_after python3 rust/tools/mint-port-token.py \
+    http://127.0.0.1:3140 /tmp/enum-select-port-after-token.json
+python3 capture-enum-field-types.py /tmp/enum-select-ref-token.json http://127.0.0.1:3001 \
+    ws-17jjf9u2w16ju9hkk0noxopgi.localhost reference-types-rebased.json
+python3 capture-enum-field-types.py /tmp/enum-select-port-after-token.json http://127.0.0.1:3140 \
+    - port-after-types-rebased.json
+python3 sweep-all-select-fields.py \
+    postgres://postgres:postgres@127.0.0.1:5444/nudge_ui_parity \
+    /tmp/enum-select-ref-token.json http://127.0.0.1:3001 ws-17jjf9u2w16ju9hkk0noxopgi.localhost \
+    /tmp/enum-select-port-after-token.json http://127.0.0.1:3140 - select-field-sweep-rebased.json
+python3 build-verdict-table.py reference-types-rebased.json port-before-types-2.json \
+    port-after-types-rebased.json verdict-table.md
+```
+
+The :3140 server was started from `/tmp/nudge-server.env` with `PG_DATABASE_URL` pointed at
+`nudge_enum_after`, `NODE_PORT=3140` and `NUDGE_FRONTEND_DIST` at this worktree's `front-app/dist`,
+then stopped by PID once both legs were captured.
+

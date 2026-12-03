@@ -1,0 +1,46 @@
+{
+  "captured_from": "http://127.0.0.1:3001/graphql",
+  "probe_resolvable": true,
+  "probe_field_count": 14,
+  "rows_of_interest": {
+    "updatedAt": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+        "kind": "SCALAR",
+        "name": "DateTime",
+        "ofType": null
+      }
+    },
+    "deletedAt": {
+      "kind": "SCALAR",
+      "name": "DateTime",
+      "ofType": null
+    },
+    "position": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+        "kind": "SCALAR",
+        "name": "Position",
+        "ofType": null
+      }
+    },
+    "taskTargets": {
+      "kind": "OBJECT",
+      "name": "TaskTargetConnection",
+      "ofType": null
+    },
+    "timelineActivities": {
+      "kind": "OBJECT",
+      "name": "TimelineActivityConnection",
+      "ofType": null
+    },
+    "agentChatThreadTargets": {
+      "kind": "OBJECT",
+      "name": "AgentChatThreadTargetConnection",
+      "ofType": null
+    }
+  },
+  "note": "the ledger says these 6 rows are not provable on the live reference; core __type(name:Probe) resolves them"
+}
