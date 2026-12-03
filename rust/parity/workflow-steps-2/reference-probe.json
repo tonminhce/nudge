@@ -1,0 +1,74 @@
+{
+  "enum": {
+    "errors": [
+      {
+        "extensions": {
+          "code": "UNAUTHENTICATED",
+          "subCode": "UNAUTHENTICATED",
+          "userFriendlyMessage": {
+            "id": "z+7x/s",
+            "message": "You must be authenticated to perform this action."
+          }
+        },
+        "message": "Token has expired."
+      }
+    ]
+  },
+  "introspection": [
+    {
+      "requested": "ConnectedAccount",
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "UNAUTHENTICATED",
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              }
+            },
+            "message": "Token has expired."
+          }
+        ]
+      }
+    },
+    {
+      "requested": "CalendarChannel",
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "UNAUTHENTICATED",
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              }
+            },
+            "message": "Token has expired."
+          }
+        ]
+      }
+    },
+    {
+      "requested": "WorkflowCreateCalendarEventActionInput",
+      "response": {
+        "errors": [
+          {
+            "extensions": {
+              "code": "UNAUTHENTICATED",
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              }
+            },
+            "message": "Token has expired."
+          }
+        ]
+      }
+    }
+  ],
+  "refOrigin": "http://127.0.0.1:3001"
+}

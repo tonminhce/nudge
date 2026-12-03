@@ -28,18 +28,24 @@ use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::email_document_to_plain_text;
 use super::email_document::get_full_html_email_if_whole_body;
 use super::exec::{
-    build_email_step_log, build_http_request_step_log, chat_message_output, chat_message_records,
-    chat_thread_id, delay_action_output, email_action_output, email_plan, empty_action_output,
-    find_records_output, form_action_output, http_action_output, http_failure_error,
-    http_request_plan, if_else_action_output, iterator_action_output, least_loaded_index,
-    order_records_by_id, parse_comma_separated_emails, pick_record_plan, recipients_error,
-    record_id_text, record_mutation_output, record_request, round_robin_index, run_context,
-    send_chat_message_plan, unsupported_action, wait_for_event_action_output, EmailPlan,
-    EmailToolOutput, HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest,
-    CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE, LOAD_BALANCED_STRATEGY,
-    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE,
-    PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
-    ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS, ROUND_ROBIN_STRATEGY,
+    build_create_calendar_event_step_log, build_email_step_log, build_http_request_step_log,
+    calendar_account_not_found_message, calendar_action_output, calendar_event_input,
+    calendar_event_plan, calendar_missing_channel_message, calendar_provider_error,
+    calendar_scopes_error, chat_message_output, chat_message_records, chat_thread_id,
+    delay_action_output, email_action_output, email_plan, empty_action_output, find_records_output,
+    form_action_output, http_action_output, http_failure_error, http_request_plan,
+    if_else_action_output, iterator_action_output, least_loaded_index, order_records_by_id,
+    parse_comma_separated_emails, pick_default_calendar_account, pick_record_plan,
+    recipients_error, record_id_text, record_mutation_output, record_request, round_robin_index,
+    run_context, send_chat_message_plan, unsupported_action, wait_for_event_action_output,
+    CalendarChannelAccount, CalendarEventPlan, CalendarToolOutput, EmailPlan, EmailToolOutput,
+    HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest,
+    CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
+    CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE, CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE,
+    LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED,
+    PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+    PICK_RECORDS_NOT_FOUND_MESSAGE, ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS,
+    ROUND_ROBIN_STRATEGY,
 };
 
 pub const WORKFLOW_ACTION_UNAVAILABLE: &str = "action execution is not available in this build";
@@ -730,6 +736,150 @@ impl LiveStepRunner {
             Err(error) => ActionOutput::system_failure(error.message().to_string()),
         }
     }
+
+    async fn calendar_connected_account(
+        &self,
+        connected_account_id: Uuid,
+    ) -> Result<Option<CalendarChannelAccount>, String> {
+        let row: Option<(String, Option<Vec<String>>, bool)> = sqlx::query_as(
+            "SELECT provider, scopes, \"archivedAt\" IS NOT NULL AS archived \
+             FROM core.\"connectedAccount\" WHERE id = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(connected_account_id)
+        .bind(self.workspace_id)
+        .fetch_optional(&self.state.core_pool)
+        .await
+        .map_err(|error| error.to_string())?;
+
+        Ok(
+            row.map(|(provider, scopes, archived)| CalendarChannelAccount {
+                connected_account_id: connected_account_id.hyphenated().to_string(),
+                provider,
+                scopes: scopes.unwrap_or_default(),
+                archived,
+            }),
+        )
+    }
+
+    async fn calendar_default_accounts(&self) -> Result<Vec<CalendarChannelAccount>, String> {
+        let rows: Vec<(Uuid, String, Option<Vec<String>>, bool)> = sqlx::query_as(
+            "SELECT account.id, account.provider, account.scopes, \
+                account.\"archivedAt\" IS NOT NULL AS archived \
+             FROM core.\"calendarChannel\" channel \
+             JOIN core.\"connectedAccount\" account ON account.id = channel.\"connectedAccountId\" \
+             WHERE channel.\"workspaceId\" = $1 AND channel.\"isSyncEnabled\" = true \
+             ORDER BY channel.\"createdAt\" ASC, account.id ASC",
+        )
+        .bind(self.workspace_id)
+        .fetch_all(&self.state.core_pool)
+        .await
+        .map_err(|error| error.to_string())?;
+
+        Ok(rows
+            .into_iter()
+            .map(|(id, provider, scopes, archived)| CalendarChannelAccount {
+                connected_account_id: id.hyphenated().to_string(),
+                provider,
+                scopes: scopes.unwrap_or_default(),
+                archived,
+            })
+            .collect())
+    }
+
+    async fn calendar_has_sync_channel(&self, connected_account_id: Uuid) -> Result<bool, String> {
+        let channel_id: Option<Uuid> = sqlx::query_scalar(
+            "SELECT id FROM core.\"calendarChannel\" \
+             WHERE \"connectedAccountId\" = $1 AND \"workspaceId\" = $2 AND \"isSyncEnabled\" = true \
+             ORDER BY \"createdAt\" ASC LIMIT 1",
+        )
+        .bind(connected_account_id)
+        .bind(self.workspace_id)
+        .fetch_optional(&self.state.core_pool)
+        .await
+        .map_err(|error| error.to_string())?;
+
+        Ok(channel_id.is_some())
+    }
+
+    async fn resolve_calendar_account(
+        &self,
+        connected_account_id: Option<&str>,
+    ) -> Result<CalendarChannelAccount, String> {
+        let Some(id_text) = connected_account_id else {
+            let accounts = self.calendar_default_accounts().await?;
+
+            let account = match pick_default_calendar_account(&accounts) {
+                Some(account) => account.clone(),
+                None => return Err(String::from(CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE)),
+            };
+
+            return match calendar_scopes_error(&account) {
+                Some(message) => Err(message),
+                None => Ok(account),
+            };
+        };
+        let Ok(account_id) = Uuid::parse_str(id_text) else {
+            return Err(String::from(CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE));
+        };
+        let account = match self.calendar_connected_account(account_id).await? {
+            Some(account) => account,
+            None => {
+                return Err(calendar_account_not_found_message(id_text));
+            }
+        };
+
+        if let Some(message) = calendar_provider_error(&account) {
+            return Err(message);
+        }
+
+        if !self.calendar_has_sync_channel(account_id).await? {
+            return Err(calendar_missing_channel_message(id_text));
+        }
+
+        match calendar_scopes_error(&account) {
+            Some(message) => Err(message),
+            None => Ok(account),
+        }
+    }
+
+    async fn run_create_calendar_event(&self, step: &Value, context: &Value) -> ActionOutput {
+        let input = match calendar_event_input(step, context) {
+            Ok(input) => input,
+            Err(error) => return ActionOutput::user_failure(error.message),
+        };
+        let started = Instant::now();
+        let output = match calendar_event_plan(&input) {
+            CalendarEventPlan::Refused(message) => CalendarToolOutput {
+                success: false,
+                result: None,
+                error: Some(message),
+            },
+            CalendarEventPlan::Ready(request) => {
+                match self
+                    .resolve_calendar_account(request.connected_account_id.as_deref())
+                    .await
+                {
+                    Ok(_) => {
+                        return ActionOutput::system_failure(CALENDAR_ACCOUNT_WRITE_UNAVAILABLE)
+                    }
+                    Err(message) => CalendarToolOutput {
+                        success: false,
+                        result: None,
+                        error: Some(message),
+                    },
+                }
+            }
+        };
+        let duration_ms = started.elapsed().as_millis() as i64;
+        let mut action_output = calendar_action_output(&output);
+
+        action_output.step_log = Some(build_create_calendar_event_step_log(
+            &input,
+            &output,
+            duration_ms,
+        ));
+        action_output
+    }
 }
 
 fn object_name_of(step: &Value, context: &Value) -> Option<String> {
@@ -850,6 +1000,9 @@ impl StepActionRunner for LiveStepRunner {
                 WorkflowActionType::SendChatMessage => {
                     self.run_send_chat_message(step, &context, machine).await
                 }
+                WorkflowActionType::CreateCalendarEvent => {
+                    self.run_create_calendar_event(step, &context).await
+                }
                 other => ActionOutput::system_failure(format!(
                     "{} {WORKFLOW_ACTION_UNAVAILABLE}",
                     unsupported_action(other)
@@ -866,8 +1019,12 @@ mod live_step_db_tests {
 
     use crate::query::runner::test_support::DB_TEST_LOCK;
     use crate::workflow::actions::exec::{
-        chat_thread_id, PICK_INVALID_INPUT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
-        PICK_RECORDS_NOT_FOUND_MESSAGE,
+        calendar_account_not_found_message, calendar_missing_channel_message,
+        calendar_missing_scopes_message, calendar_provider_unsupported_message, chat_thread_id,
+        CALENDAR_ACCOUNT_WRITE_UNAVAILABLE, CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
+        CALENDAR_TITLE_REQUIRED_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
+        MICROSOFT_CALENDARS_READ_WRITE_SCOPE, PICK_INVALID_INPUT_MESSAGE,
+        PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
     };
     use crate::workflow::runner::execute::StepActionRunner;
     use crate::workflow::runner::machine::RunMachine;
@@ -1531,6 +1688,328 @@ mod live_step_db_tests {
             ],
             "every step execution adds its own message to the run thread"
         );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    fn calendar_step(input: Value) -> Value {
+        json!({
+            "id": "calendar-1",
+            "name": "Create a calendar event",
+            "type": "CREATE_CALENDAR_EVENT",
+            "valid": true,
+            "settings": { "input": input }
+        })
+    }
+
+    fn calendar_event(account: Option<Uuid>) -> Value {
+        calendar_step(json!({
+            "connectedAccountId": account.map(|id| id.hyphenated().to_string()).unwrap_or_default(),
+            "title": "Deal kick-off",
+            "startsAt": "2026-07-01T09:00:00Z",
+            "endsAt": "2026-07-01T10:00:00Z",
+            "isFullDay": false,
+            "sendInvitations": false,
+            "addConferencing": false
+        }))
+    }
+
+    async fn insert_calendar_user(workspace: &WorkflowWorkspace) -> (Uuid, Uuid) {
+        let user_id = Uuid::new_v4();
+        let user_workspace_id = Uuid::new_v4();
+
+        sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
+            .bind(user_id)
+            .bind(format!("calendar-{user_id}@nudge.test"))
+            .execute(workspace.pool())
+            .await
+            .expect("the account needs an owning user");
+
+        sqlx::query(
+            "INSERT INTO core.\"userWorkspace\" (id, \"userId\", \"workspaceId\") VALUES ($1, $2, $3)",
+        )
+        .bind(user_workspace_id)
+        .bind(user_id)
+        .bind(workspace.workspace_id())
+        .execute(workspace.pool())
+        .await
+        .expect("the account needs a user workspace of this workspace");
+
+        (user_id, user_workspace_id)
+    }
+
+    async fn insert_connected_account(
+        workspace: &WorkflowWorkspace,
+        user_workspace_id: Uuid,
+        account_id: Uuid,
+        provider: &str,
+        scopes: &[&str],
+        archived: bool,
+    ) {
+        let archived_at: Option<chrono::DateTime<chrono::Utc>> =
+            archived.then(chrono::Utc::now).map(|moment| moment);
+
+        sqlx::query(
+            "INSERT INTO core.\"connectedAccount\" \
+             (id, handle, provider, scopes, \"userWorkspaceId\", \"workspaceId\", \"archivedAt\") \
+             VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        )
+        .bind(account_id)
+        .bind(format!("{provider}-{account_id}@nudge.test"))
+        .bind(provider)
+        .bind(
+            scopes
+                .iter()
+                .map(|scope| scope.to_string())
+                .collect::<Vec<String>>(),
+        )
+        .bind(user_workspace_id)
+        .bind(workspace.workspace_id())
+        .bind(archived_at)
+        .execute(workspace.pool())
+        .await
+        .expect("the connected account row");
+    }
+
+    async fn insert_calendar_channel(
+        workspace: &WorkflowWorkspace,
+        account_id: Uuid,
+        sync_enabled: bool,
+        created_at: &str,
+    ) {
+        sqlx::query(
+            "INSERT INTO core.\"calendarChannel\" \
+             (id, handle, \"syncStage\", visibility, \"isSyncEnabled\", \
+              \"connectedAccountId\", \"workspaceId\", \"createdAt\") \
+             VALUES ($1, $2, 'CALENDAR_EVENT_LIST_FETCH_PENDING', 'METADATA', $3, $4, $5, $6::timestamptz)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(format!("calendar-{account_id}"))
+        .bind(sync_enabled)
+        .bind(account_id)
+        .bind(workspace.workspace_id())
+        .bind(created_at)
+        .execute(workspace.pool())
+        .await
+        .expect("the calendar channel row");
+    }
+
+    async fn run_calendar(workspace: &WorkflowWorkspace, step: &Value) -> Value {
+        let runner = runner_of(workspace);
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner.run_step(step, &machine).await;
+
+        assert_eq!(
+            output.result, None,
+            "the reference only fills the result once the provider has written the event"
+        );
+
+        json!({
+            "error": output.error,
+            "isUserError": output.is_user_error,
+            "details": output.step_log.and_then(|log| log.get("details").cloned()),
+        })
+    }
+
+    fn refusal_of(report: &Value) -> String {
+        report["error"]
+            .as_str()
+            .expect("the step reports why it stopped")
+            .to_string()
+    }
+
+    #[tokio::test]
+    async fn a_live_create_calendar_step_refuses_before_the_event_is_written() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let runner = runner_of(&workspace);
+
+        let blank_title = runner
+            .run_step(
+                &calendar_step(json!({
+                    "connectedAccountId": "",
+                    "title": "   ",
+                    "startsAt": "2026-07-01T09:00:00Z",
+                    "endsAt": "2026-07-01T10:00:00Z",
+                    "isFullDay": false,
+                    "sendInvitations": false,
+                    "addConferencing": false
+                })),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            blank_title.error.as_deref(),
+            Some(CALENDAR_TITLE_REQUIRED_MESSAGE),
+            "a step of this type runs the composer rather than reporting the build gap"
+        );
+        assert!(!blank_title.is_user_error);
+        assert_eq!(
+            blank_title
+                .step_log
+                .as_ref()
+                .and_then(|log| log.get("details"))
+                .and_then(|details| details.get("status")),
+            Some(&json!("ERROR")),
+            "the refusal is written to the run as an errored step log"
+        );
+        assert_eq!(
+            blank_title
+                .step_log
+                .as_ref()
+                .and_then(|log| log.get("details"))
+                .and_then(|details| details.get("error")),
+            Some(&json!(CALENDAR_TITLE_REQUIRED_MESSAGE))
+        );
+
+        let no_accounts = run_calendar(&workspace, &calendar_event(None)).await;
+
+        assert_eq!(
+            refusal_of(&no_accounts),
+            CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE,
+            "a workspace with no synced calendar channel has no default account"
+        );
+        assert!(!no_accounts["isUserError"].as_bool().expect("a flag"));
+
+        let unknown = uuid_of(ABSENT);
+        let missing_account = run_calendar(&workspace, &calendar_event(Some(unknown))).await;
+
+        assert_eq!(
+            refusal_of(&missing_account),
+            calendar_account_not_found_message(&unknown.hyphenated().to_string()),
+            "an id the workspace does not own is reported with the id that was asked for"
+        );
+
+        let (user_id, user_workspace_id) = insert_calendar_user(&workspace).await;
+        let app_account = Uuid::new_v4();
+        let unsynced_google = Uuid::new_v4();
+        let microsoft_without_channel = Uuid::new_v4();
+        let archived_google = Uuid::new_v4();
+        let usable_google = Uuid::new_v4();
+
+        insert_connected_account(
+            &workspace,
+            user_workspace_id,
+            app_account,
+            "app",
+            &[],
+            false,
+        )
+        .await;
+        insert_connected_account(
+            &workspace,
+            user_workspace_id,
+            unsynced_google,
+            "google",
+            &[],
+            false,
+        )
+        .await;
+        insert_calendar_channel(&workspace, unsynced_google, true, "2026-01-02T00:00:00Z").await;
+        insert_connected_account(
+            &workspace,
+            user_workspace_id,
+            microsoft_without_channel,
+            "microsoft",
+            &[MICROSOFT_CALENDARS_READ_WRITE_SCOPE],
+            false,
+        )
+        .await;
+        insert_calendar_channel(
+            &workspace,
+            microsoft_without_channel,
+            false,
+            "2026-01-03T00:00:00Z",
+        )
+        .await;
+        insert_connected_account(
+            &workspace,
+            user_workspace_id,
+            archived_google,
+            "google",
+            &[GOOGLE_CALENDAR_EVENTS_SCOPE],
+            true,
+        )
+        .await;
+        insert_calendar_channel(&workspace, archived_google, true, "2026-01-01T00:00:00Z").await;
+
+        let wrong_provider = run_calendar(&workspace, &calendar_event(Some(app_account))).await;
+
+        assert_eq!(
+            refusal_of(&wrong_provider),
+            calendar_provider_unsupported_message("app"),
+            "an app account cannot host a calendar event"
+        );
+
+        let without_scopes = run_calendar(&workspace, &calendar_event(Some(unsynced_google))).await;
+
+        assert_eq!(
+            refusal_of(&without_scopes),
+            calendar_missing_scopes_message("google", &[GOOGLE_CALENDAR_EVENTS_SCOPE]),
+            "a google account that never granted the events scope cannot be written to"
+        );
+
+        let without_channel =
+            run_calendar(&workspace, &calendar_event(Some(microsoft_without_channel))).await;
+
+        assert_eq!(
+            refusal_of(&without_channel),
+            calendar_missing_channel_message(&microsoft_without_channel.hyphenated().to_string()),
+            "sync disabled on the only channel means nothing would reconcile the event"
+        );
+
+        let archived_default = run_calendar(&workspace, &calendar_event(None)).await;
+
+        assert_eq!(
+            refusal_of(&archived_default),
+            calendar_missing_scopes_message("google", &[GOOGLE_CALENDAR_EVENTS_SCOPE]),
+            "the oldest eligible channel wins, so the archived account is passed over"
+        );
+
+        let archived_explicit =
+            run_calendar(&workspace, &calendar_event(Some(archived_google))).await;
+
+        assert_eq!(
+            refusal_of(&archived_explicit),
+            CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
+            "an explicitly named account is used even when it is archived"
+        );
+        assert!(
+            archived_explicit["details"].is_null(),
+            "the build gap stops before any tool output exists, so nothing is logged"
+        );
+
+        insert_connected_account(
+            &workspace,
+            user_workspace_id,
+            usable_google,
+            "google",
+            &[GOOGLE_CALENDAR_EVENTS_SCOPE, "email"],
+            false,
+        )
+        .await;
+        insert_calendar_channel(&workspace, usable_google, true, "2025-12-20T00:00:00Z").await;
+
+        let default_now_resolves = run_calendar(&workspace, &calendar_event(None)).await;
+
+        assert_eq!(
+            refusal_of(&default_now_resolves),
+            CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
+            "the default is the oldest eligible channel, not the first one inserted"
+        );
+
+        sqlx::query("DELETE FROM core.\"user\" WHERE id = $1")
+            .bind(user_id)
+            .execute(workspace.pool())
+            .await
+            .expect("the calendar fixtures leave the workspace");
 
         drop_workflow_workspace(&workspace).await;
     }
