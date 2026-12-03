@@ -9228,3 +9228,48 @@ with the plan builders at `exec.rs:1624` and `:1733`. Of the seven left, two (`C
 depend on surfaces other lanes own (`AiAgent` on the `answerToolCall` seam #203, `McpTool` on
 the MCP client), and three (`SendChatMessage`, `CreateCalendarEvent`, `Classify`) need their
 own record writes and are the portable part of the block.
+
+### What `feature/wf-actions` really closes of #220
+
+The branch is 9 files, `+2387 -45`, all under `rust/crates/server/src/workflow/`, and
+`workflow/mod.rs` adds exactly two declarations — `pub mod pending_wake_up;` and `pub mod wake;` —
+so merging it is what makes `pending_wake_up.rs` (1,244 lines) and `wake.rs` (614 lines) compile at
+all. That was the first half of #220.
+
+Counting callers of each `pub fn` in `wake.rs` across the branch tree, outside `wake.rs` itself,
+gives the second half is not there yet:
+
+| entry point | external callers |
+| --- | --- |
+| `arm_step_wait` | 2 (`executor.rs:205`) |
+| `cancel_run_waits` | 2 (`executor.rs:144`) |
+| `readable_event_record` | 0 |
+| `schedule_event_wake_ups` | 0 |
+| `resolve_answer_wake_up` | 0 |
+| `resolve_wake_job` | 0 |
+| `drain_workflow_wake_queue` | 0 |
+| `run_workflow_wake_job_consumer` | 0 |
+| `sweep_overdue_wake_ups` | 0 |
+
+So a `WAIT_FOR_EVENT` step can arm and cancel a wait, and nothing consumes the wake queue: no
+registration in the event consumers, no timer calling `sweep_overdue_wake_ups`, no answer path. A
+wait that never fires is invisible to the API surface differ, which means this row cannot be closed
+by measurement alone — it needs the consumer wired and then a two-sided capture of a run that
+actually resumes. That seam belongs with #151/#166 (queue producers and per-consumer namespace),
+not with the action-type census.
+
+### Ledger state written during the batch L gate
+
+Gate leg is still running when this is written: the script (pid 45697, `bash
+rust/tools/test-workspace.sh`) is at `workflow::actions::live::live_step_db_tests`, 754 passed / 0
+failed so far, and `HARNESS_RC` has not been appended yet — so main is not pushed on this turn's
+wording, and the earlier "green" that reached the panel came from a lane-side log, not this one.
+
+`.worktrees/events-queue` is gone and its 11 Gi build cache with it (49 Gi free on the volume after
+the removal). The branch `feature/events-queue` at `f85cd99f` stays: 10 commits ahead of main, worktree
+measured clean (`status --porcelain` empty) and no `.cargo-` locks on its target dir, which is the
+condition for removing a worktree without losing anything. The other seven worktrees still carry
+uncommitted paths — `app-billing` 10, `differ-fidelity` 11, `error-code-transport` 13,
+`rest-app-routes` 5 (that one is the #215 module itself, deliberately uncommitted) — so none of them
+is removable yet.
+
