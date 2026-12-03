@@ -37,8 +37,11 @@ report_restored() {
 
 restore_live() {
   if [ -f "$LIVE.flipbak" ]; then
-    cp "$LIVE.flipbak" "$LIVE"
-    rm -f "$LIVE.flipbak"
+    if cp "$LIVE.flipbak" "$LIVE"; then
+      rm -f "$LIVE.flipbak"
+    else
+      echo "RESTORE_FAILED=$variant flipbak_kept=yes" | tee -a "$LOG"
+    fi
     report_restored
   fi
 }
@@ -100,7 +103,10 @@ echo "FLIP_RED_RC[$variant]=$red_rc" | tee -a "$LOG"
 echo "FLIP_RED_RC=$red_rc" | tee -a "$LOG"
 grep -E "test result:|^test .*$pin \.\.\. (ok|FAILED)$" /tmp/flip-red-$variant.log | tee -a "$LOG"
 
-cp "$LIVE.flipbak" "$LIVE"
+if ! cp "$LIVE.flipbak" "$LIVE"; then
+  echo "RESTORE_FAILED=$variant stage=before_green green_pass_skipped=yes" | tee -a "$LOG"
+  exit 1
+fi
 
 leg /tmp/flip-green-$variant.log
 green_rc=$?
