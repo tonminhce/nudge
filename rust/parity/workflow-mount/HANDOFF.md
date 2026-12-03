@@ -73,3 +73,18 @@ to the default server boot leg.
   apply Fix 1 + Fix 2.
 - If a single-process deploy is intended instead, the loops must be spawned from `run_api` — but
   that diverges from the reference and risks double-consumption; prefer the worker service.
+
+## What #247 inherits
+
+- Proven (Leg A, `legA_RC=0`, see `RUNTIME-PROOF.md`): launching `nudge-worker` takes the
+  consume=true branch, so applying Fix 1 + Fix 2 is sufficient to make the loops run in
+  deployment. No code change in `workflow/**` or `lib.rs` is needed for the mount.
+- Not yet proven: an engine-driven WAIT resumed across the two processes. `run-mount-and-resume.sh`
+  currently snapshots the wake queue instead of driving a run. To close it, extend the Leg B block
+  to create + activate a workflow whose step is `{"type":"WAIT","conditions":{"type":"TIME",
+  "resumeAt": <past ISO8601>}}`, trigger a run against the server, then poll for the
+  `core."pendingWakeUp"` row appearing (server side) and disappearing (worker side). The script now
+  drops its own scratch DB on exit so repeated runs stop littering the parity host.
+- Cadence to expect: the wake consumer ticks every 200ms (`executor.rs:29`), so a past `resumeAt`
+  needs no wait for the 300s sweeper. Do not shorten `WORKFLOW_WAKE_SWEEP_INTERVAL_SECONDS` or
+  `WORKFLOW_WAKE_CLAIMS_PER_TICK` to make a test faster.
