@@ -523,6 +523,31 @@ mod tests {
         );
     }
 
+    fn instant(text: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(text)
+            .unwrap_or_else(|error| panic!("test instant {text}: {error}"))
+            .with_timezone(&Utc)
+    }
+
+    #[test]
+    fn the_relative_label_takes_no_viewer_timezone() {
+        let now = "2026-12-03T11:18:17.975Z";
+        let cases = [
+            ("2026-12-03T06:18:17.975Z", "about 5 hours ago"),
+            ("2026-12-02T05:18:17.975Z", "1 day ago"),
+            ("2026-12-01T17:18:17.975Z", "2 days ago"),
+            ("2026-11-26T11:18:17.975Z", "7 days ago"),
+            ("2026-11-03T11:18:17.975Z", "about 1 month ago"),
+        ];
+        for (target, label) in cases {
+            assert_eq!(
+                relative_distance(instant(target), instant(now)),
+                label,
+                "label band at {target}"
+            );
+        }
+    }
+
     #[test]
     fn offset_labels_parse_to_minutes() {
         assert_eq!(gmt_offset_minutes("GMT"), Some(0));

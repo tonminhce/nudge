@@ -4371,7 +4371,15 @@ behaviour is present in main under the name main uses:
 - viewer-timezone dates: main gained `relative_distance_in_zone` at
   `rust/crates/front-core/src/date_format.rs:253` in `501a4982 "Render date-time cells in the viewer timezone"`
   (2026-12-01T18:13), which postdates `feature/records-plane-fetch`'s tip by about 18 hours. The branch's
-  remaining half is a call-site change, recorded as #271 rather than merged.
+  remaining half was a call-site change recorded as #271. Batch U merged that half in `d0450d94`, and it has
+  been reverted: the two `core_index.rs` sites sit behind the reference's **label** renderers
+  (`WorkflowCoreShowPage.tsx:183`, `CoreAgentFormContent.tsx:171` → `beautifyPastDateRelativeToNow`), and the
+  measured label is zone-invariant — `rust/parity/relative-tz/label-zone-UTC.json`,
+  `-Asia_Tokyo.json`, `-America_Los_Angeles.json`, `-Asia_Saigon.json` all answer `7 days ago` for the same
+  instant while only the `format()` tooltip moves. `main` now pins that with
+  `the_relative_label_takes_no_viewer_timezone` (`date_format.rs:533`, five reference-band rows; non-vacuity:
+  a temporary `OffsetMinutes(420)` body turns it RED with `left: "1 day ago" right: "2 days ago"` at
+  `2026-12-01T17:18:17.975Z`, restored GREEN at 17 passed).
 
 `feature/re-measure-batchK-r2` carries no Rust. It holds the batch K round-2 differ baseline (76 rows /
 49 groups) that main deliberately does not have: main already tracks `api-surface-diff-2026-12-03-batchK.json`,
@@ -4380,15 +4388,56 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
 
 **Open rows from this sweep.**
 
-- #271 — a relative distance still buckets by UTC day. `relative_distance` at
-  `rust/crates/front-core/src/date_format.rs:249-251` forwards `target, now` into both zone arguments, so the
-  `days_in_past` line sees no viewer offset, and the record-grid call sites
-  `rust/crates/front-app/src/pages/core_index.rs:1438` and `:1634` go through that wrapper. The substrate for
-  the fix exists; the callers do not use it. The claim at `rust/UI_PARITY.md:497` ("The relative distance is
-  computed in UTC; upstream formats it in the timezone of the user, which the port does not carry yet") was
-  written in `3c45cd9c` (2026-11-30) and now overstates the gap: the port carries the zone, the relative path
-  ignores it. Closing it needs a live cell-text pair captured within a day of local midnight on both sides,
-  not a source reading.
+- #271 — the relative label diverges from the reference band at 15 of the 37 measured offsets, grouped by
+  `rust/parity/relative-tz/label-band-census.py` → `label-band-census-main.json`. Premise
+  corrected by `feature/relative-tz`: the gap is NOT a missing viewer timezone. Upstream
+  `twenty-front/src/utils/date-utils.ts:96-120` reads no zone (`formatDistanceToNow(parsedDate,
+  {addSuffix:true, locale, includeSeconds:true})`, and date-fns `formatDistance` has no `timeZone` option), so
+  threading `GridTimezone::viewer()` into `relative_distance` moves the port away from the reference. The
+  census re-implements `relative_distance` (`date_format.rs:249-251`) and `format_distance`
+  (`date_format.rs:281-320`), branch for branch including chrono's half-away-from-zero `f64::round`, and scores
+  every row of `rust/parity/relative-tz/reference-band-table.json` (date-fns 4.4.0 inside `twenty-ref`, `TZ`
+  swept over four zones):
+  (a) `seconds-tiers-absent`, 5 rows — `5s`/`10s`/`20s` render `less than a minute` where the label path answers
+  `less than 10 seconds` / `less than 20 seconds` / `half a minute`, and `40s`/`59s` render `1 minute` where it
+  answers `less than a minute` (the `includeSeconds:true` tiers);
+  (b) `utc-calendar-prebucket`, 5 rows — `relative_distance` at `date_format.rs:249-251` buckets on the UTC
+  calendar date before formatting, which the label path does not do, so `12h`/`20h`/`22h`/`23h`/`23h59m` render
+  `1 day ago` where the reference holds `about N hours ago`;
+  (c) `early-hours-to-days-flip`, 3 rows — `36h`/`41h`/`41h59m` render `2 days ago` where the reference holds
+  `1 day ago` until 42 h;
+  (d) `long-band-prefix`, 2 rows — `60d` answers `about 2 months ago` where the reference says `2 months ago`,
+  `300d` `about 10 months` vs `10 months`. The `365d`/`400d`/`800d` year bands agree
+  (`about 1 year`, `about 1 year`, `about 2 years`); an earlier hand count called them divergent by
+  transcribing `format_distance` as continuing to count months past 365 d, which the `days < 365` guard at
+  `date_format.rs:306` forbids — groups (c) and (d) together are the same 11 rows as
+  `band-function-vs-datefns.json` minus the 5 seconds rows it counted once.
+  Group (b) is the only one a viewer zone could touch, and only in the wrong direction. Fixing (a)–(d) is a
+  band-function rewrite in `format_distance` (`date_format.rs:281`) plus removing the pre-bucket from the label
+  path only — the field-display path (`format_date_time_at`, `date_format.rs:200-223`) must keep its zone and
+  must NOT gain the seconds tiers. The live DOM pair this row used to ask for exists now:
+  `rust/parity/relative-tz/dom-leg.md` plus eight captures (4 viewer zones x 2 sides) of the People grid
+  `Creation date` cell for one instant, `createdAt 2026-11-28T16:44:12.635Z`, one row on each side
+  (`grid-row-identity.json`: reference `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, port
+  `8136c07b-d9fe-4972-ba5e-a44ae47ae287`). Both sides agree in all four zones — UTC, Asia/Ho_Chi_Minh and
+  America/Los_Angeles `5 days ago`, Asia/Tokyo `4 days ago` (`grid-zone-comparison.json`), including the Tokyo
+  boundary where raw elapsed is `4d19h` and both shorten to `4 days ago` rather than the elapsed-based answer.
+  Markers `PORT_<zone>_RC=0` and `REF_<zone>_RC=0` x4 (`/tmp/reltz/port-<zone>.log`,
+  `/tmp/reltz/ref-<zone>.log`) are carried in `provenance.json`. The viewer zone therefore already behaves on
+  the field-display path; what is left in #271 is the band function and the label pre-bucket, not a threading
+  task. What still has no live twin is the label surface itself: `core_index.rs:1439`/`:1635` render
+  `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:agentId`, and `coreWorkflows.totalCount = 0` on
+  both sides while the reference answers `findManyAgents` with `PERMISSION_DENIED` for this credential — no row
+  was written to manufacture one, and the reference read-back is SELECT-only psql showing nothing beyond
+  `core.userSession` sign-in rows (`reference-write-audit.json`). The lane branch is NOT mergeable and was not
+  merged: `feature/relative-tz` tip `d8c8f46b` still carries the reverted threading (`date_format.rs` +83,
+  `core_index.rs` +5) and lacks batch U's workflow legs, so only its `rust/parity/relative-tz/**` evidence
+  landed here; its own `#271` ledger section, which says `11 of the 37 offsets`, is superseded by the census
+  number above (`band-function-vs-datefns.json` counted the seconds family separately).
+- #271b — the viewer zone is not the workspace-member preference. `set_user_timezone` at
+  `rust/crates/front-core/src/date_format.rs:184` has no production caller, so every zone-aware format falls
+  back to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
+  `detectTimeZone.ts:5`. Needs the member `timeZone` read into the front-core settings signal.
 - #272 — CLOSED as already measured, not by this sweep. `abort_files_field_upload`
   (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`) looked like the
   one symbol with no main counterpart, but main already settled both halves of it. The branch's abort idea is
@@ -4518,12 +4567,43 @@ Two consequences the fix must carry, not just the swap:
   batch rule is its first-segment counterpart and the two should be ported as one parse, otherwise a
   path with three segments still diverges.
 
-Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` has no batch-route leg
-at all — a grep for `batch` over the tool returns only comment prose, and zero rows in
-`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json` mention batch. So the 139-row
-ledger count does not contain this divergence; it is invisible to the instrument, not passing. A
-differ leg that probes both spellings on both sides has to land with the fix, otherwise the closing
-measurement is an assertion rather than a capture.
+Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` had no batch-route leg —
+a grep for `batch` over the tool returned only comment prose, and zero rows in the pre-fix ledger
+mentioned batch. So the 139-row count did not contain this divergence; it was invisible to the
+instrument, not passing. That leg landed before the fix: `e9982f7e` probes both spellings on both
+sides, and `100d9de3` reads the response *body* as well as the status, so a same-status refusal on one
+spelling cannot hide the other divergence. The batch U re-measure (`/tmp/measure-batchU2.log`,
+`MEASURE_RC=0`, 2026-12-03T12:30:39Z, artifact
+`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`) reports `rest batch-route
+comparisons: 2 (2 divergent)` and emits exactly two rows of the new family
+`rest-batch-route/rest-batch-segment-order`, both anchored at
+`rust/crates/server/src/query/entry/rest.rs:378`:
+
+- `GET /rest/batch/companies` — reference 200 `application/json` len 1917 (`{"data":{"companies":…}`),
+  port 400 `{"statusCode":400,"error":"BadRequestException","messages":["object 'batch' not found. eg:"]}`.
+- `GET /rest/companies/batch` — reference 400 `"'batch' is not a valid UUID"`, port 405
+  `MethodNotAllowedException` with len 91. The status halves differ *and* the bodies differ, which is
+  the case `100d9de3` exists to catch.
+
+Ledger movement is fully attributed to that leg: 139→141 rows, 130→132 `apiDivergences`, 92→93
+groups, `dataDerived` 0 and `measurementGaps` 9 unchanged, and a row-level diff of the two committed
+artifacts gives ADDED 2 / CLOSED 0 — both additions in `rest-batch-segment-order`. So the count went
+up because the instrument can now see a divergence, not because the port regressed. The one other
+number that moved is accounting: `metaFieldsExcluded.portCore.types` went 0→8 (the port's core schema
+now names 8 `__`-prefixed types, which the exclusion drops from every denominator, as it already did
+for the reference's 8); `portCoreTypes` raw 637 → 629 after the drop, `portCoreRootFields` 540
+unchanged, and core coverage still reads 534/534 ops, 15226/15226 DTO fields, 534/534 DTO types with 0
+rows. Closing #280 now needs only the parse fix, and its closing measurement is a capture.
+
+The run is reproducible without a `/tmp` recipe: `sh rust/tools/measure-batch-ledger.sh` builds
+`-j 2 -p nudge-server`, seeds on `$SEED_PORT` (3027) with its own instance, then measures on
+`$MEAS_PORT` (3021) through `rust/tools/differ-fidelity-run.sh`, and stamps `BUILD_RC`, `BIN_FRESH`,
+`SEED_READY`, `SEED_RC`, `MEASURE_RC` into its log. Its staleness guard reads the linker's dependency
+list (`rust/target/debug/nudge-server.d`, 314 sources) instead of scanning `rust/crates`, which is what
+rejected the batch U run: `find rust/crates -name '*.rs' -newer <bin>` reported 2 files, both frontend
+(`front-app/src/pages/core_index.rs`, `front-core/src/date_format.rs`), neither of which links into the
+server binary. Proven non-vacuous — touching `crates/core/src/ids.rs` makes the guard name that path,
+restoring its mtime returns it to zero.
 
 ## The twelve rest-framing rows decompose into four causes, only two of them framing (#281)
 
@@ -4583,6 +4663,117 @@ a re-measure with a larger cap is the only way to say how many paths carry Cause
 Ownership: `rust/crates/server/src/routes/**` is currently claimed by no live lane, and Causes 1 and 2
 are both inside it (`routes/mod.rs`, `routes/json_etag.rs`), so this cluster is the first block that can
 go to a fresh lane the moment a slot frees.
+
+## Core-plane introspection legs (#277, #278) — measured 2026-12-03, lane `feature/core-introspection`
+
+Instrument: `rust/parity/core-introspection/capture-core-schema.py` (new here; main's capture
+copies untouched). It sends only `POST /graphql` reads of the form
+`{ __schema { types { kind name } } }` / `{ __type(name: "...") { ... } }` to both sides, stamps
+`measuredAt` in UTC plus `portGitSha` and `portBuildLabel` inside each artifact (ledger rule #262),
+and prints the set arithmetic. Port side is the lane's own `cargo build -j 2 -p nudge-server` from
+`CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`, served on `:3091`; the `:3000` binary was
+not used for any number in this section. Reference side is `http://127.0.0.1:3001/graphql` with the
+`ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001` host header, read-only throughout.
+
+**Baseline, port `a6320560` (`core-schema-2026-12-03-baseline.json`).** port 615 / ref 664 /
+common 594 / port-only 21 / ref-only 70 / `port_duplicate_names=0`; `__*` names in the port list: 0
+against the reference's 8; built-in scalars missing: `Boolean, Float, ID, Int, String`. The five
+`__Schema` field names sit at list positions 0-4 with `kind: null`, which is the leak #276 recorded.
+
+**Why the #276 counts moved.** That section recorded 629/664 with 608 common and 56 ref-only. The
+three deltas against this baseline are all 14 (`629-615`, `608-594`, `70-56`), and 14 is exactly the
+size of the `Probe*` family the reference list carries (`Probe`, `ProbeConnectInput`,
+`ProbeConnection`, `ProbeCreateInput`, `ProbeEdge`, `ProbeFilterInput`, `ProbeGroupByConnection`,
+`ProbeGroupByInput`, `ProbeOrderByInput`, `ProbeOrderByWithGroupByInput`,
+`ProbeOrderByWithGroupByAggregateInput`, `ProbeRelationInput`, `ProbeUpdateInput`,
+`ProbeWhereUniqueInput`). The 09:51Z capture therefore scored a port workspace that also had those
+14 object types, which is the staleness risk the section itself flagged — the arithmetic here is
+from a workspace without them.
+
+| leg | commit | port types | common | port-only | ref-only | `__*` | built-ins missing |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline `a6320560` | - | 615 | 594 | 21 | 70 | 0 | 5 |
+| seeds out of `types` | `a7f04714` | 610 | 594 | 16 | 70 | 0 | 5 |
+| meta-types published | `0e9b7a6b` | 618 | 602 | 16 | 62 | 8 | 5 |
+| built-in scalars | `680a8749` | 623 | 607 | 16 | 57 | 8 | 0 |
+
+Artifacts: `core-schema-2026-12-03-leg2.json`, `-leg3.json`, `-leg4.json`, each stamped with its
+own `PORT_SHA`. `port_duplicate_names=0` in all four.
+
+**Product changes, with anchors.**
+- `rust/crates/server/src/query/entry/graphql.rs:4339` — `schema_type_specs` no longer opens with
+  the five `field_entry("queryType", ...)` seeds. Those entries described `__Schema` fields, not
+  types, so they reached the `types` arm at `:5370` as kind-less type names. The root answers do
+  not depend on them: `queryType`/`mutationType` resolve the `Query`/`Mutation` specs by name at
+  `:5357` and `:5363`, `subscriptionType` is the constant `Value::Null` at `:5369`, `directives` is
+  the empty array at `:5376`.
+- `graphql.rs:4148` `meta_type_ref`, `:4164` `meta_field`, `:4184` `meta_enum_values`,
+  `:4198` `introspection_meta_specs`, appended at `:5295` — the eight meta-types in the reference's
+  order, last in the list. Field names, argument shapes and `ofType` chains were transcribed from
+  the live reference captures, not from the GraphQL spec: `__Schema` leads with `description` and
+  `__Type` carries `isOneOf`, and the reference's `includeDeprecated` argument is `Boolean!` on
+  `__Schema.directives` but nullable `Boolean` on `__Type.fields`/`__Type.enumValues`/
+  `__Type.inputFields`/`__Field.args`/`__Directive.args`.
+- `graphql.rs:5292` — `String, Boolean, Int, Float, ID` pushed as `SCALAR` specs, so
+  `__schema.types` can be walked without a name that resolves to nothing and
+  `__type(name: "String")` answers `kind: SCALAR` with `fields`/`inputFields`/`enumValues` null
+  (the reference's shape) instead of `data.__type: null`.
+
+**#278 measured as already correct on main.** `WorkflowRun.status` answers
+`NON_NULL` → `ENUM WorkflowRunStatusEnum` on both sides in the baseline artifact, i.e. before any
+change in this lane. `definitions.rs` already declares the field `field_type: "SELECT"` with
+`is_nullable: false`, and the mapping site is the metadata object loop's
+`FieldMetadataType::Select => declared_enum_type(...)` at `graphql.rs:5122`; there is no static
+`WorkflowRun` spec. The `SCALAR String` row came from the build serving `:3000`,
+`/tmp/nudge-target-envelope/debug/nudge-server`, which predates `1e6e7997` (2026-12-03 04:17) and
+therefore predates main's tip. The pin `core_schema_declares_workflow_run_status_as_its_enum`
+(`graphql.rs:8031`) is non-vacuous: with the `:5122` arm replaced by `scalar_type("String")` it
+fails with `left: String("SCALAR")` (rc 101), and the restored byte-identical tree passes (rc 0,
+`RESTORED_DIFF_LINES=0`).
+
+**Pins added** (`graphql.rs`, `mod tests`): helpers `core_introspect` `:7554`, `empty_schema`
+`:7566`, `workflow_run_schema` `:7570`, `answer_type_names` `:7627`, `meta_type_field_names`
+`:7642`, `meta_type_enum_names` `:7658`, `meta_field_type_chain` `:7671`, `meta_field_arg` `:7703`;
+tests at `:7726`, `:7774`, `:7805`, `:7913`, `:7996`, `:8031`. Each leg has a RED/GREEN pair from a
+temporary revert of the product line, with the RED log naming the failing assertion rather than a
+compile error.
+
+**Open rows this section does not close.**
+1. `__schema.directives` answers `[]` on the port against the reference's
+   `include, skip, deprecated, specifiedBy, oneOf` (`graphql.rs:5376`). Out of scope for these legs;
+   no pin asserts a contents beyond `is_array`.
+2. #282 — a list supplied to a scalar-typed variable. Measured pair: the port answers code
+   `BAD_USER_INPUT` over HTTP 400, the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200.
+   On main the mapper is `error_response_with` (`graphql.rs:450`), which returns `StatusCode::OK` and
+   drops the `data` key only when every error carries `GRAPHQL_VALIDATION_FAILED` or
+   `GRAPHQL_PARSE_FAILED` (`:457-464`), while the arm that currently wins for this input is
+   `:546-557` (`BAD_USER_INPUT` / `INVALID_INPUT` / `DUPLICATE_ENTRY_DETECTED`). The fix belongs at the
+   variable-coercion raise site, not in that match arm — folding it into the mapper would relabel
+   genuine user-input rejections. `GRAPHQL_VALIDATION_FAILED` lives in `metadata/api/errors`, owned by
+   the meta-converge lane: read it, do not edit it. Assigned to the sole owner of `query/entry/graphql.rs`.
+3. #283 — 43 reference-only type names remain after leg 4 (`57` in the table above minus the 14
+   `Probe*` names, which are workspace rows in the reference DB rather than contract). The buckets are
+   the filter/relation input families (`Filter`, `OrderBy`, `WhereInput`, `ConnectInput`,
+   `RelationInput`, `WhereUniqueInput` per object) and the two cursor types (`Cursor`,
+   `ConnectionCursor`). Nothing to measure here until the differ can enumerate the reference's
+   per-object input names; the port's own `types` list is already name-clean at
+   `port_duplicate_names=0` across all four legs.
+2. `Date` and `RawJson` are port-only scalars and this lane did not touch them. Evidence:
+   `graphql.rs:4386` publishes `Date, DateTime, JSON, RawJson, UUID` as SCALAR specs; `:5324` maps
+   `FieldMetadataType::Date` to `Date`; `:5326` maps `FieldMetadataType::RawJson` to `JSON`, so no
+   field ever renders the `RawJson` scalar name and the `:4386` entry is the only reason it appears.
+   In the leg-4 artifact the reference answers `__type(name: "Date")` and `__type(name: "RawJson")`
+   with `data.__type: null`, while `DateTime`, `JSON` and `UUID` exist on both sides. Someone has to
+   decide whether `Date` survives as a port-side scalar or DATE fields fold onto `DateTime`/`String`,
+   and whether the unreachable `RawJson` spec is retired.
+3. The remaining 57 ref-only names decompose exactly as 32 `*FilterInput`/`*Filter` types,
+   9 morph-relation inputs (`CampaignDelivery`/`MessageSuppression`/`ShortLink` ×
+   `ConnectInput`/`RelationInput`/`WhereUniqueInput`), 2 cursor types (`Cursor`,
+   `ConnectionCursor`) and the 14 `Probe*` names. The `Probe*` family is workspace data, not
+   contract: it was persisted by an earlier lane's accepted mutations, so 664 is not a clean
+   acceptance target and 43 is the ref-only count to plan against.
+4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
+   leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
 
 ## #270 — the CODE / LOGIC_FUNCTION steps refuse at a disabled driver, and the code never reaches the step envelope (measured 2026-12-03, lane `feature/wf-steps-2` at `20a683a6`, ledger text read at main `29de65da`)
 

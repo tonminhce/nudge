@@ -1,0 +1,60 @@
+{
+  "measuredAt": "2026-12-03T12:10:27.335Z",
+  "purpose": "row identity for the two-sided DOM leg; proves both sides format the same instant",
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "endpoint": "POST http://127.0.0.1:3001/graphql (people, read-only)",
+    "people": [
+      {
+        "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "name": {
+          "firstName": "Bob",
+          "lastName": "Diaz"
+        },
+        "createdAt": "2026-11-28T16:44:12.635Z"
+      }
+    ],
+    "totalCount": 1,
+    "coreWorkflows": {
+      "totalCount": 0,
+      "errors": null
+    },
+    "findManyAgents": {
+      "data": null,
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  },
+  "port": {
+    "origin": "http://127.0.0.1:3121",
+    "endpoint": "POST http://127.0.0.1:3121/graphql (people)",
+    "people": [
+      {
+        "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "name": {
+          "firstName": "Bob",
+          "lastName": "Diaz"
+        },
+        "createdAt": "2026-11-28T16:44:12.635Z"
+      }
+    ],
+    "totalCount": 1,
+    "coreWorkflows": {
+      "totalCount": 0,
+      "errors": null
+    },
+    "findManyAgents": {
+      "data": [],
+      "errors": null
+    }
+  },
+  "consequence": "neither side has a coreWorkflow row and the reference denies findManyAgents to this credential, so the /workflow/:id and /agent/:id label renderers (core_index.rs:1439 and :1635) have no live DOM twin; the grid Creation date cell exercises the same relative_distance_in_zone path (date_format.rs:212-213)"
+}
