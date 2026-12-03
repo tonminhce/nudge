@@ -255,6 +255,8 @@ impl WorkspaceSchema {
         sdl.push_str("type FileObject {\n  fileId: UUID!\n  label: String!\n  extension: String\n  url: String\n}\n\n");
         sdl.push_str("type FileUploadTarget {\n  fileId: UUID!\n  uploadUrl: String!\n  contentType: String!\n  expiresAt: DateTime!\n}\n\n");
         sdl.push_str("type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}\n\n");
+        sdl.push_str("input AnswerToolCallInput {\n  threadId: UUID!\n  toolCallId: String!\n  response: JSON!\n  modelId: String\n}\n\n");
+        sdl.push_str("type AnswerToolCallResult {\n  streamId: String\n}\n\n");
         sdl.push_str("enum FilterIs {\n  NULL\n  NOT_NULL\n}\n\n");
         sdl.push_str("input UUIDFilter {\n  eq: UUID\n  gt: UUID\n  gte: UUID\n  in: [UUID]\n  lt: UUID\n  lte: UUID\n  neq: UUID\n  is: FilterIs\n}\n\n");
         sdl.push_str("input DateTimeFilter {\n  eq: DateTime\n  gt: DateTime\n  gte: DateTime\n  in: [DateTime!]\n  lt: DateTime\n  lte: DateTime\n  neq: DateTime\n  is: FilterIs\n  gtField: String\n  gteField: String\n  ltField: String\n  lteField: String\n}\n\n");
@@ -523,6 +525,7 @@ impl WorkspaceSchema {
         sdl.push_str("  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n");
         sdl.push_str("  completeFileUpload(fileId: String!): FileWithSignedUrl!\n");
         sdl.push_str("  abortFileUpload(fileId: String!): Boolean!\n");
+        sdl.push_str("  answerToolCall(input: AnswerToolCallInput!): AnswerToolCallResult!\n");
 
         for object in &self.objects {
             let type_name = pascal_case(&object.name_singular);
@@ -1466,7 +1469,11 @@ mod tests {
         assert!(sdl.contains(
             "type FileWithSignedUrl {\n  id: UUID!\n  path: String!\n  size: Float!\n  createdAt: DateTime!\n  url: String!\n}"
         ));
-        assert!(sdl.contains("type Mutation {\n  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n  completeFileUpload(fileId: String!): FileWithSignedUrl!\n  abortFileUpload(fileId: String!): Boolean!\n"));
+        assert!(sdl.contains("type Mutation {\n  createFileUpload(filename: String!, size: Float!, fileFolder: String!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!\n  completeFileUpload(fileId: String!): FileWithSignedUrl!\n  abortFileUpload(fileId: String!): Boolean!\n  answerToolCall(input: AnswerToolCallInput!): AnswerToolCallResult!\n"));
+        assert!(sdl.contains(
+            "input AnswerToolCallInput {\n  threadId: UUID!\n  toolCallId: String!\n  response: JSON!\n  modelId: String\n}"
+        ));
+        assert!(sdl.contains("type AnswerToolCallResult {\n  streamId: String\n}"));
     }
 
     #[test]

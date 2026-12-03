@@ -1,0 +1,22 @@
+{
+ "port_after": {
+  "data": null,
+  "errors": [
+   {
+    "c": "GRAPHQL_VALIDATION_FAILED",
+    "m": "Cannot query field \"answerToolCall\" on type \"Mutation\"."
+   }
+  ],
+  "http": 200
+ },
+ "port_before": {
+  "data": null,
+  "errors": [
+   {
+    "c": "GRAPHQL_VALIDATION_FAILED",
+    "m": "Cannot query field \"answerToolCall\" on type \"Mutation\"."
+   }
+  ],
+  "http": 200
+ }
+}

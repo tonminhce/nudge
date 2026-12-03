@@ -339,7 +339,18 @@ async fn execute_graphql(
                 );
             }
 
-            match core_operation(&state, workspace_id, schema, maps, &auth, &selected.field).await {
+            match core_operation(
+                &state,
+                workspace_id,
+                schema,
+                maps,
+                &auth,
+                &selected.field,
+                &execution_request.variables,
+                selected.kind == OperationKind::Query,
+            )
+            .await
+            {
                 Ok(value) => data_response(&parts.headers, selected.field.response_key(), value),
                 Err(error) => error_response_for_key(
                     &parts.headers,
@@ -3570,13 +3581,14 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
-const CORE_ROOT_FIELDS: [&str; 7] = [
+const CORE_ROOT_FIELDS: [&str; 8] = [
     "currentWorkspace",
     "recordPermissions",
     "coreWorkflows",
     "createFileUpload",
     "completeFileUpload",
     "abortFileUpload",
+    "answerToolCall",
     "__typename",
 ];
 
@@ -3598,6 +3610,7 @@ fn cannot_query_core_field(field: &FieldSelection, kind: OperationKind) -> Graph
     .with_location(field.line, field.column)
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
@@ -3605,6 +3618,8 @@ async fn core_operation(
     maps: &crate::metadata::flat::FlatWorkspaceMaps,
     auth: &AuthContext,
     field: &FieldSelection,
+    variables: &Value,
+    is_query: bool,
 ) -> Result<Value, GraphQlError> {
     match field.name.as_str() {
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
@@ -3648,6 +3663,18 @@ async fn core_operation(
                 principal.as_deref(),
             )
             .await
+        }
+        "answerToolCall" if !is_query => {
+            let ctx = crate::metadata::api::service::OperationContext {
+                state,
+                workspace_id,
+                auth: Some(auth),
+                selection: field,
+                variables,
+                is_query,
+            };
+
+            crate::ai::dispatch(&ctx).await
         }
         "__typename" => Ok(Value::String(String::from("Query"))),
         _ => Err(cannot_query_core_field(field, OperationKind::Query)),
@@ -5742,6 +5769,8 @@ mod tests {
             &maps,
             &auth,
             &create,
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("create upload is forbidden without UPLOAD_FILE");
@@ -5756,6 +5785,8 @@ mod tests {
             &maps,
             &auth,
             &complete,
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("complete upload is forbidden without UPLOAD_FILE");
@@ -5770,6 +5801,8 @@ mod tests {
             &maps,
             &auth,
             &abort,
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("aborting an upload is forbidden without UPLOAD_FILE");
@@ -5786,6 +5819,179 @@ mod tests {
         .await
         .expect("file count after denied requests");
         assert_eq!(after, before);
+    }
+
+    #[tokio::test]
+    async fn answer_tool_call_mutations_reach_the_ai_resolver_on_the_core_plane() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = crate::query::runner::test_support::seeded_workspace(&url)
+            .await
+            .expect("seeded answer tool call workspace");
+        let (role_id, application_id) = crate::ai::access::db_tests::fixture_role(&seeded).await;
+        let caller =
+            crate::ai::access::db_tests::seed_caller(&seeded, role_id, application_id).await;
+        let auth = crate::ai::access::db_tests::auth(&seeded, &caller);
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("answer tool call workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+        let thread_id = Uuid::new_v4().to_string();
+        let input = json!({
+            "threadId": thread_id,
+            "toolCallId": "call-1",
+            "response": {"selectedOptionIndices": [1]},
+        });
+
+        let literal = parse_request_lenient(GraphqlRequestBody {
+            query: Some(format!(
+                "mutation {{ answerToolCall(input: {{threadId: \"{thread_id}\", \
+                 toolCallId: \"call-1\", response: {{selectedOptionIndices: [1]}}}}) {{ streamId }} }}"
+            )),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        })
+        .expect("parsing the literal answer mutation");
+        let variable = parse_request_lenient(GraphqlRequestBody {
+            query: Some(String::from(
+                "mutation ($input: AnswerToolCallInput!) { answerToolCall(input: $input) { streamId } }",
+            )),
+            operation_name: None,
+            variables: Some(json!({"input": input})),
+            extensions: None,
+        })
+        .expect("parsing the variable answer mutation");
+
+        for (label, request) in [("literal", &literal), ("variable", &variable)] {
+            let selected = select_operation(request)
+                .unwrap_or_else(|error| panic!("selecting the {label} answer mutation: {error:?}"));
+
+            assert_eq!(
+                classify_root(&selected.field.name, &schema),
+                RootClassification::Core,
+                "{label} answer tool call classifies as a core root"
+            );
+
+            let error = core_operation(
+                &seeded.state,
+                seeded.workspace_id,
+                &schema,
+                &maps,
+                &auth,
+                &selected.field,
+                &request.variables,
+                selected.kind == OperationKind::Query,
+            )
+            .await
+            .expect_err("an unknown tool call is refused by the resolver");
+
+            assert_eq!(
+                error.code,
+                crate::metadata::api::errors::NOT_FOUND,
+                "{label} answer tool call: {:?}",
+                error.message
+            );
+            assert_eq!(
+                error.extensions["subCode"],
+                crate::ai::errors::TOOL_CALL_NOT_FOUND,
+                "{label} answer tool call: {:?}",
+                error.message
+            );
+            assert_eq!(
+                error.message,
+                crate::ai::errors::TOOL_CALL_NOT_FOUND_MESSAGE,
+                "{label} answer tool call"
+            );
+        }
+
+        let literal_selected =
+            select_operation(&literal).expect("selecting the literal answer mutation");
+        let query_kind = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &literal_selected.field,
+            &Value::Null,
+            true,
+        )
+        .await
+        .expect_err("answer tool call is not a query root");
+        assert_eq!(
+            query_kind.code,
+            crate::metadata::api::errors::GRAPHQL_VALIDATION_FAILED
+        );
+        assert_eq!(
+            query_kind.message,
+            "Cannot query field \"answerToolCall\" on type \"Query\"."
+        );
+
+        let mut memberless = auth.clone();
+        memberless.workspace_member_id = None;
+        let memberless_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &memberless,
+            &literal_selected.field,
+            &literal.variables,
+            false,
+        )
+        .await
+        .expect_err("a token without a workspace member never reaches the tool call");
+        assert_eq!(
+            memberless_error.extensions["subCode"],
+            crate::ai::errors::THREAD_NOT_FOUND,
+            "a member-less token is refused before the resolver: {:?}",
+            memberless_error.message
+        );
+
+        let rows = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{}\".\"{}\"",
+            seeded.schema_name,
+            crate::ai::turns::MESSAGE_TABLE
+        )))
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("agent message rows after the refused answers");
+        assert_eq!(rows, 0);
+    }
+
+    #[test]
+    fn the_core_schema_keeps_answer_tool_call_out_of_introspection() {
+        let specs = schema_type_specs(&rich_type_schema());
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation type");
+        let names: Vec<&str> = mutation["fields"]
+            .as_array()
+            .expect("mutation fields")
+            .iter()
+            .filter_map(|entry| entry["name"].as_str())
+            .collect();
+
+        assert!(
+            names.contains(&"createFileUpload"),
+            "the upload roots stay introspectable: {names:?}"
+        );
+        assert!(
+            !names.contains(&"answerToolCall"),
+            "the reference hides answerToolCall from core Mutation introspection: {names:?}"
+        );
+        assert!(!specs
+            .iter()
+            .any(|spec| spec["name"] == "AnswerToolCallInput"));
+        assert!(!specs
+            .iter()
+            .any(|spec| spec["name"] == "AnswerToolCallResult"));
     }
 
     async fn source_type_application(
@@ -5925,6 +6131,8 @@ mod tests {
             &maps,
             &scoped,
             &upload_field("app-tarball", "bundle.tar.gz"),
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("a scoped calling application may not upload an application tarball");
@@ -5941,6 +6149,8 @@ mod tests {
             &maps,
             &scoped,
             &upload_field("core-picture", "avatar.png"),
+            &Value::Null,
+            false,
         )
         .await
         .expect("the same scoped application keeps every other file folder");
@@ -5952,6 +6162,8 @@ mod tests {
             &maps,
             &oauth_only,
             &upload_field("app-tarball", "bundle.tar.gz"),
+            &Value::Null,
+            false,
         )
         .await
         .expect("an oauth-only calling application uploads like the member it acts for");
@@ -6155,6 +6367,8 @@ mod tests {
                 &maps,
                 &auth,
                 &core_field("abortFileUpload", &[("fileId", json!(file_id.to_string()))]),
+                &Value::Null,
+                false,
             )
             .await
             .expect("an authorized member cancels their own upload");
@@ -6179,6 +6393,8 @@ mod tests {
                 "abortFileUpload",
                 &[("fileId", json!(attached.to_string()))],
             ),
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("a file already attached to a record is not cancellable");
@@ -6202,6 +6418,8 @@ mod tests {
                 "abortFileUpload",
                 &[("fileId", json!(attached.to_string()))],
             ),
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("another workspace cannot cancel the upload");
@@ -6314,6 +6532,8 @@ mod tests {
                 ],
                 &["fileId"],
             ),
+            &Value::Null,
+            false,
         )
         .await
         .expect("an authorized member declares an upload");
@@ -6341,6 +6561,8 @@ mod tests {
             &maps,
             &co_worker,
             &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
+            &Value::Null,
+            false,
         )
         .await
         .expect_err("a co-worker with UPLOAD_FILE cannot cancel someone else's upload");
@@ -6363,6 +6585,8 @@ mod tests {
             &maps,
             &owner,
             &core_field("abortFileUpload", &[("fileId", json!(file_id.clone()))]),
+            &Value::Null,
+            false,
         )
         .await
         .expect("the uploader cancels their own upload");
@@ -10447,10 +10671,12 @@ mod tests {
                 "createFileUpload",
                 "completeFileUpload",
                 "abortFileUpload",
+                "answerToolCall",
                 "__typename",
             ]
         );
         assert!(core_root_field("currentWorkspace"));
+        assert!(core_root_field("answerToolCall"));
         assert!(!core_root_field("findManyPeople"));
         assert!(!core_root_field("destroyPerson"));
         assert!(!core_root_field("bogusRootZzz"));
