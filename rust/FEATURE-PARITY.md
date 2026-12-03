@@ -5956,3 +5956,48 @@ charset=utf-8` against the reference's bare `application/json`, which is **#297*
 extra port-side legs on the same binary: `$s = "acme"` gives the identical `"0"` message (so the rule is
 first-key, not whole-value, as `Object.entries` implies), and the two deliberately-unchanged shapes still
 refuse — `$n = 5` and `$s = ""` both answer `Filter for field "name" must have exactly one operator`.
+
+## #230b re-scoped on the live lane binary: the core-plane emitter already exists, and the two rows that remain are not deprecation rows (measured 2026-12-03, tree `691fae0e`, `BIN_SHA=a1d269ba9f85`)
+
+The brief listed #230b as "deprecation emitter + selector half in `graphql.rs`", held behind #230a and behind
+`:3001`. Both premises are wrong, and neither needed a fresh reference probe: the reference's live core-plane
+deprecation surface is already in a tracked capture. `rust/parity/deprecation/reference-live-2026-12-03.json`
+(`referenceOrigin http://127.0.0.1:3001`) records `planes["/graphql"]` with `total: 4` — `objectFields` 1
+(`RichText.blocknote`), `inputFields` 3 (`RichTextCreateInput`/`RichTextUpdateInput`/`RichTextFilterInput`,
+all `.blocknote`), and `rootFields`, `arguments`, `enumValues` empty — each with the reason text. The 51-row
+family in the same file's `/metadata` plane is #230a, and all 51 already carry their exact `referenceReason`
+inside `metadata-deprecation-surface-2026-12-03.json` (`referenceMetadataPairs` = 51, `rowsWithoutReferencePair`
+= 0), so nothing about #230b waits on the reference coming back.
+
+**What the port actually answers today** (`/tmp/ci230b-probe.log`, `/tmp/ci-richtext-data.log`, all legs
+read-only against `:3091`):
+
+| reference core member | port answer on `a1d269ba9f85` | verdict |
+| --- | --- | --- |
+| `RichTextCreateInput.blocknote` | `isDeprecated: true`, `deprecationReason` byte-identical to the reference | **closed** |
+| `RichTextUpdateInput.blocknote` | `isDeprecated: true`, same reason | **closed** |
+| `RichTextFilterInput` | `__type: null` — the type is not published at all | open, **not** a deprecation row |
+| `RichText.blocknote` (object field) | `fields(includeDeprecated: true)` returns `markdown`, `tiptap` only, both `isDeprecated: false` | open, **not** a deprecation row |
+
+So the emitter half of #230b is already on main: `input_object_spec` (`query/entry/graphql.rs:4193`) consults
+`super::schema::input_field_deprecation` (`query/entry/schema.rs:1160-1166`, a `field_name == "blocknote" &&
+type_name.starts_with("RichText")` rule feeding `RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON`), and the projection
+selectors resolve `isDeprecated`/`deprecationReason` from whatever the spec carries rather than hardcoding
+anything — `:5675-5680` (object fields), `:5705-5710`, `:5731-5736`. The existing pin
+`introspection_marks_blocknote_input_fields_deprecated` (`:7514`, asserting `blocknote["isDeprecated"] ==
+true` at `:7536` and the SDL suffix at `:7556`) already covers the input side. Two of the four rows therefore
+closed themselves before this pass began, and no code was needed.
+
+**Why nothing landed for the other two.** Neither is a deprecation gap, and dressing them up as one would
+create fake surface. `RichTextFilterInput` is missing type publication: the port has the same
+`FieldMetadataType::RichText => &[("blocknote","String"),("markdown","String"),("tiptap","String")]` sub-field
+table used for the Create/Update inputs (`query/entry/schema.rs:881-885`), yet no filter-input spec reaches
+`__type`, so that row belongs with the filter-input family already tracked as a differ gap, not here. The
+object-field row is a publication choice with a data dependency: `composite_filter`-adjacent code does model
+`blocknote` (`workspace_migrations/column_defs/composite_types.rs:236` and `:423`,
+`workflow/expression/fields.rs:61` lists all three sub-fields), but the port's `RichText` object spec
+(`query/entry/graphql.rs:4557-4564`) declares only `markdown` and `tiptap`, and the only RichText columns in
+this seeded workspace — `notes.body`, `tasks.body` — return `edges: []`, so there is **no live row proving the
+runner returns a `blocknote` value**. Adding `field_entry("blocknote", …)` to the object spec without that
+proof would advertise a field that answers null for every record, which is the opposite of parity. Closing it
+needs one seeded RichText row plus the read, then the entry plus an `isDeprecated` stamp on the object path.
